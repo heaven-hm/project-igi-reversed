@@ -1,32 +1,29 @@
 """Dedicated differential test for AlarmLight_Destroy (US retail VA 0x0043A5F0).
 
-One src function under test: ``AlarmLight_Destroy`` (src/world/AlarmLight_Destroy.c).
+Source under test: src/world/AlarmLight_Destroy.c
+
 Retail branches on the destroyed byte at object+0x1A1:
 
-  * non-zero -- the object is already destroyed: no call and no write
-    (``already_destroyed``, ``flag_high_byte``, ``unaligned_destroyed``);
+  * non-zero -- no call and no write (``already_destroyed``);
   * zero     -- Explosion_Spawn (0x00480FE0) with 16 arguments, the flag byte set
     to 1, VirModel_Find (0x004CEC10) over the name at object+0x150, and
-    RigidDynCubeObj_SetModel (0x004C48D0) called with the object and the found
-    model (``live_destroy``).
+    RigidDynCubeObj_SetModel (0x004C48D0) called with the object and the model
+    (``live_destroy``).
 
-Every callee runs for real on both sides; none is faked. The live branch needs
-the state the callees read, so the fixture seeds it:
+``Explosion_Spawn`` is a non-active guest callee, so the live case crosses the C
+trampoline in src_dispatch.c and the guest Explosion_Spawn -> Explosion_New
+(0x004810A0) path. The fixture seeds the state that path reads:
 
   * Game_GetRandom (0x00416D20) returns ``[0x0057BABC] + 0x2C`` and Random_Float
-    updates three dwords at that Random. With the pointer left at zero the guest
-    Explosion_Spawn dereferences guest address 0x2C and faults, so the fixture
-    points 0x0057BABC at a seeded 0x100-byte Random block.
-  * Explosion_New (0x004810A0) calls HumanAI_Broadcast (0x00450CE0), which
-    walks the human list behind [0x005BDC24]; an empty list (count 0) makes the
-    broadcast return without calling any AI method.
-  * VirModel_Find (0x004CEC10) -> ModelLod_Find (0x004CEE30) walks the model
-    list rooted at [0x00A4EC60]; an empty list returns 0.
-  * The retail path allocates through the CRT, so the retail oracle answers
-    HeapAlloc from the shared HEAP_IMPORT_STUBS table (h.check import_stubs).
+    updates three dwords at that Random;
+  * Explosion_New walks the human list at [0x005BDC24] (empty: no broadcast) and
+    the model list at [0x00A4EC60] (empty: no model);
+  * the CRT allocations are answered by the shared HEAP_IMPORT_STUBS table.
 
-The null object is the argument-boundary fault cell: retail faults reading
-object+0x1A1 and the C11 body must fault on the same input rather than return.
+The fixture places its buffers at fixed guest addresses instead of taking heap
+allocations: the live branch allocates a Task, and a heap page holding a
+registered buffer would then compare those fresh allocations against the
+oracle's zero page as an out-of-region effect.
 """
 from __future__ import annotations
 
@@ -34,61 +31,62 @@ import struct
 
 from tests.unicorn_oracle import HEAP_IMPORT_STUBS
 
+OBJECT = 0x00B00000
 OBJECT_SIZE = 0x1C0
 FLAG_OFFSET = 0x1A1
-OBJECT = 0x00B00000
+RANDOM_STATE = 0x00B10000
+HUMAN_LIST = 0x00B20000
+MODEL_LOD = 0x00B30000
 RANDOM_GLOBAL = 0x0057BABC
 HUMAN_LIST_GLOBAL = 0x005BDC24
 MODEL_LOD_GLOBAL = 0x00A4EC60
 RANDOM_OFFSET_IN_STATE = 0x2C
 
 
-def _random_state(e) -> None:
-    block = e.alloc(0x100)
-    e.write(block + RANDOM_OFFSET_IN_STATE,
-            struct.pack("<III", 0x12345678, 0x9ABCDEF0, 0x0FEDCBA9))
-    e.write(RANDOM_GLOBAL, struct.pack("<I", block))
-    e.write(HUMAN_LIST_GLOBAL, struct.pack("<I", e.alloc(bytes(0x100))))
-    e.write(MODEL_LOD_GLOBAL, struct.pack("<I", e.alloc(bytes(0x100))))
-
-
-def _object(flag: int) -> bytes:
-    blob = bytearray(OBJECT_SIZE)
-    blob[FLAG_OFFSET] = flag
-    return bytes(blob)
+def _live_memory(object_bytes: bytes) -> dict[int, bytes]:
+    random_state = bytearray(0x100)
+    struct.pack_into("<III", random_state, RANDOM_OFFSET_IN_STATE,
+                     0x12345678, 0x9ABCDEF0, 0x0FEDCBA9)
+    return {
+        OBJECT: object_bytes,
+        RANDOM_STATE: bytes(random_state),
+        HUMAN_LIST: bytes(0x100),
+        MODEL_LOD: bytes(0x100),
+        RANDOM_GLOBAL: struct.pack("<I", RANDOM_STATE),
+        HUMAN_LIST_GLOBAL: struct.pack("<I", HUMAN_LIST),
+        MODEL_LOD_GLOBAL: struct.pack("<I", MODEL_LOD),
+    }
 
 
 def test_AlarmLight_Destroy_already_destroyed(h) -> None:
-    mem = {OBJECT: _object(1)}
-    res = h.check("AlarmLight_Destroy", args=[OBJECT], mem=mem, watch={OBJECT: OBJECT_SIZE})
+    obj = bytearray(OBJECT_SIZE)
+    obj[FLAG_OFFSET] = 1
+    res = h.check("AlarmLight_Destroy", args=[OBJECT], mem={OBJECT: bytes(obj)},
+                  watch={OBJECT: OBJECT_SIZE})
+    assert res.status == "IDENTICAL"
+
+
+def test_AlarmLight_Destroy_live_destroy(h) -> None:
+    obj = bytearray(OBJECT_SIZE)
+    res = h.check("AlarmLight_Destroy", args=[OBJECT], mem=_live_memory(bytes(obj)),
+                  watch={OBJECT: OBJECT_SIZE}, import_stubs=HEAP_IMPORT_STUBS)
     assert res.status == "IDENTICAL"
 
 
 def test_AlarmLight_Destroy_flag_high_byte(h) -> None:
-    mem = {OBJECT: _object(0xFF)}
-    res = h.check("AlarmLight_Destroy", args=[OBJECT], mem=mem, watch={OBJECT: OBJECT_SIZE})
+    obj = bytearray(OBJECT_SIZE)
+    obj[FLAG_OFFSET] = 0xFF
+    res = h.check("AlarmLight_Destroy", args=[OBJECT], mem={OBJECT: bytes(obj)},
+                  watch={OBJECT: OBJECT_SIZE})
     assert res.status == "IDENTICAL"
 
 
 def test_AlarmLight_Destroy_unaligned_destroyed(h) -> None:
     unaligned = OBJECT + 1
-    mem = {unaligned: _object(1)}
-    res = h.check("AlarmLight_Destroy", args=[unaligned], mem=mem, watch={unaligned: OBJECT_SIZE})
-    assert res.status == "IDENTICAL"
-
-
-def test_AlarmLight_Destroy_live_destroy(h) -> None:
-    def setup(e):
-        _random_state(e)
-        return [OBJECT]
-
-    res = h.check(
-        "AlarmLight_Destroy",
-        setup=setup,
-        mem={OBJECT: _object(0)},
-        watch={OBJECT: OBJECT_SIZE},
-        import_stubs=HEAP_IMPORT_STUBS,
-    )
+    obj = bytearray(OBJECT_SIZE)
+    obj[FLAG_OFFSET] = 1
+    res = h.check("AlarmLight_Destroy", args=[unaligned], mem={unaligned: bytes(obj)},
+                  watch={unaligned: OBJECT_SIZE})
     assert res.status == "IDENTICAL"
 
 

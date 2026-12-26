@@ -1,31 +1,23 @@
 """Dedicated test for Explosion_Spawn (US retail VA 0x00480FE0).
 
 Retail is a single basic block with no conditional branch: it draws three random
-floats (Game_GetRandom 0x00416D20 -> Random_Float 0x004B4770, then each result
-minus 0.5, 0.5 and 0.3) into three stack locals and calls Explosion_New
-(0x004810A0) with 16 caller arguments plus the four constants 0x3FC90FDB,
-0x43880000, 0x44AA0000 and the address of the first local. It returns 0.
+floats (Game_GetRandom 0x00416D20 -> Random_Float 0x004B4770, minus 0.5, 0.5 and
+0.3) into three stack slots and calls Explosion_New (0x004810A0) with the 16
+caller arguments plus the direction vector and the three constants 0x3FC90FDB,
+0x43880000, 0x44AA0000. It returns 0.
 
-Why this is a retail-oracle scenario and not a C11 differential case
---------------------------------------------------------------------
-The bridge refuses the recovered body at ``abi/uses-x87`` (the body's ``fsub``
-at 0x00480FEE), so the C11 implementation is not in the dispatch table:
-``h.check("Explosion_Spawn", ...)`` raises NativeNotActive and no golden vector
-may be recorded for it (the corpus validator refuses a vector whose symbol is not
-active). The cases below therefore drive the retail machine code in the Unicorn
-oracle and pin what retail actually does -- the return value, the basic block it
-executes, and the guest call into Explosion_New -- with the state its callees
-read:
+The source bridge refuses the recovered body at `abi/uses-x87` (the `fsub` at
+0x00480FEE), so Explosion_Spawn is not in the active dispatch table and the
+golden corpus refuses a vector for an inactive symbol. There is therefore no
+C11 comparison to run; the case below drives the retail machine code through the
+Unicorn oracle with the state its callees read and pins the call it makes into
+Explosion_New.
 
-  * Game_GetRandom returns ``[0x0057BABC] + 0x2C`` and Random_Float mutates the
-    three dwords at that Random (0x0057BABC -> seeded Random block);
-  * Explosion_New walks the human list at [0x005BDC24] (empty: nothing to
-    broadcast) and the model list at [0x00A4EC60] (empty: no model);
-  * the CRT allocations are answered by the shared HEAP_IMPORT_STUBS table.
-
-The tripwire case pins the bridge rejection, so the day the x87 lane activates
-the body this file fails loudly and the retail scenario is turned into a
-differential ``h.check`` case with a recorded vector.
+Calling AlarmLight_Destroy's live branch reaches this function through the C
+trampoline in src_dispatch.c, and that call is what exposed the argument-width
+defect: the permissive `uint32_t Explosion_Spawn();` declaration let a pointer
+argument stay 64-bit and shifted the stack arguments past it. The caller-side
+marshalling that fixes it is covered by tests/test_source_bridge.py.
 """
 from __future__ import annotations
 
@@ -54,9 +46,9 @@ MODEL_LOD_GLOBAL = 0x00A4EC60
 RANDOM_OFFSET_IN_STATE = 0x2C
 SPRITE_NAME = 0x0053BC88
 
-# The call AlarmLight_Destroy makes, which is how the live crash reached this
-# function: position, count, delay, unk50, radius, unk58, burnSize, unk68,
-# unk6C, burn, sprite, sound, noiseType, noiseUnk8, noiseRadius, unk84.
+# The call AlarmLight_Destroy makes on its live branch: position, count, delay,
+# unk50, radius, unk58, burnSize, unk68, unk6C, burn, sprite, sound, noiseType,
+# noiseUnk8, noiseRadius, unk84.
 CALLER_ARGS = [
     OBJECT + 0x20, 1, 0, 0x3D4CCCCD, 0x45800000, 0, 0x45000000, 5,
     2, 0, SPRITE_NAME, OBJECT + 0x180, 0x15, 2, 0x46A00000, 0,
@@ -92,8 +84,11 @@ def test_Explosion_Spawn_is_bridge_rejected_tripwire() -> None:
     assert REJECTIONS.is_file(), f"{REJECTIONS} is missing; build the tree first"
     records = json.loads(REJECTIONS.read_text())["records"]
     record = next((r for r in records if r.get("function") == "Explosion_Spawn"), None)
-    assert record is not None, "Explosion_Spawn is no longer rejected: turn this file into a differential h.check test"
+    assert record is not None, (
+        "Explosion_Spawn is no longer rejected: turn this file into a differential h.check test"
+    )
     assert record["primary_reason"] == "uses-x87", (
         f"rejection reason changed to {record['primary_reason']!r}")
     assert not GOLDEN.is_file(), (
-        f"{GOLDEN} exists for an inactive symbol; the golden corpus refuses a vector that cannot be replayed")
+        f"{GOLDEN} exists for an inactive symbol; the golden corpus refuses a vector "
+        "that cannot be replayed")
