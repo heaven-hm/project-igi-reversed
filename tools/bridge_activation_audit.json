@@ -794,6 +794,19 @@
    }
   },
   {
+   "rule": "non-active callee trampoline argument width and caller marshalling: a trampoline declares the promoted host type of each recovered parameter, active callers cast every argument to that type, and narrow parameters zero-extend from 32 bits",
+   "branch": "fix/trampoline-call-abi",
+   "activating": false,
+   "measured_with": "standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 on the same tree before and after; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "22533d56d",
+    "active_before": 2862,
+    "active_after": 2862,
+    "delta": 0,
+    "conclusion": "this rule changes only the host/trampoline calling convention for the existing active bodies; no native enters or leaves the active set. It fixes the AlarmLight_Destroy -> Explosion_Spawn call into guest Explosion_New, which passed a host pointer into the burn argument"
+   }
+  },
+  {
    "rule": "pointer-return conversion: a wrapper whose native has a pointer return type returns the guest address through igi_guest_addr() instead of casting the call result straight to uint32_t",
    "branch": "bridge/pointer-return-conversion",
    "activating": false,

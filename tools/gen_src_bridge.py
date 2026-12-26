@@ -194,6 +194,77 @@ def canonical_abi_ctype(ctype: str) -> str:
     return canonical_scalar_ctype(t) or "uint32_t"
 
 
+def trampoline_param_ctype(ctype: str) -> str:
+    """Host parameter type for a non-active C trampoline.
+
+    Active bodies call non-active callees through the permissive `Name()`
+    declarations in src/natives.h, so the compiler applies the default argument
+    promotions and packs 32-bit arguments into 4-byte stack slots. A
+    `uintptr_t` parameter reads 8-byte slots on a 64-bit host, which shifts
+    every argument past the eighth: AlarmLight_Destroy's Explosion_Spawn call
+    reached guest Explosion_New with a host pointer in `burn` and SIGBUSed on
+    its dereference (2026-12-26). Declare each parameter as the type the
+    default promotions produce so the host reads back the slots the caller
+    wrote.
+    """
+    t = re.sub(r"\b(?:const|volatile)\b", " ", ctype)
+    t = re.sub(r"\s+", " ", t).strip()
+    if "*" in t or is_pointer_ctype(t):
+        return "uintptr_t"
+    abi = canonical_abi_ctype(t)
+    if abi in ("_Bool", "uint8_t", "int8_t", "uint16_t", "int16_t"):
+        return "int32_t"
+    if abi == "float":
+        return "double"
+    return abi
+
+
+def marshal_trampoline_call_args(text: str, own_name: str, callee_sigs: dict,
+                                 active_names: set[str]) -> str:
+    """Cast call arguments to non-active callees to the trampoline's host types.
+
+    The permissive `Name()` declarations let each argument keep its expression
+    type: a global string macro arrives as a 64-bit host pointer while the
+    callee's recovered parameter is a 32-bit guest address slot, so the host
+    ABI shifts every following stack argument. Casting each argument to the
+    trampoline parameter type the emitter declares makes the call site and the
+    trampoline agree on slot widths without replacing the permissive headers.
+    """
+    call_pat = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z_]\w*)\s*\(")
+    pos = 0
+    while True:
+        m = call_pat.search(text, pos)
+        if not m:
+            return text
+        callee = m.group(1)
+        if callee == own_name or callee in active_names or callee not in callee_sigs:
+            pos = m.end()
+            continue
+        _addr, _ret, params, _p = callee_sigs[callee]
+        open_idx = text.find("(", m.start())
+        close_idx = matching_paren(text, open_idx)
+        if close_idx < 0:
+            pos = m.end()
+            continue
+        spans = _call_arg_spans(text, open_idx, close_idx)
+        edits = []
+        for idx, (start, end) in enumerate(spans):
+            if idx >= len(params):
+                break
+            target = trampoline_param_ctype(params[idx][0])
+            if target in ("float", "double"):
+                continue
+            arg = text[start:end]
+            if re.match(r"^\s*\(\s*" + re.escape(target) + r"\s*\)", arg):
+                continue
+            edits.append((start, end, f"({target})({arg})"))
+        for start, end, replacement in reversed(edits):
+            text = text[:start] + replacement + text[end:]
+        # Argument edits move everything after the opening paren; resume inside
+        # the call so nested calls are visited and the callee is not re-matched.
+        pos = open_idx + 1 if edits else m.end()
+
+
 def build_caller_reads_eax_set(funcs: dict, an: Analyzer) -> set[int]:
     """Return the set of target addresses where at least one direct call site reads eax/ax/al/ah afterwards."""
     live_targets: set[int] = set()
@@ -1927,6 +1998,17 @@ def main() -> int:
             rewritten_originals.pop(restored_path)
         active_files, active_entries = kept_files, kept_entries
 
+    active_names = {name for _, name, _, _ in active_entries}
+    for p, (addr, name, _ret_type, params) in zip(active_files, active_entries):
+        txt = p.read_text()
+        brace = txt.find("\n{\n")
+        if brace < 0:
+            continue
+        head, body = txt[:brace + 3], txt[brace + 3:]
+        marshalled = marshal_trampoline_call_args(body, name, parsed_by_name, active_names)
+        if marshalled != body:
+            p.write_text(head + marshalled)
+
     # Instrument every active recovered C11 function at entry so direct
     # native-to-native calls are logged as well as dispatcher-mediated calls.
     # Keep the generated call first in the body; do not duplicate it on reruns.
@@ -2682,8 +2764,20 @@ void src_stats_write_report(const char *path)
         # Fixed args with default uint32_t/uintptr_t up to len(c_params):
         # Note: verify_sources / natives.h uses permissive `Name()` declarations!
         if c_params:
-            pdecl = ", ".join(f"uintptr_t a{i}" for i in range(len(c_params)))
-            arr_init = ", ".join(f"a{i}" for i in range(len(c_params)))
+            pdecl = ", ".join(
+                f"{trampoline_param_ctype(pt)} a{i}"
+                for i, (pt, _pname) in enumerate(c_params)
+            )
+            # A guest argument slot is 32 bits and guest_call_host treats a
+            # value above 4 GiB as a host pointer to mirror. Narrow integer
+            # parameters must therefore be zero-extended from 32 bits: an
+            # int32_t that sign-extends to 0xFFFFFFFFFFFFFFFF would be read as
+            # a host address (Script_RegisterSymbol's argc is -1).
+            arr_init = ", ".join(
+                f"a{i}" if trampoline_param_ctype(pt) == "uintptr_t"
+                else f"(uintptr_t)(uint32_t)a{i}"
+                for i, (pt, _pname) in enumerate(c_params)
+            )
             lines.append(f"{ret_sig} {callee}({pdecl})")
             lines.append("{")
             lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{tramp_idx}u]);")

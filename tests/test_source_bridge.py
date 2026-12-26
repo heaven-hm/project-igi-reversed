@@ -528,5 +528,62 @@ class TestDroppedIgnoredCallArguments(unittest.TestCase):
         )
 
 
+@unittest.skipIf(bridge is None, "gen_src_bridge dependencies (capstone) not installed")
+class TestTrampolineCallAbi(unittest.TestCase):
+    """A non-active callee is called through a permissive `Name()` declaration.
+
+    The caller's argument slots keep their expression type (a global string
+    macro is a 64-bit host pointer, an integer is 32 bits), so the trampoline
+    must declare the promoted host type and the call site must cast each
+    argument to it. Before this rule, AlarmLight_Destroy's Explosion_Spawn call
+    read every stack argument one slot late and passed a guest pointer into
+    Explosion_New's `burn` argument.
+    """
+
+    def test_parameters_use_the_promoted_host_types(self) -> None:
+        self.assertEqual(bridge.trampoline_param_ctype("uint32_t"), "uint32_t")
+        self.assertEqual(bridge.trampoline_param_ctype("int"), "int32_t")
+        self.assertEqual(bridge.trampoline_param_ctype("char"), "int32_t")
+        self.assertEqual(bridge.trampoline_param_ctype("uint8_t"), "int32_t")
+        self.assertEqual(bridge.trampoline_param_ctype("float"), "double")
+        self.assertEqual(bridge.trampoline_param_ctype("char *"), "uintptr_t")
+        self.assertEqual(bridge.trampoline_param_ctype("void *"), "uintptr_t")
+
+    def test_call_arguments_are_cast_to_the_trampoline_types(self) -> None:
+        sigs = {
+            "Explosion_Spawn": (
+                0x00480FE0, "uint32_t",
+                [("uint32_t", f"param{i}") for i in range(16)], None,
+            )
+        }
+        body = ("  Explosion_Spawn(1, 2, 3, 4, 5, 6, 7, 8, 9, 0, string_1009, "
+                "sound, 0x15, 2, 0, 0);\n")
+        out = bridge.marshal_trampoline_call_args(body, "AlarmLight_Destroy", sigs, set())
+        self.assertIn("(uint32_t)(string_1009)", out)
+        self.assertIn("(uint32_t)(sound)", out)
+        self.assertIn("(uint32_t)(1)", out)
+
+    def test_pointer_parameters_are_cast_to_uintptr(self) -> None:
+        sigs = {"BackgroundFX_DrawLines": (0x004B7DB0, "void",
+                                          [("BgLines *", "lines"), ("uint32_t", "count")], None)}
+        body = "  BackgroundFX_DrawLines(((BgLines *)igi_ptr((uintptr_t)((lines)))), 1);\n"
+        out = bridge.marshal_trampoline_call_args(body, "BackgroundFX_DrawShape", sigs, set())
+        self.assertIn("(uintptr_t)(((BgLines *)igi_ptr", out)
+        self.assertIn("(uint32_t)(1)", out)
+
+    def test_active_callees_keep_the_host_pointer_abi(self) -> None:
+        sigs = {"Task_New": (0x004012A0, "uint32_t", [("void *", "parent"), ("int", "type")], None)}
+        body = "  task = Task_New(parent, type);\n"
+        self.assertEqual(
+            bridge.marshal_trampoline_call_args(body, "Caller", sigs, {"Task_New"}), body
+        )
+
+    def test_marshalling_is_idempotent(self) -> None:
+        sigs = {"Task_New": (0x004012A0, "uint32_t", [("void *", "parent"), ("int", "type")], None)}
+        body = "  task = Task_New(parent, type);\n"
+        once = bridge.marshal_trampoline_call_args(body, "Caller", sigs, set())
+        self.assertEqual(bridge.marshal_trampoline_call_args(once, "Caller", sigs, set()), once)
+
+
 if __name__ == "__main__":
     unittest.main()
