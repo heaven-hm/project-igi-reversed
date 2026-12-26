@@ -2572,6 +2572,14 @@ void src_stats_write_report(const char *path)
         "    return v ? (void *)(g_mem + v) : NULL;",
         "}",
         "",
+        "/* A native whose declared return type is a pointer hands back a host pointer;",
+        " * the guest caller receives the 32-bit guest address, so convert it explicitly",
+        " * rather than relying on a truncating integer cast. */",
+        "static inline uint32_t igi_guest_addr(const void *pointer)",
+        "{",
+        "    return (uint32_t)(uintptr_t)pointer;",
+        "}",
+        "",
         "/* A float or double parameter arrives in its stack slot as IEEE bits (4 and 8",
         " * bytes, caller-cleaned); the C body receives it through a bit copy so the host",
         " * ABI never has to agree on an FP register. */",
@@ -2687,7 +2695,7 @@ void src_stats_write_report(const char *path)
             lines.append(f"    {call_str};")
             lines.append("    uint32_t rv = eax;")
         elif is_pointer_ctype(ret_type):
-            lines.append(f"    uint32_t rv = (uint32_t){call_str};")
+            lines.append(f"    uint32_t rv = (uint32_t)igi_guest_addr((const void *)(uintptr_t)({call_str}));")
         elif c_ret in ("_Bool", "uint8_t", "int8_t"):
             lines.append(f"    uint32_t rv = (uint32_t)(uint8_t){call_str};")
         elif c_ret in ("uint16_t", "int16_t"):

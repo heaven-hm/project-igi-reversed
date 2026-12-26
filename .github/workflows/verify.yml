@@ -55,6 +55,7 @@ jobs:
             tests/coverage_registry.py \
             tests/test_coverage_registry.py \
             tests/test_c11_native_coverage.py \
+            tests/test_pointer_return_conversion.py \
             tests/test_verify_sources.py \
             tests/test_generated_retail_sha.py \
             tools/diff_coverage_report.py \
