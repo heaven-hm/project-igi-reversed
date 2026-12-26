@@ -58,7 +58,7 @@ void Lzss_Decompress(void * dataPtr, BitStream * bitStream, uint8_t ** dst)
       } while (intValue5 <= intValue4 + 2);
     }
   }
-  *destination = uintPtr7;
+  *destination = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(uintPtr7))));
   Mem_Free(((void *)igi_ptr((uintptr_t)((alloc)))));
   return;
 
