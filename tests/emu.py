@@ -380,6 +380,13 @@ class Emu:
         if resp != "OK":
             raise RuntimeError(f"RESET failed: {resp}")
 
+    def scratch_top(self) -> int:
+        """Current guest scratch bump pointer; a native must leave it where it found it."""
+        resp = self._cmd("SCRATCHTOP")
+        if not resp.startswith("VAL "):
+            raise RuntimeError(f"SCRATCHTOP failed: {resp}")
+        return int(resp.split()[1], 16)
+
     def watchdog_ms(self) -> int:
         """Configured CPU-time budget per differential call (IGI_DIFFTEST_WATCHDOG_MS)."""
         resp = self._cmd("WATCHDOG")

@@ -2669,6 +2669,7 @@ void src_stats_write_report(const char *path)
         lines.append("    }")
         lines.append("    uint32_t saved_esp = c->r[4];")
         lines.append("    c->r[4] = esp;")
+        lines.append("    uint32_t scratch_mark = scratch_top_address();")
         if addr in DIAG_HOOKS:
             # The same entry diagnostic the recompiled guest body emits, so the log does
             # not depend on whether this function runs as C11 or from the guest.
@@ -2702,6 +2703,7 @@ void src_stats_write_report(const char *path)
             lines.append(f"    uint32_t rv = (uint32_t)(uint16_t){call_str};")
         else:
             lines.append(f"    uint32_t rv = (uint32_t){call_str};")
+        lines.append("    scratch_release(scratch_mark);")
         lines.append("    c->r[4] = saved_esp;")
         lines.append(f"    *ret = ((uint64_t)({dispatch_return_esp(stdcall_pop_bytes.get(name, 0))}) << 32) | rv;")
         lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) src_stats_ok({meta_idx}u);")

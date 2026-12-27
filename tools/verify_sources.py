@@ -45,7 +45,7 @@ TYPE_NAMES = {
 # new name appearing here is a failure until it is classified.
 EXTERNAL_CALLS = {
     # Runtime guest-memory allocator (runtime/src/memory.c).
-    "scratch_alloc",
+    "scratch_alloc", "scratch_top_address",
     # Inline guest-memory helper declared in src/us_guest_types.h.
     "us_guest_read_u32_global",
     # Runtime guest-stack frame helpers and native-method entry logging hook
