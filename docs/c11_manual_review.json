@@ -27072,6 +27072,169 @@
    "accepted": true,
    "reviewer": "Particle-1 (AI agent, Capy) - x87 ledger lane",
    "reviewed_at": "2026-12-25"
+  },
+  "Camera_Open": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_Camera_Open.py seeds the first free 6-byte TaskEvent record at 0x0054F9F0 and the camera event byte, calls the body with no arguments and compares the record and the event slot against retail; the task list address is then checked to be a guest address inside the C11 heap.",
+   "limitations": [
+    "The task list address is a heap block the two arenas cannot share, so the fixture asserts it is a guest address in the C11 heap instead of comparing it with retail."
+   ],
+   "notes": "the QTaskList_New result is stored through igi_guest_addr so 0x00A54690 holds the guest address of the list.",
+   "observables": [
+    "the TaskEvent record at 0x0054F9F0 and the event byte 0x00548644 versus retail",
+    "the stored task list address is a guest address in the C11 heap with capacity 0x100"
+   ],
+   "oracle_provenance": "US retail 0x004D9810: push 0; call 0x004017C0 (TaskEvent_Alloc); push 0x100; mov byte [0x00548644], al; call 0x004C1800 (QTaskList_New); add esp, 8; mov dword [0x00A54690], eax; ret.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-27",
+   "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
+   "side_effects": [
+    "allocates the camera event record",
+    "creates the 0x100-slot camera task list"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_Camera_Open.py::test_Camera_Open_creates_the_event_and_task_list",
+   "test_result": "1 dedicated case passed against the US retail oracle on this head."
+  },
+  "Frame_Reset": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_Frame_Reset.py seeds the 0x006E5B98 frame cursor with 0xDEADBEEF, calls the body with no arguments, compares the slot against retail and asserts the stored word is the guest address 0x00684118.",
+   "limitations": [
+    "One call; the cursor slot is the only state the body touches."
+   ],
+   "notes": "the cursor store now converts the arena address through igi_guest_addr instead of truncating the host pointer.",
+   "observables": [
+    "the 0x006E5B98 slot after the call versus retail",
+    "the stored word equals the guest address 0x00684118"
+   ],
+   "oracle_provenance": "US retail 0x004977F0: mov dword [0x006E5B98], 0x00684118; ret. The frame arena cursor is reset to the arena base.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-27",
+   "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
+   "side_effects": [
+    "writes the frame arena cursor 0x006E5B98"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_Frame_Reset.py::test_Frame_Reset",
+   "test_result": "1 dedicated case passed against the US retail oracle on this head."
+  },
+  "Mem_Init": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_Mem_Init.py calls the body with no arguments and compares every page the body writes against retail, including the two relinked allocator list words at 0x00A960F0 and 0x00A960F8.",
+   "limitations": [
+    "One call is swept with default (zeroed) surrounding state."
+   ],
+   "notes": "both allocator list links now store the guest address of their target through igi_guest_addr.",
+   "observables": [
+    "the allocator list words 0x00A960F0/0x00A960F4/0x00A960F8 versus retail",
+    "every page the body and Mem_SetDefaultMode touch, compared by the harness's effect check"
+   ],
+   "oracle_provenance": "US retail 0x004B0BA0: mov dword [0x00A960F0], 0x00A960F4; mov dword [0x00A960F8], 0x00A960F0; mov dword [0x00A960F4], 0; mov byte [0x009422FC], 1; call 0x004B0D40 (Mem_SetDefaultMode); mov dword [0x00A960E0], 0x10; ret.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-27",
+   "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
+   "side_effects": [
+    "links the allocator block list",
+    "sets the memory mode flag",
+    "calls Mem_SetDefaultMode"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_Mem_Init.py::test_Mem_Init",
+   "test_result": "1 dedicated case passed against the US retail oracle on this head."
+  },
+  "RenderQueue_Add": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_RenderQueue_Add.py seeds a self-referential queue table at 0x00BCABE4 and a node buffer, calls the body for queue 0 and compares the node's first word and the queue slot against retail.",
+   "limitations": [
+    "One call with the default zeroed surrounding state."
+   ],
+   "notes": "the queue slot now stores the node through igi_guest_addr so the slot holds the guest address of the node.",
+   "observables": [
+    "the node's first word and the queue slot versus retail",
+    "every page the body touches, compared by the harness's effect check"
+   ],
+   "oracle_provenance": "US retail 0x004978B0: mov eax, [esp+4]; mov ecx, [0x00BCABE4]; lea eax, [eax+eax*2]; mov edx, [ecx+eax*4]; lea eax, [ecx+eax*4]; mov ecx, [esp+8]; mov [ecx], edx; mov [eax], ecx; ret. The slot at 0x00BCABE4 + index*0xC receives the node and the node's first word receives the slot's previous head.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-27",
+   "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
+   "side_effects": [
+    "writes the node's first word",
+    "writes the queue slot"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_RenderQueue_Add.py::test_RenderQueue_Add",
+   "test_result": "1 dedicated case passed against the US retail oracle on this head."
+  },
+  "Script_InitSymbols": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_Script_InitSymbols.py calls the body with no arguments, compares the twelve list link words at 0x00A43E8C..0x00A43EB8 against retail and then checks the stored symbol table address is a guest address in the C11 heap with capacity 4,999.",
+   "limitations": [
+    "The symbol table address is a heap block the two arenas cannot share, so the fixture asserts it is a guest address in the C11 heap instead of comparing it with retail."
+   ],
+   "notes": "the SymbolTable_Create result and all six list links are stored through igi_guest_addr, so the globals hold guest addresses.",
+   "observables": [
+    "the list link words 0x00A43EA0/0x00A43EA8, 0x00A43EB0/0x00A43EB8 and 0x00A43E90/0x00A43E98 versus retail",
+    "the counter words 0x00A43EAC and 0x00A43E8C versus retail",
+    "the stored symbol table address is a guest address in the C11 heap with capacity 4999"
+   ],
+   "oracle_provenance": "US retail 0x004BACD0: push 0x1387; call 0x004C0360 (SymbolTable_Create); mov dword [0x00A43E88], eax; xor eax, eax; add esp, 4; mov dword [0x00A43EAC], eax; mov dword [0x00A43E8C], eax; mov dword [0x00A43EA0], 0x00A43EA4; mov dword [0x00A43EA8], 0x00A43EA0; mov dword [0x00A43EA4], eax; mov dword [0x00A43EB0], 0x00A43EB4; mov dword [0x00A43EB8], 0x00A43EB0; mov dword [0x00A43EB4], eax; mov dword [0x00A43E90], 0x00A43E94; mov dword [0x00A43E98], 0x00A43E90; mov dword [0x00A43E94], eax; ret.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-27",
+   "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
+   "side_effects": [
+    "creates the script symbol table",
+    "links the three reference lists"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_Script_InitSymbols.py::test_Script_InitSymbols_links_the_symbol_lists",
+   "test_result": "1 dedicated case passed against the US retail oracle on this head."
+  },
+  "Sky_Init": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_Sky_Init.py calls the body with no arguments after seeding the sky model table and compares the stored model pointer and the pages the body touches against retail.",
+   "limitations": [
+    "One call with zeroed argument state; the stored model address is a heap block, so the harness compares the effect pages rather than the pointer value."
+   ],
+   "notes": "the VirModel_Add result is now stored through igi_guest_addr, so 0x00A84570 holds the guest address of the model.",
+   "observables": [
+    "every page the body and VirModel_Add touch, compared by the harness's effect check",
+    "the return value versus retail"
+   ],
+   "oracle_provenance": "US retail 0x0052D420: push 0x0054F72C; call 0x004CEBA0 (VirModel_Add); add esp, 4; mov dword [0x00A84570], eax; ret.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-27",
+   "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
+   "side_effects": [
+    "creates the sky model",
+    "stores its address at 0x00A84570"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_Sky_Init.py::test_Sky_Init",
+   "test_result": "1 dedicated case passed against the US retail oracle on this head."
+  },
+  "TransparencyList_Render": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_TransparencyList_Render.py seeds the transparency list at 0x00B10000, a two-slot render queue at 0x00B20000 with count 2, both pass handles and the frame cursor at the arena base, then compares the list, the queue, the frame records and the render globals against retail.",
+   "limitations": [
+    "The list body is zeroed, so only the iteration words at +0x6C..+0x78 are exercised."
+   ],
+   "notes": "the two list link stores at 0x00A8462C and 0x00A84630 now convert the pointer through igi_guest_addr, so both globals hold the guest address of the list slot.",
+   "observables": [
+    "the render queue slots, the frame records and the render globals versus retail",
+    "the two list words cleared through the stored links versus retail"
+   ],
+   "oracle_provenance": "US retail 0x00532140: push esi; push 0x10; call 0x00497800 (Frame_Alloc); mov ecx, [0x00C28F90]; mov esi, [esp+0xC]; push eax; push 0; mov [eax+4], ecx; mov [eax+0xC], esi; call 0x004978B0 (RenderQueue_Add); then a second Frame_Alloc record stamped with 0x00C28F94 and queued at [0x00BCABE0]-1; then mov ecx, [esi+0x74] -> [0x00A84620]; lea eax, [esi+0x70]; mov edx, [esi+0x78] -> [0x00A84624]; add esi, 0x6C; mov [0x00A8462C], eax; mov [0x00A84630], esi; mov dword [eax], 0; mov eax, [0x00A84630]; add esp, 0x18; mov dword [eax], 0; pop esi; ret.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-27",
+   "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
+   "side_effects": [
+    "bumps two frame records",
+    "queues both",
+    "clears the two list link words"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_TransparencyList_Render.py::test_TransparencyList_Render",
+   "test_result": "1 dedicated case passed against the US retail oracle on this head."
   }
  },
  "reviewed_at": "2026-12-25",
