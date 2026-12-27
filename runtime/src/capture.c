@@ -34,6 +34,23 @@ static uint32_t dump_fn;
 static unsigned every = 200, count = 4, skip, calls, written;
 static double min_us;
 
+/* IGI_LIVE_TRACE=PREFIX[:MAX_TOTAL[:PER_FN[:STRIDE[:AFTER_MS]]]] records the entry
+ * state of sampled active native calls during a real, scripted live run. The
+ * recorded files use the IGTD format below; tools/live_state_trace.py turns them
+ * into the compact committed corpus that the offline Unicorn differential
+ * replays without launching the game. Each sample runs the native once inside
+ * the hook so the live C11 result is recorded beside the state; the adapter is
+ * told the call already ran. */
+static char live_prefix[900];
+static char live_meta_path[1000];
+static char live_only[1024];
+static unsigned live_max_total = 80, live_per_fn = 2, live_stride = 2000, live_after_ms = 10000;
+static unsigned live_written;
+static int live_enabled, live_busy;
+static uint32_t *live_calls, *live_kept;
+static double live_started_ms;
+static FILE *live_meta;
+
 /* IGI_NATIVE_CHECK: run the native and the recompiled version from the same
  * guest state and log the differences. The recompiled result is kept. Initial
  * rollback top; see grow_snapshot for why it may grow. */
@@ -52,10 +69,11 @@ static void wr(FILE *f, uint32_t v)
 }
 
 /* Writes the state (guest memory at mem, registers of c with esp, ecx, eax). */
-static void write_capture(uint32_t fn, const uint8_t *mem, const Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax)
+static void write_capture_named(const char *base, unsigned serial, uint32_t fn, const uint8_t *mem,
+                                const Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax)
 {
-    char path[1000];
-    snprintf(path, sizeof(path), "%s_%u.bin", prefix, written++);
+    char path[1200];
+    snprintf(path, sizeof(path), "%s_%u.bin", base, serial);
     FILE *f = fopen(path, "wb");
     if (!f) {
         rt_log_cat(RT_CAT_NATIVE, RT_LOG_INFO, "capture: cannot write %s", path);
@@ -103,11 +121,164 @@ static void write_capture(uint32_t fn, const uint8_t *mem, const Ctx *c, uint32_
     rt_log_cat(RT_CAT_NATIVE, RT_LOG_INFO, "capture: %s (%08X call %u, %u pages, esp %08X)", path, fn, calls, pages, esp);
 }
 
+static void write_capture(uint32_t fn, const uint8_t *mem, const Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax)
+{
+    write_capture_named(prefix, written++, fn, mem, c, esp, ecx, eax);
+}
+
 static double now_us(void)
 {
     struct timespec ts;
     clock_gettime(CLOCK_MONOTONIC, &ts);
     return (double)ts.tv_sec * 1e6 + (double)ts.tv_nsec * 1e-3;
+}
+
+/* Compact live capture: the IGTD header plus only the pages a replay can need
+ * -- the image's static data window, the call's stack window and a window
+ * around each pointer argument. A full-memory capture at gameplay is ~64 MiB
+ * per call and would make the committed corpus and the capture run unusable;
+ * the offline builder discovers any missing page from the oracle's stray-read
+ * diagnostic and drops cases whose state is genuinely incomplete. */
+static uint8_t live_page_seen[1u << 18];   /* 1 GiB / 4 KiB pages */
+
+static uint32_t live_emit_page(FILE *f, uint32_t address, uint32_t *page_count)
+{
+    address &= ~4095u;
+    if (address < GUEST_NULL_GUARD || address + 4096u > g_guest_mem_size)
+        return 0;
+    uint32_t slot = address >> 12;
+    if (live_page_seen[slot])
+        return 0;
+    live_page_seen[slot] = 1;
+    wr(f, address);
+    wr(f, 4096);
+    fwrite(g_mem + address, 4096, 1, f);
+    (*page_count)++;
+    return 1;
+}
+
+static void write_live_capture(const char *base, unsigned serial, uint32_t fn, const Ctx *c,
+                               uint32_t esp, uint32_t ecx, uint32_t eax, const SrcFuncMeta *meta)
+{
+    char path[1200];
+    snprintf(path, sizeof(path), "%s_%u.bin", base, serial);
+    FILE *f = fopen(path, "wb");
+    if (!f) {
+        rt_log_cat(RT_CAT_NATIVE, RT_LOG_INFO, "live-trace: cannot write %s", path);
+        return;
+    }
+    uint32_t r[8];
+    memcpy(r, c->r, sizeof(r));
+    r[0] = eax;
+    r[1] = ecx;
+    r[4] = esp;
+    wr(f, 0x44544749u);
+    wr(f, 2);
+    wr(f, fn);
+    wr(f, esp);
+    wr(f, c->fcw);
+    wr(f, c->ftop);
+    wr(f, c->fsw);
+    for (int index = 0; index < 8; index++)
+        wr(f, r[index]);
+    fwrite(c->st, 8, 8, f);
+    memset(live_page_seen, 0, sizeof(live_page_seen));
+    static const uint8_t zero[4096];
+    uint32_t pages = 0;
+    for (uint32_t address = 0x00530000u; address < 0x00C40000u; address += 4096u) {
+        if (address + 4096u > g_guest_mem_size)
+            break;
+        if (memcmp(g_mem + address, zero, 4096) != 0)
+            live_emit_page(f, address, &pages);
+    }
+    uint32_t stack_lo = (esp - 0x400u) & ~4095u;
+    for (uint32_t address = stack_lo; address <= (esp + 0x400u); address += 4096u)
+        live_emit_page(f, address, &pages);
+    for (uint32_t index = 0; meta && index < meta->nargs && index < 8u; index++) {
+        uint32_t argument = RD32(esp + 4u + 4u * index);
+        int is_pointer = ((meta->arg_is_ptr >> index) & 1u) != 0u;
+        if (!is_pointer && !(argument >= 0x02000000u && argument < 0x40000000u))
+            continue;
+        if (argument < GUEST_NULL_GUARD || argument + 4096u > g_guest_mem_size)
+            continue;
+        uint32_t page = argument & ~4095u;
+        live_emit_page(f, page, &pages);
+        live_emit_page(f, page + 4096u, &pages);
+    }
+    wr(f, 0);
+    wr(f, 0);
+    for (uint32_t thunk = THUNK_BASE; thunk < THUNK_BASE + THUNK_MAX * THUNK_STRIDE; thunk += THUNK_STRIDE) {
+        const char *name = thunk_name(thunk);
+        if (strcmp(name, "?") == 0)
+            break;
+        uint32_t length = (uint32_t)strlen(name);
+        wr(f, thunk);
+        wr(f, length);
+        fwrite(name, 1, length, f);
+    }
+    wr(f, 0);
+    fclose(f);
+    rt_log_cat(RT_CAT_NATIVE, RT_LOG_INFO, "live-trace: %s (%08X %s, %u pages, esp %08X)",
+               path, fn, meta && meta->name ? meta->name : "?", pages, esp);
+}
+
+static int live_name_allowed(const char *name)
+{
+    if (!live_only[0] || !name)
+        return 1;
+    const char *cursor = live_only;
+    size_t length = strlen(name);
+    while (*cursor) {
+        const char *comma = strchr(cursor, ',');
+        size_t token_length = comma ? (size_t)(comma - cursor) : strlen(cursor);
+        if (token_length == length && strncmp(cursor, name, length) == 0)
+            return 1;
+        if (!comma)
+            break;
+        cursor = comma + 1;
+    }
+    return 0;
+}
+
+/* Runs the sampled native here after dumping its entry state, so a single live
+ * pass records both the real gameplay state and the C11 result observed on it.
+ * Returns -1 to let the adapter run the call itself. */
+static int live_hook(uint32_t fn, Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_t *ret)
+{
+    if (!live_enabled || live_busy || live_written >= live_max_total)
+        return -1;
+    if (rt_config_exec_mode() == RT_EXEC_ORIGINAL || !g_igi_src_native)
+        return -1;
+    if (now_us() * 1e-3 - live_started_ms < (double)live_after_ms)
+        return -1;
+    const SrcFuncMeta *meta = src_active_lookup(fn);
+    if (!meta || meta->nargs > 8u || !live_name_allowed(meta->name))
+        return -1;
+    if (!live_calls) {
+        live_calls = calloc(g_src_active_meta_count ? g_src_active_meta_count : 1u, sizeof(uint32_t));
+        live_kept = calloc(g_src_active_meta_count ? g_src_active_meta_count : 1u, sizeof(uint32_t));
+        if (!live_calls || !live_kept)
+            return -1;
+    }
+    uint32_t idx = (uint32_t)(meta - g_src_active_meta);
+    uint32_t seen = ++live_calls[idx];
+    if (live_kept[idx] >= live_per_fn)
+        return -1;
+    if (seen != 1u && (seen - 1u) % live_stride != 0u)
+        return -1;
+    unsigned serial = live_written++;
+    live_kept[idx]++;
+    write_live_capture(live_prefix, serial, fn, c, esp, ecx, eax, meta);
+    live_busy = 1;
+    uint64_t result = rt_call_indirect(c, fn, esp, ecx, eax);
+    live_busy = 0;
+    if (live_meta) {
+        fprintf(live_meta, "%u\t%08X\t%s\t%08X\t%08X\n", serial, fn, meta->name,
+                (uint32_t)result, (uint32_t)(result >> 32));
+        fflush(live_meta);
+    }
+    *ret = result;
+    return 1;
 }
 
 /* Returns -1 (continue) or 1 when the call ran here (IGI_NATIVE_DUMP_MIN_US: the
@@ -273,6 +444,40 @@ static int hook(uint32_t fn, Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, u
 
 void capture_init(void)
 {
+    const char *live = getenv("IGI_LIVE_TRACE");
+    if (live && *live) {
+        snprintf(live_prefix, sizeof(live_prefix), "%s", live);
+        char *lp = strchr(live_prefix, ':');
+        if (lp) {
+            *lp++ = 0;
+            live_max_total = (unsigned)strtoul(lp, &lp, 10);
+            if (*lp == ':') {
+                live_per_fn = (unsigned)strtoul(lp + 1, &lp, 10);
+                if (*lp == ':') {
+                    live_stride = (unsigned)strtoul(lp + 1, &lp, 10);
+                    if (*lp == ':')
+                        live_after_ms = (unsigned)strtoul(lp + 1, NULL, 10);
+                }
+            }
+        }
+        if (!live_max_total)
+            live_max_total = 1;
+        if (!live_per_fn)
+            live_per_fn = 1;
+        if (!live_stride)
+            live_stride = 1;
+        const char *only = getenv("IGI_LIVE_TRACE_ONLY");
+        if (only && *only)
+            snprintf(live_only, sizeof(live_only), "%s", only);
+        snprintf(live_meta_path, sizeof(live_meta_path), "%s.meta", live_prefix);
+        live_meta = fopen(live_meta_path, "w");
+        live_started_ms = now_us() * 1e-3;
+        live_enabled = 1;
+        g_native_hook = live_hook;
+        rt_log_cat(RT_CAT_NATIVE, RT_LOG_INFO,
+                   "live-trace: sampling up to %u entry states (%u per function, stride %u, after %u ms) into %s_N.bin",
+                   live_max_total, live_per_fn, live_stride, live_after_ms, live_prefix);
+    }
     const char *k = getenv("IGI_NATIVE_CHECK");
     if (k && atoi(k) > 0) {
         char *p;
