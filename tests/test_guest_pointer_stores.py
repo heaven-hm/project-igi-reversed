@@ -7,6 +7,8 @@ conversion (same class as Lzss_Decompress and GFXCapsViewer_GetCaps).
 """
 from __future__ import annotations
 
+import sys
+
 import pytest
 
 from pathlib import Path
@@ -76,3 +78,40 @@ def test_pointer_store_uses_explicit_guest_conversion(
     text = (ROOT / relative).read_text()
     assert conversion in text, f"{relative} does not convert the stored host pointer"
     assert raw not in text, f"{relative} stores a raw host pointer: {raw}"
+
+
+LINK_INITIALISERS = (
+    "src/core/File_Init.c",
+    "src/mem/Mem_Init.c",
+    "src/model/Model_Init.c",
+    "src/misc/Frame_Reset.c",
+    "src/script/Script_InitSymbols.c",
+)
+
+
+@pytest.mark.parametrize("relative", LINK_INITIALISERS)
+def test_global_link_initialisers_pass_the_bridge_safety_check(relative: str) -> None:
+    """These bodies must stay in the active set after the pointer-store conversion.
+
+    Wrapping ``&globalData_X`` directly in ``igi_guest_addr`` trips the bridge's
+    untyped-global-arith rule and silently drops the native from the dispatch table
+    (active count 2,862 -> 2,857). The link target is bound to a local first so the
+    conversion sees a plain value.
+    """
+    sys.path.insert(0, str(ROOT / "tools"))
+    try:
+        import gen_src_bridge
+    except Exception as exc:  # pragma: no cover - dependency gap, not a regression
+        pytest.skip(f"gen_src_bridge dependencies unavailable: {exc}")
+    parsed = gen_src_bridge.parse_src_signature(ROOT / relative)
+    assert parsed and parsed[0] is not None, f"{relative} could not be parsed"
+    _, _, _, return_type, _name, params, body = parsed
+    ok, reason = gen_src_bridge.src_body_is_safe(
+        {"gate": "PASS", "verification": "callgraph"},
+        return_type,
+        params,
+        body,
+        evidence={"gate_value": "PASS"},
+        relaxed_verified=True,
+    )
+    assert ok, f"{relative} would drop out of the active set: {reason}"
