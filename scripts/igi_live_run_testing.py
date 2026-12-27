@@ -36,22 +36,105 @@ sys.path.insert(0, str(REPO / "tools"))
 base = importlib.import_module("lldb_mode_test")
 
 DEFAULT_CONFIG = REPO / "scripts" / "config.ini"
-DEFAULT_PLAN = [
-    {"type": "wait", "seconds": 6},
-    {"type": "key", "key": "escape", "hold": 0.1},
-    {"type": "wait", "seconds": 1},
-    {"type": "key", "key": "w", "hold": 0.5},
-    {"type": "key", "key": "a", "hold": 0.5},
-    {"type": "key", "key": "s", "hold": 0.5},
-    {"type": "key", "key": "d", "hold": 0.5},
-    {"type": "key", "key": "up", "hold": 0.3},
-    {"type": "key", "key": "left", "hold": 0.3},
-    {"type": "key", "key": "down", "hold": 0.3},
-    {"type": "key", "key": "right", "hold": 0.3},
-    {"type": "key", "key": "e", "hold": 0.2},
-    {"type": "mouse", "button": "lmb", "x": 640, "y": 360, "clicks": 1},
-    {"type": "mouse", "button": "rmb", "x": 640, "y": 360, "clicks": 1},
-]
+# Gameplay seconds held per level by the live gate (inside the 60-120 s soak band).
+SOAK_SECONDS = 90
+# Scancodes the retail executable asks Game_CheatKeyDown/Game_CheatKeyPressed
+# about: 0x43 (F9, Flow_RunHandler), 0x58 (F12, Game_RunHandler), 0x44 (F10,
+# Human_printf), 0x37 (keypad *), 0x21 (F, keypad /), 0x4E/0x4A (keypad +/-),
+# 0x9C (keypad enter).  Both accessors also require LCTRL (0x1D) and LSHIFT
+# (0x2A) held while the key is down.
+CHEAT_KEYS = ("f9", "f10", "f12", "num_mul", "f", "num_plus", "num_minus", "num_enter")
+
+
+def _movement_cycle(hold: float = 1.2) -> list[dict]:
+    """Sustained strafing/walking plus a flight of arrow-key camera turns."""
+    plan: list[dict] = []
+    for key in ("w", "a", "s", "d"):
+        plan.append({"type": "key", "key": key, "hold": hold})
+        plan.append({"type": "wait", "seconds": 0.3})
+    for key in ("up", "left", "down", "right"):
+        plan.append({"type": "key", "key": key, "hold": 0.6})
+    return plan
+
+
+def _diagonal_cycle(hold: float = 1.2) -> list[dict]:
+    """Diagonal WASD holds: w+d, w+a, s+d, s+a (two keys held together)."""
+    return [{"type": "chord", "keys": list(pair), "hold": hold, "taps": []}
+            for pair in (("w", "d"), ("w", "a"), ("s", "d"), ("s", "a"))]
+
+
+def _strafe_fire(key: str = "a", hold: float = 1.6, shots: int = 3) -> list[dict]:
+    """Strafe while firing a burst, finishing with an aim (RMB) pulse."""
+    return [{"type": "chord", "keys": [key], "hold": hold,
+             "taps": ["lmb"] * shots + ["rmb"]}]
+
+
+def _aim_burst(hold: float = 2.4) -> list[dict]:
+    """A longer aim window with two LMB bursts: RMB, LMB x4, RMB, LMB x4."""
+    return [{"type": "chord", "keys": ["w"], "hold": hold,
+             "taps": ["rmb", "lmb", "lmb", "lmb", "lmb", "rmb", "lmb", "lmb", "lmb", "lmb"]}]
+
+
+def _firing_burst(shots: int = 6) -> list[dict]:
+    """A rapid LMB burst followed by an aim (RMB) tap."""
+    plan: list[dict] = []
+    for _ in range(shots):
+        plan.append({"type": "mouse", "button": "lmb", "x": 640, "y": 360, "clicks": 1})
+        plan.append({"type": "wait", "seconds": 0.12})
+    plan.append({"type": "mouse", "button": "rmb", "x": 640, "y": 360, "clicks": 1})
+    plan.append({"type": "wait", "seconds": 0.5})
+    return plan
+
+
+def _cheat_combo() -> list[dict]:
+    """Hold LCTRL+LSHIFT and tap every cheat key while both modifiers are down."""
+    return [{
+        "type": "combo",
+        "modifiers": ["lctrl", "lshift"],
+        "keys": list(CHEAT_KEYS),
+        "hold": 2.0,
+        "tap": 0.12,
+    }]
+
+
+def _soak_plan(settle: float = 6.0) -> list[dict]:
+    """Default plan: >60 s of human-like gameplay actions after the settle.
+
+    Straight and diagonal movement, strafe-while-firing, aim windows with LMB
+    bursts, crouch, reload/weapon switches mid-fight, and the cheat combo.
+    """
+    plan: list[dict] = [
+        {"type": "wait", "seconds": settle},
+        {"type": "key", "key": "escape", "hold": 0.1},
+        {"type": "wait", "seconds": 1.0},
+    ]
+    for _ in range(2):
+        plan += _movement_cycle()
+        plan += _diagonal_cycle()
+        plan += _firing_burst()
+        plan += _strafe_fire("a")
+        plan += _strafe_fire("d")
+        plan.append({"type": "wait", "seconds": 2.0})
+    plan += [
+        {"type": "key", "key": "c", "hold": 0.9},
+        {"type": "wait", "seconds": 0.2},
+        {"type": "key", "key": "r", "hold": 0.15},
+        {"type": "key", "key": "2", "hold": 0.15},
+        {"type": "key", "key": "1", "hold": 0.15},
+        {"type": "key", "key": "e", "hold": 0.2},
+    ]
+    plan += _aim_burst()
+    plan += _cheat_combo()
+    plan += _firing_burst()
+    plan += _movement_cycle()
+    plan += _diagonal_cycle()
+    plan += _strafe_fire("d")
+    plan += _aim_burst()
+    plan.append({"type": "key", "key": "escape", "hold": 0.1})
+    return plan
+
+
+DEFAULT_PLAN = _soak_plan()
 KEY_CODES = {"escape": 53, "up": 126, "down": 125, "left": 123, "right": 124,
              "space": 49, "return": 36, "tab": 48, "shift": 56}
 _INPUT_LOCK = threading.Lock()
@@ -87,14 +170,43 @@ def parse_levels(spec: list[str]) -> list[int]:
     return out
 
 
+def parse_chord(spec: str) -> dict:
+    """Parse a [moves] line: ``keys=w,d; hold=1.2; taps=lmb,lmb,rmb``."""
+    chord = {"type": "chord", "keys": [], "taps": [], "hold": 1.0}
+    for field in spec.split(";"):
+        if "=" not in field:
+            continue
+        name, value = (part.strip() for part in field.split("=", 1))
+        if name == "hold":
+            chord["hold"] = float(value)
+        elif name in ("keys", "taps"):
+            chord[name] = split_list(value)
+    return chord
+
+
 def plan_from_config(cp: configparser.ConfigParser) -> list[dict]:
     settle = cp.getfloat("input", "settle", fallback=6.0)
     order = split_list(cp.get("input", "order", fallback=""))
     holds = cp["hold"] if cp.has_section("hold") else {}
     mouse = cp["mouse"] if cp.has_section("mouse") else {}
+    moves = cp["moves"] if cp.has_section("moves") else {}
     plan: list[dict] = [{"type": "wait", "seconds": settle}]
     for item in order:
-        if item in mouse:
+        if item == "wait":
+            plan.append({"type": "wait", "seconds": float(holds.get("wait", 1.0))})
+        elif item == "combo":
+            plan.append({
+                "type": "combo",
+                "modifiers": split_list(cp.get("input", "cheat_modifiers", fallback="lctrl, lshift")),
+                "keys": split_list(cp.get("input", "cheat_keys", fallback=",".join(CHEAT_KEYS))),
+                "hold": cp.getfloat("input", "combo_hold", fallback=2.0),
+                "tap": cp.getfloat("input", "combo_tap", fallback=0.12),
+            })
+            plan.append({"type": "wait", "seconds": 0.3})
+        elif item in moves:
+            plan.append(parse_chord(moves[item]))
+            plan.append({"type": "wait", "seconds": 0.25})
+        elif item in mouse:
             x, y, clicks = (int(v) for v in mouse[item].split(","))
             plan.append({"type": "mouse", "button": item, "x": x, "y": y, "clicks": clicks})
         else:
@@ -105,6 +217,60 @@ def plan_from_config(cp: configparser.ConfigParser) -> list[dict]:
 
 def load_plan(path: Path | None) -> list[dict]:
     return list(DEFAULT_PLAN) if path is None else json.loads(path.read_text())
+
+
+TRACE_LOGGING_KEYS = {
+    "enabled": "true",
+    "level": "trace",
+    "native_methods": "true",
+    "native_calls": "true",
+}
+
+
+def ensure_trace_logging(ini: Path) -> None:
+    """Force the [logging] keys the live leg reads into the run's ini copy.
+
+    The hybrid leg is only useful if the level log carries the runtime's own
+    diagnostics and the C11 native stream: enabled=true, level=trace,
+    native_methods=true, native_calls=true.  Comments and unrelated keys stay
+    as they are; missing keys are appended to the [logging] section.
+    """
+    lines = ini.read_text().splitlines(keepends=True)
+    out: list[str] = []
+    seen: set[str] = set()
+    section = None
+    logging_header = None
+    logging_insert = None
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("[") and stripped.endswith("]"):
+            if section == "logging" and logging_insert is None:
+                logging_insert = len(out)
+            section = stripped[1:-1].strip().lower()
+            if section == "logging" and logging_header is None:
+                logging_header = len(out)
+            out.append(line)
+            continue
+        if section == "logging":
+            match = re.match(r"^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=", line)
+            if match and match.group(1).lower() in TRACE_LOGGING_KEYS:
+                key = match.group(1).lower()
+                out.append(f"{key} = {TRACE_LOGGING_KEYS[key]}\n")
+                seen.add(key)
+                continue
+        out.append(line)
+    if section == "logging" and logging_insert is None:
+        logging_insert = len(out)
+    missing = [f"{key} = {value}\n" for key, value in TRACE_LOGGING_KEYS.items()
+               if key not in seen]
+    if logging_header is None:
+        out.append("\n[logging]\n" + "".join(missing))
+    elif missing:
+        index = logging_insert
+        while index > logging_header + 1 and not out[index - 1].strip():
+            index -= 1
+        out[index:index] = missing
+    ini.write_text("".join(out))
 
 
 # ---- input injection ----------------------------------------------------------
@@ -159,7 +325,11 @@ def send_mouse(button: str, x: int, y: int, clicks: int) -> bool:
 
 KEY_QUARTZ = {"escape": 53, "w": 13, "a": 0, "s": 1, "d": 2, "e": 14,
               "up": 126, "down": 125, "left": 123, "right": 124,
-              "space": 49, "return": 36, "tab": 48, "shift": 56}
+              "space": 49, "return": 36, "tab": 48, "shift": 56,
+              "1": 18, "2": 19, "3": 20, "c": 8, "q": 12, "f": 3,
+              "lshift": 56, "rshift": 60, "lctrl": 59, "rctrl": 62,
+              "f9": 101, "f10": 109, "f12": 111,
+              "num_mul": 67, "num_plus": 69, "num_minus": 78, "num_enter": 76}
 
 
 def child_pid(parent: int) -> int | None:
@@ -278,6 +448,38 @@ def deliver(action: dict, target_pid: int | None) -> str:
                 return f"key:{action['key']}:pid-ok"
             ok = send_key(action["key"], hold)
             return f"key:{action['key']}:{'ok' if ok else 'fail'}"
+        if kind == "combo":
+            modifiers = action.get("modifiers", [])
+            hold = float(action.get("hold", 2.0))
+            threads = [threading.Thread(target=send_key, args=(mod, hold)) for mod in modifiers]
+            for thread in threads:
+                thread.start()
+            time.sleep(0.2)
+            ok = True
+            for key in action.get("keys", []):
+                ok = send_key(key, float(action.get("tap", 0.12))) and ok
+            for thread in threads:
+                thread.join()
+            return f"combo:{'+'.join(modifiers)}:{'ok' if ok else 'fail'}"
+        if kind == "chord":
+            keys = action.get("keys", [])
+            hold = float(action.get("hold", 1.0))
+            threads = [threading.Thread(target=send_key, args=(key, hold)) for key in keys]
+            for thread in threads:
+                thread.start()
+            time.sleep(0.15)
+            taps = action.get("taps", [])
+            spacing = max(hold / (len(taps) + 1), 0.05)
+            ok = True
+            for tap in taps:
+                if tap in ("lmb", "rmb", "mmb"):
+                    ok = send_mouse(tap, 640, 360, 1) and ok
+                else:
+                    ok = send_key(tap, 0.1) and ok
+                time.sleep(spacing)
+            for thread in threads:
+                thread.join()
+            return f"chord:{'+'.join(keys)}:{'ok' if ok else 'fail'}"
         if kind == "text":
             ok = osascript(f'tell application "System Events" to keystroke "{action["value"]}"')
             return f"text:{action['value']}:{'ok' if ok else 'fail'}"
@@ -288,8 +490,16 @@ def deliver(action: dict, target_pid: int | None) -> str:
     return ""
 
 
-DIK = {"escape": "01", "w": "11", "a": "1E", "s": "1F", "d": "20", "e": "12",
-       "up": "C8", "down": "D0", "left": "CB", "right": "CD", "space": "39", "return": "1C"}
+DIK = {
+    "escape": "01", "1": "02", "2": "03", "3": "04", "4": "05", "5": "06",
+    "6": "07", "7": "08", "8": "09", "9": "0A", "0": "0B",
+    "backspace": "0E", "tab": "0F", "q": "10", "w": "11", "e": "12", "r": "13",
+    "lctrl": "1D", "a": "1E", "s": "1F", "d": "20", "f": "21", "c": "2E",
+    "lshift": "2A", "rshift": "36", "num_mul": "37", "space": "39",
+    "return": "1C", "rctrl": "9D", "up": "C8", "down": "D0", "left": "CB",
+    "right": "CD", "f9": "43", "f10": "44", "f12": "58",
+    "num_plus": "4E", "num_minus": "4A", "num_enter": "9C",
+}
 
 
 def plan_to_input(plan: list[dict]) -> str:
@@ -305,6 +515,39 @@ def plan_to_input(plan: list[dict]) -> str:
             hold = max(int(float(a.get("hold", 0)) * 1000), 50)
             out += [f"{t}:key+{code}", f"{t + hold}:key-{code}"]
             t += hold + 30
+        elif a["type"] == "combo":
+            modifier_codes = [DIK[m.lower()] for m in a.get("modifiers", []) if m.lower() in DIK]
+            combo_start = t
+            for code in modifier_codes:
+                out.append(f"{t}:key+{code}")
+            t += 100
+            tap = max(int(float(a.get("tap", 0.12)) * 1000), 50)
+            for key in a.get("keys", []):
+                code = DIK.get(key.lower())
+                if not code:
+                    continue
+                out += [f"{t}:key+{code}", f"{t + tap}:key-{code}"]
+                t += tap + 60
+            t = max(t, combo_start + int(float(a.get("hold", 2.0)) * 1000))
+            for code in reversed(modifier_codes):
+                out.append(f"{t}:key-{code}")
+            t += 120
+        elif a["type"] == "chord":
+            key_codes = [DIK[k.lower()] for k in a.get("keys", []) if k.lower() in DIK]
+            hold_ms = max(int(float(a.get("hold", 1.0)) * 1000), 100)
+            start = t
+            taps = [tap for tap in a.get("taps", []) if tap in ("lmb", "rmb", "mmb")]
+            for code in key_codes:
+                out.append(f"{start}:key+{code}")
+            step = hold_ms // (len(taps) + 1) if taps else hold_ms
+            tap_at = start + step
+            for tap in taps:
+                out.append(f"{tap_at}:{tap}")
+                tap_at += step
+            end = max(start + hold_ms, tap_at + 100)
+            for code in reversed(key_codes):
+                out.append(f"{end}:key-{code}")
+            t = end + 40
         elif a["type"] == "mouse" and a.get("button") in ("lmb", "rmb"):
             out.append(f"{t}:{a['button']}")
             t += 150
@@ -327,6 +570,9 @@ _LLDB_ERROR_RE = re.compile(r"(?m)^(?:\(lldb\)\s*)?error:\s*(.+)$")
 _RUNTIME_LOG_LINE_RE = re.compile(r"(?m)^\[\s*\d+\.\d+\]\s+")
 _RUNTIME_ERROR_RES = [
     ("fatal", re.compile(r"(?m)^\[\s*[0-9.]+\]\s+FATAL:\s*(.+)$")),
+    ("crash", re.compile(r"(?m)^CRASH sig=\d+.*$")),
+    ("dispatch", re.compile(r"(?im)^.*dispatch to unknown address.*$")),
+    ("scratch", re.compile(r"(?im)^.*guest scratch area exhausted.*$")),
     ("config", re.compile(r"(?m)^\[config\]\s+ERROR:\s*(.+)$")),
     ("input", re.compile(r"(?m)^\[[^\]]+\]\s+\[input-error\]\s+(.+)$")),
     ("assert", re.compile(
@@ -381,7 +627,7 @@ def analyze_log(text: str, expected_mode: str | None = None) -> dict:
     for kind, rx in _RUNTIME_ERROR_RES:
         for m in rx.finditer(text):
             line_no = text.count("\n", 0, m.start()) + 1
-            msg = _short(m.group(1) if kind != "assert" else m.group(0))
+            msg = _short(m.group(1) if kind in ("fatal", "config", "input") else m.group(0))
             item = {"kind": kind, "message": msg, "line": line_no}
             if item not in runtime_errors:
                 runtime_errors.append(item)
@@ -456,7 +702,9 @@ def classify_run(text: str, timed_out: bool, expected_mode: str | None = None,
                   f"game ran {info['config_mode']}")
     elif runtime_errors:
         first = runtime_errors[0]
-        status = "fatal" if first["kind"] in ("fatal", "config", "assert") else "error"
+        status = ("fatal" if first["kind"] in
+                  ("fatal", "config", "assert", "crash", "dispatch", "scratch")
+                  else "error")
         detail = f"{first['kind']}: {first['message']}"
         if exit_status is not None:
             detail += f" (exit status {exit_status})"
@@ -510,6 +758,8 @@ def run_once(lldb: str, binary: Path, game_dir: Path, ini: Path, mode: str,
     gargs = ([level_arg.format(level=level)] if level is not None else []) + game_args
     try:
         base.set_ini_mode(ini, mode)
+        if mode in ("hybrid", "native"):
+            ensure_trace_logging(ini)
         ini_path = ini.resolve()
         env_pairs = [f"IGI_CONFIG={ini_path}"]
         input_script = plan_to_input(plan) if plan and input_method == "sdl" else ""

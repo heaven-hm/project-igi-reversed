@@ -1801,10 +1801,12 @@ def test_live_hybrid_is_blocked_when_the_script_is_missing(tmp_path):
 
 
 def test_live_seconds_default_leaves_the_scripted_plan_room(tmp_path):
-    """The live leg's default must clear the input settle plus the scripted plan."""
+    """The live leg's default is a 60-120 s soak, not only the settle plus a plan."""
     (tmp_path / "scripts").mkdir()
     (tmp_path / "scripts" / "config.ini").write_text("[input]\nsettle = 18\n")
-    assert igi.default_live_seconds(tmp_path) == 38
+    seconds = igi.default_live_seconds(tmp_path)
+    assert 60 <= seconds <= 120
+    assert seconds == igi.LIVE_SOAK_SECONDS == 90
 
 
 FAKE_LIVE_LEVELS_SCRIPT = '''
