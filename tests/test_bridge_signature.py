@@ -75,3 +75,25 @@ def test_a_variadic_parameter_says_so(tmp_path):
     )
     assert parsed[0] is None
     assert "declares no name" in parsed[1]
+
+
+KNOWN_UNPARSED = {
+    "src/error/Error_Show.c",
+    "src/misc/Warning_Show.c",
+}
+
+
+def test_every_source_function_parses_so_none_leaves_the_dispatch_table():
+    """An unparsed file is silently dropped from the active table (#474: a note above
+    Soldier_EnsureWeapon's signature dropped the active set from 2,862 to 2,861).
+    Every other source file must parse; only the two variadic formatters may stay unparsed."""
+    unparsed = []
+    for path in sorted((ROOT / "src").glob("*/*.c")):
+        parsed = bridge.parse_src_signature(path)
+        if parsed is not None and parsed[0] is not None:
+            continue
+        relative = path.relative_to(ROOT).as_posix()
+        if relative not in KNOWN_UNPARSED:
+            detail = parsed[1] if parsed else "unparsed"
+            unparsed.append(f"{relative}: {detail}")
+    assert not unparsed, "these source files would drop out of the active table:\n" + "\n".join(unparsed)
