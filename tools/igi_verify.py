@@ -255,7 +255,7 @@ def parse_blocked_records(root: Path):
     """
     path = root / BLOCKED_RECORDS_REL
     try:
-        text = path.read_text(errors="replace")
+        text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return {}
     return parse_blocked_text(text, str(_rel(root, path)))
@@ -1489,7 +1489,7 @@ def _audit_records(text: str | None) -> dict:
 
 
 def _audit_document(root: Path, rev: str) -> dict:
-    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL}")
+    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL.as_posix()}")
     if show.returncode != 0:
         return {}
     try:
@@ -1542,7 +1542,7 @@ def audited_removals(root: Path, base: str) -> set[str]:
 
 
 def _audit_at(root: Path, rev: str) -> dict:
-    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL}")
+    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL.as_posix()}")
     if show.returncode != 0:
         return {}
     return _audit_records(show.stdout)
@@ -1566,12 +1566,12 @@ def activation_state(root: Path, base: str) -> dict:
     # had the same shape.
     head_audit = _audit_at(root, "HEAD")
     base_audit = _audit_at(root, base)
-    bridge_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", str(BRIDGE_SCRIPT_REL))
+    bridge_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", BRIDGE_SCRIPT_REL.as_posix())
     bridge_changed = bridge_diff.returncode == 0 and bool(bridge_diff.stdout.strip())
     # A rule that only rejects still has to *record* its measurement. Editing the
     # audit without adding records is a valid outcome ("this rule activates
     # nothing"), so a touched file counts, not only new record keys.
-    audit_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", str(ACTIVATION_AUDIT_REL))
+    audit_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", ACTIVATION_AUDIT_REL.as_posix())
     audit_touched = audit_diff.returncode == 0 and bool(audit_diff.stdout.strip())
     return {
         "hooks": sorted(head_hooks - base_hooks),
@@ -1586,7 +1586,8 @@ def activation_state(root: Path, base: str) -> dict:
 
 def _git(root: Path, *args: str):
     return subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, timeout=120
+        ["git", "-C", str(root), *args], capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=120,
     )
 
 
@@ -1998,7 +1999,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     record = index_records.get(name)
     if not isinstance(record, dict):
         issues.append(
-            f"{name} ({where}): it is named in {ENTRY_POINT_REGISTER_REL} but has no committed "
+            f"{name} ({where}): it is named in {ENTRY_POINT_REGISTER_REL.as_posix()} but has no committed "
             "evidence record; the register decides which statuses are allowed, not whether a record "
             "is required"
         )
@@ -2007,7 +2008,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     if status.upper() in ACCEPTED_RECORD_STATUSES:
         issues.append(
             f"{name} ({where}): its record claims {status}, but {name} is named in "
-            f"{ENTRY_POINT_REGISTER_REL} because it cannot be called in isolation. An entry point "
+            f"{ENTRY_POINT_REGISTER_REL.as_posix()} because it cannot be called in isolation. An entry point "
             f"cannot be VERIFIED -- that is the substitution section 6 forbids -- so its record must "
             f"carry {ENTRY_POINT_STATUS}"
         )
@@ -2015,7 +2016,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     if status.upper() != ENTRY_POINT_STATUS:
         issues.append(
             f"{name} ({where}): its record status is {status or 'none'!r}; a native in "
-            f"{ENTRY_POINT_REGISTER_REL} must carry {ENTRY_POINT_STATUS}"
+            f"{ENTRY_POINT_REGISTER_REL.as_posix()} must carry {ENTRY_POINT_STATUS}"
         )
         return issues
     missing = [field for field in ENTRY_POINT_RECORD_FIELDS if not record.get(field)]
@@ -2227,7 +2228,7 @@ def check_native_safety(root: Path, base_ref: str | None):
     index, _rel = load_evidence_index(root)
     index_records = (index or {}).get("records", {})
     blocked = parse_blocked_records(root)
-    blocked_show = _git(root, "show", f"{base}:{BLOCKED_RECORDS_REL}")
+    blocked_show = _git(root, "show", f"{base}:{BLOCKED_RECORDS_REL.as_posix()}")
     blocked_base = (
         parse_blocked_text(blocked_show.stdout, str(BLOCKED_RECORDS_REL))
         if blocked_show.returncode == 0 else {}
@@ -2310,7 +2311,7 @@ def check_native_safety(root: Path, base_ref: str | None):
             if status.upper() == ENTRY_POINT_STATUS:
                 issues.append(
                     f"{name} ({where}): its record claims {ENTRY_POINT_STATUS}, but {name} is not "
-                    f"named in {ENTRY_POINT_REGISTER_REL}. That status exists for a native that cannot "
+                    f"named in {ENTRY_POINT_REGISTER_REL.as_posix()}. That status exists for a native that cannot "
                     "be called in isolation, so it is refused for every other native; a native that "
                     "can be compared must carry a comparison"
                 )
@@ -2537,7 +2538,7 @@ def check_active_native_tests(root: Path, base_ref: str | None):
     residual, by_module = active_untested_natives(root)
     ceiling, rows, register_problems = read_active_test_debt(root)
     base_ceiling: int | None = None
-    base_show = _git(root, "show", f"{base_ref}:{ACTIVE_TEST_DEBT_REL}")
+    base_show = _git(root, "show", f"{base_ref}:{ACTIVE_TEST_DEBT_REL.as_posix()}")
     if base_show.returncode == 0:
         base_ceiling, _base_rows, _base_problems = read_active_test_debt(root, base_show.stdout)
 

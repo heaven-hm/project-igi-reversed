@@ -182,7 +182,7 @@ def apply(root: Path, check_only: bool = False) -> int:
     if not readme.is_file():
         print(f"{README} is absent", file=sys.stderr)
         return 1
-    text = readme.read_text()
+    text = readme.read_text(encoding="utf-8")
     if BEGIN not in text or END not in text:
         print(f"{README} has no status-table markers; add '{BEGIN}' and '{END}' around the table",
               file=sys.stderr)
@@ -207,7 +207,7 @@ def apply(root: Path, check_only: bool = False) -> int:
         print(f"{README}: the status table is stale -- run `python3 tools/gen_status_table.py`",
               file=sys.stderr)
         return 1
-    readme.write_text(updated)
+    readme.write_text(updated, encoding="utf-8")
     print(f"{README}: status table regenerated")
     return 0
 
