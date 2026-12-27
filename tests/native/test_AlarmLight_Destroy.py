@@ -71,3 +71,28 @@ def test_AlarmLight_Destroy_live_destroy(h) -> None:
     res = h.check("AlarmLight_Destroy", args=[OBJECT], mem=_live_memory(bytes(obj)),
                   watch={OBJECT: OBJECT_SIZE}, import_stubs=HEAP_IMPORT_STUBS)
     assert res.status == "IDENTICAL"
+
+
+def test_AlarmLight_Destroy_flag_high_byte(h) -> None:
+    obj = bytearray(OBJECT_SIZE)
+    obj[FLAG_OFFSET] = 0xFF
+    res = h.check("AlarmLight_Destroy", args=[OBJECT], mem={OBJECT: bytes(obj)},
+                  watch={OBJECT: OBJECT_SIZE})
+    assert res.status == "IDENTICAL"
+
+
+def test_AlarmLight_Destroy_unaligned_destroyed(h) -> None:
+    unaligned = OBJECT + 1
+    obj = bytearray(OBJECT_SIZE)
+    obj[FLAG_OFFSET] = 1
+    res = h.check("AlarmLight_Destroy", args=[unaligned], mem={unaligned: bytes(obj)},
+                  watch={unaligned: OBJECT_SIZE})
+    assert res.status == "IDENTICAL"
+
+
+def test_AlarmLight_Destroy_null_object_fault_parity(h) -> None:
+    ref, _ = h.oracle.run(0x0043A5F0, [0], {}, 0, {}, None, None)
+    assert ref.status == "FAULT", f"retail did not fault on a null object: {ref}"
+    h.emu.reset()
+    res = h.emu.diff("AlarmLight_Destroy", 0)
+    assert res.status == "FAULT", f"C11 body must fault where retail does: {res}"
