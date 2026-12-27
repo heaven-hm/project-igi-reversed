@@ -436,6 +436,7 @@ static int run_one_diff(Ctx *c, uint32_t addr, uint32_t ret_mask, int nargs, con
     /* 2. Restore identical pre-call state and run src/ C11 implementation. */
     restore_snap(&pre_snap);
     uint32_t scratch_mark = scratch_top_address();
+    scratch_peak_reset(scratch_mark);
     win32_difftest_reset_clock();
     *c = c_entry;
     g_igi_src_native = 1;
@@ -443,7 +444,7 @@ static int run_one_diff(Ctx *c, uint32_t addr, uint32_t ret_mask, int nargs, con
     g_phase = 1;
     uint64_t r_src = rt_call_indirect(c, addr, esp, c->r[1], c->r[0]);
     Ctx c_src = *c;
-    uint32_t scratch_used = scratch_top_address();
+    uint32_t scratch_used = scratch_peak_address();
 
 #if !defined(_WIN32)
     fault_armed = 0;
@@ -592,6 +593,11 @@ static int stdio_loop(Ctx *c)
                        m->addr, m->module, m->name, m->ret_mask, m->nargs, m->arg_is_ptr);
             }
             printf("END\n");
+            continue;
+        }
+        if (strcmp(line, "SCRATCHTOP") == 0) {
+            printf("VAL %08X\n", scratch_top_address());
+            fflush(stdout);
             continue;
         }
         if (strcmp(line, "RESET") == 0) {

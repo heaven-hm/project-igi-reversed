@@ -87,6 +87,21 @@ static uint32_t scratch_top = GUEST_SCRATCH_BASE;
 
 uint32_t scratch_top_address(void) { return scratch_top; }
 
+static uint32_t scratch_peak = GUEST_SCRATCH_BASE;
+
+uint32_t scratch_peak_address(void) { return scratch_peak; }
+
+void scratch_peak_reset(uint32_t mark) { scratch_peak = mark; }
+
+/* The scratch arena backs the guest-visible frame of a recovered C11 body, so it is scoped
+ * to that call: the dispatch trampoline records the top at entry and gives the blocks
+ * allocated during the call back when the body returns. */
+void scratch_release(uint32_t mark)
+{
+    if (mark >= GUEST_SCRATCH_BASE && mark < scratch_top)
+        scratch_top = mark;
+}
+
 uint32_t scratch_alloc(uint32_t size, uint32_t align)
 {
     uint32_t a = (scratch_top + align - 1u) & ~(align - 1u);
@@ -95,6 +110,8 @@ uint32_t scratch_alloc(uint32_t size, uint32_t align)
         exit(1);
     }
     scratch_top = a + size;
+    if (scratch_top > scratch_peak)
+        scratch_peak = scratch_top;
     memset(g_mem + a, 0, size);
     return a;
 }
