@@ -52,3 +52,33 @@ def test_BoneObj_AnimPositionCB_single_key_track_copies_the_key_and_clears_the_d
     assert res.status == "IDENTICAL"
     assert struct.unpack("<3f", h.emu.read(pos, 0x0C)) == (1.0, 2.0, 3.0)
     assert struct.unpack("<3I", h.emu.read(delta, 0x0C)) == (0, 0, 0)
+
+
+def test_BoneObj_AnimPositionCB_smooth_key_interpolation_uses_the_key_span(h) -> None:
+    """gBoneSmoothAnims (0x00A54678) is 1 after BoneObj_Init, so the game takes the hermite path.
+
+    Retail takes the span from the previous key's time (0x004D4926 fsubs -0x1c(%eax)) before
+    the 1.0-q blend, so a span left over from the linear branch changes the tangents' weight.
+    """
+    import struct
+    pos, delta, inst, ctrl, track, keys = 0x00B00000, 0x00B00010, 0x00B02000, 0x00B02100, 0x00B02200, 0x00B02300
+    mem = {pos: bytes(0x10), delta: bytes(0x10), inst: bytes(0x40), ctrl: bytes(0x20),
+           track: bytes(0x10), keys: bytes(0x60), 0x00A54678: struct.pack("<i", 1)}
+    mem[inst + 0x0C] = struct.pack("<I", ctrl)
+    mem[ctrl + 0x08] = struct.pack("<I", track)
+    mem[track + 0x04] = struct.pack("<I", keys)
+    mem[track] = struct.pack("<i", 2)
+    mem[inst + 0x2C] = struct.pack("<f", 0.5)
+    mem[inst + 0x10] = struct.pack("<3f", 0.0, 0.0, 0.0)
+    k0 = bytearray(0x28)
+    struct.pack_into("<4f", k0, 0, 1.0, 2.0, 3.0, 0.0)
+    struct.pack_into("<3f", k0, 0x10, 10.0, 0.0, 0.0)
+    mem[keys] = bytes(k0)
+    k1 = bytearray(0x28)
+    struct.pack_into("<4f", k1, 0, 5.0, 6.0, 7.0, 1.0)
+    struct.pack_into("<3f", k1, 0x1C, 0.0, 0.0, 20.0)
+    mem[keys + 0x28] = bytes(k1)
+    res = h.check("BoneObj_AnimPositionCB", args=[pos, delta, inst], mem=mem, watch={pos: 0x10, delta: 0x10, inst: 0x40})
+    assert res.status == "IDENTICAL"
+    assert struct.unpack("<3f", h.emu.read(pos, 0x0C)) == (4.25, 4.0, 7.5)
+    assert res.oracle_eax == 1
