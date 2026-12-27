@@ -276,9 +276,33 @@ as `verify.yml`).
 | `strict-differential` | no (advisory) | yes (`IGI_EXE` + built `igi1`) | the original-x86-vs-C11 differential + evidence ledger passed |
 
 Alongside them, `verify.yml` supplies the required `tree`, `pytest`,
-`host-compile (ubuntu-latest)` and `host-compile (windows-mingw64)` checks.
-`host-compile (macos-latest)` is deliberately **not** required: those runners
-were repeatedly cancelled under queue pressure.
+`pytest (windows-latest)`, `host-compile (ubuntu-latest)` and
+`host-compile (windows-mingw64)` checks. `host-compile (macos-latest)` is
+deliberately **not** required: those runners were repeatedly cancelled under
+queue pressure.
+
+The Windows leg is a real test execution, not a compile check: `pytest
+(windows-latest)` runs the same portable selection (`pytest tests -m "not
+retail"`) unconditionally on a `windows-latest` runner and fails below a
+positive floor via `tools/ci_suite_counts.py`. What it covers:
+
+- the source-tree/reconstruction guards (`tools/verify_sources.py`), the
+  syntax compile surface, name/style digests, generated-file and ledger
+  consistency, and the gate's own hermetic self-tests;
+- the Python-side runtime helpers and Unicorn-backed unit tests that do not
+  need the retail executable;
+- the Windows-specific platform fixes in the shared tests (for example
+  `sys.executable` instead of a `python3` binary, LF checkout so pinned
+  digests match).
+
+What it explicitly does **not** cover, and reports as unavailable rather than
+passing:
+
+- the exe-gated suite (`-m retail`, including the native differential tests
+  and the built `igi1` runtime tests), because public runners have no US retail
+  `IGI.EXE`; that leg exists only on a protected runner carrying `IGI_EXE`;
+- tests that need a host C compiler when none is on `PATH` — they skip with
+  their reason printed by `-rs` and are counted as skipped, never as passed.
 
 ### `strict-gate` — deterministic, and able to fail
 
@@ -691,10 +715,10 @@ skip is an accounting decision, not evidence, and the gate treats it as one:
 ### Branch protection
 
 Branch protection with **`enforce_admins: true`** is live on `develop` and
-`main`: required checks `tree`, `pytest`, `strict-gate`,
-`host-compile (ubuntu-latest)`, `host-compile (windows-mingw64)`; "require
-branches to be up to date" enabled; force-pushes and deletions blocked;
-conversation resolution required.
+`main`: required checks `tree`, `pytest`, `pytest (windows-latest)`,
+`strict-gate`, `host-compile (ubuntu-latest)`,
+`host-compile (windows-mingw64)`; "require branches to be up to date" enabled;
+force-pushes and deletions blocked; conversation resolution required.
 
 **No verification claim may rest on the public-runner `strict-gate` job.** It
 proves the deterministic subset — tree consistency, manifests, registration,

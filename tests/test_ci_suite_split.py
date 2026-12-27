@@ -5,7 +5,8 @@ retail `IGI.EXE` being present, and the one unconditional step was an echo. A gr
 never ran its suite is worse than a red one, because every claim downstream treats it as evidence.
 
 These tests pin the shape that makes the check mean something: the portable step is unconditional, both
-suites are followed by a floor guard, and the floor is a positive number rather than a formality.
+suites are followed by a floor guard, and the floor is a positive number rather than a formality. The same
+shape is pinned for the Windows runner, so its portable leg cannot regress into a compile-only job.
 """
 from __future__ import annotations
 
@@ -54,4 +55,29 @@ def test_each_suite_has_a_floor_guard_that_fails_the_job(label: str):
     assert len(guards) == 1, f"{label} must have a guard step"
     match = re.search(r"--floor (\d+)", guards[0]["run"])
     assert match, f"{label} guard must carry a floor"
+    assert int(match.group(1)) > 0, "a floor of zero is the guard not running"
+
+
+def _windows_job() -> dict:
+    data = yaml.safe_load(WORKFLOW.read_text())
+    return data["jobs"]["pytest-windows"]
+
+
+def test_a_real_windows_runner_executes_the_portable_suite():
+    job = _windows_job()
+    assert "windows" in str(job["runs-on"]), "the Windows leg must run on a Windows runner"
+    portable = [step for step in job["steps"]
+                if 'pytest tests -m "not retail"' in (step.get("run") or "")]
+    assert len(portable) == 1, "exactly one step must run the portable suite on Windows"
+    assert "if" not in portable[0], "the portable suite must not be gated on anything"
+    assert "ci-portable-windows.xml" in portable[0]["run"]
+
+
+def test_the_windows_portable_suite_has_a_floor_guard():
+    guards = [step for step in _windows_job()["steps"]
+              if "ci_suite_counts.py" in (step.get("run") or "")
+              and "--label portable-windows" in step["run"]]
+    assert len(guards) == 1, "the Windows portable suite must have a guard step"
+    match = re.search(r"--floor (\d+)", guards[0]["run"])
+    assert match, "the Windows guard must carry a floor"
     assert int(match.group(1)) > 0, "a floor of zero is the guard not running"
