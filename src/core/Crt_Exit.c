@@ -1,11 +1,11 @@
 /*
- * Project I.G.I. (2000) - decompiled function 004A5363
+ * Project I.G.I. (2000) - decompiled function 004A5AE6
  *
- * Name      : Unresolved_004A5363
- * Module    : unknown
- * Signature : uint32_t Unresolved_004A5363(void)
+ * Name      : Crt_Exit
+ * Module    : core
+ * Signature : uint32_t Crt_Exit(int32_t _Code)
  * Evidence  : CFG gate PASS, structural score n/a, confidence 5/6
- * Naming    : unresolved (none)
+ * Naming    : us-crt-instruction (disassembly)
  * Target    : IGI.EXE, US retail v1.0
  * Binary    : SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01
  *
@@ -13,12 +13,10 @@
  * reading aid for the original machine code, not the original source.
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
-#include "unknown.h"
+#include "core.h"
 
-uint32_t Unresolved_004A5363(void)
+uint32_t Crt_Exit(int32_t _Code)
 {
-  Unresolved_004A537B();
-  globalData_0093605c = Camera_Kernel32();
-  Unresolved_004A7157();
+  Unresolved_004A5AF7(_Code,1,0);
   return 0;
 }

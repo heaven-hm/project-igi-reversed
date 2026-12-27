@@ -60,7 +60,6 @@ void CameraFilter_Init(void);
 uint32_t Camera_1Snan();
 uint32_t Camera_ApplyHandiCam();
 void Camera_Close(void);
-uint8_t * Camera_E000();
 uint32_t Camera_FirstPerson_Update();
 uint8_t Camera_GetChangedEvent();
 QTaskList * Camera_GetListeners(void);

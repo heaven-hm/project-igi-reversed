@@ -1,11 +1,11 @@
 /*
  * Project I.G.I. (2000) - decompiled function 004A754B
  *
- * Name      : Unresolved_004A754B
- * Module    : unknown
- * Signature : uint32_t Unresolved_004A754B(uint32_t param1, uint32_t param2, uint32_t param3, uint32_t param4)
+ * Name      : Crt_FloatToExpTextGeneral
+ * Module    : core
+ * Signature : uint32_t Crt_FloatToExpTextGeneral(uint32_t number_bits, uint32_t buffer, uint32_t precision, uint32_t caps)
  * Evidence  : CFG gate PASS, structural score n/a, confidence 5/6
- * Naming    : unresolved (none)
+ * Naming    : us-crt-instruction (disassembly)
  * Target    : IGI.EXE, US retail v1.0
  * Binary    : SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01
  *
@@ -13,12 +13,12 @@
  * reading aid for the original machine code, not the original source.
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
-#include "unknown.h"
+#include "core.h"
 
-uint32_t Unresolved_004A754B(uint32_t param1, uint32_t param2, uint32_t param3, uint32_t param4)
+uint32_t Crt_FloatToExpTextGeneral(uint32_t number_bits, uint32_t buffer, uint32_t precision, uint32_t caps)
 {
   globalData_009361c4 = 1;
-  Camera_E000(param1,param2,param3,param4);
+  Crt_FloatToExpText(number_bits,buffer,precision,caps);
   globalData_009361c4 = 0;
   return 0;
 }
