@@ -116,28 +116,6 @@ zero passing retail evidence:
 
 - **Stage:** gate-fail
 
-## AppMain_ParseCmdLineArgs — 0x0048F360 — BLOCKED
-
-- **Status:** BLOCKED — the recovered C11 body is not an active native, so no
-  retail differential comparison of it exists.
-- **Source:** `src/core/AppMain_ParseCmdLineArgs.c`.
-- **Why:** the source bridge rejects this function at the `local-stack-array` stage, so it
-  has no active native hook; the runtime's differential engine can only reach
-  bridged functions. The pointer-rewind rewrite in this change is mechanical and
-  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer
-  operands), and `tests/test_recovered_pointer_rewind.py` guards the shape
-  repo-wide, but that is not retail evidence for this function.
-- **Repro:** `python3 -c "import json; print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'AppMain_ParseCmdLineArgs'])"`
-- **Phase:** PERMANENTLY BLOCKED at `local-stack-array` — a host stack array in the recovered body; no C11 implementation is compiled,
-  so activation cannot be tested until that stage stops rejecting the body.
-- **Reviewed-by:** Particle-1 (AI agent, Capy) — independent review lane, 2026-12-22. No C11 implementation is compiled for this native: the source bridge rejects the body at the
-  `local-stack-array` stage, so there is no active native hook and no differential can exist. Retail
-  `0x0048F360` rewinds with `f7d1 not ecx` / `2bf9 sub edi, ecx`. Develop still carries the unsigned-rewind
-  defect on this body (`src/core/AppMain_ParseCmdLineArgs.c:42`), which the stacked sweep in #75 fixes; a
-  known finding, referenced rather than re-discovered.
-
-- **Stage:** local-stack-array
-
 ## AppContext_SetCompileScripts — 0x0048F1C0 — BLOCKED
 
 - **Status:** BLOCKED — pending independent review (AGENTS.md §11). *Not* blocked on
@@ -4104,3 +4082,28 @@ Members (1):
   differential can exist; the corrected read is instruction-justified (`0x004C04B5` reads the
   bucket word) and pinned by the tripwire test.
 - **Stage:** implicit-int-to-ptr-assign
+
+## ComputerMap_Create — 0x00469740 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no
+  retail differential comparison of it exists.
+- **Source:** `src/menu/ComputerMap_Create.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals`
+  stage, so it has no active native hook. The change touches only the two calls to
+  `Viewport_SetDrawWorld` (0x004E8250) and `Viewport_SetList` (0x004E8220): retail pushes
+  `1` for the enabled byte at 0x004697FE and reuses the pending `push 1 / push ebp` (the
+  Computer_GetView arguments) as the three Viewport_SetList arguments; giving the call
+  sites those recovered arguments is what lets the narrowed prototypes compile. The
+  decompiler had dropped both arguments.
+- **Unblock:** recover the stack-frame locals so the body passes the bridge, then a
+  dedicated differential test with a real ComputerMap fixture.
+- **Repro:** `python3 -c "import json; print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'ComputerMap_Create'])"`
+- **Phase:** PERMANENTLY BLOCKED at `stack-frame-pseudo-locals` — a host stack frame layout
+  the recovered body still uses; no C11 implementation is compiled, so activation cannot
+  be tested until that stage stops rejecting the body.
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — catalog activation batch, 2026-12-27.
+  Checked against the retail instructions at 0x004697FE (push 1), 0x00469806 (call
+  0x004E8250) and 0x00469817 (call 0x004E8220); the edit is argument-only and the body
+  remains rejected, so no claim about its retail behaviour is made.
+
+- **Stage:** stack-frame-pseudo-locals

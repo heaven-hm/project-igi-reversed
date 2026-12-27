@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1235 |
-| - oracle bucket | 1235 |
+| VERIFIED (total) | 1239 |
+| - oracle bucket | 1239 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1235 |
+| VERIFIED | 1239 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -14896,6 +14896,54 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: Both list headers are seeded with sentinel tails; a list whose tail is null is not exercised.
 - Notes: The decompiled body followed the guest list links as host pointers and read the claim node's task word through them; the rewrite keeps the list walk, the relink and the task store in guest space through igi_ptr, and the narrow character argument is registered in tools/narrow_param_verified.txt.
 
+### `AppMain_ParseCmdLineArgs` @ `0x0048F360`
+
+- Source: `src/core/AppMain_ParseCmdLineArgs.c`
+- Test: `tests/native/test_AppMain_ParseCmdLineArgs.py::test_AppMain_ParseCmdLineArgs`
+- Oracle provenance: UnicornOracle executes US retail IGI.EXE at 0x0048F360: sub esp,0x208; call 0x0048F080 AppContext_GetCmdLine; repne scasb copies strlen+1 bytes to the stack buffer at entry_esp-0x200; call 0x004A5A0C Crt_StringToken with the delimiter string at 0x00541D6C; per token cmp edx,ecx / jb 0x0048F458 skips tokens shorter than the prefix; the prefix comparison folds 'a'..'z' by adding 0xe0; call dword ptr [esp+0x224] at 0x0048F44E invokes the callback address passed in the second argument with token+prefixLength; all ret paths leave eax=0 because the loop terminates on Crt_StringToken returning 0.
+- Fixture provenance: tests/native/test_AppMain_ParseCmdLineArgs.py seeds the command-line slot 0x005C8BC8 and the prefix and command-line strings, and drives six cases through Game_ParseLevelArg (0x00415B10) as the callback: an exact prefix match ('level:5 extra' -> 5), a case-folded match ('LEVEL:7 extra' -> 7), a non-matching token, a token shorter than the prefix, two matching tokens in one line (last one wins, 9), and an empty prefix matching the token itself (7). Each case watches the callback's parsed-level global 0x00539560 and play-intro 0x005C8C08.
+- Observables compared: eax (0 on every exit) versus retail with the full return mask, the watched callback settlement globals 0x00539560 (parsed level) and 0x005C8C08 (play intro) versus retail, the command-line slot and seeded string regions, byte for byte, versus retail
+- Side effects: Crt_StringToken writes its scan position into global 0x00936060, which ends at the tokenized buffer; the src_guest_stack_alloc(512) buffer is placed at the same entry_esp-0x200 address as retail's stack copy so the two sides agree, the callback runs through igi_call_guest and its effects are the callback's own (Game_ParseLevelArg stores 0x00539560 and 0x005C8C08)
+- Test result: passed at this head: 6 dedicated cases IDENTICAL against the US retail oracle; golden vector recorded from the same run.
+- Limitations: The fixture uses Game_ParseLevelArg as the callback because its parsed-level global proves the suffix pointer; the other six retail callbacks (which ignore the argument) are exercised by the boot path rather than by this fixture.; The fixture watches globals, not the copy buffer address, so it would not see a buffer relocation that left Crt_StringToken's 0x00936060 state out of view; the same-address placement is checked by the Emu.diff leg, which compares 0x00936060.
+- Notes: The recovered body's indirect call (*param2)(...) is modelled through igi_call_guest, the bridge's guest code-pointer adapter, with the callback argument computed as token + prefixLength. All seven retail call sites pass a constant callback address; the body reads the value of the second argument (call dword ptr [esp+0x224] at 0x0048F44E), not a word it points at. The tokenized copy uses src_guest_stack_alloc(512) so it sits at retail's entry_esp-0x200 buffer address, matching the stack frame and keeping Crt_StringToken's global position word equal on both sides.
+
+### `Viewport_SetDrawWorld` @ `0x004E8250`
+
+- Source: `src/camera/Viewport_SetDrawWorld.c`
+- Test: `tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_clears_flag_ignoring_high_bits`
+- Oracle provenance: US retail IGI.EXE SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 0x004E8250: movsx eax, byte [esp+8]; mov ecx, [esp+4]; mov [ecx+0xc0], eax; ret -- the enabled argument is read as one signed byte, sign-extended into eax and stored at vector+0xc0, and eax keeps that value on return.
+- Fixture provenance: A 0x100-byte Viewport at 0x00B00000 is zeroed, then three calls pass enabled values whose low byte is 1, 0x80 (with sign extension) and 0x00 while the high 24 bits are garbage, so the narrow byte read and its sign extension are both observable.
+- Observables compared: eax versus retail, the 0x100-byte Viewport region including the dword stored at +0xC0
+- Side effects: writes the dword at vector+0xC0
+- Test result: dedicated differential cases against the US retail oracle at this head
+- Limitations: none recorded
+- Notes: The declared parameter is int8_t so neither side consumes the upper slot bits; verified with garbage in those bits.
+
+### `Viewport_SetList` @ `0x004E8220`
+
+- Source: `src/camera/Viewport_SetList.c`
+- Test: `tests/native/test_Viewport_SetList.py::test_Viewport_SetList_clears_entry_ignoring_high_bits`
+- Oracle provenance: US retail IGI.EXE SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 0x004E8220: mov ecx, [esp+8]; mov edx, [esp+4]; mov al, byte [esp+0xc]; mov [edx+ecx+0xb1], al; ret -- the index is a dword, the enabled argument is read as one byte, and the low byte of eax keeps that value at return.
+- Fixture provenance: A 0x200-byte Viewport at 0x00B00000 is zeroed, then three calls write at index 0, index 5 and index 3 with low bytes 1, 0xAB and 0x00 while the high 24 bits of the enabled dword are garbage.
+- Observables compared: the low byte of eax versus retail, the 0x200-byte Viewport region including the byte at vector+0xB1+index
+- Side effects: writes one byte at vector+0xB1+index
+- Test result: dedicated differential cases against the US retail oracle at this head
+- Limitations: The high 24 bits of eax are caller garbage on retail; only the low byte is compared, which is the return mask the ABI analysis derives from mov al.
+- Notes: The declared enabled parameter is uint8_t so neither side consumes the upper slot bits.
+
+### `Graph_ParamsChanged` @ `0x004F9180`
+
+- Source: `src/graph/Graph_ParamsChanged.c`
+- Test: `tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_clears_world_pos_when_type_is_not_the_base`
+- Oracle provenance: US retail IGI.EXE SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 0x004F9180: sub esp,0x18; read word [ (group+0x14)+0x1c ], call RigidDynCubeObj_GetType (0x4C48C0), TaskType_IsA (0x401CF0); compare the result with the byte at group+0x64; when it differs call Graph_GetWorldPos into the 0x18-byte stack buffer, flip group+0x64 and call Graph_SetWorldPos; then store Task_GetId(group) at group+0x50 and return it.
+- Fixture provenance: A 0x120-byte Graph at 0x00B00000 names its model object at +0x14 and carries its old-params flag at +0x64; the object names its type word at +0x1c; the type base global 0x00547F42 and the type-parent table entry for type 7 select each branch; the Task_GetId registry at 0x00A71890 points to a slot holding the graph's guest address.
+- Observables compared: eax versus retail, the 0x120-byte Graph region including +0x50 and +0x64, the 0xA0-byte model object, the registry slot
+- Side effects: writes the world position through Graph_SetWorldPos, flips group+0x64 and stores the task id at group+0x50
+- Test result: dedicated differential cases against the US retail oracle at this head
+- Limitations: The three branches are covered but the type-parent chain is one level deep; the stack Vec3d is a scratch temporary and exempt from the comparison.
+- Notes: The 24-byte local Vec3d moved to guest scratch so the body passes the address through the same guest-memory path as retail's stack buffer.
+
 ## Faulted functions
 
 Review status counts: {"BLOCKED": 186}
@@ -14998,7 +15046,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2627 retail-evidenced functions; only the entries
+1. Manually inspect the 2631 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.

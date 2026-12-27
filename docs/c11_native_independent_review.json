@@ -57451,7 +57451,7 @@
     ],
     "oracle_provenance": "00469cc0 sub esp, 0x58; 00469cc3 mov eax, dword ptr [esp + 0x60]; 00469cc7 xor ecx, ecx; 00469cc9 lea edx, [esp]; 00469ccd mov dword ptr [esp + 0x50], 0; 00469cd5 mov cx, word ptr [eax + 0x1c]; 00469cd9 push edx; 00469cda push eax; 00469cdb call dword ptr [ecx*4 + 0xa994e0]; 00469ce2 mov ecx, dword ptr [esp + 0x64]; 00469ce6 lea eax, [esp + 8]; 00469cea push eax; 00469ceb push ecx; 00469cec call 0x469d00; 00469cf1 add esp, 0x68; 00469cf4 ret",
     "retail_disassembly_inspected": true,
-    "review_commit": "working-tree",
+    "review_commit": "",
     "reviewed_at": "2026-12-25",
     "reviewer": "Particle-1 (AI agent, Capy)",
     "side_effects": [
@@ -158321,7 +158321,7 @@
     ],
     "oracle_provenance": "00463080 sub esp, 0x28; 00463083 mov eax, dword ptr [esp + 0x2c]; 00463087 push esi; 00463088 push edi; 00463089 mov ecx, 6; 0046308e lea esi, [eax + 0x20]; 00463091 lea edi, [esp + 0x10]; 00463095 mov dword ptr [esp + 8], eax; 00463099 mov eax, dword ptr [eax + 0xa0]; 0046309f rep movsd dword ptr es:[edi], dword ptr [esi]; 004630a1 mov dword ptr [esp + 0x28], eax; 004630a5 xor edi, edi; 004630a7 call 0x4168b0; 004630ac cmp dword ptr [eax], 0; 004630af jle 0x463101; 004630b1 push ebx; 004630b2 mov esi, 8; 004630b7 call 0x4168b0; 004630bc mov ecx, dword ptr [eax + esi]; 004630bf xor edx, edx; 004630c1 mov dx, word ptr [ecx + 0x1c]; 004630c5 mov ebx, edx; 004630c7 call 0x4167d0; 004630cc and eax, 0xff; 004630d1 lea ecx, [esp + 0xc]; 004630d5 push ecx; 004630d6 lea eax, [eax + eax*2]; 004630d9 shl eax, 7; 004630dc add ebx, eax; 004630de mov ebx, dword ptr [ebx*4 + 0xa96ae0]; 004630e5 call 0x4168b0; 004630ea mov edx, dword ptr [eax + esi]; 004630ed push edx; 004630ee call ebx; 004630f0 add esp, 8; 004630f3 inc edi; 004630f4 add esi, 4; 004630f7 call 0x4168b0; 004630fc cmp edi, dword ptr [eax]; 004630fe jl 0x4630b7; 00463100 pop ebx; 00463101 pop edi; 00463102 pop esi; 00463103 add esp, 0x28; 00463106 ret",
     "retail_disassembly_inspected": true,
-    "review_commit": "working-tree",
+    "review_commit": "",
     "reviewed_at": "2026-12-25",
     "reviewer": "Particle-1 (AI agent, Capy)",
     "side_effects": [
@@ -331061,6 +331061,501 @@
     "accepted": true
    },
    "status": "VERIFIED"
+  },
+  {
+   "symbol": "AppMain_ParseCmdLineArgs",
+   "address": "0x0048F360",
+   "module": "core",
+   "source": "src/core/AppMain_ParseCmdLineArgs.c",
+   "signature": "uint32_t AppMain_ParseCmdLineArgs(char * param1, GuestCodePointer param2)",
+   "return_type": "uint32_t",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_AppMain_ParseCmdLineArgs.py::test_AppMain_ParseCmdLineArgs"
+   ],
+   "test_files": [
+    "tests/native/test_AppMain_ParseCmdLineArgs.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_AppMain_ParseCmdLineArgs.py::test_AppMain_ParseCmdLineArgs": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_AppMain_ParseCmdLineArgs.py"
+    ],
+    "watch": [
+     "tests/native/test_AppMain_ParseCmdLineArgs.py"
+    ],
+    "direct_check": [
+     "tests/native/test_AppMain_ParseCmdLineArgs.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_AppMain_ParseCmdLineArgs.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 6,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 6,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 6
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 0048F360: AppMain_ParseCmdLineArgs"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/core/AppMain_ParseCmdLineArgs.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "1 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 6"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 6"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy) - strict-native frontier lane",
+    "review_commit": "e55d4001d",
+    "reviewed_at": "2026-12-27",
+    "test_node": "tests/native/test_AppMain_ParseCmdLineArgs.py::test_AppMain_ParseCmdLineArgs",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "UnicornOracle executes US retail IGI.EXE at 0x0048F360: sub esp,0x208; call 0x0048F080 AppContext_GetCmdLine; repne scasb copies strlen+1 bytes to the stack buffer at entry_esp-0x200; call 0x004A5A0C Crt_StringToken with the delimiter string at 0x00541D6C; per token cmp edx,ecx / jb 0x0048F458 skips tokens shorter than the prefix; the prefix comparison folds 'a'..'z' by adding 0xe0; call dword ptr [esp+0x224] at 0x0048F44E invokes the callback address passed in the second argument with token+prefixLength; all ret paths leave eax=0 because the loop terminates on Crt_StringToken returning 0.",
+    "fixture_provenance": "tests/native/test_AppMain_ParseCmdLineArgs.py seeds the command-line slot 0x005C8BC8 and the prefix and command-line strings, and drives six cases through Game_ParseLevelArg (0x00415B10) as the callback: an exact prefix match ('level:5 extra' -> 5), a case-folded match ('LEVEL:7 extra' -> 7), a non-matching token, a token shorter than the prefix, two matching tokens in one line (last one wins, 9), and an empty prefix matching the token itself (7). Each case watches the callback's parsed-level global 0x00539560 and play-intro 0x005C8C08.",
+    "observables": [
+     "eax (0 on every exit) versus retail with the full return mask",
+     "the watched callback settlement globals 0x00539560 (parsed level) and 0x005C8C08 (play intro) versus retail",
+     "the command-line slot and seeded string regions, byte for byte, versus retail"
+    ],
+    "side_effects": [
+     "Crt_StringToken writes its scan position into global 0x00936060, which ends at the tokenized buffer; the src_guest_stack_alloc(512) buffer is placed at the same entry_esp-0x200 address as retail's stack copy so the two sides agree",
+     "the callback runs through igi_call_guest and its effects are the callback's own (Game_ParseLevelArg stores 0x00539560 and 0x005C8C08)"
+    ],
+    "test_result": "passed at this head: 6 dedicated cases IDENTICAL against the US retail oracle; golden vector recorded from the same run.",
+    "limitations": [
+     "The fixture uses Game_ParseLevelArg as the callback because its parsed-level global proves the suffix pointer; the other six retail callbacks (which ignore the argument) are exercised by the boot path rather than by this fixture.",
+     "The fixture watches globals, not the copy buffer address, so it would not see a buffer relocation that left Crt_StringToken's 0x00936060 state out of view; the same-address placement is checked by the Emu.diff leg, which compares 0x00936060."
+    ],
+    "notes": "The recovered body's indirect call (*param2)(...) is modelled through igi_call_guest, the bridge's guest code-pointer adapter, with the callback argument computed as token + prefixLength. All seven retail call sites pass a constant callback address; the body reads the value of the second argument (call dword ptr [esp+0x224] at 0x0048F44E), not a word it points at. The tokenized copy uses src_guest_stack_alloc(512) so it sits at retail's entry_esp-0x200 buffer address, matching the stack frame and keeping Crt_StringToken's global position word equal on both sides.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
+  },
+  {
+   "symbol": "Viewport_SetDrawWorld",
+   "address": "0x004E8250",
+   "module": "camera",
+   "source": "src/camera/Viewport_SetDrawWorld.c",
+   "signature": "uint32_t Viewport_SetDrawWorld(int32_t vector, int8_t enabled)",
+   "return_type": "uint32_t",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_clears_flag_ignoring_high_bits",
+    "tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_sets_flag_with_garbage_high_bits",
+    "tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_sign_extends_set_byte"
+   ],
+   "test_files": [
+    "tests/native/test_Viewport_SetDrawWorld.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_clears_flag_ignoring_high_bits": "handwritten",
+    "tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_sets_flag_with_garbage_high_bits": "handwritten",
+    "tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_sign_extends_set_byte": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_Viewport_SetDrawWorld.py"
+    ],
+    "watch": [
+     "tests/native/test_Viewport_SetDrawWorld.py"
+    ],
+    "direct_check": [
+     "tests/native/test_Viewport_SetDrawWorld.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_Viewport_SetDrawWorld.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 3,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 3,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 3
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 004E8250: Viewport_SetDrawWorld"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/camera/Viewport_SetDrawWorld.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "3 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 3"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 3"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy) - catalog activation batch",
+    "review_commit": "17ba657b9",
+    "reviewed_at": "2026-12-27",
+    "test_node": "tests/native/test_Viewport_SetDrawWorld.py::test_Viewport_SetDrawWorld_clears_flag_ignoring_high_bits",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail IGI.EXE SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 0x004E8250: movsx eax, byte [esp+8]; mov ecx, [esp+4]; mov [ecx+0xc0], eax; ret -- the enabled argument is read as one signed byte, sign-extended into eax and stored at vector+0xc0, and eax keeps that value on return.",
+    "fixture_provenance": "A 0x100-byte Viewport at 0x00B00000 is zeroed, then three calls pass enabled values whose low byte is 1, 0x80 (with sign extension) and 0x00 while the high 24 bits are garbage, so the narrow byte read and its sign extension are both observable.",
+    "observables": [
+     "eax versus retail",
+     "the 0x100-byte Viewport region including the dword stored at +0xC0"
+    ],
+    "side_effects": [
+     "writes the dword at vector+0xC0"
+    ],
+    "test_result": "dedicated differential cases against the US retail oracle at this head",
+    "limitations": [],
+    "notes": "The declared parameter is int8_t so neither side consumes the upper slot bits; verified with garbage in those bits.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
+  },
+  {
+   "symbol": "Viewport_SetList",
+   "address": "0x004E8220",
+   "module": "camera",
+   "source": "src/camera/Viewport_SetList.c",
+   "signature": "uint32_t Viewport_SetList(int32_t vector, int32_t index, uint8_t enabled)",
+   "return_type": "uint32_t",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_Viewport_SetList.py::test_Viewport_SetList_clears_entry_ignoring_high_bits",
+    "tests/native/test_Viewport_SetList.py::test_Viewport_SetList_sets_entry_zero_with_garbage_high_bits",
+    "tests/native/test_Viewport_SetList.py::test_Viewport_SetList_sets_nonzero_index_with_garbage_high_bits"
+   ],
+   "test_files": [
+    "tests/native/test_Viewport_SetList.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_Viewport_SetList.py::test_Viewport_SetList_clears_entry_ignoring_high_bits": "handwritten",
+    "tests/native/test_Viewport_SetList.py::test_Viewport_SetList_sets_entry_zero_with_garbage_high_bits": "handwritten",
+    "tests/native/test_Viewport_SetList.py::test_Viewport_SetList_sets_nonzero_index_with_garbage_high_bits": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_Viewport_SetList.py"
+    ],
+    "watch": [
+     "tests/native/test_Viewport_SetList.py"
+    ],
+    "direct_check": [
+     "tests/native/test_Viewport_SetList.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_Viewport_SetList.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 3,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 3,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 3
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 004E8220: Viewport_SetList"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/camera/Viewport_SetList.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "3 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 3"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 3"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy) - catalog activation batch",
+    "review_commit": "17ba657b9",
+    "reviewed_at": "2026-12-27",
+    "test_node": "tests/native/test_Viewport_SetList.py::test_Viewport_SetList_clears_entry_ignoring_high_bits",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail IGI.EXE SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 0x004E8220: mov ecx, [esp+8]; mov edx, [esp+4]; mov al, byte [esp+0xc]; mov [edx+ecx+0xb1], al; ret -- the index is a dword, the enabled argument is read as one byte, and the low byte of eax keeps that value at return.",
+    "fixture_provenance": "A 0x200-byte Viewport at 0x00B00000 is zeroed, then three calls write at index 0, index 5 and index 3 with low bytes 1, 0xAB and 0x00 while the high 24 bits of the enabled dword are garbage.",
+    "observables": [
+     "the low byte of eax versus retail",
+     "the 0x200-byte Viewport region including the byte at vector+0xB1+index"
+    ],
+    "side_effects": [
+     "writes one byte at vector+0xB1+index"
+    ],
+    "test_result": "dedicated differential cases against the US retail oracle at this head",
+    "limitations": [
+     "The high 24 bits of eax are caller garbage on retail; only the low byte is compared, which is the return mask the ABI analysis derives from mov al."
+    ],
+    "notes": "The declared enabled parameter is uint8_t so neither side consumes the upper slot bits.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
+  },
+  {
+   "symbol": "Graph_ParamsChanged",
+   "address": "0x004F9180",
+   "module": "graph",
+   "source": "src/graph/Graph_ParamsChanged.c",
+   "signature": "uint32_t Graph_ParamsChanged(int32_t group)",
+   "return_type": "uint32_t",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_clears_world_pos_when_type_is_not_the_base",
+    "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_resets_world_pos_when_flag_clear",
+    "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_skips_world_pos_when_flag_set_and_type_matches"
+   ],
+   "test_files": [
+    "tests/native/test_Graph_ParamsChanged.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_clears_world_pos_when_type_is_not_the_base": "handwritten",
+    "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_resets_world_pos_when_flag_clear": "handwritten",
+    "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_skips_world_pos_when_flag_set_and_type_matches": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_Graph_ParamsChanged.py"
+    ],
+    "watch": [
+     "tests/native/test_Graph_ParamsChanged.py"
+    ],
+    "direct_check": [
+     "tests/native/test_Graph_ParamsChanged.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_Graph_ParamsChanged.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 3,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 3,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 3
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 004F9180: Graph_ParamsChanged"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/graph/Graph_ParamsChanged.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "3 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 3"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 3"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy) - catalog activation batch",
+    "review_commit": "17ba657b9",
+    "reviewed_at": "2026-12-27",
+    "test_node": "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_clears_world_pos_when_type_is_not_the_base",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail IGI.EXE SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 0x004F9180: sub esp,0x18; read word [ (group+0x14)+0x1c ], call RigidDynCubeObj_GetType (0x4C48C0), TaskType_IsA (0x401CF0); compare the result with the byte at group+0x64; when it differs call Graph_GetWorldPos into the 0x18-byte stack buffer, flip group+0x64 and call Graph_SetWorldPos; then store Task_GetId(group) at group+0x50 and return it.",
+    "fixture_provenance": "A 0x120-byte Graph at 0x00B00000 names its model object at +0x14 and carries its old-params flag at +0x64; the object names its type word at +0x1c; the type base global 0x00547F42 and the type-parent table entry for type 7 select each branch; the Task_GetId registry at 0x00A71890 points to a slot holding the graph's guest address.",
+    "observables": [
+     "eax versus retail",
+     "the 0x120-byte Graph region including +0x50 and +0x64",
+     "the 0xA0-byte model object",
+     "the registry slot"
+    ],
+    "side_effects": [
+     "writes the world position through Graph_SetWorldPos, flips group+0x64 and stores the task id at group+0x50"
+    ],
+    "test_result": "dedicated differential cases against the US retail oracle at this head",
+    "limitations": [
+     "The three branches are covered but the type-parent chain is one level deep; the stack Vec3d is a scratch temporary and exempt from the comparison."
+    ],
+    "notes": "The 24-byte local Vec3d moved to guest scratch so the body passes the address through the same guest-memory path as retail's stack buffer.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
   }
  ],
  "harness": [
@@ -333341,8 +333836,8 @@
  },
  "headline": {
   "ENTRY_POINT_BLOCKED": 1,
-  "VERIFIED_total": 1235,
-  "VERIFIED_oracle_bucket": 1235,
+  "VERIFIED_total": 1239,
+  "VERIFIED_oracle_bucket": 1239,
   "VERIFIED_fault_bucket": 0,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE_total": 1458,
@@ -333350,7 +333845,7 @@
   "INSUFFICIENT_EVIDENCE_harness_bucket": 67,
   "BLOCKED": 186,
   "NOT_REVIEWED": 0,
-  "total_records": 2880
+  "total_records": 2884
  },
  "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
  "review_base_commit": "9ac71a599",
@@ -333364,7 +333859,7 @@
   "oracle_verified": 1441
  },
  "summary": {
-  "VERIFIED": 1235,
+  "VERIFIED": 1239,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE": 1391,
   "BLOCKED": 0,

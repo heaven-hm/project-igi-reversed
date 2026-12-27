@@ -110,6 +110,7 @@ jobs:
           required = [
               "tree",
               "pytest",
+              "pytest (windows-latest)",
               "strict-gate",
               "host-compile (ubuntu-latest)",
               "host-compile (windows-mingw64)",
