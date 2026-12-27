@@ -105,10 +105,10 @@ static void d3d_EnumDevices(Ctx *c)
     uint32_t cb = ARG(1), ctx = ARG(2);
     static uint32_t hal_desc, hal_name, tnl_desc, tnl_name;
     if (!hal_desc) {
-        hal_desc = scratch_strdup("Direct3D HAL");
-        hal_name = scratch_strdup("Direct3D HAL");
-        tnl_desc = scratch_strdup("Direct3D T&L HAL");
-        tnl_name = scratch_strdup("Direct3D T&L HAL");
+        hal_desc = scratch_strdup_permanent("Direct3D HAL");
+        hal_name = scratch_strdup_permanent("Direct3D HAL");
+        tnl_desc = scratch_strdup_permanent("Direct3D T&L HAL");
+        tnl_name = scratch_strdup_permanent("Direct3D T&L HAL");
     }
     uint32_t d = heap_alloc(236);
     write_device_desc(d, HAL_GUID, 0);
