@@ -101,7 +101,7 @@ def _gate_root(tmp_path: Path, records: list[dict], evidence: str) -> Path:
         json.dumps({"records": records}, indent=1) + "\n"
     )
     (tmp_path / "docs").mkdir(exist_ok=True)
-    (tmp_path / "docs" / "US_VERIFIED_BLOCKED.md").write_text(evidence)
+    (tmp_path / "docs" / "US_VERIFIED_BLOCKED.md").write_text(evidence, encoding="utf-8")
     return tmp_path
 
 

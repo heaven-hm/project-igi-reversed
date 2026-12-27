@@ -205,8 +205,11 @@ def test_totals_that_disagree_with_the_array_are_reported(tmp_path):
     payload["totals"]["active_functions_registered"] = 9
     runtime.write_text(json.dumps(payload))
 
+    bash = bash_path()
+    if bash is None:
+        pytest.skip("no POSIX bash available for the shell report script")
     proc = subprocess.run(
-        ["bash", str(tmp_path / "scripts" / SCRIPT.name), "--report"],
+        [bash, str(tmp_path / "scripts" / SCRIPT.name), "--report"],
         cwd=tmp_path, capture_output=True, text=True, timeout=120,
     )
     assert proc.returncode == 0, proc.stderr
