@@ -819,6 +819,20 @@
     "pointer_returning_wrappers_converted": 291,
     "conclusion": "this rule change activates nothing: the active set, rejection counts, and catalog are unchanged, and 291 pointer-returning wrappers emit the explicit igi_guest_addr conversion"
    }
+  },
+  {
+   "rule": "non-active callee trampoline float/double marshalling: a promoted float parameter forwards its IEEE bits, a double fills two 32-bit guest slots, and active callers cast float/double arguments to the promoted double type",
+   "branch": "fix/trampoline-float-marshalling",
+   "activating": false,
+   "measured_with": "standalone bridge run on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at c80abe2f5; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "c80abe2f5",
+    "active_before": 2861,
+    "active_after": 2861,
+    "delta": 0,
+    "trampolines_after": 189,
+    "conclusion": "this rule changes only how an already-generated trampoline encodes float/double parameters and how its active caller casts them; no active body calls a non-active callee with a float/double value today, so the active set, rejection breakdown, and committed src/ bodies are unchanged"
+   }
   }
  ]
 }
