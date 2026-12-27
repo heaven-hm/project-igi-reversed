@@ -14,3 +14,8 @@ def test_SoundInst_Push_pushes_node_onto_nonempty_list(h) -> None:
     mem = {NODE: bytes(8), LIST: struct.pack("<I", OLD), OLD: bytes(8)}
     res = h.check("SoundInst_Push", [NODE, LIST], mem=mem, watch={NODE: 8, LIST: 4, OLD: 8})
     assert res.status == "IDENTICAL"
+
+    EMPTY = 0x00B03000
+    mem = {NODE: bytes(8), EMPTY: struct.pack("<I", 0)}
+    res = h.check("SoundInst_Push", [NODE, EMPTY], mem=mem, watch={NODE: 8, EMPTY: 4})
+    assert res.status == "IDENTICAL"
