@@ -28,8 +28,10 @@ void File_Init(void)
   *(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x00943A18u))))) = (0);
   LocalDevice_Register();
   _globalData_00943988 = 0;
-  globalData_00943970 = &globalData_00943974;
-  _globalData_00943978 = &globalData_00943970;
+  uint32_t * loaded_list_sentinel = &globalData_00943974;
+  uint32_t * loaded_list_head = &globalData_00943970;
+  globalData_00943970 = igi_guest_addr(loaded_list_sentinel);
+  _globalData_00943978 = igi_guest_addr(loaded_list_head);
   _globalData_00943974 = 0;
   return;
 

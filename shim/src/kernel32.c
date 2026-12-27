@@ -1194,10 +1194,10 @@ void kernel32_init(void)
         char cmd[768];
         snprintf(cmd, sizeof(cmd), "%s\\IGI.exe%s%s", WIN_INSTALL_DIR,
                  g_guest_cmdline_args[0] ? " " : "", g_guest_cmdline_args);
-        cmdline = scratch_strdup(cmd);
+        cmdline = scratch_strdup_permanent(cmd);
     }
-    env_block = scratch_alloc(4, 4);
-    env_block_w = scratch_alloc(4, 4);
+    env_block = scratch_alloc_permanent(4, 4);
+    env_block_w = scratch_alloc_permanent(4, 4);
     for (int i = 0; i < 3; i++)
         std_handles[i] = handle_new(H_STD);
     if (!g_cd_dir[0])

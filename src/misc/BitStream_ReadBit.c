@@ -25,7 +25,7 @@ int BitStream_ReadBit(BitStream * bitStream)
   uintValue2 = baseValue[1];
   if (uintValue2 == 0x80) {
     byteValue1 = *((uint8_t *)igi_ptr((uintptr_t)(*baseValue)));
-    *baseValue = ((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1;
+    *baseValue = (uint32_t)igi_guest_addr((const void *)(((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1));
     baseValue[2] = (uint32_t)byteValue1;
   }
   baseValue[1] = (int32_t)uintValue2 >> 1;

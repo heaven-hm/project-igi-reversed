@@ -102,7 +102,6 @@ Cabinet_DrawIcon	0x004449A0	skipped	the fixture cannot compare against retail be
 Cabinet_Use	0x00444940	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 CameraControl_AddListener	0x004E7D70	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Camera_Close	0x004D9830	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-Camera_Open	0x004D9810	skipped	the Unicorn oracle refused the call at an unmodelled import, so no retail result exists to compare	Unicorn oracle: FAULT Invalid memory read (UC_ERR_READ_UNMAPPED) (called without a stub: HeapAlloc) (last guest instruction 001352E8)
 Car_Create	0x0042E160	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Car_GetParamTable	0x0042EA00	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	Car_GetParamTable: synthetic scratch/descriptor state faults the difftest src phase (src_fault_signal_10); needs an initialized table/heap fixture (engine-state blocked), not a C11 mismatch
 CellMask_Shutdown	0x004E55F0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
@@ -430,7 +429,6 @@ Script_Free	0x004B83D0	skipped	the fixture cannot compare against retail because
 Script_FreeRefBlock	0x004BADA0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_GetArgInt	0x004B8A20	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_GetArgString	0x004B8A80	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-Script_InitSymbols	0x004BACD0	skipped	the Unicorn oracle refused the call at an unmodelled import, so no retail result exists to compare	Unicorn oracle: FAULT Invalid memory read (UC_ERR_READ_UNMAPPED) (called without a stub: HeapAlloc) (last guest instruction 001352E8)
 Script_RegisterFunction	0x004B8890	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_RegisterFunctionEx	0x004B88F0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_RegisterIntFunction	0x004B88C0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
@@ -534,7 +532,6 @@ Timer_Open	0x00490360	skipped	the Unicorn oracle refused the call at an unmodell
 Train_Close	0x0042BC00	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Train_LoadState	0x0042B280	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 TransparencyList_Delete	0x00531F60	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-TransparencyList_Render	0x00532140	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 TransparencyList_Start	0x00532100	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	TransparencyList_Start (src/transparencylist/TransparencyList_Start.c) not verifiable with clean synthetic state: zero: src DIFFERENT src_fault_signal_10 | ones: oracle UNSUPPORTED touched unmodelled memory @01010175 (last guest instruction 00532137) | rand: oracle UNSUPPORTED to
 VarString_HasExpr	0x004F16C0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 VehiclePart_Delete	0x00426860	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10

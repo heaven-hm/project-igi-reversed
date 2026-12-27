@@ -27,7 +27,7 @@ void Plane_GetInputInfo(Plane * plane, void ** msg)
     message[1] = 0;
     return;
   }
-  message[1] = (int32_t)(&globalPointer_string_dAlpha_0053bef0 + intValue1 * 4);
+  message[1] = (int32_t)igi_guest_addr((const void *)(&globalPointer_string_dAlpha_0053bef0 + intValue1 * 4));
   return;
 
 }

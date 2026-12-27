@@ -27,7 +27,7 @@ void Heli_GetControlInfo(Heli * heli, int * intPtr)
     arg[1] = 0;
     return;
   }
-  arg[1] = (int32_t)(&globalPointer_string_dAlpha_0053be60 + intValue1 * 4);
+  arg[1] = (int32_t)igi_guest_addr((const void *)(&globalPointer_string_dAlpha_0053be60 + intValue1 * 4));
   return;
 
 }

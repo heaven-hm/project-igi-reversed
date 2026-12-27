@@ -93,16 +93,22 @@ uint32_t scratch_peak_address(void) { return scratch_peak; }
 
 void scratch_peak_reset(uint32_t mark) { scratch_peak = mark; }
 
+/* End of the host-lifetime blocks: the arena below this mark is never handed back by
+ * scratch_release, because COM vtables and driver strings created by a shim during a
+ * recovered call must stay readable to the guest afterwards. */
+static uint32_t scratch_permanent_top = GUEST_SCRATCH_BASE;
+
 /* The scratch arena backs the guest-visible frame of a recovered C11 body, so it is scoped
  * to that call: the dispatch trampoline records the top at entry and gives the blocks
- * allocated during the call back when the body returns. */
+ * allocated during the call back when the body returns. Host-lifetime blocks are exempt. */
 void scratch_release(uint32_t mark)
 {
-    if (mark >= GUEST_SCRATCH_BASE && mark < scratch_top)
-        scratch_top = mark;
+    uint32_t floor = mark > scratch_permanent_top ? mark : scratch_permanent_top;
+    if (floor >= GUEST_SCRATCH_BASE && floor < scratch_top)
+        scratch_top = floor;
 }
 
-uint32_t scratch_alloc(uint32_t size, uint32_t align)
+static uint32_t scratch_bump(uint32_t size, uint32_t align)
 {
     uint32_t a = (scratch_top + align - 1u) & ~(align - 1u);
     if (a + size > GUEST_SCRATCH_END) {
@@ -116,10 +122,22 @@ uint32_t scratch_alloc(uint32_t size, uint32_t align)
     return a;
 }
 
-uint32_t scratch_strdup(const char *s)
+uint32_t scratch_alloc(uint32_t size, uint32_t align)
+{
+    return scratch_bump(size, align);
+}
+
+uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
+{
+    uint32_t a = scratch_bump(size, align);
+    scratch_permanent_top = scratch_top;
+    return a;
+}
+
+uint32_t scratch_strdup_permanent(const char *s)
 {
     uint32_t n = (uint32_t)strlen(s) + 1u;
-    uint32_t a = scratch_alloc(n, 1);
+    uint32_t a = scratch_alloc_permanent(n, 1);
     memcpy(g_mem + a, s, n);
     return a;
 }
@@ -273,7 +291,8 @@ uint32_t heap_high_water_mark(void) { return heap_high_water; }
 void mem_state_save(void *buf)
 {
     uint32_t *w = (uint32_t *)buf;
-    w[0] = heap_start; w[1] = heap_end; w[2] = scratch_top; w[3] = 0;
+    w[0] = heap_start; w[1] = heap_end; w[2] = scratch_top;
+    w[3] = scratch_permanent_top;
     memcpy(w + 4, bins, sizeof(bins));
 }
 
@@ -281,5 +300,6 @@ void mem_state_restore(const void *buf)
 {
     const uint32_t *w = (const uint32_t *)buf;
     heap_start = w[0]; heap_end = w[1]; scratch_top = w[2];
+    scratch_permanent_top = w[3];
     memcpy(bins, w + 4, sizeof(bins));
 }
