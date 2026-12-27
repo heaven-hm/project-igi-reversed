@@ -47,3 +47,19 @@ def test_Path_GetExtension_no_output_buffer(h) -> None:
 
 def test_Path_GetExtension_truncated_tail(h) -> None:
     _check(h, b"level01.longext", size=4)
+
+
+def test_Path_GetExtension_stale_dot_after_terminator(h) -> None:
+    # A previous, longer path can leave a '.' immediately after this path's terminator.
+    # Retail's scan starts at the terminator and decrements, so that stale byte is never
+    # read; the old C body started one byte past the terminator and returned the stale dot.
+    source = b"ammo.qsc"
+    tail = b"\0.stale"
+    mem = {OUT: bytes(BUFSIZE), SOURCE: source + tail}
+    res = h.check(
+        "Path_GetExtension",
+        [OUT, BUFSIZE, SOURCE],
+        mem=mem,
+        watch={OUT: BUFSIZE, SOURCE: len(source) + len(tail)},
+    )
+    assert res.status == "IDENTICAL"

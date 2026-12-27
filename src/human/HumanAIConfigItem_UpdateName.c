@@ -21,12 +21,18 @@ void HumanAIConfigItem_UpdateName(HumanAIConfigItem * humanAIConfigItem)
   int32_t item = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanAIConfigItem)))));
   uint32_t name;
   uint32_t difficultyName;
-  uint8_t * localVar_100;
-  localVar_100 = (uint8_t *)igi_ptr(scratch_alloc(256u, 4u));
+  uint32_t scriptBuffer;
 
+  scriptBuffer = scratch_alloc(256u, 4u);
   name = AIType_GetName((int)(*((uint32_t *)igi_ptr((uintptr_t)((item + 0x24))))));
   difficultyName = Config_GetDifficultyName((int)(*((uint32_t *)igi_ptr((uintptr_t)((item + 0x20))))));
-  Game_DataSymbolLoad(localVar_100,string_s_s_00538400,name);
+  /* Retail formats "%s, %s" with both the AI type name and the difficulty name (the two pushes
+     at 0x00406D63/0x00406D64). The 3-argument C bridge to the variadic sprintf drops the
+     extra argument, so the call carries the full retail argument list explicitly. */
+  {
+    uint32_t arguments[4] = { scriptBuffer, (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((&string_s_s_00538400))))), name, difficultyName };
+    (void)igi_call_guest(0x004A53B3u, 4u, arguments);
+  }
   Debug_Log();
   return;
 
