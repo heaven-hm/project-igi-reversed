@@ -23,6 +23,7 @@ RuntimeConfig g_rt_config = {
     .error = "",
     .inventory = 1,
     .inventory_file = "",
+    .guest_calls_file = "",
     .exclude_filter = "",
 };
 
@@ -319,6 +320,11 @@ static int apply_key(const char *section, const char *key, const char *val, int 
             snprintf(g_rt_config.inventory_file, sizeof(g_rt_config.inventory_file), "%s", val);
             return 0;
         }
+        if (ieq(key, "guest_calls_file") || ieq(key, "guest_inventory_file") ||
+            ieq(key, "guest_calls_log")) {
+            snprintf(g_rt_config.guest_calls_file, sizeof(g_rt_config.guest_calls_file), "%s", val);
+            return 0;
+        }
         return 0;
     }
     return 0;
@@ -485,6 +491,9 @@ static void apply_env(void)
     v = getenv("IGI_INVENTORY_FILE");
     if (v && *v)
         snprintf(g_rt_config.inventory_file, sizeof(g_rt_config.inventory_file), "%s", v);
+    v = getenv("IGI_GUEST_CALLS_FILE");
+    if (v && *v)
+        snprintf(g_rt_config.guest_calls_file, sizeof(g_rt_config.guest_calls_file), "%s", v);
 }
 
 static int file_exists(const char *path)
