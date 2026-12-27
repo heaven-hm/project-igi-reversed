@@ -17,7 +17,15 @@ name: strict-verify
 #    summary and states plainly that nothing was verified; it never reports PASS
 #    for a run where the original-x86-vs-C11 differential did not execute.
 #    Providing IGI_EXE on a protected runner turns it into full fail-closed
-#    enforcement.
+#    enforcement, including the live-hybrid leg that boots the built igi1 through
+#    all 14 levels (hybrid + original control) and attaches the per-level table.
+#
+# The live-hybrid leg is a REQUIRED gate requirement, but a hosted runner has no
+# retail IGI.EXE. The required `strict-gate` job therefore records the live gate
+# as an explicit UNMET requirement in its report and job summary (never silent),
+# and a merge requires running it where the game exists:
+#   python3 tools/igi_verify.py --strict --scope live --live-levels 1-14 \
+#     --base-ref origin/develop --exe "$IGI_EXE" --igi1 build/igi1
 #
 # Both jobs run the gate from the **base branch's** tree (`git worktree add` of
 # origin/<base>, with --root pointing at the pull request checkout). A change
@@ -210,6 +218,44 @@ jobs:
           fi
           echo "Deterministic strict gate passed: tree, manifests, registration, committed retail evidence for every manifest entry, and the diff-scoped native guard."
 
+      - name: Record the live-hybrid gate requirement
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          import pathlib
+          report_path = pathlib.Path("build/reports/igi_verify_static.json")
+          gate = {}
+          if report_path.is_file():
+              gate = json.loads(report_path.read_text(errors="replace")).get("live_gate", {})
+          command = gate.get(
+              "pre_merge_command",
+              "python3 tools/igi_verify.py --strict --scope live --live-levels 1-14 "
+              "--base-ref origin/develop --exe \"$IGI_EXE\" --igi1 build/igi1",
+          )
+          print("### Live-hybrid gate requirement")
+          print()
+          print(f"Status: **{gate.get('status', 'UNKNOWN')}** "
+                f"(required: {gate.get('required', True)})")
+          print()
+          print(gate.get("detail",
+                         "the static gate recorded no live_gate block; the live gate did not run"))
+          print()
+          print("A merge requires the live-hybrid 14-level sweep to pass on a machine with the")
+          print("US retail `IGI.EXE` and a built `build/igi1`. This hosted runner has no retail")
+          print("executable, so the required pre-merge step is:")
+          print()
+          print("```sh")
+          print(command)
+          print("```")
+          PY
+          if [ ! -f build/reports/igi_verify_static.json ] || \
+             ! python3 -c 'import json,sys; r=json.load(open("build/reports/igi_verify_static.json")); sys.exit(0 if r.get("live_gate",{}).get("gate_passed") else 1)'; then
+            echo "::warning::LIVE GATE REQUIREMENT UNMET: this job did not run the live-hybrid 14-level sweep. Before merging, run: python3 tools/igi_verify.py --strict --scope live --live-levels 1-14 --base-ref origin/develop --exe \"\$IGI_EXE\" --igi1 build/igi1"
+          fi
+
   differential:
     name: strict-differential
     runs-on: ubuntu-latest
@@ -288,11 +334,18 @@ jobs:
             echo "### strict-differential: BLOCKED - nothing was verified"
             echo
             echo "The proprietary US retail \`IGI.EXE\` is not available on this runner, so the"
-            echo "original-x86-vs-C11 differential leg did **not** run. This job is advisory and is"
-            echo "**not a pass**; no verification claim may rest on it. Run it on the protected runner"
-            echo "with \`IGI_EXE\` set to switch it to full fail-closed enforcement."
+            echo "original-x86-vs-C11 differential leg and the live-hybrid 14-level sweep did"
+            echo "**not** run. This job is advisory and is **not a pass**; no verification claim"
+            echo "may rest on it. The live-hybrid gate is a required pre-merge step wherever the"
+            echo "game exists:"
+            echo
+            echo '```sh'
+            echo 'python3 tools/igi_verify.py --strict --scope live --live-levels 1-14 --base-ref origin/develop --exe "$IGI_EXE" --igi1 build/igi1'
+            echo '```'
+            echo
+            echo "Providing \`IGI_EXE\` on a runner turns this job into full fail-closed enforcement."
           } >> "$GITHUB_STEP_SUMMARY"
-          echo "::warning::strict-differential BLOCKED: retail IGI.EXE unavailable; differential verification did not run (not a pass)."
+          echo "::warning::strict-differential BLOCKED: retail IGI.EXE unavailable; differential verification and the live-hybrid 14-level sweep did not run (not a pass)."
 
       - name: Install native build dependencies
         if: steps.exe.outputs.found == 'true'
@@ -323,6 +376,7 @@ jobs:
             "${gate_args[@]}" \
             --igi1 "$GITHUB_WORKSPACE/build/igi1" \
             --strict --scope all \
+            --live-levels 1-14 \
             --report "$GITHUB_WORKSPACE/build/reports/igi_verify_live.json"
           rc=$?
           set -e
@@ -333,6 +387,19 @@ jobs:
             head -c 4000 build/reports/igi_verify_live.json 2>/dev/null || true
             echo
             echo '```'
+            python3 - <<'PY' || true
+          import json
+          import pathlib
+          path = pathlib.Path("build/reports/igi_verify_live.json")
+          if path.is_file():
+              gate = json.loads(path.read_text(errors="replace")).get("live_gate", {})
+              print()
+              print(f"### Live-hybrid 14-level gate: {gate.get('status', 'UNKNOWN')}")
+              print()
+              print("```")
+              print(gate.get("table_text", "no per-level table was produced"))
+              print("```")
+          PY
           } >> "$GITHUB_STEP_SUMMARY"
           if [ "$rc" -ne 0 ]; then
             echo "::error::Live strict gate did not pass (rc=$rc) on a runner that has the retail executable; this is a real verification failure or an incomplete run, never a pass."

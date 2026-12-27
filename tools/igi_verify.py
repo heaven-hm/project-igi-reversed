@@ -3205,6 +3205,17 @@ _KUNA_ALLOWED_EVIDENCE = {_KUNA_STATIC, _KUNA_INCONCLUSIVE, _KUNA_NOT_ANALYSED}
 _KUNA_FORBIDDEN_PROMOTION = {"VERIFIED_DIFFERENTIAL", "VERIFIED_RUNTIME"}
 
 
+def _input_settle_seconds(root: Path) -> float:
+    settle = 18.0
+    config = root / "scripts" / "config.ini"
+    if config.is_file():
+        settings = configparser.ConfigParser(inline_comment_prefixes=("#", ";"), interpolation=None)
+        settings.read(config)
+        if settings.has_option("input", "settle"):
+            settle = settings.getfloat("input", "settle")
+    return settle
+
+
 def default_live_seconds(root: Path) -> int:
     """Seconds per level that leave the scripted input room to run after the settle.
 
@@ -3214,36 +3225,100 @@ def default_live_seconds(root: Path) -> int:
     actions in both modes, so the gate asks for settle + 20 unless --live-seconds says
     otherwise.
     """
-    settle = 18.0
-    config = root / "scripts" / "config.ini"
-    if config.is_file():
-        settings = configparser.ConfigParser(inline_comment_prefixes=("#", ";"), interpolation=None)
-        settings.read(config)
-        if settings.has_option("input", "settle"):
-            settle = settings.getfloat("input", "settle")
-    return int(settle) + 20
+    return int(_input_settle_seconds(root)) + 20
+
+
+LIVE_LEVELS_DEFAULT = "1-14"
+
+
+def live_level_count(spec: str) -> int:
+    count = 0
+    for item in str(spec).replace(" ", ",").split(","):
+        if not item:
+            continue
+        if "-" in item:
+            first, last = item.split("-", 1)
+            count += max(0, int(last) - int(first) + 1)
+        else:
+            count += 1
+    return max(count, 1)
+
+
+def default_live_timeout(root: Path, seconds: int, levels: str) -> int:
+    """Total seconds the sweep may take: two runs per level (hybrid + control) plus boot."""
+    per_level = 2 * (seconds + int(_input_settle_seconds(root)) + 60)
+    return max(900, live_level_count(levels) * per_level)
+
+
+def live_gate_command(levels: str) -> str:
+    return ("python3 tools/igi_verify.py --strict --scope live --live-levels "
+            f"{levels} --base-ref origin/develop --exe \"$IGI_EXE\" --igi1 build/igi1")
+
+
+def live_level_table(rows: list[dict]) -> list[dict]:
+    """One row per level: levels, gameplay start, hybrid vs original, verdict."""
+    table = []
+    for row in rows:
+        hybrid = row.get("hybrid") or {}
+        control = row.get("control")
+        table.append({
+            "level": row.get("level"),
+            "terrain_hmp": row.get("terrain_hmp"),
+            "hybrid_status": hybrid.get("status"),
+            "hybrid_gameplay_started": bool(hybrid.get("gameplay_started")),
+            "hybrid_mode_verified": bool(hybrid.get("mode_verified")),
+            "control_status": (control or {}).get("status"),
+            "control_gameplay_started": (bool(control.get("gameplay_started"))
+                                         if control else None),
+            "verdict": row.get("verdict"),
+            "reason": row.get("reason"),
+        })
+    return table
+
+
+def render_live_level_table(table: list[dict]) -> str:
+    lines = [
+        f"{'Level':<6}{'Terrain.HMP':<13}{'Hybrid':<10}{'Gameplay':<10}"
+        f"{'Original':<10}{'Gameplay':<10}{'Verdict':<8}Detail"
+    ]
+    lines.append("-" * 78)
+    for row in table:
+        control_gameplay = row["control_gameplay_started"]
+        lines.append(
+            f"{row['level']!s:<6}{'yes' if row['terrain_hmp'] else 'no':<13}"
+            f"{(row['hybrid_status'] or '-'):<10}"
+            f"{'yes' if row['hybrid_gameplay_started'] else 'no':<10}"
+            f"{(row['control_status'] or '-'):<10}"
+            f"{'-' if control_gameplay is None else ('yes' if control_gameplay else 'no'):<10}"
+            f"{(row['verdict'] or '-'):<8}{row['reason'] or ''}"
+        )
+    return "\n".join(lines)
 
 
 def check_live_hybrid(root: Path, exe: str | None, igi1: str | None, exe_ok: bool,
-                      igi1_ok: bool, report_dir: Path, levels: str = "1",
-                      seconds: int | None = None, timeout: int = 900):
-    """Boot the built igi1 in hybrid mode and require the session to reach gameplay.
+                      igi1_ok: bool, report_dir: Path, levels: str = LIVE_LEVELS_DEFAULT,
+                      seconds: int | None = None, timeout: int | None = None):
+    """Boot the built igi1 in hybrid mode and require every level to reach gameplay.
 
     The static checks cannot see a tree that compiles and passes every ledger check
     but dies in the hybrid boot: TaskType_New (2026-12-24) passed the static gate and
     crashed every level before the loading screen. This leg drives the built binary
     through scripts/live_levels_check.py (which wraps scripts/igi_live_run_testing.py)
     for the requested levels and passes only when every level reached gameplay in
-    hybrid mode. A missing executable, binary, game data or report is FAIL, never a
-    skip: the leg exists to be run where IGI.EXE lives.
+    hybrid mode. A missing executable, binary, game data or report is never a skip:
+    the leg exists to be run where IGI.EXE lives, and without its inputs it records an
+    UNMET required gate requirement that fails closed (BLOCKED, exit 2), never PASS.
 
-    What it covers: the levels named by --live-levels (level 1 by default), each booted
-    in hybrid mode for scripts/config.ini's input settle plus 20 s (38 s today) so the
-    whole scripted input plan is delivered. It proves the boot path can reach gameplay
-    in hybrid on those levels; it is not a pass over all fourteen missions.
+    What it covers: the levels named by --live-levels (all fourteen levels by default),
+    each booted in hybrid mode for scripts/config.ini's input settle plus 20 s (38 s
+    today) so the whole scripted input plan is delivered. The per-level verdict table
+    (level, gameplay start, hybrid vs original control, verdict) is attached to the
+    check evidence and to the gate report's `live_gate` block.
     """
     if seconds is None:
         seconds = default_live_seconds(root)
+    if timeout is None:
+        timeout = default_live_timeout(root, seconds, levels)
     script = root / "scripts" / "live_levels_check.py"
     harness = root / "scripts" / "igi_live_run_testing.py"
     title = "Live hybrid boot: every checked level reaches gameplay"
@@ -3258,19 +3333,23 @@ def check_live_hybrid(root: Path, exe: str | None, igi1: str | None, exe_ok: boo
         missing.append("scripts/igi_live_run_testing.py")
     if missing:
         # BLOCKED is the gate's word for an input that is not on this machine, and it is
-        # never a pass: compute_verdict exits 2 for it. A runner without the retail
-        # executable must not turn the whole gate into a FAIL for a leg it cannot run.
+        # never a pass: compute_verdict exits 2 for it. The requirement is still recorded
+        # as UNMET so a static-scope PASS can never be read as a live-gate pass.
         return make_check(
             "live-hybrid", title, BLOCKED,
-            detail="live-hybrid leg not run; required input unavailable: " + ", ".join(missing),
+            detail=("LIVE GATE REQUIREMENT UNMET: live-hybrid leg not run; "
+                    "required input unavailable: " + ", ".join(missing)),
             needed_input=(
                 "Run the live scope where the retail game lives: provide IGI_EXE and a built "
                 "build/igi1 (cmake -DIGI_EXE=<exe> && cmake --build), with scripts/config.ini "
                 "pointing at the game data. This leg is never a skip: without the input the "
-                "gate exits BLOCKED (2) and never PASS."
+                "gate exits BLOCKED (2) and never PASS. Required pre-merge command: "
+                + live_gate_command(str(levels))
             ),
-            evidence={"exe_ok": exe_ok, "igi1_ok": igi1_ok, "script": str(script),
-                      "harness": str(harness)},
+            evidence={"gate_requirement": True, "requirement_met": False,
+                      "pre_merge_command": live_gate_command(str(levels)),
+                      "exe_ok": exe_ok, "igi1_ok": igi1_ok, "levels": str(levels),
+                      "script": str(script), "harness": str(harness)},
         )
 
     out_dir = report_dir / "live-hybrid"
@@ -3306,20 +3385,23 @@ def check_live_hybrid(root: Path, exe: str | None, igi1: str | None, exe_ok: boo
         except json.JSONDecodeError:
             report = None
     rows = (report or {}).get("levels") or []
-    verdicts = [
-        {"level": row.get("level"), "verdict": row.get("verdict"), "reason": row.get("reason"),
-         "gameplay_started": (row.get("hybrid") or {}).get("gameplay_started"),
-         "status": (row.get("hybrid") or {}).get("status")}
-        for row in rows
-    ]
+    table = live_level_table(rows)
+    table_text = render_live_level_table(table)
     evidence = {
+        "gate_requirement": True,
+        "requirement_met": False,
         "levels": str(levels),
         "seconds": seconds,
+        "timeout": timeout,
         "command": cmd,
         "rc": rc,
         "log": str(log_path),
         "report": str(report_path) if report_path.is_file() else None,
-        "verdicts": verdicts,
+        "table": table,
+        "table_text": table_text,
+        "levels_checked": len(table),
+        "gameplay_started_levels": [row["level"] for row in table
+                                    if row["hybrid_gameplay_started"]],
         "output_tail": output.strip().splitlines()[-15:],
     }
     if rc == -1:
@@ -3331,21 +3413,61 @@ def check_live_hybrid(root: Path, exe: str | None, igi1: str | None, exe_ok: boo
                           detail=("live-hybrid produced no per-level report (rc="
                                   f"{rc}); see {log_path}"),
                           evidence=evidence)
-    failed = [row for row in verdicts if row["verdict"] != "PASS"]
+    failed = [row for row in table if row["verdict"] != "PASS"]
     if rc != 0 or failed:
-        first = failed[0] if failed else verdicts[0]
+        first = failed[0] if failed else table[0]
+        evidence["failed_levels"] = [row["level"] for row in failed]
         return make_check(
             "live-hybrid", title, FAIL,
             detail=(f"live-hybrid did not reach gameplay on level {first['level']}: "
                     f"{first['verdict']} - {first['reason']} (rc={rc}, log {log_path})"),
             evidence=evidence,
         )
+    evidence["requirement_met"] = True
     return make_check(
         "live-hybrid", title, PASS,
-        detail=(f"live-hybrid reached gameplay on level(s) {levels} "
+        detail=(f"live-hybrid reached gameplay on {len(table)} level(s) {levels} "
                 f"({seconds}s each, report {report_path})"),
         evidence=evidence,
     )
+
+
+def live_gate_record(root: Path, live_check: dict | None, *, levels: str, scope: str) -> dict:
+    """Top-level record of whether the required live-hybrid gate ran and passed.
+
+    A static-scope run does not execute the live leg, so it records an UNMET required
+    gate requirement instead of remaining silent: a static PASS never claims the live
+    gate passed, and the exact pre-merge command is in the record.
+    """
+    command = live_gate_command(levels)
+    record = {
+        "required": True,
+        "enforcement": "required",
+        "scope": scope,
+        "levels": str(levels),
+        "pre_merge_command": command,
+        "gate_passed": False,
+        "ran": False,
+    }
+    if live_check is None:
+        record.update({
+            "status": "UNMET",
+            "detail": ("LIVE GATE REQUIREMENT UNMET: --scope static does not run the "
+                       "live-hybrid 14-level sweep; this verdict covers the static checks "
+                       "only and is not a live-gate pass."),
+        })
+        return record
+    evidence = live_check.get("evidence") or {}
+    record["ran"] = bool(evidence.get("table"))
+    record["status"] = live_check.get("status")
+    record["gate_passed"] = live_check.get("status") == PASS
+    record["detail"] = live_check.get("detail", "")
+    record["table"] = evidence.get("table") or []
+    record["table_text"] = evidence.get("table_text", "")
+    record["report"] = evidence.get("report")
+    if not record["gate_passed"] and live_check.get("status") == BLOCKED:
+        record["status"] = "UNMET"
+    return record
 
 
 def check_kuna_evidence(root: Path, export_dir: str | None = None):
@@ -4163,8 +4285,8 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
              report_path: Path | None, kuna_export_dir: str | None = None,
              scope: str = "all", base_ref: str | None = None,
              tools_root: Path | None = None,
-             live_levels: str = "1", live_seconds: int | None = None,
-             pytest_timeout: int = 7200):
+             live_levels: str = LIVE_LEVELS_DEFAULT, live_seconds: int | None = None,
+             live_timeout: int | None = None, pytest_timeout: int = 7200):
     root = root.resolve()
     report_dir = (report_path.parent if report_path else root / "build" / "reports")
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -4223,8 +4345,13 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
         evidence_check = check_manifest_retail_evidence(root, rows, run_started)
         checks.extend([evidence_check, diff_check])
         checks.append(check_kuna_evidence(root, kuna_export_dir))
-        checks.append(check_live_hybrid(root, exe, igi1, exe_ok, igi1_ok, report_dir,
-                                      levels=live_levels, seconds=live_seconds))
+        live_check = check_live_hybrid(root, exe, igi1, exe_ok, igi1_ok, report_dir,
+                                      levels=live_levels, seconds=live_seconds,
+                                      timeout=live_timeout)
+        checks.append(live_check)
+    else:
+        live_check = None
+    live_gate = live_gate_record(root, live_check, levels=str(live_levels), scope=scope)
 
     specialists = specialist_status(root)
 
@@ -4260,10 +4387,13 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
             "unsupported": counts[UNSUPPORTED], "blocked": counts[BLOCKED],
             "not_implemented": counts[NOT_IMPLEMENTED], "total_checks": len(checks),
         },
+        "live_gate": live_gate,
         "note": (
             "SKIPPED/BLOCKED/UNSUPPORTED/NOT_IMPLEMENTED are never counted as passed. "
             "Exit 0 = all required checks passed; 1 = a check FAILED; 2 = verification "
-            "incomplete (required leg blocked/skipped)."
+            "incomplete (required leg blocked/skipped). The live_gate block records "
+            "whether the required live-hybrid level sweep ran and passed; UNMET means "
+            "the live gate was not run by this invocation and no merge may claim it."
         ),
         "checks": checks,
         "specialists": specialists,
@@ -4292,6 +4422,17 @@ def print_human(report: dict, report_path: Path):
             print(f"    {c['detail']}")
         if c["status"] in (BLOCKED, UNSUPPORTED, SKIPPED, NOT_IMPLEMENTED) and c.get("needed_input"):
             print(f"    REQUIRED INPUT: {c['needed_input']}")
+    print("-" * 78)
+    live_gate = report.get("live_gate") or {}
+    print(f"LIVE GATE (required): {live_gate.get('status', 'UNKNOWN')}")
+    if live_gate.get("detail"):
+        print(f"    {live_gate['detail']}")
+    if not live_gate.get("gate_passed") and live_gate.get("pre_merge_command"):
+        print(f"    REQUIRED PRE-MERGE STEP: {live_gate['pre_merge_command']}")
+    if live_gate.get("table_text"):
+        print("    Levels table (level, gameplay start, hybrid vs original, verdict):")
+        for line in live_gate["table_text"].splitlines():
+            print(f"    {line}")
     print("-" * 78)
     sp = report["specialists"]
     print("Specialist checks (reported separately; not counted as passed):")
@@ -4340,13 +4481,16 @@ def main(argv=None) -> int:
                               "verify_sources.py). The required job passes the base branch's tree so a "
                               "pull request cannot replace the tool that judges it."))
     parser.add_argument("--report", default=None, help="Write the JSON evidence report to this path.")
-    parser.add_argument("--live-levels", default="1",
+    parser.add_argument("--live-levels", default=LIVE_LEVELS_DEFAULT,
                         help=("Levels the live-hybrid check boots (scripts/live_levels_check.py "
-                              "syntax, e.g. 1 or 1,3,6); default: 1."))
+                              "syntax, e.g. 1-14 or 1,3,6); default: 1-14 (all levels)."))
     parser.add_argument("--live-seconds", type=int, default=None,
                         help=("Gameplay seconds per level for the live-hybrid check; default: the "
                               "config's input settle plus 20 s, so the whole scripted plan is "
                               "delivered."))
+    parser.add_argument("--live-timeout", type=int, default=None,
+                        help=("Total seconds the live-hybrid sweep may take before it fails; "
+                              "default: scaled from the level count and per-level seconds."))
     parser.add_argument("--pytest-timeout", type=int, default=7200,
                         help=("Seconds the differential pytest leg may run before it reports "
                               "BLOCKED; default 7200 (the quiet-box suite is about 2185 s)."))
@@ -4366,6 +4510,7 @@ def main(argv=None) -> int:
             scope=args.scope, base_ref=args.base_ref,
             tools_root=Path(args.tools_root).resolve() if args.tools_root else None,
             live_levels=args.live_levels, live_seconds=args.live_seconds,
+            live_timeout=args.live_timeout,
             pytest_timeout=args.pytest_timeout,
         )
         return exit_code
