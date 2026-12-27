@@ -27,7 +27,7 @@ void AnimObj_GetInputInfo(AnimObj * animObj, AnimInputMsg * msg)
     message[1] = 0;
     return;
   }
-  message[1] = (int32_t)(&globalPointer_globalData_0054f4a0 + intValue1 * 4);
+  message[1] = (int32_t)igi_guest_addr((const void *)(&globalPointer_globalData_0054f4a0 + intValue1 * 4));
   return;
 
 }

@@ -18,7 +18,7 @@
 void Sky_Init(void)
 {
   rt_native_method_enter(0x0052D420u, "Sky_Init", 0u);
-  _globalData_00a84570 = VirModel_Add(((const char *)igi_ptr((uintptr_t)((&globalPointer_globalData_0054f72c)))));
+  _globalData_00a84570 = igi_guest_addr(VirModel_Add(((const char *)igi_ptr((uintptr_t)((&globalPointer_globalData_0054f72c))))));
   return;
 
 }

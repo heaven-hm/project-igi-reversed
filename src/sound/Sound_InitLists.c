@@ -25,8 +25,8 @@ void Sound_InitLists(SoundList * soundList)
   intValue2 = 0x65;
   uintPtr1 = ((uint32_t *)igi_ptr((uintptr_t)((lists + 4))));
   do {
-    uintPtr1[-1] = uintPtr1;
-    uintPtr1[1] = uintPtr1 + -1;
+    uintPtr1[-1] = (uint32_t)igi_guest_addr((const void *)uintPtr1);
+    uintPtr1[1] = (uint32_t)igi_guest_addr((const void *)(uintPtr1 + -1));
     *uintPtr1 = 0;
     uintPtr1 = uintPtr1 + 3;
     intValue2 = intValue2 + -1;

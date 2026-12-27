@@ -24,7 +24,7 @@ void RenderQueue_Init(RenderNode * renderNode, int intValue)
     *quat = 0;
     quat[1] = 0xffffffff;
     while (num = num + -1, num != 0) {
-      quat[3] = quat;
+      quat[3] = (uint32_t)igi_guest_addr((const void *)quat);
       quat[4] = 0xffffffff;
       quat = quat + 3;
     }
