@@ -17,19 +17,19 @@ status: NOT ACHIEVED
 # would need a measured run that reaches the game loop with zero guest game-code execution;
 # nothing here may say ACHIEVED on the strength of a build succeeding.
 
-frontier_symbol: AppMain_ParseCmdLineArgs
-frontier_address: 0x0048F360
+frontier_symbol: Crt_StringToken
+frontier_address: 0x004A5A0C
 frontier_caller: FDFDFD00
-refusal_text: native mode: cannot execute AppMain_ParseCmdLineArgs @ 0048F360 (caller FDFDFD00): no registered native implementation
+refusal_text: native mode: cannot execute Crt_StringToken @ 004A5A0C (caller FDFDFD00): no registered native implementation
 c11_calls_measured: 1
-active_functions_compiled: 1797
+active_functions_compiled: 2862
 
-blocking_stage: safety
-blocking_reason: indirect-call
-blocking_evidence: the bridge's safety stage refuses the body with "call through function-pointer expression": the parser invokes a callback it was handed. Frontier evidence: two identical headless native boots print the refusal_text line and "src C11 execution summary: 1 calls across 1797 active functions", so the entry point ran and the stop is this dispatch
-cleared_when: the indirect call in AppMain_ParseCmdLineArgs is modelled through igi_call_guest (the guest-call adapter that reports NATIVE or GUEST and honours the callee's ret form) so the body passes the bridge and appears in build/gen/src_dispatch.c; the boot must then advance past 0x0048F360 with a frontier further into the entry chain
+blocking_stage: reserved
+blocking_reason: crt-or-reserved
+blocking_evidence: AppMain_ParseCmdLineArgs @ 0x0048F360 now dispatches to its C11 body, which models the callback through igi_call_guest (the indirect call at 0x0048F44E); the boot's next stop is the CRT tokenizer Crt_StringToken @ 0x004A5A0C, called through the bridge's non-active trampoline. Its address is in the bridge's CRT range 0x004A5000-0x004AF7B0, rejected at the reserved stage for any source body. Two identical headless native boots print the refusal_text line and "src C11 execution summary: 1 calls across 2862 active functions (5724 total compiled)"
+cleared_when: Crt_StringToken is served by the runtime's host CRT boundary (runtime/src/crt_hle.c or a host tokenizer replacement) rather than by a C11 body, or AppMain_ParseCmdLineArgs' tokenizer call is replaced by a host implementation that keeps 0x00541D6C's delimiter string and 0x00936060's scan-position state identical; the boot must then advance past 0x004A5A0C with a frontier further into the entry chain
 
-measured_at: 2026-12-23
-measured_head: 94a70b848
-measured_binary_sha256: 5c6a4be7e5038568b1e97afd96cf313a9646c8a5045e26020c1227690538c651
-measured_by: from-scratch build at 4fdbac1fc (rm -rf build build/gen, cmake -G Ninja -DCMAKE_BUILD_TYPE=Release), then two `IGI_EXEC_MODE=native IGI_HEADLESS=1 ./build/igi1` runs; re-confirmed after each develop merge -- f5ef967db (develop f6ee5d716) and a4983d0de (develop 3673aa409), 7f577cd72 (develop 2ff5598fc), c321626d0 (develop 10e1ba932, v0.2.0) -- and again after AppMain_WinMain's signature gained its fourth parameter and its __stdcall marker (ret 0x10), where two more runs print the same frontier and the rebuilt igi1 is 78836398...
+measured_at: 2026-12-27
+measured_head: HEAD
+measured_binary_sha256: 808ebdd3cee5d355df9c5affb2558b143e4df0075a2f16e8a6ad24e28e71d36c
+measured_by: from-scratch build at the head of fix/appmain-parse-cmdline (rm -rf build, cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DIGI_EXE=US retail IGI.EXE, cmake --build build --parallel 8), then two `IGI_EXEC_MODE=native IGI_HEADLESS=1 ./build/igi1 <IGI dir>` runs; both print the same refusal_text and c11 call count.
