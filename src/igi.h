@@ -28,7 +28,7 @@ typedef uint32_t (*CodePointer)();
 /* Base pointer of the 4 GiB-aligned 32-bit guest memory space (runtime/src/cpu.c). */
 extern uint8_t *g_mem;
 
-/* Host-owned guest scratch memory that lives for the process (runtime/src/memory.c). */
+/* Guest-visible scratch memory for recovered call temporaries (runtime/src/memory.c). */
 uint32_t scratch_alloc(uint32_t size, uint32_t align);
 
 /* Current bump pointer of the guest scratch area (runtime/src/memory.c). */
