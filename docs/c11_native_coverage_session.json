@@ -42,9 +42,9 @@
  "measured_tree_note": "the tree of 4c50cfcc7, recorded so the measurement stays identifiable after this branch was rebased onto the sweep-fix branch; the rebased head differs from it only by tests/test_sweep_entry_point_lookup.py",
  "dispatch_current": {
   "compiled": 5724,
-  "active": 2862,
-  "measured_head": "develop c553878df",
-  "measured_at": "2026-12-26",
-  "source": "fresh configure of develop c553878df (g_src_compiled_total, g_src_active_total)"
+  "active": 2864,
+  "measured_head": "develop 17ba657b9 + catalog-activation-batch1",
+  "measured_at": "2026-12-27",
+  "source": "fresh configure of develop 17ba657b9 with the batch applied (g_src_compiled_total, g_src_active_total)"
  }
 }
