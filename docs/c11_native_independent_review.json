@@ -9337,7 +9337,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (Capy gate-fail-bucket lane; AGENTS.md section 11 evidence inspected against US retail)",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-25",
     "test_node": "tests/native/test_AIDetection_Init.py::test_AIDetection_Init_seeds_the_detection_table",
     "source_inspected": true,
@@ -12182,7 +12182,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_Script_InitSymbols.py::test_Script_InitSymbols_links_the_symbol_lists",
     "source_inspected": true,
@@ -12304,7 +12304,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_Camera_Open.py::test_Camera_Open_creates_the_event_and_task_list",
     "source_inspected": true,
@@ -102282,7 +102282,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - body-unsupported-token lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-24",
     "test_node": "tests/native/test_File_Init.py::test_File_Init",
     "source_inspected": true,
@@ -105508,7 +105508,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_Frame_Reset.py::test_Frame_Reset",
     "source_inspected": true,
@@ -180330,7 +180330,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_Mem_Init.py::test_Mem_Init",
     "source_inspected": true,
@@ -200117,7 +200117,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - body-unsupported-token lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-24",
     "test_node": "tests/native/test_Model_Init.py::test_Model_Init",
     "source_inspected": true,
@@ -243606,7 +243606,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_RenderQueue_Add.py::test_RenderQueue_Add",
     "source_inspected": true,
@@ -259735,7 +259735,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_Sky_Init.py::test_Sky_Init",
     "source_inspected": true,
@@ -275449,7 +275449,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - batch golden-vector lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-25",
     "test_node": "tests/native/test_SoundInst_Push.py::test_SoundInst_Push_pushes_node_onto_nonempty_list",
     "source_inspected": true,
@@ -313014,7 +313014,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - host-pointer-store lane",
-    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "review_commit": "f6b7c4509",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_TransparencyList_Render.py::test_TransparencyList_Render",
     "source_inspected": true,
