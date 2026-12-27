@@ -1807,6 +1807,139 @@ def test_live_seconds_default_leaves_the_scripted_plan_room(tmp_path):
     assert igi.default_live_seconds(tmp_path) == 38
 
 
+FAKE_LIVE_LEVELS_SCRIPT = '''
+import argparse
+import json
+import pathlib
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--levels", default="1-14")
+parser.add_argument("--seconds", type=int, default=30)
+parser.add_argument("--out-dir", required=True)
+args, _ = parser.parse_known_args()
+verdicts = json.loads(pathlib.Path(__file__).with_name("verdicts.json").read_text())
+levels = []
+for item in args.levels.replace(" ", ",").split(","):
+    if not item:
+        continue
+    if "-" in item:
+        first, last = item.split("-", 1)
+        levels.extend(range(int(first), int(last) + 1))
+    else:
+        levels.append(int(item))
+rows = []
+for level in levels:
+    verdict = verdicts.get(str(level), "PASS")
+    gameplay = verdict == "PASS"
+    row = {
+        "level": level,
+        "terrain_hmp": level != 14,
+        "verdict": verdict,
+        "reason": "synthetic " + verdict,
+        "hybrid": {"status": "ran" if gameplay else "no-gameplay",
+                   "gameplay_started": gameplay, "mode_verified": True},
+        "control": None,
+    }
+    if verdict in ("NATIVE", "DATA"):
+        row["control"] = {"status": "ran" if verdict == "NATIVE" else "no-gameplay",
+                          "gameplay_started": verdict == "NATIVE"}
+    rows.append(row)
+out = pathlib.Path(args.out_dir)
+out.mkdir(parents=True, exist_ok=True)
+(out / "live-levels-report.json").write_text(json.dumps({"levels": rows}, indent=1))
+raise SystemExit(0 if all(row["verdict"] in ("PASS", "DATA") for row in rows) else 1)
+'''
+
+
+def _synthetic_live_root(tmp_path: Path, verdicts: dict[int, str]):
+    """A root with a synthetic live_levels_check.py that emits the given verdicts."""
+    scripts = tmp_path / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    (scripts / "verdicts.json").write_text(json.dumps({str(k): v for k, v in verdicts.items()}))
+    (scripts / "live_levels_check.py").write_text(FAKE_LIVE_LEVELS_SCRIPT)
+    (scripts / "igi_live_run_testing.py").write_text("# hermetic stand-in\n")
+    exe = tmp_path / "IGI.EXE"
+    igi1 = tmp_path / "igi1"
+    exe.write_bytes(b"stub")
+    igi1.write_bytes(b"stub")
+    return str(exe), str(igi1)
+
+
+def test_live_hybrid_cannot_pass_when_a_synthetic_level_fails(tmp_path):
+    """A single level that does not reach gameplay in hybrid makes the gate FAIL."""
+    exe, igi1 = _synthetic_live_root(tmp_path, {2: "FAIL"})
+    check = igi.check_live_hybrid(tmp_path, exe, igi1, True, True, tmp_path / "reports")
+
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "level 2" in check["detail"]
+    assert check["evidence"]["failed_levels"] == [2]
+    assert check["evidence"]["requirement_met"] is False
+    assert len(check["evidence"]["table"]) == 14
+    failed_row = [row for row in check["evidence"]["table"] if row["level"] == 2][0]
+    assert failed_row["hybrid_gameplay_started"] is False
+    assert failed_row["verdict"] == "FAIL"
+    # The verdict computation turns that check into exit 1, never a pass.
+    assert igi.compute_verdict([check]) == (1, "FAIL")
+    record = igi.live_gate_record(tmp_path, check, levels="1-14", scope="all")
+    assert record["status"] == igi.FAIL
+    assert record["gate_passed"] is False
+    assert record["table_text"]
+
+
+def test_live_hybrid_needs_hybrid_gameplay_so_a_data_verdict_is_not_a_pass(tmp_path):
+    """Both modes failing is DATA for triage, but the live gate still cannot pass."""
+    exe, igi1 = _synthetic_live_root(tmp_path, {14: "DATA"})
+    check = igi.check_live_hybrid(tmp_path, exe, igi1, True, True, tmp_path / "reports")
+
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert check["evidence"]["failed_levels"] == [14]
+    assert igi.compute_verdict([check]) == (1, "FAIL")
+
+
+def test_live_hybrid_attaches_the_fourteen_level_table_when_all_reach_gameplay(tmp_path):
+    """All 14 levels reaching gameplay PASS, with the per-level table attached."""
+    exe, igi1 = _synthetic_live_root(tmp_path, {})
+    check = igi.check_live_hybrid(tmp_path, exe, igi1, True, True, tmp_path / "reports")
+
+    assert check["status"] == igi.PASS, check["detail"]
+    assert check["evidence"]["requirement_met"] is True
+    table = check["evidence"]["table"]
+    assert [row["level"] for row in table] == list(range(1, 15))
+    for row in table:
+        assert row["hybrid_gameplay_started"] is True
+        assert row["verdict"] == "PASS"
+        assert "control_status" in row
+    assert "Gameplay" in check["evidence"]["table_text"]
+    assert "Original" in check["evidence"]["table_text"]
+    assert igi.compute_verdict([check]) == (0, "PASS")
+    record = igi.live_gate_record(tmp_path, check, levels="1-14", scope="all")
+    assert record["gate_passed"] is True
+    assert len(record["table"]) == 14
+
+
+def test_static_scope_records_the_live_gate_as_unmet_and_never_claims_it_passed(tmp_path):
+    """The required hosted gate leaves an explicit UNMET live-gate record."""
+    man = build_root(tmp_path)
+    _write_tree_stub(tmp_path)
+    _write_index(tmp_path, ["TaskType_GetMask"])
+    _git_repo(tmp_path, {})
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "live_levels_check.py").write_text("raise SystemExit(0)\n")
+    (tmp_path / "scripts" / "igi_live_run_testing.py").write_text("# stand-in\n")
+
+    proc, data = run_cli(tmp_path, "--scope", "static", "--base-ref", "HEAD",
+                         "--manifests", str(man))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    live_gate = data["live_gate"]
+    assert live_gate["required"] is True
+    assert live_gate["status"] == "UNMET"
+    assert live_gate["gate_passed"] is False
+    assert live_gate["ran"] is False
+    assert "--live-levels 1-14" in live_gate["pre_merge_command"]
+    assert "--scope live" in live_gate["pre_merge_command"]
+    assert "live-hybrid" not in {c["id"] for c in data["checks"]}
+
+
 def test_pytest_timeout_is_a_parameter_and_reports_a_timeout(tmp_path):
     """The differential leg's timeout is overridable and a timeout carries rc -1."""
     target = tmp_path / "test_slow.py"

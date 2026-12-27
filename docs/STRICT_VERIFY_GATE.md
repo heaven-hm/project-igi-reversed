@@ -319,6 +319,40 @@ leg is honestly absent.
 passed anywhere in either job, and there is no bypass flag: `--strict` is the
 canonical invocation and the gate has no non-strict mode that hides a failure.
 
+### The live-hybrid gate (required, and never silently implied)
+
+The `live-hybrid` leg boots the built `igi1` through
+`scripts/live_levels_check.py` for **all fourteen levels** (`--live-levels 1-14`,
+each in hybrid mode for the configured settle plus 20 s, with an original-mode
+control on any failure). Every level must reach gameplay in hybrid mode; a level
+whose verdict is not `PASS` (including `DATA`) fails the check. The check evidence
+and the report's top-level `live_gate` block carry the per-level table (level,
+terrain, hybrid status/gameplay start, original control, verdict) and the
+rendered `table_text`.
+
+The leg is a **required** gate requirement, but a hosted runner has no retail
+`IGI.EXE`:
+
+- `strict-differential` runs `--strict --scope all --live-levels 1-14` when the
+  executable is present and fails the job on any non-zero exit (a failed level or
+  a blocked run); the table is attached to its step summary.
+- `strict-gate` (the required hosted job) runs `--scope static`, which by design
+  does not execute the live leg. The gate therefore records
+  `"live_gate": {"required": true, "status": "UNMET", "gate_passed": false, ...}`
+  in its report and prints the status and the exact pre-merge command; the
+  workflow also emits a warning annotation and a job-summary section stating the
+  requirement is unmet. A static PASS is never a live-gate pass.
+- The required local pre-merge step where the game exists (for example the copy
+  under `$HOME/.capy/work/igi-game/IGI`) is:
+
+```sh
+python3 tools/igi_verify.py --strict --scope live --live-levels 1-14 \
+  --base-ref origin/develop --exe "$IGI_EXE" --igi1 build/igi1
+```
+
+Missing inputs (exe, built `igi1`, the live scripts) are `BLOCKED` (exit 2) and
+recorded as an UNMET requirement — never a skip and never a pass.
+
 ### The diff-scoped native guard
 
 `native_safety` is what stops a new C11 native entering the build without
