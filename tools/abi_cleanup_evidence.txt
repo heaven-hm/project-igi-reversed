@@ -1184,3 +1184,6 @@ EditCamera_Create	0x00508290	cdecl	c3 at 0x0050840C -- `ret` with no immediate, 
 Vehicle_CountInCriteria	0x004F4560	cdecl	c3 at 0x004F45A6 -- `ret` with no immediate, cdecl (void Vehicle_CountInCriteria(CountMsg * msg))
 AIClaim_Set	0x00453300	cdecl	c3 at 0x00453387 -- `ret` with no immediate, cdecl (Claim * AIClaim_Set(void * dataPtr, char character))
 AppMain_ParseCmdLineArgs	0x0048F360	cdecl	c3 at 0x0048F47D -- `ret` with no immediate, cdecl (uint32_t AppMain_ParseCmdLineArgs(char * param1, GuestCodePointer param2))
+Viewport_SetDrawWorld	0x004E8250	cdecl	c3 at 0x004E825F -- `ret` with no immediate, cdecl (uint32_t Viewport_SetDrawWorld(int32_t vector, int8_t enabled))
+Viewport_SetList	0x004E8220	cdecl	c3 at 0x004E8233 -- `ret` with no immediate, cdecl (uint32_t Viewport_SetList(int32_t vector, int32_t index, uint8_t enabled))
+Graph_ParamsChanged	0x004F9180	cdecl	c3 at 0x004F91F2 -- `ret` with no immediate, cdecl (uint32_t Graph_ParamsChanged(int32_t group))

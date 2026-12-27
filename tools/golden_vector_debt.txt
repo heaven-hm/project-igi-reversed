@@ -617,3 +617,4 @@ RenderMode_Pop	0x004B0F90	missing	no recording session has run for this native
 RenderMode_Push	0x004B0FD0	missing	no recording session has run for this native
 Script_DeleteSymbol	0x004BAB30	missing	the fixture allocates the symbol-table nodes through Mem_Alloc (0x004B0C60), so the comparison runs through Emu.diff against the recompiled retail guest; the Unicorn oracle's HeapAlloc stub returns a different guest address for the same block and only that pointer differs
 SymbolTable_Remove	0x004C0460	missing	the fixture seeds the symbol table with Mem_Alloc nodes and compares through Emu.diff against the recompiled retail guest; a Harness.check vector would need the oracle to share the same allocator
+ComputerMap_Create	0x00469740	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only to pass the recovered Viewport call arguments
