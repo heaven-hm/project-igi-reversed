@@ -9,11 +9,12 @@ from pathlib import Path
 from typing import Callable
 
 import pefile
-from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_HOOK_MEM_UNMAPPED,
+from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_HOOK_MEM_READ,
+                     UC_HOOK_MEM_UNMAPPED, UC_HOOK_MEM_WRITE,
                      UC_MEM_FETCH_UNMAPPED, UC_MODE_32, Uc, UcError)
-from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_EDI,
-                               UC_X86_REG_EIP, UC_X86_REG_ESI, UC_X86_REG_ESP,
-                               UC_X86_REG_FPCW, UC_X86_REG_FPSW)
+from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX,
+                               UC_X86_REG_EDI, UC_X86_REG_EDX, UC_X86_REG_EIP, UC_X86_REG_ESI,
+                               UC_X86_REG_ESP, UC_X86_REG_FPCW, UC_X86_REG_FPSW)
 
 PAGE = 0x1000
 STACK_TOP = 0x7F000000
@@ -213,7 +214,9 @@ class UnicornOracle:
             import_stubs: dict[int, ImportStub] | None = None,
             blocks_out: set[int] | None = None,
             max_insns: int | None = None,
-            scratch_out: dict[int, bytes] | None = None) -> tuple[OracleResult, dict[int, bytes]]:
+            scratch_out: dict[int, bytes] | None = None,
+            touched_pages_out: set[int] | None = None,
+            entry_regs: dict[str, int] | None = None) -> tuple[OracleResult, dict[int, bytes]]:
         """Run the retail function and return its result and post-call buffers.
 
         ``pages_out`` (optional) receives every page the oracle mapped around the
@@ -237,7 +240,7 @@ class UnicornOracle:
         block directly reads it from here.
         """
         res = self._run_impl(addr, args, buffers, ret_mask, fakes, pages_out, import_stubs,
-                             blocks_out, max_insns, scratch_out)
+                             blocks_out, max_insns, scratch_out, touched_pages_out, entry_regs)
         try:
             from tests import coverage_registry
             coverage_registry.record_oracle_addr(addr, res[0].status, res[0].detail)
@@ -252,7 +255,9 @@ class UnicornOracle:
                   import_stubs: dict[int, ImportStub] | None = None,
                   blocks_out: set[int] | None = None,
                   max_insns: int | None = None,
-                  scratch_out: dict[int, bytes] | None = None) -> tuple[OracleResult, dict[int, bytes]]:
+                  scratch_out: dict[int, bytes] | None = None,
+                  touched_pages_out: set[int] | None = None,
+                  entry_regs: dict[str, int] | None = None) -> tuple[OracleResult, dict[int, bytes]]:
         """fakes: {callee_addr: (nargs, pop_bytes, return_value)}; each call is logged
         and skipped, mirroring igi1's FAKE command."""
         fakes = fakes or {}
@@ -380,6 +385,10 @@ class UnicornOracle:
         uc.hook_add(UC_HOOK_CODE, on_code)
         if blocks_out is not None:
             uc.hook_add(UC_HOOK_BLOCK, lambda u, address, size, ud: blocks_out.add(address))
+        if touched_pages_out is not None:
+            def on_touch(u, access, address, size, value, ud):
+                touched_pages_out.add(address & ~(PAGE - 1))
+            uc.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, on_touch)
 
         # Same x87 entry state as the igi1 side (runtime/src/difftest.c calls
         # rt_fninit): the hardware reset control word 0x037F and a clear status
@@ -397,6 +406,16 @@ class UnicornOracle:
         for reg, val in ((UC_X86_REG_EAX, 0xAAAAAAAA), (UC_X86_REG_EBX, 0xB0B0B0B0), (UC_X86_REG_EBP, 0xBEBEBEBE),
                          (UC_X86_REG_ESI, 0x51515151), (UC_X86_REG_EDI, 0xD1D1D1D1)):
             uc.reg_write(reg, val)
+        if entry_regs:
+            reg_ids = {
+                "eax": UC_X86_REG_EAX, "ecx": UC_X86_REG_ECX, "edx": UC_X86_REG_EDX,
+                "ebx": UC_X86_REG_EBX, "ebp": UC_X86_REG_EBP, "esi": UC_X86_REG_ESI,
+                "edi": UC_X86_REG_EDI,
+            }
+            for name, value in entry_regs.items():
+                if name not in reg_ids:
+                    raise ValueError(f"unsupported entry register {name!r}")
+                uc.reg_write(reg_ids[name], value & 0xFFFFFFFF)
         def named(detail: str) -> str:
             """Failures name the import that had no stub: that is the difference
             between "the oracle cannot run this yet" and "the oracle is broken"."""

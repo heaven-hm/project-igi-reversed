@@ -47,6 +47,10 @@ extern void win32_difftest_reset_clock(void);
 #define HEAP_CMP_LO  GUEST_HEAP_BASE
 #define HEAP_CMP_HI  0x03000000u
 #define STACK_HI     (GUEST_STACK_BASE + GUEST_STACK_SIZE)
+/* Where CALL_SRC/DIFF build their synthetic call frame. Real captured states
+ * can hold pointers into the top pages of the live stack; moving the replay
+ * frame away from them keeps the frame from clobbering seeded live bytes. */
+static uint32_t g_call_stack_high = STACK_HI;
 
 /* Callee-saved register sentinels matching IGI-RE/tests/emu.py. */
 #define SENTINEL_EBX 0x0B0B0B0Bu
@@ -699,6 +703,15 @@ static int stdio_loop(Ctx *c)
             printf("OK\n");
             continue;
         }
+        if (strncmp(line, "STACK_HI", 8) == 0 && (line[8] == ' ' || line[8] == '\0')) {
+            if (line[8] == ' ') {
+                uint32_t value = (uint32_t)strtoul(line + 9, NULL, 16);
+                if (value >= GUEST_STACK_BASE + 0x1000u && value <= STACK_HI)
+                    g_call_stack_high = value;
+            }
+            printf("VAL %08X\n", g_call_stack_high);
+            continue;
+        }
         if (strncmp(line, "CALL_SRC ", 9) == 0) {
             n_calls = 0;
             char *p = line + 9;
@@ -723,7 +736,7 @@ static int stdio_loop(Ctx *c)
             c_entry.r[5] = SENTINEL_EBP;
             c_entry.r[6] = SENTINEL_ESI;
             c_entry.r[7] = SENTINEL_EDI;
-            uint32_t esp = STACK_HI - 256u;
+            uint32_t esp = g_call_stack_high - 256u;
             for (int i = nargs - 1; i >= 0; i--) {
                 esp -= 4u;
                 WR32(esp, args[i]);
