@@ -134,9 +134,9 @@ commit:
    `python3 tools/igi_verify.py --strict --scope all --exe <IGI.EXE>`. Exit 1 (a
    real failure) and exit 2 (`BLOCKED` — incomplete differential evidence) both
    block the release. There is no report-only leniency in the release pipeline.
-5. The `develop` branch-protection checks — `tree`, `pytest`, `strict-gate`,
-   `host-compile (ubuntu-latest)`, `host-compile (windows-mingw64)` — are green
-   on the tagged commit.
+5. The `develop` branch-protection checks — `tree`, `pytest`,
+   `pytest (windows-latest)`, `strict-gate`, `host-compile (ubuntu-latest)`,
+   `host-compile (windows-mingw64)` — are green on the tagged commit.
 6. The tag is `v<VERSION>`, `VERSION` and the changelog agree, and the tagged
    commit is on a protected branch.
 7. An end-to-end run on the release commit passes: the built artifact reports its
