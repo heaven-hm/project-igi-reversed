@@ -7,7 +7,9 @@ exited with "guest scratch area exhausted").
 """
 from __future__ import annotations
 
+import re
 import struct
+from pathlib import Path
 
 TASKS_GLOBAL = 0x00A5E60C
 TASK_TABLE = 0x00A96AE0
@@ -35,3 +37,22 @@ def test_scratch_top_is_restored_after_a_scratch_using_native(h) -> None:
                  TASK_TABLE + EVENT_INDEX * 4: struct.pack("<I", TARGET)},
             fakes={TARGET: (1, 0, 0)})
     assert h.emu.scratch_top() == before
+
+
+def test_scratch_temporaries_are_scoped_to_the_recovered_call() -> None:
+    """A cached scratch address dangles once the call releases its blocks.
+
+    scratch_release() gives every block allocated by a dispatch entry back at return,
+    so a static slot holding a scratch address can also collide with a live block of
+    an enclosing body when the same native is reached through a nested dispatch.
+    """
+    body = (
+        Path(__file__).resolve().parent.parent
+        / "src/sound/SoundSysMicrophone_Run.c"
+    ).read_text()
+    assert not re.search(r"\bstatic\b[^;]*state_address", body), (
+        "SoundSysMicrophone_Run caches its scratch state record across calls"
+    )
+    assert "scratch_top_address" not in body, (
+        "SoundSysMicrophone_Run still guards a cached scratch address"
+    )

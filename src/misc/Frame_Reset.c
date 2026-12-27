@@ -18,7 +18,7 @@
 void Frame_Reset(void)
 {
   rt_native_method_enter(0x004977F0u, "Frame_Reset", 0u);
-  globalData_006e5b98 = &globalData_00684118;
+  globalData_006e5b98 = igi_guest_addr(&globalData_00684118);
   return;
 
 }

@@ -27,7 +27,7 @@ void AnimCam_GetInputInfo(AnimCam * animCam, AnimInputMsg * msg)
     message[1] = 0;
     return;
   }
-  message[1] = (int32_t)(&globalPointer_string_SetMode_0054f1a0 + intValue1 * 4);
+  message[1] = (int32_t)igi_guest_addr((const void *)(&globalPointer_string_SetMode_0054f1a0 + intValue1 * 4));
   return;
 
 }

@@ -18,8 +18,8 @@
 void Mem_Init(void)
 {
   rt_native_method_enter(0x004B0BA0u, "Mem_Init", 0u);
-  globalData_00a960f0 = &globalData_00a960f4;
-  _globalData_00a960f8 = &globalData_00a960f0;
+  globalData_00a960f0 = igi_guest_addr(&globalData_00a960f4);
+  _globalData_00a960f8 = igi_guest_addr(&globalData_00a960f0);
   _globalData_00a960f4 = 0;
   globalData_009422fc = 1;
   Mem_SetDefaultMode();

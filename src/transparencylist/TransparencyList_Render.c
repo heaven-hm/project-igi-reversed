@@ -32,9 +32,9 @@ void TransparencyList_Render(TransparencyList * transparencyList)
   *((uint32_t *)igi_ptr((uintptr_t)((frame_record + 4)))) = pass_handle;
   RenderQueue_Add((int)(globalData_00bcabe0 + -1), ((void *)igi_ptr((uintptr_t)((frame_record)))));
   _globalData_00a84620 = *((uint32_t *)igi_ptr((uintptr_t)((list_address + 0x74))));
-  _globalData_00a8462c = ((uint32_t *)igi_ptr((uintptr_t)((list_address + 0x70))));
+  _globalData_00a8462c = (uint32_t)igi_guest_addr((const void *)igi_ptr((uintptr_t)((list_address + 0x70))));
   _globalData_00a84624 = *((uint32_t *)igi_ptr((uintptr_t)((list_address + 0x78))));
-  globalData_00a84630 = ((uint32_t *)igi_ptr((uintptr_t)((list_address + 0x6c))));
+  globalData_00a84630 = (uint32_t)igi_guest_addr((const void *)igi_ptr((uintptr_t)((list_address + 0x6c))));
   (*(uint32_t *)igi_ptr((uintptr_t)_globalData_00a8462c)) = 0;
   (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a84630)) = 0;
   return;

@@ -38,11 +38,11 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1227 |
-| - oracle bucket | 1227 |
+| VERIFIED (total) | 1228 |
+| - oracle bucket | 1228 |
 | - fault bucket | 0 |
-| INSUFFICIENT_EVIDENCE (total) | 1463 |
-| - oracle bucket | 1396 |
+| INSUFFICIENT_EVIDENCE (total) | 1462 |
+| - oracle bucket | 1395 |
 | - harness bucket | 67 |
 | BLOCKED | 186 |
 | NOT_REVIEWED | 0 |
@@ -52,9 +52,9 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1227 |
+| VERIFIED | 1228 |
 | REVIEW_FAILED | 0 |
-| INSUFFICIENT_EVIDENCE | 1396 |
+| INSUFFICIENT_EVIDENCE | 1395 |
 | BLOCKED | 0 |
 | NOT_REVIEWED | 0 |
 | ENTRY_POINT_BLOCKED (register, never promoted) | 1 |
@@ -12338,6 +12338,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Side effects: none observed
 - Test result: 
 - Limitations: none recorded
+- Notes: 
+
+### `SoundInst_Push` @ `0x004E6290`
+
+- Source: `src/sound/SoundInst_Push.c`
+- Test: `tests/native/test_SoundInst_Push.py::test_SoundInst_Push_pushes_node_onto_nonempty_list`
+- Oracle provenance: Original US retail Project IGI v1.0 IGI.EXE, SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01, executed in the Unicorn oracle.
+- Fixture provenance: Seeds a non-empty sound instance list and a fresh node, watching the node links, list head, and old head.
+- Observables compared: pushed node links, list head, old head backlink, return and ABI state
+- Side effects: none observed
+- Test result: 
+- Limitations: Non-empty list push only.
 - Notes: 
 
 ### `SoundList_Find` @ `0x00496470`
