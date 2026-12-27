@@ -21,20 +21,19 @@ void SoundSysMicrophone_Run(SoundSysMicrophone * soundSysMicrophone)
   uint32_t tasks = *(uint32_t *)igi_ptr((uintptr_t)0x00A5E60Cu);
   int32_t task_count = *(int32_t *)igi_ptr((uintptr_t)tasks);
   uint32_t offset = 8u;
+  /* Retail passes the address of a two-field stack local (the microphone pointer, then
+     a one-byte flag) to the handler. It lives in guest scratch for the duration of this
+     call; the dispatch trampoline releases it when the body returns, so a per-call
+     allocation matches retail's stack lifetime instead of keeping a cached address that
+     could overlap an enclosing body's live scratch block. */
+  uint32_t state_address = scratch_alloc(8u, 4u);
   for (int32_t index = 0; index < task_count; index++) {
     uint32_t object = *(uint32_t *)igi_ptr((uintptr_t)(tasks + offset));
     uint16_t event_type = *(uint16_t *)igi_ptr((uintptr_t)(object + 0x1cu));
     uint32_t slot = (uint32_t)event_type + (uint32_t)globalData_0054db6a * 0x180u;
     GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + slot * 4u);
     if (handler != 0) {
-      /* Retail pushes the address of a two-field local (the microphone pointer, then a
-         one-byte flag) before the object (0x004EBD16), so the handler reads both.
-         The scratch area is a bump allocator, so the record is kept across calls and
-         re-allocated only when the arena has been rolled back under it. */
-      static uint32_t state_address = 0u;
-      if (state_address == 0u || scratch_top_address() <= state_address) {
-        state_address = scratch_alloc(8u, 4u);
-      }
+      /* Retail pushes the record before the object (0x004EBD16), so the handler reads both. */
       *(uint32_t *)igi_ptr((uintptr_t)state_address) = matrix;
       *((uint8_t *)igi_ptr((uintptr_t)(state_address + 4u))) = 1u;
       uint32_t arguments[2] = { object, state_address };
