@@ -17,6 +17,10 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
+from tests.host_shell import bash_path
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "c11-natives-list.sh"
 
@@ -81,8 +85,11 @@ def _tree(tmp_path: Path, functions: list[dict], sources: dict[str, str]) -> Pat
 
 def _render(tmp_path: Path, functions: list[dict], sources: dict[str, str]):
     root = _tree(tmp_path, functions, sources)
+    bash = bash_path()
+    if bash is None:
+        pytest.skip("no POSIX bash available for the shell report script")
     proc = subprocess.run(
-        ["bash", str(root / "scripts" / SCRIPT.name), "--report"],
+        [bash, str(root / "scripts" / SCRIPT.name), "--report"],
         cwd=root, capture_output=True, text=True, timeout=120,
     )
     assert proc.returncode == 0, proc.stderr
@@ -198,8 +205,11 @@ def test_totals_that_disagree_with_the_array_are_reported(tmp_path):
     payload["totals"]["active_functions_registered"] = 9
     runtime.write_text(json.dumps(payload))
 
+    bash = bash_path()
+    if bash is None:
+        pytest.skip("no POSIX bash available for the shell report script")
     proc = subprocess.run(
-        ["bash", str(tmp_path / "scripts" / SCRIPT.name), "--report"],
+        [bash, str(tmp_path / "scripts" / SCRIPT.name), "--report"],
         cwd=tmp_path, capture_output=True, text=True, timeout=120,
     )
     assert proc.returncode == 0, proc.stderr

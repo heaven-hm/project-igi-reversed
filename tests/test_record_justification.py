@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -110,7 +111,7 @@ def test_missing_automated_checks_is_a_named_gap_not_a_crash(tmp_path):
     (repo / "docs" / "c11_native_independent_review.json").write_text(json.dumps(
         {"reviewer": "r", "reviewed_at": "2026-12-23", "functions": [record]}))
     proc = subprocess.run(
-        ["python3", str(TOOL), "--check-manual-coverage"],
+        [sys.executable, str(TOOL), "--check-manual-coverage"],
         cwd=str(repo), capture_output=True, text=True,
     )
     assert proc.returncode != 0, proc.stdout + proc.stderr

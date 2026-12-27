@@ -30,6 +30,20 @@ def _script(steps: list[dict]) -> str:
     return "\n".join(step.get("run", "") for step in steps)
 
 
+# These steps only print the pre-merge live-gate command into the job summary so a person can run
+# it locally; they never execute the gate. The no-PR-tree-gate checks below apply to the steps that
+# run.
+_DISPLAY_ONLY_STEPS = (
+    "Record the live-hybrid gate requirement",
+    "Record BLOCKED when the retail executable is unavailable",
+)
+
+
+def _executed_script(steps: list[dict]) -> str:
+    return "\n".join(step.get("run", "") for step in steps
+                      if not str(step.get("name", "")).startswith(_DISPLAY_ONLY_STEPS))
+
+
 def test_every_job_materialises_a_base_branch_gate_tree():
     for job in ("gate", "differential"):
         script = _script(_steps(job))
@@ -44,7 +58,7 @@ def test_every_job_materialises_a_base_branch_gate_tree():
 
 def test_no_job_runs_the_gate_from_the_tree_under_review():
     for job in ("gate", "differential"):
-        script = _script(_steps(job))
+        script = _executed_script(_steps(job))
         assert "python3 tools/igi_verify.py" not in script, (
             f"{job} still executes the pull request's own gate copy"
         )
@@ -84,7 +98,7 @@ def test_the_workflow_states_why_the_gate_comes_from_the_base():
 def test_diff_base_and_gate_tree_use_the_same_resolved_commit():
     """The guard's diff base and the gate's own tree must agree, or a PR could be
     judged by a gate that predates its base."""
-    script = _script(_steps("gate"))
+    script = _executed_script(_steps("gate"))
     assert 'gate_commit="origin/${base_branch}"' in script
     assert 'diff_args=(--base-ref "origin/${base_branch}")' in script
     assert not re.search(r"python3 tools/", script)
@@ -113,3 +127,16 @@ def test_a_push_to_main_without_a_configured_parent_fails_closed():
         "variable that configures it instead of falling back to the previous head"
     )
     assert 'main)    base_branch="${GATE_MAIN_PARENT:-}"' in script
+
+
+def test_the_display_only_steps_only_print_the_gate_command():
+    for job in ("gate", "differential"):
+        for step in _steps(job):
+            if not str(step.get("name", "")).startswith(_DISPLAY_ONLY_STEPS):
+                continue
+            for line in (step.get("run") or "").splitlines():
+                if "python3 tools/" in line:
+                    assert line.lstrip().startswith(("echo ", "print(", '"', "'")), (
+                        f"{step.get('name')} runs the PR-tree gate command instead of printing it: "
+                        f"{line!r}"
+                    )
