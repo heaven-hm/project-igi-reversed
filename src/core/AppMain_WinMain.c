@@ -145,7 +145,7 @@ uint32_t AppMain_WinMain(HINSTANCE instance, uint32_t previous_instance, uint32_
     AppMain_ParseCmdLineArgs(((void *)igi_ptr((uintptr_t)(string_WinInput_00541eac))),0x0048F920u);
     AppMain_ParseCmdLineArgs(((void *)igi_ptr((uintptr_t)(string_Germany_00541d60))),0x0048F930u);
     AppMain_ParseCmdLineArgs((char *)igi_ptr((uintptr_t)0x005382C8u),0x0048F950u);
-    DirectX_GetVersion((uintptr_t)(((DWORD *)igi_ptr((uintptr_t)(dxVersionAddr)))), (uintptr_t)(((DWORD *)igi_ptr((uintptr_t)(dxWindowAddr)))));
+    DirectX_GetVersion(((DWORD *)igi_ptr((uintptr_t)(dxVersionAddr))), ((DWORD *)igi_ptr((uintptr_t)(dxWindowAddr))));
     localVar_464 = *dxVersion;
     lpParam = 0;
     if (localVar_464 < 0x700) {

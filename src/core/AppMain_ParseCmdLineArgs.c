@@ -42,14 +42,14 @@ extern void src_guest_stack_free(uint32_t size);
 uint32_t AppMain_ParseCmdLineArgs(char * param1, GuestCodePointer param2)
 {
   rt_native_method_enter(0x0048F360u, "AppMain_ParseCmdLineArgs", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(param1)), (uint64_t)(uint32_t)(param2));
-  uint32_t cmdLineAddress = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(AppContext_GetCmdLine()))));
+  uint32_t cmdLineAddress = (uint32_t)igi_guest_addr((const void *)AppContext_GetCmdLine());
   uint32_t cmdLineLength = (uint32_t)strlen((const char *)igi_ptr((uintptr_t)cmdLineAddress)) + 1u;
   uint32_t lineCopyAddress = src_guest_stack_alloc(512u);
   char *lineCopy = (char *)igi_ptr((uintptr_t)lineCopyAddress);
   uint32_t tokenAddress;
 
   memcpy(lineCopy, igi_ptr((uintptr_t)cmdLineAddress), cmdLineLength);
-  tokenAddress = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(Crt_StringToken((uintptr_t)(((uint8_t *)igi_ptr((uintptr_t)(lineCopy)))), (uintptr_t)((uint8_t *)igi_ptr((uintptr_t)0x00541D6Cu)))))));
+  tokenAddress = (uint32_t)igi_guest_addr((const void *)Crt_StringToken((uint8_t *)lineCopy, (uint8_t *)igi_ptr((uintptr_t)0x00541D6Cu)));
   while (tokenAddress != 0u) {
     uint32_t tokenLength = (uint32_t)strlen((const char *)igi_ptr((uintptr_t)tokenAddress));
     uint32_t prefixLength = (uint32_t)strlen(param1);
@@ -74,7 +74,7 @@ uint32_t AppMain_ParseCmdLineArgs(char * param1, GuestCodePointer param2)
         (void)igi_call_guest(param2, 1u, callbackArguments);
       }
     }
-    tokenAddress = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(Crt_StringToken((uintptr_t)(0), (uintptr_t)((uint8_t *)igi_ptr((uintptr_t)0x00541D6Cu)))))));
+    tokenAddress = (uint32_t)igi_guest_addr((const void *)Crt_StringToken(0, (uint8_t *)igi_ptr((uintptr_t)0x00541D6Cu)));
   }
   src_guest_stack_free(512u);
   return tokenAddress;
