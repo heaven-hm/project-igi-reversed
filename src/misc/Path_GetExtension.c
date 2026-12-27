@@ -31,10 +31,10 @@ char * Path_GetExtension(char * out, int32_t size, char * path)
     current = *(char *)igi_ptr((uintptr_t)(cursor));
     cursor += 1u;
   } while (current != '\0');
-  uint32_t length = ~remaining;
-  /* Retail walks backwards from the terminator and stops at the last '.' above index 0;
-     when the path carries no dot the scan reaches index 0 and the whole path is returned. */
-  uint32_t extension_index = length;
+  /* repne scasb leaves ~remaining = strlen + 1 and retail's `dec ecx` drops that one, so the
+     scan starts at the terminator (index strlen) and walks back to the last '.' above index 0.
+     Starting one byte past the terminator read the next stack byte and could return a stale dot. */
+  uint32_t extension_index = ~remaining - 1u;
   if (extension_index != 0) {
     for (;;) {
       if (*(char *)igi_ptr((uintptr_t)(path_address + extension_index)) == '.') {
