@@ -9,9 +9,9 @@ The version itself is single-sourced from [VERSION](VERSION); this file never
 restates it. Entries cite the pull request that landed the change. Verification
 claims are not made here — see the release notes and the ledgers named below.
 
-## [Unreleased] — planned as 0.3.2
+## [Unreleased] — planned as 0.4.1
 
-## [0.3.1] - 2026-12-27
+## [0.4.0] - 2026-12-27
 
 ### Fixed
 
