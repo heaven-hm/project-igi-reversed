@@ -3216,16 +3216,19 @@ def _input_settle_seconds(root: Path) -> float:
     return settle
 
 
+LIVE_SOAK_SECONDS = 90
+
+
 def default_live_seconds(root: Path) -> int:
-    """Seconds per level that leave the scripted input room to run after the settle.
+    """Seconds per level for the live leg: a 60-120 s soak, never just the settle.
 
     scripts/config.ini holds the input settle delay (18 s today: lldb start plus the
-    level load) and the scripted plan. scripts/live_levels_check.py warns when
-    --seconds <= settle + 10, and PROJ-7's release run at 20 s delivered only 9 of 37
-    actions in both modes, so the gate asks for settle + 20 unless --live-seconds says
-    otherwise.
+    level load) and the scripted plan.  A 30 s window only reached gameplay and
+    missed two live crashes, so the live leg holds each level for a 90 s soak
+    (LIVE_SOAK_SECONDS) — inside the 60-120 s band — unless --live-seconds says
+    otherwise.  scripts/live_levels_check.py warns when --seconds <= settle + 10.
     """
-    return int(_input_settle_seconds(root)) + 20
+    return max(int(_input_settle_seconds(root)) + 20, LIVE_SOAK_SECONDS)
 
 
 LIVE_LEVELS_DEFAULT = "1-14"
@@ -3267,6 +3270,7 @@ def live_level_table(rows: list[dict]) -> list[dict]:
             "hybrid_status": hybrid.get("status"),
             "hybrid_gameplay_started": bool(hybrid.get("gameplay_started")),
             "hybrid_mode_verified": bool(hybrid.get("mode_verified")),
+            "hybrid_log_faults": hybrid.get("log_faults", []),
             "control_status": (control or {}).get("status"),
             "control_gameplay_started": (bool(control.get("gameplay_started"))
                                          if control else None),
@@ -3310,10 +3314,12 @@ def check_live_hybrid(root: Path, exe: str | None, igi1: str | None, exe_ok: boo
     UNMET required gate requirement that fails closed (BLOCKED, exit 2), never PASS.
 
     What it covers: the levels named by --live-levels (all fourteen levels by default),
-    each booted in hybrid mode for scripts/config.ini's input settle plus 20 s (38 s
-    today) so the whole scripted input plan is delivered. The per-level verdict table
-    (level, gameplay start, hybrid vs original control, verdict) is attached to the
-    check evidence and to the gate report's `live_gate` block.
+    each booted in hybrid mode for a 90 s soak (LIVE_SOAK_SECONDS, inside the 60-120 s
+    band) so the whole scripted input plan is delivered and late crashes surface; any
+    crash, fatal dispatch, scratch exhaustion or non-gameplay end is a FAIL. The
+    per-level verdict table (level, gameplay start, hybrid vs original control, log
+    scan, verdict) is attached to the check evidence and to the gate report's
+    `live_gate` block.
     """
     if seconds is None:
         seconds = default_live_seconds(root)
