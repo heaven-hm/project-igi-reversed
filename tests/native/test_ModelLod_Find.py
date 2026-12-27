@@ -52,3 +52,38 @@ def test_ModelLod_Find_second_node(h) -> None:
 def test_ModelLod_Find_miss(h) -> None:
     res = h.check("ModelLod_Find", [SEARCH], mem=_mem(b"absent"))
     assert res.eax == 0
+
+
+ENTRY2 = 0x00B01100
+CHAIN2 = 0x00B02100
+NODE4 = 0x00B03100
+NAME4 = 0x00B05300
+
+
+def test_ModelLod_Find_second_entry_chain(h) -> None:
+    # Retail advances the registry cursor to the entry it just scanned (0x004CEE85) and
+    # reads that entry's +0x28 chain on the next pass, so the second entry is searched
+    # through the first entry's chain pointer rather than the registry head's.
+    root = bytearray(0x30)
+    struct.pack_into("<I", root, 0, ENTRY)
+    struct.pack_into("<I", root, 0x28, CHAIN)
+    entry = bytearray(0x30)
+    struct.pack_into("<I", entry, 0, ENTRY2)
+    struct.pack_into("<I", entry, 0x28, CHAIN2)
+    mem = {
+        ROOT_PTR: struct.pack("<I", ROOT),
+        ROOT: bytes(root),
+        ENTRY: bytes(entry),
+        ENTRY2: struct.pack("<I", 0),
+        SEARCH: b"lod4\x00",
+    }
+    mem[CHAIN] = struct.pack("<III", NODE2, 0, NAME1)
+    mem[NODE2] = struct.pack("<III", 0, 0, NAME2)
+    mem[NAME1] = b"lod0\x00"
+    mem[NAME2] = b"lod1\x00"
+    mem[CHAIN2] = struct.pack("<III", NODE4, 0, NAME4)
+    mem[NODE4] = struct.pack("<III", 0, 0, NAME3)
+    mem[NAME4] = b"lod4\x00"
+    mem[NAME3] = b"lod2\x00"
+    res = h.check("ModelLod_Find", [SEARCH], mem=mem)
+    assert (res.eax & 0xFFFFFFFF) == CHAIN2
