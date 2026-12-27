@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1238 |
-| - oracle bucket | 1238 |
+| VERIFIED (total) | 1239 |
+| - oracle bucket | 1239 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1238 |
+| VERIFIED | 1239 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -14896,6 +14896,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: Both list headers are seeded with sentinel tails; a list whose tail is null is not exercised.
 - Notes: The decompiled body followed the guest list links as host pointers and read the claim node's task word through them; the rewrite keeps the list walk, the relink and the task store in guest space through igi_ptr, and the narrow character argument is registered in tools/narrow_param_verified.txt.
 
+### `AppMain_ParseCmdLineArgs` @ `0x0048F360`
+
+- Source: `src/core/AppMain_ParseCmdLineArgs.c`
+- Test: `tests/native/test_AppMain_ParseCmdLineArgs.py::test_AppMain_ParseCmdLineArgs`
+- Oracle provenance: UnicornOracle executes US retail IGI.EXE at 0x0048F360: sub esp,0x208; call 0x0048F080 AppContext_GetCmdLine; repne scasb copies strlen+1 bytes to the stack buffer at entry_esp-0x200; call 0x004A5A0C Crt_StringToken with the delimiter string at 0x00541D6C; per token cmp edx,ecx / jb 0x0048F458 skips tokens shorter than the prefix; the prefix comparison folds 'a'..'z' by adding 0xe0; call dword ptr [esp+0x224] at 0x0048F44E invokes the callback address passed in the second argument with token+prefixLength; all ret paths leave eax=0 because the loop terminates on Crt_StringToken returning 0.
+- Fixture provenance: tests/native/test_AppMain_ParseCmdLineArgs.py seeds the command-line slot 0x005C8BC8 and the prefix and command-line strings, and drives six cases through Game_ParseLevelArg (0x00415B10) as the callback: an exact prefix match ('level:5 extra' -> 5), a case-folded match ('LEVEL:7 extra' -> 7), a non-matching token, a token shorter than the prefix, two matching tokens in one line (last one wins, 9), and an empty prefix matching the token itself (7). Each case watches the callback's parsed-level global 0x00539560 and play-intro 0x005C8C08.
+- Observables compared: eax (0 on every exit) versus retail with the full return mask, the watched callback settlement globals 0x00539560 (parsed level) and 0x005C8C08 (play intro) versus retail, the command-line slot and seeded string regions, byte for byte, versus retail
+- Side effects: Crt_StringToken writes its scan position into global 0x00936060, which ends at the tokenized buffer; the src_guest_stack_alloc(512) buffer is placed at the same entry_esp-0x200 address as retail's stack copy so the two sides agree, the callback runs through igi_call_guest and its effects are the callback's own (Game_ParseLevelArg stores 0x00539560 and 0x005C8C08)
+- Test result: passed at this head: 6 dedicated cases IDENTICAL against the US retail oracle; golden vector recorded from the same run.
+- Limitations: The fixture uses Game_ParseLevelArg as the callback because its parsed-level global proves the suffix pointer; the other six retail callbacks (which ignore the argument) are exercised by the boot path rather than by this fixture.; The fixture watches globals, not the copy buffer address, so it would not see a buffer relocation that left Crt_StringToken's 0x00936060 state out of view; the same-address placement is checked by the Emu.diff leg, which compares 0x00936060.
+- Notes: The recovered body's indirect call (*param2)(...) is modelled through igi_call_guest, the bridge's guest code-pointer adapter, with the callback argument computed as token + prefixLength. All seven retail call sites pass a constant callback address; the body reads the value of the second argument (call dword ptr [esp+0x224] at 0x0048F44E), not a word it points at. The tokenized copy uses src_guest_stack_alloc(512) so it sits at retail's entry_esp-0x200 buffer address, matching the stack frame and keeping Crt_StringToken's global position word equal on both sides.
+
 ### `Viewport_SetDrawWorld` @ `0x004E8250`
 
 - Source: `src/camera/Viewport_SetDrawWorld.c`
@@ -15034,7 +15046,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2630 retail-evidenced functions; only the entries
+1. Manually inspect the 2631 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.

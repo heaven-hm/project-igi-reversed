@@ -19,6 +19,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.host_shell import bash_path
+
 # A missing parser must skip this module rather than fail collection: a collection error takes the whole
 # portable subset down with it, which is how one absent dependency hid every other test in the suite.
 yaml = pytest.importorskip("yaml")
@@ -90,7 +92,10 @@ def _run_resolution(work: Path, tmp_path: Path, **env: str) -> dict[str, str]:
         **env,
     }
     (tmp_path / "runner_temp").mkdir(exist_ok=True)
-    proc = subprocess.run(["bash", "-c", _resolution_script()], cwd=str(work), env=environ,
+    bash = bash_path()
+    if bash is None:
+        pytest.skip("no POSIX bash available for the workflow resolution script")
+    proc = subprocess.run([bash, "-c", _resolution_script()], cwd=str(work), env=environ,
                           capture_output=True, text=True)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     values: dict[str, str] = {}

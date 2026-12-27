@@ -11,6 +11,16 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.3.1
 
+### Fixed
+
+- **Strict-native boot advances past the command-line parser.** `AppMain_ParseCmdLineArgs`
+  (0x0048F360) was refused by the bridge at `safety`/`indirect-call`; its `call dword ptr
+  [esp+0x224]` now goes through `igi_call_guest`, the tokenized copy uses
+  `src_guest_stack_alloc(512)` at retail's `entry_esp-0x200` address, the seven call sites pass
+  guest code addresses, and the dedicated differential test and golden vector cover the six
+  matching cases. The strict-native frontier is now `Crt_StringToken` (0x004A5A0C), a CRT
+  function outside the C11 native range.
+
 ## [0.3.0] - 2026-12-27
 
 The swarm release: **2,862 active direct-native C11 functions** (1,713 at 0.2.0) — 50.0% of the
