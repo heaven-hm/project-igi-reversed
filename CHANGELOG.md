@@ -9,7 +9,27 @@ The version itself is single-sourced from [VERSION](VERSION); this file never
 restates it. Entries cite the pull request that landed the change. Verification
 claims are not made here — see the release notes and the ledgers named below.
 
-## [Unreleased] — planned as 0.2.1
+## [Unreleased] — planned as 0.3.1
+
+## [0.3.0] - 2026-12-27
+
+The swarm release: **2,862 active direct-native C11 functions** (1,713 at 0.2.0) — 50.0% of the
+recovered set — each carrying its own retail record, golden vector and test. Measured counts
+for the tagged tree are quoted in the release notes.
+
+### Fixed
+
+- **Live hybrid boot reaches gameplay on every level** (14/14 on the release sweep): the
+  trampoline call ABI, guest pointer conversions, `Path_GetExtension`, `ModelLod_Find`,
+  `SoundSysMicrophone_Run` and the guest scratch-arena scope were fixed on the way there.
+- **Pointer-returning bridge wrappers** convert explicitly and are guarded by a static check,
+  with differential tests for the newly activated bodies.
+
+### Notes
+
+- macOS arm64 only, hybrid execution mode. Strict native boot remains **not achieved**
+  (`AppMain_ParseCmdLineArgs @ 0x0048F360`, refused at `safety`/`indirect-call`); the gate
+  verdict and the measured counts for this tag are quoted in the release notes, not here.
 
 ## [0.2.0] - 2026-12-23
 
