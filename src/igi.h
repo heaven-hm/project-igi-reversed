@@ -31,6 +31,9 @@ extern uint8_t *g_mem;
 /* Host-owned guest scratch memory that lives for the process (runtime/src/memory.c). */
 uint32_t scratch_alloc(uint32_t size, uint32_t align);
 
+/* Current bump pointer of the guest scratch area (runtime/src/memory.c). */
+uint32_t scratch_top_address(void);
+
 /* Resolve a 32-bit guest address (or an already-resolved host pointer) to a host pointer. */
 static inline void *igi_ptr(uintptr_t value) {
     if (value == 0) {

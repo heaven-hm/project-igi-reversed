@@ -27,8 +27,18 @@ void SoundSysMicrophone_Run(SoundSysMicrophone * soundSysMicrophone)
     uint32_t slot = (uint32_t)event_type + (uint32_t)globalData_0054db6a * 0x180u;
     GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + slot * 4u);
     if (handler != 0) {
-      uint32_t arguments[1] = { object };
-      (void)igi_call_guest(handler, 1u, arguments);
+      /* Retail pushes the address of a two-field local (the microphone pointer, then a
+         one-byte flag) before the object (0x004EBD16), so the handler reads both.
+         The scratch area is a bump allocator, so the record is kept across calls and
+         re-allocated only when the arena has been rolled back under it. */
+      static uint32_t state_address = 0u;
+      if (state_address == 0u || scratch_top_address() <= state_address) {
+        state_address = scratch_alloc(8u, 4u);
+      }
+      *(uint32_t *)igi_ptr((uintptr_t)state_address) = matrix;
+      *((uint8_t *)igi_ptr((uintptr_t)(state_address + 4u))) = 1u;
+      uint32_t arguments[2] = { object, state_address };
+      (void)igi_call_guest(handler, 2u, arguments);
     }
     offset += 4u;
   }
