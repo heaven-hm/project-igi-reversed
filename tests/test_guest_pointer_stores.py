@@ -114,6 +114,6 @@ def test_global_link_initialisers_pass_the_bridge_safety_check(relative: str) ->
         params,
         body,
         evidence={"gate_value": "PASS"},
-        relaxed_verified=True,
+        relaxed_verified=False,
     )
     assert ok, f"{relative} would drop out of the active set: {reason}"
