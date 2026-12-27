@@ -1,64 +1,66 @@
-"""Dedicated test for AppMain_ParseCmdLineArgs (retail VA 0x0048F360).
+"""Dedicated differential test for AppMain_ParseCmdLineArgs (US retail VA 0x0048F360).
 
-The recovered body is not compiled into the bridge: the source bridge rejects it at
-the `local-stack-array` stage, so there is no active native to compare and no retail
-differential can exist today. This file therefore does two things: it skips with the
-reason while the native is inactive, and it runs the retail oracle through
-`h.check` the moment the bridge accepts the body - which is exactly when the BLOCKED
-record in `docs/US_VERIFIED_BLOCKED.md` has to be replaced by a VERIFIED one. It
-never asserts a comparison it did not make.
+Retail:
+```
+0x0048F360  sub esp, 0x208               512-byte command-line copy
+0x0048F369  call 0x0048F080              AppContext_GetCmdLine
+0x0048F39B  call 0x004A5A0C              Crt_StringToken (delimiters " \\t" at 0x00541D6C)
+0x0048F3D7  cmp edx, ecx; jb 0x0048F458  skip a token shorter than the prefix
+0x0048F401  add al, 0xe0                 fold 'a'..'z' to upper case on both sides
+0x0048F44E  call dword ptr [esp+0x224]   call the callback with token + prefix_len
+```
+
+All seven retail call sites push a constant callback address. The fixture uses
+Game_ParseLevelArg (0x00415B10): it parses the suffix with Crt_AsciiToInt into
+0x00539560 and sets AppContext_SetPlayIntro(0), so the watched globals prove both
+the callback ran and that the argument was the part of the token after the prefix.
 """
 from __future__ import annotations
 
-import pytest
+import struct
+
+CMD_LINE = 0x00B00000
+PREFIX = 0x00B00100
+CALLBACK = 0x00415B10  # Game_ParseLevelArg
+CMD_LINE_SLOT = 0x005C8BC8
+PARSED_LEVEL = 0x00539560
+PLAY_INTRO = 0x005C8C08
+SENTINEL = 0xA5A5A5A5
+
+
+def _run(h, command_line: str, prefix: str):
+    h.check(
+        "AppMain_ParseCmdLineArgs",
+        args=(PREFIX, CALLBACK),
+        mem={
+            CMD_LINE: command_line.encode() + b"\0",
+            PREFIX: prefix.encode() + b"\0",
+            CMD_LINE_SLOT: struct.pack("<I", CMD_LINE),
+            PARSED_LEVEL: struct.pack("<I", SENTINEL),
+            PLAY_INTRO: struct.pack("<I", 1),
+        },
+        watch={CMD_LINE_SLOT: 4, PARSED_LEVEL: 4, PLAY_INTRO: 4},
+    )
+    return (struct.unpack("<I", h.emu.read(PARSED_LEVEL, 4))[0],
+            struct.unpack("<I", h.emu.read(PLAY_INTRO, 4))[0])
 
 
 def test_AppMain_ParseCmdLineArgs(h) -> None:
-    _assert_body_pinned()
-    if not h.emu.has_func("AppMain_ParseCmdLineArgs"):
-        pytest.skip(
-            "AppMain_ParseCmdLineArgs has no active native: the source bridge rejects its body at the "
-            "`local-stack-array` stage, recorded BLOCKED in docs/US_VERIFIED_BLOCKED.md"
-        )
-    h.check("AppMain_ParseCmdLineArgs", [0x00B00000])
+    level, play_intro = _run(h, "level:5 extra", "level:")
+    assert level == 5, f"callback received the suffix as '5' parsed to {level}"
+    assert play_intro == 0, "the callback ran and cleared play-intro"
 
+    level, play_intro = _run(h, "LEVEL:7 extra", "level:")
+    assert level == 7 and play_intro == 0, "prefix comparison folds case"
 
-def _code_only(text: str) -> str:
-    """Blank out comments so a comment that *mentions* the shape is not mistaken for it."""
-    out, in_block = [], False
-    for line in text.splitlines():
-        if in_block:
-            if "*/" in line:
-                in_block = False
-                line = line.split("*/", 1)[1]
-            else:
-                out.append("")
-                continue
-        if "/*" in line:
-            head, tail = line.split("/*", 1)
-            if "*/" in tail:
-                line = head + tail.split("*/", 1)[1]
-            else:
-                in_block = True
-                line = head
-        out.append(line.split("//", 1)[0])
-    return "\n".join(out)
+    level, play_intro = _run(h, "attack:9", "level:")
+    assert level == SENTINEL and play_intro == 1, "a non-matching token must not call the callback"
 
+    level, play_intro = _run(h, "lev", "level:")
+    assert level == SENTINEL and play_intro == 1, "a token shorter than the prefix is skipped"
 
-def _assert_body_pinned() -> None:
-    """Pin ``src/core/AppMain_ParseCmdLineArgs.c`` in the one way that is checkable while it is not compiled.
+    level, play_intro = _run(h, "foo level:8 bar level:9", "level:")
+    assert level == 9 and play_intro == 0, "every matching token calls the callback"
 
-    The bridge rejects this body, so no differential can compare it; what can still be
-    asserted is the property a rewrite must not break -- the recovered body carries no
-    unsigned pointer rewind (``A + -V``), which is a huge positive offset on an unsigned
-    operand rather than the rewind it reads as.
-    """
-    import re
-    from pathlib import Path
-
-    source = Path(__file__).resolve().parents[2] / "src/core/AppMain_ParseCmdLineArgs.c"
-    assert source.is_file(), "src/core/AppMain_ParseCmdLineArgs.c is missing"
-    body = _code_only(source.read_text(errors="ignore"))
-    offenders = [f"{n}: {line.strip()}" for n, line in enumerate(body.splitlines(), 1)
-                 if re.search(r"\+\s*-[A-Za-z_]\w*", line)]
-    assert not offenders, f"src/core/AppMain_ParseCmdLineArgs.c rewinds a pointer with an unsigned negation: {offenders[:4]}"
+    level, play_intro = _run(h, "7", "")
+    assert level == 7 and play_intro == 0, "an empty prefix matches the token itself"
