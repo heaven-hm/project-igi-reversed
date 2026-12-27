@@ -22,7 +22,7 @@ void Config_GetAction(int intValue, int * intPtr, const char ** text)
   uint32_t * value = (uint32_t *)igi_ptr((uintptr_t)(intPtr));
   int32_t * name = (int32_t *)igi_ptr((uintptr_t)(text));
   if (name != (int32_t *)0x0) {
-    *name = (int32_t)(string_MoveLeft_00536558 + index * 0x24);
+    *name = (int32_t)igi_guest_addr((const void *)(string_MoveLeft_00536558 + index * 0x24));
   }
   if (value != (uint32_t *)0x0) {
     *value = (&globalData_00536578)[index * 9];

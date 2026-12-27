@@ -51,7 +51,7 @@ void ParamVarString_Paste(VarString * varString, char ** src)
     } while (charValue1 != '\0');
     alloc = ((char *)igi_ptr((uintptr_t)(Mem_Alloc(~uintValue4,4))));
     uintValue4 = 0xffffffff;
-    *vector = (int32_t)alloc;
+    *vector = (int32_t)igi_guest_addr((const void *)alloc);
     charPtr6 = ((char *)igi_ptr((uintptr_t)(*source)));
     do {
       charPtr7 = charPtr6;

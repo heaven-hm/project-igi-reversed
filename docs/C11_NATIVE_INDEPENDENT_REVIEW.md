@@ -38,11 +38,11 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1227 |
-| - oracle bucket | 1227 |
+| VERIFIED (total) | 1235 |
+| - oracle bucket | 1235 |
 | - fault bucket | 0 |
-| INSUFFICIENT_EVIDENCE (total) | 1463 |
-| - oracle bucket | 1396 |
+| INSUFFICIENT_EVIDENCE (total) | 1458 |
+| - oracle bucket | 1391 |
 | - harness bucket | 67 |
 | BLOCKED | 186 |
 | NOT_REVIEWED | 0 |
@@ -52,9 +52,9 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1227 |
+| VERIFIED | 1235 |
 | REVIEW_FAILED | 0 |
-| INSUFFICIENT_EVIDENCE | 1396 |
+| INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
 | NOT_REVIEWED | 0 |
 | ENTRY_POINT_BLOCKED (register, never promoted) | 1 |
@@ -603,6 +603,30 @@ Oracle bucket (1441 retail-evidenced functions):
 - Test result: 1 differential case(s) passing against the Unicorn retail oracle at this branch head.
 - Limitations: A null out pointer is not compared: retail writes to address 0 and the oracle refuses the access, so the fault path is unmodelled rather than compared.; EFLAGS are not compared by the harness; the body has no flag-dependent observable.; The two words retail leaves unwritten in the frame are compared as what the guest stack holds (zeros), which is what both engines seed for the call.
 - Notes: Retail frame recovered from the prologue `sub esp,0x18` and the rep movsd source [esp+8]; the body reserves the same 0x18 bytes with src_guest_stack_alloc and returns the out pointer retail leaves in eax.
+
+### `Script_InitSymbols` @ `0x004BACD0`
+
+- Source: `src/script/Script_InitSymbols.c`
+- Test: `tests/native/test_Script_InitSymbols.py::test_Script_InitSymbols_links_the_symbol_lists`
+- Oracle provenance: US retail 0x004BACD0: push 0x1387; call 0x004C0360 (SymbolTable_Create); mov dword [0x00A43E88], eax; xor eax, eax; add esp, 4; mov dword [0x00A43EAC], eax; mov dword [0x00A43E8C], eax; mov dword [0x00A43EA0], 0x00A43EA4; mov dword [0x00A43EA8], 0x00A43EA0; mov dword [0x00A43EA4], eax; mov dword [0x00A43EB0], 0x00A43EB4; mov dword [0x00A43EB8], 0x00A43EB0; mov dword [0x00A43EB4], eax; mov dword [0x00A43E90], 0x00A43E94; mov dword [0x00A43E98], 0x00A43E90; mov dword [0x00A43E94], eax; ret.
+- Fixture provenance: tests/native/test_Script_InitSymbols.py calls the body with no arguments, compares the twelve list link words at 0x00A43E8C..0x00A43EB8 against retail and then checks the stored symbol table address is a guest address in the C11 heap with capacity 4,999.
+- Observables compared: the list link words 0x00A43EA0/0x00A43EA8, 0x00A43EB0/0x00A43EB8 and 0x00A43E90/0x00A43E98 versus retail, the counter words 0x00A43EAC and 0x00A43E8C versus retail, the stored symbol table address is a guest address in the C11 heap with capacity 4999
+- Side effects: creates the script symbol table, links the three reference lists
+- Test result: 1 dedicated case passed against the US retail oracle on this head.
+- Limitations: The symbol table address is a heap block the two arenas cannot share, so the fixture asserts it is a guest address in the C11 heap instead of comparing it with retail.
+- Notes: the SymbolTable_Create result and all six list links are stored through igi_guest_addr, so the globals hold guest addresses.
+
+### `Camera_Open` @ `0x004D9810`
+
+- Source: `src/camera/Camera_Open.c`
+- Test: `tests/native/test_Camera_Open.py::test_Camera_Open_creates_the_event_and_task_list`
+- Oracle provenance: US retail 0x004D9810: push 0; call 0x004017C0 (TaskEvent_Alloc); push 0x100; mov byte [0x00548644], al; call 0x004C1800 (QTaskList_New); add esp, 8; mov dword [0x00A54690], eax; ret.
+- Fixture provenance: tests/native/test_Camera_Open.py seeds the first free 6-byte TaskEvent record at 0x0054F9F0 and the camera event byte, calls the body with no arguments and compares the record and the event slot against retail; the task list address is then checked to be a guest address inside the C11 heap.
+- Observables compared: the TaskEvent record at 0x0054F9F0 and the event byte 0x00548644 versus retail, the stored task list address is a guest address in the C11 heap with capacity 0x100
+- Side effects: allocates the camera event record, creates the 0x100-slot camera task list
+- Test result: 1 dedicated case passed against the US retail oracle on this head.
+- Limitations: The task list address is a heap block the two arenas cannot share, so the fixture asserts it is a guest address in the C11 heap instead of comparing it with retail.
+- Notes: the QTaskList_New result is stored through igi_guest_addr so 0x00A54690 holds the guest address of the list.
 
 ### `AIGraph_Delete` @ `0x00509610`
 
@@ -4756,6 +4780,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: The generated parity sweep faults on unseeded state; it is not the evidence used here.
 - Notes: Global address and field offset independently confirmed against the retail instructions.
 
+### `Frame_Reset` @ `0x004977F0`
+
+- Source: `src/misc/Frame_Reset.c`
+- Test: `tests/native/test_Frame_Reset.py::test_Frame_Reset`
+- Oracle provenance: US retail 0x004977F0: mov dword [0x006E5B98], 0x00684118; ret. The frame arena cursor is reset to the arena base.
+- Fixture provenance: tests/native/test_Frame_Reset.py seeds the 0x006E5B98 frame cursor with 0xDEADBEEF, calls the body with no arguments, compares the slot against retail and asserts the stored word is the guest address 0x00684118.
+- Observables compared: the 0x006E5B98 slot after the call versus retail, the stored word equals the guest address 0x00684118
+- Side effects: writes the frame arena cursor 0x006E5B98
+- Test result: 1 dedicated case passed against the US retail oracle on this head.
+- Limitations: One call; the cursor slot is the only state the body touches.
+- Notes: the cursor store now converts the arena address through igi_guest_addr instead of truncating the host pointer.
+
 ### `FreeCamera_Init` @ `0x005310E0`
 
 - Source: `src/misc/FreeCamera_Init.c`
@@ -8296,6 +8332,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: none recorded
 - Notes: 
 
+### `Mem_Init` @ `0x004B0BA0`
+
+- Source: `src/mem/Mem_Init.c`
+- Test: `tests/native/test_Mem_Init.py::test_Mem_Init`
+- Oracle provenance: US retail 0x004B0BA0: mov dword [0x00A960F0], 0x00A960F4; mov dword [0x00A960F8], 0x00A960F0; mov dword [0x00A960F4], 0; mov byte [0x009422FC], 1; call 0x004B0D40 (Mem_SetDefaultMode); mov dword [0x00A960E0], 0x10; ret.
+- Fixture provenance: tests/native/test_Mem_Init.py calls the body with no arguments and compares every page the body writes against retail, including the two relinked allocator list words at 0x00A960F0 and 0x00A960F8.
+- Observables compared: the allocator list words 0x00A960F0/0x00A960F4/0x00A960F8 versus retail, every page the body and Mem_SetDefaultMode touch, compared by the harness's effect check
+- Side effects: links the allocator block list, sets the memory mode flag, calls Mem_SetDefaultMode
+- Test result: 1 dedicated case passed against the US retail oracle on this head.
+- Limitations: One call is swept with default (zeroed) surrounding state.
+- Notes: both allocator list links now store the guest address of their target through igi_guest_addr.
+
 ### `Mem_PushMode` @ `0x004B0D60`
 
 - Source: `src/mem/Mem_PushMode.c`
@@ -10528,6 +10576,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: EFLAGS are not compared by the harness; irrelevant here because the bodies are straight-line arithmetic with no flag-dependent observable.; x87 state is not applicable: no floating-point instruction in the retail body.
 - Notes: The address-versus-index confusion is the one this body invites, because 0xA950A4 + eax*4 is a real address: mutation B fails it on both cases. The arithmetic slip that stops at `add ecx,eax` (65*mode) also fails, so the doubling step is pinned too.
 
+### `RenderQueue_Add` @ `0x004978B0`
+
+- Source: `src/render/RenderQueue_Add.c`
+- Test: `tests/native/test_RenderQueue_Add.py::test_RenderQueue_Add`
+- Oracle provenance: US retail 0x004978B0: mov eax, [esp+4]; mov ecx, [0x00BCABE4]; lea eax, [eax+eax*2]; mov edx, [ecx+eax*4]; lea eax, [ecx+eax*4]; mov ecx, [esp+8]; mov [ecx], edx; mov [eax], ecx; ret. The slot at 0x00BCABE4 + index*0xC receives the node and the node's first word receives the slot's previous head.
+- Fixture provenance: tests/native/test_RenderQueue_Add.py seeds a self-referential queue table at 0x00BCABE4 and a node buffer, calls the body for queue 0 and compares the node's first word and the queue slot against retail.
+- Observables compared: the node's first word and the queue slot versus retail, every page the body touches, compared by the harness's effect check
+- Side effects: writes the node's first word, writes the queue slot
+- Test result: 1 dedicated case passed against the US retail oracle on this head.
+- Limitations: One call with the default zeroed surrounding state.
+- Notes: the queue slot now stores the node through igi_guest_addr so the slot holds the guest address of the node.
+
 ### `Resource_CompareTime` @ `0x004B6490`
 
 - Source: `src/core/Resource_CompareTime.c`
@@ -11391,6 +11451,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Test result: dedicated case green against the retail oracle at the batch head in a from-scratch build; the golden vector for this native was recorded at that head and replays in required CI without IGI.EXE
 - Limitations: Only the five boundary ids listed above are swept; an id whose table entry was never seeded would free whatever retail reads there, which is not a behaviour worth pinning.; ebp/ebx/edi/esi and esp_delta are recorded as uncompared in the golden vectors because no runtime in this build reports them.
 - Notes: The decompiler carried a pseudo local for the high 16 bits of the register (the extraOut artifact); the enclosing (uint16_t) cast truncated them away, and retail loads the word directly, so dropping the local is the exact recovery.
+
+### `Sky_Init` @ `0x0052D420`
+
+- Source: `src/fx/Sky_Init.c`
+- Test: `tests/native/test_Sky_Init.py::test_Sky_Init`
+- Oracle provenance: US retail 0x0052D420: push 0x0054F72C; call 0x004CEBA0 (VirModel_Add); add esp, 4; mov dword [0x00A84570], eax; ret.
+- Fixture provenance: tests/native/test_Sky_Init.py calls the body with no arguments after seeding the sky model table and compares the stored model pointer and the pages the body touches against retail.
+- Observables compared: every page the body and VirModel_Add touch, compared by the harness's effect check, the return value versus retail
+- Side effects: creates the sky model, stores its address at 0x00A84570
+- Test result: 1 dedicated case passed against the US retail oracle on this head.
+- Limitations: One call with zeroed argument state; the stored model address is a heap block, so the harness compares the effect pages rather than the pointer value.
+- Notes: the VirModel_Add result is now stored through igi_guest_addr, so 0x00A84570 holds the guest address of the model.
 
 ### `SlideBar_Deactivate` @ `0x00420140`
 
@@ -12338,6 +12410,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Side effects: none observed
 - Test result: 
 - Limitations: none recorded
+- Notes: 
+
+### `SoundInst_Push` @ `0x004E6290`
+
+- Source: `src/sound/SoundInst_Push.c`
+- Test: `tests/native/test_SoundInst_Push.py::test_SoundInst_Push_pushes_node_onto_nonempty_list`
+- Oracle provenance: Original US retail Project IGI v1.0 IGI.EXE, SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01, executed in the Unicorn oracle.
+- Fixture provenance: Seeds a non-empty sound instance list and a fresh node, watching the node links, list head, and old head.
+- Observables compared: pushed node links, list head, old head backlink, return and ABI state
+- Side effects: none observed
+- Test result: 
+- Limitations: Non-empty list push only.
 - Notes: 
 
 ### `SoundList_Find` @ `0x00496470`
@@ -14056,6 +14140,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: none recorded
 - Notes: 
 
+### `TransparencyList_Render` @ `0x00532140`
+
+- Source: `src/transparencylist/TransparencyList_Render.c`
+- Test: `tests/native/test_TransparencyList_Render.py::test_TransparencyList_Render`
+- Oracle provenance: US retail 0x00532140: push esi; push 0x10; call 0x00497800 (Frame_Alloc); mov ecx, [0x00C28F90]; mov esi, [esp+0xC]; push eax; push 0; mov [eax+4], ecx; mov [eax+0xC], esi; call 0x004978B0 (RenderQueue_Add); then a second Frame_Alloc record stamped with 0x00C28F94 and queued at [0x00BCABE0]-1; then mov ecx, [esi+0x74] -> [0x00A84620]; lea eax, [esi+0x70]; mov edx, [esi+0x78] -> [0x00A84624]; add esi, 0x6C; mov [0x00A8462C], eax; mov [0x00A84630], esi; mov dword [eax], 0; mov eax, [0x00A84630]; add esp, 0x18; mov dword [eax], 0; pop esi; ret.
+- Fixture provenance: tests/native/test_TransparencyList_Render.py seeds the transparency list at 0x00B10000, a two-slot render queue at 0x00B20000 with count 2, both pass handles and the frame cursor at the arena base, then compares the list, the queue, the frame records and the render globals against retail.
+- Observables compared: the render queue slots, the frame records and the render globals versus retail, the two list words cleared through the stored links versus retail
+- Side effects: bumps two frame records, queues both, clears the two list link words
+- Test result: 1 dedicated case passed against the US retail oracle on this head.
+- Limitations: The list body is zeroed, so only the iteration words at +0x6C..+0x78 are exercised.
+- Notes: the two list link stores at 0x00A8462C and 0x00A84630 now convert the pointer through igi_guest_addr, so both globals hold the guest address of the list slot.
+
 ### `TypeWriterBox_Create` @ `0x0041A370`
 
 - Source: `src/menu/TypeWriterBox_Create.c`
@@ -14902,7 +14998,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2624 retail-evidenced functions; only the entries
+1. Manually inspect the 2627 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.

@@ -804,7 +804,7 @@ static uint32_t load_exe(const char *path)
 /* Thread information block: SEH chain head, stack bounds, self pointer. */
 static void setup_tib(Ctx *c)
 {
-    uint32_t tib = scratch_alloc(0x1000, 16);
+    uint32_t tib = scratch_alloc_permanent(0x1000, 16);
     WR32(tib + 0x00u, 0xFFFFFFFFu);
     WR32(tib + 0x04u, GUEST_STACK_BASE + GUEST_STACK_SIZE);
     WR32(tib + 0x08u, GUEST_STACK_BASE);

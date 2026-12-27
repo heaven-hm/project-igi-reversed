@@ -15,38 +15,41 @@
  */
 #include "human.h"
 
+/* Retail reads the equipped weapon at human+0x4c4 and, when the slot is empty, walks
+ * every weapon id (1..WeaponType_GetMaxId(), wrapping to 0) looking for a weapon in the
+ * human's task list (0x00413CC0) and equipping the first one it finds (0x004F2070).
+ * Task_FindWeapon and WeaponSlots_Set are not active natives, so the recovered bodies
+ * for them are guest-translation shapes, not callable C: the calls go through the guest
+ * dispatch. */
 void Soldier_EnsureWeapon(Human * human2)
 {
   rt_native_method_enter(0x0045D360u, "Soldier_EnsureWeapon", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(human2)));
   int32_t human = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((human2)))));
-  int32_t intValue1;
-  int32_t intValue2;
-  int32_t get;
-  int32_t weapon;
-  int32_t intValue5;
+  int32_t slots = human + 0x4c4;
+  uint32_t arguments[3];
+  int32_t remaining;
+  int32_t weapon_id = 0;
+  uint32_t weapon;
 
-  intValue2 = human;
-  intValue1 = human + 0x4c4;
-  get = WeaponSlots_Get(((Task **)igi_ptr((uintptr_t)((intValue1)))), (int)(0));
-  if (get == 0) {
-    intValue5 = 0;
-    get = WeaponType_GetMaxId();
-    get = get + 1;
-    if (get != 0) {
-      human = get;
-      do {
-        intValue5 = intValue5 + 1;
-        if (get <= intValue5) {
-          intValue5 = 0;
-        }
-        weapon = Task_FindWeapon(((void *)igi_ptr((uintptr_t)((intValue2)))), (int)(intValue5));
-        if (weapon != 0) {
-          WeaponSlots_Set(((Task **)igi_ptr((uintptr_t)((intValue1)))), (int)(0), ((Task *)igi_ptr((uintptr_t)((weapon)))));
-        }
-        human = human + -1;
-      } while (human != 0);
+  if (WeaponSlots_Get((Task **)igi_ptr((uintptr_t)(slots)), 0) != 0) {
+    return;
+  }
+  remaining = WeaponType_GetMaxId() + 1;
+  while (remaining != 0) {
+    weapon_id = weapon_id + 1;
+    if (remaining <= weapon_id) {
+      weapon_id = 0;
     }
+    arguments[0] = (uint32_t)human;
+    arguments[1] = (uint32_t)weapon_id;
+    weapon = igi_call_guest(igi_guest_function("Task_FindWeapon"), 2u, arguments);
+    if (weapon != 0) {
+      arguments[0] = (uint32_t)slots;
+      arguments[1] = 0u;
+      arguments[2] = weapon;
+      (void)igi_call_guest(igi_guest_function("WeaponSlots_Set"), 3u, arguments);
+    }
+    remaining = remaining - 1;
   }
   return;
-
 }

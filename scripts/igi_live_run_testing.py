@@ -57,6 +57,24 @@ def _movement_cycle(hold: float = 1.2) -> list[dict]:
     return plan
 
 
+def _diagonal_cycle(hold: float = 1.2) -> list[dict]:
+    """Diagonal WASD holds: w+d, w+a, s+d, s+a (two keys held together)."""
+    return [{"type": "chord", "keys": list(pair), "hold": hold, "taps": []}
+            for pair in (("w", "d"), ("w", "a"), ("s", "d"), ("s", "a"))]
+
+
+def _strafe_fire(key: str = "a", hold: float = 1.6, shots: int = 3) -> list[dict]:
+    """Strafe while firing a burst, finishing with an aim (RMB) pulse."""
+    return [{"type": "chord", "keys": [key], "hold": hold,
+             "taps": ["lmb"] * shots + ["rmb"]}]
+
+
+def _aim_burst(hold: float = 2.4) -> list[dict]:
+    """A longer aim window with two LMB bursts: RMB, LMB x4, RMB, LMB x4."""
+    return [{"type": "chord", "keys": ["w"], "hold": hold,
+             "taps": ["rmb", "lmb", "lmb", "lmb", "lmb", "rmb", "lmb", "lmb", "lmb", "lmb"]}]
+
+
 def _firing_burst(shots: int = 6) -> list[dict]:
     """A rapid LMB burst followed by an aim (RMB) tap."""
     plan: list[dict] = []
@@ -80,27 +98,38 @@ def _cheat_combo() -> list[dict]:
 
 
 def _soak_plan(settle: float = 6.0) -> list[dict]:
-    """Long default plan: ~55 s of movement, firing, weapon, crouch and cheats."""
+    """Default plan: >60 s of human-like gameplay actions after the settle.
+
+    Straight and diagonal movement, strafe-while-firing, aim windows with LMB
+    bursts, crouch, reload/weapon switches mid-fight, and the cheat combo.
+    """
     plan: list[dict] = [
         {"type": "wait", "seconds": settle},
         {"type": "key", "key": "escape", "hold": 0.1},
         {"type": "wait", "seconds": 1.0},
     ]
-    for _ in range(4):
+    for _ in range(2):
         plan += _movement_cycle()
+        plan += _diagonal_cycle()
         plan += _firing_burst()
+        plan += _strafe_fire("a")
+        plan += _strafe_fire("d")
         plan.append({"type": "wait", "seconds": 2.0})
     plan += [
         {"type": "key", "key": "c", "hold": 0.9},
         {"type": "wait", "seconds": 0.2},
-        {"type": "key", "key": "1", "hold": 0.15},
+        {"type": "key", "key": "r", "hold": 0.15},
         {"type": "key", "key": "2", "hold": 0.15},
-        {"type": "key", "key": "3", "hold": 0.15},
+        {"type": "key", "key": "1", "hold": 0.15},
         {"type": "key", "key": "e", "hold": 0.2},
     ]
+    plan += _aim_burst()
     plan += _cheat_combo()
     plan += _firing_burst()
     plan += _movement_cycle()
+    plan += _diagonal_cycle()
+    plan += _strafe_fire("d")
+    plan += _aim_burst()
     plan.append({"type": "key", "key": "escape", "hold": 0.1})
     return plan
 
@@ -141,11 +170,26 @@ def parse_levels(spec: list[str]) -> list[int]:
     return out
 
 
+def parse_chord(spec: str) -> dict:
+    """Parse a [moves] line: ``keys=w,d; hold=1.2; taps=lmb,lmb,rmb``."""
+    chord = {"type": "chord", "keys": [], "taps": [], "hold": 1.0}
+    for field in spec.split(";"):
+        if "=" not in field:
+            continue
+        name, value = (part.strip() for part in field.split("=", 1))
+        if name == "hold":
+            chord["hold"] = float(value)
+        elif name in ("keys", "taps"):
+            chord[name] = split_list(value)
+    return chord
+
+
 def plan_from_config(cp: configparser.ConfigParser) -> list[dict]:
     settle = cp.getfloat("input", "settle", fallback=6.0)
     order = split_list(cp.get("input", "order", fallback=""))
     holds = cp["hold"] if cp.has_section("hold") else {}
     mouse = cp["mouse"] if cp.has_section("mouse") else {}
+    moves = cp["moves"] if cp.has_section("moves") else {}
     plan: list[dict] = [{"type": "wait", "seconds": settle}]
     for item in order:
         if item == "wait":
@@ -159,6 +203,9 @@ def plan_from_config(cp: configparser.ConfigParser) -> list[dict]:
                 "tap": cp.getfloat("input", "combo_tap", fallback=0.12),
             })
             plan.append({"type": "wait", "seconds": 0.3})
+        elif item in moves:
+            plan.append(parse_chord(moves[item]))
+            plan.append({"type": "wait", "seconds": 0.25})
         elif item in mouse:
             x, y, clicks = (int(v) for v in mouse[item].split(","))
             plan.append({"type": "mouse", "button": item, "x": x, "y": y, "clicks": clicks})
@@ -414,6 +461,25 @@ def deliver(action: dict, target_pid: int | None) -> str:
             for thread in threads:
                 thread.join()
             return f"combo:{'+'.join(modifiers)}:{'ok' if ok else 'fail'}"
+        if kind == "chord":
+            keys = action.get("keys", [])
+            hold = float(action.get("hold", 1.0))
+            threads = [threading.Thread(target=send_key, args=(key, hold)) for key in keys]
+            for thread in threads:
+                thread.start()
+            time.sleep(0.15)
+            taps = action.get("taps", [])
+            spacing = max(hold / (len(taps) + 1), 0.05)
+            ok = True
+            for tap in taps:
+                if tap in ("lmb", "rmb", "mmb"):
+                    ok = send_mouse(tap, 640, 360, 1) and ok
+                else:
+                    ok = send_key(tap, 0.1) and ok
+                time.sleep(spacing)
+            for thread in threads:
+                thread.join()
+            return f"chord:{'+'.join(keys)}:{'ok' if ok else 'fail'}"
         if kind == "text":
             ok = osascript(f'tell application "System Events" to keystroke "{action["value"]}"')
             return f"text:{action['value']}:{'ok' if ok else 'fail'}"
@@ -466,6 +532,22 @@ def plan_to_input(plan: list[dict]) -> str:
             for code in reversed(modifier_codes):
                 out.append(f"{t}:key-{code}")
             t += 120
+        elif a["type"] == "chord":
+            key_codes = [DIK[k.lower()] for k in a.get("keys", []) if k.lower() in DIK]
+            hold_ms = max(int(float(a.get("hold", 1.0)) * 1000), 100)
+            start = t
+            taps = [tap for tap in a.get("taps", []) if tap in ("lmb", "rmb", "mmb")]
+            for code in key_codes:
+                out.append(f"{start}:key+{code}")
+            step = hold_ms // (len(taps) + 1) if taps else hold_ms
+            tap_at = start + step
+            for tap in taps:
+                out.append(f"{tap_at}:{tap}")
+                tap_at += step
+            end = max(start + hold_ms, tap_at + 100)
+            for code in reversed(key_codes):
+                out.append(f"{end}:key-{code}")
+            t = end + 40
         elif a["type"] == "mouse" and a.get("button") in ("lmb", "rmb"):
             out.append(f"{t}:{a['button']}")
             t += 150

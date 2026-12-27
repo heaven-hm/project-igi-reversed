@@ -24,7 +24,7 @@ void RenderQueue_Add(int intValue, void * dataPtr)
 
   uintPtr1 = ((uint32_t *)igi_ptr((uintptr_t)((globalData_00bcabe4 + queue * 0xc))));
   *node = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00bcabe4 + queue * 0xc))));
-  *uintPtr1 = node;
+  *uintPtr1 = (uint32_t)igi_guest_addr((const void *)node);
   return;
 
 }
