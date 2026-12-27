@@ -127,3 +127,16 @@ def test_a_push_to_main_without_a_configured_parent_fails_closed():
         "variable that configures it instead of falling back to the previous head"
     )
     assert 'main)    base_branch="${GATE_MAIN_PARENT:-}"' in script
+
+
+def test_the_display_only_steps_only_print_the_gate_command():
+    for job in ("gate", "differential"):
+        for step in _steps(job):
+            if not str(step.get("name", "")).startswith(_DISPLAY_ONLY_STEPS):
+                continue
+            for line in (step.get("run") or "").splitlines():
+                if "python3 tools/" in line:
+                    assert line.lstrip().startswith(("echo ", "print(", '"', "'")), (
+                        f"{step.get('name')} runs the PR-tree gate command instead of printing it: "
+                        f"{line!r}"
+                    )
