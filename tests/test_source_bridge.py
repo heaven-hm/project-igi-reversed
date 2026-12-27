@@ -1,6 +1,7 @@
 """Regression tests for the src/ native bridge generator helpers."""
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import tempfile
@@ -674,6 +675,18 @@ class TestTrampolineCallAbi(unittest.TestCase):
             self.assertEqual(compiled.returncode, 0, compiled.stderr)
             ran = subprocess.run([str(binary)], capture_output=True, text=True)
             self.assertEqual(ran.returncode, 0, f"trampoline forwarded wrong slots (rc={ran.returncode})")
+
+
+
+def test_Soldier_EnsureWeapon_dispatches_inactive_callees_through_the_guest() -> None:
+    """#469: Task_FindWeapon and WeaponSlots_Set are inactive natives whose recovered bodies
+    read a 32-bit guest pointer as a host pointer. The active body must reach them through
+    igi_call_guest with igi_guest_function, not as a direct C call."""
+    body = (ROOT / "src/human/Soldier_EnsureWeapon.c").read_text()
+    assert 'igi_call_guest(igi_guest_function("Task_FindWeapon")' in body
+    assert 'igi_call_guest(igi_guest_function("WeaponSlots_Set")' in body
+    assert not re.search(r"(?<![A-Za-z0-9_])Task_FindWeapon\s*\(", body)
+    assert not re.search(r"(?<![A-Za-z0-9_])WeaponSlots_Set\s*\(", body)
 
 
 if __name__ == "__main__":

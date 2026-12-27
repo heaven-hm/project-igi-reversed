@@ -16,9 +16,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 CASES = [
-    ("src/misc/BitStream_ReadBit.c", "((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1);",
+    ("src/misc/BitStream_ReadBit.c",
+     "*baseValue = ((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1;",
      "igi_guest_addr"),
-    ("src/misc/BitStream_ReadBits.c", "((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1);",
+    ("src/misc/BitStream_ReadBits.c",
+     "*baseValue = ((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1;",
      "igi_guest_addr"),
     ("src/script/ParamVarString_Paste.c", "*vector = (int32_t)alloc;", "igi_guest_addr"),
     ("src/render/RenderQueue_Add.c", "*uintPtr1 = node;", "igi_guest_addr"),
@@ -112,6 +114,6 @@ def test_global_link_initialisers_pass_the_bridge_safety_check(relative: str) ->
         params,
         body,
         evidence={"gate_value": "PASS"},
-        relaxed_verified=True,
+        relaxed_verified=False,
     )
     assert ok, f"{relative} would drop out of the active set: {reason}"
