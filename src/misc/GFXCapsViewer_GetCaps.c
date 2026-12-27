@@ -23,8 +23,9 @@ void GFXCapsViewer_GetCaps(Task * task2, void ** dataPtr)
   int32_t gFXCapsMethod;
 
   gFXCapsMethod = Display_GetGFXCapsMethod();
-  { GuestCodePointer handler = igi_guest_code_pointer(0x00a94e84u + ((gFXCapsMethod) * 4u)); { uint32_t arguments[1] = { &globalData_00a81028 }; (void)igi_call_guest(handler, 1u, arguments); } }
-  *out = &globalData_00a81028;
+  uint32_t caps_address = (uint32_t)igi_guest_addr((const void *)&globalData_00a81028);
+  { GuestCodePointer handler = igi_guest_code_pointer(0x00a94e84u + ((gFXCapsMethod) * 4u)); { uint32_t arguments[1] = { caps_address }; (void)igi_call_guest(handler, 1u, arguments); } }
+  *out = caps_address;
   return;
 
 }
