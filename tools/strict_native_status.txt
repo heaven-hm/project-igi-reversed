@@ -30,6 +30,6 @@ blocking_evidence: AppMain_ParseCmdLineArgs @ 0x0048F360 now dispatches to its C
 cleared_when: Crt_StringToken is served by the runtime's host CRT boundary (runtime/src/crt_hle.c or a host tokenizer replacement) rather than by a C11 body, or AppMain_ParseCmdLineArgs' tokenizer call is replaced by a host implementation that keeps 0x00541D6C's delimiter string and 0x00936060's scan-position state identical; the boot must then advance past 0x004A5A0C with a frontier further into the entry chain
 
 measured_at: 2026-12-27
-measured_head: HEAD
+measured_head: e55d4001d
 measured_binary_sha256: 808ebdd3cee5d355df9c5affb2558b143e4df0075a2f16e8a6ad24e28e71d36c
 measured_by: from-scratch build at the head of fix/appmain-parse-cmdline (rm -rf build, cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DIGI_EXE=US retail IGI.EXE, cmake --build build --parallel 8), then two `IGI_EXEC_MODE=native IGI_HEADLESS=1 ./build/igi1 <IGI dir>` runs; both print the same refusal_text and c11 call count.

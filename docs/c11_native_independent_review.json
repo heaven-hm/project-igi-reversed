@@ -331159,7 +331159,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy) - strict-native frontier lane",
-    "review_commit": "HEAD",
+    "review_commit": "e55d4001d",
     "reviewed_at": "2026-12-27",
     "test_node": "tests/native/test_AppMain_ParseCmdLineArgs.py::test_AppMain_ParseCmdLineArgs",
     "source_inspected": true,
