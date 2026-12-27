@@ -33,7 +33,7 @@ uint32_t BitStream_ReadBits(BitStream * bitStream, int intValue)
     uintValue1 = baseValue[1];
     if (uintValue1 == 0x80) {
       baseValue[2] = (uint32_t)*((uint8_t *)igi_ptr((uintptr_t)(*baseValue)));
-      *baseValue = ((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1;
+      *baseValue = (uint32_t)igi_guest_addr((const void *)(((uint8_t *)igi_ptr((uintptr_t)(*baseValue))) + 1));
     }
     if ((baseValue[2] & (uintValue1)) != 0) {
       uintValue2 = uintValue2 | uintValue3;

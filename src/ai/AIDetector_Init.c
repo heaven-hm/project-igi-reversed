@@ -32,12 +32,12 @@ uint32_t AIDetector_Init(uint32_t * data, uint32_t unk0, uint32_t flags, uint32_
   data[10] = 0;
   data[1] = (int32_t)(viewInterval + (viewInterval >> 0x1f & 3U)) >> 2;
   data[2] = (int32_t)(sightInterval + (sightInterval >> 0x1f & 3U)) >> 2;
-  data[6] = data + 7;
-  data[8] = data + 6;
-  data[0xb] = data + 9;
-  data[9] = data + 10;
+  data[6] = (uint32_t)igi_guest_addr((const void *)(data + 7));
+  data[8] = (uint32_t)igi_guest_addr((const void *)(data + 6));
+  data[0xb] = (uint32_t)igi_guest_addr((const void *)(data + 9));
+  data[9] = (uint32_t)igi_guest_addr((const void *)(data + 10));
   for (intValue2 = 0; intValue2 != 0xc0; intValue2 = intValue2 + 1) {
     *((uint8_t *)igi_ptr((uintptr_t)((int32_t)data + 0x5a + intValue2 * 0x30))) = 0;
   }
-  return (uint32_t)((int32_t)data + 0x5a + 0xc0 * 0x30);
+  return (uint32_t)igi_guest_addr((const void *)data) + 0x5a + 0xc0 * 0x30;
 }

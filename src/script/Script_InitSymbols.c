@@ -18,17 +18,17 @@
 void Script_InitSymbols(void)
 {
   rt_native_method_enter(0x004BACD0u, "Script_InitSymbols", 0u);
-  globalData_00a43e88 = SymbolTable_Create((unsigned int)(4999));
+  globalData_00a43e88 = igi_guest_addr(SymbolTable_Create((unsigned int)(4999)));
   globalData_00a43eac = 0;
   globalData_00a43e8c = 0;
-  globalData_00a43ea0 = &globalData_00a43ea4;
-  _globalData_00a43ea8 = &globalData_00a43ea0;
+  globalData_00a43ea0 = igi_guest_addr(&globalData_00a43ea4);
+  _globalData_00a43ea8 = igi_guest_addr(&globalData_00a43ea0);
   _globalData_00a43ea4 = 0;
-  globalData_00a43eb0 = &globalData_00a43eb4;
-  _globalData_00a43eb8 = &globalData_00a43eb0;
+  globalData_00a43eb0 = igi_guest_addr(&globalData_00a43eb4);
+  _globalData_00a43eb8 = igi_guest_addr(&globalData_00a43eb0);
   _globalData_00a43eb4 = 0;
-  globalData_00a43e90 = &globalData_00a43e94;
-  _globalData_00a43e98 = &globalData_00a43e90;
+  globalData_00a43e90 = igi_guest_addr(&globalData_00a43e94);
+  _globalData_00a43e98 = igi_guest_addr(&globalData_00a43e90);
   _globalData_00a43e94 = 0;
   return;
 

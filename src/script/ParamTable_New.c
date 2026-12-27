@@ -24,7 +24,7 @@ ParamTable * ParamTable_New(int intValue)
   alloc = ((uint32_t *)igi_ptr((uintptr_t)(Mem_Alloc(max * 0x10 + 0xc,4))));
   alloc[1] = max;
   *alloc = 0;
-  alloc[2] = alloc + 3;
+  alloc[2] = (uint32_t)igi_guest_addr((const void *)(alloc + 3));
   return ((ParamTable *)igi_ptr((uintptr_t)(alloc)));
 
 }

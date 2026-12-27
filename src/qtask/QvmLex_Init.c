@@ -23,8 +23,8 @@ void QvmLex_Init(QvmLexer * qvmLexer, List * list, QvmReader * qvmReader)
   uint32_t reader = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((qvmReader)))));
   *lex = rules;
   lex[1] = reader;
-  lex[4] = lex + 2;
-  lex[2] = lex + 3;
+  lex[4] = (uint32_t)igi_guest_addr((const void *)(lex + 2));
+  lex[2] = (uint32_t)igi_guest_addr((const void *)(lex + 3));
   lex[3] = 0;
   return;
 
