@@ -2029,6 +2029,66 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     return issues
 
 
+def check_live_state_trace(root: Path):
+    """The committed live-play state corpus is present, valid, and has a replay runner.
+
+    This is the deterministic half of the live-state Unicorn differential: the
+    replay itself (`tests/test_live_state_trace.py`) runs in the required pytest
+    leg with the retail executable, while this check cannot be made green by
+    deleting, emptying or corrupting the corpus. Every case must carry the US
+    retail pin, live in symbols.tsv at the recorded address, and reference pages
+    whose contents hash to their pool ids.
+    """
+    try:
+        from tools import live_state_trace
+    except Exception as exc:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"tools/live_state_trace.py is not importable: {exc}",
+            needed_input="Restore tools/live_state_trace.py and the committed corpus.",
+        )
+    corpus_path = root / live_state_trace.DEFAULT_CORPUS.relative_to(live_state_trace.ROOT)
+    runner_path = root / "tests" / "test_live_state_trace.py"
+    if not corpus_path.is_file():
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{corpus_path.relative_to(root)} is missing",
+            needed_input="Capture live states and commit the corpus produced by tools/live_state_trace.py build.",
+        )
+    if not runner_path.is_file():
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{runner_path.relative_to(root)} is missing",
+            needed_input="Restore tests/test_live_state_trace.py so the committed corpus is actually replayed.",
+        )
+    try:
+        corpus = live_state_trace.load_corpus(corpus_path)
+    except Exception as exc:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{corpus_path.relative_to(root)} is unreadable: {exc}",
+            needed_input="Regenerate the committed corpus.",
+        )
+    symbols = live_state_trace.read_symbol_addresses(root)
+    problems = live_state_trace.validate_corpus(corpus, symbols or None)
+    cases = corpus.get("cases") or []
+    if problems:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail="; ".join(problems[:6]),
+            evidence={"problems": problems[:20], "cases": len(cases)},
+            needed_input="Fix the corpus or the symbols it names, then re-run the replay test.",
+        )
+    symbols_seen = {case.get("symbol") for case in cases}
+    return make_check(
+        "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+        PASS,
+        detail=(f"{len(cases)} live-play state case(s) across {len(symbols_seen)} active native(s) "
+                "carry the retail pin, valid page hashes and a committed replay runner."),
+        evidence={"cases": len(cases), "symbols": len(symbols_seen)},
+    )
+
+
 def check_native_safety(root: Path, base_ref: str | None):
     """Guard every native this change adds or modifies.
 
@@ -4333,6 +4393,7 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
         checks.append(check_zero_argument_tests(root))
         # The entry condition for required CI: a retail vector CI can replay without IGI.EXE.
         checks.append(check_golden_vectors(root, base_ref))
+        checks.append(check_live_state_trace(root))
         # Always included: without a base reference this check FAILS rather than
         # silently disappearing from the verdict.
         checks.append(check_native_safety(root, base_ref))

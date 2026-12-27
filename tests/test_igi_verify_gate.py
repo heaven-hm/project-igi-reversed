@@ -50,6 +50,30 @@ igi = _load_gate_module()
 # Fixtures
 # --------------------------------------------------------------------------- #
 
+def _write_live_state_corpus(root: Path) -> None:
+    from tools import live_state_trace as lst
+
+    rows = [
+        {"case_id": f"{index:04d}", "symbol": f"LiveTrace_Symbol{index % 8}",
+         "address": f"{0x00400000 + (index % 8):08X}", "module": "core",
+         "args": [index], "memory": [[0x00400000 + 0x1000 * (index % 8), "zero"]],
+         "expected": {"eax": index, "fcw": 0x037F},
+         "entry": {"esp": 0x017FF000, "registers": [0] * 8, "fcw": 0x037F,
+                   "ftop": 0, "fsw": 0, "x87": ""}}
+        for index in range(12)
+    ]
+    corpus = {
+        "schema": lst.SCHEMA,
+        "recorded": {"exe_sha256": lst.RETAIL_SHA256},
+        "page_pool": {},
+        "cases": rows,
+    }
+    lst.save_corpus(corpus, root / "tests" / "data" / "live_play_states.json.gz")
+    runner = root / "tests" / "test_live_state_trace.py"
+    runner.parent.mkdir(parents=True, exist_ok=True)
+    runner.write_text('"""hermetic replay-runner stub."""\n')
+
+
 def build_root(tmp: Path, *, row: str = DEFAULT_ROW, source_rel: str = DEFAULT_SOURCE,
                create_source: bool = True, with_loader: bool = True,
                manifest_name: str = MANIFEST_NAME) -> Path:
@@ -91,6 +115,10 @@ def build_root(tmp: Path, *, row: str = DEFAULT_ROW, source_rel: str = DEFAULT_S
         "# hermetic root: no active natives\n"
         "ceiling_active_untested\t0\n"
     )
+
+    # Satisfy the gate's live-state trace check for hermetic temp roots: a minimal
+    # valid corpus, its replay-runner file, and the symbols it names.
+    _write_live_state_corpus(tmp)
 
     # Satisfy the gate's required-regression registry for hermetic temp roots.
     reg_stub = tmp / "tests" / "native" / "test_VirModel_StrideRegression.py"
@@ -586,6 +614,11 @@ def _abi_cleanup_tree(tmp_path: Path, signature: str, register_body: str | None)
     (symbols / "symbols.tsv").write_text(
         f"0048F530\tAppMain_WinMain\t{signature}\tcore\tPASS\t5/6\tcallgraph\t0.800\t"
         "FX_Igimutex\tAppMain_WinMain\tus-multisignal-verified\n"
+        + "\n".join(
+            f"{0x00400000 + index:08X}\tLiveTrace_Symbol{index}\t"
+            f"void LiveTrace_Symbol{index}(void)\tcore"
+            for index in range(8))
+        + "\n"
     )
     source = tmp_path / "src" / "core" / "AppMain_WinMain.c"
     source.parent.mkdir(parents=True, exist_ok=True)
@@ -1948,3 +1981,49 @@ def test_pytest_timeout_is_a_parameter_and_reports_a_timeout(tmp_path):
     target.write_text("import time\n\ndef test_slow():\n    time.sleep(5)\n")
     parsed = igi.run_pytest(tmp_path, [str(target)], tmp_path / "reports", timeout=1)
     assert parsed["rc"] == -1
+
+
+def test_live_state_trace_check_passes_for_a_valid_corpus(tmp_path):
+    build_root(tmp_path)
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.PASS, check["detail"]
+    assert check["evidence"]["cases"] == 12
+    assert check["evidence"]["symbols"] == 8
+
+
+def test_live_state_trace_check_fails_when_the_corpus_is_missing(tmp_path):
+    build_root(tmp_path)
+    (tmp_path / "tests" / "data" / "live_play_states.json.gz").unlink()
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "missing" in check["detail"]
+
+
+def test_live_state_trace_check_fails_when_a_page_hash_is_tampered(tmp_path):
+    import base64
+    import gzip
+    import json
+
+    build_root(tmp_path)
+    path = tmp_path / "tests" / "data" / "live_play_states.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        corpus = json.load(handle)
+    corpus["page_pool"]["deadbeefdeadbeef"] = base64.b64encode(bytes(4096)).decode("ascii")
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        json.dump(corpus, handle)
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "hash" in check["detail"]
+
+
+def test_live_state_trace_check_fails_when_a_symbol_is_renamed_away(tmp_path):
+    build_root(tmp_path)
+    symbols = tmp_path / "symbols" / "symbols.tsv"
+    symbols.parent.mkdir(parents=True, exist_ok=True)
+    rows = "\n".join(
+        f"{0x00400000 + index:08X}\tLiveTrace_Symbol{index}\tvoid LiveTrace_Symbol{index}(void)\tcore"
+        for index in range(7))
+    symbols.write_text("address\tname\tsignature\tmodule\n" + rows + "\n")
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "absent from symbols.tsv" in check["detail"]
