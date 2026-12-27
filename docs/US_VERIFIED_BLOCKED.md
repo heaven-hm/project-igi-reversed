@@ -4104,3 +4104,28 @@ Members (1):
   differential can exist; the corrected read is instruction-justified (`0x004C04B5` reads the
   bucket word) and pinned by the tripwire test.
 - **Stage:** implicit-int-to-ptr-assign
+
+## ComputerMap_Create — 0x00469740 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no
+  retail differential comparison of it exists.
+- **Source:** `src/menu/ComputerMap_Create.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals`
+  stage, so it has no active native hook. The change touches only the two calls to
+  `Viewport_SetDrawWorld` (0x004E8250) and `Viewport_SetList` (0x004E8220): retail pushes
+  `1` for the enabled byte at 0x004697FE and reuses the pending `push 1 / push ebp` (the
+  Computer_GetView arguments) as the three Viewport_SetList arguments; giving the call
+  sites those recovered arguments is what lets the narrowed prototypes compile. The
+  decompiler had dropped both arguments.
+- **Unblock:** recover the stack-frame locals so the body passes the bridge, then a
+  dedicated differential test with a real ComputerMap fixture.
+- **Repro:** `python3 -c "import json; print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'ComputerMap_Create'])"`
+- **Phase:** PERMANENTLY BLOCKED at `stack-frame-pseudo-locals` — a host stack frame layout
+  the recovered body still uses; no C11 implementation is compiled, so activation cannot
+  be tested until that stage stops rejecting the body.
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — catalog activation batch, 2026-12-27.
+  Checked against the retail instructions at 0x004697FE (push 1), 0x00469806 (call
+  0x004E8250) and 0x00469817 (call 0x004E8220); the edit is argument-only and the body
+  remains rejected, so no claim about its retail behaviour is made.
+
+- **Stage:** stack-frame-pseudo-locals
