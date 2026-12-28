@@ -1,0 +1,280 @@
+"""Reversed toolkit command console tests.
+
+The console is gated by [toolkit] enabled + console and driven by a command
+file.  These tests compile the console module with the host compiler and drive
+it headless against a seeded guest memory image and a fake native dispatch:
+memory read/write, call resolution and argument checks, variables, the
+spawn/teleport stubs and file execution are all asserted without a game.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+HARNESS_SOURCE = r"""
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "runtime.h"
+#include "toolkit_console.h"
+
+uint8_t *g_mem;
+uint32_t g_guest_mem_size;
+
+static char console_output[16384];
+static size_t console_output_used;
+
+void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
+{
+    (void)cat;
+    (void)sev;
+    va_list arguments;
+    va_start(arguments, fmt);
+    int written = vsnprintf(console_output + console_output_used,
+                            sizeof(console_output) - console_output_used, fmt, arguments);
+    va_end(arguments);
+    if (written > 0) {
+        size_t room = sizeof(console_output) - console_output_used;
+        console_output_used += (size_t)written < room ? (size_t)written : room - 1u;
+        if (console_output_used + 1u < sizeof(console_output))
+            console_output[console_output_used++] = '\n';
+    }
+}
+
+const SrcFuncMeta g_src_active_meta[] = {
+    { 0x00401A60u, "qtask", "Task_GetCount", 0xFFFFFFFFu, 0u, 0u },
+    { 0x004109A0u, "human", "HumanPlayer_Update", 0u, 1u, 1u },
+};
+const uint32_t g_src_active_meta_count = 2u;
+
+const SrcFuncMeta *src_active_lookup(uint32_t address)
+{
+    for (uint32_t index = 0; index < g_src_active_meta_count; index++)
+        if (g_src_active_meta[index].addr == address)
+            return &g_src_active_meta[index];
+    return NULL;
+}
+
+static Ctx fake_context;
+static uint32_t last_call_address;
+static int last_call_argument_count;
+static uint32_t last_call_arguments[TOOLKIT_CONSOLE_MAX_ARGS];
+
+Ctx *rt_current_ctx(void)
+{
+    return &fake_context;
+}
+
+uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
+{
+    (void)context;
+    last_call_address = function_address;
+    last_call_argument_count = argument_count;
+    for (int index = 0; index < argument_count && index < TOOLKIT_CONSOLE_MAX_ARGS; index++)
+        last_call_arguments[index] = arguments[index];
+    return 0x1234u;
+}
+
+static int failures;
+
+static void check(int condition, const char *what)
+{
+    if (!condition) {
+        printf("FAIL: %s\n", what);
+        failures++;
+    }
+}
+
+static void check_has(const char *needle, const char *what)
+{
+    if (!strstr(console_output, needle)) {
+        printf("FAIL: %s (missing '%s')\n--- output ---\n%s\n", what, needle, console_output);
+        failures++;
+    }
+}
+
+static void reset_output(void)
+{
+    console_output_used = 0;
+    console_output[0] = '\0';
+}
+
+int main(int argc, char **argv)
+{
+    g_guest_mem_size = 0x600000u;
+    g_mem = calloc(1, g_guest_mem_size);
+    if (!g_mem)
+        return 2;
+
+    /* 1. Defaults: the console is off and nothing runs. */
+    check(!toolkit_console_enabled(), "console off by default");
+    g_rt_config.toolkit_enabled = 1;
+    check(!toolkit_console_enabled(), "console still off without [toolkit] console");
+    g_rt_config.toolkit_console = 1;
+    check(toolkit_console_enabled(), "console enabled with both switches");
+    check(toolkit_console_key_matches("F10"), "default console key is F10");
+    check(toolkit_console_key_matches("f10"), "console key match is case-insensitive");
+    check(!toolkit_console_key_matches("F9"), "F9 is not the console key");
+    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F11");
+    check(toolkit_console_key_matches("F11"), "configured console key matches");
+    check(!toolkit_console_key_matches("F10"), "configured key replaces the default");
+
+    /* 2. Variables: set/get, decimal and hex values, unknown name fails. */
+    toolkit_console_reset();
+    reset_output();
+    check(toolkit_console_execute("set speed 0x20") == 0, "set accepts a hex value");
+    check_has("set speed = 32", "set is echoed");
+    check(toolkit_console_execute("get speed") == 0, "get of a set variable succeeds");
+    check_has("speed = 32", "get echoes the value");
+    check(toolkit_console_execute("get missing") == -1, "get of an unknown variable fails");
+    check_has("no variable named 'missing'", "unknown variable is reported");
+    check(toolkit_console_execute("set speed 1 2") == -1, "set rejects extra tokens");
+
+    /* 3. Memory: little-endian write and hex dump read. */
+    reset_output();
+    check(toolkit_console_execute("mem.write 200000 0x11223344") == 0, "4-byte write");
+    check(g_mem[0x200000] == 0x44 && g_mem[0x200001] == 0x33 && g_mem[0x200002] == 0x22 &&
+              g_mem[0x200003] == 0x11, "write is little endian");
+    check(toolkit_console_execute("mem.write 200010 0xAB 1") == 0, "1-byte write");
+    check(g_mem[0x200010] == 0xAB && g_mem[0x200011] == 0, "1-byte write touches one byte");
+    check(toolkit_console_execute("mem.write 200020 0x5678 2") == 0, "2-byte write");
+    check(g_mem[0x200020] == 0x78 && g_mem[0x200021] == 0x56, "2-byte write is little endian");
+    reset_output();
+    check(toolkit_console_execute("mem.read 200000 4") == 0, "read of written bytes");
+    check_has("mem.read 00200000 [4] = 44 33 22 11", "memory dump shows the written bytes");
+    check(toolkit_console_execute("mem.read 5FFFFE 4") == -1, "read past the image fails");
+    check_has("outside guest memory", "out-of-range read is reported");
+    check(toolkit_console_execute("mem.write 5FFFFE 1 4") == -1, "write past the image fails");
+    check(toolkit_console_execute("mem.write 200000 1 3") == -1, "width must be 1, 2 or 4");
+    check(toolkit_console_execute("mem.read nothex") == -1, "bad address fails");
+
+    /* 4. call: name and address resolution, registered natives only. */
+    reset_output();
+    check(toolkit_console_execute("call Task_GetCount") == 0, "call by name");
+    check(last_call_address == 0x00401A60u && last_call_argument_count == 0, "name resolved to the address");
+    check_has("call Task_GetCount @ 00401A60 (0 args) = 00001234", "call result is echoed");
+    check(toolkit_console_execute("call 0x4109A0 0x7") == 0, "call by address with one argument");
+    check(last_call_address == 0x004109A0u && last_call_argument_count == 1 && last_call_arguments[0] == 7u,
+          "address and argument reached the dispatch");
+    check(toolkit_console_execute("call 0x4109A0 1 2") == -1, "more arguments than the signature fails");
+    check_has("takes 1 argument(s), 2 given", "argument count mismatch is reported");
+    check(toolkit_console_execute("call NotANative") == -1, "unregistered name fails");
+    check_has("is not a registered native", "unregistered native is reported");
+    check(toolkit_console_execute("call 0x0040D000") == -1, "unregistered address fails");
+
+    /* 5. spawn/teleport are stubs, not silent no-ops. */
+    reset_output();
+    check(toolkit_console_execute("spawn 1 2 3") == -1, "spawn is a failing stub");
+    check_has("spawn is a stub", "spawn stub says so");
+    check(toolkit_console_execute("teleport 1 2 3") == -1, "teleport is a failing stub");
+    check_has("teleport is a stub", "teleport stub says so");
+    check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
+    check_has("unknown command 'frobnicate'", "unknown command is reported");
+    check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");
+    check(toolkit_console_execute("") == 0, "empty line is ignored");
+
+    /* 6. help lists the commands. */
+    reset_output();
+    check(toolkit_console_execute("help") == 0, "help succeeds");
+    check_has("mem.write <address> <value> [width]", "help mentions mem.write");
+    check_has("call <native> [arg ...]", "help mentions call");
+
+    /* 7. File execution: comments, blanks, a good command and a failing one. */
+    toolkit_console_reset();
+    if (argc > 1) {
+        reset_output();
+        int failed = toolkit_console_run_file(argv[1]);
+        check(failed == 1, "file reports the one failing command");
+        check_has("set counter = 5", "file ran the set command");
+        check_has("counter = 5", "file ran the get command");
+        check_has("is a stub", "file reported the stub");
+        check(toolkit_console_run_file("/nonexistent/toolkit.txt") == -1,
+              "missing file returns -1");
+    }
+
+    free(g_mem);
+    if (failures) {
+        printf("%d check(s) failed\n", failures);
+        return 1;
+    }
+    printf("toolkit console checks passed\n");
+    return 0;
+}
+"""
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
+def test_toolkit_console_commands_and_file(tmp_path: Path) -> None:
+    source = tmp_path / "toolkit_console_harness.c"
+    source.write_text(HARNESS_SOURCE)
+    script = tmp_path / "commands.txt"
+    script.write_text(
+        "# reversed-mods console script\n"
+        "\n"
+        "set counter 5\n"
+        "get counter\n"
+        "spawn 1 2 3\n"
+    )
+    binary = tmp_path / "toolkit_console_harness"
+    subprocess.run(
+        [
+            "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
+            str(ROOT / "runtime" / "src" / "toolkit_console.c"),
+            str(ROOT / "runtime" / "src" / "config.c"),
+            f"-I{ROOT / 'runtime' / 'include'}",
+        ],
+        check=True,
+    )
+    proc = subprocess.run([str(binary), str(script)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "toolkit console checks passed" in proc.stdout
+
+
+@pytest.mark.retail
+def test_toolkit_console_runs_command_file_headless(tmp_path: Path) -> None:
+    """A headless igi1 run executes the configured command file at startup."""
+    import os
+    from tests.emu import find_igi1_binary, find_retail_exe, verify_retail_sha256
+
+    igi1 = find_igi1_binary()
+    exe = find_retail_exe()
+    verify_retail_sha256(exe)
+    script = tmp_path / "commands.txt"
+    script.write_text(
+        "set counter 7\n"
+        "mem.write 00567C58 0x11223344\n"
+        "mem.read 00567C58 4\n"
+        "spawn 1 2 3\n"
+    )
+    config = tmp_path / "toolkit.ini"
+    config.write_text(
+        "[execution]\nmode = hybrid\n"
+        "[toolkit]\nenabled = true\nconsole = true\n"
+        f"console_file = {script}\n"
+    )
+    env = dict(os.environ)
+    for key in list(env):
+        if key.startswith(("IGI_LOG_", "IGI_TOOLKIT", "IGI_CONFIG")) or key in ("IGI_EXEC_MODE", "IGI_NATIVE"):
+            env.pop(key, None)
+    env.update({
+        "IGI_EXE": str(exe),
+        "IGI_DIR": str(tmp_path),
+        "IGI_PATH": str(tmp_path),
+        "IGI_HEADLESS": "1",
+        "IGI_DIFFTEST": "list",
+    })
+    proc = subprocess.run([str(igi1), f"--config={config}"], cwd=tmp_path, env=env,
+                          capture_output=True, text=True, timeout=20)
+    assert proc.returncode == 0, proc.stderr
+    assert "toolkit-console: set counter = 7" in proc.stderr
+    assert "toolkit-console: mem.write 00567C58 = 11223344 (4 bytes)" in proc.stderr
+    assert "toolkit-console: mem.read 00567C58 [4] = 44 33 22 11" in proc.stderr
+    assert "spawn is a stub" in proc.stderr
+    assert "3 command(s), 1 failed" in proc.stderr

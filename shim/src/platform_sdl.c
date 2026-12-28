@@ -4,6 +4,7 @@
 #include "gl_compat.h"
 #include "runtime.h"
 #include "toolkit.h"
+#include "toolkit_console.h"
 
 #include <SDL.h>
 #include <stdatomic.h>
@@ -354,6 +355,11 @@ static void handle_event(const SDL_Event *e)
         if (e->type == SDL_KEYDOWN && !e->key.repeat && toolkit_overlay_enabled() &&
             toolkit_overlay_key_matches(SDL_GetKeyName(e->key.keysym.sym))) {
             toolkit_overlay_toggle();
+            break;
+        }
+        if (e->type == SDL_KEYDOWN && !e->key.repeat && toolkit_console_enabled() &&
+            toolkit_console_key_matches(SDL_GetKeyName(e->key.keysym.sym))) {
+            toolkit_console_run_startup();
             break;
         }
         int down = e->type == SDL_KEYDOWN;
