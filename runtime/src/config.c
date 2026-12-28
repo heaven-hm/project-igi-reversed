@@ -25,6 +25,9 @@ RuntimeConfig g_rt_config = {
     .inventory_file = "",
     .guest_calls_file = "",
     .exclude_filter = "",
+    .toolkit_enabled = 0,
+    .toolkit_overlay = 0,
+    .toolkit_overlay_key = "",
 };
 
 const char *rt_log_sev_name(RtLogSev sev)
@@ -327,6 +330,32 @@ static int apply_key(const char *section, const char *key, const char *val, int 
         }
         return 0;
     }
+
+    if (ieq(section, "toolkit")) {
+        if (ieq(key, "enabled") || ieq(key, "enable")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.toolkit_enabled = b;
+            return 0;
+        }
+        if (ieq(key, "overlay") || ieq(key, "debug_overlay")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.toolkit_overlay = b;
+            return 0;
+        }
+        if (ieq(key, "overlay_key") || ieq(key, "overlay_toggle_key")) {
+            snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "%s", val);
+            return 0;
+        }
+        return 0;
+    }
     return 0;
 
 badbool:
@@ -494,6 +523,11 @@ static void apply_env(void)
     v = getenv("IGI_GUEST_CALLS_FILE");
     if (v && *v)
         snprintf(g_rt_config.guest_calls_file, sizeof(g_rt_config.guest_calls_file), "%s", v);
+    apply_env_bool("IGI_TOOLKIT", &g_rt_config.toolkit_enabled);
+    apply_env_bool("IGI_TOOLKIT_OVERLAY", &g_rt_config.toolkit_overlay);
+    v = getenv("IGI_TOOLKIT_OVERLAY_KEY");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "%s", v);
 }
 
 static int file_exists(const char *path)

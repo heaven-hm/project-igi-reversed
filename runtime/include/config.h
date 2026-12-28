@@ -68,6 +68,12 @@ typedef struct RuntimeConfig {
     char inventory_file[1024];          /* inventory output path ("" = native_inventory.log) */
     char guest_calls_file[1024];        /* distinct executed guest functions ("" = guest_inventory.log) */
     char exclude_filter[256];           /* comma-separated names / hex addresses to suppress */
+
+    /* Reversed toolkit: developer debug overlay (runtime/src/toolkit.c).  Every
+       switch is off by default, so a default run behaves exactly as before. */
+    int toolkit_enabled;                /* master switch: [toolkit] enabled / IGI_TOOLKIT */
+    int toolkit_overlay;                /* debug overlay available ([toolkit] overlay) */
+    char toolkit_overlay_key[32];       /* toggle key name ([toolkit] overlay_key; "" = F9) */
 } RuntimeConfig;
 
 extern RuntimeConfig g_rt_config;

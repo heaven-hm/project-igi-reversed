@@ -1,0 +1,84 @@
+/* Reversed toolkit: developer debug overlay for hybrid runs.
+ *
+ * Every tool is opt-in through the [toolkit] section of igi.ini (or the
+ * IGI_TOOLKIT_* environment overrides), so a default run behaves exactly as
+ * before: the config load leaves the toolkit off and the runtime only pays for
+ * one branch per observed event.
+ *
+ * The overlay shows values the runtime already observes, never new ones:
+ *   - the frame rate the renderer already measures;
+ *   - the HumanPlayer entity the player diagnostic hooks see (position at
+ *     human + 0x20/0x28/0x30, state machine state at human + 0x2FC and body
+ *     stance at human + 0x33D, the same fields runtime/src/diag.c reads);
+ *   - the task count at 0x00567C58, the value the recovered Task_GetCount
+ *     returns;
+ *   - the recovered-native call ticker kept by rt_native_method_enter.
+ */
+#ifndef IGI_TOOLKIT_H
+#define IGI_TOOLKIT_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define TOOLKIT_OVERLAY_LINES 8
+#define TOOLKIT_OVERLAY_CHARS 40
+
+/* One drawing's inputs.  Built by toolkit_overlay_render from runtime state and
+ * formatted by toolkit_overlay_format, which is pure so the format is tested
+ * without the game. */
+typedef struct ToolkitOverlayFrame {
+    double fps;
+    int has_player;
+    double player_x;                        /* world units (guest 1/4096 fixed point) */
+    double player_y;
+    double player_z;
+    uint32_t player_state;                  /* HumanPlayer state machine state (human + 0x2FC) */
+    unsigned player_body;                   /* body stance flag (human + 0x33D) */
+    char player_mode[16];                   /* last observed locomotion mode ("run", "fall", ...) */
+    int task_count;                         /* gTaskCount at 0x00567C58 */
+    uint64_t native_calls;                  /* recovered-native calls since start */
+    unsigned native_calls_per_second;       /* calls in the last measured second */
+    char last_native[32];                   /* most recently entered native */
+} ToolkitOverlayFrame;
+
+/* Runtime facts the overlay draws from. */
+#define TOOLKIT_TASK_COUNT_ADDRESS 0x00567C58u
+#define TOOLKIT_HUMAN_POSITION_X 0x20u
+#define TOOLKIT_HUMAN_POSITION_Y 0x28u
+#define TOOLKIT_HUMAN_POSITION_Z 0x30u
+#define TOOLKIT_HUMAN_STATE 0x2FCu
+#define TOOLKIT_HUMAN_BODY 0x33Du
+/* The guest stores world positions in 1/4096 units; Debug_printf prints them
+ * scaled by this factor (HumanPlayer_Update @ 0x004109A0). */
+#define TOOLKIT_POSITION_SCALE (1.0 / 4096.0)
+
+/* Master switch ([toolkit] enabled / IGI_TOOLKIT). */
+int toolkit_enabled(void);
+/* The overlay is part of the enabled toolkit ([toolkit] overlay). */
+int toolkit_overlay_enabled(void);
+/* The overlay is enabled and currently shown (starts on, toggled by the key). */
+int toolkit_overlay_visible(void);
+/* Show or hide the overlay (the configured key calls toolkit_overlay_toggle). */
+void toolkit_overlay_toggle(void);
+void toolkit_overlay_set_visible(int visible);
+/* Case-insensitive comparison of an SDL key name ("F9") with the configured
+ * overlay key; an empty configured key means the default F9. */
+int toolkit_overlay_key_matches(const char *key_name);
+
+/* Reset the runtime-facing state; called once after the config is loaded. */
+void toolkit_init(void);
+
+/* Observation hooks.  Both are cheap no-ops while the overlay is disabled. */
+void toolkit_overlay_note_player(uint32_t entity, const char *mode);
+void toolkit_overlay_note_native(uint32_t address, const char *name);
+uint64_t toolkit_native_call_count(void);
+
+/* Format the frame into overlay lines (upper case, digits, dots and spaces are
+ * the glyphs the renderer draws).  Returns the number of lines written. */
+int toolkit_overlay_format(const ToolkitOverlayFrame *frame,
+                           char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS]);
+/* Gather the current runtime state (guest memory reads are bounds-checked) and
+ * format it.  `fps` is the renderer's measured frame rate. */
+int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS]);
+
+#endif
