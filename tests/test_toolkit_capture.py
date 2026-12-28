@@ -1,4 +1,4 @@
-"""Reversed toolkit screenshot capture tests.
+"""Reversed Mods - Code below here updated to add mods to original game screenshot capture tests.
 
 The screenshot path is glReadPixels -> PNG.  The GL read itself needs the game
 window, so the portable test covers what can be proven headless: the PNG

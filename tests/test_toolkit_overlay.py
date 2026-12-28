@@ -1,4 +1,4 @@
-"""Reversed toolkit debug overlay tests.
+"""Reversed Mods - Code below here updated to add mods to original game debug overlay tests.
 
 The overlay is a config-gated developer tool ([toolkit] in igi.ini).  These
 tests compile the toolkit module with the host compiler and drive it headless:

@@ -1,4 +1,4 @@
-/* Reversed toolkit: command console for hybrid runs. */
+/* Reversed Mods - Code below here updated to add mods to original game: command console for hybrid runs. */
 #include "toolkit_console.h"
 #include "toolkit.h"
 #include "toolkit_cheats.h"

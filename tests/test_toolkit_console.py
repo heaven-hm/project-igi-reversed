@@ -1,4 +1,4 @@
-"""Reversed toolkit command console tests.
+"""Reversed Mods - Code below here updated to add mods to original game command console tests.
 
 The console is gated by [toolkit] enabled + console and driven by a command
 file.  These tests compile the console module with the host compiler and drive

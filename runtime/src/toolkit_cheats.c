@@ -1,4 +1,4 @@
-/* Reversed toolkit: hybrid-mode cheats. */
+/* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats. */
 #include "toolkit_cheats.h"
 #include "runtime.h"
 
@@ -47,9 +47,10 @@ int toolkit_cheat_god_enabled(void)
 
 int toolkit_cheat_ammo(int enabled)
 {
+    /* The unlimited-ammo branch lives in the weapon state bodies
+     * (src/human/HumanPlayer_WeaponReleaseRun.c, HumanPlayer_WeaponPlaceRun.c):
+     * they pass the flag to Weapon_UseAmmo and keep the weapon when it is on. */
     toolkit_ammo_cheat = enabled != 0;
-    if (toolkit_guest_ok(TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS, 1u))
-        g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] = (uint8_t)(toolkit_ammo_cheat ? 1 : 0);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: unlimited ammo %s",
                    toolkit_ammo_cheat ? "on" : "off");
     return toolkit_ammo_cheat;
@@ -73,6 +74,17 @@ int toolkit_cheat_teleport(double x, double y, double z)
 int toolkit_cheat_teleport_pending(void)
 {
     return toolkit_teleport_armed;
+}
+
+int toolkit_cheat_teleport_take(double *x, double *y, double *z)
+{
+    if (!toolkit_teleport_armed)
+        return 0;
+    toolkit_teleport_armed = 0;
+    *x = toolkit_teleport_x;
+    *y = toolkit_teleport_y;
+    *z = toolkit_teleport_z;
+    return 1;
 }
 
 int toolkit_cheat_slow(int percent)
@@ -132,19 +144,11 @@ void toolkit_cheats_note_player(uint32_t human)
         }
     }
     if (toolkit_teleport_armed) {
-        toolkit_teleport_armed = 0;
-        uint32_t position_address = human + TOOLKIT_CHEAT_POSITION_OFFSET;
-        if (toolkit_guest_ok(position_address, 24u)) {
-            double position[3] = {
-                toolkit_teleport_x * TOOLKIT_CHEAT_POSITION_SCALE,
-                toolkit_teleport_y * TOOLKIT_CHEAT_POSITION_SCALE,
-                toolkit_teleport_z * TOOLKIT_CHEAT_POSITION_SCALE,
-            };
-            memcpy(g_mem + position_address, position, sizeof(position));
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                           "toolkit-cheat: teleported entity %08X to %.2f %.2f %.2f", human,
-                           toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z);
-        }
+        /* The write itself is the teleport branch inside HumanPlayer_Update
+         * (src/human); this note only reports the armed target. */
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-cheat: teleport target %.2f %.2f %.2f for entity %08X",
+                       toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z, human);
     }
     if (toolkit_weapon_armed) {
         toolkit_weapon_armed = 0;

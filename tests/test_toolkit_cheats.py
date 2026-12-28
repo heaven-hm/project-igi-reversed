@@ -1,4 +1,4 @@
-"""Reversed toolkit cheat tests.
+"""Reversed Mods - Code below here updated to add mods to original game cheat tests.
 
 Each cheat writes a field the recovered game code already reads, so the
 portable test compiles the cheat module with the host compiler and checks the
@@ -125,30 +125,33 @@ int main(void)
     check(strstr(console_output, "god mode sees 12.50 damage") != NULL, "the damage is reported");
     toolkit_cheat_god(0);
 
-    /* Unlimited ammo sets the game's own flag at 0x0056E214. */
+    /* Unlimited ammo is a branch in the weapon state bodies, so the runtime
+     * only owns the flag and leaves the game's own 0x0056E214 field alone. */
     check(!toolkit_cheat_ammo_enabled(), "unlimited ammo off by default");
     toolkit_cheat_ammo(1);
-    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 1, "unlimited ammo sets the flag");
+    check(toolkit_cheat_ammo_enabled(), "unlimited ammo flag is set");
+    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 0, "the game's ammo field is left to the bodies");
     toolkit_cheat_ammo(0);
     check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 0, "disabling clears the flag");
 
-    /* Teleport writes HumanPlayer.pos (1/4096 world units) once. */
+    /* Teleport: the runtime arms a target and the write lives in the
+     * HumanPlayer_Update body, so the runtime only hands the target over. */
     check(!toolkit_cheat_teleport_pending(), "no teleport pending by default");
     toolkit_cheat_teleport(10.0, 2.0, -30.0);
     check(toolkit_cheat_teleport_pending(), "teleport is armed");
-    toolkit_cheats_note_player(human);
-    check(!toolkit_cheat_teleport_pending(), "teleport applied once");
-    double position_x, position_y, position_z;
-    memcpy(&position_x, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET, 8u);
-    memcpy(&position_y, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET + 8u, 8u);
-    memcpy(&position_z, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET + 16u, 8u);
-    check(position_x == 10.0 * 4096.0, "x written in 1/4096 units");
-    check(position_y == 2.0 * 4096.0, "y written in 1/4096 units");
-    check(position_z == -30.0 * 4096.0, "z written in 1/4096 units");
+    double teleport_x = 0.0, teleport_y = 0.0, teleport_z = 0.0;
+    check(toolkit_cheat_teleport_take(&teleport_x, &teleport_y, &teleport_z) == 1,
+          "the armed target is taken once");
+    check(teleport_x == 10.0 && teleport_y == 2.0 && teleport_z == -30.0,
+          "the target reaches the body in world units");
+    check(!toolkit_cheat_teleport_pending(), "the request is cleared after taking");
+    check(toolkit_cheat_teleport_take(&teleport_x, &teleport_y, &teleport_z) == 0,
+          "no second take without arming");
     double sentinel = 7.0;
     memcpy(g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET, &sentinel, 8u);
     toolkit_cheats_note_player(human);
-    check(read_double(human + TOOLKIT_CHEAT_POSITION_OFFSET) == 7.0, "no second teleport without arming");
+    check(read_double(human + TOOLKIT_CHEAT_POSITION_OFFSET) == 7.0,
+          "the runtime leaves the position field to the body");
 
     /* Slow motion scales the GetTickCount clock. */
     check(toolkit_cheat_slow_percent() == 100, "slow motion normal by default");

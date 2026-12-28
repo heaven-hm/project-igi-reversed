@@ -18,6 +18,17 @@
 void HumanPlayer_Update(HumanPlayer * humanPlayer)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  /* Reversed Mods: teleport.  An armed target is written into the player's
+   * position vector (+0x20, three doubles in 1/4096 world units) here, in the
+   * body that owns the player's position. */
+  {
+    double teleport_x, teleport_y, teleport_z;
+    if (igi_teleport_take(&teleport_x, &teleport_y, &teleport_z)) {
+      *((double *)igi_ptr((uintptr_t)((human + 0x20)))) = teleport_x * 4096.0;
+      *((double *)igi_ptr((uintptr_t)((human + 0x28)))) = teleport_y * 4096.0;
+      *((double *)igi_ptr((uintptr_t)((human + 0x30)))) = teleport_z * 4096.0;
+    }
+  }
   float * floatPtr1;
   float floatValue2;
   float floatValue3;

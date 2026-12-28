@@ -35,12 +35,12 @@ void HumanPlayer_WeaponPlaceRun(HumanPlayerSM * humanPlayerStateMachine, HumanPl
   HumanView_SetWeaponAngles((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)), (float)(0xbf1c61aa), (float)(0xbeb2b8c3));
   get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
   Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(stackBytes_8));
-  if ((stackInt_4 == 0) && (globalData_0056e214 == '\0')) {
+  if ((stackInt_4 == 0) && (globalData_0056e214 == '\0') && !igi_unlimited_ammo()) {
     HumanPlayer_CycleWeapon((HumanPlayer *)(uintptr_t)(human), (int)(1));
     *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponLowerRun;
     return;
   }
-  Weapon_UseAmmo(get,globalData_0056e214);
+  Weapon_UseAmmo(get,(globalData_0056e214 != '\0') || igi_unlimited_ammo());
   HumanView_SetWeaponTarget((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)), (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponRecoverRun;
   return;

@@ -1,4 +1,4 @@
-/* Reversed toolkit: developer debug overlay for hybrid runs.
+/* Reversed Mods - Code below here updated to add mods to original game: developer debug overlay for hybrid runs.
  *
  * Every tool is opt-in through the [toolkit] section of igi.ini (or the
  * IGI_TOOLKIT_* environment overrides), so a default run behaves exactly as

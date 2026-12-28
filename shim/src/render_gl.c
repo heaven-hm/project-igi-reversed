@@ -379,7 +379,7 @@ void render_begin_frame(void)
 }
 
 
-/* Reversed toolkit screenshot: the capture key armed a request, so read the
+/* Reversed Mods - Code below here updated to add mods to original game screenshot: the capture key armed a request, so read the
  * framebuffer (glReadPixels returns it bottom-up, PNG stores top-down) and
  * write a PNG into capture_dir. */
 static void toolkit_capture_frame(void)

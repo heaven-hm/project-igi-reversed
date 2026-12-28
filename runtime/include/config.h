@@ -69,7 +69,7 @@ typedef struct RuntimeConfig {
     char guest_calls_file[1024];        /* distinct executed guest functions ("" = guest_inventory.log) */
     char exclude_filter[256];           /* comma-separated names / hex addresses to suppress */
 
-    /* Reversed toolkit: developer debug overlay (runtime/src/toolkit.c).  Every
+    /* Reversed Mods - Code below here updated to add mods to original game: developer debug overlay (runtime/src/toolkit.c).  Every
        switch is off by default, so a default run behaves exactly as before. */
     int toolkit_enabled;                /* master switch: [toolkit] enabled / IGI_TOOLKIT */
     int toolkit_overlay;                /* debug overlay available ([toolkit] overlay) */

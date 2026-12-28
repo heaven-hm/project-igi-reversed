@@ -1,4 +1,4 @@
-/* Reversed toolkit: hybrid-mode cheats.
+/* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats.
  *
  * Every cheat writes a field the recovered game code already reads:
  *   - god mode clears the accumulated damage float at Human + 0x254 (the value
@@ -40,6 +40,8 @@ int toolkit_cheat_ammo_enabled(void);
 /* Arms a teleport; applied to the player on the next observed frame. */
 int toolkit_cheat_teleport(double x, double y, double z);
 int toolkit_cheat_teleport_pending(void);
+/* Consume an armed target (world units); 1 when one was pending. */
+int toolkit_cheat_teleport_take(double *x, double *y, double *z);
 /* Percent of real time the game runs at: 100 = normal, 50 = half speed. */
 int toolkit_cheat_slow(int percent);
 int toolkit_cheat_slow_percent(void);

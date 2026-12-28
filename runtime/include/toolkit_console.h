@@ -1,4 +1,4 @@
-/* Reversed toolkit: command console for hybrid runs.
+/* Reversed Mods - Code below here updated to add mods to original game: command console for hybrid runs.
  *
  * A small script console driven by a command file ([toolkit] console,
  * console_file, console_key).  Each line is one command:

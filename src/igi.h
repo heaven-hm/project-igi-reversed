@@ -275,10 +275,15 @@ static inline void igi_assign_bytes(void *target, size_t targetSize,
 #endif
 extern int toolkit_cheat_god_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_ammo_enabled(void) IGI_GATE_WEAK;
+extern int toolkit_cheat_teleport_take(double *x, double *y, double *z) IGI_GATE_WEAK;
 static inline int igi_god_mode(void) {
     return toolkit_cheat_god_enabled && toolkit_cheat_god_enabled();
 }
 static inline int igi_unlimited_ammo(void) {
     return toolkit_cheat_ammo_enabled && toolkit_cheat_ammo_enabled();
+}
+/* 1 when a teleport target is armed; writes the target in world units. */
+static inline int igi_teleport_take(double *x, double *y, double *z) {
+    return toolkit_cheat_teleport_take && toolkit_cheat_teleport_take(x, y, z);
 }
 #endif
