@@ -653,8 +653,15 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
         if (!parameters[index])
             return 0;
     uint32_t text = toolkit_menu_task_new(parent, -1, "MenuText", debug_name, parameters, 5);
-    if (text)
+    if (text) {
         toolkit_menu_task_changed(text);
+        uint32_t frame_x = toolkit_menu_guest_u32(parent + 0x20u);
+        uint32_t frame_y = toolkit_menu_guest_u32(parent + 0x24u);
+        uint32_t text_x = frame_x + 4u;
+        uint32_t text_y = frame_y + 2u;
+        memcpy(g_mem + text + 0x20u, &text_x, 4u);
+        memcpy(g_mem + text + 0x24u, &text_y, 4u);
+    }
     return text;
 }
 
