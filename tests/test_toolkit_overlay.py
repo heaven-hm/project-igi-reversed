@@ -223,13 +223,16 @@ def _run_headless_config(tmp_path: Path, config_text: str, extra_env: dict[str, 
     return subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=20)
 
 
-def test_toolkit_overlay_is_drawn_at_the_top_left() -> None:
-    """The overlay sits in the top-left corner: origin_row 0 in the overlay draw."""
-    source = (ROOT / "shim" / "src" / "render_gl.c").read_text()
-    start = source.index("static void toolkit_overlay_draw(void)")
-    body = source[start:source.index("\n}\n", start)]
-    assert "o.origin_row = 0;" in body
-    assert "origin_row = OVERLAY_LINES" not in body
+def test_toolkit_overlay_lives_in_the_game_menu() -> None:
+    """The overlay rows moved into the MenuManager page: no SDL overlay layer."""
+    renderer = (ROOT / "shim" / "src" / "render_gl.c").read_text()
+    assert "toolkit_overlay_draw" not in renderer
+    menu = (ROOT / "runtime" / "src" / "toolkit_menu.c").read_text()
+    assert "toolkit_overlay_render" in menu
+    assert "TOOLKIT_MENU_OVERLAY_SCREEN_ID" in menu
+    header = (ROOT / "runtime" / "include" / "toolkit_menu.h").read_text()
+    assert "Debug Overlay" in (ROOT / "runtime" / "src" / "toolkit_menu.c").read_text()
+    assert "TOOLKIT_MENU_LIST_OVERLAY" in header
 
 
 @pytest.mark.retail
