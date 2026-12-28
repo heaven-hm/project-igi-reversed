@@ -75,24 +75,6 @@ uint8_t toolkit_capture_key_dik(void)
     return rt_config_function_key_dik(g_rt_config.toolkit_capture_key, "F12");
 }
 
-/* Case-insensitive key-name comparison.  An empty configured key selects the
- * documented default F9, so the overlay can be toggled without a config file. */
-int toolkit_overlay_key_matches(const char *key_name)
-{
-    const char *configured = g_rt_config.toolkit_overlay_key;
-    if (!configured[0])
-        configured = "F9";
-    if (!key_name)
-        return 0;
-    while (*configured && *key_name) {
-        if (tolower((unsigned char)*configured) != tolower((unsigned char)*key_name))
-            return 0;
-        configured++;
-        key_name++;
-    }
-    return *configured == '\0' && *key_name == '\0';
-}
-
 void toolkit_init(void)
 {
     toolkit_overlay_shown = g_rt_config.toolkit_overlay != 0;
@@ -270,22 +252,6 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
 int toolkit_capture_enabled(void)
 {
     return g_rt_config.toolkit_enabled && g_rt_config.toolkit_capture;
-}
-
-int toolkit_capture_key_matches(const char *key_name)
-{
-    const char *configured = g_rt_config.toolkit_capture_key;
-    if (!configured[0])
-        configured = "F12";
-    if (!key_name)
-        return 0;
-    while (*configured && *key_name) {
-        if (tolower((unsigned char)*configured) != tolower((unsigned char)*key_name))
-            return 0;
-        configured++;
-        key_name++;
-    }
-    return *configured == '\0' && *key_name == '\0';
 }
 
 void toolkit_capture_request(void)

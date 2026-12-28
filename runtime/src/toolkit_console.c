@@ -5,36 +5,66 @@
 #include "runtime.h"
 
 #include <ctype.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
+
 static ToolkitConsoleVariable toolkit_console_variables[TOOLKIT_CONSOLE_VARIABLES];
+
+/* Interactive prompt state: the on-screen scrollback, the input line being
+ * edited and the command history walked with Up/Down. */
+static char toolkit_console_scrollback[TOOLKIT_CONSOLE_LINES - 1][TOOLKIT_CONSOLE_CHARS];
+static int toolkit_console_scrollback_count;
+static char toolkit_console_input[TOOLKIT_CONSOLE_INPUT_CHARS];
+static char toolkit_console_history[TOOLKIT_CONSOLE_HISTORY][TOOLKIT_CONSOLE_INPUT_CHARS];
+static int toolkit_console_history_count;
+static int toolkit_console_history_index = -1;
+static int toolkit_console_prompt_shown;
+
+static void toolkit_console_scrollback_add(const char *line)
+{
+    if (toolkit_console_scrollback_count == TOOLKIT_CONSOLE_LINES - 1) {
+        memmove(toolkit_console_scrollback[0], toolkit_console_scrollback[1],
+                sizeof(toolkit_console_scrollback[0]) * (TOOLKIT_CONSOLE_LINES - 2));
+        toolkit_console_scrollback_count--;
+    }
+    snprintf(toolkit_console_scrollback[toolkit_console_scrollback_count],
+             sizeof(toolkit_console_scrollback[0]), "%s", line);
+    toolkit_console_scrollback_count++;
+}
+
+/* Console output is logged as before and echoed into the on-screen scrollback
+ * without the "toolkit-console: " prefix. */
+static void toolkit_console_note(RtLogSev sev, const char *format, ...)
+{
+    char message[256];
+    va_list ap;
+    va_start(ap, format);
+    vsnprintf(message, sizeof(message), format, ap);
+    va_end(ap);
+    rt_log_cat_now(RT_CAT_CORE, sev, "%s", message);
+    const char *shown = message;
+    if (strncmp(shown, "toolkit-console: ", 17) == 0)
+        shown += 17;
+    toolkit_console_scrollback_add(shown);
+}
 
 void toolkit_console_reset(void)
 {
     memset(toolkit_console_variables, 0, sizeof(toolkit_console_variables));
+    memset(toolkit_console_scrollback, 0, sizeof(toolkit_console_scrollback));
+    toolkit_console_scrollback_count = 0;
+    toolkit_console_input[0] = '\0';
+    toolkit_console_history_count = 0;
+    toolkit_console_history_index = -1;
+    toolkit_console_prompt_shown = 0;
 }
 
 int toolkit_console_enabled(void)
 {
     return g_rt_config.toolkit_enabled && g_rt_config.toolkit_console;
-}
-
-int toolkit_console_key_matches(const char *key_name)
-{
-    const char *configured = g_rt_config.toolkit_console_key;
-    if (!configured[0])
-        configured = "F10";
-    if (!key_name)
-        return 0;
-    while (*configured && *key_name) {
-        if (tolower((unsigned char)*configured) != tolower((unsigned char)*key_name))
-            return 0;
-        configured++;
-        key_name++;
-    }
-    return *configured == '\0' && *key_name == '\0';
 }
 
 uint8_t toolkit_console_key_dik(void)
@@ -112,10 +142,10 @@ static ToolkitConsoleVariable *toolkit_find_variable(const char *name, int creat
 
 static void toolkit_console_help(void)
 {
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+    toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: set <name> <value> | get <name> | "
                    "mem.read <address> [length] | mem.write <address> <value> [width]");
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+    toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
                    "cheat slow <percent> | teleport <x> <y> <z> | weapon <id> [amount] | "
                    "spawn (stub) | help");
@@ -125,7 +155,7 @@ static int toolkit_console_mem_read(const char *address_text, const char *length
 {
     uint32_t address = 0;
     if (!toolkit_parse_address(address_text, &address)) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: mem.read: bad address '%s'",
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.read: bad address '%s'",
                        address_text ? address_text : "");
         return -1;
     }
@@ -133,14 +163,14 @@ static int toolkit_console_mem_read(const char *address_text, const char *length
     if (length_text) {
         int64_t parsed = 0;
         if (!toolkit_parse_value(length_text, &parsed) || parsed <= 0 || parsed > 64) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: mem.read: bad length '%s'",
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.read: bad length '%s'",
                            length_text);
             return -1;
         }
         length = (uint32_t)parsed;
     }
     if (!toolkit_guest_range_ok(address, length)) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+        toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: mem.read: %08X+%u is outside guest memory", address, length);
         return -1;
     }
@@ -151,7 +181,7 @@ static int toolkit_console_mem_read(const char *address_text, const char *length
                                  offset ? " " : "", g_mem[address + offset]);
     }
     dump[used] = '\0';
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: mem.read %08X [%u] = %s", address,
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: mem.read %08X [%u] = %s", address,
                    length, dump);
     return 0;
 }
@@ -163,21 +193,21 @@ static int toolkit_console_mem_write(const char *address_text, const char *value
     int64_t value = 0;
     int64_t width = 4;
     if (!toolkit_parse_address(address_text, &address)) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: mem.write: bad address '%s'",
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.write: bad address '%s'",
                        address_text ? address_text : "");
         return -1;
     }
     if (!toolkit_parse_value(value_text, &value)) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: mem.write: bad value '%s'",
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.write: bad value '%s'",
                        value_text ? value_text : "");
         return -1;
     }
     if (width_text && (!toolkit_parse_value(width_text, &width) || (width != 1 && width != 2 && width != 4))) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: mem.write: width must be 1, 2 or 4");
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.write: width must be 1, 2 or 4");
         return -1;
     }
     if (!toolkit_guest_range_ok(address, (uint32_t)width)) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+        toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: mem.write: %08X+%d is outside guest memory", address,
                        (int)width);
         return -1;
@@ -185,7 +215,7 @@ static int toolkit_console_mem_write(const char *address_text, const char *value
     uint32_t word = (uint32_t)value;
     for (int64_t byte = 0; byte < width; byte++)
         g_mem[address + (uint32_t)byte] = (uint8_t)(word >> (8 * byte));
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: mem.write %08X = %.*X (%d byte%s)",
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: mem.write %08X = %.*X (%d byte%s)",
                    address, (int)(width * 2), (unsigned)(word & (width == 4 ? 0xFFFFFFFFu
                                                               : (1u << (8 * width)) - 1u)),
                    (int)width, width == 1 ? "" : "s");
@@ -218,12 +248,12 @@ static int toolkit_console_call(const char *name, char **argument_texts, int arg
     uint32_t address = 0;
     const SrcFuncMeta *meta = toolkit_find_native(name, &address);
     if (!meta) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+        toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: call: '%s' is not a registered native", name ? name : "");
         return -1;
     }
     if (argument_count > TOOLKIT_CONSOLE_MAX_ARGS || argument_count > (int)meta->nargs) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+        toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: call: %s takes %u argument(s), %d given", meta->name,
                        (unsigned)meta->nargs, argument_count);
         return -1;
@@ -232,7 +262,7 @@ static int toolkit_console_call(const char *name, char **argument_texts, int arg
     for (int index = 0; index < argument_count; index++) {
         int64_t value = 0;
         if (!toolkit_parse_value(argument_texts[index], &value)) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: call: bad argument '%s'",
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: call: bad argument '%s'",
                            argument_texts[index]);
             return -1;
         }
@@ -240,11 +270,11 @@ static int toolkit_console_call(const char *name, char **argument_texts, int arg
     }
     Ctx *context = rt_current_ctx();
     if (!context) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: call: no active guest context");
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: call: no active guest context");
         return -1;
     }
     uint32_t result = guest_call(context, address, argument_count, arguments);
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: call %s @ %08X (%d arg%s) = %08X",
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: call %s @ %08X (%d arg%s) = %08X",
                    meta->name, address, argument_count, argument_count == 1 ? "" : "s", result);
     return 0;
 }
@@ -263,7 +293,7 @@ static int toolkit_console_toggle(const char *text)
 static int toolkit_console_cheat(int token_count, char **tokens)
 {
     if (token_count == 1) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+        toolkit_console_note(RT_LOG_INFO,
                        "toolkit-console: cheats god=%d ammo=%d slow=%d%% teleport=%d weapon=%d",
                        toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
                        toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
@@ -273,7 +303,7 @@ static int toolkit_console_cheat(int token_count, char **tokens)
     if (toolkit_console_ieq(tokens[1], "god") || toolkit_console_ieq(tokens[1], "ammo")) {
         int toggle = token_count == 3 ? toolkit_console_toggle(tokens[2]) : -1;
         if (toggle < 0) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: cheat %s needs on or off",
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: cheat %s needs on or off",
                            tokens[1]);
             return -1;
         }
@@ -291,14 +321,14 @@ static int toolkit_console_cheat(int token_count, char **tokens)
         int64_t percent = 0;
         if (token_count != 3 || !toolkit_parse_value(tokens[2], &percent) || percent < 5 ||
             percent > 100) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+            toolkit_console_note(RT_LOG_WARN,
                            "toolkit-console: cheat slow needs a percentage 5..100 or off");
             return -1;
         }
         toolkit_cheat_slow((int)percent);
         return 0;
     }
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown cheat '%s'", tokens[1]);
+    toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown cheat '%s'", tokens[1]);
     return -1;
 }
 
@@ -336,54 +366,54 @@ int toolkit_console_execute(const char *line)
     }
     if (toolkit_console_ieq(command, "set")) {
         if (token_count != 3) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: set needs a name and a value");
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: set needs a name and a value");
             return -1;
         }
         int64_t value = 0;
         if (!toolkit_parse_value(tokens[2], &value)) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: set: bad value '%s'", tokens[2]);
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: set: bad value '%s'", tokens[2]);
             return -1;
         }
         if (strlen(tokens[1]) >= TOOLKIT_CONSOLE_NAME) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: set: name too long");
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: set: name too long");
             return -1;
         }
         ToolkitConsoleVariable *variable = toolkit_find_variable(tokens[1], 1);
         if (!variable) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+            toolkit_console_note(RT_LOG_WARN,
                            "toolkit-console: set: all %d variables are in use", TOOLKIT_CONSOLE_VARIABLES);
             return -1;
         }
         variable->value = value;
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: set %s = %lld", variable->name,
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: set %s = %lld", variable->name,
                        (long long)variable->value);
         return 0;
     }
     if (toolkit_console_ieq(command, "get")) {
         if (token_count != 2) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: get needs a name");
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: get needs a name");
             return -1;
         }
         ToolkitConsoleVariable *variable = toolkit_find_variable(tokens[1], 0);
         if (!variable) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: get: no variable named '%s'",
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: get: no variable named '%s'",
                            tokens[1]);
             return -1;
         }
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: %s = %lld", variable->name,
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s = %lld", variable->name,
                        (long long)variable->value);
         return 0;
     }
     if (toolkit_console_ieq(command, "mem.read")) {
         if (token_count < 2 || token_count > 3) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: mem.read needs an address");
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.read needs an address");
             return -1;
         }
         return toolkit_console_mem_read(tokens[1], token_count == 3 ? tokens[2] : NULL);
     }
     if (toolkit_console_ieq(command, "mem.write")) {
         if (token_count < 3 || token_count > 4) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+            toolkit_console_note(RT_LOG_WARN,
                            "toolkit-console: mem.write needs an address and a value");
             return -1;
         }
@@ -391,13 +421,13 @@ int toolkit_console_execute(const char *line)
     }
     if (toolkit_console_ieq(command, "call")) {
         if (token_count < 2) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: call needs a native name");
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: call needs a native name");
             return -1;
         }
         return toolkit_console_call(tokens[1], &tokens[2], token_count - 2);
     }
     if (toolkit_console_ieq(command, "spawn")) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+        toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: spawn is a stub in this wave; it lands with the cheats wave");
         return -1;
     }
@@ -406,7 +436,7 @@ int toolkit_console_execute(const char *line)
     }
     if (toolkit_console_ieq(command, "teleport")) {
         if (token_count != 4) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+            toolkit_console_note(RT_LOG_WARN,
                            "toolkit-console: teleport needs x y z (world units)");
             return -1;
         }
@@ -415,7 +445,7 @@ int toolkit_console_execute(const char *line)
             char *end = NULL;
             coordinates[index] = strtod(tokens[index + 1], &end);
             if (!end || *end) {
-                rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: teleport: bad coordinate '%s'",
+                toolkit_console_note(RT_LOG_WARN, "toolkit-console: teleport: bad coordinate '%s'",
                                tokens[index + 1]);
                 return -1;
             }
@@ -424,22 +454,22 @@ int toolkit_console_execute(const char *line)
     }
     if (toolkit_console_ieq(command, "weapon")) {
         if (token_count < 2 || token_count > 3) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+            toolkit_console_note(RT_LOG_WARN,
                            "toolkit-console: weapon needs an ammo/weapon id and an optional amount");
             return -1;
         }
         int64_t weapon_id = 0, amount = 1;
         if (!toolkit_parse_value(tokens[1], &weapon_id) || weapon_id < 0 || weapon_id > 0xFFFF) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: weapon: bad id '%s'", tokens[1]);
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad id '%s'", tokens[1]);
             return -1;
         }
         if (token_count == 3 && (!toolkit_parse_value(tokens[2], &amount) || amount <= 0 || amount > 100000)) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'", tokens[2]);
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'", tokens[2]);
             return -1;
         }
         return toolkit_cheat_weapon((int)weapon_id, (int)amount);
     }
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
+    toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;
 }
 
@@ -463,7 +493,7 @@ int toolkit_console_run_file(const char *path)
             commands++;
     }
     fclose(file);
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: %s: %d command(s), %d failed", path,
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s: %d command(s), %d failed", path,
                    commands, failures);
     return failures;
 }
@@ -474,11 +504,137 @@ void toolkit_console_run_startup(void)
         return;
     const char *path = g_rt_config.toolkit_console_file;
     if (!path[0]) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+        toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: console is enabled but no console_file is configured");
         return;
     }
     if (toolkit_console_run_file(path) < 0)
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: cannot open command file '%s'",
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: cannot open command file '%s'",
                        path);
+}
+
+
+/* ---- interactive prompt --------------------------------------------------- */
+
+int toolkit_console_prompt_open(void)
+{
+    return toolkit_console_prompt_shown && toolkit_console_enabled();
+}
+
+void toolkit_console_prompt_toggle(void)
+{
+    if (!toolkit_console_enabled())
+        return;
+    toolkit_console_prompt_shown = !toolkit_console_prompt_shown;
+    toolkit_console_input[0] = '\0';
+    toolkit_console_history_index = -1;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: prompt %s",
+                   toolkit_console_prompt_shown ? "open" : "closed");
+}
+
+void toolkit_console_prompt_type(const char *text)
+{
+    if (!toolkit_console_prompt_open() || !text)
+        return;
+    size_t length = strlen(toolkit_console_input);
+    for (; *text && length + 1 < sizeof(toolkit_console_input); text++) {
+        unsigned char ch = (unsigned char)*text;
+        if (ch < 0x20 || ch > 0x7E)
+            continue;
+        toolkit_console_history_index = -1;
+        toolkit_console_input[length++] = (char)ch;
+    }
+    toolkit_console_input[length] = '\0';
+}
+
+/* Up (step -1) and Down (step +1) walk the submitted lines, newest first. */
+static void toolkit_console_prompt_scroll_history(int step)
+{
+    if (toolkit_console_history_count == 0)
+        return;
+    int index = toolkit_console_history_index;
+    if (index < 0)
+        index = toolkit_console_history_count;
+    index += step;
+    if (index < 0)
+        index = 0;
+    if (index >= toolkit_console_history_count) {
+        toolkit_console_history_index = -1;
+        toolkit_console_input[0] = '\0';
+        return;
+    }
+    toolkit_console_history_index = index;
+    snprintf(toolkit_console_input, sizeof(toolkit_console_input), "%s",
+             toolkit_console_history[index]);
+}
+
+static void toolkit_console_prompt_submit(void)
+{
+    char line[TOOLKIT_CONSOLE_INPUT_CHARS];
+    char shown[TOOLKIT_CONSOLE_CHARS];
+    snprintf(line, sizeof(line), "%s", toolkit_console_input);
+    snprintf(shown, sizeof(shown), "> %s", line);
+    toolkit_console_scrollback_add(shown);
+    toolkit_console_input[0] = '\0';
+    toolkit_console_history_index = -1;
+    const char *command = line;
+    while (*command == ' ' || *command == '\t')
+        command++;
+    if (!*command)
+        return;
+    if (toolkit_console_history_count == TOOLKIT_CONSOLE_HISTORY) {
+        memmove(toolkit_console_history[0], toolkit_console_history[1],
+                sizeof(toolkit_console_history[0]) * (TOOLKIT_CONSOLE_HISTORY - 1));
+        toolkit_console_history_count--;
+    }
+    snprintf(toolkit_console_history[toolkit_console_history_count],
+             sizeof(toolkit_console_history[0]), "%s", command);
+    toolkit_console_history_count++;
+    toolkit_console_execute(command);
+}
+
+int toolkit_console_prompt_key(uint8_t dik, int down)
+{
+    if (!toolkit_console_enabled() || !down)
+        return 0;
+    if (dik == 0x29) {   /* the backquote key opens and closes the prompt */
+        toolkit_console_prompt_toggle();
+        return 1;
+    }
+    if (!toolkit_console_prompt_open())
+        return 0;
+    switch (dik) {
+    case 0x01:   /* Esc closes it */
+        toolkit_console_prompt_toggle();
+        break;
+    case 0x1C:   /* Enter runs the typed line */
+        toolkit_console_prompt_submit();
+        break;
+    case 0x0E: { /* Backspace edits the input line */
+        size_t length = strlen(toolkit_console_input);
+        if (length > 0)
+            toolkit_console_input[length - 1] = '\0';
+        break;
+    }
+    case 0xC8:   /* Up */
+        toolkit_console_prompt_scroll_history(-1);
+        break;
+    case 0xD0:   /* Down */
+        toolkit_console_prompt_scroll_history(1);
+        break;
+    default:
+        break;
+    }
+    return 1;   /* the game sees no keys while the prompt is open */
+}
+
+int toolkit_console_prompt_lines(char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS])
+{
+    if (!toolkit_console_prompt_open())
+        return 0;
+    for (int row = 0; row < toolkit_console_scrollback_count; row++)
+        snprintf(lines[row], TOOLKIT_CONSOLE_CHARS, "%s", toolkit_console_scrollback[row]);
+    snprintf(lines[toolkit_console_scrollback_count], TOOLKIT_CONSOLE_CHARS, "> %s_",
+             toolkit_console_input);
+    return toolkit_console_scrollback_count + 1;
 }

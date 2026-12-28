@@ -26,6 +26,13 @@
 #define TOOLKIT_CONSOLE_NAME 32
 #define TOOLKIT_CONSOLE_MAX_ARGS 4
 
+/* Interactive prompt drawn in the game window: the scrollback lines plus the
+ * input line, at most TOOLKIT_CONSOLE_LINES rows of TOOLKIT_CONSOLE_CHARS. */
+#define TOOLKIT_CONSOLE_LINES 9
+#define TOOLKIT_CONSOLE_CHARS 38
+#define TOOLKIT_CONSOLE_INPUT_CHARS 128
+#define TOOLKIT_CONSOLE_HISTORY 16
+
 typedef struct ToolkitConsoleVariable {
     char name[TOOLKIT_CONSOLE_NAME];
     int64_t value;
@@ -37,10 +44,8 @@ void toolkit_console_reset(void);
 
 /* Console runs only when the toolkit and the console are both enabled. */
 int toolkit_console_enabled(void);
-/* Case-insensitive comparison with the configured console key ("" = F10). */
-int toolkit_console_key_matches(const char *key_name);
 /* DirectInput code of the configured console key when it is a function key
- * (F1..F12), 0 otherwise; lets scripted input (IGI_INPUT) press the key. */
+ * (F1..F12, default F10), 0 otherwise. */
 uint8_t toolkit_console_key_dik(void);
 
 /* Execute one command line.  Returns 0 on success and -1 on a malformed or
@@ -51,5 +56,20 @@ int toolkit_console_execute(const char *line);
 int toolkit_console_run_file(const char *path);
 /* Startup hook (runtime/src/main.c): run the configured command file once. */
 void toolkit_console_run_startup(void);
+
+/* ---- interactive prompt (the ~ key) ----------------------------------------
+ * The prompt shares toolkit_console_enabled().  The backquote key opens and
+ * closes it; while it is open the game sees no keyboard input: typed text
+ * edits the input line, Enter runs it through toolkit_console_execute and
+ * Up/Down walk the command history. */
+int toolkit_console_prompt_open(void);
+void toolkit_console_prompt_toggle(void);
+void toolkit_console_prompt_type(const char *text);
+/* One key press by DirectInput code.  Returns 1 when the key was consumed by
+ * the prompt (open and close key, editing keys and every other key while it is
+ * open, so the game does not act on it). */
+int toolkit_console_prompt_key(uint8_t dik, int down);
+/* Fill the on-screen lines (scrollback then the input line); 0 when closed. */
+int toolkit_console_prompt_lines(char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS]);
 
 #endif

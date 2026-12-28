@@ -58,8 +58,13 @@ void platform_push_key(uint8_t dik, int down);
 /* Key press/release as from a keyboard: DirectInput state + buffer and, for the
  * menu keys (Esc, Enter, arrows), the matching Win32 key messages. */
 void platform_key(uint8_t dik, int down);
+/* Toolkit keys (overlay toggle, console run, screenshot) by DirectInput scan
+ * code; 1 when the key was consumed by the toolkit. */
+int platform_toolkit_key(uint8_t dik, int down);
 /* Feed IGI_INPUT scripted events (testing aid); called from platform_pump. */
 void platform_scripted_input(void);
+/* Deliver scripted text (the "text=..." action) the way SDL_TEXTINPUT does. */
+void platform_scripted_text(const char *text);
 
 /* Mouse: accumulated relative motion since the last read, absolute position, buttons. */
 typedef struct MouseState {

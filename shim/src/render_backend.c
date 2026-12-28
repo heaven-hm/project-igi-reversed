@@ -1229,13 +1229,34 @@ static const uint16_t *glyph(char ch)
         { 7, 1, 2, 4, 7 },                                                                             /* Z */
     };
     static const uint16_t dot[5] = { 0, 0, 0, 0, 2 };
+    static const uint16_t minus[5] = { 0, 0, 7, 0, 0 };
+    static const uint16_t colon[5] = { 0, 2, 0, 2, 0 };
+    static const uint16_t equals[5] = { 0, 7, 0, 7, 0 };
+    static const uint16_t underscore[5] = { 0, 0, 0, 0, 7 };
+    static const uint16_t slash[5] = { 1, 1, 2, 4, 4 };
+    static const uint16_t angle_right[5] = { 4, 2, 1, 2, 4 };
+    static const uint16_t angle_left[5] = { 1, 2, 4, 2, 1 };
+    static const uint16_t quote[5] = { 2, 2, 0, 0, 0 };
+    static const uint16_t comma[5] = { 0, 0, 0, 2, 4 };
     if (ch >= '0' && ch <= '9')
         return digits[ch - '0'];
+    if (ch >= 'a' && ch <= 'z')
+        ch = (char)(ch - 'a' + 'A');   /* the console shows lower case as upper case */
     if (ch >= 'A' && ch <= 'Z')
         return letters[ch - 'A'];
-    if (ch == '.')
-        return dot;
-    return NULL;
+    switch (ch) {
+    case '.': return dot;
+    case '-': return minus;
+    case ':': return colon;
+    case '=': return equals;
+    case '_': return underscore;
+    case '/': return slash;
+    case '>': return angle_right;
+    case '<': return angle_left;
+    case '\'': return quote;
+    case ',': return comma;
+    default: return NULL;
+    }
 }
 
 /* Overlay quads as a vertex array (immediate mode is a call per vertex in OpenGL),
