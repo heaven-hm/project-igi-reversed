@@ -1,0 +1,161 @@
+/* Reversed Mods - Code below here updated to add mods to original game: the
+ * Reversed Mods menu.
+ *
+ * A small wrapper over the game's own MenuManager natives
+ * (MenuManager_Create, MenuManager_AddItems, MenuManager_CollectItems,
+ * MenuManager_Activate, MenuManager_RequestScreen, MenuManager_LeaveMenus,
+ * MenuManager_FocusItem, MenuManager_EnableInput/DisableInput and
+ * MenuManager_AddResource).  A caller describes a screen with create_screen,
+ * add_row, add_toggle and add_action; toolkit_menu_build_script() turns the
+ * model into the QSC task shape the retail MenuManager reads, and the runtime
+ * bridge requests and leaves the screen through those natives.
+ *
+ * The task shapes follow the known-good menu script of project-igi-mod-base
+ * (src/ui/menu_script.cpp: Task_New "MenuScreen"/"MenuFrame"/"MenuText"/
+ * "ToggleBox"/"ListBox", Task_DeclareParameters, the row pitch and the
+ * MenuManager_RequestScreen(id, FALSE) / MenuManager_LeaveMenus(900, 9)
+ * command strings) with the widget and focus layout documented by
+ * project-igi-dev (runtime/src/igi_fixes.c: menu cursor, widget array and
+ * activation; runtime/src/igi_controls.c: menu_text / show_row).
+ *
+ * Everything here is a UI wrapper: the mods themselves stay in the recovered C
+ * bodies and only the toolkit flags are flipped from the menu rows.
+ */
+#ifndef IGI_TOOLKIT_MENU_H
+#define IGI_TOOLKIT_MENU_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#define TOOLKIT_MENU_MAX_SCREENS 4
+#define TOOLKIT_MENU_MAX_ROWS 12
+#define TOOLKIT_MENU_LABEL_CHARS 48
+#define TOOLKIT_MENU_SCRIPT_CHARS 12288
+
+/* Screens created for the Reversed Mods pages.  The retail in-game menu uses
+ * ids up to 934; these stay clear of the retail range (modbase picks ids that
+ * Task_FindById does not already own). */
+#define TOOLKIT_MENU_ROOT_SCREEN_ID 2000
+#define TOOLKIT_MENU_OVERLAY_SCREEN_ID 2001
+#define TOOLKIT_MENU_CONSOLE_SCREEN_ID 2002
+#define TOOLKIT_MENU_IN_GAME_SCREEN_ID 900
+
+/* Toggle identifiers are shared between the model, the script callbacks and
+ * the cheat setters in runtime/src/toolkit_cheats.c. */
+#define TOOLKIT_MENU_TOGGLE_GOD 0
+#define TOOLKIT_MENU_TOGGLE_AMMO 1
+#define TOOLKIT_MENU_TOGGLE_SLOW 2
+#define TOOLKIT_MENU_TOGGLE_COUNT 3
+
+/* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
+ * and console functions; the recovered game bodies own the behaviour). */
+#define TOOLKIT_MENU_ACTION_TELEPORT 0
+#define TOOLKIT_MENU_ACTION_WEAPON 1
+#define TOOLKIT_MENU_ACTION_OPEN_OVERLAY 2
+#define TOOLKIT_MENU_ACTION_OPEN_CONSOLE 3
+#define TOOLKIT_MENU_ACTION_RESUME 4
+#define TOOLKIT_MENU_ACTION_BACK 5
+
+/* List identifiers for the dynamic list boxes (Debug overlay lines, console
+ * scrollback). */
+#define TOOLKIT_MENU_LIST_OVERLAY 0
+#define TOOLKIT_MENU_LIST_CONSOLE 1
+
+/* Input identifiers for InputBox rows (console command entry). */
+#define TOOLKIT_MENU_INPUT_CONSOLE 0
+
+typedef enum ToolkitMenuRowKind {
+    TOOLKIT_MENU_ROW_ACTION = 0,
+    TOOLKIT_MENU_ROW_TOGGLE = 1,
+    TOOLKIT_MENU_ROW_LIST = 2,
+    TOOLKIT_MENU_ROW_INPUT = 3
+} ToolkitMenuRowKind;
+
+typedef struct ToolkitMenuRow {
+    ToolkitMenuRowKind kind;
+    char label[TOOLKIT_MENU_LABEL_CHARS];
+    int identifier;     /* action id, toggle id, list id or input id */
+    int widget_id;      /* task id used by the script only */
+} ToolkitMenuRow;
+
+typedef struct ToolkitMenuScreen {
+    int screen_id;
+    char title[TOOLKIT_MENU_LABEL_CHARS];
+    int frame_x;
+    int frame_y;
+    int frame_width;
+    int frame_height;
+    ToolkitMenuRow rows[TOOLKIT_MENU_MAX_ROWS];
+    int row_count;
+} ToolkitMenuScreen;
+
+/* ---- menu model ------------------------------------------------------------ */
+
+/* Forget both the model and the game-side bridge state. */
+void toolkit_menu_reset(void);
+/* Create (or return the existing) screen. Returns NULL when the model is full. */
+ToolkitMenuScreen *toolkit_menu_create_screen(int screen_id, const char *title);
+ToolkitMenuScreen *toolkit_menu_find_screen(int screen_id);
+/* Generic row, then the named helpers the wrapper advertises. */
+int toolkit_menu_add_row(ToolkitMenuScreen *screen, const char *label, ToolkitMenuRowKind kind,
+                         int identifier);
+int toolkit_menu_add_toggle(ToolkitMenuScreen *screen, const char *label, int toggle_id);
+int toolkit_menu_add_action(ToolkitMenuScreen *screen, const char *label, int action_id);
+int toolkit_menu_add_list(ToolkitMenuScreen *screen, const char *label, int list_id);
+int toolkit_menu_add_input(ToolkitMenuScreen *screen, const char *label, int input_id);
+
+/* Serialize the model into a QSC script the retail QSC compiler accepts.
+ * Returns the number of characters written (excluding the terminator), or a
+ * negative value when the buffer is too small. */
+int toolkit_menu_build_script(char *buffer, size_t size);
+
+/* ---- row behaviour (shared with the script callbacks) ---------------------- */
+
+/* Toggle value as the toggle box shows it (1 on, 0 off). */
+int toolkit_menu_toggle_value(int toggle_id);
+/* Apply a toggle to the toolkit flags: god mode / unlimited ammo clear the
+ * same gates the recovered bodies read (src/igi.h), slow motion sets the
+ * Toolkit percentage (100 = off, 50 = half speed). */
+int toolkit_menu_set_toggle(int toggle_id, int enabled);
+/* Arm a teleport target and choose the weapon grant. The target is applied by
+ * HumanPlayer_Update through igi_teleport_take(). */
+void toolkit_menu_set_teleport_target(double x, double y, double z);
+void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
+int toolkit_menu_run_action(int action_id);
+
+/* Navigation callbacks installed by the live runtime bridge. A pure model
+ * test can install its own to see the requested page. */
+void toolkit_menu_set_request_handler(void (*handler)(int screen_id));
+void toolkit_menu_set_leave_handler(void (*handler)(void));
+
+/* Fill a dynamic list (overlay lines / console scrollback) by calling
+ * add_item for each row. Returns the number of rows offered. */
+int toolkit_menu_fill_list(int list_id, void (*add_item)(void *context, const char *label, int id),
+                           void *context);
+/* Frame rate shown in the Debug overlay lines (the renderer's measurement). */
+void toolkit_menu_set_frame_rate(double fps);
+/* Define the standard Reversed Mods, Debug Overlay and Console pages on the
+ * empty model. */
+void toolkit_menu_define_default_pages(void);
+
+/* ---- live runtime bridge (runtime/src/toolkit_menu_game.c) ---------------- */
+
+/* Register the script callbacks and the default Reversed Mods pages. Called
+ * once after the toolkit configuration is loaded. */
+void toolkit_menu_init(void);
+/* DirectInput code of the menu key ([toolkit] menu_key, F8 by default). */
+uint8_t toolkit_menu_key_dik(void);
+/* A toolkit key press: 1 when the menu consumed it. */
+int toolkit_menu_key(uint8_t dik, int down);
+/* Frame boundary hook (PeekMessageA): services the pending open/close request
+ * and refreshes the dynamic lists while a page is visible. */
+void toolkit_menu_tick(void);
+/* Open / close through the game's MenuManager natives. */
+int toolkit_menu_request(int screen_id);
+int toolkit_menu_leave(int return_screen_id, int reason);
+/* Screen the live MenuManager is showing, or 0 when no menu is up. */
+int toolkit_menu_active_screen(void);
+/* Make the live manager open its current page (used by the key handler). */
+int toolkit_menu_handle_key(uint8_t dik, int down);
+
+#endif

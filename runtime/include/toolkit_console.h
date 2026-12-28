@@ -71,5 +71,10 @@ void toolkit_console_prompt_type(const char *text);
 int toolkit_console_prompt_key(uint8_t dik, int down);
 /* Fill the on-screen lines (scrollback then the input line); 0 when closed. */
 int toolkit_console_prompt_lines(char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS]);
+/* Scrollback rows for the MenuManager console page, oldest first. */
+int toolkit_console_scrollback_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int max_lines);
+/* Run one command typed into the menu's command row: the line is echoed into
+ * the scrollback and appended to the history, then executed. */
+int toolkit_console_submit_line(const char *line);
 
 #endif
