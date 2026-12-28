@@ -1,32 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" width="1280" height="420" role="img" aria-label="Project I.G.I Reversed — hybrid recomp + decomp from the US retail v1.0 executable">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b1220"/>
-      <stop offset="1" stop-color="#111a2e"/>
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#eaf1fb"/>
     </linearGradient>
     <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
-      <path d="M32 0H0V32" fill="none" stroke="#1c2a44" stroke-width="1"/>
+      <path d="M32 0H0V32" fill="none" stroke="#d9e4f2" stroke-width="1"/>
     </pattern>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#5ee0ff"/>
-      <stop offset="1" stop-color="#3aa0ff"/>
+      <stop offset="0" stop-color="#1290d6"/>
+      <stop offset="1" stop-color="#1f6feb"/>
     </linearGradient>
     <linearGradient id="fade" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#0b1220" stop-opacity="1"/>
-      <stop offset="0.28" stop-color="#0b1220" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="0.28" stop-color="#ffffff" stop-opacity="0"/>
     </linearGradient>
     <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
-      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feGaussianBlur stdDeviation="4" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
   </defs>
 
   <rect width="1280" height="420" fill="url(#bg)"/>
-  <rect width="1280" height="420" fill="url(#grid)" opacity="0.55"/>
+  <rect width="1280" height="420" fill="url(#grid)" opacity="0.7"/>
   <rect y="0" width="1280" height="4" fill="url(#accent)"/>
 
   <!-- right panel: disassembly columns -->
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#2f4468">
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="13" fill="#9fb2cc">
     <text x="700" y="48">00401000  55 8B EC 83 EC 08 53 56 57</text>
     <text x="700" y="70">00401008  E8 A3 1F 00 00 85 C0 74 0C</text>
     <text x="700" y="92">00401010  C7 45 FC 01 00 00 00 EB 05</text>
@@ -47,7 +47,7 @@
   </g>
 
   <!-- call graph overlay -->
-  <g stroke="#2b6cb0" stroke-width="1.4" fill="none" opacity="0.8">
+  <g stroke="#7aa7d8" stroke-width="1.4" fill="none" opacity="0.85">
     <path d="M948 84 L1044 120 L1120 92"/>
     <path d="M1044 120 L1004 190 L1090 214"/>
     <path d="M1120 92 L1120 178 L1090 214"/>
@@ -59,7 +59,7 @@
     <path d="M1020 286 L1090 330"/>
     <path d="M1090 330 L1160 360"/>
   </g>
-  <g fill="#5ee0ff">
+  <g fill="#1f6feb">
     <circle cx="948" cy="84" r="4.5"/>
     <circle cx="1044" cy="120" r="5.5" filter="url(#glow)"/>
     <circle cx="1120" cy="92" r="4"/>
@@ -73,7 +73,7 @@
     <circle cx="1090" cy="330" r="4.5"/>
     <circle cx="1160" cy="360" r="3.5"/>
   </g>
-  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#7fa6d8">
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" fill="#4a72a8">
     <text x="958" y="80">Game_Start</text>
     <text x="1054" y="116">Flow_New</text>
     <text x="1130" y="88">Modules_Open</text>
@@ -85,11 +85,11 @@
 
   <!-- title block -->
   <g font-family="'Helvetica Neue', Helvetica, Arial, sans-serif">
-    <text x="46" y="171" fill="#f2f6ff" font-size="58" font-weight="800" letter-spacing="0.5">Project I.G.I Reversed</text>
-    <text x="62" y="316" fill="#5ee0ff" font-size="22" font-weight="700" letter-spacing="3">RECOMP + DECOMP HYBRID</text>
+    <text x="46" y="171" fill="#0b1220" font-size="58" font-weight="800" letter-spacing="0.5">Project I.G.I Reversed</text>
+    <text x="62" y="316" fill="#1166d4" font-size="22" font-weight="700" letter-spacing="3">RECOMP + DECOMP HYBRID</text>
     <rect x="66" y="290" width="132" height="4" rx="2" fill="url(#accent)"/>
-    <text x="66" y="336" fill="#9db4d4" font-size="19">Reconstructed C from the I.G.I retail v1.0 executable</text>
-    <text x="66" y="366" fill="#5f7fa6" font-size="15" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5,724 functions · 102 modules · 5,734 symbols · GPL-3.0</text>
-    <text x="66" y="386" fill="#9db4d4" font-size="13">US version only · Project I.G.I. 1 only</text>
+    <text x="66" y="336" fill="#3c4b60" font-size="19">Reconstructed C from the I.G.I retail v1.0 executable</text>
+    <text x="66" y="366" fill="#5a6c84" font-size="15" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">5,724 functions · 102 modules · 5,734 symbols · GPL-2.0</text>
+    <text x="66" y="386" fill="#3c4b60" font-size="13">US version only · Project I.G.I. 1 only</text>
   </g>
 </svg>

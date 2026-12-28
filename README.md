@@ -4,15 +4,7 @@
 
 **An independent reverse-engineering project for Project I.G.I. — recovering readable C from machine code via Ghidra & Binary Ninja, with a portable runtime for macOS, Linux & Windows.**
 
-[![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE)
-[![C11](https://img.shields.io/badge/C-C11-00599C.svg)]()
-[![Platform: macOS](https://img.shields.io/badge/macOS-supported-000000.svg)]()
-[![Platform: Linux](https://img.shields.io/badge/Linux-supported-2E7D32.svg)]()
-[![Platform: Windows](https://img.shields.io/badge/Windows-supported-0078D6.svg)]()
-[![Functions](https://img.shields.io/badge/functions-5%2C724-FF6F00.svg)]()
-[![Coverage](https://img.shields.io/badge/coverage-95.2%25-43A047.svg)]()
-[![Lines of C](https://img.shields.io/badge/C%20lines-305%2C402-6A1B9A.svg)]()
-[![Modules](https://img.shields.io/badge/modules-102-1565C0.svg)]()
+[![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE) ![C11](https://img.shields.io/badge/C-C11-00599C.svg) ![Platform: macOS](https://img.shields.io/badge/macOS-supported-000000.svg) ![Platform: Linux](https://img.shields.io/badge/Linux-supported-2E7D32.svg) ![Platform: Windows](https://img.shields.io/badge/Windows-supported-0078D6.svg) ![Functions](https://img.shields.io/badge/functions-5%2C724-FF6F00.svg) ![Coverage](https://img.shields.io/badge/coverage-95.2%25-43A047.svg) ![Lines of C](https://img.shields.io/badge/C%20lines-305%2C402-6A1B9A.svg) ![Modules](https://img.shields.io/badge/modules-102-1565C0.svg)
 
 ---
 
@@ -24,9 +16,9 @@
 
 ## Game running on MacOs - 30 FPS with Hybrid mode.
 
-<img src="docs/media/igi-running.jpg" width="640" height="360" alt="Project I.G.I. running on macOS">   
+<img src="docs/media/igi-running.jpg" width="640" height="360" alt="Project I.G.I. running on macOS">
 
-<br>    
+<br>
 
 ## 📦 Repository Structure
 
@@ -34,8 +26,6 @@
 | :----------------------------- | :----------------------------------- | :----------------------------------------------------------------------- |
 | 📄 **Reconstructed C Catalog** | `src/`                               | 5,724 C11 files — one per recovered function, fully named & verified     |
 | ⚙️ **Portable Runtime**        | `runtime/`, `shim/`, `tools/recomp/` | Builds all C11 functions, recompiles `IGI.EXE` to C, runs on SDL2/OpenGL |
-
-> Adapted from [HenryKun55/igi-recomp](https://github.com/HenryKun55/igi-recomp) (MIT) — see [THIRD_PARTY_LICENSE](THIRD_PARTY_LICENSE).
 
 Both parts target the **US retail v1.0** `IGI.EXE`. ABI-verified functions (1,665 active hooks) execute directly in `build/igi1` on a 4 GiB-aligned guest memory image.
 
@@ -88,16 +78,14 @@ Independent research using **Ghidra 12.2** and **Binary Ninja**, started ~2 mont
 
 Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 
-| Tool | Kind | Role in this project |
-| :--- | :--- | :--- |
-| **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** 12.2 | Decompiler / disassembler | Primary headless decompilation of the 5,724 recovered functions |
-| **[Binary Ninja](https://www.binary.ninja/)** | Decompiler / disassembler | Second primary decompiler; per-address verified natives and evidence notes |
-| **[Kuna](https://github.com/Noelo-Lab/kuna)** 1.1023 | Decompiler / disassembler | Independent spot-check of recovered C against retail instructions (see `docs/EVIDENCE.md` §9) |
-| **[Radare2](https://github.com/radareorg/radare2)** | Disassembler / binary analysis | Instruction-level inspection and cross-checking of function boundaries |
-| **[angr](https://github.com/angr/angr)** | Symbolic execution / CFG analysis | Control-flow and reachability analysis to validate recovered function structure |
-| **[Capstone](https://www.capstone-engine.org/)** | Disassembler library | Disassembles x86 in the `tools/recomp/` recompiler at build time |
-
-> The `src/` C files are the product of Ghidra 12.2 and Binary Ninja. Kuna, Radare2 and angr are used as independent checks and analysis aids; when they disagree with the recovered C, the retail bytes decide and the difference is recorded in `docs/EVIDENCE.md`. The project skill for Kuna is checked in at `.opencode/skills/kuna-decompiler/SKILL.md`.
+| Tool                                                                | Kind                              | Role in this project                                                                          |
+| :------------------------------------------------------------------ | :-------------------------------- | :-------------------------------------------------------------------------------------------- |
+| **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** 12.2 | Decompiler / disassembler         | Primary headless decompilation of the 5,724 recovered functions                               |
+| **[Binary Ninja](https://www.binary.ninja/)**                       | Decompiler / disassembler         | Second primary decompiler; per-address verified natives and evidence notes                    |
+| **[Kuna](https://github.com/Noelo-Lab/kuna)** 1.1023                | Decompiler / disassembler         | Independent spot-check of recovered C against retail instructions (see `docs/EVIDENCE.md` §9) |
+| **[Radare2](https://github.com/radareorg/radare2)**                 | Disassembler / binary analysis    | Instruction-level inspection and cross-checking of function boundaries                        |
+| **[angr](https://github.com/angr/angr)**                            | Symbolic execution / CFG analysis | Control-flow and reachability analysis to validate recovered function structure               |
+| **[Capstone](https://www.capstone-engine.org/)**                    | Disassembler library              | Disassembles x86 in the `tools/recomp/` recompiler at build time                              |
 
 ---
 
@@ -122,7 +110,7 @@ Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 | REVIEW_FAILED | **0** | 0.0% |
 | NOT_REVIEWED | **0** | 0.0% |
 
-*Counts read from the dispatch totals re-measured at `develop 17ba657b9 + catalog-activation-batch1` and the review ledger's records; commit `cf307a712`, 2026-12-27. Generated, not typed: a hand-maintained count is how this table said 1,665 while the build carried 1,710.*
+*Counts read from the dispatch totals re-measured at `develop 17ba657b9 + catalog-activation-batch1` and the review ledger's records; commit `101bf2efe`, 2026-12-28. Generated, not typed: a hand-maintained count is how this table said 1,665 while the build carried 1,710.*
 
 <!-- status-table:end -->
 
@@ -179,6 +167,85 @@ cmake --build build --parallel 8
 |  3   | **Resolve remaining names** — Placeholder looked up in EU v1.1 reference symbol vocabulary              |
 |  4   | **Verify against code** — Candidate adopted only if callee address sets agree (Jaccard ≥ 0.80)          |
 |  5   | **Normalise** — Ghidra types → C11 fixed-width; byte helpers → inline calls; readable identifiers       |
+
+---
+
+## 🔍 Showcase the C Natives
+
+One resident example each for Jones, a vehicle and the AI—the player's animation-done flag, a car's collision filter, and the AI graph's route table—recovered with real names, struct fields and signatures. The single `rt_native_method_enter(...)` line at the top of each body is the bridge's dispatch/trace entry, not game logic.
+
+Reading the animation-done flag through human -> view -> anim state — `src/human/HumanPlayer_AnimDone.c`:
+
+```c
+#define HUMAN_VIEW_OFFSET 0x4EC
+#define ANIM_STATE_OFFSET 0x70
+#define ANIM_FLAGS_OFFSET 4
+#define ANIM_DONE_FLAG 0x100u
+
+char HumanPlayer_AnimDone(Human * human2)
+{
+  rt_native_method_enter(0x00489F50u, "HumanPlayer_AnimDone", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(human2)));
+  /* human -> view at +0x4EC -> anim state at +0x70 -> flags word at +4. */
+  const int32_t *human = (const int32_t *)igi_ptr((uintptr_t)(human2));
+  int32_t view = human[HUMAN_VIEW_OFFSET / 4];
+  int32_t anim = *((const int32_t *)igi_ptr((uintptr_t)(view + ANIM_STATE_OFFSET)));
+  uint32_t flags = *((const uint32_t *)igi_ptr((uintptr_t)(anim + ANIM_FLAGS_OFFSET)));
+
+  return (char)((flags & ANIM_DONE_FLAG) != 0);
+}
+```
+
+A car's collision filter, hiding detection messages that name this car — `src/vehicle/Car_CollFilter.c`:
+
+```c
+void Car_CollFilter(Task * task, char * msg)
+{
+  rt_native_method_enter(0x0042FC50u, "Car_CollFilter", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(task)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(msg)));
+  GuestDetectMsg *message = (GuestDetectMsg *)igi_ptr((uintptr_t)(msg));
+  uint32_t taskAddress = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(task))));
+
+  if (message->a == taskAddress || message->b == taskAddress) {
+    message->visible = 0;
+    return;
+  }
+  message->visible = 1;
+  return;
+
+}
+```
+
+Clearing every route in the AI graph to unset (`next = -1`, `dist = -1.0f`) — `src/ai/AIGraph_ClearRoutes.c`:
+
+```c
+void AIGraph_ClearRoutes(AIGraph * aiGraph)
+{
+  rt_native_method_enter(0x00509340u, "AIGraph_ClearRoutes", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(aiGraph)));
+  GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
+  int32_t capacity = self->graph.capacity;
+
+  for (int32_t from = 0; from < capacity; from++) {
+    for (int32_t to = 0; to < capacity; to++) {
+      GuestGraphStep *step = ((GuestGraphStep *)igi_ptr((uintptr_t)(AIGraph_GetRoute(((AIGraph *)igi_ptr((uintptr_t)(self))), from, to))));
+      step->next = -1;
+      step->dist = -1.0f;
+    }
+  }
+  return;
+
+}
+```
+
+Whether an enemy soldier is down — `src/human/Human_IsDead.c`:
+
+```c
+uint8_t Human_IsDead(int32_t humanAddress)
+{
+  rt_native_method_enter(0x00463170u, "Human_IsDead", 1u, (uint64_t)(uint32_t)(humanAddress));
+  const GuestHuman *self = (const GuestHuman *)igi_ptr((uintptr_t)humanAddress);
+
+  return self->dead;
+}
+```
 
 ---
 
@@ -374,11 +441,11 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 
 ## 💜 Acknowledgements
 
-| Project                                                                                                                               | Contribution                                         |
-| :------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------- |
-| [heaven-hm/project-igi-decomp](https://github.com/heaven-hm/project-igi-decomp)                                                       | Base, natives, signatures, verified research         |
-| [HenryKun55/igi-recomp](https://github.com/HenryKun55/igi-recomp)                                                                     | Portable runtime, SDL/OpenGL shims, x86→C recompiler |
-| [neonixmoddingteam/IGI-RE](https://github.com/neonixmoddingteam/IGI-RE)                                                               | Reference function names only                        |
+| Project                                                                                                                                                                                                                                                                                                               | Contribution                                                               |
+| :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------- |
+| [heaven-hm/project-igi-decomp](https://github.com/heaven-hm/project-igi-decomp)                                                                                                                                                                                                                                       | Base, natives, signatures, verified research                               |
+| [HenryKun55/igi-recomp](https://github.com/HenryKun55/igi-recomp)                                                                                                                                                                                                                                                     | Portable runtime, SDL/OpenGL shims, x86→C recompiler                       |
+| [neonixmoddingteam/IGI-RE](https://github.com/neonixmoddingteam/IGI-RE)                                                                                                                                                                                                                                               | Reference function names only                                              |
 | [Ghidra](https://github.com/NationalSecurityAgency/ghidra), [Binary Ninja](https://www.binary.ninja/), [Kuna](https://github.com/Noelo-Lab/kuna), [Radare2](https://github.com/radareorg/radare2), [angr](https://github.com/angr/angr), [Capstone](https://www.capstone-engine.org/), [SDL](https://www.libsdl.org/) | Decompilers, disassemblers, analysis and runtime tools this work stands on |
 
 ---
@@ -394,5 +461,3 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 AI coding tools were used in developing, debugging, and testing. The evidence policy is in [docs/EVIDENCE.md](docs/EVIDENCE.md): _the binary decides names and structure; every runtime claim stays unverified until captured._
 
 ---
-
-
