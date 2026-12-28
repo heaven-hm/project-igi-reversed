@@ -2552,7 +2552,7 @@ static void toolkit_console_draw(void)
     memset(&o, 0, sizeof(o));
     for (int line = 0; line < count; line++)
         snprintf(o.lines[line], OVERLAY_CHARS, "%s", lines[line]);
-    o.origin_row = 181 - (TOOLKIT_CONSOLE_LINES * 6 + 2);
+    o.origin_row = 181 / 6 - TOOLKIT_CONSOLE_LINES - 1;   /* the last lines of the window */
     rq_exec(bk_overlay, &o, sizeof(o));
 }
 
