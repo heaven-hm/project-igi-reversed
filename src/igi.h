@@ -299,4 +299,15 @@ static inline uint32_t igi_slow_ms(uint32_t milliseconds) {
         return milliseconds;
     return toolkit_cheat_scale_ms(milliseconds);
 }
+/* Message box shown by App_MessageBox on the host: the runtime owns the UI
+ * (capable of blocking once for a fatal error) and returns 1 when it showed
+ * the formatted text; a harness without the runtime sees 0 and takes the
+ * retail MessageBoxA path unchanged. */
+extern int toolkit_message_box_show(const char *text, const char *caption,
+                                    uint32_t message_type) IGI_GATE_WEAK;
+static inline int igi_message_box_show(const char *text, const char *caption,
+                                       uint32_t message_type) {
+    return toolkit_message_box_show &&
+           toolkit_message_box_show(text, caption, message_type);
+}
 #endif

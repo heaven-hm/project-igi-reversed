@@ -148,7 +148,47 @@ static void toolkit_console_help(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
                    "cheat slow <percent> | teleport <x> <y> <z> | weapon <id> [amount] | "
-                   "spawn (stub) | help");
+                   "warn <text> | error <text> | spawn (stub) | help");
+}
+
+/* Drive the game's own Warning_Show / Error_Show entry points, the same path
+ * a game error takes (the error message box flow and, for Error_Show, its
+ * exit handler).  The message box itself is the recovered App_MessageBox. */
+static int toolkit_console_show_game_message(int is_error, int token_count, char **tokens)
+{
+    char message[256];
+    size_t used = 0;
+    message[0] = '\0';
+    if (token_count < 2)
+        snprintf(message, sizeof(message), "test %s for the message box",
+                 is_error ? "error" : "warning");
+    for (int index = 1; index < token_count; index++) {
+        size_t length = strlen(tokens[index]);
+        if (used && used + 1 < sizeof(message))
+            message[used++] = ' ';
+        if (used + length < sizeof(message)) {
+            memcpy(message + used, tokens[index], length);
+            used += length;
+        }
+        message[used] = '\0';
+    }
+    const char *name = is_error ? "Error_Show" : "Warning_Show";
+    uint32_t address = src_symbol_address(name);
+    Ctx *context = rt_current_ctx();
+    if (!address || !context) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s is not available", name);
+        return -1;
+    }
+    uint32_t format = scratch_strdup_permanent("%s");
+    uint32_t text = scratch_strdup_permanent(message);
+    if (!format || !text) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s could not allocate the text", name);
+        return -1;
+    }
+    uint32_t arguments[2] = { format, text };
+    guest_call(context, address, 2, arguments);
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s(\"%s\") returned", name, message);
+    return 0;
 }
 
 static int toolkit_console_mem_read(const char *address_text, const char *length_text)
@@ -445,6 +485,10 @@ int toolkit_console_execute(const char *line)
         }
         return toolkit_console_call(tokens[1], &tokens[2], token_count - 2);
     }
+    if (toolkit_console_ieq(command, "warn"))
+        return toolkit_console_show_game_message(0, token_count, tokens);
+    if (toolkit_console_ieq(command, "error"))
+        return toolkit_console_show_game_message(1, token_count, tokens);
     if (toolkit_console_ieq(command, "spawn")) {
         toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: spawn is a stub in this wave; it lands with the cheats wave");

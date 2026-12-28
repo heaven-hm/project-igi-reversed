@@ -4,9 +4,12 @@
 Drives a built ``igi1`` through the existing live harness
 (``scripts/igi_live_run_testing.py``) in hybrid mode, opens the Reversed Mods
 menu with the menu key (F8 by default), walks every root-menu row once, and
-then uses the ``~`` console command page.  The run is headless-friendly
-(``--headless`` sets ``IGI_HEADLESS=1``) and ignores host input
-(``IGI_NO_HOST_INPUT=1``) so only the scripted keys and clicks fire.
+then uses the ``~`` console command page.  The toolkit defers the open until
+the game's MenuManager is idle, so the plan presses Escape right after F8 to
+bring the manager out of its gameplay state; the pending screen 2000 opens on
+the next tick.  The run is headless-friendly (``--headless`` sets
+``IGI_HEADLESS=1``) and ignores host input (``IGI_NO_HOST_INPUT=1``) so
+only the scripted keys and clicks fire.
 
 The walk, in order, with the log marker each step must leave behind:
 
@@ -127,6 +130,11 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     plan: list[dict] = [
         {"type": "wait", "seconds": settle},
         {"type": "key", "key": menu_key, "hold": 0.15},
+        {"type": "wait", "seconds": 0.3},
+        # The toolkit defers the open until the MenuManager leaves its
+        # non-idle gameplay state; one Escape press brings it to the idle
+        # state, and the pending Reversed Mods screen opens on the next tick.
+        {"type": "key", "key": "escape", "hold": 0.15},
         {"type": "wait", "seconds": 2.0},
     ]
     _click(plan, ROW_GOD)
@@ -139,7 +147,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _click(plan, ROW_WEAPON)
     _click(plan, ROW_RESET)
     plan += [
-        {"type": "key", "key": menu_key, "hold": 0.15},
+        {"type": "key", "key": "escape", "hold": 0.15},
         {"type": "wait", "seconds": 1.5},
         {"type": "key", "key": "backquote", "hold": 0.15},
         {"type": "wait", "seconds": 2.0},
@@ -150,6 +158,8 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
         {"type": "wait", "seconds": 0.1},
         {"type": "key", "key": toggle_key, "hold": 0.15},
         {"type": "wait", "seconds": 0.5},
+        {"type": "key", "key": "escape", "hold": 0.15},
+        {"type": "wait", "seconds": 0.3},
     ]
     return plan
 
