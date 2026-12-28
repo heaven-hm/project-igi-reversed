@@ -517,9 +517,13 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
     if (!name_address)
         return 0;
     uint16_t type = TaskType_Find((const char *)(uintptr_t)name_address);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-menu: create %s type %u parent %08X id %d", type_name, type, parent,
+                   task_id);
     if (!type)
         return 0;
-    uint32_t task = (uint32_t)(uintptr_t)Task_New((int32_t)parent, type, 0u);
+    uint32_t head_arguments[3] = { parent, type, 0u };
+    uint32_t task = guest_call(rt_current_ctx(), 0x004013B0u, 3, head_arguments);
     if (!task)
         return 0;
     if (task_id >= 0 && !Task_FindById(task_id))
@@ -571,8 +575,14 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
                 uint32_t text = toolkit_menu_expression_guest_string(expression);
                 if (!text || !toolkit_menu_guest_ok(field, 0x50u))
                     break;
+                size_t length = strlen((const char *)(g_mem + text)) + 1u;
+                uint32_t mem_arguments[2] = { (uint32_t)length, 4u };
+                uint32_t allocated = guest_call(rt_current_ctx(), 0x004B0C60u, 2, mem_arguments);
+                if (!allocated)
+                    break;
+                memcpy(g_mem + allocated, g_mem + text, length);
                 VarString_Init((void *)(uintptr_t)field);
-                memcpy(g_mem + field, &text, 4u);
+                memcpy(g_mem + field, &allocated, 4u);
                 break;
             }
             default:

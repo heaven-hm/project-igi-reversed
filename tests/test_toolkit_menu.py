@@ -175,7 +175,13 @@ static uint32_t script_args_int_value(uint32_t script_args, int index)
 
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
-    (void)context; (void)address; (void)argument_count; (void)arguments;
+    (void)context; (void)argument_count; (void)arguments;
+    if (address == 0x004013B0u) {   /* Task_NewHead */
+        task_new_calls++;
+        return 0x00330000u;
+    }
+    if (address == 0x004B0C60u)     /* Mem_Alloc for VarString text */
+        return scratch_alloc_permanent(64u, 4u);
     return 0;
 }
 
@@ -186,11 +192,11 @@ void Task_New_004F0780(int32_t *out, uint32_t parent, uint32_t args)
     (void)args;
 }
 
-int32_t Task_New(int32_t parent, uint32_t type, uint32_t arg)
+void *Task_NewHead(void *parent, uint16_t type, void *arg)
 {
     (void)parent; (void)type; (void)arg;
     task_new_calls++;
-    return (int32_t)0x00330000u;
+    return (void *)(uintptr_t)0x00330000u;
 }
 
 void Level_SetTaskId(int task_id, void *task) { (void)task_id; (void)task; }
