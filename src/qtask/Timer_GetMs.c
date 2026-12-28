@@ -21,5 +21,7 @@ int32_t Timer_GetMs(void)
   DWORD DVar1;
 
   DVar1 = GetTickCount();
-  return DVar1 - _globalData_005c8e34;
+  /* Reversed Mods: slow motion scales the elapsed game time here, in the
+   * tick body every task timer reads. */
+  return (int32_t)igi_slow_ms(DVar1 - _globalData_005c8e34);
 }
