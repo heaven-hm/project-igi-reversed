@@ -726,3 +726,18 @@ int rt_config_filter_match(uint32_t addr, const char *name)
         return 0;
     return 1;
 }
+
+uint8_t rt_config_function_key_dik(const char *configured, const char *fallback)
+{
+    if (!configured[0])
+        configured = fallback;
+    if (tolower((unsigned char)configured[0]) != 'f')
+        return 0;
+    char *end = NULL;
+    long number = strtol(configured + 1, &end, 10);
+    if (!end || *end || number < 1 || number > 12)
+        return 0;
+    if (number <= 10)
+        return (uint8_t)(0x3B + (number - 1));
+    return (uint8_t)(number == 11 ? 0x57 : 0x58);
+}

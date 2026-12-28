@@ -64,6 +64,10 @@ void toolkit_overlay_set_visible(int visible);
 /* Case-insensitive comparison of an SDL key name ("F9") with the configured
  * overlay key; an empty configured key means the default F9. */
 int toolkit_overlay_key_matches(const char *key_name);
+/* DirectInput scan code for an "Fn" key name (default F9 for the overlay, F12
+ * for the capture); 0 when the name is not a function key. */
+uint8_t toolkit_overlay_key_dik(void);
+uint8_t toolkit_capture_key_dik(void);
 
 /* Reset the runtime-facing state; called once after the config is loaded. */
 void toolkit_init(void);
