@@ -81,6 +81,9 @@ class DiffResult:
     # recorder never has to reconstruct seeding it did not see.
     compared_args: tuple[int, ...] | None = None
     compared_regions: dict[int, bytes] | None = None
+    # True when the harness compared the return as an offset in each side's own
+    # heap arena rather than as an address (Harness.check(normalise_heap_ptr=...)).
+    heap_pointer_normalised: bool = False
 
 
 def find_igi1_binary() -> Path:
@@ -376,6 +379,28 @@ class Emu:
         resp = self._cmd("RESET")
         if resp != "OK":
             raise RuntimeError(f"RESET failed: {resp}")
+
+    def call_stack_high(self, value: int | None = None) -> int:
+        """Guest stack top CALL_SRC builds its synthetic call frame at.
+
+        Default is the top of the guest stack. A live-state replay that seeds a
+        page near that top moves the frame away so the harness cannot overwrite
+        the recorded state it is comparing.
+        """
+        if value is None:
+            resp = self._cmd("STACK_HI")
+        else:
+            resp = self._cmd(f"STACK_HI {value & 0xFFFFFFFF:08X}")
+        if not resp.startswith("VAL "):
+            raise RuntimeError(f"STACK_HI failed: {resp}")
+        return int(resp.split()[1], 16)
+
+    def scratch_top(self) -> int:
+        """Current guest scratch bump pointer; a native must leave it where it found it."""
+        resp = self._cmd("SCRATCHTOP")
+        if not resp.startswith("VAL "):
+            raise RuntimeError(f"SCRATCHTOP failed: {resp}")
+        return int(resp.split()[1], 16)
 
     def watchdog_ms(self) -> int:
         """Configured CPU-time budget per differential call (IGI_DIFFTEST_WATCHDOG_MS)."""

@@ -1,0 +1,67 @@
+{
+ "cases": [
+  {
+   "case_id": "test_Frame_Reset-0",
+   "expected": {
+    "eax": 0,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 7232408,
+      "bytes": "18416800"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "127d87217c2f19add41b76894f4a0330d6ffb0c4f85c8947b99f4e6b9595cd50",
+   "inputs": {
+    "args": [],
+    "mem": [
+     {
+      "addr": 7232408,
+      "bytes": "efbeadde"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "Frame_Reset:0",
+    "test_node": "tests/native/test_Frame_Reset.py::test_Frame_Reset"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  }
+ ],
+ "content_hash": "ed16146feba2952470ae33ce57937dc8b79c393f378ae042ab7e03f8a8fada3e",
+ "observables_unavailable": [
+  "eflags"
+ ],
+ "recorded": {
+  "at": "2026-12-27T06:34:57Z",
+  "by": "tools/record_golden_vectors.py",
+  "exe_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+  "igi1_sha256": "0abde402d379c51ed701ae5fdc146918e9890514355def79c041bd9e4d57a279",
+  "session": "from-scratch build, retail exe present, fixture replayed through tests/harness.py",
+  "tree": "HEAD@f6b7c4509"
+ },
+ "schema": "igi-golden-vector/1",
+ "target": {
+  "address": 4814832,
+  "arg_is_ptr": [],
+  "module": "misc",
+  "nargs": 0,
+  "ret_mask": 0,
+  "signature": "void Frame_Reset(void)",
+  "source": "src/misc/Frame_Reset.c",
+  "symbol": "Frame_Reset"
+ }
+}

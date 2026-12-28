@@ -39,7 +39,8 @@ def _run(tmp_path: Path, config_text: str | None, extra_env: dict[str, str] | No
               "IGI_LOG_NATIVE_CALLS", "IGI_LOG_NATIVE_METHODS", "IGI_LOG_GUEST_CALLS",
               "IGI_LOG_DISPATCH", "IGI_LOG_RENDERING", "IGI_LOG_RESOURCES", "IGI_LOG_MEMORY",
               "IGI_LOG_AUDIO", "IGI_LOG_FILTER", "IGI_LOG_EXCLUDE", "IGI_INVENTORY",
-              "IGI_INVENTORY_FILE", "IGI_NATIVE_STATS", "IGI_RUNTIME_REPORT"):
+              "IGI_INVENTORY_FILE", "IGI_GUEST_CALLS_FILE", "IGI_NATIVE_STATS",
+              "IGI_RUNTIME_REPORT"):
         env.pop(k, None)
     if extra_env:
         env.update(extra_env)
@@ -209,6 +210,7 @@ def test_include_exclude_inventory_ini_parsed(tmp_path: Path) -> None:
         "exclude = Bar, Baz\n"
         "inventory = true\n"
         "inventory_file = /tmp/igi_inv.log\n"
+        "guest_calls_file = /tmp/igi_guest_inv.log\n"
     )
     proc = _run(tmp_path, cfg)
     assert proc.returncode == 0, proc.stderr
@@ -216,6 +218,7 @@ def test_include_exclude_inventory_ini_parsed(tmp_path: Path) -> None:
     assert "exclude='Bar, Baz'" in proc.stderr
     assert "inventory=1" in proc.stderr
     assert "inventory_file='/tmp/igi_inv.log'" in proc.stderr
+    assert "guest_calls_file='/tmp/igi_guest_inv.log'" in proc.stderr
 
 
 def test_exclude_and_inventory_env_overrides(tmp_path: Path) -> None:
@@ -224,11 +227,13 @@ def test_exclude_and_inventory_env_overrides(tmp_path: Path) -> None:
         "IGI_LOG_EXCLUDE": "Evil",
         "IGI_INVENTORY": "0",
         "IGI_INVENTORY_FILE": "/tmp/env_inv.log",
+        "IGI_GUEST_CALLS_FILE": "/tmp/env_guest_inv.log",
     })
     assert proc.returncode == 0, proc.stderr
     assert "exclude='Evil'" in proc.stderr
     assert "inventory=0" in proc.stderr
     assert "inventory_file='/tmp/env_inv.log'" in proc.stderr
+    assert "guest_calls_file='/tmp/env_guest_inv.log'" in proc.stderr
 
 
 def test_inventory_invalid_bool_is_rejected(tmp_path: Path) -> None:

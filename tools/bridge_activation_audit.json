@@ -1,58 +1,541 @@
 {
  "schema": 1,
- "rule": "unparsed-source (a rejected file must name the function it claims to be)",
- "branch": "fix/unparsed-source-rejection",
- "activating": false,
- "measured_with": "two standalone bridge runs at 073cd745f, base and head, on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+ "rule": "call-arity drop: a caller named in tools/call_arity_drop_verified.txt may drop the pure trailing arguments a callee with fewer declared parameters never reads (retail pushes them for a cdecl callee and cleans them itself)",
+ "branch": "bridge/call-arity-drop",
+ "activating": true,
+ "measured_with": "standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01, same tree, before and after; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
  "measurement": {
-  "commit": "073cd745f",
-  "active_before": 1695,
-  "active_after": 1695,
-  "delta": 0,
-  "rejected_before": 4016,
-  "rejected_after": 4016,
-  "unparsed_source_before": 2,
-  "unparsed_source_after": 2,
-  "unnamed_unparsed_records_before": 2,
-  "unnamed_unparsed_records_after": 0,
-  "conclusion": "activates nothing: the two unparsed files (Error_Show, Warning_Show -- variadic, so a parameter is literally '...') stay rejected, but their records now name the function and the reason instead of leaving an anonymous entry. The same run proved the accounting: 5724 source files = 1708 dispatched + 4016 rejected, 0 with no recorded reason."
+  "commit": "804cf723c",
+  "active_before": 2780,
+  "active_after": 2781,
+  "delta": 1,
+  "conclusion": "one more caller registered under the call-arity drop rule (Sound_LoadResourceEntry); the rule's drop now cuts at the comma so a wrapped argument list stays valid"
  },
  "measurements": [
   {
-   "run": "raw token scan",
-   "active": 1694,
-   "takes_func_ptr_rejections": 45,
-   "note": "Expr_IsUnary rejected with evidence token Expr_Precedence, which appears only in a comment"
+   "run": "rule without a register (all callers)",
+   "active_before": 2578,
+   "active_after": 2600,
+   "delta": 22,
+   "note": "measured to size the bucket only; the register gates each activation on its own test"
   },
   {
-   "run": "comments and strings stripped",
-   "active": 1695,
-   "takes_func_ptr_rejections": 44,
-   "note": "Expr_IsUnary active; its dedicated test tests/native/test_Expr_IsUnary.py already exists and sweeps opcodes 0..0x40 plus 0x7FFFFFFF/0x80000000/0xFFFFFFFF"
-  },
-  {
-   "run": "head with the naming fix",
-   "active": 1695,
-   "rejected_source_files": 4016,
-   "unparsed_source_records": 2,
-   "unnamed_unparsed_records": 0,
-   "accounting": {
-    "source_files": 5724,
-    "dispatched": 1708,
-    "rejected": 4016,
-    "left_with_no_recorded_reason": 0,
-    "records_with_no_function_name": 0
-   }
+   "run": "rule with the register holding two callers",
+   "active_before": 2578,
+   "active_after": 2580,
+   "delta": 2,
+   "activated": [
+    "Script_GetArgLine",
+    "GraphNode_ParamsChanged"
+   ],
+   "note": "both differential-identical to retail; their tests are the register's evidence"
   }
  ],
- "rejected_by_this_rule": 2,
+ "rejected_by_this_rule": 53,
  "records": {
+  "AppMain_WinMain": {
+   "address": "0x0048F530",
+   "reason": "uses-x87",
+   "rule": "the abi stage refuses any x87 use unless the body can be compared end to end, which a process entry point cannot be",
+   "measured": "activated by this rule change only: 1711 active with the entry-point row and 1710 without it, and 823 -> 822 uses-x87 rejections, one bridge run each way at b52775d5b",
+   "test": "tests/test_x87_entry_point_register.py (16 cases) + tests/test_x87_pair_appmain_winmain.py (46 cases); its record stays ENTRY_POINT_BLOCKED in docs/c11_native_independent_review.json and it is exempt from a golden vector in tools/golden_vector_debt.txt because no fixture can invoke a process entry point"
+  },
   "Expr_IsUnary": {
    "address": "0x004BA340",
    "reason": "takes-func-ptr",
    "rule": "a comment naming another function read as taking its address",
    "measured": "activated by this rule change only: 1694 -> 1695 active, and 45 -> 44 takes-func-ptr rejections, measured twice from scratch at b7326d2c9",
    "test": "tests/native/test_Expr_IsUnary.py"
+  },
+  "AppContext_SetCountry": {
+   "address": "0x0048F300",
+   "reason": "gate-fail",
+   "rule": "a gate=FAIL label nobody can recompute (STRICT_VERIFY_GATE.md 3a) on a body whose retail code has no control flow",
+   "measured": "activated by this row only: 1714 -> 1715 active and 167 -> 166 gate-fail rejections at this branch's head; the row is refused once its symbol no longer matches",
+   "test": "tests/test_direct_diff_setcountry.py (8 cases) + tests/test_gate_fail_evidence.py"
+  },
+  "BoneDynCubeObj_Close": {
+   "address": "0x004D95E0",
+   "rule": "tail-jump target entry recovery from symbols/symbols.tsv",
+   "measured": "activated by this analyzer change only: 1713 -> 1719 active with no native removed, measured from scratch at 6fc8efe21 (bridge runs with and without the symbol-table entry seeds)",
+   "test": "tests/native/test_BoneDynCubeObj_Close.py"
+  },
+  "InputPort_ResetUnused": {
+   "address": "0x004ED000",
+   "rule": "tail-jump target entry recovery from symbols/symbols.tsv",
+   "measured": "activated by this analyzer change only: 1713 -> 1719 active with no native removed, measured from scratch at 6fc8efe21",
+   "test": "tests/native/test_InputPort_ResetUnused.py"
+  },
+  "Light_Pop": {
+   "address": "0x004DAA00",
+   "rule": "tail-jump target entry recovery from symbols/symbols.tsv",
+   "measured": "activated by this analyzer change only: 1713 -> 1719 active with no native removed, measured from scratch at 6fc8efe21",
+   "test": "tests/native/test_Light_Pop.py"
+  },
+  "QObj_Close": {
+   "address": "0x004D9790",
+   "rule": "tail-jump target entry recovery from symbols/symbols.tsv",
+   "measured": "activated by this analyzer change only: 1713 -> 1719 active with no native removed, measured from scratch at 6fc8efe21",
+   "test": "tests/native/test_QObj_Close.py"
+  },
+  "Stream_Init": {
+   "address": "0x00495A60",
+   "rule": "tail-jump target entry recovery from symbols/symbols.tsv",
+   "measured": "activated by this analyzer change only: 1713 -> 1719 active with no native removed, measured from scratch at 6fc8efe21",
+   "test": "tests/native/test_Stream_Init.py"
+  },
+  "VirModel_SaveCount": {
+   "address": "0x004CEF30",
+   "rule": "tail-jump target entry recovery from symbols/symbols.tsv",
+   "measured": "activated by this analyzer change only: 1713 -> 1719 active with no native removed, measured from scratch at 6fc8efe21",
+   "test": "tests/native/test_VirModel_SaveCount.py"
+  },
+  "Light_Open": {
+   "address": "0x004DA880",
+   "rule": "body fix after analyzer tail-jump entry recovery",
+   "measured": "activated by this body fix only: 2006 -> 2008 active with no native removed, measured from a configure of this branch at 4c252b83e",
+   "test": "tests/native/test_Light_Open.py"
+  },
+  "CellMask_Init": {
+   "address": "0x004E55C0",
+   "rule": "body fix after analyzer tail-jump entry recovery",
+   "measured": "activated by this body fix only: 2006 -> 2008 active with no native removed, measured from a configure of this branch at 4c252b83e",
+   "test": "tests/native/test_CellMask_Init.py"
+  },
+  "Glow_QueueAll": {
+   "address": "0x00512BA0",
+   "rule": "body fix after analyzer tail-jump entry recovery",
+   "measured": "activated by this body fix only: 2098 -> 2100 active with no native removed, measured from a configure of this branch at f55dc6895",
+   "test": "tests/native/test_Glow_QueueAll.py"
+  },
+  "Script_FreeSymbols": {
+   "address": "0x004BAD40",
+   "rule": "body fix after analyzer tail-jump entry recovery",
+   "measured": "activated by this body fix only: 2098 -> 2100 active with no native removed, measured from a configure of this branch at f55dc6895",
+   "test": "tests/native/test_Script_FreeSymbols.py"
+  },
+  "QvmAsm_RegisterOps": {
+   "address": "0x004C0900",
+   "rule": "body fix: igi_guest_function() for callback registration",
+   "measured": "activated by this body fix only: 2165 -> 2168 active with no native removed, measured from a configure of this branch at cc05b780c",
+   "test": "tests/native/test_QvmAsm_RegisterOps.py"
+  },
+  "QvmDis_RegisterOps": {
+   "address": "0x004C10E0",
+   "rule": "body fix: igi_guest_function() for callback registration",
+   "measured": "activated by this body fix only: 2165 -> 2168 active with no native removed, measured from a configure of this branch at cc05b780c",
+   "test": "tests/native/test_QvmDis_RegisterOps.py"
+  },
+  "TerrDraw_Init": {
+   "address": "0x00516600",
+   "rule": "body fix: igi_guest_function() for callback registration",
+   "measured": "activated by this body fix only: 2165 -> 2168 active with no native removed, measured from a configure of this branch at cc05b780c",
+   "test": "tests/native/test_TerrDraw_Init.py"
+  },
+  "App_SetErrorHandlers": {
+   "address": "0x00498900",
+   "rule": "body fix: igi_guest_function() for the handlers and 32-bit handler stores in the three callees",
+   "measured": "activated by this body fix only: 2262 -> 2263 active with no native removed, measured from a configure of this branch at af2b2b71e",
+   "test": "tests/native/test_App_SetErrorHandlers.py"
+  },
+  "Texture_Shutdown": {
+   "address": "0x004B2250",
+   "reason": "unsafe-callee-abi",
+   "rule": "tail-call-exit register: D3DTex_Unregister ends in `jmp 0x4C1780` and is accepted as a call-plus-return",
+   "measured": "activated by this rule change only: 2308 -> 2311 active and 30 -> 28 tail-call rejections, one standalone bridge run each way on IGI.EXE at adfa484be",
+   "test": "tests/native/test_Texture_Shutdown.py"
+  },
+  "World_Shutdown": {
+   "address": "0x004C5AA0",
+   "reason": "unsafe-callee-abi",
+   "rule": "tail-call-exit register: TaskEvent_UnmapSlot ends in `jmp 0x4014B0` and is accepted as a call-plus-return",
+   "measured": "activated by this rule change only: 2308 -> 2311 active and 30 -> 28 tail-call rejections, one standalone bridge run each way on IGI.EXE at adfa484be",
+   "test": "tests/native/test_World_Shutdown.py"
+  },
+  "QCube_Shutdown": {
+   "address": "0x004D1260",
+   "reason": "unsafe-callee-abi",
+   "rule": "tail-call-exit register: TaskEvent_UnmapSlot ends in `jmp 0x4014B0` and is accepted as a call-plus-return",
+   "measured": "activated by this rule change only: 2308 -> 2311 active and 30 -> 28 tail-call rejections, one standalone bridge run each way on IGI.EXE at adfa484be",
+   "test": "tests/native/test_QCube_Shutdown.py"
+  },
+  "SkyDome_Init": {
+   "address": "0x0052D360",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: igi_guest_function(\"Name\") for the callback argument",
+   "measured": "activated by this body fix only: 2376 -> 2379 active with no native removed, standalone bridge run on IGI.EXE at 27416bf03",
+   "test": "tests/native/test_SkyDome_Init.py"
+  },
+  "ParamEnum_Init": {
+   "address": "0x004F1CD0",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: igi_guest_function(\"Name\") for the callback argument",
+   "measured": "activated by this body fix only: 2376 -> 2379 active with no native removed, standalone bridge run on IGI.EXE at 27416bf03",
+   "test": "tests/native/test_ParamEnum_Init.py"
+  },
+  "LocalDevice_Register": {
+   "address": "0x005098B0",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: igi_guest_function(\"Name\") for the callback argument",
+   "measured": "activated by this body fix only: 2376 -> 2379 active with no native removed, standalone bridge run on IGI.EXE at 27416bf03",
+   "test": "tests/native/test_LocalDevice_Register.py"
+  },
+  "TransContext_RegisterModeCB": {
+   "address": "0x00497950",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (uint32_t)igi_guest_function(\"TransContext_DrawPrim\") for the callback argument",
+   "measured": "activated by this body fix only: 2440 -> 2441 active with no native removed, standalone bridge run on IGI.EXE at e2d1b9f45",
+   "test": "tests/native/test_TransContext_RegisterModeCB.py"
+  },
+  "LevelTimer_Unregister": {
+   "address": "0x0051BD40",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by this rule change only: 2492 -> 2527 active (+35) on the full regenerated tree, and 2492 -> 2493 with only this sampled body regenerated; standalone bridge runs on IGI.EXE at 75dce3155",
+   "test": "tests/native/test_LevelTimer_Unregister.py"
+  },
+  "AlarmLight_Deactivate": {
+   "address": "0x0043A790",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_AlarmLight_Deactivate.py"
+  },
+  "AnimTask_RemoveSymbols": {
+   "address": "0x004F3C20",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_AnimTask_RemoveSymbols.py"
+  },
+  "AreaActivate_Deactivate": {
+   "address": "0x00504590",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_AreaActivate_Deactivate.py"
+  },
+  "Cabinet_RemoveSymbols": {
+   "address": "0x00444A70",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_Cabinet_RemoveSymbols.py"
+  },
+  "Car_RemoveSymbols": {
+   "address": "0x0042FD40",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_Car_RemoveSymbols.py"
+  },
+  "ConditionalContainer_Deactivate": {
+   "address": "0x00487980",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_ConditionalContainer_Deactivate.py"
+  },
+  "ConditionalSound_Deactivate": {
+   "address": "0x004254A0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_ConditionalSound_Deactivate.py"
+  },
+  "ControlsMenu_Deactivate": {
+   "address": "0x00423D30",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_ControlsMenu_Deactivate.py"
+  },
+  "CutScene_UnregisterVarsHandler": {
+   "address": "0x004F5050",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2532)",
+   "test": "tests/native/test_CutScene_UnregisterVarsHandler.py"
+  },
+  "Door_RemoveSymbols": {
+   "address": "0x00447BE0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_Door_RemoveSymbols.py"
+  },
+  "EditVariable_Deactivate": {
+   "address": "0x00488B30",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_EditVariable_Deactivate.py"
+  },
+  "ExplodeObject_UnregisterVarsHandler": {
+   "address": "0x00481FF0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_ExplodeObject_UnregisterVarsHandler.py"
+  },
+  "GuardGenerator_Deactivate": {
+   "address": "0x004884D0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_GuardGenerator_Deactivate.py"
+  },
+  "HumanAI_RemoveSymbols": {
+   "address": "0x004507D0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_HumanAI_RemoveSymbols.py"
+  },
+  "Human_UnregisterVarsHandler": {
+   "address": "0x004608D0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_Human_UnregisterVarsHandler.py"
+  },
+  "InputBox_Deactivate": {
+   "address": "0x0041DB90",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_InputBox_Deactivate.py"
+  },
+  "ListBox_Deactivate": {
+   "address": "0x0041F240",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_ListBox_Deactivate.py"
+  },
+  "StatusMessage_Deactivate": {
+   "address": "0x00485870",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2557)",
+   "test": "tests/native/test_StatusMessage_Deactivate.py"
+  },
+  "SCamera_RemoveSymbols": {
+   "address": "0x00442970",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_SCamera_RemoveSymbols.py"
+  },
+  "ScrollListBox_Deactivate": {
+   "address": "0x0041C600",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_ScrollListBox_Deactivate.py"
+  },
+  "SlideBar_Deactivate": {
+   "address": "0x00420140",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_SlideBar_Deactivate.py"
+  },
+  "Smoke_Deactivate": {
+   "address": "0x00437D00",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_Smoke_Deactivate.py"
+  },
+  "SmoothQTask_Deactivate": {
+   "address": "0x0051F270",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_SmoothQTask_Deactivate.py"
+  },
+  "Switch_RemoveSymbols": {
+   "address": "0x00445980",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_Switch_RemoveSymbols.py"
+  },
+  "ToggleBox_Deactivate": {
+   "address": "0x0041E600",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_ToggleBox_Deactivate.py"
+  },
+  "Wire_Deactivate": {
+   "address": "0x0043F780",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_Wire_Deactivate.py"
+  },
+  "MenuScreen_Deactivate": {
+   "address": "0x00422200",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2572)",
+   "test": "tests/native/test_MenuScreen_Deactivate.py"
+  },
+  "Anim_SetTime": {
+   "address": "0x004D65B0",
+   "reason": "unsafe-param-type",
+   "rule": "float/double scalar parameter marshalling (bit-copy of the 4-byte stack slot into a host float) plus a body rewrite that stores the slot bits instead of converting them to an integer",
+   "measured": "activated by this rule change only: 2539 -> 2540 active (+1), unsafe-param-type 15 -> 2, with the guard for float-param-converted-to-int holding 12 rows out; standalone bridge runs on IGI.EXE at 484807ef4",
+   "test": "tests/native/test_Anim_SetTime.py"
+  },
+  "MoveRigidObj_Deactivate": {
+   "address": "0x0051F9E0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2576)",
+   "test": "tests/native/test_MoveRigidObj_Deactivate.py"
+  },
+  "NoiseQTask_Unregister": {
+   "address": "0x00520350",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2576)",
+   "test": "tests/native/test_NoiseQTask_Unregister.py"
+  },
+  "LevelFlow_Deactivate": {
+   "address": "0x004890F0",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2576)",
+   "test": "tests/native/test_LevelFlow_Deactivate.py"
+  },
+  "MenuScreen_Activate": {
+   "address": "0x00422190",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2576)",
+   "test": "tests/native/test_MenuScreen_Activate.py"
+  },
+  "Graph_ParseParam": {
+   "address": "0x004FAE50",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2627)",
+   "test": "tests/native/test_Graph_ParseParam.py"
+  },
+  "PolyList_DrawItem": {
+   "address": "0x0049A390",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2627)",
+   "test": "tests/native/test_PolyList_DrawItem.py"
+  },
+  "WideScreenFilter_Draw": {
+   "address": "0x004A3650",
+   "reason": "stack-frame-pseudo-locals",
+   "rule": "generator pass: Ghidra stackBytes pseudo-arrays are backed by guest scratch_alloc and their address-taking uses become guest addresses",
+   "measured": "activated by the stack-frame pseudo-locals rule change (35 activations measured 2492 -> 2527 on the full regenerated tree at 75dce3155); this batch body is active in the batch head build (g_src_active_total 2627)",
+   "test": "tests/native/test_WideScreenFilter_Draw.py"
+  },
+  "Keys_Install": {
+   "address": "0x0048A710",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (uint32_t)igi_guest_function(\"Keys_WndProc\") for the callback argument",
+   "measured": "activated by this body fix only: 2577 -> 2579 active with no native removed, standalone bridge run on IGI.EXE at ce8e0a1e1",
+   "test": "tests/native/test_Keys_Install.py"
+  },
+  "Keys_Uninstall": {
+   "address": "0x0048A8A0",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (uint32_t)igi_guest_function(\"Keys_WndProc\") for the callback argument",
+   "measured": "activated by this body fix only: 2577 -> 2579 active with no native removed, standalone bridge run on IGI.EXE at ce8e0a1e1",
+   "test": "tests/native/test_Keys_Uninstall.py"
+  },
+  "Script_GetArgLine": {
+   "address": "0x004B8AD0",
+   "reason": "unsafe-callee-abi:call-arity-mismatch",
+   "rule": "call-arity drop: pure trailing call arguments a shorter callee never reads are dropped at the call site",
+   "measured": "activated by this rule change with its register row: 2578 -> 2580 active (+2) on the same tree, standalone bridge runs at ca0399103; the unrestricted rule measured +22",
+   "test": "tests/native/test_Script_GetArgLine.py"
+  },
+  "GraphNode_ParamsChanged": {
+   "address": "0x00518890",
+   "reason": "unsafe-callee-abi:call-arity-mismatch",
+   "rule": "call-arity drop: pure trailing call arguments a shorter callee never reads are dropped at the call site",
+   "measured": "activated by this rule change with its register row: 2578 -> 2580 active (+2) on the same tree, standalone bridge runs at ca0399103; the unrestricted rule measured +22",
+   "test": "tests/native/test_GraphNode_ParamsChanged.py"
+  },
+  "Display_Snapshot": {
+   "address": "0x00491D80",
+   "reason": "stack-struct-locals",
+   "rule": "body rewrite: mixed stack array and scalar locals replaced by guest scratch_alloc (vector-backed buffer)",
+   "measured": "body rewrite active in the stack-struct batch 1 head build (g_src_active_total 2660)",
+   "test": "tests/native/test_Display_Snapshot.py"
+  },
+  "HumanAI_SendSimple": {
+   "address": "0x00450D80",
+   "reason": "stack-struct-locals",
+   "rule": "body rewrite: mixed stack array and scalar locals replaced by guest scratch_alloc (vector-backed buffer)",
+   "measured": "body rewrite active in the stack-struct batch 1 head build (g_src_active_total 2660)",
+   "test": "tests/native/test_HumanAI_SendSimple.py"
+  },
+  "SortRender_Init": {
+   "address": "0x004B73C0",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (void *)igi_ptr((uintptr_t)igi_guest_function(\"SortRender_Flush\")) for the handler argument",
+   "measured": "activated by this body fix only: 2656 -> 2659 active with no native removed, standalone bridge run on IGI.EXE at the develop head be0ed974b",
+   "test": "tests/native/test_SortRender_Init.py"
+  },
+  "BoneObj_NewParentSource": {
+   "address": "0x004D46E0",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (void *)igi_ptr((uintptr_t)igi_guest_function(\"BoneObj_ParentOrientationCB\")) for the handler argument",
+   "measured": "activated by this body fix only: 2656 -> 2659 active with no native removed, standalone bridge run on IGI.EXE at the develop head be0ed974b",
+   "test": "tests/native/test_BoneObj_NewParentSource.py"
+  },
+  "BoneObj_NewOrientationSource": {
+   "address": "0x004D5700",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (void *)igi_ptr((uintptr_t)igi_guest_function(\"Name\")) for both handler arguments",
+   "measured": "activated by this body fix only: 2656 -> 2659 active with no native removed, standalone bridge run on IGI.EXE at the develop head be0ed974b",
+   "test": "tests/native/test_BoneObj_NewOrientationSource.py"
+  },
+  "WaterMesh_Open": {
+   "address": "0x0052DD70",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (void *)igi_ptr((uintptr_t)igi_guest_function(\"WaterMesh_Draw\")) for the handler argument",
+   "measured": "activated by this body fix only: 2731 -> 2733 active with no native removed, standalone bridge run on IGI.EXE at develop 604cbc43d",
+   "test": "tests/native/test_WaterMesh_Open.py"
+  },
+  "OffscreenBuffer_InitTextures": {
+   "address": "0x0050BD80",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (uint32_t)igi_guest_function(\"Name\") for the six handler arguments",
+   "measured": "activated by this body fix only: 2731 -> 2733 active with no native removed, standalone bridge run on IGI.EXE at develop 604cbc43d",
+   "test": "tests/native/test_OffscreenBuffer_InitTextures.py"
+  },
+  "Qvm_Init": {
+   "address": "0x004BD430",
+   "reason": "takes-func-ptr",
+   "rule": "body fix: (void *)igi_ptr((uintptr_t)igi_guest_function(\"Name\")) for all 51 handler arguments",
+   "measured": "activated by this body fix only: 2752 -> 2753 active with no native removed, standalone bridge run on IGI.EXE at develop d47ff3838",
+   "test": "tests/native/test_Qvm_Init.py"
+  },
+  "Sound_LoadResourceEntry": {
+   "address": "0x004E67B0",
+   "reason": "unsafe-callee-abi:call-arity-mismatch",
+   "rule": "call-arity drop: pure trailing call arguments a shorter callee never reads are dropped at the call site",
+   "measured": "activated by its register row in this change: 2780 -> 2781 active (+1) on the same tree, standalone bridge runs at 804cf723c",
+   "test": "tests/native/test_Sound_LoadResourceEntry.py"
+  },
+  "Body_Init": {
+   "address": "0x004ECEA0",
+   "reason": "float-param-converted-to-int",
+   "rule": "body fix: forward the float parameters to Body_SetBox instead of converting them to integers",
+   "measured": "activated by this body fix only: 2819 -> 2820 active with no native removed, standalone bridge run on IGI.EXE at develop 385dae1bc",
+   "test": "tests/native/test_Body_Init.py"
   }
  },
  "rule_changes": [
@@ -90,6 +573,31 @@
    "rejected_by_this_rule": []
   },
   {
+   "rule": "uses-x87 (the entry-point register at tools/x87_entry_point_natives.txt)",
+   "branch": "laneC/x87-entry-point-register",
+   "activating": true,
+   "measured_with": "two standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 over the same tree, differing only in the register file: with it present and with it removed. The active set is the meta rows of build/gen/src_dispatch.c and the rejected set is src_native_rejections.json, both at b52775d5b",
+   "measurement": {
+    "commit": "b52775d5b",
+    "active_before": 1710,
+    "active_after": 1711,
+    "delta": 1,
+    "uses_x87_rejections_before": 823,
+    "uses_x87_rejections_after": 822,
+    "conclusion": "exactly one native moves: AppMain_WinMain (0x0048F530), whose record without the register is abi/uses-x87 with evidence fld d9442410 at 0x0048F7A5 and whose dispatch entry rt_src_0048F530 exists only with the row. The row covers that address alone and lists the two x87 instructions the body executes (fld m32 at 0x0048F7F5, fistp m64 at 0x0048F7F9), so it cannot accept a different function's x87 use; a row the abi stage no longer decides fails the build."
+   },
+   "records": {
+    "AppMain_WinMain": {
+     "address": "0x0048F530",
+     "reason": "uses-x87",
+     "rule": "the abi stage refuses any x87 use unless the body can be compared end to end, which a process entry point cannot be",
+     "measured": "activated by this row only: 1710 -> 1711 active and 823 -> 822 uses-x87 rejections, one run each way at b52775d5b",
+     "test": "tests/test_x87_entry_point_register.py (16 cases) + tests/test_x87_pair_appmain_winmain.py (46 cases); its record stays ENTRY_POINT_BLOCKED in docs/c11_native_independent_review.json"
+    }
+   },
+   "rejected_by_this_rule": []
+  },
+  {
    "rule": "unparsed-source (a rejected file must name the function it claims to be)",
    "branch": "fix/unparsed-source-rejection",
    "activating": false,
@@ -106,6 +614,224 @@
     "unnamed_unparsed_records_before": 2,
     "unnamed_unparsed_records_after": 0,
     "conclusion": "activates nothing: the two unparsed files (Error_Show, Warning_Show -- variadic, so a parameter is literally '...') stay rejected, but their records now name the function and the reason instead of leaving an anonymous entry. The same run proved the accounting: 5724 source files = 1708 dispatched + 4016 rejected, 0 with no recorded reason."
+   }
+  },
+  {
+   "rule": "guest code-pointer model: GuestCodePointer accepted as a uint32 guest scalar, CodePointer matched as a whole word, igi_guest_function(\"Name\") literal validated against symbols/symbols.tsv",
+   "branch": "swarm2700/indirect-call-adapter",
+   "activating": false,
+   "measured_with": "bridge run over the US retail executable at this branch with the changed bodies, active set read from build/gen/src_dispatch.c (g_src_active_total) and build/gen/active_src_files.txt; the 27 newly active natives are exactly the 27 source files rewritten in this change, so the rule change itself activates no file that the previous bridge refused",
+   "measurement": {
+    "active_before": 1713,
+    "active_after": 1740,
+    "delta": 27,
+    "changed_source_files": 27,
+    "conclusion": "the three bridge rules are acceptance of an explicit model: (1) the bad-token scan matches CodePointer as a whole word so the accepted GuestCodePointer type does not trip it, (2) GuestCodePointer is canonicalised to uint32_t for the safe-scalar check, and (3) a new rejection (unknown-guest-function) refuses an igi_guest_function literal that is not a recovered symbol. No previously rejected body spells GuestCodePointer or igi_guest_function, so the rule change activates zero files on its own; all 27 activations come from the rewritten bodies in src/."
+   },
+   "records": {},
+   "rejected_by_this_rule": []
+  },
+  {
+   "rule": "gate-fail (the differential-evidence register at tools/gate_fail_differential_evidence.txt)",
+   "branch": "laneC/gate-fail-differential-evidence",
+   "activating": true,
+   "measured_with": "bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at this branch: AppContext_SetCountry refused at safety/gate-fail until its row existed, accepted after the body's two pointer hazards were also cleared (implicit-int-to-ptr-assign, then multi-level-ptr from a block comment)",
+   "measurement": {
+    "commit": null,
+    "active_before": 1714,
+    "active_after": 1715,
+    "delta": 1,
+    "gate_fail_rejections_before": 167,
+    "gate_fail_rejections_after": 166,
+    "conclusion": "exactly one native moves: AppContext_SetCountry (0x0048F300). The row clears the gate refusal for that address only; the same body still had to pass every other safety rule, and its direct differential (tests/test_direct_diff_setcountry.py, 8 cases) compares the compiled body against the retail bytes at 0x0048F300 in the Unicorn oracle."
+   },
+   "records": {
+    "AppContext_SetCountry": {
+     "address": "0x0048F300",
+     "reason": "gate-fail",
+     "rule": "a gate=FAIL label nobody can recompute (STRICT_VERIFY_GATE.md 3a) on a body whose retail code has no control flow",
+     "measured": "activated by this row only: 1714 -> 1715 active and 167 -> 166 gate-fail rejections at this branch's head; the row is refused once its symbol no longer matches",
+     "test": "tests/test_direct_diff_setcountry.py (8 cases) + tests/test_gate_fail_evidence.py"
+    }
+   },
+   "rejected_by_this_rule": []
+  },
+  {
+   "rule": "function-entry recovery from symbols/symbols.tsv (tools/recomp/analyze.py Analyzer.run entry_seeds)",
+   "branch": "proj27/analyzer-entry-recovery",
+   "activating": true,
+   "measured_with": "two standalone bridge runs of tools/gen_src_bridge.py on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at develop 6fc8efe21 and at this branch; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "6fc8efe21",
+    "active_before": 1713,
+    "active_after": 1719,
+    "delta": 6,
+    "removed": [],
+    "conclusion": "six natives activate and none leaves the active set: the analyzer's function map lacked 146 of the recovered symbol entries because a direct jmp into a fresh function was decoded as intra-function flow, so the bridge rejected those files at binary-analysis-failed. Seeding the analyzer with the recovered symbol entries (after the normal call/pointer discovery pass, so existing bodies keep their CFG) gives the 49 non-reserved bodies an ABI plan: 6 pass every gate, 97 remain crt-or-reserved and the other 43 fall to their own body reasons (tail-call 15, takes-func-ptr 7, implicit-int-to-ptr-assign 5, ...).",
+    "rejected_after": {
+     "binary-analysis-failed": 0,
+     "crt-or-reserved": 448,
+     "tail-call": 65
+    }
+   }
+  },
+  {
+   "rule": "uses-float-double (comment and string stripping)",
+   "branch": "fix/float-double-comment-scan",
+   "activating": false,
+   "measured_with": "two standalone bridge runs at origin/develop f55dc6895 on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01, base and head: the active set is the meta rows of build/gen/src_dispatch.c and the rejected set is build/gen/src_native_rejections.json",
+   "measurement": {
+    "commit": "f55dc6895",
+    "active_before": 2098,
+    "active_after": 2098,
+    "delta": 0,
+    "rejected_before": 3626,
+    "rejected_after": 3626,
+    "uses_float_double_before": 35,
+    "uses_float_double_after": 35,
+    "conclusion": "activates nothing on this tree: the 35 uses-float-double rejections are unchanged, so no rejected body carried the word only in a comment or string. The rule now scans the comment- and string-stripped body, so a body that only documents a float or double is not refused for it (PROJ-17 reported three forced re-runs before the word was removed from the prose); test_a_comment_naming_a_float_is_not_using_one pins it and two cases pin that a float or double in code is still refused."
+   }
+  },
+  {
+   "rule": "diagnostic entry hook on the native wrapper (rt_diag_entry for DIAG_HOOKS addresses)",
+   "branch": "fix/live-gate-diagnostics",
+   "activating": false,
+   "measured_with": "two configure-time bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 88e8ed5eb, base and head: the active set is the meta rows of build/gen/src_dispatch.c",
+   "measurement": {
+    "commit": "88e8ed5eb",
+    "active_before": 2301,
+    "active_after": 2301,
+    "delta": 0,
+    "conclusion": "activates nothing: the rule only adds rt_diag_entry(c, addr, esp) inside the wrapper of an address that is already active and already listed in DIAG_HOOKS, so the dispatch set is identical; the diagnostic events simply also fire when the body runs as C11 (tests/test_player_diagnostics.py::test_active_diag_hooked_natives_emit_the_same_entry_diagnostic guards the emission)."
+   }
+  },
+  {
+   "rule": "tail-call exit accepted as a call-plus-return (tools/tail_call_exit_natives.txt + abi_analysis.AbiModel.tail_call_exit)",
+   "branch": "proj27/tail-call-activation",
+   "activating": true,
+   "measured_with": "two standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at adfa484be, base and head: the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "adfa484be",
+    "active_before": 2308,
+    "active_after": 2311,
+    "delta": 3,
+    "tail_call_rejections_before": 30,
+    "tail_call_rejections_after": 28,
+    "gate_fail_rejections_before": 166,
+    "gate_fail_rejections_after": 168,
+    "unsafe_callee_abi_rejections_before": 77,
+    "unsafe_callee_abi_rejections_after": 74,
+    "conclusion": "the register names two tail-call exits (D3DTex_Unregister 0x00509920, TaskEvent_UnmapSlot 0x00401D50). Accepting them activates their callers Texture_Shutdown 0x004B2250, World_Shutdown 0x004C5AA0 and QCube_Shutdown 0x004D1260 and moves the two exits themselves from abi/tail-call to safety/gate-fail. A generic rule without the register would have accepted 15 tail-call bodies and activated 5 (CoreTask_Init and Lightmap_UploadRef are left refused because no fixture can drive their callee chains)."
+   },
+   "records": {
+    "Texture_Shutdown": {
+     "address": "0x004B2250",
+     "reason": "unsafe-callee-abi",
+     "rule": "tail-call-exit register: D3DTex_Unregister ends in `jmp 0x4C1780` and is accepted as a call-plus-return",
+     "measured": "activated by this rule change only: 2308 -> 2311 active and 30 -> 28 tail-call rejections, one standalone bridge run each way on IGI.EXE at adfa484be",
+     "test": "tests/native/test_Texture_Shutdown.py"
+    },
+    "World_Shutdown": {
+     "address": "0x004C5AA0",
+     "reason": "unsafe-callee-abi",
+     "rule": "tail-call-exit register: TaskEvent_UnmapSlot ends in `jmp 0x4014B0` and is accepted as a call-plus-return",
+     "measured": "activated by this rule change only: 2308 -> 2311 active and 30 -> 28 tail-call rejections, one standalone bridge run each way on IGI.EXE at adfa484be",
+     "test": "tests/native/test_World_Shutdown.py"
+    },
+    "QCube_Shutdown": {
+     "address": "0x004D1260",
+     "reason": "unsafe-callee-abi",
+     "rule": "tail-call-exit register: TaskEvent_UnmapSlot ends in `jmp 0x4014B0` and is accepted as a call-plus-return",
+     "measured": "activated by this rule change only: 2308 -> 2311 active and 30 -> 28 tail-call rejections, one standalone bridge run each way on IGI.EXE at adfa484be",
+     "test": "tests/native/test_QCube_Shutdown.py"
+    }
+   },
+   "rejected_by_this_rule": []
+  },
+  {
+   "rule": "stack-frame pseudo-locals: the generator backs Ghidra stackBytes arrays with guest scratch memory when every use is address-only (tools/generate_sources.py rewrite_stack_frame_pseudo_locals); the bridge accepts the backed declaration and keeps refusing a pseudo-local read through a recovered field offset",
+   "branch": "bridge/stack-frame-pseudo-locals",
+   "activating": true,
+   "measured_with": "two standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at 75dce3155, base and head; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json; the head run applied rewrite_stack_frame_pseudo_locals to the committed sources",
+   "measurement": {
+    "commit": "75dce3155",
+    "active_before": 2492,
+    "active_after": 2527,
+    "delta": 35,
+    "stack_frame_pseudo_locals_before": 459,
+    "stack_frame_pseudo_locals_after": 295,
+    "rewritten_sources": 254,
+    "conclusion": "the pass rewrote 254 sources (uint8_t and uint32_t stackBytes arrays whose uses are address-only). 35 bodies cleared every bridge stage and activated, 30 of them the deactivate/remove-symbols handlers whose 0xc0/0x80 byte buffers are now guest scratch; the other 219 rewritten bodies stayed rejected on their next blocker (uses-CodePointer, uses-float-double, gate-fail, ...). Bodies whose pseudo-local is addressed through a recovered field offset (name + off, &name, sizeof name, scalar cast) are not rewritten and are still refused."
+   }
+  },
+  {
+   "rule": "float/double scalar parameter marshalling: a scalar float or double parameter is passed by value in its 4- or 8-byte stack slot (caller-cleaned) and the trampoline bit-copies the slot into the host value; a body that instead casts the parameter to an integer is refused as float-param-converted-to-int",
+   "branch": "bridge/float-param-marshal",
+   "activating": true,
+   "measured_with": "standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01, base and head, on the same tree; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "484807ef4",
+    "active_before": 2539,
+    "active_after": 2540,
+    "delta": 1,
+    "unsafe_param_type_before": 15,
+    "unsafe_param_type_after": 2,
+    "float_param_converted_to_int_after": 12,
+    "conclusion": "one native activates with a body that stores the float slot bits (Anim_SetTime); the twelve bodies that converted their float parameter to an integer are refused rather than activated"
+   }
+  },
+  {
+   "rule": "call-arity drop: a caller named in tools/call_arity_drop_verified.txt may drop the pure trailing arguments a callee with fewer declared parameters never reads (retail pushes them for a cdecl callee and cleans them itself)",
+   "branch": "bridge/call-arity-drop",
+   "activating": true,
+   "measured_with": "standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01, same tree, before and after; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "ca0399103",
+    "active_before": 2578,
+    "active_after": 2580,
+    "delta": 2,
+    "conclusion": "the register gates the rule per caller; two callers carry a differential test and a register row"
+   }
+  },
+  {
+   "rule": "non-active callee trampoline argument width and caller marshalling: a trampoline declares the promoted host type of each recovered parameter, active callers cast every argument to that type, and narrow parameters zero-extend from 32 bits",
+   "branch": "fix/trampoline-call-abi",
+   "activating": false,
+   "measured_with": "standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 on the same tree before and after; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "22533d56d",
+    "active_before": 2862,
+    "active_after": 2862,
+    "delta": 0,
+    "conclusion": "this rule changes only the host/trampoline calling convention for the existing active bodies; no native enters or leaves the active set. It fixes the AlarmLight_Destroy -> Explosion_Spawn call into guest Explosion_New, which passed a host pointer into the burn argument"
+   }
+  },
+  {
+   "rule": "pointer-return conversion: a wrapper whose native has a pointer return type returns the guest address through igi_guest_addr() instead of casting the call result straight to uint32_t",
+   "branch": "bridge/pointer-return-conversion",
+   "activating": false,
+   "measured_with": "standalone bridge runs on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01, base and head on the same tree; the active set is the 2,862 meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "22533d56d",
+    "active_before": 2862,
+    "active_after": 2862,
+    "delta": 0,
+    "pointer_returning_wrappers_converted": 291,
+    "conclusion": "this rule change activates nothing: the active set, rejection counts, and catalog are unchanged, and 291 pointer-returning wrappers emit the explicit igi_guest_addr conversion"
+   }
+  },
+  {
+   "rule": "non-active callee trampoline float/double marshalling: a promoted float parameter forwards its IEEE bits, a double fills two 32-bit guest slots, and active callers cast float/double arguments to the promoted double type",
+   "branch": "fix/trampoline-float-marshalling",
+   "activating": false,
+   "measured_with": "standalone bridge run on IGI.EXE dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01 at c80abe2f5; the active set is the meta rows of src_dispatch.c and the rejected set is src_native_rejections.json",
+   "measurement": {
+    "commit": "c80abe2f5",
+    "active_before": 2861,
+    "active_after": 2861,
+    "delta": 0,
+    "trampolines_after": 189,
+    "conclusion": "this rule changes only how an already-generated trampoline encodes float/double parameters and how its active caller casts them; no active body calls a non-active callee with a float/double value today, so the active set, rejection breakdown, and committed src/ bodies are unchanged"
    }
   }
  ]

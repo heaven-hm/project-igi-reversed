@@ -17,13 +17,14 @@
 
 ParamTable * ParamTable_New(int intValue)
 {
+  rt_native_method_enter(0x004F1950u, "ParamTable_New", 1u, (uint64_t)(uint32_t)(intValue));
   int32_t max = (int32_t)(intValue);
   uint32_t * alloc;
 
   alloc = ((uint32_t *)igi_ptr((uintptr_t)(Mem_Alloc(max * 0x10 + 0xc,4))));
   alloc[1] = max;
   *alloc = 0;
-  alloc[2] = alloc + 3;
-  return ((ParamTable *)igi_ptr((uintptr_t)(igi_guest_ptr((uint32_t)(0)))));
+  alloc[2] = (uint32_t)igi_guest_addr((const void *)(alloc + 3));
+  return ((ParamTable *)igi_ptr((uintptr_t)(alloc)));
 
 }

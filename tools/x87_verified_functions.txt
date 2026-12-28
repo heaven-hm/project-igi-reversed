@@ -12,13 +12,234 @@
 # docs/X87_SUPPORT.md must translate every x87 instruction in the function.
 #
 # Format: address name source  # x87: instruction forms exercised
+0x00498460 FPU_SetTruncate src/misc/FPU_SetTruncate.c  # x87: wait, fnstcw m16, fldcw m16
 0x004B3320 Vec3d_IsZero src/core/Vec3d_IsZero.c  # x87: fld m64, fcomp m64, fnstsw (C3 test only)
 0x004B3360 Vec3d_Equal src/core/Vec3d_Equal.c  # x87: fld m64, fcomp m64, fnstsw (C3 test only)
 0x0051EE80 MipMapControl_Create src/misc/MipMapControl_Create.c  # x87: fld m32, fstp m32 (same value)
-# 0x0048F530 AppMain_WinMain is deliberately ABSENT. Its fld m32 / fistp m64 pair is proven
-#   in isolation (tests/test_x87_pair_appmain_winmain.py, 46 cases) but the function is not a
-#   clean x87 promotion candidate: the flow analysis cannot prove the x87 stack across its
-#   `call 0x00498460` sites, so its stack_summary stays unproven; and it can never satisfy the
-#   contract this list states above, because a process entry point has no passing
-#   igi1-versus-oracle differential in tests/test_x87_native_batch.py. Its record is
-#   ENTRY_POINT_BLOCKED in docs/c11_native_independent_review.json.
+# 0x0048F530 AppMain_WinMain is deliberately ABSENT, and it cannot be added: a process entry
+#   point has no passing igi1-versus-oracle differential in tests/test_x87_native_batch.py,
+#   which is this list's contract. Its local x87 facts *are* proven -- the x87 stack summary is
+#   0 with no static conflict, and the two instructions are fld m32 at 0x0048F7F5 (depth 0 to 1)
+#   and fistp m64 at 0x0048F7F9 (depth 1 to 0), measured by tools/recomp/x87_matrix.py and
+#   proven in isolation by tests/test_x87_pair_appmain_winmain.py. What the flow analysis cannot
+#   prove is `fpu_proven` for the entry point, and that is a property of its 20 unproven call
+#   sites -- 8 indirect (`call [reg]`, no static target) and 12 direct into 8 callees that contain
+#   no x87 instruction at all -- not of anything x87 in this body: both `call 0x00498460` sites
+#   report proven=True, delta=0. An earlier version of this comment blamed those two sites, which
+#   was wrong and is recorded here so the error is not repeated: a wrong reason in a register is
+#   worse than a missing one. Its record is ENTRY_POINT_BLOCKED in
+#   docs/c11_native_independent_review.json, and tools/x87_entry_point_natives.txt carries the
+#   allowance that lets the `abi` stage accept this function's x87 use without promoting it.
+0x00419800 BackgroundFX_Run src/fx/BackgroundFX_Run.c  # x87: fld m32, fadd m32, fstp m32
+0x0043C2B0 ExplodeMagicObj_Hit src/fx/ExplodeMagicObj_Hit.c  # x87: fld m32, fadd m32, fstp m32
+0x004D6550 BoneObj_UpdateAnimDirection src/anim/BoneObj_UpdateAnimDirection.c  # x87: fld m32, fcomp m32, fnstsw
+0x00498410 OffscreenBuffer_SetTarget src/render/OffscreenBuffer_SetTarget.c  # x87: fild m32, fstp m32
+0x0052B630 CubeModifier_GetInfo src/fx/CubeModifier_GetInfo.c  # x87: fild m32, fmul m32, fstp m32
+0x0052BE70 DiscardTerrainArea_GetInfo src/discardterrainarea/DiscardTerrainArea_GetInfo.c  # x87: fild m32, fstp m32
+0x0052C510 DiscardTerrain_GetInfo src/discardterrain/DiscardTerrain_GetInfo.c  # x87: fild m32, fstp m32
+0x00453040 NodeGrid_GetSize src/nodegrid/NodeGrid_GetSize.c  # x87: fld m32, fmul m32, fistp m64
+0x004894B0 LevelFlow_GetTicksLeft src/core/LevelFlow_GetTicksLeft.c  # x87: fld m32, fmul m32, fistp m64
+0x004D7040 Anim_GetLengthTicks src/anim/Anim_GetLengthTicks.c  # x87: fld m32, fistp m64
+0x00428A00 Missile_SteerKeyboard src/vehicle/Missile_SteerKeyboard.c  # x87: fild m32, fstp m32
+0x00408420 HumanPlayer_CheckDeath src/human/HumanPlayer_CheckDeath.c  # x87: fld m32, fcomp m32, fnstsw
+0x00463770 Human_ApplyGravity src/human/Human_ApplyGravity.c  # x87: fld m32, fmul m32, fstp m32, fld m32, fsub m32
+0x004EDAA0 LODSettings_Changed src/render/LODSettings_Changed.c  # x87: fld m32, fmul m32, fstp m32
+0x0046ABE0 ComputerMenu_Create src/menu/ComputerMenu_Create.c  # x87: fild m32, fmul m32, fstp m32
+0x004A26C0 BandFilter_FillSolid src/fx/BandFilter_FillSolid.c  # x87: fld m32, fmul m32, fistp m64
+0x004A2600 BandFilter_FillStripes src/fx/BandFilter_FillStripes.c  # x87: fld m32, fmul m32, fistp m64
+0x004105C0 HumanPlayer_UpdateBodyInput src/human/HumanPlayer_UpdateBodyInput.c  # x87: fld m32, fcomp m32, fnstsw
+0x00410700 HumanPlayer_UpdateWeaponInput src/human/HumanPlayer_UpdateWeaponInput.c  # x87: fld m32, fcomp m32, fnstsw
+0x00456CF0 SoldierRPG_UpdateInput src/human/SoldierRPG_UpdateInput.c  # x87: fld m32, fcomp m32, fnstsw, fld m32, fistp m64
+# --- x87 batch 3 (2026-12-24) ---
+0x004EABD0 SoundDefGraph_SetVolume src/sound/SoundDefGraph_SetVolume.c  # x87: fld m32, fcomp m32, fnstsw
+0x004E8B20 SoundDefSound_SetVolume src/sound/SoundDefSound_SetVolume.c  # x87: fld m32, fcomp m32, fnstsw
+0x005320D0 TransparencyList_Compare src/transparencylist/TransparencyList_Compare.c  # x87: fld m32, fcomp m32, fnstsw
+0x004422B0 SCameraLens_Hit src/scameralens/SCameraLens_Hit.c  # x87: fld m32, fadd m32, fst m32, fcomp m32, fnstsw
+0x00481E60 ExplodeObject_HitHandler src/fx/ExplodeObject_HitHandler.c  # x87: fld m32, fadd m32, fst m32, fcomp m32, fnstsw
+0x00519220 Water_GetInfo src/fx/Water_GetInfo.c  # x87: fild m32, fadd st, fstp m32
+0x00411300 HumanPlayer_FadeHitFlash src/human/HumanPlayer_FadeHitFlash.c  # x87: fld m32, fcomp m32, fnstsw, fsub m32, fst m32
+# --- x87 batch 4 (2026-12-24) ---
+0x00411350 HumanPlayer_FadeFlash src/human/HumanPlayer_FadeFlash.c  # x87: fld m32, fcomp m32, fnstsw, fsub m32, fstp m32
+0x00426260 CarAI_GetPedals src/vehicle/CarAI_GetPedals.c  # x87: fld m32, fmul m32, fsubr m32, faddp st, fstp m32, fcomp m32, fnstsw, fcomp m64
+0x004D63B0 BoneObj_FadeSelectCB src/anim/BoneObj_FadeSelectCB.c  # x87: fld m32, fadd m32, fcom m32, fst m32, fdiv m32, fsubr m32, fstp m32
+0x004647D0 HumanView_WeaponAtTarget src/human/HumanView_WeaponAtTarget.c  # x87: fld m32, fcomp m32, fnstsw
+0x00518AB0 Water_PostDraw src/fx/Water_PostDraw.c  # x87: fld m32, fstp m64 (exact widening store)
+0x00518B00 Water_PushLevel src/fx/Water_PushLevel.c  # x87: fld m32, fstp m64 (exact widening store)
+0x00518B40 Water_PopLevel src/fx/Water_PopLevel.c  # x87: fld m32, fstp m64 (exact widening store)
+# --- x87 batch 5 (2026-12-24) ---
+0x0046F9D0 AIStationaryGun_Clamp src/ai/AIStationaryGun_Clamp.c  # x87: fld m32, fcompp, fnstsw, fchs, fcomp st, fcomp m64
+0x004EE1B0 PhysicsObjType_GetSize src/physics/PhysicsObjType_GetSize.c  # x87: fld m32, fcomp m32, fnstsw
+0x0042EC30 Car_ApplyWheelDrop src/vehicle/Car_ApplyWheelDrop.c  # x87: fld m32, fsub m32, fstp m32
+0x004659E0 HumanTaskViewReset src/human/HumanTaskViewReset.c  # x87: fld m64, fptan, fstp st(0), fstp m32
+0x00420290 SlideBar_GetPos src/menu/SlideBar_GetPos.c  # x87: fild m32, fmul m64, fadd m64, fistp m64
+0x004202D0 SlideBar_SetPos src/menu/SlideBar_SetPos.c  # x87: fild m32, fadd m32, fidiv m32, fstp m64
+0x004FDCD0 Particle2D_GetCenter src/fx/Particle2D_GetCenter.c  # x87: fld m64, fadd m64, fstp m64, fmul m64
+0x004FE610 Particle2D_Translate src/fx/Particle2D_Translate.c  # x87: fld m64, fadd m64, fstp m64
+0x004FC7B0 PhysicsObj_IsResting src/physics/PhysicsObj_IsResting.c  # x87: fld m32, fcomp m32, fnstsw, fmul, faddp, fstp
+0x00469D00 ComputerMap_LookAt src/menu/ComputerMap_LookAt.c  # x87: fld m32, fmul m32, fstp m32, fadd m64, fstp m64
+0x00498000 TransContext_ProjectView src/render/TransContext_ProjectView.c  # x87: fld m32, fdivr m64, fmul m32, fadd m32, fstp m32
+0x004ECF80 Body_GetPointVelocity src/human/Body_GetPointVelocity.c  # x87: fld m32, fmul m32, fsubp, fstp m32, fadd m32
+0x004F8EF0 TerrainLightMap_SetDrawInfo src/world/TerrainLightMap_SetDrawInfo.c  # x87: fild m32, fdivr m32, fmul m32, fstp m32, fsubr m64
+# --- x87 batch 7 (2026-12-24) ---
+0x004748B0 StationaryGun_Clamp src/world/StationaryGun_Clamp.c  # x87: fld m32, fmul m32, fcomp st, fnstsw, fchs, fcomp m64
+0x00498140 Offscreen_ClipWindow src/offscreen/Offscreen_ClipWindow.c  # x87: fld m32, fcomp m32, fnstsw, fild m32, faddp st, fstp m32
+0x00497F20 TransContext_Project src/render/TransContext_Project.c  # x87: fld m64, fsub m64, fld m32, fmul m32, faddp, fstp m32, fdivr m64
+0x00470EC0 View_Project src/misc/View_Project.c  # x87: fld m64, fsub m64, fld m32, fmul m32, faddp, fstp m32, fcom m32
+0x004F6FE0 RainObj_IsCameraOutside src/fx/RainObj_IsCameraOutside.c  # x87: fld m64, fadd m64, fcomp m64, fmul m64, fsub m64, fstp m64
+0x004B2900 Vec2_Normalize src/core/Vec2_Normalize.c  # x87: fdivr m64, fmul, fstp m32
+0x004B29A0 Vec2d_Normalize src/core/Vec2d_Normalize.c  # x87: fdivr m64, fmull, fstpl
+0x004B3100 Vec3d_Normalize src/core/Vec3d_Normalize.c  # x87: fdivr m64, fmull, fstpl
+# --- x87 batch 10 (2026-12-25) ---
+0x004F70B0 RainObj_MoveDrops src/fx/RainObj_MoveDrops.c  # x87: fld m32, fadd m32, fst m32, fstp m32, fmul m32, fcompp, fnstsw
+# --- x87 batch 9 (2026-12-25) ---
+0x00497E60 TransContext_SetUnk5C src/render/TransContext_SetUnk5C.c  # x87: fld m32, fstp m32
+0x004A4FF0 LineFilter_SetLevel src/misc/LineFilter_SetLevel.c  # x87: fld m32, fstp m32
+0x004D2D30 BoneObj_SetFrameRate src/anim/BoneObj_SetFrameRate.c  # x87: fld m32, fdiv m32, fstp m32
+0x004B2C70 Vec3_RayPlane src/core/Vec3_RayPlane.c  # x87: fld m32, fmul, faddp, fdivr, fsub, fstp
+0x00446470 Door_FindNearest src/world/Door_FindNearest.c  # x87: fld m64, fsub m64, fmul, faddp
+0x004B6F90 Text_GetRect src/menu/Text_GetRect.c  # x87: fld m32, fstp m32, fild/fistp
+0x004D0970 Mesh3D_GetVertex src/render/Mesh3D_GetVertex.c  # x87: fld m32, fmul, fstp m32
+0x004D0A50 Mesh3D_GetWorldVertex src/render/Mesh3D_GetWorldVertex.c  # x87: fld m32, fmul, faddp, fstp m64
+0x005251D0 Line2_Intersect src/misc/Line2_Intersect.c  # x87: fld m32, fmul, fadd, fstp m32
+# --- x87 batch 10 (2026-12-25) ---
+0x004B3C20 Matrix_SetScale src/core/Matrix_SetScale.c  # x87: fld m32, fstp m32
+0x004BDA30 Qvm_PushFloat src/qtask/Qvm_PushFloat.c  # x87: fld m32, fstp m32
+0x00405010 Config_GetActivePlayerProfileIndex src/config/Config_GetActivePlayerProfileIndex.c  # x87: fild m32, fstp m64
+0x004FD4E0 Particle2D_GetLight src/fx/Particle2D_GetLight.c  # x87: fld m32, fmul, faddp, fstp m32
+0x00518E50 Water_TestPoints src/fx/Water_TestPoints.c  # x87: fld m64, fcomp, fadd, fld m32
+0x0052BF00 DiscardTerrain_CollQuery src/discardterrain/DiscardTerrain_CollQuery.c  # x87: fld m64, fcomp, fstp m64
+# --- x87 re-merged rows ---
+0x004D6580 Anim_SetSpeed src/anim/Anim_SetSpeed.c  # x87: fld m32, fmul m32, fstp m32
+0x0047B190 GunShot_AddBullet src/weapon/GunShot_AddBullet.c  # x87: fld m32, fmul m32, fstp m32
+0x004D4F60 BoneObj_InitAnimInst src/anim/BoneObj_InitAnimInst.c  # x87: fld m32, fchs, fstp m32
+0x004BE9A0 Qvm_OpPushF src/qtask/Qvm_OpPushF.c  # x87: fld m32, fstp m32
+0x00404BF0 Config_SoundOptionsGetMusic src/config/Config_SoundOptionsGetMusic.c  # x87: fild m32, fstp m64
+0x00404EB0 Config_SoundOptionsGetReverseStereo src/config/Config_SoundOptionsGetReverseStereo.c  # x87: fild m32, fstp m64
+0x00404A90 Config_SoundOptionsGetSoundsEffects src/config/Config_SoundOptionsGetSoundsEffects.c  # x87: fild m32, fstp m64
+0x00404D50 Config_SoundOptionsGetSpeech src/config/Config_SoundOptionsGetSpeech.c  # x87: fild m32, fstp m64
+0x00404340 Config_GameOptionsInputGetBloodEnabled src/config/Config_GameOptionsInputGetBloodEnabled.c  # x87: fild m32, fstp m64
+0x004049C0 Config_GraphicOptionsGetTransparency src/config/Config_GraphicOptionsGetTransparency.c  # x87: fild m32, fstp m64
+0x004054F0 Config_GetNumberOfPlayerProfiles src/config/Config_GetNumberOfPlayerProfiles.c  # x87: fild m32, fstp m64
+0x00488E50 LevelFlow_LevelFailed src/core/LevelFlow_LevelFailed.c  # x87: fild m32, fstp m64
+0x00403D90 Config_IsContentControlPasswordEnabled src/config/Config_IsContentControlPasswordEnabled.c  # x87: fild m64, fstp m64
+0x004057D0 Config_PlayerGetActiveMission src/config/Config_PlayerGetActiveMission.c  # x87: fild m32, fstp m64
+0x0044E740 AIFunction_GetScriptIntegerValue src/ai/AIFunction_GetScriptIntegerValue.c  # x87: fild m32, fstp m64
+0x00404710 Config_GraphicOptionsGetDevice src/config/Config_GraphicOptionsGetDevice.c  # x87: fild m32, fstp m64
+0x00465820 Human_GetEyePos src/human/Human_GetEyePos.c  # x87: fld m64, fadd m64, fstp m64
+0x00451380 HumanAI_GetTargetPos src/human/HumanAI_GetTargetPos.c  # x87: fld m64, fadd m64, fstp m64
+0x0040DEF0 HumanPlayer_ZiplineUpdate src/human/HumanPlayer_ZiplineUpdate.c  # x87: fld m32, fchs, fmul m32, faddp, fst m32, fld st, fstp m32
+0x00518A00 Water_PreDraw src/fx/Water_PreDraw.c  # x87: fld m32, fmul m32, fstp m32, fstp m64
+0x0051B0B0 SplinePathGuide_SetStart src/anim/SplinePathGuide_SetStart.c  # x87: fld m32, fadd m32, fmul m32, fcom m32, fnstsw, fsub m32, fdiv m32, fstp m32
+0x0046A200 ComputerMap_ClampCamera src/menu/ComputerMap_ClampCamera.c  # x87: fld m32, fmul m32, fstp m64, fld m64, fsub m64, fchs, fst m64, fcomp st, fnstsw, fld st, fadd m64
+0x004B7EA0 Script_IntValue src/script/Script_IntValue.c  # x87: fild m32, fstp m64
+0x004B7F00 Script_Bool8Value src/script/Script_Bool8Value.c  # x87: fild m32, fstp m64
+0x004B7F60 Script_Int16Value src/script/Script_Int16Value.c  # x87: fild m32, fstp m64
+0x004B8830 Script_ConstantValue src/script/Script_ConstantValue.c  # x87: fild m32, fstp m64
+# --- x87 batch 15 (2026-12-25) ---
+0x0045FE30 Human_DetectInfoHandler src/human/Human_DetectInfoHandler.c  # x87: double pointer forwarding
+# --- x87 batch 12 (2026-12-25) ---
+0x00411240 HumanPlayer_UpdateEarRinging src/human/HumanPlayer_UpdateEarRinging.c  # x87: fld m32, fsub m32, fcom m32, fst m32, fnstsw, fcomp m32
+0x00482C30 HumanCamera_ThirdPersonControlInput src/human/HumanCamera_ThirdPersonControlInput.c  # x87: fld m32, fadd/fsub m32, fcomp m32, fstp m32
+0x00526150 Dirlight_AddVertexLight src/render/Dirlight_AddVertexLight.c  # x87: fld m32, fmul m32, faddp, fstp m32
+# --- x87 batch 11 (2026-12-25) ---
+0x0044E3F0 AIFunction_GetAlarmTriggerID src/ai/AIFunction_GetAlarmTriggerID.c  # x87: fild m32, fstp m64
+0x0044E430 AIFunction_GetAlarmControlID src/ai/AIFunction_GetAlarmControlID.c  # x87: fild m32, fstp m64
+0x0044E470 AIFunction_GetAlarmAccess src/ai/AIFunction_GetAlarmAccess.c  # x87: fild m32, fstp m64
+0x0044E4B0 AIFunction_GetGunnerID src/ai/AIFunction_GetGunnerID.c  # x87: fild m32, fstp m64
+0x004B3190 Vec3d_Cross src/core/Vec3d_Cross.c  # x87: fld m64, fmul m64, fsubp, fchs, fstp m64
+0x004D09E0 Mesh3D_GetModelVertex src/render/Mesh3D_GetModelVertex.c  # x87: fld m32, fmul m32, fstp m32
+0x004EDB60 ModelLODSettings_Changed src/render/ModelLODSettings_Changed.c  # x87: fld m32, fcomp m32, fnstsw, fmul m32, fstp m32
+0x00497680 Scene_SetRect src/render/Scene_SetRect.c  # x87: fld m32, fmul m32, fstp m32, fadd m32
+0x004FC870 Contact_Classify src/physics/Contact_Classify.c  # x87: fld m32, fmul m32, faddp, fld st, fstp m32, fcom m32, fnstsw, fcomp m32
+# --- x87 float batch 17 (2026-12-25) ---
+0x004F65E0 RainObj_FindCell src/fx/RainObj_FindCell.c  # x87: fld m32, fmul m32, fstp m32, fld m64, fsub m64, fabs, fcompp, fnstsw
+0x004F7C20 RainObj_IsCameraCellVisible src/fx/RainObj_IsCameraCellVisible.c  # x87: fld m32, fmul m32, fstp m32, fabs, fcompp, fnstsw
+0x0052E180 WaterMesh_Light src/fx/WaterMesh_Light.c  # x87: fld m32, fmul m32, fst m32, fstp m32, fcomp m32, fdivr, fsqrt, faddp, fnstsw
+0x00429EF0 Missile_CopyParts src/vehicle/Missile_CopyParts.c  # x87: fld m32, fchs, fstp m32
+# --- x87 batch 12 proj30 (2026-12-25) ---
+0x004E90C0 FadeOut_SetRect src/fadeout/FadeOut_SetRect.c  # x87: fld m32, fstp m32
+0x0045C700 Soldier_DieRun src/human/Soldier_DieRun.c  # x87: fld m64, fadd m64, fstp m64
+0x00456920 SoldierRPG_DieUpdate src/human/SoldierRPG_DieUpdate.c  # x87: fld m64, fadd m64, fstp m64
+0x004547B0 SoldierFemale_DieUpdate src/human/SoldierFemale_DieUpdate.c  # x87: fld m64, fadd m64, fstp m64
+0x00459680 SoldierPistol_DieUpdate src/human/SoldierPistol_DieUpdate.c  # x87: fld m64, fadd m64, fstp m64
+0x0049A3C0 PolyList_Render src/render/PolyList_Render.c  # x87: fld m64, fsub m64, fld m32, fmul st, faddp, fstp m32
+0x00483390 HumanCamera_MovementControlInput src/human/HumanCamera_MovementControlInput.c  # x87: fld m32, fsub/fadd m32, fmul m32, fcomp m32, fstp m32
+# --- vehicle read-keys batch 1 (2026-12-25) ---
+0x0042F8A0 Car_ReadKeys src/vehicle/Car_ReadKeys.c  # x87: fild m32, fstp m32, fld m32, fsub m64, fld m64, fcomp st(1), fnstsw, fstp st(0), fadd m64
+0x00434A80 Plane_ReadKeys src/vehicle/Plane_ReadKeys.c  # x87: fild m32, fstp m32, fld m32, fsub m64, fld m64, fcomp st(1), fnstsw, fstp st(0), fadd m64
+0x00432C10 Heli_ReadKeys src/vehicle/Heli_ReadKeys.c  # x87: fild m32, fstp m32, fld m32, fsub m64, fld m64, fcomp st(1), fnstsw, fstp st(0), fadd m64
+# --- unsupported-token batch 18 (2026-12-25) ---
+0x00472CA0 Spas12_Create src/misc/Spas12_Create.c  # unsupported-token: indirect call via guest code pointer
+0x00413C80 Weapon_GetType src/weapon/Weapon_GetType.c  # unsupported-token: indirect call via guest code pointer
+# --- x87 float batch 18 fptan (2026-12-25) ---
+0x004732F0 Gun_ReadZoomArg src/weapon/Gun_ReadZoomArg.c  # x87: fild m32, fmul m32, fptan, fstp st, fstp m32
+0x00470CE0 Binocular_ParseArg src/camera/Binocular_ParseArg.c  # x87: fild m32, fmul m32, fptan, fstp st, fstp m32
+# --- x87 batch 13 proj30 (2026-12-25) ---
+0x0040F100 HumanPlayer_WeaponDryFireRun src/human/HumanPlayer_WeaponDryFireRun.c  # x87: fld m32, fcomp m32, fnstsw
+0x0040E3C0 HumanPlayer_BodyComputerRun src/human/HumanPlayer_BodyComputerRun.c  # x87: fld m32, fcomp m32, fnstsw
+0x0040CAE0 HumanPlayer_Use33Update src/human/HumanPlayer_Use33Update.c  # x87: fld m32, fcomp m32, fnstsw
+0x0045C9B0 Soldier_MountRun src/human/Soldier_MountRun.c  # x87: fld m32, fcomp m32, fnstsw
+0x0051B2C0 SplinePathGuide_ParamsChanged src/anim/SplinePathGuide_ParamsChanged.c  # x87: fld m32, fcomp m32, fnstsw, fst m32, fstp m32
+0x0044E860 AIFunction_IsEventBehind src/ai/AIFunction_IsEventBehind.c  # x87: fld m64, fsub m64, fld m32, fmul st, faddp, fcomp m64, fnstsw
+# --- unsupported-token batch 19 (2026-12-25) ---
+0x004C3110 Qvm_ProcessRigidObject src/qtask/Qvm_ProcessRigidObject.c  # unsupported-token: subpiece string copy
+# --- x87 float batch 19 (2026-12-25) ---
+0x0052D350 SkyDome_SetAngle src/fx/SkyDome_SetAngle.c  # x87: fld m32, fstp m32
+0x004659B0 HumanView_SetDip src/human/HumanView_SetDip.c  # x87: fld m32, fstp m32
+0x004647A0 HumanView_SetWeaponAngles src/human/HumanView_SetWeaponAngles.c  # x87: fld m32, fstp m32
+0x0046B7D0 ComputerButtonItem_SetPos src/menu/ComputerButtonItem_SetPos.c  # x87: fld m32, fstp m32
+0x00499FA0 Rain_SetAlpha src/fx/Rain_SetAlpha.c  # x87: fld m32, fmul m32, fistp m64
+# --- x87 float batch 20 (2026-12-25) ---
+0x00464770 HumanView_SetWeaponTarget src/human/HumanView_SetWeaponTarget.c  # x87: fld m32, fstp m32
+0x00498040 TransContext_ScaleSize src/render/TransContext_ScaleSize.c  # x87: fld m32, fdivr m64, fld m32, fmul m32, fmul st, fstp m32
+0x00470F70 View_ScaleSize src/misc/View_ScaleSize.c  # x87: fld m32, fdivr m64, fld m32, fmul m32, fmul st, fstp m32
+0x004B4660 Quat_SetAxisAngle src/misc/Quat_SetAxisAngle.c  # x87: fld m32, fmul m32, fsin, fmul m32, fstp m32, fcos, fstp m32
+0x004B3B60 Matrix_SetRotX src/core/Matrix_SetRotX.c  # x87: fld m32, fsin, fcos, fstp m32, fchs
+0x004B3BA0 Matrix_SetRotY src/core/Matrix_SetRotY.c  # x87: fld m32, fsin, fcos, fstp m32, fchs
+# --- x87 batch 14 proj30 (2026-12-25) ---
+0x004F9770 Graph_GetNodePos src/graph/Graph_GetNodePos.c  # x87: fld m64, fadd m64, fstp m64, fst m64, fld m32, fmul st, fmul m64, faddp
+0x004F92E0 Graph_GetWorldPos src/graph/Graph_GetWorldPos.c  # x87: fld m32, fmul m64, faddp, fstp m64, fld m64, fadd m64
+0x004F93B0 Graph_SetWorldPos src/graph/Graph_SetWorldPos.c  # x87: fld m64, fsub m64, fld m32, fmul st, faddp, fstp m64
+0x0048A340 Human_GetBonePos src/human/Human_GetBonePos.c  # x87: fld m32, fmul m32, faddp, fstp m32, fadd m32
+0x00437AD0 Smoke_Move src/fx/Smoke_Move.c  # x87: fld m32, fmul m64, faddp, fstp m64, fld m64, fadd m64
+0x0051D8F0 FlatWater_ParamsChanged src/flatwater/FlatWater_ParamsChanged.c  # x87: fld m32, fadd m32, fstp m32, fild m32, fdivr m32, fmul m32, fld m32, fcomp m32, fnstsw
+# --- x87 batch 15 proj30 (2026-12-25) ---
+0x004260C0 CarAI_IsNear src/vehicle/CarAI_IsNear.c  # x87: fld m64, fsub m64, fmul st, faddp, fcomp m64
+0x0046A970 ComputerMap_InBounds src/menu/ComputerMap_InBounds.c  # x87: fld m32, fmul m32, fmul m32, fld m64, fchs, fcom, fcomp m64
+0x004F4940 CutScene_UnwrapAngles src/cutscene/CutScene_UnwrapAngles.c  # x87: fld m32, fcomp m32, fsub m32, fadd m32
+0x004D3160 BoneObj_LerpVec src/anim/BoneObj_LerpVec.c  # x87: fld m32, fsub m32, fmul m32, fstp m32, fadd m32
+0x004A2800 BandFilter_SetColor src/fx/BandFilter_SetColor.c  # x87: fld m32, fcomp m32, fstp m32
+0x0050FD20 TerrainMesh_SetFog src/render/TerrainMesh_SetFog.c  # x87: fld m32, fcomp m32, fstp m32
+0x004B3BE0 Matrix_SetRotZ src/core/Matrix_SetRotZ.c  # x87: fld m32, fsin, fcos, fstp m32, fchs
+0x004192E0 BackgroundFX_SetTransform src/fx/BackgroundFX_SetTransform.c  # x87: fld m32, fmul m32, fcos, fsin, fstp m32
+0x004EC5E0 Body_SetMass src/human/Body_SetMass.c  # x87: fld m32, fdiv m32, fstp m32
+0x004ECED0 Body_SetBox src/human/Body_SetBox.c  # x87: fld m32, fmul m32, fadd, fstp m32
+# --- x87 batch 16 proj30 (2026-12-25) ---
+0x00530F20 ParticleSystem_IsVisible src/fx/ParticleSystem_IsVisible.c  # x87: fld m64, fsub m64, fld m32, fmul st, faddp, fstp m32, fcomp m32, fchs
+0x0051A370 SplinePath_GetTangent src/anim/SplinePath_GetTangent.c  # x87: fld m32, fmul m32, fsub, fadd m32, fld m64, fmul m64, fstp m32
+0x0040DFC0 HumanPlayer_BodyLeanRun src/human/HumanPlayer_BodyLeanRun.c  # x87: fld m32, fcomp m32, fild m32, fdivr, fsub m32, fadd m32, fchs
+0x004D4DC0 BoneObj_AnimCollectEvents src/anim/BoneObj_AnimCollectEvents.c  # x87: fld m32, fcomp m32, fcom m32
+0x0052FBA0 WaterMesh_SetEdgeFlags src/fx/WaterMesh_SetEdgeFlags.c  # x87: fld m64, fcomp m64, fld m64, fadd m64
+0x004B2D90 Vec3_TriangleCoords src/core/Vec3_TriangleCoords.c  # x87: fld m32, fmul m32, fsub m32, fdiv m32, fcomp m32, fchs
+# --- unsupported-token batch 21 (2026-12-25) ---
+0x004201E0 SlideBar_NewVertical src/menu/SlideBar_NewVertical.c  # unsupported-token: subpiece string copy
+# --- x87 batch 17 proj30 (2026-12-25) ---
+0x0045C0C0 Soldier_FireRun src/human/Soldier_FireRun.c  # x87: fld m32, fcomp m32
+0x00458EB0 SoldierPistol_State22Update src/human/SoldierPistol_State22Update.c  # x87: fld m32, fcomp m32
+0x00409C90 HumanState_Update10 src/human/HumanState_Update10.c  # x87: fld m32, fcomp m32
+0x0045F580 Human_LinesHitBounds src/human/Human_LinesHitBounds.c  # x87: fld m64, fsub m64, fld m32, fmul st, fsub m32, fcomp m32
+0x004D4840 BoneObj_AnimPositionCB src/anim/BoneObj_AnimPositionCB.c  # x87: fld m32, fcomp m32, fadd m32, fsub m32, fmul m32
+0x00409E80 HumanState_Update11 src/human/HumanState_Update11.c  # x87: fld m32, fcomp m32
+# --- x87 batch 18 proj30 (2026-12-26) ---
+0x00518130 Hermite_Init src/misc/Hermite_Init.c  # x87: fld m64, fmul m64, fadd st(0), st(1), fsubp st(1)
+0x00531200 PointLightObj_Push src/misc/PointLightObj_Push.c  # x87: single-precision range argument forwarded to Light_PushPoint
+0x0052CE90 SkyDome_Color src/fx/SkyDome_Color.c  # x87: fld m32, fsub m32, fmul m32, fadd m32, fistp qword
+0x004E7030 SoundGraph_Eval src/sound/SoundGraph_Eval.c  # x87: fld m32, fcomp m64, fmul m32, fistp qword
+0x004E5BA0 CellMask_TestRect src/ai/CellMask_TestRect.c  # x87: fld m32, fadd m32, fistp qword
+0x00414A60 Matrix_SetYAxis src/core/Matrix_SetYAxis.c  # x87: fld m32, fmul m32, fsubp, fsqrt, fdivr, fchs
+# --- unsupported-token batch 22 (2026-12-25) ---
+0x00488000 GuardGenerator_Spawn src/ai/GuardGenerator_Spawn.c  # unsupported-token: subpiece event pointer
+0x004B45A0 Quat_SetEuler src/misc/Quat_SetEuler.c  # x87: fld m32, fmul m32, fsin, fcos, fmul m32, fstp m32
+0x004B3EF0 Matrix_SetAxisAngle src/core/Matrix_SetAxisAngle.c  # x87: fld m32, fmul m32, fsin, fcos, fstp m32
+# --- x87 batch 19 proj30 (2026-12-26) ---
+0x005042B0 AreaActivate_Contains src/world/AreaActivate_Contains.c  # x87: fld m64, fsub m64, fmul m32, faddp, fcomp m32

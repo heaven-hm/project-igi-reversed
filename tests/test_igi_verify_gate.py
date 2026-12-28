@@ -50,6 +50,30 @@ igi = _load_gate_module()
 # Fixtures
 # --------------------------------------------------------------------------- #
 
+def _write_live_state_corpus(root: Path) -> None:
+    from tools import live_state_trace as lst
+
+    rows = [
+        {"case_id": f"{index:04d}", "symbol": f"LiveTrace_Symbol{index % 8}",
+         "address": f"{0x00400000 + (index % 8):08X}", "module": "core",
+         "args": [index], "memory": [[0x00400000 + 0x1000 * (index % 8), "zero"]],
+         "expected": {"eax": index, "fcw": 0x037F},
+         "entry": {"esp": 0x017FF000, "registers": [0] * 8, "fcw": 0x037F,
+                   "ftop": 0, "fsw": 0, "x87": ""}}
+        for index in range(12)
+    ]
+    corpus = {
+        "schema": lst.SCHEMA,
+        "recorded": {"exe_sha256": lst.RETAIL_SHA256},
+        "page_pool": {},
+        "cases": rows,
+    }
+    lst.save_corpus(corpus, root / "tests" / "data" / "live_play_states.json.gz")
+    runner = root / "tests" / "test_live_state_trace.py"
+    runner.parent.mkdir(parents=True, exist_ok=True)
+    runner.write_text('"""hermetic replay-runner stub."""\n')
+
+
 def build_root(tmp: Path, *, row: str = DEFAULT_ROW, source_rel: str = DEFAULT_SOURCE,
                create_source: bool = True, with_loader: bool = True,
                manifest_name: str = MANIFEST_NAME) -> Path:
@@ -91,6 +115,10 @@ def build_root(tmp: Path, *, row: str = DEFAULT_ROW, source_rel: str = DEFAULT_S
         "# hermetic root: no active natives\n"
         "ceiling_active_untested\t0\n"
     )
+
+    # Satisfy the gate's live-state trace check for hermetic temp roots: a minimal
+    # valid corpus, its replay-runner file, and the symbols it names.
+    _write_live_state_corpus(tmp)
 
     # Satisfy the gate's required-regression registry for hermetic temp roots.
     reg_stub = tmp / "tests" / "native" / "test_VirModel_StrideRegression.py"
@@ -557,6 +585,115 @@ def test_a_test_id_row_with_no_cause_fails_the_static_scope(tmp_path):
     assert "tests.test_gate_probe::test_probe_is_skipped" in detail
     assert "no measured cause" in detail
     assert "golden_vector_debt.txt:2" in detail
+
+
+# --------------------------------------------------------------------------- #
+# Callee cleanup: an activation must declare the cleanup retail performs
+#
+# `AppMain_WinMain` is `ret 0x10` in retail and was declared with three parameters and no
+# `__stdcall`, and nothing refused it: the bridge checks `ret imm16 == 4 x params` only when the
+# marker is already present, and `stdcall_validation` iterates what the bridge *rejected* at
+# `stdcall-ret-imm`, so a function refused earlier never reached it. These cases drive the activation
+# path itself, using that function's real retail bytes.
+# --------------------------------------------------------------------------- #
+
+APPMAIN_SIGNATURE_CDECL_3 = "uint32_t AppMain_WinMain(HINSTANCE param1, uint32_t param2, uint32_t param3)"
+APPMAIN_SIGNATURE_STDCALL_4 = (
+    "uint32_t __stdcall AppMain_WinMain(HINSTANCE param1, uint32_t param2, uint32_t param3, int param4)"
+)
+APPMAIN_ROW = (
+    "AppMain_WinMain\t0x0048F530\tstdcall:0x10\tc2 10 00 at 0x0048F8DE -- ret 0x10 at the retail tail\n"
+)
+
+
+def _abi_cleanup_tree(tmp_path: Path, signature: str, register_body: str | None):
+    """A tree whose *diff* activates AppMain_WinMain, with a declaration and an optional record."""
+    man = build_root(tmp_path)
+    symbols = tmp_path / "symbols"
+    symbols.mkdir(exist_ok=True)
+    (symbols / "symbols.tsv").write_text(
+        f"0048F530\tAppMain_WinMain\t{signature}\tcore\tPASS\t5/6\tcallgraph\t0.800\t"
+        "FX_Igimutex\tAppMain_WinMain\tus-multisignal-verified\n"
+        + "\n".join(
+            f"{0x00400000 + index:08X}\tLiveTrace_Symbol{index}\t"
+            f"void LiveTrace_Symbol{index}(void)\tcore"
+            for index in range(8))
+        + "\n"
+    )
+    source = tmp_path / "src" / "core" / "AppMain_WinMain.c"
+    source.parent.mkdir(parents=True, exist_ok=True)
+    source.write_text("/* decompiled function 0048F530 */\nint AppMain_WinMain(void) { return 0; }\n")
+    if register_body is not None:
+        (tmp_path / "tools" / "abi_cleanup_evidence.txt").write_text("# register\n" + register_body)
+    _git_repo(tmp_path, {})
+    source.write_text(
+        "/* decompiled function 0048F530 */\n"
+        "int AppMain_WinMain(void) {\n"
+        "  rt_native_method_enter(0x0048F530u, \"AppMain_WinMain\", 3u);\n"
+        "  return 0;\n"
+        "}\n"
+    )
+    _commit(tmp_path, "activate AppMain_WinMain")
+    return man
+
+
+def test_an_activation_whose_declaration_ignores_ret_0x10_fails(tmp_path):
+    """The real case: retail pops four dwords, the declaration names three arguments and cdecl."""
+    man = _abi_cleanup_tree(tmp_path, APPMAIN_SIGNATURE_CDECL_3, APPMAIN_ROW)
+    proc, data = run_cli(
+        tmp_path, "--scope", "static",
+        "--exe", "/nonexistent/IGI.EXE", "--igi1", "/nonexistent/igi1",
+        "--base-ref", "HEAD~1", "--manifests", str(man),
+    )
+    assert proc.returncode == 1, proc.stdout + proc.stderr
+    check = find_check(data, "callee_cleanup")
+    assert check["status"] == "FAIL"
+    assert "ret 0x10" in check["detail"]
+    assert "AppMain_WinMain" in check["detail"]
+
+
+def test_an_activation_whose_declaration_describes_ret_0x10_passes(tmp_path):
+    man = _abi_cleanup_tree(tmp_path, APPMAIN_SIGNATURE_STDCALL_4, APPMAIN_ROW)
+    proc, data = run_cli(
+        tmp_path, "--scope", "static",
+        "--exe", "/nonexistent/IGI.EXE", "--igi1", "/nonexistent/igi1",
+        "--base-ref", "HEAD~1", "--manifests", str(man),
+    )
+    check = find_check(data, "callee_cleanup")
+    assert check["status"] == "PASS", check["detail"]
+    assert "stdcall" in check["detail"]
+
+
+def test_a_callback_parameter_convention_does_not_make_the_outer_function_stdcall(tmp_path):
+    """`void Foo(void (__stdcall *cb)(int))` is cdecl: the marker belongs to the callback type.
+
+    `convention_for` scans the whole signature, so a nested `__stdcall` in a parameter made the outer
+    function read as stdcall and would have refused a valid cdecl activation. The outer convention is
+    what precedes the function's own parameter list, and that is what is compared now.
+    """
+    signature = "void Thing_WithCallback(void (__stdcall *callback)(int), int arg)"
+    man = _abi_cleanup_tree(tmp_path, signature, "AppMain_WinMain\t0x0048F530\tcdecl\tret with no immediate at 0x0048F8E0\n")
+    proc, data = run_cli(
+        tmp_path, "--scope", "static",
+        "--exe", "/nonexistent/IGI.EXE", "--igi1", "/nonexistent/igi1",
+        "--base-ref", "HEAD~1", "--manifests", str(man),
+    )
+    check = find_check(data, "callee_cleanup")
+    assert check["status"] == "PASS", check["detail"]
+
+
+def test_an_activation_with_no_recorded_cleanup_is_unsupported_not_passed(tmp_path):
+    man = _abi_cleanup_tree(tmp_path, APPMAIN_SIGNATURE_STDCALL_4, None)
+    proc, data = run_cli(
+        tmp_path, "--scope", "static",
+        "--exe", "/nonexistent/IGI.EXE", "--igi1", "/nonexistent/igi1",
+        "--base-ref", "HEAD~1", "--manifests", str(man),
+    )
+    check = find_check(data, "callee_cleanup")
+    assert check["status"] == "UNSUPPORTED", check["detail"]
+    assert "abi_cleanup_evidence.txt" in check["detail"]
+    passed = {c["id"] for c in data["checks"] if c["status"] == "PASS"}
+    assert "callee_cleanup" not in passed
 
 
 def test_stale_active_test_row_fails(tmp_path):
@@ -1673,3 +1810,220 @@ def test_composed_stage_prefixes_only_widen_known_families(tmp_path):
     assert igi.stage_is_emittable("uses-anything", stages)
     assert not igi.stage_is_emittable("use-anything", stages)
     assert not igi.stage_is_emittable("multi-level-ptr-and-more", stages)
+
+
+def test_live_hybrid_is_blocked_and_never_passes_without_exe_or_binary(tmp_path):
+    """The live leg must never skip: no executable or no binary is BLOCKED, not a pass."""
+    report_dir = tmp_path / "reports"
+    check = igi.check_live_hybrid(tmp_path, None, None, False, False, report_dir)
+    assert check["status"] == igi.BLOCKED
+    assert "live-hybrid leg not run" in check["detail"]
+    assert "scripts/live_levels_check.py" in check["detail"]
+    assert check["needed_input"]
+
+
+def test_live_hybrid_is_blocked_when_the_script_is_missing(tmp_path):
+    """Inputs present but the live script gone: BLOCKED names the missing script, never PASS."""
+    exe = tmp_path / "IGI.EXE"
+    igi1 = tmp_path / "igi1"
+    exe.write_bytes(b"stub")
+    igi1.write_bytes(b"stub")
+    check = igi.check_live_hybrid(tmp_path, str(exe), str(igi1), True, True, tmp_path / "r")
+    assert check["status"] == igi.BLOCKED
+    assert "scripts/live_levels_check.py" in check["detail"]
+
+
+def test_live_seconds_default_leaves_the_scripted_plan_room(tmp_path):
+    """The live leg's default is a 60-120 s soak, not only the settle plus a plan."""
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "config.ini").write_text("[input]\nsettle = 18\n")
+    seconds = igi.default_live_seconds(tmp_path)
+    assert 60 <= seconds <= 120
+    assert seconds == igi.LIVE_SOAK_SECONDS == 90
+
+
+FAKE_LIVE_LEVELS_SCRIPT = '''
+import argparse
+import json
+import pathlib
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--levels", default="1-14")
+parser.add_argument("--seconds", type=int, default=30)
+parser.add_argument("--out-dir", required=True)
+args, _ = parser.parse_known_args()
+verdicts = json.loads(pathlib.Path(__file__).with_name("verdicts.json").read_text())
+levels = []
+for item in args.levels.replace(" ", ",").split(","):
+    if not item:
+        continue
+    if "-" in item:
+        first, last = item.split("-", 1)
+        levels.extend(range(int(first), int(last) + 1))
+    else:
+        levels.append(int(item))
+rows = []
+for level in levels:
+    verdict = verdicts.get(str(level), "PASS")
+    gameplay = verdict == "PASS"
+    row = {
+        "level": level,
+        "terrain_hmp": level != 14,
+        "verdict": verdict,
+        "reason": "synthetic " + verdict,
+        "hybrid": {"status": "ran" if gameplay else "no-gameplay",
+                   "gameplay_started": gameplay, "mode_verified": True},
+        "control": None,
+    }
+    if verdict in ("NATIVE", "DATA"):
+        row["control"] = {"status": "ran" if verdict == "NATIVE" else "no-gameplay",
+                          "gameplay_started": verdict == "NATIVE"}
+    rows.append(row)
+out = pathlib.Path(args.out_dir)
+out.mkdir(parents=True, exist_ok=True)
+(out / "live-levels-report.json").write_text(json.dumps({"levels": rows}, indent=1))
+raise SystemExit(0 if all(row["verdict"] in ("PASS", "DATA") for row in rows) else 1)
+'''
+
+
+def _synthetic_live_root(tmp_path: Path, verdicts: dict[int, str]):
+    """A root with a synthetic live_levels_check.py that emits the given verdicts."""
+    scripts = tmp_path / "scripts"
+    scripts.mkdir(parents=True, exist_ok=True)
+    (scripts / "verdicts.json").write_text(json.dumps({str(k): v for k, v in verdicts.items()}))
+    (scripts / "live_levels_check.py").write_text(FAKE_LIVE_LEVELS_SCRIPT)
+    (scripts / "igi_live_run_testing.py").write_text("# hermetic stand-in\n")
+    exe = tmp_path / "IGI.EXE"
+    igi1 = tmp_path / "igi1"
+    exe.write_bytes(b"stub")
+    igi1.write_bytes(b"stub")
+    return str(exe), str(igi1)
+
+
+def test_live_hybrid_cannot_pass_when_a_synthetic_level_fails(tmp_path):
+    """A single level that does not reach gameplay in hybrid makes the gate FAIL."""
+    exe, igi1 = _synthetic_live_root(tmp_path, {2: "FAIL"})
+    check = igi.check_live_hybrid(tmp_path, exe, igi1, True, True, tmp_path / "reports")
+
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "level 2" in check["detail"]
+    assert check["evidence"]["failed_levels"] == [2]
+    assert check["evidence"]["requirement_met"] is False
+    assert len(check["evidence"]["table"]) == 14
+    failed_row = [row for row in check["evidence"]["table"] if row["level"] == 2][0]
+    assert failed_row["hybrid_gameplay_started"] is False
+    assert failed_row["verdict"] == "FAIL"
+    # The verdict computation turns that check into exit 1, never a pass.
+    assert igi.compute_verdict([check]) == (1, "FAIL")
+    record = igi.live_gate_record(tmp_path, check, levels="1-14", scope="all")
+    assert record["status"] == igi.FAIL
+    assert record["gate_passed"] is False
+    assert record["table_text"]
+
+
+def test_live_hybrid_needs_hybrid_gameplay_so_a_data_verdict_is_not_a_pass(tmp_path):
+    """Both modes failing is DATA for triage, but the live gate still cannot pass."""
+    exe, igi1 = _synthetic_live_root(tmp_path, {14: "DATA"})
+    check = igi.check_live_hybrid(tmp_path, exe, igi1, True, True, tmp_path / "reports")
+
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert check["evidence"]["failed_levels"] == [14]
+    assert igi.compute_verdict([check]) == (1, "FAIL")
+
+
+def test_live_hybrid_attaches_the_fourteen_level_table_when_all_reach_gameplay(tmp_path):
+    """All 14 levels reaching gameplay PASS, with the per-level table attached."""
+    exe, igi1 = _synthetic_live_root(tmp_path, {})
+    check = igi.check_live_hybrid(tmp_path, exe, igi1, True, True, tmp_path / "reports")
+
+    assert check["status"] == igi.PASS, check["detail"]
+    assert check["evidence"]["requirement_met"] is True
+    table = check["evidence"]["table"]
+    assert [row["level"] for row in table] == list(range(1, 15))
+    for row in table:
+        assert row["hybrid_gameplay_started"] is True
+        assert row["verdict"] == "PASS"
+        assert "control_status" in row
+    assert "Gameplay" in check["evidence"]["table_text"]
+    assert "Original" in check["evidence"]["table_text"]
+    assert igi.compute_verdict([check]) == (0, "PASS")
+    record = igi.live_gate_record(tmp_path, check, levels="1-14", scope="all")
+    assert record["gate_passed"] is True
+    assert len(record["table"]) == 14
+
+
+def test_static_scope_records_the_live_gate_as_unmet_and_never_claims_it_passed(tmp_path):
+    """The required hosted gate leaves an explicit UNMET live-gate record."""
+    man = build_root(tmp_path)
+    _write_tree_stub(tmp_path)
+    _write_index(tmp_path, ["TaskType_GetMask"])
+    _git_repo(tmp_path, {})
+    (tmp_path / "scripts").mkdir()
+    (tmp_path / "scripts" / "live_levels_check.py").write_text("raise SystemExit(0)\n")
+    (tmp_path / "scripts" / "igi_live_run_testing.py").write_text("# stand-in\n")
+
+    proc, data = run_cli(tmp_path, "--scope", "static", "--base-ref", "HEAD",
+                         "--manifests", str(man))
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    live_gate = data["live_gate"]
+    assert live_gate["required"] is True
+    assert live_gate["status"] == "UNMET"
+    assert live_gate["gate_passed"] is False
+    assert live_gate["ran"] is False
+    assert "--live-levels 1-14" in live_gate["pre_merge_command"]
+    assert "--scope live" in live_gate["pre_merge_command"]
+    assert "live-hybrid" not in {c["id"] for c in data["checks"]}
+
+
+def test_pytest_timeout_is_a_parameter_and_reports_a_timeout(tmp_path):
+    """The differential leg's timeout is overridable and a timeout carries rc -1."""
+    target = tmp_path / "test_slow.py"
+    target.write_text("import time\n\ndef test_slow():\n    time.sleep(5)\n")
+    parsed = igi.run_pytest(tmp_path, [str(target)], tmp_path / "reports", timeout=1)
+    assert parsed["rc"] == -1
+
+
+def test_live_state_trace_check_passes_for_a_valid_corpus(tmp_path):
+    build_root(tmp_path)
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.PASS, check["detail"]
+    assert check["evidence"]["cases"] == 12
+    assert check["evidence"]["symbols"] == 8
+
+
+def test_live_state_trace_check_fails_when_the_corpus_is_missing(tmp_path):
+    build_root(tmp_path)
+    (tmp_path / "tests" / "data" / "live_play_states.json.gz").unlink()
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "missing" in check["detail"]
+
+
+def test_live_state_trace_check_fails_when_a_page_hash_is_tampered(tmp_path):
+    import base64
+    import gzip
+    import json
+
+    build_root(tmp_path)
+    path = tmp_path / "tests" / "data" / "live_play_states.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
+        corpus = json.load(handle)
+    corpus["page_pool"]["deadbeefdeadbeef"] = base64.b64encode(bytes(4096)).decode("ascii")
+    with gzip.open(path, "wt", encoding="utf-8") as handle:
+        json.dump(corpus, handle)
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "hash" in check["detail"]
+
+
+def test_live_state_trace_check_fails_when_a_symbol_is_renamed_away(tmp_path):
+    build_root(tmp_path)
+    symbols = tmp_path / "symbols" / "symbols.tsv"
+    symbols.parent.mkdir(parents=True, exist_ok=True)
+    rows = "\n".join(
+        f"{0x00400000 + index:08X}\tLiveTrace_Symbol{index}\tvoid LiveTrace_Symbol{index}(void)\tcore"
+        for index in range(7))
+    symbols.write_text("address\tname\tsignature\tmodule\n" + rows + "\n")
+    check = igi.check_live_state_trace(tmp_path)
+    assert check["status"] == igi.FAIL, check["detail"]
+    assert "absent from symbols.tsv" in check["detail"]

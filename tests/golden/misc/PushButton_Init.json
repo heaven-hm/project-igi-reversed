@@ -1,0 +1,119 @@
+{
+ "cases": [
+  {
+   "case_id": "test_PushButton_Init_registers_its_task_type_and_handlers-0",
+   "expected": {
+    "eax": 0,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 5540040,
+      "bytes": "07000000"
+     },
+     {
+      "addr": 5564171,
+      "bytes": "12"
+     },
+     {
+      "addr": 5564192,
+      "bytes": "8101"
+     },
+     {
+      "addr": 5568280,
+      "bytes": "0000"
+     },
+     {
+      "addr": 5573044,
+      "bytes": "01"
+     },
+     {
+      "addr": 5577268,
+      "bytes": "01"
+     },
+     {
+      "addr": 11113696,
+      "bytes": "d0ca5200"
+     },
+     {
+      "addr": 11130592,
+      "bytes": "f0ca5200"
+     },
+     {
+      "addr": 11493088,
+      "bytes": "e8de54007c00000081010000"
+     },
+     {
+      "addr": 11493108,
+      "bytes": "00000000000000000000000000000000"
+     },
+     {
+      "addr": 11493124,
+      "bytes": "0001"
+     },
+     {
+      "addr": 11493128,
+      "bytes": "0080"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "9748b67f0c55eb488108cc6766d2c46c625c2d1a1b095f29b6a8d41e9fba0e8e",
+   "inputs": {
+    "args": [],
+    "mem": [
+     {
+      "addr": 5540040,
+      "bytes": "07000000"
+     },
+     {
+      "addr": 5564171,
+      "bytes": "12"
+     },
+     {
+      "addr": 5564192,
+      "bytes": "8101"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "PushButton_Init:0",
+    "test_node": "tests/native/test_PushButton_Init.py::test_PushButton_Init_registers_its_task_type_and_handlers"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  }
+ ],
+ "content_hash": "3311db6612e3f147e4910613d7cf20309636ea7104cec6ce3f8b32d1613479a2",
+ "observables_unavailable": [
+  "eflags"
+ ],
+ "recorded": {
+  "at": "2026-12-25T17:27:31Z",
+  "by": "tools/record_golden_vectors.py",
+  "exe_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+  "igi1_sha256": "1e469b791ea5a08439c57265a6a1c84c4e0146e5f06d65d6351b89a827c81034",
+  "session": "from-scratch build, retail exe present, fixture replayed through tests/harness.py",
+  "tree": "19c5dbc9d292b9c7775dc5dddfde550a60d3cfae"
+ },
+ "schema": "igi-golden-vector/1",
+ "target": {
+  "address": 5425776,
+  "arg_is_ptr": [],
+  "module": "misc",
+  "nargs": 0,
+  "ret_mask": 0,
+  "signature": "void PushButton_Init(void)",
+  "source": "src/misc/PushButton_Init.c",
+  "symbol": "PushButton_Init"
+ }
+}

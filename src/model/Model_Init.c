@@ -17,24 +17,23 @@
 
 void Model_Init(void)
 {
-  int32_t intValue1;
-  uint32_t * uintPtr2;
-
-  uintPtr2 = &globalData_00a443a0;
-  for (intValue1 = 0x2a30; intValue1 != 0; intValue1 = intValue1 + -1) {
-    *uintPtr2 = 0;
-    uintPtr2 = uintPtr2 + 1;
+  rt_native_method_enter(0x004CEEB0u, "Model_Init", 0u);
+  int32_t word_count;
+  for (word_count = 0; word_count < 0x2a30; word_count = word_count + 1) {
+    *((uint32_t *)igi_ptr((uintptr_t)((g_mem + 0x00A443A0u + word_count * 4)))) = 0;
   }
-  globalData_00a4ec60 = &globalData_00a4ec64;
-  globalData_00a4ec68 = &globalData_00a4ec60;
+  uint32_t * model_list_sentinel = &globalData_00a4ec64;
+  uint32_t * model_list_head = &globalData_00a4ec60;
+  globalData_00a4ec60 = igi_guest_addr(model_list_sentinel);
+  globalData_00a4ec68 = igi_guest_addr(model_list_head);
   _globalData_00a4ec64 = 0;
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_00a4ed6c))){(const void *)&(globalData_00a4ed6c)}), 0, 0);
+  *(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x00A4ED6Cu))))) = (0);
   globalData_00a4edec = 0;
   globalData_00a4edf0 = 0;
-  globalData_00548200 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_InitModels_00548258));
-  globalData_00548204 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DeinitModels_00548248));
-  globalData_00548208 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_LoadModel_0054823c));
-  globalData_0054820c = RenderMode_CreateMethod((const char *)(uintptr_t)(string_UnloadModel_00548230));
+  globalData_00548200 = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_InitModels_00548258)))));
+  globalData_00548204 = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_DeinitModels_00548248)))));
+  globalData_00548208 = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_LoadModel_0054823c)))));
+  globalData_0054820c = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_UnloadModel_00548230)))));
   return;
 
 }

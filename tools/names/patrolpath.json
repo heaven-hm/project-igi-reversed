@@ -63,7 +63,7 @@
           "name": "command_node"
         }
       ],
-      "body_digest": "d54ee7b530967e152bbc0c46825257d25a3646c64b0dec4f95042476c21eb828"
+      "body_digest": "d897654c0d8a74808f1d021f151165cdaef64b5a7f797ab35968a87ebdd7ff98"
     },
     "PatrolPath_Find": {
       "address": "00453840",
@@ -107,7 +107,7 @@
           "name": "path_address"
         }
       ],
-      "body_digest": "342d3ac8ed0176e4c210c48835ad8b9dfa4c639f953e325547a454c77b91a264"
+      "body_digest": "0492edfdb54f3045457fcbf0d82b8b57efbaad2fb32b7afa500d576e2503e131"
     },
     "PatrolPath_Open": {
       "address": "00453550",

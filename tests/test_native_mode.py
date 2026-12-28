@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import time
 from pathlib import Path
@@ -18,8 +19,30 @@ pytestmark = pytest.mark.retail
 
 # Registered active C11 hook, unregistered guest function, hand-native hook.
 ACTIVE_HOOK = 0x00489610      # AIDetection_GetEvent0
-UNREGISTERED = 0x00413B10     # WeaponType_GetInitEvent
+UNREGISTERED = 0x004BC920     # QscGen_Init (no C11 body, not in the dispatch table)
 HAND_NATIVE = 0x0049FEB0      # Direct3DRender_ExcludeObject
+
+
+def active_native_addresses() -> set[int]:
+    """Addresses the built bridge dispatches to a C11 body (the x87_float meta rows)."""
+    dispatch = ROOT / "build" / "gen" / "src_dispatch.c"
+    if not dispatch.is_file():
+        return set()
+    return {int(address, 16) for address in re.findall(
+        r'\{ (0x[0-9A-Fa-f]{8})u, "[^"]*", "[^"]+",', dispatch.read_text())}
+
+
+def test_the_unregistered_probe_is_absent_from_the_dispatch_table() -> None:
+    """The probe must be a function no C11 body stands in front of.
+
+    When a probe gains a native, the native-mode refusal test passes for the wrong reason
+    (the native runs and the two sides agree); this test fails instead and names the probe.
+    """
+    active = active_native_addresses()
+    assert active, "build/gen/src_dispatch.c is missing; build igi1 before this test"
+    assert UNREGISTERED not in active, (
+        f"probe 0x{UNREGISTERED:08X} is now dispatched to a C11 native; "
+        "pick another unregistered retail function")
 
 
 def _emu(tmp_path: Path, mode: str, extra_env: dict[str, str] | None = None) -> Emu:
@@ -60,7 +83,7 @@ def test_unregistered_fails_in_native_mode_with_diagnostic(tmp_path: Path) -> No
         res = emu.call_src(UNREGISTERED)
         assert res.status == "DIFFERENT", res
         text = _wait(emu, "native mode: cannot execute")
-        assert ("native mode: cannot execute WeaponType_GetInitEvent @ 00413B10 "
+        assert ("native mode: cannot execute QscGen_Init @ 004BC920 "
                 "(caller FDFDFD00): no registered native implementation") in text
         assert "guest x86 call" not in text
 
@@ -87,7 +110,7 @@ def test_hybrid_falls_back_for_unregistered_and_declined(tmp_path: Path) -> None
     with _emu(tmp_path, "hybrid") as emu:
         res = emu.call_src(UNREGISTERED)
         assert res.status == "IDENTICAL", res
-        assert res.eax & 0xFF == 0xFF
+        assert res.eax == 0
         text = _wait(emu, "guest x86 call")
         assert "guest x86 call" in text
 
@@ -123,7 +146,7 @@ def test_no_guest_game_function_runs_in_native_mode(tmp_path: Path) -> None:
         text = _wait(emu, "native mode: cannot execute")
         time.sleep(0.05)
         text = emu.stderr_text()
-        assert "native mode: cannot execute WeaponType_GetInitEvent" in text
+        assert "native mode: cannot execute QscGen_Init" in text
         assert "guest x86 call" not in text
 
 
@@ -160,9 +183,13 @@ def test_the_strict_native_status_record_describes_a_refused_frontier() -> None:
         assert record["blocking_stage"] and record["blocking_reason"]
         assert record["blocking_evidence"], "a blocker without its instruction evidence is a claim"
         assert record["cleared_when"], "a blocker with no clearing condition is a permanent excuse"
-        assert int(record["c11_calls_measured"]) == 0, (
-            "NOT ACHIEVED with calls executed: move the record, do not leave the two disagreeing"
-        )
+        # A NOT ACHIEVED record may carry executed C11 calls: the entry point runs and the boot
+        # stops at the next unregistered native. What must not drift is the arithmetic of the
+        # claim, so the count is a measured integer and the refusal the record quotes is about
+        # the frontier it names -- the boot test then proves the count against stderr.
+        assert int(record["c11_calls_measured"]) >= 0
+        assert record["frontier_symbol"] in record["refusal_text"]
+        assert record["frontier_address"].replace("0x", "") in record["refusal_text"]
     # The record must agree with the build's own rejection list, or it is describing a tree
     # that no longer exists.
     rejections = ROOT / "build" / "gen" / "src_native_rejections.json"
@@ -192,10 +219,11 @@ def test_the_strict_native_status_record_describes_a_refused_frontier() -> None:
 def test_native_mode_boot_terminates_with_diagnostic(tmp_path: Path) -> None:
     """A real headless boot stops at the blocker `tools/strict_native_status.txt` names.
 
-    Strict-native boot is **not achieved** in this tree: the entry point is refused by the
-    bridge at `abi`/`uses-x87` and native mode executes zero C11 calls. This test asserts the
-    measurement, not the ambition -- every expectation comes from the record, so the record
-    and the build cannot drift apart without the gate failing.
+    Strict-native boot is **not achieved** in this tree. Since the entry-point x87 register
+    landed, the entry point is no longer refused by the bridge: it runs as C11 and the boot
+    stops at the next unregistered native, which is the frontier the record names. This test
+    asserts the measurement, not the ambition -- every expectation comes from the record, so
+    the record and the build cannot drift apart without the gate failing.
     """
     record = read_strict_native_status()
     exe = find_retail_exe()

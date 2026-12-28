@@ -82,6 +82,38 @@ void igi_x87_set_control(uint32_t control)
     rt_current_ctx()->fcw = control & 0xFFFFu;
 }
 
+/* The guest status word, for recovered C11 natives that model an x87 instruction's
+ * exception and condition bits (declared to src/ in win32.h). */
+uint32_t igi_x87_status(void)
+{
+    return rt_current_ctx()->fsw;
+}
+
+void igi_x87_set_status(uint32_t status)
+{
+    rt_current_ctx()->fsw = status & 0xFFFFu;
+}
+
+/* The x87 conversions a C11 body calls instead of a C `float`/`double` cast (declared in
+ * src/win32.h). Both read the guest control word, so the rounding mode is the guest's:
+ * `fild m32; fstp m32` is an integer loaded onto the x87 stack and stored as a
+ * single-precision float, and `fld m32; fistp m32` is the reverse, which rounds the
+ * fraction by RC and gives the integer-indefinite 0x80000000 for out-of-range inputs and
+ * NaNs. */
+uint32_t igi_x87_i32_to_f32(uint32_t value)
+{
+    uint32_t bits = 0;
+    rt_fst32(rt_current_ctx()->fcw, (uint8_t *)&bits, (double)(int32_t)value);
+    return bits;
+}
+
+int32_t igi_x87_f32_to_i32(uint32_t bits)
+{
+    float f;
+    memcpy(&f, &bits, 4);
+    return rt_fist32(rt_current_ctx(), (double)f);
+}
+
 /* ---- logging ------------------------------------------------------------ */
 
 static FILE *log_file;
@@ -333,9 +365,95 @@ static void rt_inventory_flush(void)
     fclose(f);
 }
 
+/* Distinct-guest execution inventory: every guest x86 function entered runs the
+ * recompiled translation, which calls rt_guest_call_event (or the dispatch path
+ * does before invoking it).  The same lock-free table records each address once
+ * with a running count and flushes to guest_calls_file at exit, independent of
+ * the detailed-log throttle and include/exclude filters. */
+
+#define RT_GUEST_INV_CAP 8192u
+
+typedef struct RtGuestInvSlot {
+    uint32_t addr;          /* 0 = empty, 0xFFFFFFFE = claim in progress */
+    uint64_t count;
+} RtGuestInvSlot;
+
+static RtGuestInvSlot rt_guest_inv_slots[RT_GUEST_INV_CAP];
+static uint64_t rt_guest_inv_overflow;
+
+static void rt_guest_inventory_record(uint32_t addr)
+{
+    if (!addr)
+        return;
+    uint32_t home = (addr * 0x9E3779B1u) & (RT_GUEST_INV_CAP - 1u);
+    for (uint32_t probe = 0; probe < RT_GUEST_INV_CAP; probe++) {
+        RtGuestInvSlot *slot = &rt_guest_inv_slots[(home + probe) & (RT_GUEST_INV_CAP - 1u)];
+        uint32_t key = __atomic_load_n(&slot->addr, __ATOMIC_ACQUIRE);
+        if (key == addr) {
+            __atomic_add_fetch(&slot->count, 1, __ATOMIC_RELAXED);
+            return;
+        }
+        if (key == 0u) {
+            uint32_t expected = 0u;
+            if (__atomic_compare_exchange_n(&slot->addr, &expected, RT_INV_RESERVED, 0,
+                                            __ATOMIC_ACQ_REL, __ATOMIC_ACQUIRE)) {
+                __atomic_store_n(&slot->count, 1u, __ATOMIC_RELAXED);
+                __atomic_store_n(&slot->addr, addr, __ATOMIC_RELEASE);
+                return;
+            }
+            if (expected == addr) {
+                __atomic_add_fetch(&slot->count, 1, __ATOMIC_RELAXED);
+                return;
+            }
+        }
+    }
+    __atomic_add_fetch(&rt_guest_inv_overflow, 1, __ATOMIC_RELAXED);
+}
+
+static int rt_guest_inv_cmp(const void *a, const void *b)
+{
+    const RtGuestInvSlot *const *pa = (const RtGuestInvSlot *const *)a;
+    const RtGuestInvSlot *const *pb = (const RtGuestInvSlot *const *)b;
+    uint32_t x = (*pa)->addr, y = (*pb)->addr;
+    return (x > y) - (x < y);
+}
+
+static void rt_guest_inventory_flush(void)
+{
+    RtGuestInvSlot *items[RT_GUEST_INV_CAP];
+    size_t n = 0;
+    uint64_t total = 0;
+    for (uint32_t i = 0; i < RT_GUEST_INV_CAP; i++) {
+        uint32_t key = __atomic_load_n(&rt_guest_inv_slots[i].addr, __ATOMIC_ACQUIRE);
+        if (key != 0u && key != RT_INV_RESERVED) {
+            items[n++] = &rt_guest_inv_slots[i];
+            total += __atomic_load_n(&rt_guest_inv_slots[i].count, __ATOMIC_ACQUIRE);
+        }
+    }
+    if (n == 0)
+        return;
+    qsort(items, n, sizeof(items[0]), rt_guest_inv_cmp);
+    const char *path = g_rt_config.guest_calls_file[0] ? g_rt_config.guest_calls_file
+                                                       : "guest_inventory.log";
+    FILE *f = fopen(path, "w");
+    if (!f)
+        return;
+    fprintf(f, "# Project IGI distinct guest execution inventory\n");
+    fprintf(f, "# distinct=%zu total_events=%llu overflow=%llu\n", n,
+            (unsigned long long)total, (unsigned long long)rt_guest_inv_overflow);
+    fprintf(f, "# address count function\n");
+    for (size_t j = 0; j < n; j++) {
+        const char *name = rt_guest_symbol_name(items[j]->addr);
+        fprintf(f, "0x%08X %llu %s\n", items[j]->addr,
+                (unsigned long long)items[j]->count, name ? name : "<unknown>");
+    }
+    fclose(f);
+}
+
 static void rt_inventory_atexit(void)
 {
     rt_inventory_flush();
+    rt_guest_inventory_flush();
 }
 
 /* Called at entry of every active recovered C11 function (generated by
@@ -382,7 +500,10 @@ void rt_native_method_enter(uint32_t addr, const char *name, unsigned arg_count,
 
 void rt_guest_call_event(uint32_t addr, const char *name)
 {
-    if (!rt_config_guest_calls_enabled() || !rt_config_filter_match(addr, name))
+    if (!rt_config_guest_calls_enabled())
+        return;
+    rt_guest_inventory_record(addr);
+    if (!rt_config_filter_match(addr, name))
         return;
     uint64_t n = event_count(addr ^ 0x80000000u);
     if (!event_should_log(n))
@@ -612,6 +733,17 @@ uint32_t igi_call_guest_last_kind(void)
     return g_igi_call_kind;
 }
 
+uint32_t igi_guest_function(const char *function_name)
+{
+    uint32_t address = src_symbol_address(function_name);
+    if (address == 0u) {
+        rt_log_force(RT_CAT_CORE, RT_LOG_ERROR,
+                     "igi_guest_function: no recovered symbol named %s; returning 0",
+                     function_name ? function_name : "(null)");
+    }
+    return address;
+}
+
 uint32_t igi_call_guest(uint32_t guest_address, uint32_t argument_count,
                         const uint32_t *argument_words)
 {
@@ -633,9 +765,14 @@ uint32_t igi_call_guest(uint32_t guest_address, uint32_t argument_count,
                        "igi_call_guest resolved to GUEST and strict native mode "
                        "refuses guest game code");
     }
-    rt_log_force(RT_CAT_CORE, RT_LOG_INFO, "igi_call_guest: %08X -> %s (caller %08X)",
-                 guest_address,
-                 g_igi_call_kind == IGI_CALL_NATIVE ? "NATIVE" : "GUEST", caller);
+    if (g_igi_call_kind == IGI_CALL_NATIVE) {
+        if (rt_config_native_calls_enabled() && rt_config_filter_match(guest_address, NULL))
+            rt_log_cat(RT_CAT_NATIVE, RT_LOG_INFO,
+                       "igi_call_guest: %08X -> NATIVE (caller %08X)", guest_address, caller);
+    } else if (rt_config_guest_calls_enabled() && rt_config_filter_match(guest_address, NULL)) {
+        rt_log_cat(RT_CAT_GUEST, RT_LOG_INFO,
+                   "igi_call_guest: %08X -> GUEST (caller %08X)", guest_address, caller);
+    }
     return guest_call(c, guest_address, (int)argument_count, argument_words);
 }
 
@@ -756,7 +893,7 @@ static uint32_t load_exe(const char *path)
 /* Thread information block: SEH chain head, stack bounds, self pointer. */
 static void setup_tib(Ctx *c)
 {
-    uint32_t tib = scratch_alloc(0x1000, 16);
+    uint32_t tib = scratch_alloc_permanent(0x1000, 16);
     WR32(tib + 0x00u, 0xFFFFFFFFu);
     WR32(tib + 0x04u, GUEST_STACK_BASE + GUEST_STACK_SIZE);
     WR32(tib + 0x08u, GUEST_STACK_BASE);
@@ -873,7 +1010,7 @@ int main(int argc, char **argv)
     rt_log("config: %s | execution.mode=%s | logging=%s level=%s native_calls=%d guest_calls=%d dispatch=%d "
            "render=%d resources=%d memory=%d audio=%d filter='%s' "
            "player=%d movement=%d physics=%d collision=%d animation=%d sample_hz=%g log_delay=%g native_methods=%d "
-           "exclude='%s' inventory=%d inventory_file='%s'",
+           "exclude='%s' inventory=%d inventory_file='%s' guest_calls_file='%s'",
            g_rt_config.path[0] ? g_rt_config.path : "(defaults)", rt_config_exec_mode_name(),
            g_rt_config.log_enabled ? "on" : "off", rt_log_sev_name(g_rt_config.log_level),
            g_rt_config.native_calls, g_rt_config.guest_calls, g_rt_config.dispatch_log,
@@ -883,7 +1020,7 @@ int main(int argc, char **argv)
            g_rt_config.cat_enabled[RT_CAT_PHYSICS], g_rt_config.cat_enabled[RT_CAT_COLLISION],
            g_rt_config.cat_enabled[RT_CAT_ANIMATION], g_rt_config.sample_hz, g_rt_config.log_delay,
            g_rt_config.native_methods, g_rt_config.exclude_filter, g_rt_config.inventory,
-           g_rt_config.inventory_file);
+           g_rt_config.inventory_file, g_rt_config.guest_calls_file);
 
     mem_init();
     rt_log("guest memory base: %p (4 GiB aligned, %u MiB usable)",

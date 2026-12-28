@@ -27,7 +27,7 @@ void HumanPlayer_InputChannelHandler(void * dataPtr, InputChannelQuery * inputCh
     quat[1] = 0;
     return;
   }
-  quat[1] = (int32_t)(&globalPointer_string_Analog_X_00538720 + intValue1 * 4);
+  quat[1] = (int32_t)igi_guest_addr((const void *)(&globalPointer_string_Analog_X_00538720 + intValue1 * 4));
   return;
 
 }

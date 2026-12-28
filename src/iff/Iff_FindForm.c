@@ -3,7 +3,7 @@
  *
  * Name      : Iff_FindForm
  * Module    : iff
- * Signature : IffNode * Iff_FindForm(IffNode * iffNode, int intValue)
+ * Signature : IffNode * Iff_FindForm(IffNode * iffNode, int wanted_type)
  * Evidence  : CFG gate PASS, structural score 0.0, confidence 5/6
  * Naming    : us-multisignal-verified (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -15,29 +15,26 @@
  */
 #include "iff.h"
 
-IffNode * Iff_FindForm(IffNode * iffNode, int intValue)
+IffNode * Iff_FindForm(IffNode * iffNode, int wanted_type)
 {
-  uint32_t * num = (uint32_t *)igi_ptr((uintptr_t)(iffNode));
-  int32_t type = (int32_t)(intValue);
-  uint32_t * uintPtr1;
-
-  do {
-    if (num == (uint32_t *)0x0) {
-      return (IffNode *)((uint32_t *)0x0);
-    }
-    if (num[4] == 0x464f524d) {
-      if (num[5] == type) {
-        return (IffNode *)(num);
+  rt_native_method_enter(0x00517890u, "Iff_FindForm", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(iffNode)), (uint64_t)(uint32_t)(wanted_type));
+  uint32_t node = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((iffNode)))));
+  uint32_t form_type = (uint32_t)wanted_type;
+  for (;;) {
+    if (node == 0u)
+      return (IffNode *)0;
+    if (*(uint32_t *)igi_ptr((uintptr_t)(node + 0x10u)) == 0x464F524Du) {
+      if (*(uint32_t *)igi_ptr((uintptr_t)(node + 0x14u)) == form_type)
+        return (IffNode *)igi_ptr((uintptr_t)node);
+      uint32_t child = *(uint32_t *)igi_ptr((uintptr_t)(node + 8u));
+      if (child != 0u) {
+        IffNode * nested_form = Iff_FindForm((IffNode *)igi_ptr((uintptr_t)child), wanted_type);
+        if (nested_form != (IffNode *)0)
+          return nested_form;
       }
-      if ((num[2] != 0) &&
-         (uintPtr1 = (uint32_t *)((uint32_t * (*)())Iff_FindForm)(num[2],type), uintPtr1 != (uint32_t *)0x0)) {
-        return (IffNode *)(uintPtr1);
-      }
+    } else if (*(uint32_t *)igi_ptr((uintptr_t)(node + 0x14u)) == form_type) {
+      return (IffNode *)igi_ptr((uintptr_t)node);
     }
-    else if (num[5] == type) {
-      return (IffNode *)(num);
-    }
-    num = ((uint32_t *)igi_ptr((uintptr_t)(*num)));
-  } while( true );
-
+    node = *(uint32_t *)igi_ptr((uintptr_t)node);
+  }
 }

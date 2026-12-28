@@ -116,52 +116,6 @@ zero passing retail evidence:
 
 - **Stage:** gate-fail
 
-## AppMain_ParseCmdLineArgs — 0x0048F360 — BLOCKED
-
-- **Status:** BLOCKED — the recovered C11 body is not an active native, so no
-  retail differential comparison of it exists.
-- **Source:** `src/core/AppMain_ParseCmdLineArgs.c`.
-- **Why:** the source bridge rejects this function at the `local-stack-array` stage, so it
-  has no active native hook; the runtime's differential engine can only reach
-  bridged functions. The pointer-rewind rewrite in this change is mechanical and
-  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer
-  operands), and `tests/test_recovered_pointer_rewind.py` guards the shape
-  repo-wide, but that is not retail evidence for this function.
-- **Repro:** `python3 -c "import json; print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'AppMain_ParseCmdLineArgs'])"`
-- **Phase:** PERMANENTLY BLOCKED at `local-stack-array` — a host stack array in the recovered body; no C11 implementation is compiled,
-  so activation cannot be tested until that stage stops rejecting the body.
-- **Reviewed-by:** Particle-1 (AI agent, Capy) — independent review lane, 2026-12-22. No C11 implementation is compiled for this native: the source bridge rejects the body at the
-  `local-stack-array` stage, so there is no active native hook and no differential can exist. Retail
-  `0x0048F360` rewinds with `f7d1 not ecx` / `2bf9 sub edi, ecx`. Develop still carries the unsigned-rewind
-  defect on this body (`src/core/AppMain_ParseCmdLineArgs.c:42`), which the stacked sweep in #75 fixes; a
-  known finding, referenced rather than re-discovered.
-
-- **Stage:** local-stack-array
-
-## FPU_SetTruncate — 0x00498460 — BLOCKED
-
-- **Status:** BLOCKED for activation — withdrawn from `tools/x87_verified_functions.txt`
-  in this change. It *is* differential-tested against the retail x86; what it lacks is
-  the independent review AGENTS.md §11 requires before a manifest may claim it.
-- **Source:** `src/misc/FPU_SetTruncate.c`.
-- **Why:** its retail differential test passes
-  (`tests/test_x87_native_batch.py::test_FPU_SetTruncate_sets_truncate_rounding`,
-  control word `0x037F` -> `0x0F7F`, x87 stack effect 0), and
-  `tests/native/test_FPU_SetTruncate.py` runs that evidence. No record for it exists in
-  `docs/c11_native_independent_review.json`, and an implementation agent may not record
-  its own review. Separately, activating it correlates with a failure in the live-check
-  harness under `IGI_NATIVE_CHECK` (see the capture.c restore analysis), which is another
-  reason not to activate it before review.
-- **Repro:** `python3 tools/igi_verify.py --strict` then
-  `python3 -m pytest tests/native/test_FPU_SetTruncate.py -q`.
-- **Phase:** PERMANENTLY BLOCKED at `x87 / manifest withdrawal` — the native is withdrawn from `tools/x87_verified_functions.txt`; no C11 implementation is compiled,
-  so activation cannot be tested until that stage stops rejecting the body.
-- **Reviewed-by:** Particle-1 (AI agent, Capy) — independent review lane, 2026-12-22. No C11 implementation is compiled for this native: it is withdrawn from `tools/x87_verified_functions.txt`,
-  and the source bridge rejects the body on the `uses-x87` stage, so no differential can exist. Its dedicated
-  test now fails only on the stamp requirement, which is why this record, not a test, is the evidence.
-
-- **Stage:** uses-x87
-
 ## AppContext_SetCompileScripts — 0x0048F1C0 — BLOCKED
 
 - **Status:** BLOCKED — pending independent review (AGENTS.md §11). *Not* blocked on
@@ -3997,16 +3951,6 @@ Members (1):
 - **Waits on:** no loop and no call, read from the retail instructions and declared in
   `tests/data/nonterminating_generic_sweep.json` (vocabulary `declared-non-terminating`) (address 0x004c7290).
 
-## Batch `other` — 1 function(s)
-
-No sample read needed: this batch is one withdrawn native whose
-state is stated in its own section (withdrawal from `tools/x87_verified_functions.txt` plus the
-`uses-x87` rejection).
-
-Members (1):
-
-- `FPU_SetTruncate`
-
 ## Error_SetHandler — 0x004AF860 — BLOCKED
 
 - **Status:** BLOCKED — pending independent review (AGENTS.md §11). Not blocked on
@@ -4120,3 +4064,46 @@ Members (1):
 - **Why:** Process entry point (WinMain). Reached only by the loader at process start, so no fixture can call it in isolation and no differential of its C11 body against the retail x86 exists; its two x87 instructions are proven only in instruction scope, and its 185-instruction setup path is transcribed but not compared.
 - **Unblock:** AppContext_SetActive (0x0048F140) given a native implementation that models the guest code pointer at 0x005C8C18 and its context at 0x005C8C1C, then the setup path compared region by region and the mode=native boot re-run. The earlier Game_DataSymbolLoad fault is cleared and is no longer the frontier.
 - **Register:** `tools/entry_point_natives.txt`.
+
+## SymbolTable_Find — 0x004C04B0 — BLOCKED
+
+- **Status:** BLOCKED — the source bridge refuses the body at `implicit-int-to-ptr-assign`
+  (local `bytePtr5 = name`), so no differential run of the C11 body is possible yet.
+- **Source:** `src/script/SymbolTable_Find.c`.
+- **Why:** the source bridge rejects this function at the `implicit-int-to-ptr-assign` stage,
+  so it has no active native hook and its C11 body cannot be compared. The change in this branch
+  is the bucket-slot read: `(*table + hash*0xc)` holds a 32-bit guest address, and the body now
+  reads a dword and translates it (`igi_ptr(*(uint32_t *)igi_ptr(...))`) instead of a
+  pointer-sized read that left a guest address in a host pointer.
+  `tests/native/test_SymbolTable_Find.py` pins the corrected line.
+- **Repro:** `python3 -c "import json; print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'SymbolTable_Find'])"`
+- **Phase:** BLOCKED at `implicit-int-to-ptr-assign`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2026-12-24. Not active, so no
+  differential can exist; the corrected read is instruction-justified (`0x004C04B5` reads the
+  bucket word) and pinned by the tripwire test.
+- **Stage:** implicit-int-to-ptr-assign
+
+## ComputerMap_Create — 0x00469740 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no
+  retail differential comparison of it exists.
+- **Source:** `src/menu/ComputerMap_Create.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals`
+  stage, so it has no active native hook. The change touches only the two calls to
+  `Viewport_SetDrawWorld` (0x004E8250) and `Viewport_SetList` (0x004E8220): retail pushes
+  `1` for the enabled byte at 0x004697FE and reuses the pending `push 1 / push ebp` (the
+  Computer_GetView arguments) as the three Viewport_SetList arguments; giving the call
+  sites those recovered arguments is what lets the narrowed prototypes compile. The
+  decompiler had dropped both arguments.
+- **Unblock:** recover the stack-frame locals so the body passes the bridge, then a
+  dedicated differential test with a real ComputerMap fixture.
+- **Repro:** `python3 -c "import json; print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'ComputerMap_Create'])"`
+- **Phase:** PERMANENTLY BLOCKED at `stack-frame-pseudo-locals` — a host stack frame layout
+  the recovered body still uses; no C11 implementation is compiled, so activation cannot
+  be tested until that stage stops rejecting the body.
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — catalog activation batch, 2026-12-27.
+  Checked against the retail instructions at 0x004697FE (push 1), 0x00469806 (call
+  0x004E8250) and 0x00469817 (call 0x004E8220); the edit is argument-only and the body
+  remains rejected, so no claim about its retail behaviour is made.
+
+- **Stage:** stack-frame-pseudo-locals

@@ -17,53 +17,31 @@
 
 TagItem * TagItem_Find(Task * task, const char * text)
 {
-  int32_t parent = (int32_t)igi_guest_addr((const void *)(task));
-  uint8_t * name = (uint8_t *)igi_ptr((uintptr_t)(text));
-  uint8_t byteValue1;
-  int32_t * ptrVal2;
-  char charValue3;
-  uint8_t * bytePtr4;
-  int32_t intValue5;
-  uint8_t * bytePtr6;
-  bool byteValue7;
+  rt_native_method_enter(0x004FE730u, "TagItem_Find", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(task)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)));
+  uint32_t task_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((task)))));
+  const char * search_name = (const char *)igi_ptr((uintptr_t)(text));
+  uint32_t node_address = *((uint32_t *)igi_ptr((uintptr_t)(task_address + 8)));
 
-  ptrVal2 = *((int32_t **)igi_ptr((uintptr_t)((parent + 8))));
-  if (*ptrVal2 != 0) {
-    while (ptrVal2 != (int32_t *)0x0) {
-      charValue3 = TaskType_IsA((uint16_t)((int16_t)ptrVal2[7]), (uint16_t)(globalData_00a7a4fc));
-      if (charValue3 != '\0') {
-        bytePtr4 = ((uint8_t *)igi_ptr((uintptr_t)((ptrVal2 + 8))));
-        bytePtr6 = name;
-        do {
-          byteValue1 = *bytePtr4;
-          byteValue7 = byteValue1 < *bytePtr6;
-          if (byteValue1 != *bytePtr6) {
-label_004fe790:
-            intValue5 = (1 - (uint32_t)byteValue7) - (uint32_t)(byteValue7 != 0);
-            goto label_004fe795;
-          }
-          if (byteValue1 == 0) break;
-          byteValue1 = bytePtr4[1];
-          byteValue7 = byteValue1 < bytePtr6[1];
-          if (byteValue1 != bytePtr6[1]) goto label_004fe790;
-          bytePtr4 = bytePtr4 + 2;
-          bytePtr6 = bytePtr6 + 2;
-        } while (byteValue1 != 0);
-        intValue5 = 0;
-label_004fe795:
-        if (intValue5 == 0) {
-          return (TagItem *)(ptrVal2);
+  if (*((uint32_t *)igi_ptr((uintptr_t)(node_address))) != 0) {
+    while (node_address != 0) {
+      uint16_t node_type = *((uint16_t *)igi_ptr((uintptr_t)(node_address + 0x1c)));
+      if (TaskType_IsA(node_type, globalData_00a7a4fc) != 0) {
+        const char * candidate = (const char *)igi_ptr((uintptr_t)(node_address + 0x20));
+        const char * probe = search_name;
+        while (*probe == *candidate && *probe != '\0') {
+          probe = probe + 1;
+          candidate = candidate + 1;
+        }
+        if (*probe == *candidate) {
+          return (TagItem *)igi_ptr((uintptr_t)(node_address));
         }
       }
-      ptrVal2 = ((int32_t *)igi_ptr((uintptr_t)(*ptrVal2)));
-      if (ptrVal2 == (int32_t *)0x0) {
-        return (TagItem *)((int32_t *)0x0);
+      uint32_t next_address = *((uint32_t *)igi_ptr((uintptr_t)(node_address)));
+      if (next_address == 0 || *((uint32_t *)igi_ptr((uintptr_t)(next_address))) == 0) {
+        return (TagItem *)0;
       }
-      if (*ptrVal2 == 0) {
-        return (TagItem *)((int32_t *)0x0);
-      }
+      node_address = next_address;
     }
   }
-  return (TagItem *)((int32_t *)0x0);
-
+  return (TagItem *)0;
 }

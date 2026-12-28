@@ -17,46 +17,33 @@
 
 void AmmoList_SetLimit(AmmoList * ammoList, int intValue, int intValue2)
 {
-  int32_t * list = (int32_t *)igi_ptr((uintptr_t)(ammoList));
-  int32_t itemId = (int32_t)(intValue);
-  int32_t limit = (int32_t)(intValue2);
-  int32_t intValue1;
-  int32_t * ptrVal2;
-  int32_t * ptrVal3;
-  int32_t intValue4;
-
-  intValue4 = 0;
-  intValue1 = *list;
-  if (0 < intValue1) {
-    ptrVal3 = list + 1;
-    do {
-      if (*ptrVal3 == itemId) {
-        if (ptrVal3 != (int32_t *)0x0) {
-          ptrVal2 = ptrVal3 + 2;
-          *ptrVal2 = limit;
-          goto label_0047cea8;
-        }
-        break;
-      }
-      intValue4 = intValue4 + 1;
-      ptrVal3 = ptrVal3 + 3;
-    } while (intValue4 < intValue1);
+  rt_native_method_enter(0x0047CE70u, "AmmoList_SetLimit", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(ammoList)), (uint64_t)(uint32_t)(intValue), (uint64_t)(uint32_t)(intValue2));
+  uint32_t list_address = igi_guest_addr((const void *)igi_ptr((uintptr_t)(ammoList)));
+  int32_t item_id = (int32_t)intValue;
+  int32_t limit = (int32_t)intValue2;
+  int32_t count = (int32_t)*(uint32_t *)igi_ptr((uintptr_t)(list_address));
+  int32_t entry = -1;
+  for (int32_t index = 0; index < count; index += 1) {
+    int32_t stored_id = (int32_t)*(uint32_t *)igi_ptr((uintptr_t)(list_address + 4u + (uint32_t)index * 12u));
+    if (stored_id == item_id) {
+      entry = 1 + index * 3;
+      break;
+    }
   }
-  ptrVal3 = list + intValue1 * 3 + 1;
-  ptrVal2 = ptrVal3 + 2;
-  *ptrVal3 = itemId;
-  *ptrVal2 = limit;
-  *list = *list + 1;
-label_0047cea8:
-  if (*ptrVal2 != -1) {
-    if (ptrVal3[1] < 0) {
-      ptrVal3[1] = 0;
+  if (entry < 0) {
+    entry = 1 + count * 3;
+    *(uint32_t *)igi_ptr((uintptr_t)(list_address + (uint32_t)entry * 4u)) = (uint32_t)item_id;
+    *(uint32_t *)igi_ptr((uintptr_t)(list_address)) = (uint32_t)(count + 1);
+  }
+  *(uint32_t *)igi_ptr((uintptr_t)(list_address + (uint32_t)(entry + 2) * 4u)) = (uint32_t)limit;
+  if (limit != -1) {
+    int32_t value = (int32_t)*(uint32_t *)igi_ptr((uintptr_t)(list_address + (uint32_t)(entry + 1) * 4u));
+    if (value < 0) {
+      *(uint32_t *)igi_ptr((uintptr_t)(list_address + (uint32_t)(entry + 1) * 4u)) = 0;
       return;
     }
-    if (*ptrVal2 < ptrVal3[1]) {
-      ptrVal3[1] = *ptrVal2;
+    if (limit < value) {
+      *(uint32_t *)igi_ptr((uintptr_t)(list_address + (uint32_t)(entry + 1) * 4u)) = (uint32_t)limit;
     }
   }
-  return;
-
 }

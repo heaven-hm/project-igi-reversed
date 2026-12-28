@@ -1,0 +1,107 @@
+{
+ "cases": [
+  {
+   "case_id": "test_FlashTask_Init_registers_its_task_type_and_handlers-0",
+   "expected": {
+    "eax": 0,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 5568416,
+      "bytes": "0000"
+     },
+     {
+      "addr": 5568808,
+      "bytes": "8101"
+     },
+     {
+      "addr": 5570740,
+      "bytes": "01"
+     },
+     {
+      "addr": 5571124,
+      "bytes": "01"
+     },
+     {
+      "addr": 11027948,
+      "bytes": "01"
+     },
+     {
+      "addr": 11104480,
+      "bytes": "d00a5300"
+     },
+     {
+      "addr": 11106016,
+      "bytes": "400c5300"
+     },
+     {
+      "addr": 11493088,
+      "bytes": "a4f754008800000081010000"
+     },
+     {
+      "addr": 11493108,
+      "bytes": "00000000020000008c00000088000000"
+     },
+     {
+      "addr": 11493124,
+      "bytes": "0101"
+     },
+     {
+      "addr": 11493128,
+      "bytes": "0080"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "4866c27a14c39578e104088de62890a60e3a9826d75ed8bc836b1f3cf2af4c73",
+   "inputs": {
+    "args": [],
+    "mem": [
+     {
+      "addr": 5568808,
+      "bytes": "8101"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "FlashTask_Init:0",
+    "test_node": "tests/native/test_FlashTask_Init.py::test_FlashTask_Init_registers_its_task_type_and_handlers"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  }
+ ],
+ "content_hash": "90e2389a0b39f2aab0f42b0b4c94c6e74250eabf3b921e5dc173f8eacb9dee39",
+ "observables_unavailable": [
+  "eflags"
+ ],
+ "recorded": {
+  "at": "2026-12-25T14:45:11Z",
+  "by": "tools/record_golden_vectors.py",
+  "exe_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+  "igi1_sha256": "fdcfaec99ddb3ef7ebe97b6de1dfe9750ec187d0863e09907d9ff3d402805e81",
+  "session": "from-scratch build, retail exe present, fixture replayed through tests/harness.py",
+  "tree": "604cbc43d2ef98eec9d29e63d5047eef3d5ccdaa"
+ },
+ "schema": "igi-golden-vector/1",
+ "target": {
+  "address": 5442176,
+  "arg_is_ptr": [],
+  "module": "misc",
+  "nargs": 0,
+  "ret_mask": 0,
+  "signature": "void FlashTask_Init(void)",
+  "source": "src/misc/FlashTask_Init.c",
+  "symbol": "FlashTask_Init"
+ }
+}

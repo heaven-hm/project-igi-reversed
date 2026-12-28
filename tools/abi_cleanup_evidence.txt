@@ -1,0 +1,1189 @@
+AppMain_WinMain	0x0048F530	stdcall:0x10	c2 10 00 at 0x0048F8DE -- `ret 0x10`, the callee pops four argument dwords; the declaration now says four parameters with the __stdcall marker (this branch), so it describes this cleanup
+AIDetector_RemoveSlot	0x004894E0	cdecl	c3 at 0x004894FC -- `ret` with no immediate, cdecl (void AIDetector_RemoveSlot(AIDetectSlot * aiDetectSlot))
+AIKickGrenade_End	0x0048E230	cdecl	c3 at 0x0048E248 -- `ret` with no immediate, cdecl (void AIKickGrenade_End(HumanAI * humanAI, AIAction * aiAction))
+AISetCombat_End	0x0048E5F0	cdecl	c3 at 0x0048E61C -- `ret` with no immediate, cdecl (void AISetCombat_End(HumanAI * humanAI, AIAction * aiAction))
+AITarget_Free	0x004511D0	cdecl	c3 at 0x004511EC -- `ret` with no immediate, cdecl (void AITarget_Free(AITarget * aiTarget))
+AmbientArea_Delete	0x0044C700	cdecl	c3 at 0x0044C728 -- `ret` with no immediate, cdecl (void AmbientArea_Delete(AmbientArea * ambientArea))
+Car_SaveState	0x0042FB10	cdecl	c3 at 0x0042FB39 -- `ret` with no immediate, cdecl (void Car_SaveState(Car * car, void ** dataPtr))
+ComputerItem_AddToList	0x0046B940	cdecl	c3 at 0x0046B955 -- `ret` with no immediate, cdecl (void ComputerItem_AddToList(ComputerItem * computerItem, void * dataPtr))
+ComputerMap_ClearTarget	0x0046A0A0	cdecl	c3 at 0x0046A0C3 -- `ret` with no immediate, cdecl (void ComputerMap_ClearTarget(ComputerMap * computerMap))
+ComputerMap_Delete	0x0046AA80	cdecl	c3 at 0x0046AAC3 -- `ret` with no immediate, cdecl (void ComputerMap_Delete(ComputerMap * computerMap))
+Heli_LoadState	0x00432F20	cdecl	c3 at 0x00432F32 -- `ret` with no immediate, cdecl (void Heli_LoadState(Heli * heli, void ** msg))
+Heli_SaveState	0x00432F40	cdecl	c3 at 0x00432F5D -- `ret` with no immediate, cdecl (void Heli_SaveState(Heli * heli, void ** msg))
+Human_GetWeaponHandler	0x00460070	cdecl	c3 at 0x00460084 -- `ret` with no immediate, cdecl (Task * Human_GetWeaponHandler(Human * human2))
+Human_RemoveRefs	0x0045EFD0	cdecl	c3 at 0x0045F048 -- `ret` with no immediate, cdecl (void Human_RemoveRefs(Human * human2))
+Human_SetClimbObject	0x004636A0	cdecl	c3 at 0x004636DA -- `ret` with no immediate, cdecl (uint32_t Human_SetClimbObject(int32_t human, int32_t task))
+ParamEnum_Free	0x004F1D80	cdecl	c3 at 0x004F1DA7 -- `ret` with no immediate, cdecl (void ParamEnum_Free(ParamEnum * paramEnum))
+Plane_SaveState	0x00434DA0	cdecl	c3 at 0x00434DE5 -- `ret` with no immediate, cdecl (void Plane_SaveState(Plane * plane, void ** msg))
+Soldier_EnsureWeapon	0x0045D360	cdecl	c3 at 0x0045D3BD -- `ret` with no immediate, cdecl (void Soldier_EnsureWeapon(Human * human2))
+SoundManager_Delete	0x0051C0A0	cdecl	c3 at 0x0051C0B2 -- `ret` with no immediate, cdecl (void SoundManager_Delete(SoundManager * soundManager))
+AICombatAnya_Enter	0x0048AC90	cdecl	c3 (`ret`) at 0048ACB0 -- cdecl return with no immediate; the callee pops no arguments
+AICombat_EnterFollow	0x0048C850	cdecl	c3 (`ret`) at 0048C85B -- cdecl return with no immediate; the callee pops no arguments
+AICombat_EnterKneel	0x0048C250	cdecl	c3 (`ret`) at 0048C270 -- cdecl return with no immediate; the callee pops no arguments
+AICombat_EnterLookForTarget	0x0048CAA0	cdecl	c3 (`ret`) at 0048CAAB -- cdecl return with no immediate; the callee pops no arguments
+AICombat_EnterReposition	0x0048C750	cdecl	c3 (`ret`) at 0048C75B -- cdecl return with no immediate; the callee pops no arguments
+AICombat_EnterStand	0x0048BBD0	cdecl	c3 (`ret`) at 0048BBF0 -- cdecl return with no immediate; the callee pops no arguments
+AIDead_Start	0x0048AB70	cdecl	c3 (`ret`) at 0048AB7B -- cdecl return with no immediate; the callee pops no arguments
+AIFallFlat_Start	0x0048EB40	cdecl	c3 (`ret`) at 0048EB55 -- cdecl return with no immediate; the callee pops no arguments
+AIFireAtNode_Start	0x0048ECA0	cdecl	c3 (`ret`) at 0048ECB9 -- cdecl return with no immediate; the callee pops no arguments
+AIFireAtTask_Start	0x0048EDE0	cdecl	c3 (`ret`) at 0048EDF9 -- cdecl return with no immediate; the callee pops no arguments
+AIIdle_Start	0x0048E510	cdecl	c3 (`ret`) at 0048E51B -- cdecl return with no immediate; the callee pops no arguments
+AILookAtEvent_Start	0x0048E080	cdecl	c3 (`ret`) at 0048E095 -- cdecl return with no immediate; the callee pops no arguments
+AIPlayAnim_Start	0x0048DEA0	cdecl	c3 (`ret`) at 0048DEB2 -- cdecl return with no immediate; the callee pops no arguments
+AIPlaySound_Start	0x0048DF70	cdecl	c3 (`ret`) at 0048DF7B -- cdecl return with no immediate; the callee pops no arguments
+AIRunToNode_Start	0x0048EC40	cdecl	c3 (`ret`) at 0048EC4B -- cdecl return with no immediate; the callee pops no arguments
+AISetCombat_Start	0x0048E540	cdecl	c3 (`ret`) at 0048E552 -- cdecl return with no immediate; the callee pops no arguments
+AIStunned_Start	0x0048E130	cdecl	c3 (`ret`) at 0048E145 -- cdecl return with no immediate; the callee pops no arguments
+AIWalkToNode_Start	0x0048EBE0	cdecl	c3 (`ret`) at 0048EBEB -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponIdleEnter	0x0040E9B0	cdecl	c3 (`ret`) at 0040E9BB -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponMeleeEnter	0x0040FA60	cdecl	c3 (`ret`) at 0040FA79 -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponPlaceEnter	0x0040F930	cdecl	c3 (`ret`) at 0040F946 -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponReloadEnter	0x0040F170	cdecl	c3 (`ret`) at 0040F17B -- cdecl return with no immediate; the callee pops no arguments
+AIAction_SetStep	0x0048AE70	cdecl	c3 (`ret`) at 0048AE8E -- cdecl return with no immediate; the callee pops no arguments
+Reader_Refill	0x004BF1E0	cdecl	c3 (`ret`) at 004BF1EB -- cdecl return with no immediate; the callee pops no arguments
+Texture_EndList	0x004B25F0	cdecl	c3 (`ret`) at 004B2605 -- cdecl return with no immediate; the callee pops no arguments
+QCube_RunCallbacks	0x004D14A0	cdecl	c3 (`ret`) at 004D14BD -- cdecl return with no immediate; the callee pops no arguments
+Display_RunCallbacks	0x00491CA0	cdecl	c3 (`ret`) at 00491CB3 -- cdecl return with no immediate; the callee pops no arguments
+GraphNode_HasCriteria	0x00509890	cdecl	c3 at 0x0050989E -- `ret` with no immediate; the declaration has two parameters
+Human_HideShadow	0x00464230	cdecl	c3 at 0x0046423E -- `ret` with no immediate; the declaration has one parameter
+Human_ShowShadow	0x00464240	cdecl	c3 at 0x0046424E -- `ret` with no immediate; the declaration has one parameter
+StatusScreen_ResetBlink	0x004872B0	cdecl	c3 at 0x004872BE -- `ret` with no immediate; the declaration has one parameter
+MenuManager_GetBackgroundFX	0x00419040	cdecl	c3 at 0x0041904A -- `ret` with no immediate; the declaration has one parameter
+Human_GetAttached	0x00463740	cdecl	c3 at 0x00463752 -- `ret` with no immediate; the declaration has one parameter
+Human_GetGround	0x00463680	cdecl	c3 at 0x00463692 -- `ret` with no immediate; the declaration has one parameter
+HumanAI_GetTarget	0x004513E0	cdecl	c3 at 0x004513EF -- `ret` with no immediate; the declaration has one parameter
+HumanAI_GetTopAction	0x00450DC0	cdecl	c3 at 0x00450DD2 -- `ret` with no immediate; the declaration has one parameter
+StatusMessageScreen_GetMessage	0x00485D00	cdecl	c3 at 0x00485D1C -- `ret` with no immediate; the declaration has two parameters
+Grid_Height	0x004B7C20	cdecl	c3 at 0x004B7C39 -- `ret` with no immediate; the declaration has one parameter
+List_AddTail	0x004AF8F0	cdecl	c3 at 0x004AF90B -- `ret` with no immediate; the declaration has two parameters
+List_InsertBefore	0x004AF990	cdecl	c3 at 0x004AF9A8 -- `ret` with no immediate; the declaration has two parameters
+List_AddHead	0x004AF910	cdecl	c3 at 0x004AF926 -- `ret` with no immediate; the declaration has two parameters
+Human_GetClimbObject	0x004636E0	cdecl	c3 at 0x004636F2 -- `ret` with no immediate; the declaration has one parameter
+HumanAI_AllocParam	0x00451030	cdecl	c3 at 0x0045104E -- `ret` with no immediate; the declaration has one parameter
+Gun_GetShotSourceHandler	0x0047A940	cdecl	c3 at 0x0047A95A -- `ret` with no immediate; the declaration has two parameters
+Sound_ListPush	0x00495620	cdecl	c3 at 0x0049563E -- `ret` with no immediate; the declaration has two parameters
+List_RemHead	0x004AF930	cdecl	c3 at 0x004AF954 -- `ret` with no immediate; the declaration has one parameter
+Qvm_OpBlk	0x004BE980	cdecl	c3 at 0x004BE996 -- `ret` with no immediate; the declaration has one parameter
+PatrolRoute_Next	0x00453730	cdecl	c3 at 0x0045375A -- `ret` with no immediate; the declaration has one parameter
+AnimCam_LoadState	0x0052A1F0	cdecl	c3 at 0x0052A20B -- `ret` with no immediate; the declaration has two parameters
+AnimCam_SaveState	0x0052A1D0	cdecl	c3 at 0x0052A1EB -- `ret` with no immediate; the declaration has two parameters
+D3DTex_MipLevels	0x0050B4C0	cdecl	c3 at 0x0050B4EA -- `ret` with no immediate; the declaration has two parameters
+LightSource_Add	0x005268E0	cdecl	c3 at 0x00526919 -- `ret` with no immediate; the declaration has one parameter
+TaskRef_Add	0x00401AE0	cdecl	c3 at 0x00401B1C -- `ret` with no immediate; the declaration has one parameter
+TaskType_ResetAll	0x004011B0	cdecl	c3 at 0x004011C6 -- `ret` with no immediate; the declaration has no parameters
+ParamEnum_Setup	0x004F1D60	cdecl	c3 at 0x004F1D79 -- `ret` with no immediate; the declaration has two parameters
+AlarmLight_Destroy	0x0043A5F0	cdecl	c3 at 0x0043A65B -- `ret` with no immediate
+HumanAI_IsDead	0x00451330	cdecl	c3 at 0x00451340 -- `ret` with no immediate
+Primitive_Register	0x004978D0	cdecl	c3 at 0x004978DD -- `ret` with no immediate
+Sprite_GetHeight	0x004B70F0	cdecl	c3 at 0x004B70FD -- `ret` with no immediate
+Sound_Find	0x00496450	cdecl	c3 at 0x00496467 -- `ret` with no immediate
+BoneDynCubeObj_GetInfo	0x004D9480	cdecl	c3 at 0x004D94E4 -- `ret` with no immediate
+Lexer_IsInteger	0x004C01D0	cdecl	c3 at 0x004C01F6 -- `ret` with no immediate
+Grid_Width	0x004B7BF0	cdecl	c3 at 0x004B7C14 -- `ret` with no immediate
+List_GetNth	0x004CF300	cdecl	c3 at 0x004CF323 -- `ret` with no immediate
+Iff_FindChunk	0x00517940	cdecl	c3 at 0x00517979 -- `ret` with no immediate
+Iff_FindNextChunk	0x00517980	cdecl	c3 at 0x005179AF -- `ret` with no immediate
+Sound_HashBucket	0x00497450	cdecl	c3 at 0x0049749B -- `ret` with no immediate
+Offscreen_Clear	0x00498260	cdecl	c3 at 0x00498288 -- `ret` with no immediate
+BoneObj_AllocBlendNode	0x004D35B0	cdecl	c3 at 0x004D35F2 -- `ret` with no immediate
+AIClaim_IsClaimed	0x004532D0	cdecl	c3 at 0x004532EF -- `ret` with no immediate
+GraphStream_Find	0x004FA140	cdecl	c3 at 0x004FA15E -- `ret` with no immediate
+AmmoList_Find	0x0047CEE0	cdecl	c3 at 0x0047CF05 -- `ret` with no immediate
+NodeGrid_Find	0x00452BE0	cdecl	c3 at 0x00452C09 -- `ret` with no immediate
+Chunk_FirstChild	0x004B7490	cdecl	c3 at 0x004B74BE -- `ret` with no immediate
+Chunk_Data	0x004B74D0	cdecl	c3 at 0x004B7523 -- `ret` with no immediate
+Game_EnableMusic	0x00415A10	cdecl	c3 at 0x00415A51 -- plain ret, caller cleans the single out-pointer argument
+Game_DisableMusic	0x00415A60	cdecl	c3 at 0x00415AA2 -- plain ret, caller cleans the single out-pointer argument
+Config_GraphicOptionsNumPerfLevels	0x00405620	cdecl	c3 at 0x0040565B -- plain ret, caller cleans the single out-pointer argument
+Task_DeclareParameters	0x004F0740	cdecl	c3 at 0x004F077B -- plain ret, caller cleans the single out-pointer argument
+BreakScript	0x004B8C10	cdecl	c3 at 0x004B8C55 -- plain ret, caller cleans the single out-pointer argument
+MenuManager_DeactivatePopuScreen	0x00417960	cdecl	c3 at 0x004179AD -- plain ret, caller cleans the two arguments
+Game_EnablePlayerInput	0x00415830	cdecl	c3 at 0x00415889 -- plain ret, caller cleans the single out-pointer argument
+Game_DisablePlayerInput	0x004157D0	cdecl	c3 at 0x00415829 -- plain ret, caller cleans the single out-pointer argument
+Sound_SetSilent	0x004E7340	cdecl	c3 at 0x004E7349 -- `ret` with no immediate, so the caller pops the one argument slot; the declaration `void Sound_SetSilent(uint8_t enabled)` is cdecl and reads the slot's low byte only
+Sound_SetUnusedByte	0x004E6060	cdecl	c3 at 0x004E6063 -- `ret` with no immediate, so the caller pops the one argument slot; the declaration `void Sound_SetUnusedByte(uint8_t value)` is cdecl
+Rain_SetFalling	0x00499F90	cdecl	c3 at 0x00499F9E -- `ret` with no immediate, so the caller pops both argument slots; the declaration `void Rain_SetFalling(int32_t result, uint8_t enabled)` is cdecl
+Particle2D_SetAutoDelete	0x004FE5D0	cdecl	c3 at 0x004FE5DE -- `ret` with no immediate, so the caller pops both argument slots; the declaration `void Particle2D_SetAutoDelete(int32_t particleSystem, uint8_t enabled)` is cdecl
+CarDoor_SetOpen	0x00426D80	cdecl	c3 at 0x00426D8E -- `ret` with no immediate, so the caller pops both argument slots; the declaration `void CarDoor_SetOpen(int32_t car_door, uint8_t open)` is cdecl
+Door_SetPicked	0x00447D60	cdecl	c3 at 0x00447D6E -- `ret` with no immediate, so the caller pops both argument slots; the declaration `void Door_SetPicked(int32_t door, uint8_t picked)` is cdecl
+SimpointObjContainer_SetAutoDelete	0x00503D50	cdecl	c3 at 0x00503D5B -- `ret` with no immediate, so the caller pops both argument slots; the declaration `void SimpointObjContainer_SetAutoDelete(int32_t container, uint8_t enabled)` is cdecl
+AddAmmo_Close	0x0046DCE0	cdecl	c3 at 0x0046DCFB -- bare `ret`, the void(void) body pops nothing; AddAmmo_Close
+AlarmControl_Close	0x00440BE0	cdecl	c3 at 0x00440BFB -- bare `ret`, the void(void) body pops nothing; AlarmControl_Close
+AlarmLight_Close	0x0043A810	cdecl	c3 at 0x0043A838 -- bare `ret`, the void(void) body pops nothing; AlarmLight_Close
+AmbientArea_Close	0x0044C810	cdecl	c3 at 0x0044C82B -- bare `ret`, the void(void) body pops nothing; AmbientArea_Close
+AmmoPickup_Close	0x0046DB10	cdecl	c3 at 0x0046DB37 -- bare `ret`, the void(void) body pops nothing; AmmoPickup_Close
+AnimCam_Close	0x0052A210	cdecl	c3 at 0x0052A22B -- bare `ret`, the void(void) body pops nothing; AnimCam_Close
+AnimScaleTask_Close	0x0052AFB0	cdecl	c3 at 0x0052AFD4 -- bare `ret`, the void(void) body pops nothing; AnimScaleTask_Close
+AreaActivate_Close	0x005049F0	cdecl	c3 at 0x00504A27 -- bare `ret`, the void(void) body pops nothing; AreaActivate_Close
+AsciiBox_Shutdown	0x0041D050	cdecl	c3 at 0x0041D074 -- bare `ret`, the void(void) body pops nothing; AsciiBox_Shutdown
+BinocularOverlay_Close	0x004725D0	cdecl	c3 at 0x004725F8 -- bare `ret`, the void(void) body pops nothing; BinocularOverlay_Close
+Building_Close	0x00448B50	cdecl	c3 at 0x00448B6B -- bare `ret`, the void(void) body pops nothing; Building_Close
+Cabinet_Close	0x00444B00	cdecl	c3 at 0x00444B28 -- bare `ret`, the void(void) body pops nothing; Cabinet_Close
+CameraFilter_Close	0x004A4F60	cdecl	c3 at 0x004A4FE7 -- bare `ret`, the void(void) body pops nothing; CameraFilter_Close
+CarAI_Close	0x00426610	cdecl	c3 at 0x0042662B -- bare `ret`, the void(void) body pops nothing; CarAI_Close
+AIDetection_AddMaskType	0x00489640	cdecl	c3 at 0x00489668 -- `ret` with no immediate, caller pops the arguments
+AITarget_Remove	0x004512A0	cdecl	c3 at 0x004512CD -- `ret` with no immediate, caller pops the arguments
+AppMain_SetRunning	0x0048F480	cdecl	c3 at 0x0048F489 -- `ret` with no immediate, caller pops the arguments
+Game_SetPaused	0x00416D60	cdecl	c3 at 0x00416D70 -- `ret` with no immediate, caller pops the arguments
+Tga_WriteHeader	0x004EE8E0	cdecl	c3 at 0x004EE934 -- `ret` with no immediate, caller pops the arguments
+Graph_SetNodeSize	0x004F9460	cdecl	c3 at 0x004F94A7 -- `ret` with no immediate, caller pops the arguments
+Keyboard_SetBlocked	0x00490350	cdecl	c3 at 0x00490359 -- `ret` with no immediate, caller pops the arguments
+Lzss_ContractNode	0x00530520	cdecl	c3 at 0x00530564 -- `ret` with no immediate, caller pops the arguments
+Lzss_FindNextNode	0x005305F0	cdecl	c3 at 0x00530626 -- `ret` with no immediate, caller pops the arguments
+NodeGrid_Stamp	0x00452B80	cdecl	c3 at 0x00452BDA -- `ret` with no immediate, caller pops the arguments
+ParamEvent_Free	0x004F1B50	cdecl	c3 at 0x004F1B5C -- `ret` with no immediate, caller pops the arguments
+TaskEvent_Alloc2	0x00401810	cdecl	c3 at 0x00401859 -- `ret` with no immediate, caller pops the arguments
+TaskEvent_Set	0x00401860	cdecl	c3 at 0x00401888 -- `ret` with no immediate, caller pops the arguments
+TaskEvent_Set2	0x00401890	cdecl	c3 at 0x004018B3 -- `ret` with no immediate, caller pops the arguments
+Task_FindLastChild	0x00401C10	cdecl	c3 at 0x00401C34 -- `ret` with no immediate, caller pops the arguments
+Task_FindNext	0x00401C40	cdecl	c3 at 0x00401C71 -- `ret` with no immediate, caller pops the arguments
+Task_FindPrev	0x00401C80	cdecl	c3 at 0x00401CB7 -- `ret` with no immediate, caller pops the arguments
+TaskType_IsA	0x00401CF0	cdecl	c3 at 0x00401D1D -- `ret` with no immediate, caller pops the arguments
+TextWin_SetVisible	0x004E7830	cdecl	c3 at 0x004E783C -- `ret` with no immediate, caller pops the arguments
+SplineObj_Close	0x005031B0	cdecl	c3 at 0x005031E3 -- bare `ret`, the void(void) body pops nothing; SplineObj_Close
+SplinePathNode_Close	0x00519BA0	cdecl	c3 at 0x00519BC4 -- bare `ret`, the void(void) body pops nothing; SplinePathNode_Close
+LevelFlow_Close	0x00489430	cdecl	c3 at 0x0048944B -- bare `ret`, the void(void) body pops nothing; LevelFlow_Close
+LevelTimer_Close	0x0051BF90	cdecl	c3 at 0x0051BFAB -- bare `ret`, the void(void) body pops nothing; LevelTimer_Close
+CutScene_Close	0x004F6590	cdecl	c3 at 0x004F65AB -- bare `ret`, the void(void) body pops nothing; CutScene_Close
+DiscardTerrain_Shutdown	0x0052C5F0	cdecl	c3 at 0x0052C60B -- bare `ret`, the void(void) body pops nothing; DiscardTerrain_Shutdown
+DiscardTerrainArea_Shutdown	0x0052BEE0	cdecl	c3 at 0x0052BEFB -- bare `ret`, the void(void) body pops nothing; DiscardTerrainArea_Shutdown
+EditRigidObj_Close	0x004F3360	cdecl	c3 at 0x004F337B -- bare `ret`, the void(void) body pops nothing; EditRigidObj_Close
+EditVariable_Close	0x00488B90	cdecl	c3 at 0x00488BAB -- bare `ret`, the void(void) body pops nothing; EditVariable_Close
+FlatSky_Close	0x0051EC70	cdecl	c3 at 0x0051ECA3 -- bare `ret`, the void(void) body pops nothing; FlatSky_Close
+FlatWater_Close	0x0051DDB0	cdecl	c3 at 0x0051DDE3 -- bare `ret`, the void(void) body pops nothing; FlatWater_Close
+CubeModifier_Shutdown	0x0052B6A0	cdecl	c3 at 0x0052B6BB -- bare `ret`, the void(void) body pops nothing; CubeModifier_Shutdown
+ExplodeObject_Close	0x00482560	cdecl	c3 at 0x0048257B -- bare `ret`, the void(void) body pops nothing; ExplodeObject_Close
+RainDynCubeObj_Shutdown	0x004F80B0	cdecl	c3 at 0x004F80D4 -- bare `ret`, the void(void) body pops nothing; RainDynCubeObj_Shutdown
+RainEffect_Close	0x00436AF0	cdecl	c3 at 0x00436B0B -- bare `ret`, the void(void) body pops nothing; RainEffect_Close
+SkyTask_Shutdown	0x0052C7F0	cdecl	c3 at 0x0052C814 -- bare `ret`, the void(void) body pops nothing; SkyTask_Shutdown
+Smoke_Close	0x00438370	cdecl	c3 at 0x0043838B -- bare `ret`, the void(void) body pops nothing; Smoke_Close
+Generator_Close	0x0043B830	cdecl	c3 at 0x0043B84B -- bare `ret`, the void(void) body pops nothing; Generator_Close
+GenericPhysicsObj_Close	0x0043EEF0	cdecl	c3 at 0x0043EF0B -- bare `ret`, the void(void) body pops nothing; GenericPhysicsObj_Close
+GenericPickup_Close	0x0046C950	cdecl	c3 at 0x0046C96B -- bare `ret`, the void(void) body pops nothing; GenericPickup_Close
+GlobalLight_Close	0x00528420	cdecl	c3 at 0x00528453 -- bare `ret`, the void(void) body pops nothing; GlobalLight_Close
+GraphNode_Close	0x00518900	cdecl	c3 at 0x00518925 -- bare `ret`, the void(void) body pops nothing; GraphNode_Close
+HumanAIConfig_Shutdown	0x00406D90	cdecl	c3 at 0x00406DC3 -- bare `ret`, the void(void) body pops nothing; HumanAIConfig_Shutdown
+HumanPlayerInput_Close	0x0045E040	cdecl	c3 at 0x0045E05B -- bare `ret`, the void(void) body pops nothing; HumanPlayerInput_Close
+HumanPlayer_Close	0x00413770	cdecl	c3 at 0x00413797 -- bare `ret`, the void(void) body pops nothing; HumanPlayer_Close
+SoldierFemale_Close	0x00455960	cdecl	c3 at 0x0045597B -- bare `ret`, the void(void) body pops nothing; SoldierFemale_Close
+SoldierPistol_Close	0x0045A7C0	cdecl	c3 at 0x0045A7DB -- bare `ret`, the void(void) body pops nothing; SoldierPistol_Close
+SoldierRPG_Close	0x004577E0	cdecl	c3 at 0x004577FB -- bare `ret`, the void(void) body pops nothing; SoldierRPG_Close
+Soldier_Close	0x0045D580	cdecl	c3 at 0x0045D59B -- bare `ret`, the void(void) body pops nothing; Soldier_Close
+ComputerHilight_Close	0x00468870	cdecl	c3 at 0x00468897 -- bare `ret`, the void(void) body pops nothing; ComputerHilight_Close
+DialogWindow_Shutdown	0x0041A1A0	cdecl	c3 at 0x0041A1C4 -- bare `ret`, the void(void) body pops nothing; DialogWindow_Shutdown
+InputBox_Shutdown	0x0041DBF0	cdecl	c3 at 0x0041DC14 -- bare `ret`, the void(void) body pops nothing; InputBox_Shutdown
+ListBox_Shutdown	0x0041F2A0	cdecl	c3 at 0x0041F2C4 -- bare `ret`, the void(void) body pops nothing; ListBox_Shutdown
+MenuButton_Shutdown	0x00421700	cdecl	c3 at 0x00421724 -- bare `ret`, the void(void) body pops nothing; MenuButton_Shutdown
+MenuFrame_Shutdown	0x00422B10	cdecl	c3 at 0x00422B34 -- bare `ret`, the void(void) body pops nothing; MenuFrame_Shutdown
+MenuLoader_Shutdown	0x004192B0	cdecl	c3 at 0x004192D4 -- bare `ret`, the void(void) body pops nothing; MenuLoader_Shutdown
+MenuManager_Shutdown	0x00418AC0	cdecl	c3 at 0x00418AE4 -- bare `ret`, the void(void) body pops nothing; MenuManager_Shutdown
+MenuScreen_Shutdown	0x004223A0	cdecl	c3 at 0x004223C4 -- bare `ret`, the void(void) body pops nothing; MenuScreen_Shutdown
+MenuTextConditional_Shutdown	0x00420C90	cdecl	c3 at 0x00420CB4 -- bare `ret`, the void(void) body pops nothing; MenuTextConditional_Shutdown
+PictureBox_Shutdown	0x0041B840	cdecl	c3 at 0x0041B864 -- bare `ret`, the void(void) body pops nothing; PictureBox_Shutdown
+ScrollListBox_Shutdown	0x0041C660	cdecl	c3 at 0x0041C684 -- bare `ret`, the void(void) body pops nothing; ScrollListBox_Shutdown
+SlideBar_Shutdown	0x004201B0	cdecl	c3 at 0x004201D4 -- bare `ret`, the void(void) body pops nothing; SlideBar_Shutdown
+StatusMessage_Close	0x00485950	cdecl	c3 at 0x0048596B -- bare `ret`, the void(void) body pops nothing; StatusMessage_Close
+TextBox_Shutdown	0x0041B260	cdecl	c3 at 0x0041B284 -- bare `ret`, the void(void) body pops nothing; TextBox_Shutdown
+ToggleBox_Shutdown	0x0041E660	cdecl	c3 at 0x0041E684 -- bare `ret`, the void(void) body pops nothing; ToggleBox_Shutdown
+AppContext_SetCountry	0x0048F300	cdecl	c3 at 0x0048F328 -- plain ret, no immediate: the caller pops the single argument
+StatusScreen_GetActionSprites	0x004871B0	cdecl	c3 at 0x004871B5 -- `ret` with no immediate, caller pops the arguments
+SplinePathGuide_Close	0x0051B3A0	cdecl	c3 at 0x0051B3F5 -- bare `ret`, the void(void) body pops nothing; SplinePathGuide_Close
+Game_Close	0x004166C0	cdecl	c3 at 0x004167C7 -- bare `ret`, the void(void) body pops nothing; Game_Close
+LevelScript_Shutdown	0x0052CA00	cdecl	c3 at 0x0052CA2E -- bare `ret`, the void(void) body pops nothing; LevelScript_Shutdown
+FlashBang_Close	0x0047E970	cdecl	c3 at 0x0047E98B -- bare `ret`, the void(void) body pops nothing; FlashBang_Close
+Particle2D_Close	0x004FDEC0	cdecl	c3 at 0x004FDEE4 -- bare `ret`, the void(void) body pops nothing; Particle2D_Close
+Graph_Close	0x004FB110	cdecl	c3 at 0x004FB1A0 -- bare `ret`, the void(void) body pops nothing; Graph_Close
+ComputerObject_Close	0x00467D30	cdecl	c3 at 0x00467D62 -- bare `ret`, the void(void) body pops nothing; ComputerObject_Close
+MenuItemTask_Close	0x005055A0	cdecl	c3 at 0x005055C7 -- bare `ret`, the void(void) body pops nothing; MenuItemTask_Close
+MenuItem_Shutdown	0x005058E0	cdecl	c3 at 0x0050591B -- bare `ret`, the void(void) body pops nothing; MenuItem_Shutdown
+TypeWriterBox_Shutdown	0x0041AAC0	cdecl	c3 at 0x0041AAE4 -- bare `ret`, the void(void) body pops nothing; TypeWriterBox_Shutdown
+EditHazeLayer_Shutdown	0x0052B300	cdecl	c3 at 0x0052B31B -- bare `ret`, the void(void) body pops nothing; EditHazeLayer_Shutdown
+MipMapControl_Close	0x0051EEC0	cdecl	c3 at 0x0051EEDB -- bare `ret`, the void(void) body pops nothing; MipMapControl_Close
+ShadowTask_Close	0x00519820	cdecl	c3 at 0x00519844 -- bare `ret`, the void(void) body pops nothing; ShadowTask_Close
+ModelViewBox_Shutdown	0x00423050	cdecl	c3 at 0x00423074 -- bare `ret`, the void(void) body pops nothing; ModelViewBox_Shutdown
+NoiseQTask_Shutdown	0x00520710	cdecl	c3 at 0x0052072B -- bare `ret`, the void(void) body pops nothing; NoiseQTask_Shutdown
+DynCubeObj_Shutdown	0x004E53A0	cdecl	c3 at 0x004E53BB -- bare `ret`, the void(void) body pops nothing; DynCubeObj_Shutdown
+GenericTBA_Close	0x00448530	cdecl	c3 at 0x0044854B -- bare `ret`, the void(void) body pops nothing; GenericTBA_Close
+MineField_Close	0x0043AD60	cdecl	c3 at 0x0043AD7B -- bare `ret`, the void(void) body pops nothing; MineField_Close
+Mine_Close	0x00476000	cdecl	c3 at 0x00476027 -- bare `ret`, the void(void) body pops nothing; Mine_Close
+Origo_Shutdown	0x00520B90	cdecl	c3 at 0x00520BAB -- bare `ret`, the void(void) body pops nothing; Origo_Shutdown
+MoveRigidObj_Shutdown	0x0051FED0	cdecl	c3 at 0x0051FEEB -- bare `ret`, the void(void) body pops nothing; MoveRigidObj_Shutdown
+PhysicsObj_Close	0x004FB5A0	cdecl	c3 at 0x004FB5D2 -- bare `ret`, the void(void) body pops nothing; PhysicsObj_Close
+PlaceExplosiveTBA_Close	0x00438C10	cdecl	c3 at 0x00438C2B -- bare `ret`, the void(void) body pops nothing; PlaceExplosiveTBA_Close
+SmoothQTask_Close	0x0051F560	cdecl	c3 at 0x0051F57B -- bare `ret`, the void(void) body pops nothing; SmoothQTask_Close
+Radio_Close	0x0043B2D0	cdecl	c3 at 0x0043B2EB -- bare `ret`, the void(void) body pops nothing; Radio_Close
+LODSettings_Shutdown	0x004EDC60	cdecl	c3 at 0x004EDCA0 -- bare `ret`, the void(void) body pops nothing; LODSettings_Shutdown
+ScreenGrab_Close	0x004EE690	cdecl	c3 at 0x004EE6AB -- bare `ret`, the void(void) body pops nothing; ScreenGrab_Close
+TextureModifier_Shutdown	0x00506CB0	cdecl	c3 at 0x00506CCB -- bare `ret`, the void(void) body pops nothing; TextureModifier_Shutdown
+Wire_Close	0x0043F800	cdecl	c3 at 0x0043F81B -- bare `ret`, the void(void) body pops nothing; Wire_Close
+RotatingObject_Close	0x004397A0	cdecl	c3 at 0x004397BB -- bare `ret`, the void(void) body pops nothing; RotatingObject_Close
+SCamera_Close	0x00443610	cdecl	c3 at 0x00443650 -- bare `ret`, the void(void) body pops nothing; SCamera_Close
+SCameraControl_Close	0x00440FB0	cdecl	c3 at 0x00440FCB -- bare `ret`, the void(void) body pops nothing; SCameraControl_Close
+SimpointObjGenerator_Close	0x0043BE60	cdecl	c3 at 0x0043BE7B -- bare `ret`, the void(void) body pops nothing; SimpointObjGenerator_Close
+EnvironmentSound_Close	0x004374E0	cdecl	c3 at 0x004374FB -- bare `ret`, the void(void) body pops nothing; EnvironmentSound_Close
+SoundSysMicrophone_Shutdown	0x004EBDB0	cdecl	c3 at 0x004EBDCB -- bare `ret`, the void(void) body pops nothing; SoundSysMicrophone_Shutdown
+Sync_Shutdown	0x00508F30	cdecl	c3 at 0x00508F57 -- bare `ret`, the void(void) body pops nothing; Sync_Shutdown
+Terminal_Close	0x00443E60	cdecl	c3 at 0x00443E7B -- bare `ret`, the void(void) body pops nothing; Terminal_Close
+Car_Close	0x0042FDA0	cdecl	c3 at 0x0042FDBB -- bare `ret`, the void(void) body pops nothing; Car_Close
+Heli_Close	0x00433010	cdecl	c3 at 0x0043302B -- bare `ret`, the void(void) body pops nothing; Heli_Close
+Missile_Close	0x00429A00	cdecl	c3 at 0x00429A1B -- bare `ret`, the void(void) body pops nothing; Missile_Close
+Plane_Close	0x00434DF0	cdecl	c3 at 0x00434E0B -- bare `ret`, the void(void) body pops nothing; Plane_Close
+Grenade_Close	0x00477010	cdecl	c3 at 0x0047702B -- bare `ret`, the void(void) body pops nothing; Grenade_Close
+GunHolder_Close	0x0046EAA0	cdecl	c3 at 0x0046EAC7 -- bare `ret`, the void(void) body pops nothing; GunHolder_Close
+GunPickup_Close	0x0046D3E0	cdecl	c3 at 0x0046D407 -- bare `ret`, the void(void) body pops nothing; GunPickup_Close
+Gun_Close	0x0047AA40	cdecl	c3 at 0x0047AAA2 -- bare `ret`, the void(void) body pops nothing; Gun_Close
+Door_Close	0x00447D00	cdecl	c3 at 0x00447D1B -- bare `ret`, the void(void) body pops nothing; Door_Close
+ElevatorFloorIndicator_Close	0x0043CC50	cdecl	c3 at 0x0043CC6B -- bare `ret`, the void(void) body pops nothing; ElevatorFloorIndicator_Close
+Elevator_Close	0x0043E4C0	cdecl	c3 at 0x0043E4DB -- bare `ret`, the void(void) body pops nothing; Elevator_Close
+HeightMap_Shutdown	0x00507D40	cdecl	c3 at 0x00507D5B -- bare `ret`, the void(void) body pops nothing; HeightMap_Shutdown
+StationaryGun_Close	0x004752E0	cdecl	c3 at 0x004752FB -- bare `ret`, the void(void) body pops nothing; StationaryGun_Close
+Switch_Close	0x00445DC0	cdecl	c3 at 0x00445DDB -- bare `ret`, the void(void) body pops nothing; Switch_Close
+TerrainLightMap_Shutdown	0x004F8FB0	cdecl	c3 at 0x004F8FCB -- bare `ret`, the void(void) body pops nothing; TerrainLightMap_Shutdown
+AIFunction_SetAlarmAccess	0x0044E330	cdecl	c3 at 0x0044E386 -- plain ret, caller cleans the three arguments
+AIFunction_SetAlarmControlID	0x0044E2D0	cdecl	c3 at 0x0044E326 -- plain ret, caller cleans the three arguments
+AIFunction_SetAlarmTriggerID	0x0044E270	cdecl	c3 at 0x0044E2C6 -- plain ret, caller cleans the three arguments
+AIFunction_SetDeathAnimation	0x0044E210	cdecl	c3 at 0x0044E266 -- plain ret, caller cleans the three arguments
+AIFunction_SetEventPriority	0x0044E0C0	cdecl	c3 at 0x0044E143 -- plain ret, caller cleans the three arguments
+AIFunction_SetGunnerID	0x0044E390	cdecl	c3 at 0x0044E3E6 -- plain ret, caller cleans the three arguments
+AIFunction_SetInstantDeath	0x0044E1B0	cdecl	c3 at 0x0044E20B -- plain ret, caller cleans the three arguments
+AIFunction_SetInvulnerability	0x0044E150	cdecl	c3 at 0x0044E1A6 -- plain ret, caller cleans the three arguments
+AIFunction_SetScriptIntegerValue	0x0044E6D0	cdecl	c3 at 0x0044E731 -- plain ret, caller cleans the three arguments
+Config_GraphicOptionsSetPerformanceFlags	0x00404F00	cdecl	c3 at 0x00404F54 -- plain ret, caller cleans the three arguments
+Config_GraphicOptionsSetResolution	0x00404510	cdecl	c3 at 0x0040458C -- plain ret, caller cleans the three arguments
+Config_GraphicOptionsSetTransparency	0x00404960	cdecl	c3 at 0x004049B6 -- plain ret, caller cleans the three arguments
+Config_SetActivePlayerProfileIndex	0x00405050	cdecl	c3 at 0x0040509F -- plain ret, caller cleans the three arguments
+Config_SetContentControlPassword	0x00403C10	cdecl	c3 at 0x00403C61 -- plain ret, caller cleans the three arguments
+Config_SoundOptionsSetMusic	0x00404B90	cdecl	c3 at 0x00404BE6 -- plain ret, caller cleans the three arguments
+Config_SoundOptionsSetReverseStereo	0x00404E50	cdecl	c3 at 0x00404EA6 -- plain ret, caller cleans the three arguments
+Config_SoundOptionsSetSoundsEffects	0x00404A10	cdecl	c3 at 0x00404A66 -- plain ret, caller cleans the three arguments
+Config_SoundOptionsSetSpeech	0x00404CF0	cdecl	c3 at 0x00404D46 -- plain ret, caller cleans the three arguments
+CreateTerrainTileMap	0x004C6760	cdecl	c3 at 0x004C67D0 -- plain ret, caller cleans the three arguments
+GOActiveMission	0x00403750	cdecl	c3 at 0x004037B5 -- plain ret, caller cleans the three arguments
+GOGameDiff	0x00403AC0	cdecl	c3 at 0x00403B25 -- plain ret, caller cleans the three arguments
+GOGfxDevice	0x00404010	cdecl	c3 at 0x0040407B -- plain ret, caller cleans the three arguments
+GOGfxDisp	0x00403950	cdecl	c3 at 0x004039FB -- plain ret, caller cleans the three arguments
+GOGfxPerformance	0x004040F0	cdecl	c3 at 0x00404155 -- plain ret, caller cleans the three arguments
+GOInMouInv	0x00403870	cdecl	c3 at 0x004038D5 -- plain ret, caller cleans the three arguments
+GOInRemap	0x004037C0	cdecl	c3 at 0x00403860 -- plain ret, caller cleans the three arguments
+GOIsBlood	0x00403DF0	cdecl	c3 at 0x00403E55 -- plain ret, caller cleans the three arguments
+GOPlayer	0x004036B0	cdecl	c3 at 0x0040374F -- plain ret, caller cleans the three arguments
+GOStart	0x00403660	cdecl	c3 at 0x004036AA -- plain ret, caller cleans the three arguments
+GameMaterial_SetActive	0x00407DE0	cdecl	c3 at 0x00407E2F -- plain ret, caller cleans the three arguments
+Game_CutsceneDelete	0x00415AB0	cdecl	c3 at 0x00415B0B -- plain ret, caller cleans the single out-pointer argument
+Game_SetMission	0x00415890	cdecl	c3 at 0x004158DF -- plain ret, caller cleans the three arguments
+MenuManager_ActivatePopupScreen	0x00417900	cdecl	c3 at 0x00417958 -- plain ret, caller cleans the three arguments
+MenuManager_PopScreen	0x00417710	cdecl	c3 at 0x00417789 -- plain ret, caller cleans the three arguments
+MenuManager_PushScreen	0x00417690	cdecl	c3 at 0x00417708 -- plain ret, caller cleans the three arguments
+MenuManager_RequestScreen	0x004174A0	cdecl	c3 at 0x00417513 -- plain ret, caller cleans the three arguments
+MenuManager_SetEnabled	0x004179B0	cdecl	c3 at 0x00417A17 -- plain ret, caller cleans the three arguments
+MenuManager_SetLanguage	0x00417810	cdecl	c3 at 0x00417872 -- plain ret, caller cleans the three arguments
+Script_SetWarningLevelCmd	0x004B8C60	cdecl	c3 at 0x004B8CB0 -- plain ret, caller cleans the three arguments
+Game_CountHuman	0x00416FC0	cdecl	c3 at 0x00416FD5 -- plain ret, no immediate: the caller pops nothing (int Game_CountHuman(void))
+BoneObj_FindBlendParent	0x004D47B0	cdecl	c3 at 0x004D47CC -- plain ret, no immediate: the caller pops the single argument (Bone * BoneObj_FindBlendParent(Bone * bone))
+HumanAI_FindFreeAction	0x00450DE0	cdecl	c3 at 0x00450E0A -- plain ret, no immediate: the caller pops the single argument (AIAction * HumanAI_FindFreeAction(HumanAI * humanAI))
+BoneObj_AllocAnimInst	0x004D4F20	cdecl	c3 at 0x004D4F53 -- plain ret, no immediate: the void body pops nothing (AnimInst * BoneObj_AllocAnimInst(void))
+BoneObj_AllocBlendSource	0x004D4710	cdecl	c3 at 0x004D4743 -- plain ret, no immediate: the void body pops nothing (BlendSource * BoneObj_AllocBlendSource(void))
+BoneObj_AllocFade	0x004D5F90	cdecl	c3 at 0x004D5FC3 -- plain ret, no immediate: the void body pops nothing (Fade * BoneObj_AllocFade(void))
+BoneObj_AllocOrientation	0x004D5750	cdecl	c3 at 0x004D5783 -- plain ret, no immediate: the void body pops nothing (OrientData * BoneObj_AllocOrientation(void))
+BoneDynCubeObj_Close	0x004D95E0	cdecl	c3 at 0x004D960B -- plain `ret`, caller pops (void, no arguments)
+InputPort_ResetUnused	0x004ED000	cdecl	c3 at 0x004ED00A -- plain `ret`, caller pops (void, no arguments)
+Light_Pop	0x004DAA00	cdecl	c3 at 0x004DAA1C -- plain `ret`, caller pops (void, no arguments)
+QObj_Close	0x004D9790	cdecl	c3 at 0x004D97D0 -- plain `ret`, caller pops (void, no arguments)
+Stream_Init	0x00495A60	cdecl	c3 at 0x00495A82 -- plain `ret`, caller pops (void, no arguments)
+VirModel_SaveCount	0x004CEF30	cdecl	c3 at 0x004CEF3A -- plain `ret`, caller pops (void, no arguments)
+DialogWindow_Delete	0x00419C20	cdecl	c3 (`ret`) at 00419C42 -- cdecl return with no immediate; the callee pops no arguments
+DialogWindow_Run	0x00419C90	cdecl	c3 (`ret`) at 00419CA9 -- cdecl return with no immediate; the callee pops no arguments
+MagicObj_EnterHandler	0x004D99E0	cdecl	c3 (`ret`) at 004D99FD -- cdecl return with no immediate; the callee pops no arguments
+Gun_Delete	0x004754A0	cdecl	c3 (`ret`) at 004754B9 -- cdecl return with no immediate; the callee pops no arguments
+Gun_DrawHandler	0x00478970	cdecl	c3 (`ret`) at 004789A8 -- cdecl return with no immediate; the callee pops no arguments
+Sound_Stop	0x004E6C00	cdecl	c3 (`ret`) at 004E6C26 -- cdecl return with no immediate; the callee pops no arguments
+MenuItemTask_SendPointer	0x005055D0	cdecl	c3 (`ret`) at 005055FE -- cdecl return with no immediate; the callee pops no arguments
+SplineObjWaypoint_CollLine	0x00503120	cdecl	c3 (`ret`) at 0050314C -- cdecl return with no immediate; the callee pops no arguments
+SplineObjWaypoint_CollLines	0x005030F0	cdecl	c3 (`ret`) at 0050311C -- cdecl return with no immediate; the callee pops no arguments
+SplineObjWaypoint_Slot10	0x00503150	cdecl	c3 (`ret`) at 0050317C -- cdecl return with no immediate; the callee pops no arguments
+SplineObjWaypoint_Slot11	0x00503180	cdecl	c3 (`ret`) at 005031AC -- cdecl return with no immediate; the callee pops no arguments
+MenuManager_ArrangeWindow	0x00417660	cdecl	c3 (`ret`) at 0041768A -- cdecl return with no immediate; the callee pops no arguments
+StationaryGun_Event14	0x00474F30	cdecl	c3 (`ret`) at 00474F4F -- cdecl return with no immediate; the callee pops no arguments
+Car_GetFrame	0x0042FC00	cdecl	c3 (`ret`) at 0042FC32 -- cdecl return with no immediate; the callee pops no arguments
+Device_Register	0x004B1B90	cdecl	c3 (`ret`) at 004B1BB7 -- cdecl return with no immediate; the callee pops no arguments
+DialogWindow_Changed	0x00419C50	cdecl	c3 (`ret`) at 00419C84 -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_ParamChangedHandler	0x004108C0	cdecl	c3 (`ret`) at 004108F4 -- cdecl return with no immediate; the callee pops no arguments
+Mp5sd_Unzoom	0x00473990	cdecl	c3 (`ret`) at 004739CA -- cdecl return with no immediate; the callee pops no arguments
+PlaceExplosiveTBA_Create	0x004389A0	cdecl	c3 (`ret`) at 004389D6 -- cdecl return with no immediate; the callee pops no arguments
+Train_OnWorldEvent0	0x0042BB60	cdecl	c3 (`ret`) at 0042BB94 -- cdecl return with no immediate; the callee pops no arguments
+DialogWindow_Create	0x00419BE0	cdecl	c3 (`ret`) at 00419C18 -- cdecl return with no immediate; the callee pops no arguments
+Human_ActivateHandler	0x00460950	cdecl	c3 (`ret`) at 00460997 -- cdecl return with no immediate; the callee pops no arguments
+Human_DeactivateHandler	0x004609A0	cdecl	c3 (`ret`) at 004609E7 -- cdecl return with no immediate; the callee pops no arguments
+Gun_AddHandler	0x0047A9E0	cdecl	c3 (`ret`) at 0047AA3B -- cdecl return with no immediate; the callee pops no arguments
+Rotor_ForwardEvent9	0x0042D9B0	cdecl	c3 (`ret`) at 0042D9EA -- cdecl return with no immediate; the callee pops no arguments
+BulletHole_Forward	0x0047D060	cdecl	c3 (`ret`) at 0047D0A0 -- cdecl return with no immediate; the callee pops no arguments
+TypeWriterBox_Create	0x0041A370	cdecl	c3 (`ret`) at 0041A3BF -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_DeactivateHandler	0x00410900	cdecl	c3 (`ret`) at 00410955 -- cdecl return with no immediate; the callee pops no arguments
+TagItem_OnChanged	0x004FEA60	cdecl	c3 (`ret`) at 004FEA97 -- cdecl return with no immediate; the callee pops no arguments
+SoundManager_GetInfo	0x0051C0C0	cdecl	c3 (`ret`) at 0051C0F7 -- cdecl return with no immediate; the callee pops no arguments
+Human_UseRun	0x0045CA80	cdecl	c3 (`ret`) at 0045CAAA -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponComputerRun	0x0040FDF0	cdecl	c3 (`ret`) at 0040FE27 -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponDisabledRun	0x0040E980	cdecl	c3 (`ret`) at 0040E9AF -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponWaitRun	0x0040FD70	cdecl	c3 (`ret`) at 0040FD9B -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_WeaponComputerEnter	0x0040FDA0	cdecl	c3 (`ret`) at 0040FDE4 -- cdecl return with no immediate; the callee pops no arguments
+HumanState_Update17	0x0040AA30	cdecl	c3 (`ret`) at 0040AA5D -- cdecl return with no immediate; the callee pops no arguments
+HumanState_Update18	0x0040AAC0	cdecl	c3 (`ret`) at 0040AAED -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_State41Update	0x0040DD00	cdecl	c3 (`ret`) at 0040DD4B -- cdecl return with no immediate; the callee pops no arguments
+Soldier_State12Update	0x0045B820	cdecl	c3 (`ret`) at 0045B84D -- cdecl return with no immediate; the callee pops no arguments
+Soldier_LowerRun	0x0045BB40	cdecl	c3 (`ret`) at 0045BB6D -- cdecl return with no immediate; the callee pops no arguments
+Soldier_RaiseRun	0x0045BA80	cdecl	c3 (`ret`) at 0045BAAD -- cdecl return with no immediate; the callee pops no arguments
+Soldier_RiseAimRun	0x0045BED0	cdecl	c3 (`ret`) at 0045BEFD -- cdecl return with no immediate; the callee pops no arguments
+Soldier_StandUpRun	0x0045B9C0	cdecl	c3 (`ret`) at 0045B9ED -- cdecl return with no immediate; the callee pops no arguments
+Soldier_ToCrouchRun	0x0045B900	cdecl	c3 (`ret`) at 0045B92D -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_AimLowerUpdate	0x004561A0	cdecl	c3 (`ret`) at 004561CD -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_AimRaiseUpdate	0x004560F0	cdecl	c3 (`ret`) at 0045611D -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_RaiseUpdate	0x00456010	cdecl	c3 (`ret`) at 0045603D -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_AnimUpdate	0x00456A10	cdecl	c3 (`ret`) at 00456A3D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State11Update	0x00458810	cdecl	c3 (`ret`) at 0045883D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State13Update	0x00458DD0	cdecl	c3 (`ret`) at 00458DFD -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State14Update	0x00458950	cdecl	c3 (`ret`) at 0045897D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State15Update	0x00458A30	cdecl	c3 (`ret`) at 00458A5D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State16Update	0x00458B10	cdecl	c3 (`ret`) at 00458B3D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State25Update	0x00459040	cdecl	c3 (`ret`) at 0045906D -- cdecl return with no immediate; the callee pops no arguments
+SoldierFemale_LowerUpdate	0x00454410	cdecl	c3 (`ret`) at 0045443D -- cdecl return with no immediate; the callee pops no arguments
+SoldierFemale_RaiseUpdate	0x00454330	cdecl	c3 (`ret`) at 0045435D -- cdecl return with no immediate; the callee pops no arguments
+Soldier_AimRun	0x0045BF90	cdecl	c3 (`ret`) at 0045BFBD -- cdecl return with no immediate; the callee pops no arguments
+Soldier_CrouchAimRun	0x0045BDC0	cdecl	c3 (`ret`) at 0045BDED -- cdecl return with no immediate; the callee pops no arguments
+Soldier_State10Update	0x0045B6E0	cdecl	c3 (`ret`) at 0045B70D -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_AimUpdate	0x00456250	cdecl	c3 (`ret`) at 0045627D -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_RunBackLeftUpdate	0x0040B410	cdecl	c3 (`ret`) at 0040B43D -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_RunBackRightUpdate	0x0040B5C0	cdecl	c3 (`ret`) at 0040B5ED -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_RunBackUpdate	0x0040B240	cdecl	c3 (`ret`) at 0040B26D -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_RunForwardLeftUpdate	0x0040AEF0	cdecl	c3 (`ret`) at 0040AF1D -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_RunForwardRightUpdate	0x0040B0A0	cdecl	c3 (`ret`) at 0040B0CD -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_RunLeftUpdate	0x0040B760	cdecl	c3 (`ret`) at 0040B78D -- cdecl return with no immediate; the callee pops no arguments
+HumanPlayer_RunRightUpdate	0x0040B920	cdecl	c3 (`ret`) at 0040B94D -- cdecl return with no immediate; the callee pops no arguments
+SoldierFemale_AimUpdate	0x00454220	cdecl	c3 (`ret`) at 0045424D -- cdecl return with no immediate; the callee pops no arguments
+SoldierFemale_RunUpdate	0x00453E50	cdecl	c3 (`ret`) at 00453E7D -- cdecl return with no immediate; the callee pops no arguments
+SoldierFemale_StandUpdate	0x00453AE0	cdecl	c3 (`ret`) at 00453B0D -- cdecl return with no immediate; the callee pops no arguments
+SoldierFemale_WalkUpdate	0x00453CB0	cdecl	c3 (`ret`) at 00453CDD -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State17Update	0x00457FC0	cdecl	c3 (`ret`) at 00457FED -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State19Update	0x00458BF0	cdecl	c3 (`ret`) at 00458C1D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State1Update	0x00457D30	cdecl	c3 (`ret`) at 00457D5D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_State3Update	0x004582C0	cdecl	c3 (`ret`) at 004582ED -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_AimFireRaiseUpdate	0x004565A0	cdecl	c3 (`ret`) at 004565CD -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_RunUpdate	0x00455D80	cdecl	c3 (`ret`) at 00455DAD -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_StandUpdate	0x00455A40	cdecl	c3 (`ret`) at 00455A6D -- cdecl return with no immediate; the callee pops no arguments
+SoldierRPG_WalkUpdate	0x00455BE0	cdecl	c3 (`ret`) at 00455C0D -- cdecl return with no immediate; the callee pops no arguments
+Soldier_State2Update	0x0045AD10	cdecl	c3 (`ret`) at 0045AD3D -- cdecl return with no immediate; the callee pops no arguments
+SoldierPistol_StandUpdate	0x00457A00	cdecl	c3 (`ret`) at 00457A2D -- cdecl return with no immediate; the callee pops no arguments
+AnimCam_Create	0x00528760	cdecl	c3 at 0x00528849 -- `ret` with no immediate, cdecl; the body pops no argument
+AnimCam_ReadSelectKeys	0x00529AE0	cdecl	c3 at 0x00529C1C -- `ret` with no immediate, cdecl; the body pops no argument
+D3DTex_GetTMUs	0x0050BB80	cdecl	c3 at 0x0050BB9C -- `ret` with no immediate, cdecl; the body pops no argument
+File_Init	0x004B1200	cdecl	c3 at 0x004B1251 -- `ret` with no immediate, cdecl; the body pops no argument
+Model_Init	0x004CEEB0	cdecl	c3 at 0x004CEF27 -- `ret` with no immediate, cdecl; the body pops no argument
+PointLightObj_GetInfo	0x005313F0	cdecl	c3 at 0x00531468 -- `ret` with no immediate, cdecl; the body pops no argument
+RigidDynCubeObj_GetEvent1	0x004C56E0	cdecl	c3 at 0x004C56E5 -- `ret` with no immediate, cdecl; the body pops no argument
+RigidDynCubeObj_GetEvent2	0x004C56F0	cdecl	c3 at 0x004C56F5 -- `ret` with no immediate, cdecl; the body pops no argument
+RigidDynCubeObj_GetEvent3	0x004C5700	cdecl	c3 at 0x004C5705 -- `ret` with no immediate, cdecl; the body pops no argument
+ScreenGrab_ParamsChanged	0x004EE600	cdecl	c3 at 0x004EE674 -- `ret` with no immediate, cdecl; the body pops no argument
+SectorObject_GetType	0x004DEE80	cdecl	c3 at 0x004DEE86 -- `ret` with no immediate, cdecl; the body pops no argument
+SplinePathNode_GetInfo	0x005199D0	cdecl	c3 at 0x00519A46 -- `ret` with no immediate, cdecl; the body pops no argument
+SpotLightObj_GetInfo	0x00531480	cdecl	c3 at 0x005314EF -- `ret` with no immediate, cdecl; the body pops no argument
+Train_ReadInputHandler	0x0042B2F0	cdecl	c3 at 0x0042B4FA -- `ret` with no immediate, cdecl; the body pops no argument
+WeaponType_Close	0x00414810	cdecl	c3 at 0x004148E9 -- `ret` with no immediate, cdecl; the body pops no argument
+WeaponType_GetInitEvent	0x00413B10	cdecl	c3 at 0x00413B15 -- `ret` with no immediate, cdecl; the body pops no argument
+WeaponType_GetSizeEvent2	0x00413B30	cdecl	c3 at 0x00413B35 -- `ret` with no immediate, cdecl; the body pops no argument
+Weapon_GetFireEvent	0x00413B20	cdecl	c3 at 0x00413B25 -- `ret` with no immediate, cdecl; the body pops no argument
+Weapon_GetTypeEvent	0x00413B50	cdecl	c3 at 0x00413B55 -- `ret` with no immediate, cdecl; the body pops no argument
+Weapon_GetUnusedPointsEvent	0x00413B60	cdecl	c3 at 0x00413B65 -- `ret` with no immediate, cdecl; the body pops no argument
+TaskType_New	0x00401900	cdecl	c3 at 0x004019EA -- plain ret, no immediate: the caller pops the four argument dwords (uint32_t TaskType_New(uint32_t name, uint32_t size, uint32_t parent, int32_t pool_count))
+TaskType_UpdateMasks	0x004014B0	cdecl	c3 at 0x004014DA -- plain ret, no immediate: the void body pops nothing (void TaskType_UpdateMasks(void))
+AIGraph_GetEvent	0x005096A0	cdecl	c3 at 0x005096B8 -- `ret` with no immediate, caller pops the arguments
+ComputerObject_GetEvent0	0x00467D90	cdecl	c3 at 0x00467DB0 -- `ret` with no immediate, caller pops the arguments
+ComputerObject_GetEvent1	0x00467DB0	cdecl	c3 at 0x00467DD0 -- `ret` with no immediate, caller pops the arguments
+ComputerObject_GetEvent2	0x00467DD0	cdecl	c3 at 0x00467DF0 -- `ret` with no immediate, caller pops the arguments
+HumanAI_GetDoorSlot	0x00450CA0	cdecl	c3 at 0x00450CB8 -- `ret` with no immediate, caller pops the arguments
+HumanAI_GetEvent3Slot	0x00450CC0	cdecl	c3 at 0x00450CD8 -- `ret` with no immediate, caller pops the arguments
+HumanAI_GetEventSlot	0x00450C80	cdecl	c3 at 0x00450C98 -- `ret` with no immediate, caller pops the arguments
+Human_GetEvent0	0x00460BF0	cdecl	c3 at 0x00460C08 -- `ret` with no immediate, caller pops the arguments
+Human_GetEvent1	0x00460C10	cdecl	c3 at 0x00460C28 -- `ret` with no immediate, caller pops the arguments
+AlarmLight_Activate	0x0043A710	cdecl	c3 at 0x0043A78E -- plain ret, caller cleans the 1 argument(s)
+AnimTask_RegisterSymbols	0x004F3BA0	cdecl	c3 at 0x004F3C1E -- plain ret, caller cleans the 1 argument(s)
+AreaActivate_Activate	0x00504530	cdecl	c3 at 0x00504589 -- plain ret, caller cleans the 1 argument(s)
+Cabinet_AddSymbols	0x004449C0	cdecl	c3 at 0x00444A6A -- plain ret, caller cleans the 1 argument(s)
+Car_RegisterSymbols	0x0042FCE0	cdecl	c3 at 0x0042FD39 -- plain ret, caller cleans the 1 argument(s)
+ConditionalContainer_Activate	0x00487920	cdecl	c3 at 0x00487979 -- plain ret, caller cleans the 1 argument(s)
+ConditionalSound_Activate	0x004253C0	cdecl	c3 at 0x00425492 -- plain ret, caller cleans the 1 argument(s)
+ControlsMenu_Activate	0x00423CB0	cdecl	c3 at 0x00423D2E -- plain ret, caller cleans the 1 argument(s)
+CutScene_RegisterVarsHandler	0x004F4FB0	cdecl	c3 at 0x004F5047 -- plain ret, caller cleans the 1 argument(s)
+Door_AddSymbols	0x00447A90	cdecl	c3 at 0x00447BD7 -- plain ret, caller cleans the 1 argument(s)
+EditVariable_Activate	0x00488AD0	cdecl	c3 at 0x00488B29 -- plain ret, caller cleans the 1 argument(s)
+ExplodeObject_RegisterVarsHandler	0x00481F90	cdecl	c3 at 0x00481FE9 -- plain ret, caller cleans the 1 argument(s)
+GuardGenerator_Activate	0x00488430	cdecl	c3 at 0x004884C7 -- plain ret, caller cleans the 1 argument(s)
+HumanAI_AddSymbols	0x00450770	cdecl	c3 at 0x004507C9 -- plain ret, caller cleans the 1 argument(s)
+Human_RegisterVarsHandler	0x00460850	cdecl	c3 at 0x004608CE -- plain ret, caller cleans the 1 argument(s)
+InputBox_Activate	0x0041DB30	cdecl	c3 at 0x0041DB88 -- plain ret, caller cleans the 1 argument(s)
+LevelTimer_Register	0x0051BCC0	cdecl	c3 at 0x0051BD32 -- plain ret, caller cleans the 1 argument(s)
+ListBox_Activate	0x0041F1E0	cdecl	c3 at 0x0041F239 -- plain ret, caller cleans the 1 argument(s)
+SCamera_AddSymbols	0x00442890	cdecl	c3 at 0x00442962 -- plain ret, caller cleans the 1 argument(s)
+ScrollListBox_Activate	0x0041C5A0	cdecl	c3 at 0x0041C5F9 -- plain ret, caller cleans the 1 argument(s)
+StatusMessage_Activate	0x00485770	cdecl	c3 at 0x00485867 -- plain ret, caller cleans the 1 argument(s)
+Switch_AddSymbols	0x00445860	cdecl	c3 at 0x0044597C -- plain ret, caller cleans the 1 argument(s)
+ToggleBox_Activate	0x0041E5A0	cdecl	c3 at 0x0041E5F9 -- plain ret, caller cleans the 1 argument(s)
+Wire_Activate	0x0043F700	cdecl	c3 at 0x0043F77E -- plain ret, caller cleans the 1 argument(s)
+Light_Open	0x004DA880	cdecl	c3 at 0x004DA893 -- plain `ret`, caller pops the four Pool_Init arguments
+CellMask_Init	0x004E55C0	cdecl	c3 at 0x004E55E6 -- plain `ret`, caller pops the four Pool_Init arguments
+Mesh3D_SetLodScale	0x004D0EE0	cdecl	c3 at 0x004D0EE9 -- `ret` with no immediate, so the caller pops the one argument slot; the declaration `void Mesh3D_SetLodScale(uint32_t scale_bits)` is cdecl
+Music_SetSfxVolume	0x00495F30	cdecl	c3 at 0x00495F39 -- `ret` with no immediate, so the caller pops the one argument slot; the declaration `void Music_SetSfxVolume(uint32_t volume_bits)` is cdecl
+ComputerMap_SetNoise	0x0046A080	cdecl	c3 at 0x0046A092 -- `ret` with no immediate, so the caller pops the three argument slots; the declaration `void ComputerMap_SetNoise(ComputerMap * computerMap, uint32_t noise_level_bits, int32_t noise_time)` is cdecl
+BoneObj_InitFade	0x004D5FD0	cdecl	c3 at 0x004D5FEF -- `ret` with no immediate, so the caller pops the three argument slots; the declaration `void BoneObj_InitFade(Fade * fade, uint32_t duration_bits, int32_t result_value)` is cdecl
+BandFilter_SetFont	0x004A28B0	cdecl	c3 at 0x004A28E0 -- `ret` with no immediate, so the caller pops the five argument slots; the declaration `void BandFilter_SetFont(const char * text, uint32_t value_a, uint32_t value_b, uint32_t count_value, uint32_t distance_value)` is cdecl
+AIAction_Activate	0x0044D420	cdecl	c3 at 0x0044D499 -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_Activate(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_Dead	0x0044D260	cdecl	c3 at 0x0044D2B7 -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_Dead(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_Idle	0x0044DA80	cdecl	c3 at 0x0044DAD7 -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_Idle(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_Patrol	0x0044D0E0	cdecl	c3 at 0x0044D159 -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_Patrol(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_PlayAnimation	0x0044D6E0	cdecl	c3 at 0x0044D74E -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_PlayAnimation(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_PlaySound	0x0044D750	cdecl	c3 at 0x0044D7CC -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_PlaySound(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_RunToNode	0x0044D510	cdecl	c3 at 0x0044D57E -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_RunToNode(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_WalkToNode	0x0044D4A0	cdecl	c3 at 0x0044D50E -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_WalkToNode(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIGraph_Delete	0x00509610	cdecl	c3 (`ret`) at 0050964A -- cdecl return with no immediate; the callee pops no arguments
+AlarmControl_Create	0x00440840	cdecl	c3 (`ret`) at 0044089E -- cdecl return with no immediate; the callee pops no arguments
+AlarmControl_Delete	0x00440970	cdecl	c3 (`ret`) at 004409D6 -- cdecl return with no immediate; the callee pops no arguments
+AreaActivate_Delete	0x00504970	cdecl	c3 (`ret`) at 005049C0 -- cdecl return with no immediate; the callee pops no arguments
+ConditionalContainer_Delete	0x00487730	cdecl	c3 (`ret`) at 00487788 -- cdecl return with no immediate; the callee pops no arguments
+ConditionalSound_Delete	0x00425340	cdecl	c3 (`ret`) at 00425389 -- cdecl return with no immediate; the callee pops no arguments
+EditVariable_Delete	0x00488A30	cdecl	c3 (`ret`) at 00488A85 -- cdecl return with no immediate; the callee pops no arguments
+Generator_Create	0x0043B490	cdecl	c3 (`ret`) at 0043B4FB -- cdecl return with no immediate; the callee pops no arguments
+Generator_Delete	0x0043B650	cdecl	c3 (`ret`) at 0043B679 -- cdecl return with no immediate; the callee pops no arguments
+GuardGenerator_Delete	0x004880F0	cdecl	c3 (`ret`) at 00488139 -- cdecl return with no immediate; the callee pops no arguments
+InputBox_Delete	0x0041D330	cdecl	c3 (`ret`) at 0041D397 -- cdecl return with no immediate; the callee pops no arguments
+LevelTimer_Delete	0x0051BDB0	cdecl	c3 (`ret`) at 0051BDFF -- cdecl return with no immediate; the callee pops no arguments
+MenuScreen_Delete	0x00421A10	cdecl	c3 (`ret`) at 00421A6B -- cdecl return with no immediate; the callee pops no arguments
+NoiseQTask_Delete	0x005203A0	cdecl	c3 (`ret`) at 005203E6 -- cdecl return with no immediate; the callee pops no arguments
+Radio_Delete	0x0043B110	cdecl	c3 (`ret`) at 0043B159 -- cdecl return with no immediate; the callee pops no arguments
+SCameraControl_Create	0x00440D30	cdecl	c3 (`ret`) at 00440D6C -- cdecl return with no immediate; the callee pops no arguments
+SCameraControl_Delete	0x00440DE0	cdecl	c3 (`ret`) at 00440E3A -- cdecl return with no immediate; the callee pops no arguments
+Siren_Create	0x004492A0	cdecl	c3 (`ret`) at 00449320 -- cdecl return with no immediate; the callee pops no arguments
+Siren_Delete	0x00449330	cdecl	c3 (`ret`) at 00449359 -- cdecl return with no immediate; the callee pops no arguments
+Smoke_Delete	0x00437D50	cdecl	c3 (`ret`) at 00437D96 -- cdecl return with no immediate; the callee pops no arguments
+SmoothQTask_Delete	0x0051F2E0	cdecl	c3 (`ret`) at 0051F326 -- cdecl return with no immediate; the callee pops no arguments
+StatusMessage_Delete	0x004856D0	cdecl	c3 (`ret`) at 00485730 -- cdecl return with no immediate; the callee pops no arguments
+Voice_Stop	0x00496E40	cdecl	c3 (`ret`) at 00496E56 -- cdecl return with no immediate; the callee pops no arguments
+Glow_QueueAll	0x00512BA0	cdecl	c3 at 0x00512C15 and 0x00512C21 -- plain `ret`, caller pops (void, no arguments)
+Script_FreeSymbols	0x004BAD40	cdecl	c3 at 0x004BAD91 -- plain `ret`, caller pops (void, no arguments)
+DateTime_FormatMs	0x0052D610	cdecl	c3 at 0x0052D62A -- `ret` with no immediate, caller pops the arguments
+Script_FindSymbol	0x004BAB80	cdecl	c3 at 0x004BAB99 -- `ret` with no immediate, caller pops the arguments
+FadeOut_Shutdown	0x004E9410	cdecl	c3 at 0x004E942C -- bare `ret`, the void(void) body pops nothing; FadeOut_Shutdown
+Explosion_Close	0x00480FA0	cdecl	c3 at 0x00480FD5 -- bare `ret`, the void(void) body pops nothing; Explosion_Close
+SimpointObj_Close	0x00503BD0	cdecl	c3 at 0x00503BEC -- bare `ret`, the void(void) body pops nothing; SimpointObj_Close
+GunCA_Close	0x00472A50	cdecl	c3 at 0x00472A6C -- bare `ret`, the void(void) body pops nothing; GunCA_Close
+GunParts_Close	0x00477BC0	cdecl	c3 at 0x00477BE9 -- bare `ret`, the void(void) body pops nothing; GunParts_Close
+SplineObjSegment_Shutdown	0x004E43B0	cdecl	c3 at 0x004E43C9 -- bare `ret`, the void(void) body pops nothing; SplineObjSegment_Shutdown
+GunShot_Close	0x0047C4A0	cdecl	c3 at 0x0047C4BB -- bare `ret`, the void(void) body pops nothing; GunShot_Close
+TagItem_Shutdown	0x004FEB80	cdecl	c3 at 0x004FEC08 -- bare `ret`, the void(void) body pops nothing; TagItem_Shutdown
+QvmAsm_RegisterOps	0x004C0900	cdecl	c3 at 0x004C0A03 -- plain `ret`, caller pops (void, no arguments)
+QvmDis_RegisterOps	0x004C10E0	cdecl	c3 at 0x004C11E3 -- plain `ret`, caller pops (void, no arguments)
+TerrDraw_Init	0x00516600	cdecl	c3 at 0x0051663E -- plain `ret`, caller pops (void, no arguments)
+Car_InitWheels	0x0042F7C0	cdecl	c3 at 0x0042F843 -- `ret` with no immediate, caller pops the arguments
+Direct3DRender_UnloadModel	0x0049FE60	cdecl	c3 at 0x0049FEA7 -- `ret` with no immediate, caller pops the arguments
+Grid_LoadCharMap	0x004B75C0	cdecl	c3 at 0x004B762A -- `ret` with no immediate, caller pops the arguments
+Human_ResetDamage	0x00489E30	cdecl	c3 at 0x00489E69 -- `ret` with no immediate, caller pops the arguments
+Level_Clear	0x004F0E90	cdecl	c3 at 0x004F0EC9 -- `ret` with no immediate, caller pops the arguments
+Level_ClearTaskId	0x004F10E0	cdecl	c3 at 0x004F1101 -- `ret` with no immediate, caller pops the arguments
+Level_SetTaskId	0x004F1090	cdecl	c3 at 0x004F10D3 -- `ret` with no immediate, caller pops the arguments
+Lightmaps_Free	0x005237E0	cdecl	c3 at 0x005238F4 -- `ret` with no immediate, caller pops the arguments
+Qvm_OpPushS	0x004BE9D0	cdecl	c3 at 0x004BEA2C -- `ret` with no immediate, caller pops the arguments
+Scene_QueueClipWindow	0x004977B0	cdecl	c3 at 0x004977E2 -- `ret` with no immediate, caller pops the arguments
+Sound_StopAll	0x004E7130	cdecl	c3 at 0x004E7179 -- `ret` with no immediate, caller pops the arguments
+Train_SaveState	0x0042B240	cdecl	c3 at 0x0042B27E -- `ret` with no immediate, caller pops the arguments
+TransContext_Queue	0x00497EE0	cdecl	c3 at 0x00497F16 -- `ret` with no immediate, caller pops the arguments
+VarString_AddRef	0x004F13C0	cdecl	c3 at 0x004F13FF -- `ret` with no immediate, caller pops the arguments
+VarString_CheckRefs	0x004F1740	cdecl	c3 at 0x004F17B7 -- `ret` with no immediate, caller pops the arguments
+VirModel_InitAllLods	0x004CF050	cdecl	c3 at 0x004CF072 -- `ret` with no immediate, caller pops the arguments
+ModelViewBox_Activate	0x00422FC0	cdecl	c3 at 0x00422FFD -- plain ret, caller cleans the 1 argument(s)
+ModelViewBox_Deactivate	0x00423000	cdecl	c3 at 0x00423042 -- plain ret, caller cleans the 1 argument(s)
+DiscardTerrainArea_GetInfo	0x0052BE70	cdecl	c3 at 0x0052BED0 -- `ret` with no immediate, cdecl
+DiscardTerrain_GetInfo	0x0052C510	cdecl	c3 at 0x0052C576 -- `ret` with no immediate, cdecl
+CameraControl_New	0x004E7D40	cdecl	c3 at 0x004E7D6B -- `ret` with no immediate, caller pops the arguments
+GameScreen_New	0x00485300	cdecl	c3 at 0x00485316 -- `ret` with no immediate, caller pops the arguments
+Level_New	0x004F0CB0	cdecl	c3 at 0x004F0CC6 -- `ret` with no immediate, caller pops the arguments
+Cursor_New	0x00424E20	cdecl	c3 at 0x00424E37 -- `ret` with no immediate, caller pops the arguments
+BackgroundFX_New	0x004199D0	cdecl	c3 at 0x004199E6 -- `ret` with no immediate, caller pops the arguments
+HumanCamera_New	0x00484D40	cdecl	c3 at 0x00484D5D -- `ret` with no immediate, caller pops the arguments
+InputPort_New	0x004ED5C0	cdecl	c3 at 0x004ED5D6 -- `ret` with no immediate, caller pops the arguments
+ComputerObject_New	0x00467D70	cdecl	c3 at 0x00467D8D -- `ret` with no immediate, caller pops the arguments
+MenuButton_New	0x00421730	cdecl	c3 at 0x00421746 -- `ret` with no immediate, caller pops the arguments
+MenuItemTask_New	0x00505600	cdecl	c3 at 0x0050562F -- `ret` with no immediate, caller pops the arguments
+MenuWindow_New	0x00424B60	cdecl	c3 at 0x00424B78 -- `ret` with no immediate, caller pops the arguments
+StatusScreen_New	0x00487160	cdecl	c3 at 0x00487176 -- `ret` with no immediate, caller pops the arguments
+LineFilter_New	0x004A23E0	cdecl	c3 at 0x004A2420 -- `ret` with no immediate, caller pops the arguments
+MagicObjContainer_New	0x004E0930	cdecl	c3 at 0x004E094D -- `ret` with no immediate, caller pops the arguments
+Screen_New	0x004E7580	cdecl	c3 at 0x004E7596 -- `ret` with no immediate, caller pops the arguments
+SoundSysMicrophone_New	0x004EBBA0	cdecl	c3 at 0x004EBBE7 -- `ret` with no immediate, caller pops the arguments
+ParamTable_New	0x004F1950	cdecl	c3 at 0x004F1978 -- `ret` with no immediate, caller pops the arguments
+SortRender_NewList	0x004B7330	cdecl	c3 at 0x004B7354 -- `ret` with no immediate, caller pops the arguments
+Screen_Shutdown	0x004E7500	cdecl	c3 at 0x004E752C -- bare `ret`, the void(void) body pops nothing; Screen_Shutdown
+StatusScreen_Close	0x00487130	cdecl	c3 at 0x0048715C -- bare `ret`, the void(void) body pops nothing; StatusScreen_Close
+ComputerStartup_Close	0x00466E10	cdecl	c3 at 0x00466E37 -- bare `ret`, the void(void) body pops nothing; ComputerStartup_Close
+Water_Close	0x00519650	cdecl	c3 at 0x00519681 -- bare `ret`, the void(void) body pops nothing; Water_Close
+PolyList_Close	0x0049B260	cdecl	c3 at 0x0049B2C4 -- bare `ret`, the void(void) body pops nothing; PolyList_Close
+Anim_GetLengthTicks	0x004D7040	cdecl	c3 at 0x004D7065 -- `ret` with no immediate, cdecl
+BackgroundFX_Run	0x00419800	cdecl	c3 at 0x00419810 -- `ret` with no immediate, cdecl
+BandFilter_FillSolid	0x004A26C0	cdecl	c3 at 0x004A2715 -- `ret` with no immediate, cdecl
+BandFilter_FillStripes	0x004A2600	cdecl	c3 at 0x004A26BB -- `ret` with no immediate, cdecl
+BoneObj_UpdateAnimDirection	0x004D6550	cdecl	c3 at 0x004D656C -- `ret` with no immediate, cdecl
+ComputerMenu_Create	0x0046ABE0	cdecl	c3 at 0x0046AC26 -- `ret` with no immediate, cdecl
+CubeModifier_GetInfo	0x0052B630	cdecl	c3 at 0x0052B696 -- `ret` with no immediate, cdecl
+ExplodeMagicObj_Hit	0x0043C2B0	cdecl	c3 at 0x0043C2C7 -- `ret` with no immediate, cdecl
+GlobalLight_Create	0x005280E0	cdecl	c3 at 0x00528156 -- `ret` with no immediate, cdecl
+HumanPlayer_CheckDeath	0x00408420	cdecl	c3 at 0x0040845A -- `ret` with no immediate, cdecl
+HumanPlayer_UpdateBodyInput	0x004105C0	cdecl	c3 at 0x004106FB -- `ret` with no immediate, cdecl
+HumanPlayer_UpdateWeaponInput	0x00410700	cdecl	c3 at 0x0041083F -- `ret` with no immediate, cdecl
+Human_ApplyGravity	0x00463770	cdecl	c3 at 0x004637B0 -- `ret` with no immediate, cdecl
+Human_GetMatrix	0x00463140	cdecl	c3 at 0x00463147 -- `ret` with no immediate, cdecl
+LODSettings_Changed	0x004EDAA0	cdecl	c3 at 0x004EDB16 -- `ret` with no immediate, cdecl
+LevelFlow_GetTicksLeft	0x004894B0	cdecl	c3 at 0x004894DD -- `ret` with no immediate, cdecl
+Missile_SteerKeyboard	0x00428A00	cdecl	c3 at 0x00428A51 -- `ret` with no immediate, cdecl
+NodeGrid_GetSize	0x00453040	cdecl	c3 at 0x00453096 -- `ret` with no immediate, cdecl
+OffscreenBuffer_SetTarget	0x00498410	cdecl	c3 at 0x00498455 -- `ret` with no immediate, cdecl
+SoundSysMicrophone_GetPos	0x004EBDE0	cdecl	c3 at 0x004EBDE7 -- `ret` with no immediate, cdecl
+SoldierRPG_UpdateInput	0x00456CF0	cdecl	c3 at 0x00456E32 -- `ret` with no immediate, cdecl
+Viewport_GetRect	0x004E8200	cdecl	c3 at 0x004E8207 -- `ret` with no immediate, cdecl
+AIAction_MoveToEvent	0x0044D7D0	cdecl	c3 at 0x0044D85E -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_MoveToEvent(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIEvent_GetPos	0x0044D850	cdecl	c3 at 0x0044D86E -- bare `ret`, the one Vec3d* argument is popped by the caller (void AIEvent_GetPos(Vec3d * vec3D))
+AIAction_KickGrenade	0x0044D960	cdecl	c3 at 0x0044D9FD -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_KickGrenade(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AIAction_SetCombat	0x0044DAE0	cdecl	c3 at 0x0044DBB0 -- bare `ret`, the three handler arguments are popped by the caller (ScriptValue * AIAction_SetCombat(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2))
+AnimScaleTask_Create	0x0052AE50	cdecl	c3 at 0x0052AF0D -- `ret` with no immediate, caller pops the arguments
+BinocularOverlay_DrawHandler	0x00472400	cdecl	c3 at 0x0047243D -- `ret` with no immediate, caller pops the arguments
+Grid_Print	0x004B77F0	cdecl	c3 at 0x004B7840 -- `ret` with no immediate, caller pops the arguments
+Hemicube_Free	0x005233A0	cdecl	c3 at 0x00523411 -- `ret` with no immediate, caller pops the arguments
+InputPort_Run	0x004ED560	cdecl	c3 at 0x004ED5A6 -- `ret` with no immediate, caller pops the arguments
+ParamExpression_Parse	0x004F0460	cdecl	c3 at 0x004F0498 -- `ret` with no immediate, caller pops the arguments
+ParamQTaskNote_Copy	0x004EF7F0	cdecl	c3 at 0x004EF824 -- `ret` with no immediate, caller pops the arguments
+SplineObjSegment_Delete	0x004E3F80	cdecl	c3 at 0x004E3FBE -- `ret` with no immediate, caller pops the arguments
+Resource_Find	0x004B64E0	cdecl	c3 at 0x004B64EF -- `ret` with no immediate, caller pops the arguments
+Car_GetMountedGun	0x0042FDD0	cdecl	c3 at 0x0042FDEB -- `ret` with no immediate, caller pops the arguments
+Heli_FindDoor	0x00431AC0	cdecl	c3 at 0x00431AD9 -- `ret` with no immediate, caller pops the arguments
+LocalDevice_Tell	0x0050A550	cdecl	c3 at 0x0050A563 -- `ret` with no immediate, caller pops the arguments
+HumanView_GetForward	0x004658A0	cdecl	c3 at 0x004658C2 -- `ret` with no immediate, cdecl
+SoundDefGraph_SetVolume	0x004EABD0	cdecl	c3 at 0x004EAC08 -- `ret` with no immediate, cdecl
+SoundDefSound_SetVolume	0x004E8B20	cdecl	c3 at 0x004E8B58 -- `ret` with no immediate, cdecl
+TransparencyList_Compare	0x005320D0	cdecl	c3 at 0x005320E6 -- `ret` with no immediate, cdecl
+SCameraLens_Hit	0x004422B0	cdecl	c3 at 0x004422EB -- `ret` with no immediate, cdecl
+ExplodeObject_HitHandler	0x00481E60	cdecl	c3 at 0x00481E98 -- `ret` with no immediate, cdecl
+Water_GetInfo	0x00519220	cdecl	c3 at 0x00519285 -- `ret` with no immediate, cdecl
+HumanPlayer_FadeHitFlash	0x00411300	cdecl	c3 at 0x00411341 -- `ret` with no immediate, cdecl
+ParamBool8_Format	0x004F0530	cdecl	c3 at 0x004F055A -- bare `ret`, the two arguments are popped by the caller (void ParamBool8_Format(char * text, ParamText * paramText))
+ParamExpression_Format	0x004F04A0	cdecl	c3 at 0x004F04C9 -- bare `ret`, the two arguments are popped by the caller (void ParamExpression_Format(char ** text, ParamText * paramText))
+ParamInt16_Format	0x004F0140	cdecl	c3 at 0x004F016A -- bare `ret`, the two arguments are popped by the caller (void ParamInt16_Format(int16_t * int16Ptr, ParamText * paramText))
+ParamInt32_Format	0x004F00E0	cdecl	c3 at 0x004F0109 -- bare `ret`, the two arguments are popped by the caller (void ParamInt32_Format(int * intPtr, ParamText * paramText))
+ParamString_Format	0x004F0430	cdecl	c3 at 0x004F0457 -- bare `ret`, the two arguments are popped by the caller (void ParamString_Format(char * text, ParamText * paramText))
+BandFilter_DrawPrim	0x004A36B0	cdecl	c3 (`ret`) at 004A36CB -- cdecl return with no immediate; the callee pops no arguments
+ComputerStartup_SortDraw	0x00466C60	cdecl	c3 (`ret`) at 00466C82 -- cdecl return with no immediate; the callee pops no arguments
+Display_UnsetMode	0x00491A50	cdecl	c3 (`ret`) at 00491A83 -- cdecl return with no immediate; the callee pops no arguments
+GFXCapsViewer_GetCaps	0x005196F0	cdecl	c3 (`ret`) at 0051970E -- cdecl return with no immediate; the callee pops no arguments
+HandiCamFilter_DrawPrim	0x004A4C90	cdecl	c3 (`ret`) at 004A4CAB -- cdecl return with no immediate; the callee pops no arguments
+LineFilter_DrawPrim	0x004A3530	cdecl	c3 (`ret`) at 004A354B -- cdecl return with no immediate; the callee pops no arguments
+Texture_ReloadAll	0x004B26C0	cdecl	c3 (`ret`) at 004B26DF -- cdecl return with no immediate; the callee pops no arguments
+HumanState_Update20	0x0040AD20	cdecl	c3 (`ret`) at 0040AD4D -- cdecl return with no immediate; the callee pops no arguments
+Qvm_CallHandler	0x004BD3F0	cdecl	c3 (`ret`) at 004BD42C -- cdecl return with no immediate; the callee pops no arguments
+Water_PostDraw	0x00518AB0	cdecl	c3 at 0x00518AE0 and 0x00518AF0 -- `ret` with no immediate, cdecl
+Water_PushLevel	0x00518B00	cdecl	c3 at 0x00518B34 -- `ret` with no immediate, cdecl
+Water_PopLevel	0x00518B40	cdecl	c3 at 0x00518B70 and 0x00518B80 -- `ret` with no immediate, cdecl
+Text_GetWidth	0x004B7DF0	cdecl	c3 at 0x004B7DFF -- `ret` with no immediate
+Text_GetHeight	0x004B7E00	cdecl	c3 at 0x004B7E0F -- `ret` with no immediate
+Text_Width	0x004B6E70	cdecl	c3 at 0x004B6E7D -- `ret` with no immediate
+Text_Height	0x004B6E80	cdecl	c3 at 0x004B6E8D -- `ret` with no immediate
+SplineObj_GetWaypointCount	0x00502130	cdecl	c3 at 0x00502145 -- plain ret, no immediate: the caller pops the single argument (int SplineObj_GetWaypointCount(int intValue))
+Gun_CollFilter	0x0047A8E0	cdecl	c3 at 0x0047A934 -- plain ret, caller cleans the two arguments (void Gun_CollFilter(Gun * gun, char * msg))
+Mem_PushMode	0x004B0D60	cdecl	c3 at 0x004B0D81 -- bare `ret`, the one-byte mode argument is popped by the caller (uint32_t Mem_PushMode(uint8_t mode))
+App_SetErrorHandlers	0x00498900	cdecl	c3 at 0x0049892B -- plain `ret`, caller pops (void, no arguments)
+HumanPlayer_FadeFlash	0x00411350	cdecl	c3 at 0x004113B1 -- `ret` with no immediate, cdecl
+CarAI_GetPedals	0x00426260	cdecl	c3 at 0x004262DF -- `ret` with no immediate, cdecl
+BoneObj_FadeSelectCB	0x004D63B0	cdecl	c3 at 0x004D63D4 -- `ret` with no immediate, cdecl
+HumanView_WeaponAtTarget	0x004647D0	cdecl	c3 at 0x004647FC -- `ret` with no immediate, cdecl
+HumanTaskViewReset	0x004659E0	cdecl	c3 at 0x00465A0E -- `ret` with no immediate, cdecl
+SlideBar_GetPos	0x00420290	cdecl	c3 at 0x004202C7 -- `ret` with no immediate, cdecl
+SlideBar_SetPos	0x004202D0	cdecl	c3 at 0x004202F6 -- `ret` with no immediate, cdecl
+Particle2D_GetCenter	0x004FDCD0	cdecl	c3 at 0x004FDD26 -- `ret` with no immediate, cdecl
+Particle2D_Translate	0x004FE610	cdecl	c3 at 0x004FE64E -- `ret` with no immediate, cdecl
+PhysicsObj_IsResting	0x004FC7B0	cdecl	c3 at 0x004FC830 -- `ret` with no immediate, cdecl
+ComputerMap_LookAt	0x00469D00	cdecl	c3 at 0x00469D63 -- `ret` with no immediate, cdecl
+Direct3D_FreeVertexBuffers	0x00493A10	cdecl	c3 (`ret`) at 00493A5B -- cdecl return with no immediate; the callee pops no arguments
+D3DTex_EnumFormats	0x0050BBE0	cdecl	c3 (`ret`) at 0050BBFC -- cdecl return with no immediate; the callee pops no arguments
+PolyList_SetStagesCB	0x0049A5E0	cdecl	c3 (`ret`) at 0049A6D0 -- cdecl return with no immediate; the callee pops no arguments
+TypeWriterBox_Delete	0x0041A3C0	cdecl	c3 (`ret`) at 0041A407 -- cdecl return with no immediate; the callee pops no arguments
+D3DQVertex_SetBlendStates	0x0050E000	cdecl	c3 (`ret`) at 0050E037 -- cdecl return with no immediate; the callee pops no arguments
+Script_DeleteSymbol	0x004BAB30	cdecl	c3 at 0x004BAB6C -- plain ret, caller cleans the one argument
+SymbolTable_Remove	0x004C0460	cdecl	c3 at 0x004C0494 -- plain ret, caller cleans the two arguments
+Grid_Set	0x004B76F0	cdecl	c3 at 0x004B770B -- bare `ret`, the four handler arguments are popped by the caller (void Grid_Set(Grid * grid, int intValue, int intValue2, uint8_t intValue3))
+ScriptInit	0x004F0E50	cdecl	c3 at 0x004F0E80 -- bare `ret`, the four arguments are popped by the caller (uint32_t ScriptInit(uint32_t file, uint8_t taskNewEnabled, uint32_t line, uint8_t insertHead))
+HumanAI_Send	0x00450D50	cdecl	c3 (`ret`) at 00450D7E -- cdecl return with no immediate; the callee pops no arguments
+GunCasing_DrawHandler	0x00478510	cdecl	c3 (`ret`) at 00478539 -- cdecl return with no immediate; the callee pops no arguments
+AlarmLightReflector_Draw	0x00439EC0	cdecl	c3 (`ret`) at 00439F07 -- cdecl return with no immediate; the callee pops no arguments
+TransContext_ProjectView	0x00498000	cdecl	c3 at 0x00498039 -- `ret` with no immediate, cdecl
+Car_ApplyWheelDrop	0x0042EC30	cdecl	c3 at 0x0042EC90 -- `ret` with no immediate, cdecl
+Body_GetPointVelocity	0x004ECF80	cdecl	c3 at 0x004ECFF9 -- `ret` with no immediate, cdecl
+TerrainLightMap_SetDrawInfo	0x004F8EF0	cdecl	c3 at 0x004F8FA0 -- `ret` with no immediate, cdecl
+Sprite3D_Shutdown	0x00531F40	cdecl	c3 at 0x00531F59 -- bare `ret`, the void(void) body pops nothing; Sprite3D_Shutdown
+BulletHole_Close	0x0047E6B0	cdecl	c3 at 0x0047E6E6 -- bare `ret`, the void(void) body pops nothing; BulletHole_Close
+Dirlight_Close	0x00527480	cdecl	c3 at 0x005274BD -- bare `ret`, the void(void) body pops nothing; Dirlight_Close
+EditCamera_Shutdown	0x005085E0	cdecl	c3 at 0x00508605 -- bare `ret`, the void(void) body pops nothing; EditCamera_Shutdown
+LightObj_Shutdown	0x005314F0	cdecl	c3 at 0x00531532 -- bare `ret`, the void(void) body pops nothing; LightObj_Shutdown
+WeaponConfig_Shutdown	0x00407D00	cdecl	c3 at 0x00407D53 -- bare `ret`, the void(void) body pops nothing; WeaponConfig_Shutdown
+LightmapInfo_Shutdown	0x00526860	cdecl	c3 at 0x005268D7 -- bare `ret`, the void(void) body pops nothing; LightmapInfo_Shutdown
+SoundDefGroup_Info	0x004EB620	cdecl	c3 (`ret`) at 004EB665 -- cdecl return with no immediate; the callee pops no arguments
+Joystick_Acquire	0x00509CC0	cdecl	c3 (`ret`) at 00509CE5 -- cdecl return with no immediate; the callee pops no arguments
+BoneObj_ReleaseBlendNodeData	0x004D36E0	cdecl	c3 (`ret`) at 004D370F -- cdecl return with no immediate; the callee pops no arguments
+Viewport_Shutdown	0x004E80D0	cdecl	c3 at 0x004E80F0 -- `ret` with no immediate, cdecl (void Viewport_Shutdown(void))
+HumanCamera_Close	0x00484CF0	cdecl	c3 at 0x00484D1F -- `ret` with no immediate, cdecl (void HumanCamera_Close(void))
+Adpcm_Init	0x00496420	cdecl	c3 at 0x00496441 -- bare `ret`, the two arguments are popped by the caller (uint32_t Adpcm_Init(uint16_t * state, uint16_t channels))
+Lzss_Decompress	0x00530740	cdecl	c3 at 0x005307FA -- `ret` with no immediate, caller pops the arguments
+AIStationaryGun_Clamp	0x0046F9D0	cdecl	c3 at 0x0046FA4D -- `ret` with no immediate, cdecl
+PhysicsObjType_GetSize	0x004EE1B0	cdecl	c3 at 0x004EE1F4 -- `ret` with no immediate, cdecl
+StationaryGun_Clamp	0x004748B0	cdecl	c3 at 0x0047493e -- `ret` with no immediate, cdecl
+Offscreen_ClipWindow	0x00498140	cdecl	c3 at 0x0049822B -- `ret` with no immediate, cdecl
+TaskType_Find	0x00401A70	cdecl	c3 at 0x00401AD8 -- `ret` with no immediate, caller pops the arguments
+VarString_Free	0x004F1340	cdecl	c3 at 0x004F13C9 -- `ret` with no immediate, caller pops the arguments
+D3DQVertex_SetTextureStates	0x0050DE00	cdecl	c3 (`ret`) at 0050E0C7 -- cdecl return with no immediate; the callee pops no arguments
+Direct3DRender_DeinitModels	0x0049C800	cdecl	c3 (`ret`) at 0049C839 and 0049C845 -- cdecl return with no immediate; the callee pops no arguments
+AIGraph_Shutdown	0x00509650	cdecl	c3 at 0x0050969A -- `ret` with no immediate, caller pops the arguments
+Joystick_Shutdown	0x00509E90	cdecl	c3 (`ret`) at 00509EF4 and 00509EFF -- cdecl return with no immediate; the callee pops no arguments
+SectorObject_Slot8	0x004DE360	cdecl	c3 (`ret`) at 004DE3E8 -- cdecl return with no immediate; the callee pops no arguments
+SectorObject_Slot9	0x004DE2D0	cdecl	c3 (`ret`) at 004DE358 -- cdecl return with no immediate; the callee pops no arguments
+SectorObject_Slot10	0x004DE240	cdecl	c3 (`ret`) at 004DE2C8 -- cdecl return with no immediate; the callee pops no arguments
+Mesh3D_GetBoneWorldVertex	0x004D0930	cdecl	c3 at 0x004D0947 -- bare `ret`, the one out pointer argument is popped by the caller (uint32_t Mesh3D_GetBoneWorldVertex(uint32_t * out))
+QscGen_Init	0x004BC920	cdecl	c3 at 0x004BC940 -- bare `ret`, no arguments (void QscGen_Init(void))
+Texture_Shutdown	0x004B2250	cdecl	c3 at 0x004B22E4 -- plain `ret`, caller pops (void, no arguments)
+World_Shutdown	0x004C5AA0	cdecl	c3 at 0x004C5B15 -- plain `ret`, caller pops (void, no arguments)
+QCube_Shutdown	0x004D1260	cdecl	c3 at 0x004D12BA -- plain `ret`, caller pops (void, no arguments)
+Lzss_AddString	0x00530630	cdecl	ret with no immediate at the end of 0x00530649 -- caller pops the four arguments
+TransContext_Project	0x00497F20	cdecl	c3 at 0x00497FF6 -- `ret` with no immediate, cdecl
+View_Project	0x00470EC0	cdecl	c3 at 0x00470F61 -- `ret` with no immediate, cdecl
+RainObj_IsCameraOutside	0x004F6FE0	cdecl	c3 at 0x004F70A1 -- `ret` with no immediate, cdecl
+Resource_CompareTime	0x004B6490	cdecl	c3 at 0x004B64A2 -- `ret` with no immediate, cdecl (int Resource_CompareTime(const int * intPtr, const int * intPtr2))
+File_CompareTime	0x005098F0	cdecl	c3 at 0x00509900 -- `ret` with no immediate, cdecl (LONG File_CompareTime(const FILETIME * filetime, const FILETIME * filetime2))
+StatusMessageScreen_RemoveLine	0x00485D20	cdecl	c3 at 0x00485DA5 -- bare `ret`, the two arguments are popped by the caller (void StatusMessageScreen_RemoveLine(StatusMessageScreen * statusMessageScreen, int intValue))
+SectorObject_Create	0x004DDF60	cdecl	c3 at 0x004DDFE4 -- bare `ret`, the argument is popped by the caller (void SectorObject_Create(SectorObject * sectorObject))
+TaskEvent_WarnLeaks	0x00401270	cdecl	c3 at 0x00401294 -- bare `ret`, no arguments (void TaskEvent_WarnLeaks(void))
+Sector_Close	0x004DEE40	cdecl	c3 at 0x004DEE7D -- `ret` with no immediate, cdecl (void Sector_Close(void))
+RigidDynCubeObj_Close	0x004C4820	cdecl	c3 at 0x004C48B6 -- `ret` with no immediate, cdecl (void RigidDynCubeObj_Close(void))
+SymbolTable_Find	0x004C04B0	cdecl	c3 at 0x004C0522 -- bare `ret`, the three arguments are popped by the caller (char SymbolTable_Find(SymbolTable * symbolTable, Symbol ** symbolPtr, const char * text))
+TagItem_Find	0x004FE730	cdecl	c3 at 0x004FE7B2 -- bare `ret`, the two arguments are popped by the caller (TagItem * TagItem_Find(Task * task, const char * text))
+TaskNote_Find	0x004F11A0	cdecl	c3 at 0x004F11E3 -- bare `ret`, the task argument is popped by the caller (TaskNote * TaskNote_Find(Task * task2))
+ModelLod_Find	0x004CEE30	cdecl	c3 at 0x004CEE93 -- bare `ret`, the text argument is popped by the caller (ModelLod * ModelLod_Find(const char * text))
+ControlsMenu_Shutdown	0x00423F90	cdecl	c3 at 0x00423FBC -- bare `ret`, the void(void) body pops nothing; ControlsMenu_Shutdown
+MenuWindow_Shutdown	0x00424790	cdecl	c3 at 0x00424848 -- bare `ret`, the void(void) body pops nothing; MenuWindow_Shutdown
+DiscardTerrain_Draw	0x0052BFF0	cdecl	jmp 0x004F1160 at 0x0052BFF0 -- a tail jump, so the callee returns directly to the caller (int DiscardTerrain_Draw(void))
+GlowTask_Draw	0x004E94D0	cdecl	jmp 0x00512BA0 at 0x004E94D0 -- a tail jump, so the callee returns directly to the caller (void GlowTask_Draw(void))
+LightObj_Pop	0x00531470	cdecl	jmp 0x004DAA00 at 0x00531470 -- a tail jump, so the callee returns directly to the caller (void LightObj_Pop(void))
+App_ResetErrorHandlers	0x00498950	cdecl	call 0x004AF8C0 at 0x00498950 then jmp 0x00498900 -- calls Error_ResetHandlers and tail-jumps into App_SetErrorHandlers (void App_ResetErrorHandlers(void))
+Vec2_Normalize	0x004B2900	cdecl	c3 at 0x004B2925 -- `ret` with no immediate, cdecl
+Vec2d_Normalize	0x004B29A0	cdecl	c3 at 0x004B29C1 -- `ret` with no immediate, cdecl
+Vec3d_Normalize	0x004B3100	cdecl	c3 at 0x004B3129 -- `ret` with no immediate, cdecl
+TerrainMesh_Init	0x0050FAC0	cdecl	call 0x004B0E70 at 0x0050FAC5 then jmp 0x00516600 at 0x0050FAD2 -- registers the render method and tail-jumps into TerrDraw_Init (void TerrainMesh_Init(void))
+TransContext_SetUnk5C	0x00497E60	cdecl	c3 at 0x00497E6B -- `ret` with no immediate, cdecl (void TransContext_SetUnk5C(TransContext * ctx, uint32_t value_bits))
+LineFilter_SetLevel	0x004A4FF0	cdecl	c3 at 0x004A4FFB -- `ret` with no immediate, cdecl (void LineFilter_SetLevel(LineFilter * lineFilter, uint32_t level_bits))
+BoneObj_SetFrameRate	0x004D2D30	cdecl	c3 at 0x004D2D40 -- `ret` with no immediate, cdecl (void BoneObj_SetFrameRate(uint32_t rate_bits))
+Matrix_SetScale	0x004B3C20	cdecl	c3 at 0x004B3C4F -- `ret` with no immediate, cdecl (void Matrix_SetScale(Matrix * matrix2, uint32_t scale_x_bits, uint32_t scale_y_bits, uint32_t scale_z_bits))
+Qvm_PushFloat	0x004BDA30	cdecl	c3 at 0x004BDA59 -- `ret` with no immediate, cdecl (void Qvm_PushFloat(Qvm * qvm, uint32_t value_bits))
+SkyDome_Init	0x0052D360	cdecl	c3 at 0x0052D36B -- plain `ret`, caller pops
+ParamEnum_Init	0x004F1CD0	cdecl	c3 at 0x004F1CE2 -- plain `ret`, caller pops
+LocalDevice_Register	0x005098B0	cdecl	c3 at 0x005098C2 -- plain `ret`, caller pops
+Vec3_RayPlane	0x004B2C70	cdecl	c3 at 0x004B2CF8 -- `ret` with no immediate, cdecl
+MenuText_Shutdown	0x004213E0	cdecl	c3 at 0x0042142C -- bare `ret`, the void(void) body pops nothing; MenuText_Shutdown
+SoundSys_Shutdown	0x004E63E0	cdecl	c3 at 0x004E652A -- bare `ret`, the void(void) body pops nothing; SoundSys_Shutdown
+Anim_GetPosKeyCount	0x004D7020	cdecl	c3 at 0x004D703A -- `ret` with no immediate, cdecl
+PatrolPath_CountCommands	0x004536E0	cdecl	c3 at 0x00453705 -- `ret` with no immediate, cdecl
+SplinePath_CollectNodes	0x0051A110	cdecl	c3 at 0x0051A15A -- `ret` with no immediate, cdecl
+HumanCamera_FindHuman	0x00482880	cdecl	c3 at 0x004828B1 -- `ret` with no immediate, cdecl
+HumanCamera_NextHuman	0x00482930	cdecl	c3 at 0x00482990 -- `ret` with no immediate, cdecl
+HumanCamera_PrevHuman	0x004829A0	cdecl	c3 at 0x00482A1B -- `ret` with no immediate, cdecl
+Dirlight_Create	0x00527160	cdecl	c3 at 0x005271DD -- `ret` with no immediate, cdecl
+Parse_Keyword	0x004BF3A0	cdecl	c3 at 0x004BF57B -- `ret` with no immediate, cdecl
+RainObj_MoveDrops	0x004F70B0	cdecl	c3 at 0x004F7116 -- `ret` with no immediate, cdecl
+Light_Remove	0x004DAAF0	cdecl	c3 at 0x004DAB48 -- `ret` with no immediate, cdecl
+Binocular_StopSound	0x00470800	cdecl	c3 at 0x00470838 -- `ret` with no immediate, cdecl
+Heli_StopSound	0x00431A80	cdecl	c3 at 0x00431AB8 -- `ret` with no immediate, cdecl
+Plane_StopSound	0x00433760	cdecl	c3 at 0x0043378E -- `ret` with no immediate, cdecl
+Vehicle_ResetControls	0x004F4600	cdecl	c3 at 0x004F463C -- bare `ret`, the one vehicle argument is popped by the caller (void Vehicle_ResetControls(Vehicle * vehicle))
+WeaponConfig_Clear	0x00407BB0	cdecl	c3 at 0x00407BD3 -- bare `ret`, the one config argument is popped by the caller (void WeaponConfig_Clear(WeaponConfig * weaponConfig))
+Texture_SetColorParams	0x004B2720	cdecl	c3 at 0x004B2734 -- bare `ret`, the one pointer argument is popped by the caller (void Texture_SetColorParams(const float * floatPtr))
+PolyList_SetPos	0x0049A430	cdecl	c3 at 0x0049A446 -- bare `ret`, the two arguments are popped by the caller (void PolyList_SetPos(PolyList * polyList, const Vec3d * pos))
+Door_FindNearest	0x00446470	cdecl	c3 at 0x004464A9 -- `ret` with no immediate, cdecl
+Text_GetRect	0x004B6F90	cdecl	c3 at 0x004B6FF2 -- `ret` with no immediate, cdecl
+MagicObj_RunHandler	0x004D9970	cdecl	c3 (`ret`) at 004D99D7 -- cdecl return with no immediate; the callee pops no arguments
+SubLevel_Run	0x00488700	cdecl	c3 (`ret`) at 00488767 -- cdecl return with no immediate; the callee pops no arguments
+Level_Run	0x004F0580	cdecl	c3 (`ret`) at 004F05FF -- cdecl return with no immediate; the callee pops no arguments
+Dynamic_Run	0x004F0660	cdecl	c3 (`ret`) at 004F06D0 -- cdecl return with no immediate; the callee pops no arguments
+Controller_Update	0x00507EC0	cdecl	c3 (`ret`) at 00507F0D -- cdecl return with no immediate; the callee pops no arguments
+Mesh3D_GetVertex	0x004D0970	cdecl	c3 at 0x004D09D2 -- `ret` with no immediate, cdecl
+Mesh3D_GetWorldVertex	0x004D0A50	cdecl	c3 at 0x004D0B24 -- `ret` with no immediate, cdecl
+Line2_Intersect	0x005251D0	cdecl	c3 at 0x00525202 -- `ret` with no immediate, cdecl
+AIDetection_Init	0x00489560	cdecl	c3 at 0x004895C7 -- bare `ret`, no arguments (void AIDetection_Init(void))
+Config_GetActivePlayerProfileIndex	0x00405010	cdecl	c3 at 0x00405046 -- `ret` with no immediate, cdecl (ScriptValue * Config_GetActivePlayerProfileIndex(ScriptValue * scriptValue))
+SoundDefGroup_Run	0x004EB3D0	cdecl	c3 (`ret`) at 004EB455 -- cdecl return with no immediate; the callee pops no arguments
+Particle2D_GetLight	0x004FD4E0	cdecl	c3 at 0x004FD5CC -- `ret` with no immediate, cdecl
+Water_TestPoints	0x00518E50	cdecl	c3 at 0x00518EE1 -- `ret` with no immediate, cdecl
+DiscardTerrain_CollQuery	0x0052BF00	cdecl	c3 at 0x0052BFD9 -- `ret` with no immediate, cdecl
+Asm_FindLabel	0x004BAFA0	cdecl	c3 at 0x004BAFC7 -- bare `ret`, the two arguments are popped by the caller (AsmLabel * Asm_FindLabel(QvmAsm * qvmAsm, const char * text))
+Anim_SetSpeed	0x004D6580	cdecl	c3 at 0x004D65A5 -- `ret` with no immediate, cdecl (void Anim_SetSpeed(BoneObj * boneObj, int intValue, uint32_t speed_bits))
+HumanView_ClearAngles	0x00464720	cdecl	c3 at 0x0046474A -- bare `ret`, the one view pointer is popped by the caller (void HumanView_ClearAngles(HumanView * humanView))
+HumanView_GetEye	0x00465800	cdecl	c3 at 0x00465819 -- bare `ret`, both pointer arguments are popped by the caller (void HumanView_GetEye(double * doublePtr, HumanView * humanView))
+HumanView_GetMatrix	0x00465880	cdecl	c3 at 0x00465899 -- bare `ret`, both pointer arguments are popped by the caller (void HumanView_GetMatrix(Matrix * matrix, HumanView * humanView))
+BinocularOverlay_SetPos	0x00472630	cdecl	c3 at 0x00472646 -- bare `ret`, both pointer arguments are popped by the caller (void BinocularOverlay_SetPos(BinocularOverlay * binocularOverlay, const Vec3d * pos))
+SectorObject_SetMatrix	0x004E0810	cdecl	c3 at 0x004E0826 -- bare `ret`, both pointer arguments are popped by the caller (void SectorObject_SetMatrix(SectorObject * sectorObject, const Matrix * matrix2))
+Gun_Reset	0x004785F0	cdecl	c3 at 0x00478638 -- bare `ret`, the one gun pointer is popped by the caller (void Gun_Reset(Gun * gun))
+GunShot_AddBullet	0x0047B190	cdecl	c3 at 0x0047B25B -- `ret` with no immediate, cdecl
+BoneObj_InitAnimInst	0x004D4F60	cdecl	c3 at 0x004D504F -- `ret` with no immediate, cdecl
+Qvm_OpPushF	0x004BE9A0	cdecl	c3 at 0x004BE9C4 -- `ret` with no immediate, cdecl
+Config_SoundOptionsGetMusic	0x00404BF0	cdecl	c3 at 0x00404C35 -- `ret` with no immediate, cdecl (Config_SoundOptionsGetMusic)
+Config_SoundOptionsGetSpeech	0x00404D50	cdecl	c3 at 0x00404D95 -- `ret` with no immediate, cdecl (Config_SoundOptionsGetSpeech)
+Config_SoundOptionsGetSoundsEffects	0x00404A90	cdecl	c3 at 0x00404AD5 -- `ret` with no immediate, cdecl (Config_SoundOptionsGetSoundsEffects)
+Config_SoundOptionsGetReverseStereo	0x00404EB0	cdecl	c3 at 0x00404EF5 -- `ret` with no immediate, cdecl (Config_SoundOptionsGetReverseStereo)
+Config_GameOptionsInputGetBloodEnabled	0x00404340	cdecl	c3 at 0x00404385 -- `ret` with no immediate, cdecl (Config_GameOptionsInputGetBloodEnabled)
+Config_GraphicOptionsGetTransparency	0x004049C0	cdecl	c3 at 0x00404A05 -- `ret` with no immediate, cdecl (Config_GraphicOptionsGetTransparency)
+Config_GetNumberOfPlayerProfiles	0x004054F0	cdecl	c3 at 0x00405526 -- `ret` with no immediate, cdecl (Config_GetNumberOfPlayerProfiles)
+LevelFlow_LevelFailed	0x00488E50	cdecl	c3 at 0x00488E8C -- `ret` with no immediate, cdecl (LevelFlow_LevelFailed)
+Config_IsContentControlPasswordEnabled	0x00403D90	cdecl	c3 at 0x00403DE3 -- `ret` with no immediate, cdecl (Config_IsContentControlPasswordEnabled)
+Config_PlayerGetActiveMission	0x004057D0	cdecl	c3 at 0x00405827 -- `ret` with no immediate, cdecl (Config_PlayerGetActiveMission)
+AIFunction_GetScriptIntegerValue	0x0044E740	cdecl	c3 at 0x0044E78F -- `ret` with no immediate, cdecl (AIFunction_GetScriptIntegerValue)
+Config_GraphicOptionsGetDevice	0x00404710	cdecl	c3 at 0x004047E3 -- `ret` with no immediate, cdecl (Config_GraphicOptionsGetDevice)
+SoundSysMicrophone_Run	0x004EBCD0	cdecl	c3 (`ret`) at 004EBDA1 -- cdecl return with no immediate; the callee pops no arguments
+Human_GetEyePos	0x00465820	cdecl	c3 at 0x00465875 -- `ret` with no immediate, cdecl
+HumanAI_GetTargetPos	0x00451380	cdecl	c3 at 0x004513d0 -- `ret` with no immediate, cdecl
+HumanPlayer_ZiplineUpdate	0x0040DEF0	cdecl	c3 at 0x0040DF61 -- `ret` with no immediate, cdecl
+Water_PreDraw	0x00518A00	cdecl	c3 at 0x00518AAF -- `ret` with no immediate, cdecl
+SplinePathGuide_SetStart	0x0051B0B0	cdecl	c3 at 0x0051B120 -- `ret` with no immediate, cdecl
+ComputerMap_ClampCamera	0x0046A200	cdecl	c3 at 0x0046A2CA -- `ret` with no immediate, cdecl
+Param32_Copy	0x004EFA90	cdecl	c3 at 0x004EFA9E -- `ret` with no immediate, caller pops the arguments
+Param32_Paste	0x004EFAA0	cdecl	c3 at 0x004EFAAE -- `ret` with no immediate, caller pops the arguments
+ParamBool8_Copy	0x004F0560	cdecl	c3 at 0x004F056E -- `ret` with no immediate, caller pops the arguments
+ParamBool8_Paste	0x004F0570	cdecl	c3 at 0x004F057E -- `ret` with no immediate, caller pops the arguments
+ParamInt16_Copy	0x004F0170	cdecl	c3 at 0x004F0180 -- `ret` with no immediate, caller pops the arguments
+ParamInt16_Paste	0x004F0190	cdecl	c3 at 0x004F01A0 -- `ret` with no immediate, caller pops the arguments
+Lexer_Line	0x004BF390	cdecl	c3 at 0x004BF39A -- `ret` with no immediate, caller pops the arguments
+Lexer_TextLine	0x004C0230	cdecl	c3 at 0x004C0239 -- `ret` with no immediate, caller pops the arguments
+VarString_HasExpr	0x004F16C0	cdecl	c3 at 0x004F16CB and 0x004F16D6 and 0x004F16DF -- `ret` with no immediate, caller pops the arguments
+ModelLod_GetTexAnimFrames	0x004D0DA0	cdecl	c3 at 0x004D0DB4 -- `ret` with no immediate, caller pops the arguments
+ModelLod_SetTexAnimFrame	0x004D0DC0	cdecl	c3 at 0x004D0DD9 -- `ret` with no immediate, caller pops the arguments
+TransContext_RegisterModeCB	0x00497950	cdecl	c3 at 0x0049796A -- plain `ret`, caller pops
+TaskEvent_UnmapSlot	0x00401D50	cdecl	jmp 0x004014B0 at 0x00401D70 -- a tail jump, so the callee returns directly to the caller (void TaskEvent_UnmapSlot(uint8_t byteValue))
+D3DTex_Unregister	0x00509920	cdecl	call 0x0050BD70 at 0x00509920 then jmp 0x004C1780 at 0x00509925 -- calls D3DTex_Shutdown and tail-jumps into Debug_Log (void D3DTex_Unregister(void))
+Script_IntValue	0x004B7EA0	cdecl	c3 at 0x004B7ED9 -- `ret` with no immediate, cdecl ( * Signature : ScriptValue * Script_IntValue(ScriptValue * scriptValue, int * intPtr))
+Script_Bool8Value	0x004B7F00	cdecl	c3 at 0x004B7F3A -- `ret` with no immediate, cdecl ( * Signature : ScriptValue * Script_Bool8Value(ScriptValue * scriptValue, char * text))
+Script_Int16Value	0x004B7F60	cdecl	c3 at 0x004B7F9A -- `ret` with no immediate, cdecl ( * Signature : ScriptValue * Script_Int16Value(ScriptValue * scriptValue, short * int16Ptr))
+Script_ConstantValue	0x004B8830	cdecl	c3 at 0x004B8863 -- `ret` with no immediate, cdecl ( * Signature : ScriptValue * Script_ConstantValue(ScriptValue * scriptValue, int intValue))
+List_Remove	0x004AF960	cdecl	c3 at 0x004AF980 -- `ret` with no immediate, caller pops the arguments
+ModelLod_SaveTexAnimState	0x004D0E60	cdecl	c3 at 0x004D0E97 -- `ret` with no immediate, caller pops the arguments
+ModelLod_LoadTexAnimState	0x004D0EA0	cdecl	c3 at 0x004D0ED8 -- `ret` with no immediate, caller pops the arguments
+SoundInst_Push	0x004E6290	cdecl	c3 at 0x004E62AD -- `ret` with no immediate, caller pops the arguments
+SoundInst_Unlink	0x004E63B0	cdecl	c3 at 0x004E63D8 -- `ret` with no immediate, caller pops the arguments
+Voice_Unlink	0x004966B0	cdecl	c3 at 0x004966D7 -- `ret` with no immediate, caller pops the arguments
+Anim_Exists	0x004D74F0	cdecl	c3 at 0x004D753E and 0x004D7541 -- `ret` with no immediate, caller pops the arguments
+MenuItemTask_AddToList	0x00504DC0	cdecl	c3 at 0x00504DE1 -- `ret` with no immediate, caller pops the arguments
+SoundList_Add	0x00496250	cdecl	c3 at 0x0049627A -- `ret` with no immediate, caller pops the arguments
+MenuExpr_Eval	0x00419070	cdecl	c3 at 0x00419086 -- `ret` with no immediate, caller pops the arguments
+Human_DetectInfoHandler	0x0045FE30	cdecl	c3 at 0x0045FE6C -- `ret` with no immediate, cdecl
+HumanAI_ClearMoveQueue	0x0044FF80	cdecl	c3 at 0x0044FFBD -- `ret` with no immediate, cdecl
+ConditionalSound_UpdatePlaying	0x004252E0	cdecl	c3 at 0x00425337 -- `ret` with no immediate, cdecl
+PatrolRoute_Seek	0x00453880	cdecl	c3 at 0x004538DF -- `ret` with no immediate, cdecl
+HitZone_ClearHit	0x00427F90	cdecl	c3 at 0x00427FAE -- `ret` with no immediate, caller pops the arguments
+Regex_Push	0x004B0690	cdecl	c3 at 0x004B06DB and 0x004B0710 -- `ret` with no immediate, caller pops the arguments
+Regex_Pop	0x004B0720	cdecl	c3 at 0x004B0799 -- `ret` with no immediate, caller pops the arguments
+MenuManager_SetFocus	0x004186E0	cdecl	c3 at 0x00418708 -- `ret` with no immediate, caller pops the arguments
+SectorObject_MatchLightmaps	0x004DBF00	cdecl	c3 at 0x004DBF22 and 0x004DBF2A -- `ret` with no immediate, caller pops the arguments
+Particle2D_Remove	0x004FDD30	cdecl	c3 at 0x004FDD6D -- `ret` with no immediate, caller pops the arguments
+SlideBar_SetRange	0x00420240	cdecl	c3 at 0x00420284 -- `ret` with no immediate, caller pops the arguments
+GlobalLightKeyframe_Delete	0x00528400	cdecl	c3 at 0x00528411 -- `ret` with no immediate, caller pops the arguments
+TransparencyList_Start	0x00532100	cdecl	c3 at 0x00532137 -- `ret` with no immediate, caller pops the arguments
+TextureModifier_Collect	0x00505F20	cdecl	c3 at 0x00505F58 -- `ret` with no immediate, caller pops the arguments
+Regex_InitClasses	0x004AFF90	cdecl	c3 at 0x004AFFAC -- `ret` with no immediate, cdecl (void Regex_InitClasses(char * text, int * intPtr))
+GunShot_SetMuzzlePos	0x0047B270	cdecl	c3 at 0x0047B286 -- `ret` with no immediate, cdecl (void GunShot_SetMuzzlePos(GunShot * gunShot, Vec3d * vec3D))
+Light_GetActive	0x004DAA20	cdecl	c3 at 0x004DAA59 -- `ret` with no immediate, cdecl (uint32_t Light_GetActive(int32_t * count))
+VUMeter_Init	0x004712E0	cdecl	c3 at 0x00471304 -- `ret` with no immediate, cdecl (void VUMeter_Init(VUMeter * vuMeter, int intValue, uint32_t decay_bits))
+Wildcard_Find	0x004B09C0	cdecl	c3 at 0x004B0A0D -- `ret` with no immediate, cdecl (int Wildcard_Find(int * intPtr, int * intPtr2, int * intPtr3, const char * text2, const char * str, int intValue))
+ParamString_Copy	0x004F04D0	cdecl	ret at 0x004F04F9 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+ParamType_New	0x004F19C0	cdecl	jmp at 0x004F19E5 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Body_Reset	0x004EC660	cdecl	c3 at 0x004EC69C -- bare `ret`, the one body pointer is popped by the caller (void Body_Reset(Body * body))
+SoundDefSound_Reset	0x004E8780	cdecl	c3 at 0x004E883A -- bare `ret`, the one sound definition pointer is popped by the caller (void SoundDefSound_Reset(SoundDefSound * soundDefSound))
+SoundDefTriggerOnce_Reset	0x004E99D0	cdecl	c3 at 0x004E9A96 -- bare `ret`, the one sound definition pointer is popped by the caller (void SoundDefTriggerOnce_Reset(SoundDefTriggerOnce * soundDefTriggerOnce))
+Human_LockInput	0x004635B0	cdecl	c3 at 0x004635D9 -- bare `ret`, the one human pointer is popped by the caller (void Human_LockInput(Human * human2))
+StateMachine_Init	0x004EC190	cdecl	c3 at 0x004EC1DF -- bare `ret`, six argument dwords are popped by the caller (uint32_t StateMachine_Init(uint32_t * stateMachine, uint32_t input, int32_t states, int32_t state, uint32_t comboCount, uint32_t combos))
+HumanView_SetCamera	0x004658D0	cdecl	c3 at 0x00465901 -- bare `ret`, three pointer arguments are popped by the caller (void HumanView_SetCamera(HumanView * humanView, const double * pos, const Matrix * rot))
+ControlsMenu_GetKeyValue	0x00423080	cdecl	c3 at 0x00423098 -- bare `ret`, the caller pops the one argument (int ControlsMenu_GetKeyValue(int intValue))
+HumanPlayer_UpdateEarRinging	0x00411240	cdecl	c3 at 0x004112F9 -- `ret` with no immediate, cdecl
+Lexer_Init	0x004C0200	cdecl	c3 at 0x004C0229 -- `ret` with no immediate, cdecl ( * Signature : uint32_t Lexer_Init(uint32_t * lex, uint32_t reader, uint32_t buffer, uint32_t bufsize))
+Keyboard_WinProcCB	0x00490120	cdecl	c3 at 0x00490153 -- `ret` with no immediate, cdecl ( * Signature : uint32_t Keyboard_WinProcCB(uint32_t hwnd, uint32_t message, uint32_t wparam, uint32_t lparam))
+Script_GetArgInt	0x004B8A20	cdecl	c3 at 0x004B8A39 and 0x004B8A4D -- `ret` with no immediate, caller pops the arguments
+AnimData_ArgCount	0x004F3610	cdecl	c3 at 0x004F362C -- `ret` with no immediate, caller pops the arguments
+RocketPod_ParseArgs	0x00427D40	cdecl	c3 at 0x00427D62 -- `ret` with no immediate, caller pops the arguments
+HumanAI_FreeParam	0x00451050	cdecl	c3 at 0x00451074 -- `ret` with no immediate, caller pops the arguments
+Anim_GetId	0x004D64C0	cdecl	c3 at 0x004D64D5 -- `ret` with no immediate, caller pops the arguments
+AreaActivate_Run	0x005048A0	cdecl	c3 (`ret`) at 00504966 -- cdecl return with no immediate; the callee pops no arguments
+SortRender_Add	0x004B72E0	cdecl	c3 at 0x004B7323 -- `ret` with no immediate, cdecl (int32_t SortRender_Add(int32_t entry_value_first, int32_t id_offset_step, int32_t entry_value_last))
+AmbientArea_New	0x0044C830	cdecl	c3 at 0x0044C858 -- bare `ret`, the caller pops the one argument (AmbientArea * AmbientArea_New(void * dataPtr))
+GraphStream_PeekByte	0x004FAA10	cdecl	c3 at 0x004FAA51 -- bare `ret`, caller pops the one argument (int GraphStream_PeekByte(GraphStream * graphStream))
+GraphStream_ReadInt	0x004FA850	cdecl	c3 at 0x004FA884 -- bare `ret`, caller pops the two arguments (char GraphStream_ReadInt(GraphStream * graphStream, int * intPtr))
+GraphStream_WriteInt	0x004FA620	cdecl	c3 at 0x004FA657 -- bare `ret`, caller pops the two arguments (char GraphStream_WriteInt(GraphStream * graphStream, int intValue))
+OffscreenBuffer_AllocPalette	0x0050BE90	cdecl	c3 at 0x0050BF0C -- `ret` with no immediate, cdecl (void OffscreenBuffer_AllocPalette(PaletteDesc * paletteDesc))
+HumanAI_InitEvents	0x0044F380	cdecl	c3 at 0x0044F40F -- `ret` with no immediate, cdecl (void HumanAI_InitEvents(HumanAI * humanAI))
+HumanAI_NewEvent	0x00450520	cdecl	c3 at 0x004505B5 -- `ret` with no immediate, cdecl (AIEvent * HumanAI_NewEvent(HumanAI * humanAI, AIMessage * aiMessage))
+Level_ClearTaskIdTree	0x004F1110	cdecl	c3 at 0x004F1150 -- `ret` with no immediate, cdecl (void Level_ClearTaskIdTree(Task * task2))
+FlatWater_Create	0x0051D840	cdecl	c3 at 0x0051D8AF -- `ret` with no immediate, cdecl (void FlatWater_Create(FlatWater * flatWater))
+HumanCamera_ThirdPersonControlInput	0x00482C30	cdecl	c3 at 0x00482D6C -- `ret` with no immediate, cdecl
+Dirlight_AddVertexLight	0x00526150	cdecl	c3 at 0x0052632C -- `ret` with no immediate, cdecl
+ConditionalSound_Create	0x00425050	cdecl	c3 at 0x004250CB -- bare `ret`, the one sound pointer is popped by the caller (void ConditionalSound_Create(ConditionalSound * conditionalSound))
+Sound_SetListener	0x00496E00	cdecl	c3 at 0x00496E34 -- bare `ret`, three pointer arguments are popped by the caller (void Sound_SetListener(const float * floatPtr, const double * pos, const double * vel))
+StationaryGun_GetMuzzle	0x00475310	cdecl	c3 at 0x0047533A -- bare `ret`, three pointer arguments are popped by the caller (void StationaryGun_GetMuzzle(StatGun * statGun, Vec3d * pos, Matrix * matrix2))
+RenderMode_Select	0x004B0F30	cdecl	c3 at 0x004B0F61 -- bare `ret`, the mode argument is popped by the caller (void RenderMode_Select(int intValue))
+Haze_GetVisible	0x004DA180	cdecl	c3 at 0x004DA1C1 -- bare `ret`, two pointer arguments are popped by the caller (void Haze_GetVisible(HazeLayer *** hazeLayerPtrPtr, int * intPtr))
+Controller_Setup	0x00507E90	cdecl	c3 at 0x00507EBD -- bare `ret`, the two argument dwords are popped by the caller (uint32_t Controller_Setup(uint32_t * param1, uint32_t param2))
+LevelTimer_Unregister	0x0051BD40	cdecl	c3 at 0x0051BDA7 -- bare `ret`, the caller pops the one pointer argument (void LevelTimer_Unregister(LevelTimer * levelTimer))
+Stream_Close	0x00495C80	cdecl	c3 (`ret`) at 00495CA8 -- cdecl return with no immediate; the callee pops no arguments
+Texture_SetActiveTMU	0x004B2610	cdecl	c3 (`ret`) at 004B2631 -- cdecl return with no immediate; the callee pops no arguments
+Texture_BeginList	0x004B25B0	cdecl	c3 (`ret`) at 004B25E1 -- cdecl return with no immediate; the callee pops no arguments
+Texture_GetActiveTMU	0x004B2640	cdecl	c3 (`ret`) at 004B2667 -- cdecl return with no immediate; the callee pops no arguments
+Texture_GetTMUs	0x004B2670	cdecl	c3 (`ret`) at 004B269A -- cdecl return with no immediate; the callee pops no arguments
+Iff_FindForm	0x00517890	cdecl	c3 (`ret`) at 005178D4 -- cdecl return with no immediate; the callee pops no arguments
+DynCube_CountSlots	0x004CE530	cdecl	c3 (`ret`) at 004CE5B2 -- cdecl return with no immediate; the callee pops no arguments
+Cabinet_Run	0x00444590	cdecl	c3 (`ret`) at 00444644 -- cdecl return with no immediate; the callee pops no arguments
+Path_SkipDevice	0x004B1E70	cdecl	ret at 0x004B1E81 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+AIFunction_GetAlarmTriggerID	0x0044E3F0	cdecl	c3 at 0x0044E42E -- `ret` with no immediate, cdecl
+AIFunction_GetAlarmControlID	0x0044E430	cdecl	c3 at 0x0044E46E -- `ret` with no immediate, cdecl
+AIFunction_GetAlarmAccess	0x0044E470	cdecl	c3 at 0x0044E4AE -- `ret` with no immediate, cdecl
+AIFunction_GetGunnerID	0x0044E4B0	cdecl	c3 at 0x0044E4EE -- `ret` with no immediate, cdecl
+Vec3d_Cross	0x004B3190	cdecl	c3 at 0x004B31E5 -- `ret` with no immediate, cdecl
+Mesh3D_GetModelVertex	0x004D09E0	cdecl	c3 at 0x004D0A4A -- `ret` with no immediate, cdecl
+ModelLODSettings_Changed	0x004EDB60	cdecl	c3 at 0x004EDBC2 -- `ret` with no immediate, cdecl
+Scene_SetRect	0x00497680	cdecl	c3 at 0x004976FC -- `ret` with no immediate, cdecl
+Contact_Classify	0x004FC870	cdecl	c3 at 0x004FC8DD -- `ret` with no immediate, cdecl
+GraphStream_WriteUByte	0x004FA4E0	cdecl	c3 at 0x004FA513 -- bare `ret`, caller pops the 2 argument(s)
+GraphStream_WriteUShort	0x004FA560	cdecl	c3 at 0x004FA595 -- bare `ret`, caller pops the 2 argument(s)
+GraphStream_WriteShort	0x004FA5A0	cdecl	c3 at 0x004FA5D5 -- bare `ret`, caller pops the 2 argument(s)
+GraphStream_WriteUInt	0x004FA5E0	cdecl	c3 at 0x004FA617 -- bare `ret`, caller pops the 2 argument(s)
+GraphStream_WriteDouble	0x004FA6A0	cdecl	c3 at 0x004FA6DF -- bare `ret`, caller pops the 3 argument(s)
+GraphStream_WriteVec3d	0x004FA6E0	cdecl	c3 at 0x004FA720 -- bare `ret`, caller pops the 2 argument(s)
+GraphStream_ReadVec3d	0x004FA910	cdecl	c3 at 0x004FA94B -- bare `ret`, caller pops the 2 argument(s)
+AlarmLight_Deactivate	0x0043A790	cdecl	c3 at 0x0043A800 -- `ret` with no immediate, cdecl (void AlarmLight_Deactivate(AlarmLight * alarmLight))
+AnimTask_RemoveSymbols	0x004F3C20	cdecl	c3 at 0x004F3C90 -- `ret` with no immediate, cdecl (void AnimTask_RemoveSymbols(AnimTask * animTask))
+AreaActivate_Deactivate	0x00504590	cdecl	c3 at 0x005045E2 -- `ret` with no immediate, cdecl (void AreaActivate_Deactivate(AreaActivate * areaActivate))
+Cabinet_RemoveSymbols	0x00444A70	cdecl	c3 at 0x00444AFE -- `ret` with no immediate, cdecl (void Cabinet_RemoveSymbols(Cabinet * cabinet))
+Car_RemoveSymbols	0x0042FD40	cdecl	c3 at 0x0042FD99 -- `ret` with no immediate, cdecl (void Car_RemoveSymbols(Car * car))
+ConditionalContainer_Deactivate	0x00487980	cdecl	c3 at 0x004879D9 -- `ret` with no immediate, cdecl (void ConditionalContainer_Deactivate(ConditionalContainer * conditionalContainer))
+ConditionalSound_Deactivate	0x004254A0	cdecl	c3 at 0x00425553 -- `ret` with no immediate, cdecl (void ConditionalSound_Deactivate(ConditionalSound * conditionalSound))
+ControlsMenu_Deactivate	0x00423D30	cdecl	c3 at 0x00423DA0 -- `ret` with no immediate, cdecl (void ControlsMenu_Deactivate(ControlsMenu * controlsMenu))
+CutScene_UnregisterVarsHandler	0x004F5050	cdecl	c3 at 0x004F50DC -- `ret` with no immediate, cdecl (void CutScene_UnregisterVarsHandler(CutScene * cutScene))
+RainObj_FindCell	0x004F65E0	cdecl	c3 at 0x004F669B -- `ret` with no immediate, cdecl
+RainObj_IsCameraCellVisible	0x004F7C20	cdecl	c3 at 0x004F7CB6 -- `ret` with no immediate, cdecl
+WaterMesh_Light	0x0052E180	cdecl	c3 at 0x0052E2C5 -- `ret` with no immediate, cdecl
+Missile_CopyParts	0x00429EF0	cdecl	c3 at 0x00429F7D -- `ret` with no immediate, cdecl
+AmmoList_Add	0x0047CE00	cdecl	ret at 0x0047CE4E -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+AmmoList_SetLimit	0x0047CE70	cdecl	ret at 0x0047CEBF -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Door_RemoveSymbols	0x00447BE0	cdecl	c3 at 0x00447CF4 -- `ret` with no immediate, cdecl (void Door_RemoveSymbols(Door * door))
+EditVariable_Deactivate	0x00488B30	cdecl	c3 at 0x00488B82 -- `ret` with no immediate, cdecl (void EditVariable_Deactivate(EditVariable * editVariable))
+ExplodeObject_UnregisterVarsHandler	0x00481FF0	cdecl	c3 at 0x00482042 -- `ret` with no immediate, cdecl (void ExplodeObject_UnregisterVarsHandler(ExplodeObject * explodeObject))
+GuardGenerator_Deactivate	0x004884D0	cdecl	c3 at 0x0048855C -- `ret` with no immediate, cdecl (void GuardGenerator_Deactivate(GuardGenerator * guardGenerator))
+HumanAI_RemoveSymbols	0x004507D0	cdecl	c3 at 0x00450822 -- `ret` with no immediate, cdecl (void HumanAI_RemoveSymbols(HumanAI * humanAI))
+Human_UnregisterVarsHandler	0x004608D0	cdecl	c3 at 0x00460940 -- `ret` with no immediate, cdecl (void Human_UnregisterVarsHandler(Human * human2))
+InputBox_Deactivate	0x0041DB90	cdecl	c3 at 0x0041DBE2 -- `ret` with no immediate, cdecl (void InputBox_Deactivate(InputBox * inputBox))
+ListBox_Deactivate	0x0041F240	cdecl	c3 at 0x0041F292 -- `ret` with no immediate, cdecl (void ListBox_Deactivate(ListBox * listBox2))
+StatusMessage_Deactivate	0x00485870	cdecl	c3 at 0x00485941 -- `ret` with no immediate, cdecl (void StatusMessage_Deactivate(StatusMessage * statusMessage))
+SCamera_RemoveSymbols	0x00442970	cdecl	c3 at 0x00442A23 -- `ret` with no immediate, cdecl (void SCamera_RemoveSymbols(SCamera * sCamera))
+ScrollListBox_Deactivate	0x0041C600	cdecl	c3 at 0x0041C652 -- `ret` with no immediate, cdecl (void ScrollListBox_Deactivate(ScrollListBox * scrollListBox))
+SlideBar_Deactivate	0x00420140	cdecl	c3 at 0x004201AB -- `ret` with no immediate, cdecl (void SlideBar_Deactivate(SlideBar * slideBar2))
+Smoke_Deactivate	0x00437D00	cdecl	c3 at 0x00437D4C -- `ret` with no immediate, cdecl (void Smoke_Deactivate(Smoke * smoke))
+SmoothQTask_Deactivate	0x0051F270	cdecl	c3 at 0x0051F2DD -- `ret` with no immediate, cdecl (void SmoothQTask_Deactivate(SmoothQTask * smoothQTask))
+Switch_RemoveSymbols	0x00445980	cdecl	c3 at 0x00445A76 -- `ret` with no immediate, cdecl (void Switch_RemoveSymbols(Switch * switch2))
+ToggleBox_Deactivate	0x0041E600	cdecl	c3 at 0x0041E652 -- `ret` with no immediate, cdecl (void ToggleBox_Deactivate(ToggleBox * toggleBox))
+Wire_Deactivate	0x0043F780	cdecl	c3 at 0x0043F7F7 -- `ret` with no immediate, cdecl (void Wire_Deactivate(Wire * wire))
+MenuScreen_Deactivate	0x00422200	cdecl	c3 at 0x0042225B -- `ret` with no immediate, cdecl (void MenuScreen_Deactivate(MenuScreen * menuScreen))
+WeaponType_FindByKey	0x00413C00	cdecl	jmp at 0x00413C4D -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+PhysicsObjType_Find	0x004EE140	cdecl	jmp at 0x004EE188 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Asm_Unescape	0x004BB110	cdecl	jmp at 0x004BB147 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+WeaponConfigContainer_Create	0x00407B50	cdecl	ret at 0x00407B81 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+SoundSysDefParent_Create	0x004E6000	cdecl	ret at 0x004E602C -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Anim_SetTime	0x004D65B0	cdecl	c3 at 0x004D65C9 -- `ret` with no immediate, cdecl (void Anim_SetTime(BoneObj * boneObj, int intValue, float floatValue))
+MoveRigidObj_Deactivate	0x0051F9E0	cdecl	c3 at 0x0051FA2F -- `ret` with no immediate, cdecl (void MoveRigidObj_Deactivate(MoveRigidObj * moveRigidObj))
+NoiseQTask_Unregister	0x00520350	cdecl	c3 at 0x0052039F -- `ret` with no immediate, cdecl (void NoiseQTask_Unregister(NoiseQTask * noiseQTask))
+LevelFlow_Deactivate	0x004890F0	cdecl	c3 at 0x004891FA -- `ret` with no immediate, cdecl (void LevelFlow_Deactivate(LevelFlow * levelFlow))
+MenuScreen_Activate	0x00422190	cdecl	c3 at 0x004221F2 -- `ret` with no immediate, cdecl (void MenuScreen_Activate(MenuScreen * menuScreen))
+MenuWindow_Draw	0x00424280	cdecl	c3 (`ret`) at 004242F4 -- cdecl return with no immediate; the callee pops no arguments
+MenuWindow_ForwardLoad	0x00424300	cdecl	c3 (`ret`) at 00424374 -- cdecl return with no immediate; the callee pops no arguments
+MenuWindow_ForwardSave	0x0041A120	cdecl	c3 (`ret`) at 0041A194 -- cdecl return with no immediate; the callee pops no arguments
+MenuWindow_ForwardUpdateText	0x00424380	cdecl	c3 (`ret`) at 004243F4 -- cdecl return with no immediate; the callee pops no arguments
+MenuItemTask_ForwardSyncEvent0	0x00505480	cdecl	c3 (`ret`) at 00505500 -- cdecl return with no immediate; the callee pops no arguments
+MenuItemTask_ForwardSyncEvent1	0x005053F0	cdecl	c3 (`ret`) at 00505470 -- cdecl return with no immediate; the callee pops no arguments
+MenuItemTask_ForwardList	0x00505510	cdecl	c3 (`ret`) at 00505590 -- cdecl return with no immediate; the callee pops no arguments
+SoundDefGroup_GetDuration	0x004EB9C0	cdecl	c3 (`ret`) at 004EBA40 -- cdecl return with no immediate; the callee pops no arguments
+HumanCamera_MovementControlInput	0x00483390	cdecl	c3 at 0x004834C5 -- `ret` with no immediate, cdecl
+PatrolPath_Find	0x00453840	cdecl	c3 at 0x0045386D -- `ret` with no immediate, cdecl (PatrolPath * PatrolPath_Find(int item_id)): walks the node list from global 0x005BDA70, node-0x20 is each path, id at path+0x28
+Car_ReadKeys	0x0042F8A0	cdecl	ret at 0x0042FA57 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Plane_ReadKeys	0x00434A80	cdecl	ret at 0x00434CC4 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Heli_ReadKeys	0x00432C10	cdecl	ret at 0x00432F1F -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+GuardGenerator_ComputerEvent	0x00488560	cdecl	c3 (`ret`) at 004885E7 -- cdecl return with no immediate; the callee pops no arguments
+ConditionalContainer_ComputerEvent	0x004877D0	cdecl	c3 (`ret`) at 0048785A -- cdecl return with no immediate; the callee pops no arguments
+ConditionalContainer_WorldAdd	0x00487A70	cdecl	c3 (`ret`) at 00487B15 -- cdecl return with no immediate; the callee pops no arguments
+ConditionalContainer_WorldRemove	0x00487B20	cdecl	c3 (`ret`) at 00487BB7 -- cdecl return with no immediate; the callee pops no arguments
+GuardGenerator_WorldAdd	0x00487D90	cdecl	c3 (`ret`) at 00487E10 -- cdecl return with no immediate; the callee pops no arguments
+GuardGenerator_WorldRemove	0x00487E20	cdecl	c3 (`ret`) at 00487EA0 -- cdecl return with no immediate; the callee pops no arguments
+MagicObjContainer_Event	0x004E0890	cdecl	c3 (`ret`) at 004E0910 -- cdecl return with no immediate; the callee pops no arguments
+ConditionalContainer_ForwardEvent4	0x004879E0	cdecl	c3 (`ret`) at 00487A60 -- cdecl return with no immediate; the callee pops no arguments
+SoundDefGroup_GetRange	0x004EB930	cdecl	c3 (`ret`) at 004EB9B0 -- cdecl return with no immediate; the callee pops no arguments
+FPU_SetTruncate	0x00498460	cdecl	ret at 0x00498476 -- the function takes no arguments and returns through a plain ret (9b wait / d93d fnstcw / 66810d or word / d92d fldcw); signature from symbols/symbols.tsv
+FadeOut_SetRect	0x004E90C0	cdecl	c3 at 0x004E9100 -- `ret` with no immediate, cdecl
+Soldier_DieRun	0x0045C700	cdecl	c3 at 0x0045C739 -- `ret` with no immediate, cdecl
+SoldierRPG_DieUpdate	0x00456920	cdecl	c3 at 0x00456959 -- `ret` with no immediate, cdecl
+SoldierFemale_DieUpdate	0x004547B0	cdecl	c3 at 0x004547E9 -- `ret` with no immediate, cdecl
+SoldierPistol_DieUpdate	0x00459680	cdecl	c3 at 0x004596B9 -- `ret` with no immediate, cdecl
+PolyList_Render	0x0049A3C0	cdecl	c3 at 0x0049A42D -- `ret` with no immediate, cdecl
+Script_GetArgString	0x004B8A80	cdecl	c3 at 0x004B8AA3 and 0x004B8AC1 -- `ret` with no immediate, caller pops the arguments
+Missile_ReadModelArg	0x004298E0	cdecl	c3 at 0x00429902 -- `ret` with no immediate, caller pops the arguments
+MenuWindow_Changed	0x00424260	cdecl	c3 at 0x0042427F -- `ret` with no immediate, caller pops the arguments
+MenuManager_RefreshScreen	0x00419090	cdecl	c3 at 0x004190A5 -- `ret` with no immediate, caller pops the arguments
+ComputerObject_Create	0x004678F0	cdecl	ret at 0x004678FB -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+ComputerObject_Delete	0x00467960	cdecl	ret at 0x0046796B -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+QCube_RemoveCallback	0x004D2BD0	cdecl	ret at 0x004D2C0A -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+BinocularOverlay_New	0x00472600	cdecl	c3 at 0x00472628 -- bare `ret`, the caller pops the one argument (Task * BinocularOverlay_New(void * dataPtr))
+Computer_New	0x0046C020	cdecl	c3 at 0x0046C048 -- bare `ret`, the caller pops the one argument (Task * Computer_New(void * dataPtr))
+StatusMessageScreen_New	0x00486620	cdecl	c3 at 0x00486648 -- bare `ret`, the caller pops the one argument (StatusMessageScreen * StatusMessageScreen_New(void * dataPtr))
+HumanView_New	0x00464610	cdecl	c3 at 0x0046463F and 0x00464657 -- bare `ret`, the caller pops the one argument (Task * HumanView_New(Task * task))
+Task_FindChild	0x00401BE0	cdecl	c3 at 0x00401C02 -- bare `ret`, caller pops the 2 argument(s)
+Screen_RequestMode	0x004E7540	cdecl	c3 at 0x004E754B -- bare `ret`, caller pops the 2 argument(s)
+Lzss_InitTree	0x00530470	cdecl	c3 at 0x005304A7 -- bare `ret`, caller pops the 2 argument(s)
+Lzss_ReplaceNode	0x00530580	cdecl	c3 at 0x005305EE -- bare `ret`, caller pops the 3 argument(s)
+File_ParseMode	0x004B1620	cdecl	c3 at 0x004B1679 -- `ret` with no immediate, cdecl
+Regex_GetGroup	0x004B0A10	cdecl	c3 at 0x004B0A65 -- `ret` with no immediate, cdecl
+Spas12_Create	0x00472CA0	cdecl	c3 at 0x00472CEF -- `ret` with no immediate, cdecl
+Weapon_GetType	0x00413C80	cdecl	c3 at 0x00413CBE -- `ret` with no immediate, cdecl
+Task_Broadcast	0x00401D80	cdecl	ret at 0x00401E3D -- plain ret, caller pops arguments
+Graph_ParseParam	0x004FAE50	cdecl	c3 at 0x004FAED2 -- `ret` with no immediate, cdecl (void Graph_ParseParam(Graph * graph, ParamCursor * paramCursor))
+PolyList_DrawItem	0x0049A390	cdecl	c3 at 0x0049A3B3 -- `ret` with no immediate, cdecl (void PolyList_DrawItem(PolyList ** polyListPtr))
+WideScreenFilter_Draw	0x004A3650	cdecl	c3 at 0x004A36A2 -- `ret` with no immediate, cdecl (void WideScreenFilter_Draw(WideScreenFilter * wideScreenFilter))
+Gun_ReadZoomArg	0x004732F0	cdecl	c3 at 0x00473329 -- `ret` with no immediate, cdecl
+Binocular_ParseArg	0x00470CE0	cdecl	c3 at 0x00470D67 -- `ret` with no immediate, cdecl
+Keys_Install	0x0048A710	cdecl	c3 at 0x0048A72E -- `ret` with no immediate, cdecl (void Keys_Install(void))
+Keys_Uninstall	0x0048A8A0	cdecl	c3 at 0x0048A8B4 -- `ret` with no immediate, cdecl (void Keys_Uninstall(void))
+TypeWriterBox_Restart	0x0041A9F0	cdecl	c3 (`ret`) at 0041AA7F -- cdecl return with no immediate; the callee pops no arguments
+Sector_WorldAdd	0x004DE770	cdecl	c3 (`ret`) at 004DE7FA -- cdecl return with no immediate; the callee pops no arguments
+SoundSysDef_Find	0x004E5F70	cdecl	c3 (`ret`) at 004E5FF0 -- cdecl return with no immediate; the callee pops no arguments
+SoundDefGroup_SetVolume	0x004EB780	cdecl	c3 (`ret`) at 004EB800 -- cdecl return with no immediate; the callee pops no arguments
+SoundDefGroup_SetPitch	0x004EB810	cdecl	c3 (`ret`) at 004EB890 -- cdecl return with no immediate; the callee pops no arguments
+SoundDefGroup_SetGlobal	0x004EB8A0	cdecl	c3 (`ret`) at 004EB920 -- cdecl return with no immediate; the callee pops no arguments
+MenuItem_Commit	0x00505710	cdecl	c3 (`ret`) at 005057AB -- cdecl return with no immediate; the callee pops no arguments
+MenuItem_ForwardPointer	0x00505850	cdecl	c3 (`ret`) at 005058D0 -- cdecl return with no immediate; the callee pops no arguments
+Script_GetArgLine	0x004B8AD0	cdecl	c3 at 0x004B8AE9 and 0x004B8AF7 -- `ret` with no immediate, cdecl (int Script_GetArgLine(ScriptArgs * scriptArgs, int intValue))
+GraphNode_ParamsChanged	0x00518890	cdecl	c3 at 0x005188AD -- `ret` with no immediate after `pop esi`, cdecl (void GraphNode_ParamsChanged(GraphNodeTask * graphNodeTask))
+Offscreen_Blit	0x00498290	cdecl	c3 at 0x00498342 -- `ret` with no immediate, cdecl (void Offscreen_Blit(BlitPrim * blitPrim))
+MenuManager_AddItems	0x00418840	cdecl	c3 at 0x004188AD -- `ret` with no immediate, cdecl (void MenuManager_AddItems(MenuManager * menuManager, Task * task2))
+HumanAI_FreeEvents	0x004500C0	cdecl	c3 at 0x00450101 -- `ret` with no immediate, cdecl (void HumanAI_FreeEvents(HumanAI * humanAI))
+CarAI_UpdateChase	0x00426000	cdecl	c3 at 0x004260B8 -- `ret` with no immediate, cdecl (int CarAI_UpdateChase(CarAI * carAI))
+SectorObject_AddChildSpheres	0x004DCBA0	cdecl	c3 at 0x004DCC19 -- `ret` with no immediate, cdecl (void SectorObject_AddChildSpheres(Pool * pool2, Task * task2))
+HumanPlayer_WeaponDryFireRun	0x0040F100	cdecl	c3 at 0x0040F12E -- `ret` with no immediate, cdecl
+HumanPlayer_BodyComputerRun	0x0040E3C0	cdecl	c3 at 0x0040E46B -- `ret` with no immediate, cdecl
+HumanPlayer_Use33Update	0x0040CAE0	cdecl	c3 at 0x0040CB8B -- `ret` with no immediate, cdecl
+Soldier_MountRun	0x0045C9B0	cdecl	c3 at 0x0045CA40 -- `ret` with no immediate, cdecl
+SplinePathGuide_ParamsChanged	0x0051B2C0	cdecl	c3 at 0x0051B38A -- `ret` with no immediate, cdecl
+AIFunction_IsEventBehind	0x0044E860	cdecl	c3 at 0x0044E92F -- `ret` with no immediate, cdecl
+LocalDevice_Seek	0x0050A4D0	cdecl	c3 at 0x0050A501 -- bare `ret`, caller pops the 4 argument(s)
+Qvm_ProcessRigidObject	0x004C3110	cdecl	c3 at 0x004C31F0 -- `ret` with no immediate, cdecl
+AIDetector_Init	0x004896C0	cdecl	ret at 0x0048974D -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+VertexLights_Free	0x00523670	cdecl	ret at 0x005236BC -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+ComputerLog_OnTab	0x00468B00	cdecl	c3 at 0x00468B28 -- `ret` with no immediate, cdecl (void ComputerLog_OnTab(ComputerItem * computerItem, int * intPtr))
+ComputerLog_OnScroll	0x00468B30	cdecl	c3 at 0x00468BA3 -- `ret` with no immediate, cdecl (void ComputerLog_OnScroll(ComputerButtonItem * computerButtonItem, int * intPtr))
+ComputerLog_Delete	0x00468BB0	cdecl	c3 at 0x00468BBA -- `ret` with no immediate, cdecl (void ComputerLog_Delete(void))
+ComputerLog_Shutdown	0x00468DA0	cdecl	c3 at 0x00468DAD -- `ret` with no immediate, cdecl (void ComputerLog_Shutdown(void))
+ComputerLog_Clear	0x00468DD0	cdecl	c3 at 0x00468DDA -- `ret` with no immediate, cdecl (void ComputerLog_Clear(void))
+ComputerLog_Add	0x00468DE0	cdecl	c3 at 0x00468DFD -- `ret` with no immediate, cdecl (void ComputerLog_Add(const char * text))
+Body_Free	0x004EC630	cdecl	bare ret at 0x004ec656 -- the arguments are popped by the caller (frees the matrix at Body+0x54 through Mem_Free then wipes 0x19 dwords; a CFG gate cannot derive FAIL from a straight-line body)
+Human_Reset	0x0045ECD0	cdecl	bare ret at 0x0045ee9a -- the arguments are popped by the caller (restores every Human default field, re-inits the ammo list and collision flag; a CFG gate cannot derive FAIL from a straight-line body)
+SoundDefGraph_Reset	0x004EA7B0	cdecl	bare ret at 0x004ea87a -- the arguments are popped by the caller (restores the graph defaults including the two unit-scale loops; a CFG gate cannot derive FAIL from a straight-line body)
+SoundParams_Init	0x004974A0	cdecl	bare ret at 0x004974d8 -- the arguments are popped by the caller (calls SoundParams_InitBasic then clears the thirteen envelope dwords; a CFG gate cannot derive FAIL from a straight-line body)
+RenderMode_Init	0x004B0DC0	cdecl	bare ret at 0x004b0dfc -- the arguments are popped by the caller (zeroes three global mode tables and stores the default mode and its sentinel; a CFG gate cannot derive FAIL from a straight-line body)
+QvmAsm_Init	0x004BBC80	cdecl	bare ret at 0x004bbca0 -- the arguments are popped by the caller (zeroes the six assembler state words then tail-jumps to QvmAsm_RegisterOps; a CFG gate cannot derive FAIL from a straight-line body)
+CameraControl_Init	0x004E7C50	cdecl	c3 at 0x004E7C8F -- bare `ret`, the caller pops the leftover words (void CameraControl_Init(void))
+FreeCamera_Init	0x005310E0	cdecl	c3 at 0x00531122 -- bare `ret`, the caller pops the leftover words (void FreeCamera_Init(void))
+FlashTask_Init	0x00530A80	cdecl	c3 at 0x00530AC9 -- bare `ret`, the caller pops the leftover words (void FlashTask_Init(void))
+HazeLayer_Open	0x004DA1D0	cdecl	c3 at 0x004DA23B -- bare `ret`, the caller pops the leftover words (void HazeLayer_Open(void))
+SkyDome_SetAngle	0x0052D350	cdecl	c3 at 0x0052D35B -- `ret` with no immediate, cdecl
+HumanView_SetDip	0x004659B0	cdecl	c3 at 0x004659C8 -- `ret` with no immediate, cdecl
+HumanView_SetWeaponAngles	0x004647A0	cdecl	c3 at 0x004647C8 -- `ret` with no immediate, cdecl
+ComputerButtonItem_SetPos	0x0046B7D0	cdecl	c3 at 0x0046B7EC -- `ret` with no immediate, cdecl
+Rain_SetAlpha	0x00499FA0	cdecl	c3 at 0x00499FCC -- `ret` with no immediate, cdecl
+Mtp_FindChunk	0x004CEAA0	cdecl	ret at 0x004CEB98 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+ToggleBox_Save	0x0041E500	cdecl	c3 (`ret`) at 0041E593 -- cdecl return with no immediate; the callee pops no arguments
+Human_AIEventHandler	0x0045FDA0	cdecl	c3 (`ret`) at 0045FE2A -- cdecl return with no immediate; the callee pops no arguments
+Vehicle_Activate	0x004F43E0	cdecl	c3 (`ret`) at 004F449B -- cdecl return with no immediate; the callee pops no arguments
+Vehicle_Deactivate	0x004F44A0	cdecl	c3 (`ret`) at 004F455F -- cdecl return with no immediate; the callee pops no arguments
+ExplodeObject_LeaveWorldHandler	0x004824C0	cdecl	c3 (`ret`) at 0048255B -- cdecl return with no immediate; the callee pops no arguments
+DynCubeObj_DeactivateHandler	0x004C5A10	cdecl	c3 (`ret`) at 004C5A9E -- cdecl return with no immediate; the callee pops no arguments
+SCamera_WorldRemove	0x00443450	cdecl	c3 (`ret`) at 004434E4 -- cdecl return with no immediate; the callee pops no arguments
+Sector_WorldRemove	0x004DE800	cdecl	c3 (`ret`) at 004DE893 -- cdecl return with no immediate; the callee pops no arguments
+Grenade_MakeNoise	0x00476D40	cdecl	c3 at 0x00476D87 -- bare `ret`, caller pops the 4 argument(s)
+DynCubeObj_Init	0x004E5370	cdecl	c3 at the end of the body -- `ret` with no immediate, cdecl (void DynCubeObj_Init(void))
+Lod_SendChanged	0x004EDCC0	cdecl	c3 at 0x004EDCDF -- `ret` with no immediate, cdecl (void Lod_SendChanged(void))
+GunCasing_DeleteHandler	0x004784F0	cdecl	c3 at 0x00478505 after `add esp,0xc` -- `ret` with no immediate, cdecl (void GunCasing_DeleteHandler(GunCasing * gunCasing))
+HumanView_SetWeaponTarget	0x00464770	cdecl	c3 at 0x0046479C -- `ret` with no immediate, cdecl
+TransContext_ScaleSize	0x00498040	cdecl	c3 at 0x0049806E -- `ret` with no immediate, cdecl
+View_ScaleSize	0x00470F70	cdecl	c3 at 0x00470F9C -- `ret` with no immediate, cdecl
+Quat_SetAxisAngle	0x004B4660	cdecl	c3 at 0x004B4696 -- `ret` with no immediate, cdecl
+Matrix_SetRotX	0x004B3B60	cdecl	c3 at 0x004B3B9F -- `ret` with no immediate, cdecl
+Matrix_SetRotY	0x004B3BA0	cdecl	c3 at 0x004B3BDB -- `ret` with no immediate, cdecl
+GlowTask_Init	0x004E9480	cdecl	c3 at 0x004E94CD -- bare ret, the caller pops the leftover words (void GlowTask_Init(void))
+TerraDraw_Init	0x004E82C0	cdecl	c3 at 0x004E830D -- bare ret, the caller pops the leftover words (void TerraDraw_Init(void))
+ParticleSystem_Init	0x00530C80	cdecl	c3 at 0x00530CCE -- bare ret, the caller pops the leftover words (void ParticleSystem_Init(void))
+SoundSysMicrophone_Init	0x004EBC60	cdecl	c3 at 0x004EBCC6 -- bare ret, the caller pops the leftover words (void SoundSysMicrophone_Init(void))
+AlarmControl_Deactivate	0x00440B20	cdecl	c3 at 0x00440BDC -- plain ret, caller cleans the one argument
+Elevator_Deactivate	0x0043E0A0	cdecl	c3 at 0x0043E1E6 -- plain ret, caller cleans the one argument
+Generator_Deactivate	0x0043B790	cdecl	c3 at 0x0043B827 -- plain ret, caller cleans the one argument
+GenericTBA_RemoveSymbols	0x004483F0	cdecl	c3 at 0x004484EE -- plain ret, caller cleans the one argument
+Radio_Deactivate	0x0043B250	cdecl	c3 at 0x0043B2C9 -- plain ret, caller cleans the one argument
+SCameraControl_RemoveSymbols	0x00440F30	cdecl	c3 at 0x00440FA9 -- plain ret, caller cleans the one argument
+Siren_RemoveSymbols	0x00449710	cdecl	c3 at 0x004497A7 -- plain ret, caller cleans the one argument
+Terminal_RemoveSymbols	0x00443B80	cdecl	c3 at 0x00443C7E -- plain ret, caller cleans the one argument
+Graph_GetNodePos	0x004F9770	cdecl	c3 at 0x004F9852 -- `ret` with no immediate, cdecl
+Graph_GetWorldPos	0x004F92E0	cdecl	c3 at 0x004F9390 -- `ret` with no immediate, cdecl
+Graph_SetWorldPos	0x004F93B0	cdecl	c3 at 0x004F9449 -- `ret` with no immediate, cdecl
+Human_GetBonePos	0x0048A340	cdecl	c3 at 0x0048A438 -- `ret` with no immediate, cdecl
+Smoke_Move	0x00437AD0	cdecl	c3 at 0x00437B81 -- `ret` with no immediate, cdecl
+FlatWater_ParamsChanged	0x0051D8F0	cdecl	c3 at 0x0051DA5D -- `ret` with no immediate, cdecl
+Device_SetName	0x004B1290	cdecl	c3 at 0x004B12CC -- `ret` with no immediate, cdecl (void Device_SetName(int device_index, const char * text))
+Model_SetDir	0x004CFBD0	cdecl	c3 at 0x004CFBF8 -- `ret` with no immediate, cdecl (void Model_SetDir(const char * dir))
+Model_SetAnimDir	0x004CFC00	cdecl	c3 at 0x004CFC28 -- `ret` with no immediate, cdecl (void Model_SetAnimDir(const char * dir))
+Light_PushPoint	0x004DA8D0	cdecl	c3 at 0x004DA947 -- `ret` with no immediate, cdecl (void Light_PushPoint(const Vec3d * position_in, const Vec3f * color_in, float range_in))
+Path_GetExtension	0x004B1E90	cdecl	c3 at 0x004B1EDA -- `ret` with no immediate, cdecl (char * Path_GetExtension(char * out, int32_t size, char * path))
+Path_StripExtension	0x004B1F30	cdecl	c3 at 0x004B1F97 -- `ret` with no immediate, cdecl
+BoneObj_SetOrientation	0x004D5790	cdecl	c3 at 0x004D57B3 -- `ret` with no immediate, cdecl (void BoneObj_SetOrientation(OrientData * orientData, int intValue, int intValue2, const Quat * quat2)): stores bone at +0, mode at +4, copies five quat dwords to +8
+Grid_Clear	0x004B7C40	cdecl	c3 at 0x004B7C7F -- `ret` with no immediate, cdecl (void Grid_Clear(Grid * grid)): zeroes twice the word at grid+6 bytes at the grid+0xC buffer, then columns*rows bytes at grid+0x10
+InputBox_SetText	0x0041DC20	cdecl	c3 at 0x0041DC4D -- `ret` with no immediate, cdecl (void InputBox_SetText(const char * text2))
+ListBox_AddItem	0x0041F2D0	cdecl	c3 at 0x0041F339 -- `ret` with no immediate, cdecl (void ListBox_AddItem(const char * text2, int intValue))
+PictureBox_AddItem	0x0041B870	cdecl	c3 at 0x0041B8D3 -- `ret` with no immediate, cdecl (void PictureBox_AddItem(const char * text, int intValue))
+TextBox_AddItem	0x0041B290	cdecl	c3 at 0x0041B300 -- `ret` with no immediate, cdecl (void TextBox_AddItem(const char * text2, int intValue))
+QObj_Open	0x004D9730	cdecl	ret at 0x004D97A1 -- plain ret, caller pops arguments
+Graph_Find	0x004F9290	cdecl	ret at 0x004F92D4 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Rain_Init	0x00498AB0	cdecl	c3 at 0x00498AF4 -- bare ret, the caller pops the leftover words (void Rain_Init(void))
+PushButton_Init	0x0052CA70	cdecl	c3 at 0x0052CAC4 -- bare ret, the caller pops the leftover words (void PushButton_Init(void))
+FadeOut_Init	0x004E92C0	cdecl	c3 at 0x004E9351 -- bare ret, the caller pops the leftover words (void FadeOut_Init(void))
+Screen_Init	0x004E7370	cdecl	c3 at 0x004E73F5 -- bare ret, the caller pops the leftover words (void Screen_Init(void))
+CarAI_IsNear	0x004260C0	cdecl	c3 at 0x0042612A -- `ret` with no immediate, cdecl
+ComputerMap_InBounds	0x0046A970	cdecl	c3 at 0x0046A9DC -- `ret` with no immediate, cdecl
+CutScene_UnwrapAngles	0x004F4940	cdecl	c3 at 0x004F4AFF -- `ret` with no immediate, cdecl
+BoneObj_LerpVec	0x004D3160	cdecl	c3 at 0x004D31BE -- `ret` with no immediate, cdecl
+BandFilter_SetColor	0x004A2800	cdecl	c3 at 0x004A288E -- `ret` with no immediate, cdecl
+TerrainMesh_SetFog	0x0050FD20	cdecl	c3 at 0x0050FE16 -- `ret` with no immediate, cdecl
+Display_Snapshot	0x00491D80	cdecl	c3 at 0x00491DA1 -- `ret` with no immediate, cdecl (void Display_Snapshot(void * dataPtr))
+HumanAI_SendSimple	0x00450D80	cdecl	c3 at 0x00450DB3 -- `ret` with no immediate, cdecl (uint32_t HumanAI_SendSimple(uint32_t task, uint32_t type, uint32_t flags)); eax is the callee residual, held by tools/ret_mask_holds.txt
+SortRender_Init	0x004B73C0	cdecl	c3 at 0x004B73DD -- `ret` with no immediate, cdecl (void SortRender_Init(void))
+BoneObj_NewParentSource	0x004D46E0	cdecl	c3 at 0x004D4704 -- `ret` with no immediate, cdecl (BlendSource * BoneObj_NewParentSource(Bone * bone2))
+BoneObj_NewOrientationSource	0x004D5700	cdecl	c3 at 0x004D5741 -- `ret` with no immediate, cdecl (BlendSource * BoneObj_NewOrientationSource(int intValue, int intValue2, const Quat * quat2))
+Matrix_SetRotZ	0x004B3BE0	cdecl	c3 at 0x004B3BFF -- `ret` with no immediate, cdecl
+BackgroundFX_SetTransform	0x004192E0	cdecl	c3 at 0x00419319 -- `ret` with no immediate, cdecl
+Body_SetMass	0x004EC5E0	cdecl	c3 at 0x004EC625 -- `ret` with no immediate, cdecl
+Body_SetBox	0x004ECED0	cdecl	c3 at 0x004ECF42 -- `ret` with no immediate, cdecl
+CamTask_Init	0x00530220	cdecl	ret with no immediate -- caller pops arguments
+HumanAI_NewMoveItem	0x00452080	cdecl	ret at 0x004520B5 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+ComputerObjectives_Init	0x00468E20	cdecl	c3 at 0x00468E8E -- bare ret, the caller pops the leftover words (void ComputerObjectives_Init(void))
+ComputerLog_Open	0x004688B0	cdecl	c3 at 0x0046891E -- bare ret, the caller pops the leftover words (void ComputerLog_Open(void))
+GameScreen_Init	0x004851B0	cdecl	c3 at 0x0048521E -- bare ret, the caller pops the leftover words (void GameScreen_Init(void))
+Shadow_Open	0x004E0950	cdecl	c3 at 0x004E09B4 -- bare ret, the caller pops the leftover words (void Shadow_Open(void))
+ParticleSystem_IsVisible	0x00530F20	cdecl	c3 at 0x00531029 -- `ret` with no immediate, cdecl
+SplinePath_GetTangent	0x0051A370	cdecl	c3 at 0x0051A49A -- `ret` with no immediate, cdecl
+HumanPlayer_BodyLeanRun	0x0040DFC0	cdecl	c3 at 0x0040E295 -- `ret` with no immediate, cdecl
+BoneObj_AnimCollectEvents	0x004D4DC0	cdecl	c3 at 0x004D4F07 -- `ret` with no immediate, cdecl
+WaterMesh_SetEdgeFlags	0x0052FBA0	cdecl	c3 at 0x0052FBDA -- `ret` with no immediate, cdecl
+Vec3_TriangleCoords	0x004B2D90	cdecl	c3 at 0x004B30AE -- `ret` with no immediate, cdecl
+Body_AddForce	0x004ECF50	cdecl	bare ret at 0x004ecf76 -- the arguments are popped by the caller (copies the six force dwords into the matrix slot and increments the count)
+Bone_Init	0x004D2F80	cdecl	bare ret at 0x004d2fa8 -- the arguments are popped by the caller (zeroes the bone and links it as the parent's first child)
+DynCubeNode_Init	0x004C5C90	cdecl	bare ret at 0x004c5cdb -- the arguments are popped by the caller (initialises the node fields and returns zero)
+SCamera_GetDetectInfo	0x00442A30	cdecl	bare ret at 0x00442a6b -- the arguments are popped by the caller (publishes the detect mask, the two flags and six camera dwords)
+WaterMesh_Open	0x0052DD70	cdecl	c3 at 0x0052DD8D -- `ret` with no immediate, cdecl (void WaterMesh_Open(void))
+OffscreenBuffer_InitTextures	0x0050BD80	cdecl	c3 at 0x0050BE02 -- `ret` with no immediate, cdecl (void OffscreenBuffer_InitTextures(void))
+SlideBar_NewVertical	0x004201E0	cdecl	c3 at 0x00420234 -- `ret` with no immediate, cdecl
+Cursor_Open	0x00424B90	cdecl	c3 at 0x00424C08 -- bare ret, the caller pops the leftover words (void Cursor_Open(void))
+BackgroundFX_Init	0x00419760	cdecl	c3 at 0x004197E8 -- bare ret, the caller pops the leftover words (void BackgroundFX_Init(void))
+SplinePath_Open	0x0051A1D0	cdecl	c3 at 0x0051A22F -- bare ret, the caller pops the leftover words (void SplinePath_Open(void))
+Sync_Init	0x00508D70	cdecl	c3 at 0x00508DFF -- bare ret, the caller pops the leftover words (void Sync_Init(void))
+Soldier_FireRun	0x0045C0C0	cdecl	c3 at 0x0045C0EF -- `ret` with no immediate, cdecl
+SoldierPistol_State22Update	0x00458EB0	cdecl	c3 at 0x00458EDF -- `ret` with no immediate, cdecl
+HumanState_Update10	0x00409C90	cdecl	c3 at 0x00409CBF -- `ret` with no immediate, cdecl
+Human_LinesHitBounds	0x0045F580	cdecl	c3 at 0x0045F7EC -- `ret` with no immediate, cdecl
+BoneObj_AnimPositionCB	0x004D4840	cdecl	c3 at 0x004D4B5A -- `ret` with no immediate, cdecl
+HumanState_Update11	0x00409E80	cdecl	c3 at 0x00409EAF -- `ret` with no immediate, cdecl
+RadarDish_ParamsChanged	0x00449180	cdecl	c3 (`ret`) at 0044921A -- cdecl return with no immediate; the callee pops no arguments
+Building_WorldRemove	0x00448A90	cdecl	c3 (`ret`) at 00448B45 -- cdecl return with no immediate; the callee pops no arguments
+Binocular_StatusDisplay	0x00470BC0	cdecl	c3 (`ret`) at 00470C7B -- cdecl return with no immediate; the callee pops no arguments
+MenuManager_Refresh	0x00417590	cdecl	c3 (`ret`) at 00417627 -- cdecl return with no immediate; the callee pops no arguments
+Qvm_Init	0x004BD430	cdecl	c3 at 0x004BD726 -- `ret` with no immediate, cdecl (void Qvm_Init(void))
+ScrollListBox_AddItem	0x0041C690	cdecl	c3 at 0x0041C706 -- `ret` with no immediate, cdecl (void ScrollListBox_AddItem(const char * text2, int intValue))
+AnimData_Copy	0x004F3630	cdecl	ret at 0x004F3668 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+AnimData_Paste	0x004F3670	cdecl	ret at 0x004F36A8 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Hermite_Init	0x00518130	cdecl	c3 at 0x00518186 -- `ret` with no immediate, cdecl
+PointLightObj_Push	0x00531200	cdecl	c3 at 0x00531218 -- `ret` with no immediate, cdecl
+SkyDome_Color	0x0052CE90	cdecl	c3 at 0x0052CF92 -- `ret` with no immediate, cdecl
+SoundGraph_Eval	0x004E7030	cdecl	c3 at 0x004E7128 -- `ret` with no immediate, cdecl
+CellMask_TestRect	0x004E5BA0	cdecl	c3 at 0x004E5C85 -- `ret` with no immediate, cdecl
+Matrix_SetYAxis	0x00414A60	cdecl	c3 at 0x00414E1F -- `ret` with no immediate, cdecl
+Regex_Substitute	0x004B0A80	cdecl	jmp at 0x004B0AD7 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Vehicle_LoadState	0x004F4780	cdecl	bare ret at 0x004f47fb -- the arguments are popped by the caller (restores the three vehicle state blocks from the message block)
+Vehicle_SaveState	0x004F46E0	cdecl	bare ret at 0x004f477b -- the arguments are popped by the caller (writes the vehicle state into the two message blocks)
+AnimObj_SaveState	0x0052AC10	cdecl	bare ret at 0x0052ac47 -- the arguments are popped by the caller (copies the anim object blocks into the two message targets)
+SmoothQTask_Create	0x0051F140	cdecl	bare ret at 0x0051f1eb -- the arguments are popped by the caller (initialises the embedded VarString and the smooth station fields)
+Qvm_PushString	0x004BCE40	cdecl	bare ret at 0x004bceb3 -- the arguments are popped by the caller (pushes the type word and the rounded string with its word count)
+Particle2D_Open	0x004FCF50	cdecl	c3 at 0x004FD016 -- bare ret, the caller pops the leftover words (void Particle2D_Open(void))
+Viewport_Init	0x004E7D90	cdecl	c3 at 0x004E7E13 -- bare ret, the caller pops the leftover words (void Viewport_Init(void))
+MenuItemTask_Open	0x00504E10	cdecl	c3 at 0x00504EE0 -- bare ret, the caller pops the leftover words (void MenuItemTask_Open(void))
+ComputerTextItem_Init	0x0046B7F0	cdecl	c3 at 0x0046B87B -- bare ret, the caller pops the leftover words (void ComputerTextItem_Init(void))
+SectorObject_WorldAdd	0x004DE970	cdecl	c3 (`ret`) at 004DEA76 -- cdecl return with no immediate; the callee pops no arguments
+SectorObject_WorldRemove	0x004DEA80	cdecl	c3 (`ret`) at 004DEB8F -- cdecl return with no immediate; the callee pops no arguments
+SectorInteriorObject_WorldRemove	0x004DED30	cdecl	c3 (`ret`) at 004DEE3C -- cdecl return with no immediate; the callee pops no arguments
+EditRigidObj_Deactivate	0x004F3240	cdecl	c3 (`ret`) at 004F3356 -- cdecl return with no immediate; the callee pops no arguments
+MenuFrame_Update	0x004225F0	cdecl	c3 at 0x0042263F -- `ret` with no immediate, cdecl (uint32_t MenuFrame_Update(int32_t param1, uint32_t param2))
+ComputerButtonItem_Init	0x0046B510	cdecl	c3 at 0x0046B59B -- bare ret, the caller pops the leftover words (void ComputerButtonItem_Init(void))
+ComputerMenu_Init	0x0046AB60	cdecl	c3 at 0x0046ABDD -- bare ret, the caller pops the leftover words (void ComputerMenu_Init(void))
+ComputerStartup_Open	0x004663D0	cdecl	c3 at 0x00466471 -- bare ret, the caller pops the leftover words (void ComputerStartup_Open(void))
+TransparencyList_Init	0x00531FA0	cdecl	c3 at 0x00532027 -- bare ret, the caller pops the leftover words (void TransparencyList_Init(void))
+Human_SendPosition	0x00463080	cdecl	c3 at 0x00463106 -- `ret` with no immediate, cdecl (void Human_SendPosition(Human * human2))
+ComputerMap_LookAtTask	0x00469CC0	cdecl	c3 at 0x00469CF4 -- `ret` with no immediate, cdecl (void ComputerMap_LookAtTask(ComputerMap * computerMap, Task * task2))
+crt_strncat	0x005169B0	cdecl	c3 at 0x00516A69 -- bare `ret`, caller pops the 3 argument(s)
+Human_InitDamage	0x00489C30	cdecl	c3 at 0x00489C5D -- bare `ret`, caller pops the 2 argument(s)
+HumanAI_ClearMove	0x0044FF40	cdecl	c3 at 0x0044FF7D -- bare `ret`, caller pops the 1 argument(s)
+Grid_UpdateRow	0x004B7730	cdecl	c3 at 0x004B7796 -- bare `ret`, caller pops the 2 argument(s)
+Script_ClearRefs	0x004BAA90	cdecl	c3 at 0x004BAAB4 -- bare `ret`, caller pops the 1 argument(s)
+Sound_LoadResourceEntry	0x004E67B0	cdecl	c3 at 0x004E67C3 after `add esp,8` -- `ret` with no immediate, cdecl (void Sound_LoadResourceEntry(ResourceEntry * resourceEntry))
+BitStream_WriteBits	0x00530850	cdecl	c3 at 0x005308A5 -- `ret` with no immediate, cdecl (void BitStream_WriteBits(BitStream * bitStream, uint32_t uintValue, int intValue))
+BitStream_ReadBit	0x005308B0	cdecl	c3 at 0x005308E7 -- `ret` with no immediate, cdecl (int BitStream_ReadBit(BitStream * bitStream))
+BitStream_ReadBits	0x005308F0	cdecl	c3 at 0x00530941 -- `ret` with no immediate, cdecl (uint32_t BitStream_ReadBits(BitStream * bitStream, int intValue))
+Str_ToInt	0x00517510	cdecl	c3 at 0x00517534 -- `ret` with no immediate, cdecl (int32_t Str_ToInt(char * text))
+D3DTex_GetTextureSize	0x0050A830	cdecl	c3 at 0x0050A90D -- `ret` with no immediate, cdecl (void D3DTex_GetTextureSize(TexSize * texSize))
+ControlsMenu_FindKey	0x00423860	cdecl	c3 at 0x004238AA -- `ret` with no immediate, cdecl (int ControlsMenu_FindKey(int intValue, int intValue3))
+GuardGenerator_Spawn	0x00488000	cdecl	ret at 0x0048803F -- plain ret with no immediate, cdecl
+Quat_SetEuler	0x004B45A0	cdecl	c3 at 0x004B465A -- `ret` with no immediate, cdecl
+Matrix_SetAxisAngle	0x004B3EF0	cdecl	c3 at 0x004B4005 -- `ret` with no immediate, cdecl
+AreaActivate_Contains	0x005042B0	cdecl	c3 at 0x005043AD -- `ret` with no immediate, cdecl
+AmbientArea_Set	0x0044C860	cdecl	c3 at 0x0044C8B9 -- `ret` with no immediate, cdecl (void AmbientArea_Set(AmbientArea * ambientArea, const Vec3d * pos, const Matrix * matrix2, const Vec3d * vec3D, const char * text))
+Scene_Select	0x00497620	cdecl	c3 at 0x00497666 -- `ret` with no immediate, cdecl (void Scene_Select(Scene * scene, int intValue))
+Graph_PreDelete	0x004FADB0	cdecl	ret at 0x004FAE34 -- the function returns through a plain ret with the standard cdecl caller cleanup; signature from symbols/symbols.tsv
+Binocular_Unzoom	0x00470840	cdecl	c3 (`ret`) at 0047088A -- cdecl return with no immediate; the callee pops no arguments
+ComputerObject_Notify	0x00467900	cdecl	c3 (`ret`) at 00467956 -- cdecl return with no immediate; the callee pops no arguments
+Heli_RemoveFromWorld	0x00432F90	cdecl	c3 (`ret`) at 00432FF6 -- cdecl return with no immediate; the callee pops no arguments
+MenuManager_CheckLanguage	0x00418790	cdecl	c3 (`ret`) at 004187E1 -- cdecl return with no immediate; the callee pops no arguments
+Script_Shutdown	0x004B8CC0	cdecl	jmp at 0x004b8cd4 to the final callee (tail call) -- the arguments are popped by the caller (logs four messages and frees the script symbols)
+NoiseQTask_Create	0x00520200	cdecl	bare ret at 0x005202ed -- the arguments are popped by the caller (initialises the embedded VarString and the noise station fields)
+BinocularOverlay_InitGrid	0x00471280	cdecl	bare ret at 0x004712d7 -- the arguments are popped by the caller (fills the 0x40-column grid from the template and stores the mode)
+Sprite_StringWidth	0x004B7050	cdecl	add esp, 8 then ret at 0x004B70E0 -- the callee pops both dword arguments after the result is in eax; signature from symbols/symbols.tsv
+AsciiBox_Wrap	0x0041CB40	cdecl	ret at 0x0041CC08 -- plain cdecl return after pop edi, pop ebp, pop ecx; the caller cleans the four arguments; signature from symbols/symbols.tsv
+Container_Init	0x00505C90	cdecl	c3 at 0x00505D26 -- bare ret, the caller pops the leftover words (void Container_Init(void))
+MenuItem_Open	0x00505630	cdecl	c3 at 0x00505708 -- bare ret, the caller pops the leftover words (void MenuItem_Open(void))
+AnimObj_Open	0x0052AAF0	cdecl	c3 at 0x0052ABCB -- bare ret, the caller pops the leftover words (void AnimObj_Open(void))
+Computer_Init	0x0046BA60	cdecl	c3 at 0x0046BB06 -- bare ret, the caller pops the leftover words (void Computer_Init(void))
+Body_Init	0x004ECEA0	cdecl	c3 at the end of the frame -- cdecl (void Body_Init(Body * body, float floatValue, float floatValue2, float floatValue3, float floatValue4, int intValue))
+HumanAI_FreeEvent	0x0044FE50	cdecl	c3 at 0x0044FEBB -- bare `ret`, caller pops the 2 argument(s)
+PhysicsObj_Open	0x004FB1B0	cdecl	c3 at 0x004FB287 -- bare ret, the caller pops the leftover words (void PhysicsObj_Open(void))
+EditorRigidObj_Open	0x005033F0	cdecl	c3 at 0x005034B3 -- bare ret, the caller pops the leftover words (void EditorRigidObj_Open(void))
+HumanAttach_Open	0x00465A10	cdecl	c3 at 0x00465ABD -- bare ret, the caller pops the leftover words (void HumanAttach_Open(void))
+BoneDynCubeObj_Open	0x004D7550	cdecl	c3 at 0x004D7617 -- bare ret, the caller pops the leftover words (void BoneDynCubeObj_Open(void))
+TaskEvent_Alloc	0x004017C0	cdecl	c3 at 0x0040180B -- bare ret, caller cleans the one argument (uint16_t type)
+
+EditCamera_Create	0x00508290	cdecl	c3 at 0x0050840C -- `ret` with no immediate, cdecl (void EditCamera_Create(EditCamera * editCamera))
+Vehicle_CountInCriteria	0x004F4560	cdecl	c3 at 0x004F45A6 -- `ret` with no immediate, cdecl (void Vehicle_CountInCriteria(CountMsg * msg))
+AIClaim_Set	0x00453300	cdecl	c3 at 0x00453387 -- `ret` with no immediate, cdecl (Claim * AIClaim_Set(void * dataPtr, char character))
+AppMain_ParseCmdLineArgs	0x0048F360	cdecl	c3 at 0x0048F47D -- `ret` with no immediate, cdecl (uint32_t AppMain_ParseCmdLineArgs(char * param1, GuestCodePointer param2))
+Viewport_SetDrawWorld	0x004E8250	cdecl	c3 at 0x004E825F -- `ret` with no immediate, cdecl (uint32_t Viewport_SetDrawWorld(int32_t vector, int8_t enabled))
+Viewport_SetList	0x004E8220	cdecl	c3 at 0x004E8233 -- `ret` with no immediate, cdecl (uint32_t Viewport_SetList(int32_t vector, int32_t index, uint8_t enabled))
+Graph_ParamsChanged	0x004F9180	cdecl	c3 at 0x004F91F2 -- `ret` with no immediate, cdecl (uint32_t Graph_ParamsChanged(int32_t group))

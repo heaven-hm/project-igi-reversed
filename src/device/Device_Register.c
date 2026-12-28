@@ -3,7 +3,7 @@
  *
  * Name      : Device_Register
  * Module    : device
- * Signature : uint32_t Device_Register(uint32_t param1, CodePointer * param2)
+ * Signature : uint32_t Device_Register(uint32_t device_type, CodePointer * register_callback)
  * Evidence  : CFG gate PASS, structural score 1.0, confidence 5/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -15,13 +15,14 @@
  */
 #include "device.h"
 
-uint32_t Device_Register(uint32_t param1, CodePointer * param2)
+uint32_t Device_Register(uint32_t device_type, GuestCodePointer register_callback)
 {
-  int32_t intValue1;
+  rt_native_method_enter(0x004B1B90u, "Device_Register", 2u, (uint64_t)(uint32_t)(device_type), (uint64_t)(uint32_t)(register_callback));
+  uint32_t arguments[1] = { device_type };
+  uint32_t device_index = igi_call_guest(register_callback, 1u, arguments);
 
-  intValue1 = (*param2)(param1);
-  if (intValue1 != 0) {
-    *(uint32_t *)(&globalData_00943708 + intValue1 * 0x8c) = 1;
+  if (device_index != 0u) {
+    *(uint32_t *)igi_ptr((uintptr_t)(0x00943708u + device_index * 0x8cu)) = 1u;
   }
-  return 0;
+  return device_index;
 }

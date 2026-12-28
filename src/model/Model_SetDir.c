@@ -17,34 +17,14 @@
 
 void Model_SetDir(const char * dir)
 {
-  char * direction = (char *)igi_ptr((uintptr_t)(dir));
-  char charValue1;
-  uint32_t uintValue2;
-  uint32_t uintValue3;
-  char * charPtr4;
-  char * charPtr5;
+  rt_native_method_enter(0x004CFBD0u, "Model_SetDir", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dir)));
+  const char * path = (const char *)igi_ptr((uintptr_t)(dir));
+  char * destination = (char *)&globalData_00a4ed6c;
+  uint32_t index;
 
-  uintValue2 = 0xffffffff;
-  do {
-    charPtr4 = direction;
-    if (uintValue2 == 0) break;
-    uintValue2 = uintValue2 - 1;
-    charPtr4 = direction + 1;
-    charValue1 = *direction;
-    direction = charPtr4;
-  } while (charValue1 != '\0');
-  uintValue2 = ~uintValue2;
-  charPtr4 = charPtr4 - uintValue2;
-  charPtr5 = (char *)&globalData_00a4ed6c;
-  for (uintValue3 = uintValue2 >> 2; uintValue3 != 0; uintValue3 = uintValue3 - 1) {
-    *(uint32_t *)charPtr5 = *(uint32_t *)charPtr4;
-    charPtr4 = charPtr4 + 4;
-    charPtr5 = charPtr5 + 4;
-  }
-  for (uintValue2 = uintValue2 & 3; uintValue2 != 0; uintValue2 = uintValue2 - 1) {
-    *charPtr5 = *charPtr4;
-    charPtr4 = charPtr4 + 1;
-    charPtr5 = charPtr5 + 1;
+  for (index = 0; ; index = index + 1) {
+    destination[index] = path[index];
+    if (path[index] == '\0') break;
   }
   return;
 

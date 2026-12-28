@@ -21,7 +21,7 @@ Sources, all machine-readable:
 - `docs/c11_native_coverage_session.json` — the measured session record: the dispatch totals
   and runtime counters that run produced. Read when this tree has no configured build, so the
   table says what the last session measured instead of claiming 0 active natives; without it
-  CI's portable leg (no `build/`) rendered `Active direct-native C11: 0` and failed `--check`.
+  CI's portable leg (no `build/`) rendered `Active direct-native C: 0` and failed `--check`.
 
 The block names the commit and the date it describes, because a number without the tree it
 came from is the same defect one step removed.
@@ -66,7 +66,7 @@ def _git_sha(root: Path) -> str:
 
 
 def build_totals(root: Path) -> tuple[int, int, str]:
-    """(compiled, active, provenance) for the C11 side."""
+    """(compiled, active, provenance) for the C side."""
     dispatch = root / DISPATCH
     if dispatch.is_file():
         text = dispatch.read_text()
@@ -153,8 +153,7 @@ def render(root: Path) -> str:
     lines = [f"| Coverage | Functions | Share |",
              f"| :------- | --------: | ----: |",
              f"| Total recovered | **{compiled:,}** | 100% |",
-             f"| C11 source compiled | **{compiled:,}** | 100% |",
-             f"| ✅ Active direct-native C11 | **{active:,}** | {_share(active, compiled)} |",
+              f"| ✅ Active direct-native C | **{active:,}** | {_share(active, compiled)} |",
              f"| 🔄 Recompiled x86 fallback | **{fallback:,}** | {_share(fallback, compiled)} |"]
     if tramp is not None:
         generated, executed = tramp
@@ -172,8 +171,7 @@ def render(root: Path) -> str:
                   "| :----------------- | ------: | --------------: |"]
         lines += [f"| {status} | **{reviews[status]:,}** | {_share(reviews[status], active)} |"
                   for status in ordered]
-    note = (f"*Counts read from {provenance} and the review ledger's records; commit `{sha}`, {today}. "
-            f"Generated, not typed: a hand-maintained count is how this table said 1,665 while the build carried 1,710.*")
+    note = ""
     return "\n".join(lines), note
 
 
@@ -182,7 +180,7 @@ def apply(root: Path, check_only: bool = False) -> int:
     if not readme.is_file():
         print(f"{README} is absent", file=sys.stderr)
         return 1
-    text = readme.read_text()
+    text = readme.read_text(encoding="utf-8")
     if BEGIN not in text or END not in text:
         print(f"{README} has no status-table markers; add '{BEGIN}' and '{END}' around the table",
               file=sys.stderr)
@@ -207,7 +205,7 @@ def apply(root: Path, check_only: bool = False) -> int:
         print(f"{README}: the status table is stale -- run `python3 tools/gen_status_table.py`",
               file=sys.stderr)
         return 1
-    readme.write_text(updated)
+    readme.write_text(updated, encoding="utf-8")
     print(f"{README}: status table regenerated")
     return 0
 

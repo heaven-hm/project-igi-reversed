@@ -21,12 +21,14 @@ import sys
 from pathlib import Path
 
 from generate_sources import is_type_cast, matching_paren, parse_unary_end
+from generate_sources import stack_frame_pseudo_use_is_safe
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "recomp"))
 from analyze import Analyzer  # noqa: E402
 import tick_rate  # noqa: E402
 import abi_analysis  # noqa: E402
 import abi_model as abi_conventions  # noqa: E402  (the local AbiModel instance is `abi_model`)
+from gen import DIAG_HOOKS  # noqa: E402  (the diagnostic entry hooks, used by the wrappers)
 
 
 # Functions already replaced by recomp/runtime/tick_rate/HLE/PATCHES/NATIVE.
@@ -112,7 +114,7 @@ def canonical_scalar_ctype(ctype: str) -> str | None:
              "HRESULT", "LRESULT", "LPARAM", "LCID", "MMRESULT", "MCIERROR"):
         return "int32_t"
     if t in ("uint32_t", "unsigned", "unsigned int", "DWORD", "UINT", "ULONG",
-             "COLORREF", "WPARAM"):
+             "COLORREF", "WPARAM", "GuestCodePointer"):
         return "uint32_t"
     return None
 
@@ -137,6 +139,49 @@ def is_safe_scalar_or_ptr_ctype(ctype: str, allow_void: bool = False) -> bool:
     return canonical_scalar_ctype(t) is not None or t in SAFE_PTR_TYPEDEFS
 
 
+def is_safe_param_ctype(ctype: str) -> bool:
+    """A parameter type the bridge can marshal from its guest stack slot.
+
+    `float` and `double` are passed by value in their normal stack slots (4 and 8
+    bytes, caller-cleaned); the trampoline moves the slot bits into the host float or
+    double with a bit copy, so the C body sees the retail IEEE value without the host
+    ABI having to agree on an FP register. Returns keep the stricter scalar-or-pointer
+    rule: a float returned in st(0) is x87, not an integer register.
+    """
+    if is_safe_scalar_or_ptr_ctype(ctype, allow_void=False):
+        return True
+    t = re.sub(r"\b(?:const|volatile)\b", " ", ctype)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t in ("float", "double")
+
+
+def is_float_param_ctype(ctype: str) -> bool:
+    t = re.sub(r"\b(?:const|volatile)\b", " ", ctype)
+    t = re.sub(r"\s+", " ", t).strip()
+    return t in ("float", "double")
+
+
+def float_param_converted_to_int(params: list[tuple[str, str]], body: str) -> str | None:
+    """A float/double parameter the body casts to an integer, or None.
+
+    Retail passes the scalar in its stack slot and the caller's bits are what gets
+    stored; a recovered body that reads `(uint32_t)(floatValue)` converts the IEEE
+    value to an integer and loses the bits, so it is a misdecompilation rather than
+    something the marshalling rule can honour.
+    """
+    for ptype, pname in params:
+        if not pname or not is_float_param_ctype(ptype):
+            continue
+        cast = re.search(
+            r"\(\s*(?:u?int(?:8|16|32|64)_t|int|unsigned|long|short|char)\s*\)\s*\(\s*"
+            + re.escape(pname) + r"\s*\)",
+            body,
+        )
+        if cast is not None:
+            return pname
+    return None
+
+
 def canonical_abi_ctype(ctype: str) -> str:
     t = re.sub(r"\b(?:const|volatile)\b", " ", ctype)
     t = re.sub(r"\s+", " ", t).strip()
@@ -144,7 +189,165 @@ def canonical_abi_ctype(ctype: str) -> str:
         return "void"
     if is_pointer_ctype(t):
         return "uintptr_t"
+    if t in ("float", "double"):
+        return t
     return canonical_scalar_ctype(t) or "uint32_t"
+
+
+def trampoline_param_ctype(ctype: str) -> str:
+    """Host parameter type for a non-active C trampoline.
+
+    Active bodies call non-active callees through the permissive `Name()`
+    declarations in src/natives.h, so the compiler applies the default argument
+    promotions and packs 32-bit arguments into 4-byte stack slots. A
+    `uintptr_t` parameter reads 8-byte slots on a 64-bit host, which shifts
+    every argument past the eighth: AlarmLight_Destroy's Explosion_Spawn call
+    reached guest Explosion_New with a host pointer in `burn` and SIGBUSed on
+    its dereference (2026-12-26). Declare each parameter as the type the
+    default promotions produce so the host reads back the slots the caller
+    wrote.
+    """
+    t = re.sub(r"\b(?:const|volatile)\b", " ", ctype)
+    t = re.sub(r"\s+", " ", t).strip()
+    if "*" in t or is_pointer_ctype(t):
+        return "uintptr_t"
+    abi = canonical_abi_ctype(t)
+    if abi in ("_Bool", "uint8_t", "int8_t", "uint16_t", "int16_t"):
+        return "int32_t"
+    if abi == "float":
+        return "double"
+    return abi
+
+
+TRAMPOLINE_SLOT_HELPER_LINES = (
+    "/* A non-active callee is called through a permissive `Name()` declaration, so",
+    " * a float argument arrives promoted to double while a double still arrives as",
+    " * a double. The guest reads the original IEEE value from 32-bit stack slots,",
+    " * the low word first for a double. */",
+    "static inline uint32_t src_float_slot_bits(float value)",
+    "{",
+    "    uint32_t bits;",
+    "    memcpy(&bits, &value, sizeof bits);",
+    "    return bits;",
+    "}",
+    "",
+    "static inline uint32_t src_double_slot_low_bits(double value)",
+    "{",
+    "    uint64_t bits;",
+    "    memcpy(&bits, &value, sizeof bits);",
+    "    return (uint32_t)bits;",
+    "}",
+    "",
+    "static inline uint32_t src_double_slot_high_bits(double value)",
+    "{",
+    "    uint64_t bits;",
+    "    memcpy(&bits, &value, sizeof bits);",
+    "    return (uint32_t)(bits >> 32);",
+    "}",
+    "",
+)
+
+
+def trampoline_slot_expressions(params: list[tuple[str, str]]) -> list[str]:
+    """C initializers for the guest argument array a trampoline fills.
+
+    A guest argument slot is 32 bits and guest_call_host treats a value above
+    4 GiB as a host pointer to mirror. Narrow integer parameters must therefore
+    be zero-extended from 32 bits: an int32_t that sign-extends to
+    0xFFFFFFFFFFFFFFFF would be read as a host address (Script_RegisterSymbol's
+    argc is -1). A float parameter arrives as the promoted double and becomes
+    its IEEE bits; a double parameter fills two slots, low word first.
+    """
+    slots = []
+    for index, (ptype, _pname) in enumerate(params):
+        abi = canonical_abi_ctype(ptype)
+        if trampoline_param_ctype(ptype) == "uintptr_t":
+            slots.append(f"a{index}")
+        elif abi == "float":
+            slots.append(f"(uintptr_t)src_float_slot_bits((float)a{index})")
+        elif abi == "double":
+            slots.append(f"(uintptr_t)src_double_slot_low_bits(a{index})")
+            slots.append(f"(uintptr_t)src_double_slot_high_bits(a{index})")
+        else:
+            slots.append(f"(uintptr_t)(uint32_t)a{index}")
+    return slots
+
+
+def render_trampoline_definition(callee: str, callee_address: int, callee_return_type: str,
+                                 callee_params: list[tuple[str, str]], trampoline_index: int,
+                                 return_mask: str = "") -> list[str]:
+    """C lines for a non-active callee's guest trampoline."""
+    ret_sig = "void *" if is_pointer_ctype(callee_return_type) else (
+        "void" if callee_return_type == "void" else "uint32_t")
+    lines = []
+    if callee_params:
+        pdecl = ", ".join(
+            f"{trampoline_param_ctype(ptype)} a{index}"
+            for index, (ptype, _pname) in enumerate(callee_params)
+        )
+        slots = trampoline_slot_expressions(callee_params)
+        lines.append(f"{ret_sig} {callee}({pdecl})")
+        lines.append("{")
+        lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{trampoline_index}u]);")
+        lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({trampoline_index}u, 0x{callee_address:08X}u, \"{callee}\");")
+        lines.append(f"    uintptr_t args[{len(slots)}] = {{ {', '.join(slots)} }};")
+        lines.append(f"    uint32_t rv = guest_call_host(rt_current_ctx(), 0x{callee_address:08X}u, {len(slots)}, args);")
+    else:
+        lines.append(f"{ret_sig} {callee}(void)")
+        lines.append("{")
+        lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{trampoline_index}u]);")
+        lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({trampoline_index}u, 0x{callee_address:08X}u, \"{callee}\");")
+        lines.append(f"    uint32_t rv = guest_call(rt_current_ctx(), 0x{callee_address:08X}u, 0, NULL);")
+    if ret_sig == "void *":
+        lines.append(f"    return src_ptr(rv{return_mask});")
+    elif ret_sig != "void":
+        lines.append(f"    return rv{return_mask};")
+    lines.append("}")
+    return lines
+
+
+def marshal_trampoline_call_args(text: str, own_name: str, callee_sigs: dict,
+                                 active_names: set[str]) -> str:
+    """Cast call arguments to non-active callees to the trampoline's host types.
+
+    The permissive `Name()` declarations let each argument keep its expression
+    type: a global string macro arrives as a 64-bit host pointer while the
+    callee's recovered parameter is a 32-bit guest address slot, so the host
+    ABI shifts every following stack argument. Casting each argument to the
+    trampoline parameter type the emitter declares makes the call site and the
+    trampoline agree on slot widths without replacing the permissive headers.
+    """
+    call_pat = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z_]\w*)\s*\(")
+    pos = 0
+    while True:
+        m = call_pat.search(text, pos)
+        if not m:
+            return text
+        callee = m.group(1)
+        if callee == own_name or callee in active_names or callee not in callee_sigs:
+            pos = m.end()
+            continue
+        _addr, _ret, params, _p = callee_sigs[callee]
+        open_idx = text.find("(", m.start())
+        close_idx = matching_paren(text, open_idx)
+        if close_idx < 0:
+            pos = m.end()
+            continue
+        spans = _call_arg_spans(text, open_idx, close_idx)
+        edits = []
+        for idx, (start, end) in enumerate(spans):
+            if idx >= len(params):
+                break
+            target = trampoline_param_ctype(params[idx][0])
+            arg = text[start:end]
+            if re.match(r"^\s*\(\s*" + re.escape(target) + r"\s*\)", arg):
+                continue
+            edits.append((start, end, f"({target})({arg})"))
+        for start, end, replacement in reversed(edits):
+            text = text[:start] + replacement + text[end:]
+        # Argument edits move everything after the opening paren; resume inside
+        # the call so nested calls are visited and the callee is not re-matched.
+        pos = open_idx + 1 if edits else m.end()
 
 
 def build_caller_reads_eax_set(funcs: dict, an: Analyzer) -> set[int]:
@@ -264,6 +467,254 @@ def body_only_returns_zero(body: str) -> bool:
 RET_MASK_HOLDS = "tools/ret_mask_holds.txt"
 RET_MASK_SHRINK_STAGE = "unrecorded-ret-mask-shrink"
 
+GATE_FAIL_EVIDENCE = "tools/gate_fail_differential_evidence.txt"
+
+
+def load_gate_fail_evidence(root: Path) -> dict[int, dict]:
+    """`gate=FAIL` rows whose retail differential substitutes for the label.
+
+    The `gate` column of `symbols/symbols.tsv` is a build-time artifact of inputs that are
+    not in this repository (docs/STRICT_VERIFY_GATE.md section 3a), so a FAIL row is
+    UNPROVABLE in both directions -- it is not evidence the body is wrong and not evidence
+    it is right. This register is where a lane records the in-repo evidence that replaces
+    it: the retail instruction form and the differential test that compared the compiled
+    C11 body against the retail bytes. A row clears the gate refusal for that address and
+    nothing else; every other safety rule still applies.
+
+    Shape, tab-separated, all five columns mandatory:
+
+      <address> <Symbol> <retail form> <differential test> <verdict>
+
+    `verdict` must be `DIFFERENTIAL_VERIFIED`: a gate label nobody can recompute is not
+    being promoted to VERIFIED by this row, the differential is.
+    """
+    rows: dict[int, dict] = {}
+    path = root / GATE_FAIL_EVIDENCE
+    if not path.is_file():
+        return rows
+    for number, raw in enumerate(path.read_text().splitlines(), start=1):
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        where = f"{GATE_FAIL_EVIDENCE}:{number}"
+        columns = line.split("\t")
+        if len(columns) != 5:
+            raise SystemExit(f"{where}: expected 5 tab-separated columns"
+                             " (address, symbol, retail form, differential test, verdict),"
+                             f" found {len(columns)}")
+        address_text, symbol, retail_form, differential, verdict = (c.strip() for c in columns)
+        try:
+            address = int(address_text, 16)
+        except ValueError:
+            raise SystemExit(f"{where}: address {address_text!r} is not hexadecimal")
+        if address in rows:
+            raise SystemExit(f"{where}: 0x{address:08X} is registered twice")
+        for column_name, value in (("symbol", symbol), ("retail_form", retail_form),
+                                   ("differential", differential)):
+            if not value:
+                raise SystemExit(f"{where}: {column_name} is empty")
+        if verdict != "DIFFERENTIAL_VERIFIED":
+            raise SystemExit(f"{where}: verdict {verdict!r} is refused; a row that clears a"
+                             " gate label nobody can recompute has to rest on the"
+                             " differential, and says so as DIFFERENTIAL_VERIFIED")
+        rows[address] = {"address": address, "symbol": symbol, "retail_form": retail_form,
+                         "differential": differential, "verdict": verdict, "where": where}
+    return rows
+
+
+def gate_fail_evidence_problems(row: dict, function_name: str, gate_value: str) -> list[str]:
+    """Reasons this row cannot speak for this function: the row is evidence about one body."""
+    problems: list[str] = []
+    if row["symbol"] != function_name:
+        problems.append(f"row names symbol {row['symbol']!r} but the source defines "
+                        f"{function_name!r}")
+    if gate_value == "PASS":
+        problems.append("row clears a gate value that is PASS; the row is stale")
+    return problems
+
+
+def gate_fail_evidence_stale(rows: dict[int, dict], used: set[int]) -> list[str]:
+    """Rows the bridge never consulted: the function moved, and the row is a standing pass."""
+    problems: list[str] = []
+    for address, row in sorted(rows.items()):
+        if address in used:
+            continue
+        problems.append(
+            f"{row['where']}: 0x{address:08X} {row['symbol']} was not decided at gate-fail"
+            " (no source file reached the safety stage for it); the row is stale")
+    return problems
+
+
+X87_ENTRY_POINT_REGISTER = "tools/x87_entry_point_natives.txt"
+ENTRY_POINT_X87_STATUS = "ENTRY_POINT_BLOCKED"
+X87_UNCOMPARED_COLUMNS = ("control_word", "status_word", "top", "precision", "rounding",
+                          "exception_flags")
+
+
+def _parse_x87_forms(text: str, where: str) -> set[tuple[str, int]]:
+    """Parse ``mnemonic@0xADDRESS`` entries separated by semicolons."""
+    forms: set[tuple[str, int]] = set()
+    for entry in text.split(";"):
+        entry = entry.strip()
+        if not entry:
+            continue
+        mnemonic, _, address_text = entry.partition("@")
+        mnemonic = mnemonic.strip()
+        try:
+            address = int(address_text.strip(), 16)
+        except ValueError:
+            raise SystemExit(f"{where}: x87 form {entry!r} is not `mnemonic@0xADDRESS`")
+        if not mnemonic:
+            raise SystemExit(f"{where}: x87 form {entry!r} names no instruction")
+        forms.add((mnemonic, address))
+    if not forms:
+        raise SystemExit(f"{where}: x87_forms is empty; a row with no x87 instruction has "
+                         "nothing to say about x87")
+    return forms
+
+
+def _parse_x87_uncompared(text: str, where: str) -> dict[str, str]:
+    """Parse ``column=reason`` entries, one per x87 column, each reason non-empty.
+
+    A column marked uncompared without a reason is a blank, not evidence, so the
+    register refuses it here rather than carrying it into a record.
+    """
+    uncompared: dict[str, str] = {}
+    for entry in text.split(";"):
+        entry = entry.strip()
+        if not entry:
+            continue
+        column, sep, reason = entry.partition("=")
+        column = column.strip()
+        reason = reason.strip()
+        if not sep or not column:
+            raise SystemExit(f"{where}: uncompared entry {entry!r} is not `column=reason`")
+        if column not in X87_UNCOMPARED_COLUMNS:
+            raise SystemExit(f"{where}: uncompared column {column!r} is not one of "
+                             f"{', '.join(X87_UNCOMPARED_COLUMNS)}")
+        if not reason:
+            raise SystemExit(f"{where}: x87 column {column!r} is marked uncompared without a "
+                             "reason; name what was not compared and why")
+        if column in uncompared:
+            raise SystemExit(f"{where}: x87 column {column!r} is listed twice")
+        uncompared[column] = reason
+    missing = [c for c in X87_UNCOMPARED_COLUMNS if c not in uncompared]
+    if missing:
+        raise SystemExit(f"{where}: x87 columns {', '.join(missing)} are not accounted for; "
+                         "state each one either compared or uncompared with its reason")
+    return uncompared
+
+
+def load_x87_entry_point_register(root: Path) -> dict[int, dict]:
+    """Read the entry-point x87 register: the narrow allowance the `abi` stage consults.
+
+    The `abi` stage refuses `uses-x87` outright because the x87 model is per-instruction
+    (`tools/x87_verified_functions.txt`). A process entry point can never join that
+    ledger: it cannot be called in isolation, so no igi1-versus-oracle differential of
+    its body exists. A row here says three different things instead -- which x87
+    instructions the body executes, which x87 columns were therefore NOT compared (each
+    with its reason), and what removes the row. It never promotes anything to VERIFIED.
+
+    Every field is mandatory, and a malformed row stops the build: a register nobody
+    can trust must not quietly activate a native.
+    """
+    rows: dict[int, dict] = {}
+    path = root / X87_ENTRY_POINT_REGISTER
+    if not path.is_file():
+        return rows
+    for number, raw in enumerate(path.read_text().splitlines(), start=1):
+        line = raw.split("#", 1)[0].rstrip()
+        if not line.strip():
+            continue
+        where = f"{X87_ENTRY_POINT_REGISTER}:{number}"
+        columns = line.split("\t")
+        if len(columns) != 9:
+            raise SystemExit(f"{where}: expected 9 tab-separated columns"
+                             " (address, symbol, source, status, x87_forms, stack_facts,"
+                             f" unproven_callees, uncompared, unblock_condition), found {len(columns)}")
+        (address_text, symbol, source, status, forms_text, stack_facts, unproven_callees,
+         uncompared_text, unblock_condition) = (column.strip() for column in columns)
+        try:
+            address = int(address_text, 16)
+        except ValueError:
+            raise SystemExit(f"{where}: address {address_text!r} is not hexadecimal")
+        if address in rows:
+            raise SystemExit(f"{where}: 0x{address:08X} is registered twice")
+        if status != ENTRY_POINT_X87_STATUS:
+            raise SystemExit(f"{where}: status {status!r} is refused; an entry point is at most "
+                             f"{ENTRY_POINT_X87_STATUS}, never VERIFIED, because no caller can "
+                             "compare its body end to end")
+        for column_name, value in (("symbol", symbol), ("source", source),
+                                   ("stack_facts", stack_facts),
+                                   ("unproven_callees", unproven_callees),
+                                   ("unblock_condition", unblock_condition)):
+            if not value:
+                raise SystemExit(f"{where}: {column_name} is empty")
+        rows[address] = {
+            "address": address,
+            "symbol": symbol,
+            "source": source,
+            "status": status,
+            "x87_forms": _parse_x87_forms(forms_text, where),
+            "stack_facts": stack_facts,
+            "unproven_callees": unproven_callees,
+            "uncompared": _parse_x87_uncompared(uncompared_text, where),
+            "unblock_condition": unblock_condition,
+            "where": where,
+        }
+    return rows
+
+
+def x87_entry_point_row_problems(row: dict, function_name: str, source_relative: str,
+                                 x87_instruction_forms: set[tuple[str, int]]) -> list[str]:
+    """What stops this row from covering the function it claims, in the tree at hand.
+
+    The row is evidence about one body, so the body has to be the one named: the symbol
+    and source must match what the bridge parsed, and the listed x87 forms must be
+    exactly the instructions the decoder finds -- a missing form is an unclaimed
+    instruction, and an extra form is a claim about code that is not there.
+    """
+    problems: list[str] = []
+    if row["symbol"] != function_name:
+        problems.append(f"row names symbol {row['symbol']!r} but the source defines "
+                        f"{function_name!r}")
+    if row["source"] != source_relative:
+        problems.append(f"row names source {row['source']!r} but the file is "
+                        f"{source_relative!r}")
+    missing = sorted(row["x87_forms"] - x87_instruction_forms)
+    unclaimed = sorted(x87_instruction_forms - row["x87_forms"])
+    if missing:
+        problems.append("row lists x87 instructions the binary does not contain: "
+                        + ", ".join(f"{m}@0x{a:08X}" for m, a in missing))
+    if unclaimed:
+        problems.append("body executes x87 instructions the row does not list: "
+                        + ", ".join(f"{m}@0x{a:08X}" for m, a in unclaimed))
+    return problems
+
+
+def x87_entry_point_stale_rows(rows: dict[int, dict], reached: set[int],
+                               stage_by_address: dict[int, tuple[str, str]]) -> list[str]:
+    """Registered addresses the `abi` stage never had to decide, and why.
+
+    A row only means anything while the bridge still refuses that function for x87. The
+    moment the body stops using x87 -- or the function fails an earlier stage, or is no
+    longer parsed -- the row has become a standing allowance for a reason that is no
+    longer true, and the register must fail instead of leaving it in place.
+    """
+    problems: list[str] = []
+    for address, row in sorted(rows.items()):
+        if address in reached:
+            continue
+        stage_reason = stage_by_address.get(address)
+        if stage_reason is None:
+            problems.append(f"{row['where']}: 0x{address:08X} {row['symbol']} never reached the "
+                            "abi stage (no source file parsed for it); the row is stale")
+        else:
+            problems.append(f"{row['where']}: 0x{address:08X} {row['symbol']} was decided at "
+                            f"{stage_reason[0]}/{stage_reason[1]}, not at abi/uses-x87; the row "
+                            "is stale and must go")
+    return problems
+
 
 def ret_mask_decision(ret_type: str, body: str, *, x86_zeros_eax: bool, held: bool,
                       caller_reads_eax: bool) -> tuple[str, str]:
@@ -291,6 +742,18 @@ def ret_mask_decision(ret_type: str, body: str, *, x86_zeros_eax: bool, held: bo
     if held:
         return "held", "recorded-ret-mask-hold"
     return "reject", RET_MASK_SHRINK_STAGE
+
+
+def dispatch_return_esp(callee_pop_bytes: int) -> str:
+    """The guest esp a dispatch thunk reports to its caller after a native body returns.
+
+    A `ret imm16` callee removes its own arguments, so the caller's stack after the call is
+    `esp + 4 + imm16`; a cdecl callee pops nothing and the caller cleans up, so it is
+    `esp + 4`. Emitting the cdecl form for a stdcall native leaves its argument dwords on
+    the guest stack -- the same wrong frame one message later, and it only shows up when the
+    caller reads something through esp.
+    """
+    return f"esp + {4 + callee_pop_bytes}u"
 
 
 def return_mask_for(ctype: str, fn_mask: str, is_inferred_void: bool = False) -> int:
@@ -496,7 +959,98 @@ def wrap_implicit_pointer_call_args(body: str, callee_sigs: dict, own_params) ->
             return body
 
 
-def wrap_guest_pointer_casts(body: str, callee_sigs: dict | None = None, own_params=None) -> str:
+def call_arg_is_pure(argument: str) -> bool:
+    """True when an argument expression has no effect of its own.
+
+    Only a pure argument can be dropped: retail pushes it for a callee that never
+    reads it, so evaluating it in the C body would change nothing observable.
+    """
+    return not any(token in argument for token in ("(", ")", "=", "++", "--", "&"))
+
+
+def callee_ignores_trailing_params(sig, supplied: int) -> bool:
+    """True when the callee's body never reads parameters the caller omits.
+
+    Retail callers reach a cdecl callee through a stack the callee addresses by
+    offset; a callee whose own C body marks a trailing parameter unused
+    (`(void)reserved;`) never reads it, so a caller that passes fewer arguments
+    still matches. The generated call passes 0 for the omitted position.
+    """
+    params = sig[2]
+    if supplied >= len(params):
+        return False
+    path = sig[3] if len(sig) > 3 else None
+    if not path:
+        return False
+    try:
+        text = Path(path).read_text()
+    except OSError:
+        return False
+    body = text.split("\n{", 1)[-1]
+    body = "\n".join(line for line in body.splitlines()
+                     if "rt_native_method_enter(" not in line)
+    for _ptype, pname in params[supplied:]:
+        if not pname:
+            return False
+        rest = re.sub(r"\(\s*void\s*\)\s*" + re.escape(pname) + r"\s*;", "", body)
+        if re.search(r"\b" + re.escape(pname) + r"\b", rest):
+            return False
+    return True
+
+
+def drop_ignored_call_args(body: str, callee_sigs: dict,
+                            allowed: bool = True) -> str:
+    """Drop trailing arguments a callee with fewer declared parameters ignores.
+
+    Retail callers push arguments that a cdecl callee never reads: `Game_GetWorld`
+    takes none and its retail bytes touch no stack slot, yet its callers push one
+    to three words and clean them themselves. A direct C call cannot pass more
+    arguments than the declaration, so the pure trailing expressions are removed
+    here; an argument with an effect is left alone and the call stays refused.
+    """
+    if not allowed:
+        return body
+    call_pat = re.compile(r"(?<![A-Za-z0-9_])([A-Za-z_]\w*)\s*\(")
+    while True:
+        changed = False
+        for m in call_pat.finditer(body):
+            sig = callee_sigs.get(m.group(1))
+            if not sig:
+                continue
+            _, _, params, _p = sig
+            open_idx = body.find("(", m.start())
+            close_idx = matching_paren(body, open_idx)
+            if close_idx < 0:
+                continue
+            spans = _call_arg_spans(body, open_idx, close_idx)
+            if len(spans) < len(params):
+                if not callee_ignores_trailing_params(sig, len(spans)):
+                    continue
+                missing = len(params) - len(spans)
+                insert_at = spans[-1][1] if spans else open_idx + 1
+                prefix = ", " if spans else ""
+                body = (body[:insert_at] + prefix + ", ".join(["0"] * missing)
+                        + body[insert_at:])
+                changed = True
+                break
+            if len(spans) <= len(params):
+                continue
+            extra = [body[start:end] for start, end in spans[len(params):]]
+            if not all(call_arg_is_pure(argument) for argument in extra):
+                continue
+            cut_from = spans[len(params)][0]
+            if params:
+                while cut_from > open_idx and body[cut_from] != ",":
+                    cut_from -= 1
+            body = body[:cut_from] + body[spans[-1][1]:]
+            changed = True
+            break
+        if not changed:
+            return body
+
+
+def wrap_guest_pointer_casts(body: str, callee_sigs: dict | None = None, own_params=None,
+                             drop_ignored: bool = False) -> str:
     """Wrap `(Type *)expr` casts through `igi_ptr((uintptr_t)(expr))` idempotently.
 
     After wrapping an outer cast, scanning continues inside its operand so
@@ -548,6 +1102,7 @@ def wrap_guest_pointer_casts(body: str, callee_sigs: dict | None = None, own_par
                 continue
         position = open_idx + 1
     if callee_sigs:
+        body = drop_ignored_call_args(body, callee_sigs, drop_ignored)
         body = wrap_implicit_pointer_call_args(body, callee_sigs, own_params)
     return body
 
@@ -682,6 +1237,29 @@ def body_has_indirect_call(body: str) -> bool:
         position = open_idx + 1
 
 
+_GUEST_FUNCTION_CALL = re.compile(r"\bigi_guest_function\s*\(")
+_GUEST_FUNCTION_REF = re.compile(r"\bigi_guest_function\s*\(\s*\"([^\"\\]*)\"\s*\)")
+
+
+def guest_function_reference_problem(body: str, known_symbols: set[str] | None) -> str | None:
+    """Return the offending expression when ``igi_guest_function`` is not a known symbol name.
+
+    ``igi_guest_function("Name")`` is the guest code-pointer constructor: it returns the
+    retail address of a recovered function, resolved from ``symbols/symbols.tsv`` at
+    run time. The literal must name a recovered symbol, so a typo cannot silently store 0
+    in a callback slot; anything other than a string literal is refused as well. A call
+    through such an address goes through ``igi_call_guest``, never a C function pointer.
+    """
+    for match in _GUEST_FUNCTION_CALL.finditer(body):
+        ref = _GUEST_FUNCTION_REF.match(body, match.start())
+        if not ref:
+            return body[match.start():match.start() + 80]
+        name = ref.group(1)
+        if known_symbols is not None and name not in known_symbols:
+            return name
+    return None
+
+
 def param_used_as_pointer(body: str, pname: str) -> bool:
     """Heuristic: the decompiled body dereferences or indexes this parameter.
 
@@ -747,7 +1325,9 @@ def parse_src_signature(path: Path):
 
 
 def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], body: str,
-                     evidence: dict | None = None, relaxed_verified: bool = False) -> tuple[bool, str]:
+                     evidence: dict | None = None, relaxed_verified: bool = False,
+                     known_symbols: set[str] | None = None,
+                     gate_cleared: bool = False) -> tuple[bool, str]:
     """Check the recovered C body for host/guest pointer and ABI hazards.
 
     `evidence` (when given) receives structured details about the primary
@@ -760,7 +1340,7 @@ def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], bo
             evidence.update(extra)
         return False, reason
 
-    if row["gate"] != "PASS":
+    if row["gate"] != "PASS" and not gate_cleared:
         return fail("gate-fail", f"gate={row['gate']}")
     strong_verifications = ("callgraph", "registrar", "name-agrees")
     if row["verification"] not in strong_verifications and not relaxed_verified:
@@ -772,8 +1352,11 @@ def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], bo
     if not is_safe_scalar_or_ptr_ctype(ret_type, allow_void=True):
         return fail("unsafe-ret-type", ret_type)
     for ptype, _ in params:
-        if not is_safe_scalar_or_ptr_ctype(ptype, allow_void=False):
+        if not is_safe_param_ctype(ptype):
             return fail("unsafe-param-type", ptype)
+    converted_float = float_param_converted_to_int(params, body)
+    if converted_float is not None:
+        return fail("float-param-converted-to-int", converted_float)
     if "@" in row.get("signature", ""):
         return fail("custom-reg-sig", row.get("signature"))
 
@@ -784,8 +1367,19 @@ def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], bo
         "CodePointer", "swi(", "ExceptionList", "long double",
     )
     for tok in bad_tokens:
-        if tok in body:
+        # `GuestCodePointer` is the accepted guest code-pointer type, distinct from the
+        # decompiler's host `CodePointer`; every other token keeps its substring rule.
+        if tok == "CodePointer":
+            hit = re.search(r"(?<![A-Za-z0-9_])CodePointer(?![A-Za-z0-9_])", body)
+        else:
+            hit = tok in body
+        if hit:
             return fail(f"uses-{tok}", f"token={tok}", token=tok)
+    # The guest code-pointer model: `igi_guest_function("Name")` must name a recovered
+    # symbol, and the retail address it returns is called through igi_call_guest.
+    guest_ref_problem = guest_function_reference_problem(body, known_symbols)
+    if guest_ref_problem:
+        return fail("unknown-guest-function", guest_ref_problem, expression=guest_ref_problem)
     # Reject address-of-local-variable or local-array escaping to host stack
     # (guest_call_host mirrors 512B from a host pointer, which smashes smaller locals).
     param_names = {pn for _, pn in params}
@@ -809,7 +1403,12 @@ def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], bo
     for am in re.finditer(r"&\s*([A-Za-z_]\w*)", clean_body):
         if am.group(1) in stack_vars:
             return fail("takes-host-stack-addr", am.group(0), expression=am.group(0))
-    fd = re.search(r"\b(?:float|double)\b", body)
+    # Comments and string literals are not code: `clean_body` above has them removed, so a
+    # body that only *documents* a float or double is not refused for using one. The token
+    # scan read the raw body until 2026-12-24, and a comment naming the word was enough to
+    # keep a body out of the dispatch table (reported by PROJ-17; the same class as the
+    # takes-func-ptr comment scan).
+    fd = re.search(r"\b(?:float|double)\b", clean_body)
     if fd:
         return fail("uses-float-double", fd.group(0), token=fd.group(0))
     # Guest pointers are 32-bit addresses stored in 32-bit slots.  A multi-level
@@ -840,8 +1439,9 @@ def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], bo
     hw = re.search(r"\b(?:long|size_t|ssize_t|intptr_t|uintptr_t|UINT_PTR|ULONG_PTR|LONG_PTR|INT_PTR|DWORD_PTR)\b", stripped_body)
     if hw:
         return fail("host-width-type", hw.group(0), token=hw.group(0))
-    # Indirect calls need an explicit guest function-address adapter.  They are
-    # not activated until that representation exists (see docs/NATIVE_PIPELINE.md).
+    # A raw indirect call is still refused.  The guest code-pointer model is
+    # igi_guest_function() / igi_guest_code_pointer() + igi_call_guest()
+    # (see docs/NATIVE_PIPELINE.md), never a C function-pointer expression.
     if body_has_indirect_call(body):
         return fail("indirect-call", "call through function-pointer expression")
     # Untyped &globalData_ indexing: globals.h has lost the original array element
@@ -900,18 +1500,22 @@ def main() -> int:
     gen_dir = Path(args.gen_dir)
     gen_dir.mkdir(parents=True, exist_ok=True)
 
-    an = Analyzer(args.exe)
-    funcs, _ = an.run()
-    funcs = {e: f for e, f in funcs.items() if not f.bad}
-    abi_model = abi_analysis.AbiModel(funcs, an)
-    caller_reads_eax = build_caller_reads_eax_set(funcs, an)
-    inferred_void_addrs: set[int] = set()
-    reserved = load_reserved_addresses()
-
     with (root / "symbols" / "symbols.tsv").open() as fh:
         sym_rows = list(csv.DictReader(fh, delimiter="\t"))
     sym_by_name = {r["name"]: r for r in sym_rows}
     sym_by_addr = {int(r["address"], 16): r for r in sym_rows}
+
+    an = Analyzer(args.exe)
+    # Every recovered function's entry is known from symbols/symbols.tsv; seeding
+    # them keeps recursive descent from walking a tail jump into the next
+    # function and swallowing its entry point.
+    funcs, _ = an.run(entry_seeds=sym_by_addr.keys())
+    funcs = {e: f for e, f in funcs.items() if not f.bad}
+    abi_model = abi_analysis.AbiModel(funcs, an)
+
+    caller_reads_eax = build_caller_reads_eax_set(funcs, an)
+    inferred_void_addrs: set[int] = set()
+    reserved = load_reserved_addresses()
 
     all_src_files = sorted((root / "src").glob("*/*.c"))
     parsed_by_name = {}
@@ -957,6 +1561,10 @@ def main() -> int:
     catalog_files: list[Path] = []
     catalog_added: set[Path] = set()
     active_entries: list[tuple[int, str, str, list[tuple[str, str]]]] = []
+    # How many guest bytes each accepted native pops on return: only a signature that
+    # declares stdcall pops its own arguments, and the arity check above has already
+    # made the immediate agree with the declared parameter count.
+    stdcall_pop_bytes: dict[str, int] = {}
     reject_reasons: dict[str, int] = {}
     records: dict[Path, dict] = {}
 
@@ -1078,6 +1686,29 @@ def main() -> int:
                 except ValueError:
                     pass
 
+    # Callers allowed to drop the pure trailing arguments a shorter callee ignores.
+    # Keyed by the caller's retail address: the differential test for that caller is
+    # the evidence the register cites.
+    call_arity_drop_verified: set[int] = set()
+    drop_path = root / "tools" / "call_arity_drop_verified.txt"
+    if drop_path.is_file():
+        for raw in drop_path.read_text().splitlines():
+            raw = raw.split("#", 1)[0].strip().split()
+            if raw:
+                try:
+                    call_arity_drop_verified.add(int(raw[0], 16))
+                except ValueError:
+                    pass
+
+    # Entry points whose x87 use is proven per instruction but can never join the
+    # differential ledger above, because no caller can compare their body end to end.
+    # The register bridges the x87 reason and nothing else: a function failing any other
+    # ABI rule still fails on that rule below.
+    x87_entry_points = load_x87_entry_point_register(root)
+    x87_entry_point_reached: set[int] = set()
+    gate_fail_evidence = load_gate_fail_evidence(root)
+    gate_fail_evidence_used: set[int] = set()
+
     for p in all_src_files:
         info = parsed_by_path.get(p)
         if not info:
@@ -1111,19 +1742,39 @@ def main() -> int:
             reject(p, "policy", "activation-hold",
                    {"detail": activation_holds[name], "reason": "held until an independent evidence record exists"})
             continue
-        stack_pseudo = re.findall(r"\bstack[A-Z][A-Za-z0-9]*_[0-9a-f]+\b", body)
-        if stack_pseudo and (
-            re.search(r"&\s*stack[A-Z]", body)
-            or re.search(r"\bstack[A-Z][A-Za-z0-9]*_[0-9a-f]+\s*\[", body)
-            # Used as a base address for a dereference (the real frame layout is lost).
-            or re.search(r"\*\s*\(\s*[^)]*\*\s*\)\s*\(?\s*stack[A-Z]", body)
-            or re.search(r"\(\s*[A-Za-z_][\w\s]*\*\s*\)\s*stack[A-Z]", body)
-        ):
-            # Ghidra stack-frame pseudo-objects: the real frame layout (a struct
-            # passed to retail code) is lost, so the C cannot run natively.
-            reject(p, "safety", "stack-frame-pseudo-locals",
-                   {"pseudo_locals": sorted(set(stack_pseudo))[:8]})
-            continue
+        stack_pseudo = set(re.findall(r"\bstack[A-Z][A-Za-z0-9]*_[0-9a-f]+\b", body))
+        if stack_pseudo:
+            # A stack-frame pseudo-array that the source generator backed with
+            # guest scratch memory is a pointer to its first element, so the
+            # address-taking forms the old rule refused are sound unless the
+            # body still reads it through a recovered field offset. Everything
+            # else keeps the frame-layout rule below.
+            backed_pseudo = set(re.findall(
+                r"^[ \t]*(?:uint8_t|uint32_t)\s*\*\s*(stackBytes_[0-9a-f]+)\s*=\s*"
+                r"(?:\((?:uint8_t|uint32_t)\s*\*\)\s*)?igi_guest_ptr\(\s*scratch_alloc\(\s*"
+                r"[0-9]+u?\s*,\s*4u?\s*\)\s*\)\s*;",
+                body, re.M))
+            refused_pseudo = []
+            for pseudo in sorted(stack_pseudo):
+                pseudo_re = r"\b" + re.escape(pseudo) + r"\b"
+                if pseudo in backed_pseudo:
+                    if not stack_frame_pseudo_use_is_safe(body, pseudo):
+                        refused_pseudo.append(pseudo)
+                    continue
+                if (
+                    re.search(r"&\s*" + pseudo_re, body)
+                    or re.search(pseudo_re + r"\s*\[", body)
+                    # Used as a base address for a dereference (the real frame layout is lost).
+                    or re.search(r"\*\s*\(\s*[^)]*\*\s*\)\s*\(?\s*" + pseudo_re, body)
+                    or re.search(r"\(\s*[A-Za-z_][\w\s]*\*\s*\)\s*" + pseudo_re, body)
+                ):
+                    refused_pseudo.append(pseudo)
+            if refused_pseudo:
+                # Ghidra stack-frame pseudo-objects: the real frame layout (a struct
+                # passed to retail code) is lost, so the C cannot run natively.
+                reject(p, "safety", "stack-frame-pseudo-locals",
+                       {"pseudo_locals": refused_pseudo[:8]})
+                continue
         _lv = set(re.findall(r"\blocalVar_[0-9a-f]+\b", body))
         _lv_arr = set(re.findall(r"\b(localVar_[0-9a-f]+)\s*\[", body))
         if _lv_arr and (_lv - _lv_arr):
@@ -1164,13 +1815,56 @@ def main() -> int:
                             "declared_params": params_declared, "signature": signature})
                     continue
                 ok_bin, r_bin = True, "ok"
+        if not ok_bin and r_bin == "uses-x87" and addr in x87_entry_points:
+            x87_entry_point_reached.add(addr)
+            plan, _res = abi_analysis.analyze_single(funcs[addr], an)
+            # The x87 register answers the x87 refusal and nothing else: a signature that
+            # declares stdcall still has to agree with the binary's own `ret imm16`, or an
+            # allowance for one reason would silently excuse an arity the marker claims.
+            # This is checked here as well as above because the classifier reports a single
+            # reason, so a body with both an x87 instruction and a `ret imm16` never reaches
+            # the stdcall branch above.
+            signature = str((row or {}).get("signature") or "")
+            if abi_conventions.convention_for(signature) == abi_conventions.STDCALL:
+                try:
+                    declared_params = abi_conventions.declared_params(signature)
+                except ValueError:
+                    declared_params = -1
+                arity_problems = abi_conventions.validate_stdcall(plan.ret_imm, declared_params)
+                if arity_problems:
+                    reject(p, "abi", "stdcall-arity-mismatch",
+                           {"detail": "; ".join(arity_problems), "imm": plan.ret_imm,
+                            "declared_params": declared_params, "signature": signature,
+                            "register": X87_ENTRY_POINT_REGISTER})
+                    continue
+            instruction_forms = {(event["mnemonic"].split()[-1], event["address"])
+                                 for event in plan.x87_events}
+            row_problems = x87_entry_point_row_problems(
+                x87_entry_points[addr], name, str(p.relative_to(root)), instruction_forms)
+            if row_problems:
+                reject(p, "abi", "entry-point-x87-register-invalid",
+                       {"detail": "; ".join(row_problems),
+                        "register": X87_ENTRY_POINT_REGISTER})
+                continue
+            ok_bin, r_bin = True, "ok"
         if not ok_bin and not (r_bin == "uses-x87" and addr in x87_verified):
             reject(p, "abi", r_bin, ev_bin)
             continue
         ev_src: dict = {}
         safe_body = wrap_guest_pointer_casts(body)
+        gate_cleared = False
+        if addr in gate_fail_evidence and row["gate"] != "PASS":
+            gate_fail_evidence_used.add(addr)
+            row_problems = gate_fail_evidence_problems(gate_fail_evidence[addr], name, row["gate"])
+            if row_problems:
+                reject(p, "safety", "gate-fail-evidence-invalid",
+                       {"detail": "; ".join(row_problems), "register": GATE_FAIL_EVIDENCE})
+                continue
+            gate_cleared = True
         ok_src, r_src = src_body_is_safe(row, ret_type, params, safe_body, ev_src,
-                                         relaxed_verified=(addr in relaxed_verified))
+                                         relaxed_verified=(addr in relaxed_verified),
+                                         known_symbols=set(sym_by_name) | set(parsed_by_name),
+                                         gate_cleared=gate_cleared)
         if not ok_src:
             reject(p, "safety", r_src, ev_src)
             continue
@@ -1197,7 +1891,9 @@ def main() -> int:
         head_inc, rest = txt[:inc_pos], txt[inc_pos:]
         inc_line, _, func_code = rest.partition("\n")
         sig_part, sep, body_part = func_code.partition("\n{")
-        wrapped_body = wrap_guest_pointer_casts("{" + body_part, parsed_by_name, params)
+        wrapped_body = wrap_guest_pointer_casts(
+            "{" + body_part, parsed_by_name, params,
+            drop_ignored=addr in call_arity_drop_verified)
         new_txt = head_inc + inc_line + "\n" + sig_part + "\n" + wrapped_body
         if new_txt != txt:
             # Remember the committed text: a file can still be rejected by a
@@ -1208,8 +1904,36 @@ def main() -> int:
             rewritten_originals[p] = txt
             p.write_text(new_txt)
 
+        if abi_conventions.convention_for(str((row or {}).get("signature") or "")) == abi_conventions.STDCALL:
+            stdcall_pop_bytes[name] = 4 * len(params)
         active_files.append(p)
         active_entries.append((addr, name, ret_type, params))
+
+    if x87_entry_points:
+        decided_at: dict[int, tuple[str, str]] = {}
+        for record in records.values():
+            address_text = str(record.get("address") or "")
+            if not address_text:
+                continue
+            try:
+                record_address = int(address_text, 16)
+            except ValueError:
+                continue
+            if record.get("primary_reason"):
+                decided_at[record_address] = (str(record.get("stage")),
+                                              str(record["primary_reason"]))
+        stale = x87_entry_point_stale_rows(x87_entry_points, x87_entry_point_reached, decided_at)
+        if stale:
+            raise SystemExit(f"{X87_ENTRY_POINT_REGISTER}: the register no longer describes this "
+                             "tree; remove the row or restore the evidence it states:\n  "
+                             + "\n  ".join(stale))
+
+    if gate_fail_evidence:
+        gate_fail_stale = gate_fail_evidence_stale(gate_fail_evidence, gate_fail_evidence_used)
+        if gate_fail_stale:
+            raise SystemExit(f"{GATE_FAIL_EVIDENCE}: the register no longer describes this "
+                             "tree; remove the row or restore the evidence it states:\n  "
+                             + "\n  ".join(gate_fail_stale))
 
     initial_eligible_count = len(active_entries)
 
@@ -1235,6 +1959,22 @@ def main() -> int:
             callee_unsafe[name] = f"non-stack-abi:{r_stack}"
             continue
 
+    # A tail-call-exit row is evidence about one body: the symbol must be the
+    # function at that address, and a row no body consults is stale.
+    for tail_address, tail_row in sorted(abi_model.tail_call_exit_register.items()):
+        named = sym_by_addr.get(tail_address)
+        if named is None or named["name"] != tail_row["symbol"]:
+            raise SystemExit(
+                f"{tail_row['where']}: the row names symbol {tail_row['symbol']!r} but"
+                f" symbols/symbols.tsv has {(named or {}).get('name')!r} at 0x{tail_address:08X}"
+            )
+    stale_tail_rows = sorted(set(abi_model.tail_call_exit_register) - abi_model.tail_call_exit_used)
+    if stale_tail_rows:
+        raise SystemExit(
+            abi_analysis.TAIL_CALL_EXIT_REGISTER + ": the register no longer describes this tree:"
+            " no body was decided at a tail-call exit for "
+            + ", ".join(f"0x{a:08X}" for a in stale_tail_rows)
+        )
     def body_takes_func_ptr(body: str) -> str | None:
         return takes_function_pointer(body, set(parsed_by_name) | set(sym_by_name))
 
@@ -1251,7 +1991,8 @@ def main() -> int:
             kept_fp_entries.append(entry)
     active_files, active_entries = kept_fp_files, kept_fp_entries
 
-    def calls_are_trampoline_safe(body: str, active_set: set[str]) -> tuple[bool, dict]:
+    def calls_are_trampoline_safe(body: str, active_set: set[str],
+                                  caller_addr: int = 0) -> tuple[bool, dict]:
         for m in call_re.finditer(body):
             callee = m.group(1)
             if callee in active_set:
@@ -1266,7 +2007,14 @@ def main() -> int:
                     close = matching_paren(body, m.end() - 1)
                     if close > 0:
                         args_str = body[m.end() : close].strip()
-                        nargs = len(split_top_level(args_str)) if args_str else 0
+                        call_args = split_top_level(args_str) if args_str else []
+                        nargs = len(call_args)
+                        if (caller_addr in call_arity_drop_verified and nargs > len(c_params)
+                                and all(call_arg_is_pure(a) for a in call_args[len(c_params):])):
+                            continue
+                        if (caller_addr in call_arity_drop_verified and nargs < len(c_params)
+                                and callee_ignores_trailing_params(parsed_by_name[callee], nargs)):
+                            continue
                         if nargs != len(c_params):
                             return False, {
                                 "subreason": "call-arity-mismatch",
@@ -1286,7 +2034,14 @@ def main() -> int:
                 close = matching_paren(body, m.end() - 1)
                 if close > 0:
                     args_str = body[m.end() : close].strip()
-                    nargs = len(split_top_level(args_str)) if args_str else 0
+                    call_args = split_top_level(args_str) if args_str else []
+                    nargs = len(call_args)
+                    if (caller_addr in call_arity_drop_verified and nargs > len(c_params)
+                            and all(call_arg_is_pure(a) for a in call_args[len(c_params):])):
+                        continue
+                    if (caller_addr in call_arity_drop_verified and nargs < len(c_params)
+                            and callee_ignores_trailing_params(parsed_by_name[callee], nargs)):
+                        continue
                     if nargs != len(c_params):
                         return False, {
                             "subreason": "call-arity-mismatch",
@@ -1305,7 +2060,7 @@ def main() -> int:
         kept_entries = []
         for p, entry in zip(active_files, active_entries):
             _, _, _, _, body, _ = parsed_by_path[p]
-            ok_call, ev_call = calls_are_trampoline_safe(body, active_set)
+            ok_call, ev_call = calls_are_trampoline_safe(body, active_set, entry[0])
             if ok_call:
                 kept_files.append(p)
                 kept_entries.append(entry)
@@ -1327,6 +2082,17 @@ def main() -> int:
             restored_path.write_text(original)
             rewritten_originals.pop(restored_path)
         active_files, active_entries = kept_files, kept_entries
+
+    active_names = {name for _, name, _, _ in active_entries}
+    for p, (addr, name, _ret_type, params) in zip(active_files, active_entries):
+        txt = p.read_text()
+        brace = txt.find("\n{\n")
+        if brace < 0:
+            continue
+        head, body = txt[:brace + 3], txt[brace + 3:]
+        marshalled = marshal_trampoline_call_args(body, name, parsed_by_name, active_names)
+        if marshalled != body:
+            p.write_text(head + marshalled)
 
     # Instrument every active recovered C11 function at entry so direct
     # native-to-native calls are logged as well as dispatcher-mediated calls.
@@ -1528,6 +2294,28 @@ def main() -> int:
         "static uint64_t g_src_native_calls = 0;",
         f"const uint32_t g_src_compiled_total = {len(all_src_files)}u;",
         f"const uint32_t g_src_active_total = {len(active_entries)}u;",
+        "",
+        "/* Recovered symbol address table for igi_guest_function(). */",
+        "typedef struct SrcSymbolAddress { const char *name; uint32_t address; } SrcSymbolAddress;",
+        "static const SrcSymbolAddress g_src_symbol_addresses[] = {",
+        *[
+            f'    {{ "{symbol_name}", 0x{int(row["address"], 16):08X}u }},'
+            for symbol_name, row in sorted(sym_by_name.items())
+        ],
+        "};",
+        "",
+        "uint32_t src_symbol_address(const char *function_name)",
+        "{",
+        "    if (function_name == NULL)",
+        "        return 0u;",
+        "    for (size_t index = 0;",
+        "         index < sizeof(g_src_symbol_addresses) / sizeof(g_src_symbol_addresses[0]);",
+        "         index++) {",
+        "        if (strcmp(g_src_symbol_addresses[index].name, function_name) == 0)",
+        "            return g_src_symbol_addresses[index].address;",
+        "    }",
+        "    return 0u;",
+        "}",
         "",
     ]
     tramp_meta_rows = "\n".join(
@@ -1869,6 +2657,33 @@ void src_stats_write_report(const char *path)
         "    return v ? (void *)(g_mem + v) : NULL;",
         "}",
         "",
+        "/* A native whose declared return type is a pointer hands back a host pointer;",
+        " * the guest caller receives the 32-bit guest address, so convert it explicitly",
+        " * rather than relying on a truncating integer cast. */",
+        "static inline uint32_t igi_guest_addr(const void *pointer)",
+        "{",
+        "    return (uint32_t)(uintptr_t)pointer;",
+        "}",
+        "",
+        "/* A float or double parameter arrives in its stack slot as IEEE bits (4 and 8",
+        " * bytes, caller-cleaned); the C body receives it through a bit copy so the host",
+        " * ABI never has to agree on an FP register. */",
+        "static inline float src_bits_float(uint32_t bits)",
+        "{",
+        "    float f;",
+        "    memcpy(&f, &bits, sizeof f);",
+        "    return f;",
+        "}",
+        "",
+        "static inline double src_bits_double(uint32_t lo, uint32_t hi)",
+        "{",
+        "    uint64_t bits = (uint64_t)lo | ((uint64_t)hi << 32);",
+        "    double d;",
+        "    memcpy(&d, &bits, sizeof d);",
+        "    return d;",
+        "}",
+        "",
+        *TRAMPOLINE_SLOT_HELPER_LINES,
         "static inline int src_should_run(uint32_t idx, uint32_t addr, const char *name)",
         "{",
         "    RtExecMode mode = rt_config_exec_mode();",
@@ -1940,28 +2755,43 @@ void src_stats_write_report(const char *path)
         lines.append("    }")
         lines.append("    uint32_t saved_esp = c->r[4];")
         lines.append("    c->r[4] = esp;")
+        lines.append("    uint32_t scratch_mark = scratch_top_address();")
+        if addr in DIAG_HOOKS:
+            # The same entry diagnostic the recompiled guest body emits, so the log does
+            # not depend on whether this function runs as C11 or from the guest.
+            lines.append(f"    rt_diag_entry(c, 0x{addr:08X}u, esp);")
         call_args = []
+        slot = 4
         for i, (pt, _) in enumerate(params):
-            arg_expr = f"RD32(esp + {4 + 4 * i}u)"
+            arg_expr = f"RD32(esp + {slot}u)"
             p_abi = canonical_abi_ctype(pt)
             if is_pointer_ctype(pt):
                 call_args.append(f"(uintptr_t)src_ptr({arg_expr})")
+                slot += 4
+            elif p_abi == "float":
+                call_args.append(f"src_bits_float({arg_expr})")
+                slot += 4
+            elif p_abi == "double":
+                call_args.append(f"src_bits_double({arg_expr}, RD32(esp + {slot + 4}u))")
+                slot += 8
             else:
                 call_args.append(f"({p_abi}){arg_expr}")
+                slot += 4
         call_str = f"{name}({', '.join(call_args)})"
         if c_ret == "void":
             lines.append(f"    {call_str};")
             lines.append("    uint32_t rv = eax;")
         elif is_pointer_ctype(ret_type):
-            lines.append(f"    uint32_t rv = (uint32_t){call_str};")
+            lines.append(f"    uint32_t rv = (uint32_t)igi_guest_addr((const void *)(uintptr_t)({call_str}));")
         elif c_ret in ("_Bool", "uint8_t", "int8_t"):
             lines.append(f"    uint32_t rv = (uint32_t)(uint8_t){call_str};")
         elif c_ret in ("uint16_t", "int16_t"):
             lines.append(f"    uint32_t rv = (uint32_t)(uint16_t){call_str};")
         else:
             lines.append(f"    uint32_t rv = (uint32_t){call_str};")
+        lines.append("    scratch_release(scratch_mark);")
         lines.append("    c->r[4] = saved_esp;")
-        lines.append("    *ret = ((uint64_t)(esp + 4u) << 32) | rv;")
+        lines.append(f"    *ret = ((uint64_t)({dispatch_return_esp(stdcall_pop_bytes.get(name, 0))}) << 32) | rv;")
         lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) src_stats_ok({meta_idx}u);")
         lines.append("    return 1;")
         lines.append("}")
@@ -2016,32 +2846,9 @@ void src_stats_write_report(const char *path)
     lines.append("")
     lines.append("/* ---- Non-active callees bridged back into guest_call ---------------- */")
     for callee, (c_addr, c_ret, c_params) in tramp_items:
-        tramp_idx = tramp_idx_by_name[callee]
-        ret_sig = "void *" if is_pointer_ctype(c_ret) else ("void" if c_ret == "void" else "uint32_t")
-        # Use permissive empty parameter list in C or fixed args matching caller usage
-        # Fixed args with default uint32_t/uintptr_t up to len(c_params):
-        # Note: verify_sources / natives.h uses permissive `Name()` declarations!
-        if c_params:
-            pdecl = ", ".join(f"uintptr_t a{i}" for i in range(len(c_params)))
-            arr_init = ", ".join(f"a{i}" for i in range(len(c_params)))
-            lines.append(f"{ret_sig} {callee}({pdecl})")
-            lines.append("{")
-            lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{tramp_idx}u]);")
-            lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({tramp_idx}u, 0x{c_addr:08X}u, \"{callee}\");")
-            lines.append(f"    uintptr_t args[{len(c_params)}] = {{ {arr_init} }};")
-            lines.append(f"    uint32_t rv = guest_call_host(rt_current_ctx(), 0x{c_addr:08X}u, {len(c_params)}, args);")
-        else:
-            lines.append(f"{ret_sig} {callee}(void)")
-            lines.append("{")
-            lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{tramp_idx}u]);")
-            lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({tramp_idx}u, 0x{c_addr:08X}u, \"{callee}\");")
-            lines.append(f"    uint32_t rv = guest_call(rt_current_ctx(), 0x{c_addr:08X}u, 0, NULL);")
         rmask = detect_return_mask(funcs[c_addr]) if c_addr in funcs else ""
-        if ret_sig == "void *":
-            lines.append(f"    return src_ptr(rv{rmask});")
-        elif ret_sig != "void":
-            lines.append(f"    return rv{rmask};")
-        lines.append("}")
+        lines.extend(render_trampoline_definition(
+            callee, c_addr, c_ret, c_params, tramp_idx_by_name[callee], rmask))
 
     (gen_dir / "src_dispatch.c").write_text("\n".join(lines) + "\n")
 

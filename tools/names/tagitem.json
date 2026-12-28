@@ -1,0 +1,145 @@
+{
+  "module": "tagitem",
+  "functions": {
+    "TagItem_AddReal32": {
+      "address": "004FE650",
+      "locals": [
+        {
+          "index": 0,
+          "original": "charValue1",
+          "type": "char",
+          "name": "name_char"
+        },
+        {
+          "index": 1,
+          "original": "intValue2",
+          "type": "int32_t",
+          "name": "tag_task"
+        },
+        {
+          "index": 2,
+          "original": "uintValue3",
+          "type": "uint32_t",
+          "name": "name_length"
+        },
+        {
+          "index": 3,
+          "original": "uintValue4",
+          "type": "uint32_t",
+          "name": "dword_count"
+        },
+        {
+          "index": 4,
+          "original": "charPtr5",
+          "type": "char *",
+          "name": "name_source"
+        },
+        {
+          "index": 5,
+          "original": "charPtr6",
+          "type": "char *",
+          "name": "name_target"
+        }
+      ],
+      "body_digest": "3945a8e4cb5d83479139d1fe4f41f15b8634fea0a7c241fa9295878217636768"
+    },
+    "TagItem_AddString16": {
+      "address": "004FE6B0",
+      "locals": [
+        {
+          "index": 0,
+          "original": "parent",
+          "type": "uint32_t",
+          "name": "parent_task"
+        },
+        {
+          "index": 3,
+          "original": "charValue1",
+          "type": "char",
+          "name": "string_char"
+        },
+        {
+          "index": 4,
+          "original": "intValue2",
+          "type": "int32_t",
+          "name": "tag_task"
+        },
+        {
+          "index": 5,
+          "original": "uintValue3",
+          "type": "uint32_t",
+          "name": "string_length"
+        },
+        {
+          "index": 6,
+          "original": "uintValue4",
+          "type": "uint32_t",
+          "name": "dword_count"
+        },
+        {
+          "index": 7,
+          "original": "charPtr5",
+          "type": "char *",
+          "name": "string_source"
+        },
+        {
+          "index": 8,
+          "original": "charPtr6",
+          "type": "char *",
+          "name": "string_target"
+        }
+      ],
+      "body_digest": "4093548aad46587f04edc101d6fe83dc29edbcc7337927a46d2fbaa4a68334c5"
+    },
+    "TagItem_Find": {
+      "address": "004FE730",
+      "locals": [
+        {
+          "index": 0,
+          "original": "task_address",
+          "type": "uint32_t",
+          "name": "task_address"
+        },
+        {
+          "index": 1,
+          "original": "search_name",
+          "type": "const char *",
+          "name": "search_name"
+        },
+        {
+          "index": 2,
+          "original": "node_address",
+          "type": "uint32_t",
+          "name": "node_address"
+        }
+      ],
+      "body_digest": "93346d56ec143db8b2633862636c6b33103a85789d10c3e1beb3225f0c872975"
+    },
+    "TagItem_OnChanged": {
+      "address": "004FEA60",
+      "locals": [
+        {
+          "index": 0,
+          "original": "tag",
+          "type": "uint32_t",
+          "name": "tag"
+        },
+        {
+          "index": 1,
+          "original": "changedObject",
+          "type": "uint32_t",
+          "name": "changedObject"
+        }
+      ],
+      "body_digest": "9e6825a249466ec7db421d773821fca916f97f97d803b41d82c0d2168083f4ca",
+      "parameters": [
+        {
+          "index": 0,
+          "original": "tagItem",
+          "type": "TagItem *",
+          "name": "tagItem"
+        }
+      ]
+    }
+  }
+}

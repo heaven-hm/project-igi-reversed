@@ -21,14 +21,16 @@ void SoundInst_Push(SoundInst * soundInst, SoundInst ** soundInstPtr)
   uint32_t * text = (uint32_t *)igi_ptr((uintptr_t)(soundInst));
   uint32_t * list = (uint32_t *)igi_ptr((uintptr_t)(soundInstPtr));
   uint32_t uintValue1;
+  uint32_t node_address;
 
   uintValue1 = *list;
+  node_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(text))));
   *text = 0;
   text[1] = uintValue1;
   if (((uint32_t *)igi_ptr((uintptr_t)(*list))) != (uint32_t *)0x0) {
-    *((uint32_t *)igi_ptr((uintptr_t)(*list))) = text;
+    *((uint32_t *)igi_ptr((uintptr_t)(*list))) = node_address;
   }
-  *list = text;
+  *list = node_address;
   return;
 
 }

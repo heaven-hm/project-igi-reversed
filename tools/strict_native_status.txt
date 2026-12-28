@@ -11,23 +11,25 @@
 # Shape: `key: value`, one per line. Numbers are measured, never estimated.
 
 status: NOT ACHIEVED
-# NOT ACHIEVED means native mode does not boot the game: it is refused before the entry
-# point runs. ACHIEVED would need a measured run that reaches the game loop with zero guest
-# game-code execution; nothing here may say ACHIEVED on the strength of a build succeeding.
+# NOT ACHIEVED means native mode does not boot the game loop with zero guest game-code
+# execution. It may still execute C11 bodies on the way: since the entry-point x87 register
+# landed, AppMain_WinMain *runs* and the boot stops at the next unregistered native. ACHIEVED
+# would need a measured run that reaches the game loop with zero guest game-code execution;
+# nothing here may say ACHIEVED on the strength of a build succeeding.
 
-frontier_symbol: AppMain_WinMain
-frontier_address: 0x0048F530
+frontier_symbol: Crt_StringToken
+frontier_address: 0x004A5A0C
 frontier_caller: FDFDFD00
-refusal_text: native mode: cannot execute AppMain_WinMain @ 0048F530 (caller FDFDFD00): no registered native C11 implementation
-c11_calls_measured: 0
-active_functions_compiled: 1713
+refusal_text: native mode: cannot execute Crt_StringToken @ 004A5A0C (caller FDFDFD00): no registered native implementation
+c11_calls_measured: 1
+active_functions_compiled: 2863
 
-blocking_stage: abi
-blocking_reason: uses-x87
-blocking_evidence: fld dword ptr [esp+0x10] (d9442410) at 0x0048F7A5 -- the FPU rounding-mode self-check retail performs, which the recovered body reproduces on purpose
-cleared_when: the bridge accepts an x87-bearing body at stage abi (an x87 ABI path that models the register stack and control word, not a mask), and AppMain_WinMain then appears in build/gen/src_dispatch.c; the same head must then show c11_calls_measured greater than zero and a frontier past this address
+blocking_stage: reserved
+blocking_reason: crt-or-reserved
+blocking_evidence: AppMain_ParseCmdLineArgs @ 0x0048F360 now dispatches to its C11 body, which models the callback through igi_call_guest (the indirect call at 0x0048F44E); the boot's next stop is the CRT tokenizer Crt_StringToken @ 0x004A5A0C, called through the bridge's non-active trampoline. Its address is in the bridge's CRT range 0x004A5000-0x004AF7B0, rejected at the reserved stage for any source body. Two identical headless native boots print the refusal_text line and "src C11 execution summary: 1 calls across 2863 active functions (5724 total compiled)"
+cleared_when: Crt_StringToken is served by the runtime's host CRT boundary (runtime/src/crt_hle.c or a host tokenizer replacement) rather than by a C11 body, or AppMain_ParseCmdLineArgs' tokenizer call is replaced by a host implementation that keeps 0x00541D6C's delimiter string and 0x00936060's scan-position state identical; the boot must then advance past 0x004A5A0C with a frontier further into the entry chain
 
-measured_at: 2026-12-23
-measured_head: 5a7d3e40a
-measured_binary_sha256: 2cbcdea9f15b5a8fec8e574869136368ea4985c394bcadf0523154957f85595c
-measured_by: live strict gate, from-scratch build, `python3 tools/igi_verify.py --strict --scope live`
+measured_at: 2026-12-27
+measured_head: 06f5fce5f
+measured_binary_sha256: 6149fe5b1c280ce1d25cb540437f8855459f217b729e868f3acdad1d49cddfbc
+measured_by: from-scratch build at the head of fix/appmain-parse-cmdline (rm -rf build, cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DIGI_EXE=US retail IGI.EXE, cmake --build build --parallel 8), then two `IGI_EXEC_MODE=native IGI_HEADLESS=1 ./build/igi1 <IGI dir>` runs; both print the same refusal_text and c11 call count.

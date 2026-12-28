@@ -45,13 +45,18 @@ TYPE_NAMES = {
 # new name appearing here is a failure until it is classified.
 EXTERNAL_CALLS = {
     # Runtime guest-memory allocator (runtime/src/memory.c).
-    "scratch_alloc",
+    "scratch_alloc", "scratch_top_address",
     # Inline guest-memory helper declared in src/us_guest_types.h.
     "us_guest_read_u32_global",
     # Runtime guest-stack frame helpers and native-method entry logging hook
     # (runtime/src/main.c).
     "src_guest_stack_alloc", "src_guest_stack_free",
     "rt_native_method_enter",
+    # Guest code-pointer adapter: retail VA of a recovered function, and the
+    # call through a guest address (declared in src/igi.h, runtime/src/main.c).
+    "igi_guest_function", "igi_call_guest",
+    # x87 integer-conversion runtime helpers (src/win32.h, runtime/src/main.c).
+    "igi_x87_i32_to_f32", "igi_x87_f32_to_i32",
     # x87 pseudo-intrinsics and floating-point flags printed by Ghidra.
     "ABS", "CARRY4", "NAN", "ROUND", "SQRT", "f2xm1", "fcos", "fpatan",
     "fptan", "fscale", "fsin", "log2",

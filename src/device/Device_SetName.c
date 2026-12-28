@@ -3,7 +3,7 @@
  *
  * Name      : Device_SetName
  * Module    : device
- * Signature : void Device_SetName(int intValue, const char * text)
+ * Signature : void Device_SetName(int device_index, const char * text)
  * Evidence  : CFG gate FAIL, structural score 1.0, confidence 4/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -15,37 +15,17 @@
  */
 #include "device.h"
 
-void Device_SetName(int intValue, const char * text)
+void Device_SetName(int device_index, const char * text)
 {
-  int32_t device = (int32_t)(intValue);
-  char * name = (char *)igi_ptr((uintptr_t)(text));
-  char charValue1;
-  uint32_t uintValue2;
-  uint32_t uintValue3;
-  char * charPtr4;
-  char * entryOffset;
+  rt_native_method_enter(0x004B1290u, "Device_SetName", 2u, (uint64_t)(uint32_t)(device_index), (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)));
+  const char * name = (const char *)igi_ptr((uintptr_t)(text));
+  char * device_name = (char *)&globalData_0094372c;
+  int32_t slot_offset = (int32_t)device_index * 0x8c;
+  uint32_t index;
 
-  uintValue2 = 0xffffffff;
-  do {
-    charPtr4 = name;
-    if (uintValue2 == 0) break;
-    uintValue2 = uintValue2 - 1;
-    charPtr4 = name + 1;
-    charValue1 = *name;
-    name = charPtr4;
-  } while (charValue1 != '\0');
-  uintValue2 = ~uintValue2;
-  charPtr4 = charPtr4 - uintValue2;
-  entryOffset = &globalData_0094372c + device * 0x8c;
-  for (uintValue3 = uintValue2 >> 2; uintValue3 != 0; uintValue3 = uintValue3 - 1) {
-    *(uint32_t *)entryOffset = *(uint32_t *)charPtr4;
-    charPtr4 = charPtr4 + 4;
-    entryOffset = entryOffset + 4;
-  }
-  for (uintValue2 = uintValue2 & 3; uintValue2 != 0; uintValue2 = uintValue2 - 1) {
-    *entryOffset = *charPtr4;
-    charPtr4 = charPtr4 + 1;
-    entryOffset = entryOffset + 1;
+  for (index = 0; ; index = index + 1) {
+    device_name[slot_offset + index] = name[index];
+    if (name[index] == '\0') break;
   }
   return;
 

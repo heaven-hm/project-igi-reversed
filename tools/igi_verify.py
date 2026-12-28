@@ -37,6 +37,7 @@ overridden by a command-line option.
 from __future__ import annotations
 
 import argparse
+import configparser
 import datetime as _dt
 import importlib
 import json
@@ -254,7 +255,7 @@ def parse_blocked_records(root: Path):
     """
     path = root / BLOCKED_RECORDS_REL
     try:
-        text = path.read_text(errors="replace")
+        text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return {}
     return parse_blocked_text(text, str(_rel(root, path)))
@@ -1488,7 +1489,7 @@ def _audit_records(text: str | None) -> dict:
 
 
 def _audit_document(root: Path, rev: str) -> dict:
-    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL}")
+    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL.as_posix()}")
     if show.returncode != 0:
         return {}
     try:
@@ -1541,7 +1542,7 @@ def audited_removals(root: Path, base: str) -> set[str]:
 
 
 def _audit_at(root: Path, rev: str) -> dict:
-    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL}")
+    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL.as_posix()}")
     if show.returncode != 0:
         return {}
     return _audit_records(show.stdout)
@@ -1565,12 +1566,12 @@ def activation_state(root: Path, base: str) -> dict:
     # had the same shape.
     head_audit = _audit_at(root, "HEAD")
     base_audit = _audit_at(root, base)
-    bridge_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", str(BRIDGE_SCRIPT_REL))
+    bridge_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", BRIDGE_SCRIPT_REL.as_posix())
     bridge_changed = bridge_diff.returncode == 0 and bool(bridge_diff.stdout.strip())
     # A rule that only rejects still has to *record* its measurement. Editing the
     # audit without adding records is a valid outcome ("this rule activates
     # nothing"), so a touched file counts, not only new record keys.
-    audit_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", str(ACTIVATION_AUDIT_REL))
+    audit_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", ACTIVATION_AUDIT_REL.as_posix())
     audit_touched = audit_diff.returncode == 0 and bool(audit_diff.stdout.strip())
     return {
         "hooks": sorted(head_hooks - base_hooks),
@@ -1585,7 +1586,8 @@ def activation_state(root: Path, base: str) -> dict:
 
 def _git(root: Path, *args: str):
     return subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, timeout=120
+        ["git", "-C", str(root), *args], capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=120,
     )
 
 
@@ -1997,7 +1999,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     record = index_records.get(name)
     if not isinstance(record, dict):
         issues.append(
-            f"{name} ({where}): it is named in {ENTRY_POINT_REGISTER_REL} but has no committed "
+            f"{name} ({where}): it is named in {ENTRY_POINT_REGISTER_REL.as_posix()} but has no committed "
             "evidence record; the register decides which statuses are allowed, not whether a record "
             "is required"
         )
@@ -2006,7 +2008,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     if status.upper() in ACCEPTED_RECORD_STATUSES:
         issues.append(
             f"{name} ({where}): its record claims {status}, but {name} is named in "
-            f"{ENTRY_POINT_REGISTER_REL} because it cannot be called in isolation. An entry point "
+            f"{ENTRY_POINT_REGISTER_REL.as_posix()} because it cannot be called in isolation. An entry point "
             f"cannot be VERIFIED -- that is the substitution section 6 forbids -- so its record must "
             f"carry {ENTRY_POINT_STATUS}"
         )
@@ -2014,7 +2016,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     if status.upper() != ENTRY_POINT_STATUS:
         issues.append(
             f"{name} ({where}): its record status is {status or 'none'!r}; a native in "
-            f"{ENTRY_POINT_REGISTER_REL} must carry {ENTRY_POINT_STATUS}"
+            f"{ENTRY_POINT_REGISTER_REL.as_posix()} must carry {ENTRY_POINT_STATUS}"
         )
         return issues
     missing = [field for field in ENTRY_POINT_RECORD_FIELDS if not record.get(field)]
@@ -2026,6 +2028,66 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
             "measured, precedent is one sentence for the next record"
         )
     return issues
+
+
+def check_live_state_trace(root: Path):
+    """The committed live-play state corpus is present, valid, and has a replay runner.
+
+    This is the deterministic half of the live-state Unicorn differential: the
+    replay itself (`tests/test_live_state_trace.py`) runs in the required pytest
+    leg with the retail executable, while this check cannot be made green by
+    deleting, emptying or corrupting the corpus. Every case must carry the US
+    retail pin, live in symbols.tsv at the recorded address, and reference pages
+    whose contents hash to their pool ids.
+    """
+    try:
+        from tools import live_state_trace
+    except Exception as exc:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"tools/live_state_trace.py is not importable: {exc}",
+            needed_input="Restore tools/live_state_trace.py and the committed corpus.",
+        )
+    corpus_path = root / live_state_trace.DEFAULT_CORPUS.relative_to(live_state_trace.ROOT)
+    runner_path = root / "tests" / "test_live_state_trace.py"
+    if not corpus_path.is_file():
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{corpus_path.relative_to(root)} is missing",
+            needed_input="Capture live states and commit the corpus produced by tools/live_state_trace.py build.",
+        )
+    if not runner_path.is_file():
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{runner_path.relative_to(root)} is missing",
+            needed_input="Restore tests/test_live_state_trace.py so the committed corpus is actually replayed.",
+        )
+    try:
+        corpus = live_state_trace.load_corpus(corpus_path)
+    except Exception as exc:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{corpus_path.relative_to(root)} is unreadable: {exc}",
+            needed_input="Regenerate the committed corpus.",
+        )
+    symbols = live_state_trace.read_symbol_addresses(root)
+    problems = live_state_trace.validate_corpus(corpus, symbols or None)
+    cases = corpus.get("cases") or []
+    if problems:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail="; ".join(problems[:6]),
+            evidence={"problems": problems[:20], "cases": len(cases)},
+            needed_input="Fix the corpus or the symbols it names, then re-run the replay test.",
+        )
+    symbols_seen = {case.get("symbol") for case in cases}
+    return make_check(
+        "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+        PASS,
+        detail=(f"{len(cases)} live-play state case(s) across {len(symbols_seen)} active native(s) "
+                "carry the retail pin, valid page hashes and a committed replay runner."),
+        evidence={"cases": len(cases), "symbols": len(symbols_seen)},
+    )
 
 
 def check_native_safety(root: Path, base_ref: str | None):
@@ -2166,7 +2228,7 @@ def check_native_safety(root: Path, base_ref: str | None):
     index, _rel = load_evidence_index(root)
     index_records = (index or {}).get("records", {})
     blocked = parse_blocked_records(root)
-    blocked_show = _git(root, "show", f"{base}:{BLOCKED_RECORDS_REL}")
+    blocked_show = _git(root, "show", f"{base}:{BLOCKED_RECORDS_REL.as_posix()}")
     blocked_base = (
         parse_blocked_text(blocked_show.stdout, str(BLOCKED_RECORDS_REL))
         if blocked_show.returncode == 0 else {}
@@ -2249,7 +2311,7 @@ def check_native_safety(root: Path, base_ref: str | None):
             if status.upper() == ENTRY_POINT_STATUS:
                 issues.append(
                     f"{name} ({where}): its record claims {ENTRY_POINT_STATUS}, but {name} is not "
-                    f"named in {ENTRY_POINT_REGISTER_REL}. That status exists for a native that cannot "
+                    f"named in {ENTRY_POINT_REGISTER_REL.as_posix()}. That status exists for a native that cannot "
                     "be called in isolation, so it is refused for every other native; a native that "
                     "can be compared must carry a comparison"
                 )
@@ -2476,7 +2538,7 @@ def check_active_native_tests(root: Path, base_ref: str | None):
     residual, by_module = active_untested_natives(root)
     ceiling, rows, register_problems = read_active_test_debt(root)
     base_ceiling: int | None = None
-    base_show = _git(root, "show", f"{base_ref}:{ACTIVE_TEST_DEBT_REL}")
+    base_show = _git(root, "show", f"{base_ref}:{ACTIVE_TEST_DEBT_REL.as_posix()}")
     if base_show.returncode == 0:
         base_ceiling, _base_rows, _base_problems = read_active_test_debt(root, base_show.stdout)
 
@@ -2564,6 +2626,249 @@ def check_active_native_tests(root: Path, base_ref: str | None):
         ),
         evidence=evidence,
     )
+
+
+ABI_CLEANUP_REL = Path("tools") / "abi_cleanup_evidence.txt"
+ABI_CLEANUP_TITLE = "Every native this diff activates declares the callee cleanup retail performs"
+
+
+def read_abi_cleanup_evidence(root: Path) -> tuple[dict[str, dict], list[str]]:
+    """The retail callee-cleanup form of natives, keyed by symbol.
+
+    Row shape, tab separated:
+
+        Symbol<TAB>address<TAB>cleanup<TAB>evidence
+
+    `cleanup` is `cdecl` (ret with no immediate) or `stdcall:0x<bytes>` (the `ret imm16` immediate,
+    in the form retail writes it). `evidence` names the retail bytes, because a row without them is a
+    claim about a function nobody can check.
+
+    The record is written by the lane that activates the native, in the same PR, so the two cannot
+    drift: a diff that activates a function without recording its return form is unverified, not
+    green. `stdcall_validation` covers functions the bridge already refused at `stdcall-ret-imm`;
+    this covers the ones that *become reachable*, which is the set where a wrong declaration stops
+    being academic.
+    """
+    path = root / ABI_CLEANUP_REL
+    rows: dict[str, dict] = {}
+    problems: list[str] = []
+    if not path.is_file():
+        return rows, problems
+    for number, raw in enumerate(path.read_text().splitlines(), start=1):
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        where = f"{ABI_CLEANUP_REL}:{number}"
+        parts = [item.strip() for item in raw.split("\t")]
+        if len(parts) < 4 or not parts[0]:
+            problems.append(f"{where} needs Symbol, address, cleanup and evidence as four tab-separated fields")
+            continue
+        symbol, address_text, cleanup_text, evidence = parts[0], parts[1], parts[2], parts[3]
+        try:
+            address = int(address_text, 16)
+        except ValueError:
+            problems.append(f"{where} ({symbol}) has a non-hex address {address_text!r}")
+            continue
+        if cleanup_text == "cdecl":
+            cleanup, immediate = "cdecl", 0
+        elif cleanup_text.startswith("stdcall:"):
+            try:
+                immediate = int(cleanup_text.split(":", 1)[1], 16)
+            except ValueError:
+                problems.append(f"{where} ({symbol}) has a non-hex `ret imm16` in {cleanup_text!r}")
+                continue
+            cleanup = "stdcall"
+        else:
+            problems.append(
+                f"{where} ({symbol}) names cleanup {cleanup_text!r}; expected `cdecl` or `stdcall:0xNN`"
+            )
+            continue
+        if not evidence:
+            problems.append(f"{where} ({symbol}) has no retail evidence for its cleanup form")
+            continue
+        if symbol in rows:
+            problems.append(f"{where} repeats {symbol}")
+            continue
+        rows[symbol] = {"address": address, "cleanup": cleanup, "immediate": immediate,
+                        "evidence": evidence, "line": number}
+    return rows, problems
+
+
+def _declaration_for(root: Path, symbol: str) -> tuple[str | None, int | None]:
+    """(signature, address) as recovered, from `symbols/symbols.tsv`."""
+    path = root / "symbols" / "symbols.tsv"
+    if not path.is_file():
+        return None, None
+    for line in path.read_text(errors="replace").splitlines():
+        parts = line.split("\t")
+        if len(parts) >= 3 and parts[1] == symbol:
+            try:
+                return parts[2], int(parts[0], 16)
+            except ValueError:
+                return parts[2], None
+    return None, None
+
+
+def _outer_declaration(signature: str) -> str:
+    """The declaration up to its own parameter list, with any parameter-list markers cut off.
+
+    `convention_for` reads a convention marker anywhere in the string, so a callback parameter --
+    `void Foo(void (__stdcall *cb)(int))` -- made the *outer* function look like stdcall and would
+    refuse a valid cdecl activation. The outer convention is written before the function's own
+    parameter list, so the marker is looked for there and nowhere inside the parameters.
+    """
+    head, separator, _parameters = signature.partition("(")
+    return head if separator else signature
+
+
+def check_callee_cleanup(root: Path, base_ref: str | None):
+    """Every native a diff activates declares the callee cleanup its retail bytes perform.
+
+    An activation is where a wrong declaration stops being academic: the body becomes reachable, and
+    if retail pops four dwords while our signature says three arguments, the guest stack is wrong on
+    the first call. The bridge validates `ret imm16 == 4 x params` only for a declaration that already
+    carries the marker, and `stdcall_validation` iterates functions the bridge *rejected* at
+    `stdcall-ret-imm` -- so a function refused earlier, at `abi` or `safety`, never reached either.
+
+    A native this diff activates with no row in `tools/abi_cleanup_evidence.txt` is reported
+    UNSUPPORTED rather than passed: not knowing the retail return form is not evidence that the
+    declaration is right.
+    """
+    title = ABI_CLEANUP_TITLE
+    if not base_ref:
+        return make_check(
+            "callee_cleanup", title, FAIL,
+            detail=("no diff base was supplied, so the natives this change activates cannot be "
+                    "determined and their declarations cannot be checked; pass --base-ref"),
+            evidence={"count_kind": "newly_active_natives"},
+            needed_input="--base-ref <base commit or branch>",
+        )
+    try:
+        abi_model = _abi_model_module()
+    except Exception as exc:
+        return make_check(
+            "callee_cleanup", title, UNSUPPORTED,
+            detail=f"tools/abi_model.py is not in this tree ({exc.__class__.__name__}), so the "
+                   "convention model that decides this cannot be consulted",
+            evidence={"count_kind": "newly_active_natives"},
+            needed_input="tools/abi_model.py",
+        )
+
+    activation = activation_state(root, base_ref)
+    newly_active = sorted(set(activation.get("hooks") or ()) | set(activation.get("audit") or ()))
+    rows, register_problems = read_abi_cleanup_evidence(root)
+    failures = list(register_problems)
+    unsupported: list[str] = []
+    checked = 0
+    for symbol in newly_active:
+        row = rows.get(symbol)
+        if row is None:
+            unsupported.append(
+                f"{symbol}: this diff activates it and {ABI_CLEANUP_REL} does not record its retail "
+                "callee cleanup, so its declaration cannot be checked"
+            )
+            continue
+        signature, declared_address = _declaration_for(root, symbol)
+        if not signature:
+            unsupported.append(
+                f"{symbol}: recorded in {ABI_CLEANUP_REL} but `symbols/symbols.tsv` carries no "
+                "declaration to compare it against"
+            )
+            continue
+        if declared_address is not None and declared_address != row["address"]:
+            failures.append(
+                f"{symbol}: {ABI_CLEANUP_REL} cites 0x{row['address']:08X} but the recovered address "
+                f"is 0x{declared_address:08X}, so the row describes a different function"
+            )
+            continue
+        try:
+            params = abi_model.declared_params(signature)
+            convention = abi_model.convention_for(_outer_declaration(signature))
+        except Exception as exc:
+            failures.append(
+                f"{symbol}: the recovered declaration {signature!r} cannot be read "
+                f"({exc.__class__.__name__}), so its convention cannot be checked against retail"
+            )
+            continue
+        checked += 1
+        if abi_model.convention_is_undecidable(row["immediate"], params):
+            continue
+        if row["cleanup"] == "stdcall":
+            if convention != abi_model.STDCALL:
+                failures.append(
+                    f"{symbol}: retail returns `ret 0x{row['immediate']:02X}` (callee pops "
+                    f"{row['immediate']} bytes) but the declaration {signature!r} claims cdecl, so the "
+                    "guest stack is left unbalanced on every call"
+                )
+                continue
+            expected = params * abi_model.ARGUMENT_BYTES
+            if row["immediate"] != expected:
+                failures.append(
+                    f"{symbol}: retail returns `ret 0x{row['immediate']:02X}` but the declaration "
+                    f"{signature!r} has {params} parameter(s), which is 0x{expected:02X} -- the arity "
+                    "and the callee cleanup disagree"
+                )
+        else:
+            if convention == abi_model.STDCALL:
+                failures.append(
+                    f"{symbol}: retail returns with no immediate (cdecl) but the declaration "
+                    f"{signature!r} claims stdcall, so the callee would pop arguments it never owned"
+                )
+
+    evidence = {
+        "count_kind": "newly_active_natives",
+        "newly_active": newly_active,
+        "checked": checked,
+        "recorded": len(rows),
+        "unsupported": unsupported,
+        "problems": failures,
+    }
+    if failures:
+        return make_check(
+            "callee_cleanup", title, FAIL,
+            detail="; ".join(failures[:8]) + (f"; ...and {len(failures) - 8} more" if len(failures) > 8 else ""),
+            evidence=evidence,
+            needed_input=(
+                "A declaration that describes the retail return, or a corrected "
+                f"{ABI_CLEANUP_REL} row if the measurement itself is wrong -- both are evidence, not "
+                "an edit to please the check"
+            ),
+        )
+    if unsupported:
+        return make_check(
+            "callee_cleanup", title, UNSUPPORTED,
+            detail="; ".join(unsupported[:8])
+                   + (f"; ...and {len(unsupported) - 8} more" if len(unsupported) > 8 else ""),
+            evidence=evidence,
+            needed_input=(
+                f"Record each activated native's retail callee cleanup in {ABI_CLEANUP_REL} in the PR "
+                "that activates it: Symbol, address, `cdecl` or `stdcall:0xNN`, and the retail bytes"
+            ),
+        )
+    if not newly_active:
+        return make_check(
+            "callee_cleanup", title, PASS,
+            detail=(f"this diff activates no native, so no declaration became reachable; "
+                    f"{len(rows)} retail cleanup form(s) are recorded for future activations"),
+            evidence=evidence,
+        )
+    # Built with %-formatting rather than a nested f-string: same quotes inside an f-string are a
+    # SyntaxError before Python 3.12, and CI runs 3.11 while this box runs 3.15.
+    described = ", ".join(
+        "%s: %s 0x%02X" % (symbol, rows[symbol]["cleanup"], rows[symbol]["immediate"])
+        for symbol in newly_active
+    )
+    return make_check(
+        "callee_cleanup", title, PASS,
+        detail=(f"{checked} newly active native(s) declare the callee cleanup retail performs "
+                f"({described})"),
+        evidence=evidence,
+    )
+
+
+def _abi_model_module():
+    """`tools/abi_model.py`, imported on use so a stand-in model in a test is actually asked."""
+    return importlib.import_module("tools.abi_model")
 
 
 def check_generated_markers(root: Path):
@@ -2959,6 +3264,277 @@ _KUNA_OK = "decompiled"
 _KUNA_FAILED = "failed"
 _KUNA_ALLOWED_EVIDENCE = {_KUNA_STATIC, _KUNA_INCONCLUSIVE, _KUNA_NOT_ANALYSED}
 _KUNA_FORBIDDEN_PROMOTION = {"VERIFIED_DIFFERENTIAL", "VERIFIED_RUNTIME"}
+
+
+def _input_settle_seconds(root: Path) -> float:
+    settle = 18.0
+    config = root / "scripts" / "config.ini"
+    if config.is_file():
+        settings = configparser.ConfigParser(inline_comment_prefixes=("#", ";"), interpolation=None)
+        settings.read(config)
+        if settings.has_option("input", "settle"):
+            settle = settings.getfloat("input", "settle")
+    return settle
+
+
+LIVE_SOAK_SECONDS = 90
+
+
+def default_live_seconds(root: Path) -> int:
+    """Seconds per level for the live leg: a 60-120 s soak, never just the settle.
+
+    scripts/config.ini holds the input settle delay (18 s today: lldb start plus the
+    level load) and the scripted plan.  A 30 s window only reached gameplay and
+    missed two live crashes, so the live leg holds each level for a 90 s soak
+    (LIVE_SOAK_SECONDS) — inside the 60-120 s band — unless --live-seconds says
+    otherwise.  scripts/live_levels_check.py warns when --seconds <= settle + 10.
+    """
+    return max(int(_input_settle_seconds(root)) + 20, LIVE_SOAK_SECONDS)
+
+
+LIVE_LEVELS_DEFAULT = "1-14"
+
+
+def live_level_count(spec: str) -> int:
+    count = 0
+    for item in str(spec).replace(" ", ",").split(","):
+        if not item:
+            continue
+        if "-" in item:
+            first, last = item.split("-", 1)
+            count += max(0, int(last) - int(first) + 1)
+        else:
+            count += 1
+    return max(count, 1)
+
+
+def default_live_timeout(root: Path, seconds: int, levels: str) -> int:
+    """Total seconds the sweep may take: two runs per level (hybrid + control) plus boot."""
+    per_level = 2 * (seconds + int(_input_settle_seconds(root)) + 60)
+    return max(900, live_level_count(levels) * per_level)
+
+
+def live_gate_command(levels: str) -> str:
+    return ("python3 tools/igi_verify.py --strict --scope live --live-levels "
+            f"{levels} --base-ref origin/develop --exe \"$IGI_EXE\" --igi1 build/igi1")
+
+
+def live_level_table(rows: list[dict]) -> list[dict]:
+    """One row per level: levels, gameplay start, hybrid vs original, verdict."""
+    table = []
+    for row in rows:
+        hybrid = row.get("hybrid") or {}
+        control = row.get("control")
+        table.append({
+            "level": row.get("level"),
+            "terrain_hmp": row.get("terrain_hmp"),
+            "hybrid_status": hybrid.get("status"),
+            "hybrid_gameplay_started": bool(hybrid.get("gameplay_started")),
+            "hybrid_mode_verified": bool(hybrid.get("mode_verified")),
+            "hybrid_log_faults": hybrid.get("log_faults", []),
+            "control_status": (control or {}).get("status"),
+            "control_gameplay_started": (bool(control.get("gameplay_started"))
+                                         if control else None),
+            "verdict": row.get("verdict"),
+            "reason": row.get("reason"),
+        })
+    return table
+
+
+def render_live_level_table(table: list[dict]) -> str:
+    lines = [
+        f"{'Level':<6}{'Terrain.HMP':<13}{'Hybrid':<10}{'Gameplay':<10}"
+        f"{'Original':<10}{'Gameplay':<10}{'Verdict':<8}Detail"
+    ]
+    lines.append("-" * 78)
+    for row in table:
+        control_gameplay = row["control_gameplay_started"]
+        lines.append(
+            f"{row['level']!s:<6}{'yes' if row['terrain_hmp'] else 'no':<13}"
+            f"{(row['hybrid_status'] or '-'):<10}"
+            f"{'yes' if row['hybrid_gameplay_started'] else 'no':<10}"
+            f"{(row['control_status'] or '-'):<10}"
+            f"{'-' if control_gameplay is None else ('yes' if control_gameplay else 'no'):<10}"
+            f"{(row['verdict'] or '-'):<8}{row['reason'] or ''}"
+        )
+    return "\n".join(lines)
+
+
+def check_live_hybrid(root: Path, exe: str | None, igi1: str | None, exe_ok: bool,
+                      igi1_ok: bool, report_dir: Path, levels: str = LIVE_LEVELS_DEFAULT,
+                      seconds: int | None = None, timeout: int | None = None):
+    """Boot the built igi1 in hybrid mode and require every level to reach gameplay.
+
+    The static checks cannot see a tree that compiles and passes every ledger check
+    but dies in the hybrid boot: TaskType_New (2026-12-24) passed the static gate and
+    crashed every level before the loading screen. This leg drives the built binary
+    through scripts/live_levels_check.py (which wraps scripts/igi_live_run_testing.py)
+    for the requested levels and passes only when every level reached gameplay in
+    hybrid mode. A missing executable, binary, game data or report is never a skip:
+    the leg exists to be run where IGI.EXE lives, and without its inputs it records an
+    UNMET required gate requirement that fails closed (BLOCKED, exit 2), never PASS.
+
+    What it covers: the levels named by --live-levels (all fourteen levels by default),
+    each booted in hybrid mode for a 90 s soak (LIVE_SOAK_SECONDS, inside the 60-120 s
+    band) so the whole scripted input plan is delivered and late crashes surface; any
+    crash, fatal dispatch, scratch exhaustion or non-gameplay end is a FAIL. The
+    per-level verdict table (level, gameplay start, hybrid vs original control, log
+    scan, verdict) is attached to the check evidence and to the gate report's
+    `live_gate` block.
+    """
+    if seconds is None:
+        seconds = default_live_seconds(root)
+    if timeout is None:
+        timeout = default_live_timeout(root, seconds, levels)
+    script = root / "scripts" / "live_levels_check.py"
+    harness = root / "scripts" / "igi_live_run_testing.py"
+    title = "Live hybrid boot: every checked level reaches gameplay"
+    missing = []
+    if not exe_ok or not exe:
+        missing.append("verified retail IGI.EXE")
+    if not igi1_ok or not igi1:
+        missing.append("built igi1 (C11 host)")
+    if not script.is_file():
+        missing.append("scripts/live_levels_check.py")
+    if not harness.is_file():
+        missing.append("scripts/igi_live_run_testing.py")
+    if missing:
+        # BLOCKED is the gate's word for an input that is not on this machine, and it is
+        # never a pass: compute_verdict exits 2 for it. The requirement is still recorded
+        # as UNMET so a static-scope PASS can never be read as a live-gate pass.
+        return make_check(
+            "live-hybrid", title, BLOCKED,
+            detail=("LIVE GATE REQUIREMENT UNMET: live-hybrid leg not run; "
+                    "required input unavailable: " + ", ".join(missing)),
+            needed_input=(
+                "Run the live scope where the retail game lives: provide IGI_EXE and a built "
+                "build/igi1 (cmake -DIGI_EXE=<exe> && cmake --build), with scripts/config.ini "
+                "pointing at the game data. This leg is never a skip: without the input the "
+                "gate exits BLOCKED (2) and never PASS. Required pre-merge command: "
+                + live_gate_command(str(levels))
+            ),
+            evidence={"gate_requirement": True, "requirement_met": False,
+                      "pre_merge_command": live_gate_command(str(levels)),
+                      "exe_ok": exe_ok, "igi1_ok": igi1_ok, "levels": str(levels),
+                      "script": str(script), "harness": str(harness)},
+        )
+
+    out_dir = report_dir / "live-hybrid"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    report_path = out_dir / "live-levels-report.json"
+    if report_path.exists():
+        report_path.unlink()
+    game_dir = Path(exe).resolve().parent
+    cmd = [
+        sys.executable, str(script),
+        "--levels", str(levels),
+        "--seconds", str(seconds),
+        "--binary", str(igi1),
+        "--game-dir", str(game_dir),
+        "--out-dir", str(out_dir),
+        "--label", "igi-verify-live-hybrid",
+    ]
+    log_path = out_dir / "live-hybrid.log"
+    try:
+        proc = subprocess.run(cmd, cwd=str(root), capture_output=True, text=True,
+                              timeout=timeout, env=dict(os.environ))
+        rc = proc.returncode
+        output = (proc.stdout or "") + "\n" + (proc.stderr or "")
+    except subprocess.TimeoutExpired as exc:
+        rc = -1
+        output = f"live-hybrid timed out after {timeout}s: {exc}"
+    log_path.write_text(output[-200000:], errors="replace")
+
+    report = None
+    if report_path.is_file():
+        try:
+            report = json.loads(report_path.read_text())
+        except json.JSONDecodeError:
+            report = None
+    rows = (report or {}).get("levels") or []
+    table = live_level_table(rows)
+    table_text = render_live_level_table(table)
+    evidence = {
+        "gate_requirement": True,
+        "requirement_met": False,
+        "levels": str(levels),
+        "seconds": seconds,
+        "timeout": timeout,
+        "command": cmd,
+        "rc": rc,
+        "log": str(log_path),
+        "report": str(report_path) if report_path.is_file() else None,
+        "table": table,
+        "table_text": table_text,
+        "levels_checked": len(table),
+        "gameplay_started_levels": [row["level"] for row in table
+                                    if row["hybrid_gameplay_started"]],
+        "output_tail": output.strip().splitlines()[-15:],
+    }
+    if rc == -1:
+        return make_check("live-hybrid", title, FAIL,
+                          detail=f"live-hybrid timed out after {timeout}s (log {log_path})",
+                          evidence=evidence)
+    if not rows:
+        return make_check("live-hybrid", title, FAIL,
+                          detail=("live-hybrid produced no per-level report (rc="
+                                  f"{rc}); see {log_path}"),
+                          evidence=evidence)
+    failed = [row for row in table if row["verdict"] != "PASS"]
+    if rc != 0 or failed:
+        first = failed[0] if failed else table[0]
+        evidence["failed_levels"] = [row["level"] for row in failed]
+        return make_check(
+            "live-hybrid", title, FAIL,
+            detail=(f"live-hybrid did not reach gameplay on level {first['level']}: "
+                    f"{first['verdict']} - {first['reason']} (rc={rc}, log {log_path})"),
+            evidence=evidence,
+        )
+    evidence["requirement_met"] = True
+    return make_check(
+        "live-hybrid", title, PASS,
+        detail=(f"live-hybrid reached gameplay on {len(table)} level(s) {levels} "
+                f"({seconds}s each, report {report_path})"),
+        evidence=evidence,
+    )
+
+
+def live_gate_record(root: Path, live_check: dict | None, *, levels: str, scope: str) -> dict:
+    """Top-level record of whether the required live-hybrid gate ran and passed.
+
+    A static-scope run does not execute the live leg, so it records an UNMET required
+    gate requirement instead of remaining silent: a static PASS never claims the live
+    gate passed, and the exact pre-merge command is in the record.
+    """
+    command = live_gate_command(levels)
+    record = {
+        "required": True,
+        "enforcement": "required",
+        "scope": scope,
+        "levels": str(levels),
+        "pre_merge_command": command,
+        "gate_passed": False,
+        "ran": False,
+    }
+    if live_check is None:
+        record.update({
+            "status": "UNMET",
+            "detail": ("LIVE GATE REQUIREMENT UNMET: --scope static does not run the "
+                       "live-hybrid 14-level sweep; this verdict covers the static checks "
+                       "only and is not a live-gate pass."),
+        })
+        return record
+    evidence = live_check.get("evidence") or {}
+    record["ran"] = bool(evidence.get("table"))
+    record["status"] = live_check.get("status")
+    record["gate_passed"] = live_check.get("status") == PASS
+    record["detail"] = live_check.get("detail", "")
+    record["table"] = evidence.get("table") or []
+    record["table_text"] = evidence.get("table_text", "")
+    record["report"] = evidence.get("report")
+    if not record["gate_passed"] and live_check.get("status") == BLOCKED:
+        record["status"] = "UNMET"
+    return record
 
 
 def check_kuna_evidence(root: Path, export_dir: str | None = None):
@@ -3510,7 +4086,7 @@ def skip_verdict(counts: dict[str, int], causes: list[tuple[str, int]] | None = 
     return counts["unrecorded"] == 0, sentence
 
 
-def run_pytest(root: Path, targets: list[str], report_dir: Path, extra_args=None, timeout=3600):
+def run_pytest(root: Path, targets: list[str], report_dir: Path, extra_args=None, timeout=7200):
     report_dir.mkdir(parents=True, exist_ok=True)
     junit_path = report_dir / "junit.xml"
     log_path = report_dir / "pytest_output.log"
@@ -3550,13 +4126,14 @@ def read_json_ledgers(root: Path):
 
 
 def check_differential(root: Path, exe_ok: bool, igi1_ok: bool,
-                       explicit_targets: list[str] | None, report_dir: Path):
+                       explicit_targets: list[str] | None, report_dir: Path,
+                       timeout: int = 7200):
     """Run the real differential suite, or report BLOCKED with the exact input."""
     if explicit_targets:
         # Hermmetic / selected run: execute exactly these pytest targets (real
         # subprocess) regardless of exe preflight.  Used by the gate self-tests
         # and focused re-runs; the gate still fails closed on any failure.
-        parsed = run_pytest(root, explicit_targets, report_dir)
+        parsed = run_pytest(root, explicit_targets, report_dir, timeout=timeout)
         return _differential_status_from_parsed(parsed, live=True,
                                                 targets=explicit_targets, root=root)
 
@@ -3579,7 +4156,7 @@ def check_differential(root: Path, exe_ok: bool, igi1_ok: bool,
         )
 
     # Full default regression: the project's own test command.
-    parsed = run_pytest(root, ["tests"], report_dir)
+    parsed = run_pytest(root, ["tests"], report_dir, timeout=timeout)
     return _differential_status_from_parsed(parsed, live=True, targets=["tests"], root=root)
 
 
@@ -3774,7 +4351,9 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
              manifest_paths: list[Path] | None, pytest_targets: list[str] | None,
              report_path: Path | None, kuna_export_dir: str | None = None,
              scope: str = "all", base_ref: str | None = None,
-             tools_root: Path | None = None):
+             tools_root: Path | None = None,
+             live_levels: str = LIVE_LEVELS_DEFAULT, live_seconds: int | None = None,
+             live_timeout: int | None = None, pytest_timeout: int = 7200):
     root = root.resolve()
     report_dir = (report_path.parent if report_path else root / "build" / "reports")
     report_dir.mkdir(parents=True, exist_ok=True)
@@ -3794,6 +4373,10 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
         exe_check = check_exe(exe)
         igi1_check = check_igi1(igi1)
         checks.extend([exe_check, igi1_check])
+        # The identity and build checks resolve the paths (an explicit --exe/--igi1 or the
+        # discovered default); the live legs use the resolved path, not the raw argument.
+        exe = (exe_check.get("evidence") or {}).get("path") or exe
+        igi1 = (igi1_check.get("evidence") or {}).get("path") or igi1
 
     tree_check = check_tree(root, tools_root)
     manifest_check, rows = check_manifests(root, manifest_paths)
@@ -3811,21 +4394,32 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
         checks.append(check_zero_argument_tests(root))
         # The entry condition for required CI: a retail vector CI can replay without IGI.EXE.
         checks.append(check_golden_vectors(root, base_ref))
+        checks.append(check_live_state_trace(root))
         # Always included: without a base reference this check FAILS rather than
         # silently disappearing from the verdict.
         checks.append(check_native_safety(root, base_ref))
         # The complementary question, asked of the whole active set instead of the diff: a native that
         # was already live never had to prove itself, and a green gate could not see the gap.
         checks.append(check_active_native_tests(root, base_ref))
+        # An activation is where a wrong calling convention stops being academic.
+        checks.append(check_callee_cleanup(root, base_ref))
 
     if scope in ("live", "all"):
         exe_ok = exe_check["status"] == PASS
         igi1_ok = igi1_check["status"] == PASS
         checks.append(check_generated_sources(root, exe, tools_root))
-        diff_check = check_differential(root, exe_ok, igi1_ok, pytest_targets, report_dir)
+        diff_check = check_differential(root, exe_ok, igi1_ok, pytest_targets, report_dir,
+                                        timeout=pytest_timeout)
         evidence_check = check_manifest_retail_evidence(root, rows, run_started)
         checks.extend([evidence_check, diff_check])
         checks.append(check_kuna_evidence(root, kuna_export_dir))
+        live_check = check_live_hybrid(root, exe, igi1, exe_ok, igi1_ok, report_dir,
+                                      levels=live_levels, seconds=live_seconds,
+                                      timeout=live_timeout)
+        checks.append(live_check)
+    else:
+        live_check = None
+    live_gate = live_gate_record(root, live_check, levels=str(live_levels), scope=scope)
 
     specialists = specialist_status(root)
 
@@ -3861,10 +4455,13 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
             "unsupported": counts[UNSUPPORTED], "blocked": counts[BLOCKED],
             "not_implemented": counts[NOT_IMPLEMENTED], "total_checks": len(checks),
         },
+        "live_gate": live_gate,
         "note": (
             "SKIPPED/BLOCKED/UNSUPPORTED/NOT_IMPLEMENTED are never counted as passed. "
             "Exit 0 = all required checks passed; 1 = a check FAILED; 2 = verification "
-            "incomplete (required leg blocked/skipped)."
+            "incomplete (required leg blocked/skipped). The live_gate block records "
+            "whether the required live-hybrid level sweep ran and passed; UNMET means "
+            "the live gate was not run by this invocation and no merge may claim it."
         ),
         "checks": checks,
         "specialists": specialists,
@@ -3893,6 +4490,17 @@ def print_human(report: dict, report_path: Path):
             print(f"    {c['detail']}")
         if c["status"] in (BLOCKED, UNSUPPORTED, SKIPPED, NOT_IMPLEMENTED) and c.get("needed_input"):
             print(f"    REQUIRED INPUT: {c['needed_input']}")
+    print("-" * 78)
+    live_gate = report.get("live_gate") or {}
+    print(f"LIVE GATE (required): {live_gate.get('status', 'UNKNOWN')}")
+    if live_gate.get("detail"):
+        print(f"    {live_gate['detail']}")
+    if not live_gate.get("gate_passed") and live_gate.get("pre_merge_command"):
+        print(f"    REQUIRED PRE-MERGE STEP: {live_gate['pre_merge_command']}")
+    if live_gate.get("table_text"):
+        print("    Levels table (level, gameplay start, hybrid vs original, verdict):")
+        for line in live_gate["table_text"].splitlines():
+            print(f"    {line}")
     print("-" * 78)
     sp = report["specialists"]
     print("Specialist checks (reported separately; not counted as passed):")
@@ -3941,6 +4549,19 @@ def main(argv=None) -> int:
                               "verify_sources.py). The required job passes the base branch's tree so a "
                               "pull request cannot replace the tool that judges it."))
     parser.add_argument("--report", default=None, help="Write the JSON evidence report to this path.")
+    parser.add_argument("--live-levels", default=LIVE_LEVELS_DEFAULT,
+                        help=("Levels the live-hybrid check boots (scripts/live_levels_check.py "
+                              "syntax, e.g. 1-14 or 1,3,6); default: 1-14 (all levels)."))
+    parser.add_argument("--live-seconds", type=int, default=None,
+                        help=("Gameplay seconds per level for the live-hybrid check; default: the "
+                              "config's input settle plus 20 s, so the whole scripted plan is "
+                              "delivered."))
+    parser.add_argument("--live-timeout", type=int, default=None,
+                        help=("Total seconds the live-hybrid sweep may take before it fails; "
+                              "default: scaled from the level count and per-level seconds."))
+    parser.add_argument("--pytest-timeout", type=int, default=7200,
+                        help=("Seconds the differential pytest leg may run before it reports "
+                              "BLOCKED; default 7200 (the quiet-box suite is about 2185 s)."))
     parser.add_argument("--kuna-export-dir", default=None,
                         help="Optional owner/local completed Kuna project export directory for raw artifact byte reverification; UNSUPPORTED depth when absent.")
     args = parser.parse_args(argv)
@@ -3956,6 +4577,9 @@ def main(argv=None) -> int:
             report_path=report_path, kuna_export_dir=args.kuna_export_dir,
             scope=args.scope, base_ref=args.base_ref,
             tools_root=Path(args.tools_root).resolve() if args.tools_root else None,
+            live_levels=args.live_levels, live_seconds=args.live_seconds,
+            live_timeout=args.live_timeout,
+            pytest_timeout=args.pytest_timeout,
         )
         return exit_code
     except SystemExit:

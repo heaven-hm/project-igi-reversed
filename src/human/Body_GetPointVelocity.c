@@ -17,32 +17,30 @@
 
 void Body_GetPointVelocity(float * floatPtr, Body * body, const float * floatPtr2)
 {
-  float * out = (float *)igi_ptr((uintptr_t)(floatPtr));
-  int32_t valueB = (int32_t)igi_guest_addr((const void *)(body));
-  float * param = (float *)igi_ptr((uintptr_t)(floatPtr2));
-  float floatValue1;
-  float floatValue2;
-  float floatValue3;
-  float floatValue4;
-  float floatValue5;
-  float floatValue6;
-  float floatValue7;
-  float floatValue8;
-
-  floatValue1 = param[2];
-  floatValue2 = *(float *)(valueB + 0x48);
-  floatValue3 = *(float *)(valueB + 0x50);
-  floatValue4 = *param;
-  floatValue5 = *(float *)(valueB + 0x48);
-  floatValue6 = param[1];
-  floatValue7 = *param;
-  floatValue8 = *(float *)(valueB + 0x4c);
-  *out = param[2] * *(float *)(valueB + 0x4c) - *(float *)(valueB + 0x50) * param[1];
-  out[1] = -(floatValue1 * floatValue2 - floatValue3 * floatValue4);
-  out[2] = floatValue5 * floatValue6 - floatValue7 * floatValue8;
-  *out = *(float *)(valueB + 0x18) + *out;
-  out[1] = *(float *)(valueB + 0x1c) + out[1];
-  out[2] = *(float *)(valueB + 0x20) + out[2];
+  rt_native_method_enter(0x004ECF80u, "Body_GetPointVelocity", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(body)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr2)));
+  uint8_t * out = (uint8_t *)igi_ptr((uintptr_t)floatPtr);
+  uint8_t * body_state = (uint8_t *)igi_ptr((uintptr_t)body);
+  uint8_t * param = (uint8_t *)igi_ptr((uintptr_t)floatPtr2);
+  __typeof__(0.0L) p0 = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)param));
+  __typeof__(0.0L) p1 = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(param + 4)));
+  __typeof__(0.0L) p2 = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(param + 8)));
+  __typeof__(0.0L) w0 = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(body_state + 0x48)));
+  __typeof__(0.0L) w1 = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(body_state + 0x4c)));
+  __typeof__(0.0L) w2 = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(body_state + 0x50)));
+  __typeof__(0.0L) cross_x = p2 * w1 - w2 * p1;
+  __typeof__(0.0L) cross_y = -(p2 * w0 - w2 * p0);
+  __typeof__(0.0L) cross_z = w0 * p1 - p0 * w1;
+  uint32_t cross_x_bits = igi_float_bits(cross_x);
+  uint32_t cross_y_bits = igi_float_bits(cross_y);
+  uint32_t cross_z_bits = igi_float_bits(cross_z);
+  *(uint32_t *)igi_ptr((uintptr_t)out) = igi_float_bits(
+      (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(body_state + 0x18))) +
+      (__typeof__(0.0L))igi_bits_float(cross_x_bits));
+  *(uint32_t *)igi_ptr((uintptr_t)(out + 4)) = igi_float_bits(
+      (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(body_state + 0x1c))) +
+      (__typeof__(0.0L))igi_bits_float(cross_y_bits));
+  *(uint32_t *)igi_ptr((uintptr_t)(out + 8)) = igi_float_bits(
+      (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(body_state + 0x20))) +
+      (__typeof__(0.0L))igi_bits_float(cross_z_bits));
   return;
-
 }

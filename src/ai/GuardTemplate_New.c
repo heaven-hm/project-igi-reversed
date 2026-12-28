@@ -32,8 +32,8 @@ GuardTemplate * GuardTemplate_New(GuardTemplate * guardTemplate, Task * task2)
   alloc[5] = parent;
   alloc[1] = 0;
   *alloc = 0;
-  alloc[2] = alloc + 3;
-  alloc[4] = alloc + 2;
+  alloc[2] = (uint32_t)igi_guest_addr((const void *)(alloc + 3));
+  alloc[4] = (uint32_t)igi_guest_addr((const void *)(alloc + 2));
   alloc[3] = 0;
   if (parent != 0) {
     List_AddTail(((List *)igi_ptr((uintptr_t)((parent + 8)))), ((Node *)igi_ptr((uintptr_t)((alloc)))));

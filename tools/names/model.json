@@ -1,0 +1,173 @@
+{
+  "module": "model",
+  "functions": {
+    "Model_SetDir": {
+      "address": "004CFBD0",
+      "locals": [
+        {
+          "index": 0,
+          "original": "direction",
+          "type": "const char *",
+          "name": "path"
+        },
+        {
+          "index": 1,
+          "original": "destination",
+          "type": "char *",
+          "name": "destination"
+        },
+        {
+          "index": 2,
+          "original": "pathIndex",
+          "type": "uint32_t",
+          "name": "index"
+        }
+      ],
+      "body_digest": "09f77f7a7f7c99af1b6ed9abbc998d5f8d013a30b958bd156b23310a15452c90"
+    },
+    "Model_SetAnimDir": {
+      "address": "004CFC00",
+      "locals": [
+        {
+          "index": 0,
+          "original": "direction",
+          "type": "const char *",
+          "name": "path"
+        },
+        {
+          "index": 1,
+          "original": "destination",
+          "type": "char *",
+          "name": "destination"
+        },
+        {
+          "index": 2,
+          "original": "pathIndex",
+          "type": "uint32_t",
+          "name": "index"
+        }
+      ],
+      "body_digest": "681cfae904c8a2b8fa16a8b558be7754a1880d6e740072057ffb6b7d0e6120e5"
+    },
+    "Model_GetPoint": {
+      "address": "00414E20",
+      "locals": [
+        {
+          "index": 3,
+          "original": "charValue1",
+          "type": "char",
+          "name": "type_matches"
+        }
+      ],
+      "body_digest": "1465f1d39ecf3a6ae0677a6ec1fdfc8c4ab701e50a59b6499d0d5d9e0dfe49f7",
+      "parameters": [
+        {
+          "index": 2,
+          "original": "intValue",
+          "type": "int",
+          "name": "vertex_index"
+        }
+      ]
+    },
+    "Model_GetLocalPoint": {
+      "address": "00414ED0",
+      "locals": [
+        {
+          "index": 3,
+          "original": "charValue1",
+          "type": "char",
+          "name": "type_matches"
+        }
+      ],
+      "body_digest": "688f000721d73bf863e6354238bb324a15b5d75a157848a77481115f877206ac",
+      "parameters": [
+        {
+          "index": 2,
+          "original": "intValue",
+          "type": "int",
+          "name": "vertex_index"
+        }
+      ]
+    },
+    "Model_GetBonePoint": {
+      "address": "00414F40",
+      "locals": [
+        {
+          "index": 3,
+          "original": "name",
+          "type": "uint32_t",
+          "name": "bone_name"
+        },
+        {
+          "index": 4,
+          "original": "charValue1",
+          "type": "char",
+          "name": "type_matches"
+        },
+        {
+          "index": 6,
+          "original": "find",
+          "type": "uint32_t *",
+          "name": "model_file"
+        },
+        {
+          "index": 7,
+          "original": "vertexCount",
+          "type": "int32_t",
+          "name": "vertex_count"
+        }
+      ],
+      "body_digest": "0b1fc903a3042f435ce4c7dea2d59b87bafe68d7d2f2ac6bdbe469773824f6a5",
+      "parameters": [
+        {
+          "index": 2,
+          "original": "intValue",
+          "type": "int",
+          "name": "vertex_index"
+        },
+        {
+          "index": 3,
+          "original": "text",
+          "type": "const char *",
+          "name": "bone_name_in"
+        }
+      ]
+    },
+    "Model_Init": {
+      "address": "004CEEB0",
+      "locals": [
+        {
+          "index": 0,
+          "original": "intValue1",
+          "type": "int32_t",
+          "name": "word_count"
+        }
+      ],
+      "body_digest": "1838db9ebecf11140a55fa6f278ae877133267e904debf297f5fda32d0a8aab9"
+    },
+    "Model_Shutdown": {
+      "address": "004CEF40",
+      "locals": [
+        {
+          "index": 0,
+          "original": "intValue1",
+          "type": "int32_t",
+          "name": "next_file"
+        },
+        {
+          "index": 1,
+          "original": "intValue2",
+          "type": "int32_t",
+          "name": "current_file"
+        },
+        {
+          "index": 2,
+          "original": "intValue3",
+          "type": "int32_t",
+          "name": "following_file"
+        }
+      ],
+      "body_digest": "3e5c4b07e3c22ef097f5a712ad522285f8b76c6dd1f0d9c84180073e4e1344e5"
+    }
+  }
+}

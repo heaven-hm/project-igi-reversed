@@ -3,7 +3,7 @@
  *
  * Name      : Iff_FindNextChunk
  * Module    : iff
- * Signature : IffNode * Iff_FindNextChunk(IffNode * iffNode, int intValue)
+ * Signature : IffNode * Iff_FindNextChunk(IffNode * iffNode, int wanted_id)
  * Evidence  : CFG gate PASS, structural score 1.0, confidence 5/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -15,33 +15,33 @@
  */
 #include "iff.h"
 
-IffNode * Iff_FindNextChunk(IffNode * iffNode, int intValue)
+IffNode * Iff_FindNextChunk(IffNode * iffNode, int wanted_id)
 {
-  int32_t * num = (int32_t *)igi_ptr((uintptr_t)(iffNode));
-  int32_t itemId = (int32_t)(intValue);
-  int32_t intValue1;
-  int32_t * ptrVal2;
-
-  if (num == (int32_t *)0x0) {
-    return (IffNode *)((int32_t *)0x0);
+  rt_native_method_enter(0x00517980u, "Iff_FindNextChunk", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(iffNode)), (uint64_t)(uint32_t)(wanted_id));
+  int32_t node_address = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((iffNode)))));
+  int32_t chunk_id = (int32_t)wanted_id;
+  if (node_address == 0) {
+    return (IffNode *)0;
   }
-  do {
-    ptrVal2 = ((int32_t *)igi_ptr((uintptr_t)(*num)));
-    if (ptrVal2 == (int32_t *)0x0) {
-      if (((int32_t *)igi_ptr((uintptr_t)(num[1]))) == (int32_t *)0x0) {
-        return (IffNode *)((int32_t *)0x0);
+  for (;;) {
+    uint32_t candidate = *((uint32_t *)igi_ptr((uintptr_t)(node_address)));
+    if (candidate == 0) {
+      uint32_t parent_address = *((uint32_t *)igi_ptr((uintptr_t)((node_address + 4))));
+      if (parent_address == 0) {
+        return (IffNode *)0;
       }
-      intValue1 = *((int32_t *)igi_ptr((uintptr_t)(num[1])));
-      if (intValue1 == 0) {
-        return (IffNode *)((int32_t *)0x0);
+      uint32_t parent_next = *((uint32_t *)igi_ptr((uintptr_t)(parent_address)));
+      if (parent_next == 0) {
+        return (IffNode *)0;
       }
-      ptrVal2 = *((int32_t **)igi_ptr((uintptr_t)((intValue1 + 8))));
+      candidate = *((uint32_t *)igi_ptr((uintptr_t)((parent_next + 8))));
     }
-    if (ptrVal2 == (int32_t *)0x0) {
-      return (IffNode *)((int32_t *)0x0);
+    if (candidate == 0) {
+      return (IffNode *)0;
     }
-    num = ptrVal2;
-  } while (ptrVal2[4] != itemId);
-  return (IffNode *)(ptrVal2);
-
+    if ((int32_t)*((uint32_t *)igi_ptr((uintptr_t)((candidate + 0x10)))) == chunk_id) {
+      return (IffNode *)igi_ptr((uintptr_t)(igi_guest_ptr(candidate)));
+    }
+    node_address = (int32_t)candidate;
+  }
 }

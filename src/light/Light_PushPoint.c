@@ -3,7 +3,7 @@
  *
  * Name      : Light_PushPoint
  * Module    : light
- * Signature : void Light_PushPoint(const Vec3d * pos, const Vec3f * vec3F, float floatValue)
+ * Signature : void Light_PushPoint(const Vec3d * position_in, const Vec3f * color_in, float range_in)
  * Evidence  : CFG gate FAIL, structural score 1.0, confidence 4/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -15,31 +15,29 @@
  */
 #include "light.h"
 
-void Light_PushPoint(const Vec3d * pos, const Vec3f * vec3F, float floatValue)
+void Light_PushPoint(const Vec3d * position_in, const Vec3f * color_in, float range_in)
 {
-  uint32_t * position = (uint32_t *)igi_ptr((uintptr_t)(pos));
-  uint32_t * color = (uint32_t *)igi_ptr((uintptr_t)(vec3F));
-  uint32_t range = (uint32_t)(floatValue);
-  int32_t entryOffset;
-  int32_t intValue2;
-  uint32_t * uintPtr3;
+  rt_native_method_enter(0x004DA8D0u, "Light_PushPoint", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(position_in)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(color_in)), (uint64_t)(uint32_t)(range_in));
+  const uint32_t * position = (const uint32_t *)igi_ptr((uintptr_t)(position_in));
+  const uint32_t * color = (const uint32_t *)igi_ptr((uintptr_t)(color_in));
+  uint32_t range_bits;
+  int32_t entry_offset;
+  uint32_t word_index;
 
+  range_bits = igi_float_bits(range_in);
   globalData_00b03f90 = globalData_00b03f90 + 1;
   if ((globalData_00b04260 < 10) && (globalData_00b03f90 < 0x18)) {
-    entryOffset = globalData_00b04260 * 0x28;
+    entry_offset = globalData_00b04260 * 0x28;
     (&globalData_00b04200)[globalData_00b03df0] = globalData_00b04260 + 0x10000;
     globalData_00b03df0 = globalData_00b03df0 + 1;
     globalData_00b04260 = globalData_00b04260 + 1;
-    uintPtr3 = (uint32_t *)(&globalData_00b03e00 + entryOffset);
-    for (intValue2 = 6; intValue2 != 0; intValue2 = intValue2 + -1) {
-      *uintPtr3 = *position;
-      position = position + 1;
-      uintPtr3 = uintPtr3 + 1;
+    for (word_index = 0; word_index < 6; word_index = word_index + 1) {
+      *(uint32_t *)((char *)&globalData_00b03e00 + entry_offset + word_index * 4) = position[word_index];
     }
-    *(uint32_t *)(&globalData_00b03e18 + entryOffset) = *color;
-    *(uint32_t *)(&globalData_00b03e1c + entryOffset) = color[1];
-    *(uint32_t *)(&globalData_00b03e20 + entryOffset) = color[2];
-    *(uint32_t *)(&globalData_00b03e24 + entryOffset) = range;
+    *(uint32_t *)((char *)&globalData_00b03e18 + entry_offset) = color[0];
+    *(uint32_t *)((char *)&globalData_00b03e1c + entry_offset) = color[1];
+    *(uint32_t *)((char *)&globalData_00b03e20 + entry_offset) = color[2];
+    *(uint32_t *)((char *)&globalData_00b03e24 + entry_offset) = range_bits;
   }
   return;
 

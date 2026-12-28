@@ -38,9 +38,21 @@ uint32_t heap_high_water_mark(void);
 void mem_state_save(void *buf);
 void mem_state_restore(const void *buf);
 
-/* Scratch allocator for host-owned guest structures that live forever. */
+/* Scratch arena for guest-visible call temporaries, scoped by the dispatch
+ * trampoline to the recovered C11 call that allocated them. */
 uint32_t scratch_alloc(uint32_t size, uint32_t align);
-uint32_t scratch_strdup(const char *s);
+uint32_t scratch_top_address(void);
+/* Highest address the scratch arena reached since the last scratch_peak_reset(). */
+uint32_t scratch_peak_address(void);
+void scratch_peak_reset(uint32_t mark);
+/* Give back every call-scoped scratch block allocated since `mark`. Host-lifetime
+ * blocks made with scratch_alloc_permanent stay: a recovered body can trigger
+ * their creation through a nested shim call and must not reclaim them. */
+void scratch_release(uint32_t mark);
+/* Host-lifetime guest structures (COM vtables, driver strings, TIB) that outlive
+ * every recovered call. */
+uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align);
+uint32_t scratch_strdup_permanent(const char *s);
 
 /* Reserve/release a guest stack frame below the active function's entry esp.
  * Recovered C functions call this instead of using host local arrays when the
@@ -134,6 +146,8 @@ void rt_missing_import(Ctx *c, const char *name);
 /* Look up active recovered C11 metadata by guest address (NULL if unregistered). */
 const SrcFuncMeta *src_active_lookup(uint32_t addr);
 int src_is_active_addr(uint32_t addr);
+/* Retail address of a recovered symbol name, from symbols/symbols.tsv (0 if unknown). */
+uint32_t src_symbol_address(const char *function_name);
 
 /* Game data directory (contains IGI.exe and the game folders). */
 extern char g_game_dir[1024];

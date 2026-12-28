@@ -25,6 +25,25 @@ def test_marker_grants_only_the_tolerance_it_names() -> None:
     assert found and int(found.group(1)) == 11 and "9e262eafa" in found.group(2)
 
 
+def test_a_conflicted_page_is_rejected_before_it_is_compared(tmp_path: Path) -> None:
+    """A merge conflict would otherwise be read as ordinary markdown."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    page_name = coverage_consistency.PAGE.name
+    ledger_name = coverage_consistency.LEDGER.name
+    row = "| review ledger records (`functions[]`, 1 entries) | 1 |\n"
+    ledger = {"functions": [{"status": "VERIFIED"}]}
+    (docs / ledger_name).write_text(json.dumps(ledger))
+
+    (docs / page_name).write_text(row)
+    assert not coverage_consistency.check(tmp_path)
+
+    conflicted = "<<<<<<< HEAD\n" + row + "=======\n" + row + ">>>>>>> origin/develop\n"
+    (docs / page_name).write_text(conflicted)
+    problems = coverage_consistency.check(tmp_path)
+    assert problems and "conflict marker" in problems[0]
+
+
 def test_a_stale_ledger_row_fails_and_a_current_one_passes(tmp_path: Path) -> None:
     """The compared figure is the page's claim about the ledger, not about its inventory.
 
@@ -60,4 +79,11 @@ def test_mutation_verdicts_distinguish_comparison_from_native_absent() -> None:
     assert classify_failure("AssertionError: eax src=00000001 x86=00000002 mask=FFFFFFFF") == "COMPARED"
     assert classify_failure("memory @00B00200 differs\n src=00\n x86=01") == "COMPARED"
     assert classify_failure("KeyError: 'Symbol_Foo'") == "NO_COMPARISON"
+    # The `emu.diff` leg asserts on the whole result rather than on a per-field comparison, so its
+    # failure text carries neither an eax line nor a memory line: without these two markers a real
+    # DIFFERENT came back NO_COMPARISON and was scored as a wrong-reason red (7 of 12 mutants).
+    assert classify_failure(
+        "AssertionError: src vs recompiled: DiffResult(status='DIFFERENT', detail='eax')"
+    ) == "COMPARED"
+    assert classify_failure("DiffResult(status='DIFFERENT', detail='memory')") == "COMPARED"
     assert issubclass(NativeNotActive, AssertionError)

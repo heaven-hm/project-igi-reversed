@@ -17,21 +17,21 @@
 
 void File_Init(void)
 {
+  rt_native_method_enter(0x004B1200u, "File_Init", 0u);
   int32_t intValue1;
-  uint32_t * uintPtr2;
 
   Alias_Clear();
   globalData_0094396c = 1;
-  uintPtr2 = &globalData_009436b0;
-  for (intValue1 = 0xaf; intValue1 != 0; intValue1 = intValue1 + -1) {
-    *uintPtr2 = 0;
-    uintPtr2 = uintPtr2 + 1;
+  for (intValue1 = 0; intValue1 < 0xaf; intValue1 = intValue1 + 1) {
+    *((uint32_t *)igi_ptr((uintptr_t)((g_mem + 0x009436B0u + intValue1 * 4)))) = 0;
   }
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_00943a18))){(const void *)&(globalData_00943a18)}), 0, 0);
+  *(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x00943A18u))))) = (0);
   LocalDevice_Register();
   _globalData_00943988 = 0;
-  globalData_00943970 = &globalData_00943974;
-  _globalData_00943978 = &globalData_00943970;
+  uint32_t * loaded_list_sentinel = &globalData_00943974;
+  uint32_t * loaded_list_head = &globalData_00943970;
+  globalData_00943970 = igi_guest_addr(loaded_list_sentinel);
+  _globalData_00943978 = igi_guest_addr(loaded_list_head);
   _globalData_00943974 = 0;
   return;
 

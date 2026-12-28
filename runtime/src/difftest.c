@@ -31,15 +31,26 @@ extern void win32_difftest_reset_clock(void);
 
 /* Guest memory regions compared on every differential call:
  *   0. Scratch / TIB        : [0x00010000 .. 0x00400000)
- *   1. Image .data + .bss   : [0x00530000 .. 0x00C40000)
+ *   1. Image .data + .bss   : [0x00400000 .. 0x01000000)
  *   2. Caller stack         : [call_esp + 4 .. 0x01800000)
  *   3. Active guest heap    : [0x02000000 .. 0x03000000)
+ *
+ * Region 1 spans the whole image window rather than its .data+.bss span
+ * (0x00530000..0x00C40000): a fixture may place an object anywhere in the
+ * image range, and the restore must cover it or the src leg starts from what
+ * the retail leg wrote there. PROJ-6 measured a seed at 0x00C6xxxx surviving
+ * retail into the src leg (2026-12-24). The 12 MiB snapshot per leg is the cost
+ * of including every seeded address in both the restore and the comparison.
  */
-#define IMG_DATA_LO  0x00530000u
-#define IMG_DATA_HI  0x00C40000u
+#define IMG_DATA_LO  GUEST_IMAGE_BASE
+#define IMG_DATA_HI  GUEST_STACK_BASE
 #define HEAP_CMP_LO  GUEST_HEAP_BASE
 #define HEAP_CMP_HI  0x03000000u
 #define STACK_HI     (GUEST_STACK_BASE + GUEST_STACK_SIZE)
+/* Where CALL_SRC/DIFF build their synthetic call frame. Real captured states
+ * can hold pointers into the top pages of the live stack; moving the replay
+ * frame away from them keeps the frame from clobbering seeded live bytes. */
+static uint32_t g_call_stack_high = STACK_HI;
 
 /* Callee-saved register sentinels matching IGI-RE/tests/emu.py. */
 #define SENTINEL_EBX 0x0B0B0B0Bu
@@ -428,6 +439,8 @@ static int run_one_diff(Ctx *c, uint32_t addr, uint32_t ret_mask, int nargs, con
 
     /* 2. Restore identical pre-call state and run src/ C11 implementation. */
     restore_snap(&pre_snap);
+    uint32_t scratch_mark = scratch_top_address();
+    scratch_peak_reset(scratch_mark);
     win32_difftest_reset_clock();
     *c = c_entry;
     g_igi_src_native = 1;
@@ -435,6 +448,7 @@ static int run_one_diff(Ctx *c, uint32_t addr, uint32_t ret_mask, int nargs, con
     g_phase = 1;
     uint64_t r_src = rt_call_indirect(c, addr, esp, c->r[1], c->r[0]);
     Ctx c_src = *c;
+    uint32_t scratch_used = scratch_peak_address();
 
 #if !defined(_WIN32)
     fault_armed = 0;
@@ -492,9 +506,33 @@ static int run_one_diff(Ctx *c, uint32_t addr, uint32_t ret_mask, int nargs, con
         diffs++;
     }
 
-    diffs += diff_region(GUEST_SCRATCH_BASE, GUEST_IMAGE_BASE - GUEST_SCRATCH_BASE,
-                         oracle_snap.scratch, g_mem + GUEST_SCRATCH_BASE, pre_snap.scratch,
-                         &writes, detail, detail_cap);
+    /* The scratch arena is host-owned. A body that takes private temporaries from
+     * scratch_alloc leaves them where retail would have used its own stack (below
+     * caller_sp, outside this comparison), so the range the src leg allocated is
+     * not compared; the heap, the image data, the stack and every fixture-declared
+     * watch region still are. */
+    uint32_t exempt_lo = (scratch_mark + 3u) & ~3u;
+    uint32_t exempt_hi = scratch_used & ~3u;
+    if (exempt_lo < GUEST_SCRATCH_BASE)
+        exempt_lo = GUEST_SCRATCH_BASE;
+    if (exempt_hi > GUEST_IMAGE_BASE)
+        exempt_hi = GUEST_IMAGE_BASE;
+    if (exempt_hi <= exempt_lo) {
+        diffs += diff_region(GUEST_SCRATCH_BASE, GUEST_IMAGE_BASE - GUEST_SCRATCH_BASE,
+                             oracle_snap.scratch, g_mem + GUEST_SCRATCH_BASE, pre_snap.scratch,
+                             &writes, detail, detail_cap);
+    } else {
+        uint32_t low_len = exempt_lo - GUEST_SCRATCH_BASE;
+        uint32_t high_off = exempt_hi - GUEST_SCRATCH_BASE;
+        uint32_t high_len = GUEST_IMAGE_BASE - exempt_hi;
+        diffs += diff_region(GUEST_SCRATCH_BASE, low_len,
+                             oracle_snap.scratch, g_mem + GUEST_SCRATCH_BASE, pre_snap.scratch,
+                             &writes, detail, detail_cap);
+        diffs += diff_region(exempt_hi, high_len,
+                             oracle_snap.scratch + high_off, g_mem + exempt_hi,
+                             pre_snap.scratch + high_off,
+                             &writes, detail, detail_cap);
+    }
     diffs += diff_region(IMG_DATA_LO, IMG_DATA_HI - IMG_DATA_LO,
                          oracle_snap.data, g_mem + IMG_DATA_LO, pre_snap.data,
                          &writes, detail, detail_cap);
@@ -559,6 +597,11 @@ static int stdio_loop(Ctx *c)
                        m->addr, m->module, m->name, m->ret_mask, m->nargs, m->arg_is_ptr);
             }
             printf("END\n");
+            continue;
+        }
+        if (strcmp(line, "SCRATCHTOP") == 0) {
+            printf("VAL %08X\n", scratch_top_address());
+            fflush(stdout);
             continue;
         }
         if (strcmp(line, "RESET") == 0) {
@@ -660,6 +703,15 @@ static int stdio_loop(Ctx *c)
             printf("OK\n");
             continue;
         }
+        if (strncmp(line, "STACK_HI", 8) == 0 && (line[8] == ' ' || line[8] == '\0')) {
+            if (line[8] == ' ') {
+                uint32_t value = (uint32_t)strtoul(line + 9, NULL, 16);
+                if (value >= GUEST_STACK_BASE + 0x1000u && value <= STACK_HI)
+                    g_call_stack_high = value;
+            }
+            printf("VAL %08X\n", g_call_stack_high);
+            continue;
+        }
         if (strncmp(line, "CALL_SRC ", 9) == 0) {
             n_calls = 0;
             char *p = line + 9;
@@ -684,7 +736,7 @@ static int stdio_loop(Ctx *c)
             c_entry.r[5] = SENTINEL_EBP;
             c_entry.r[6] = SENTINEL_ESI;
             c_entry.r[7] = SENTINEL_EDI;
-            uint32_t esp = STACK_HI - 256u;
+            uint32_t esp = g_call_stack_high - 256u;
             for (int i = nargs - 1; i >= 0; i--) {
                 esp -= 4u;
                 WR32(esp, args[i]);

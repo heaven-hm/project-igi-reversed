@@ -110,6 +110,7 @@ jobs:
           required = [
               "tree",
               "pytest",
+              "pytest (windows-latest)",
               "strict-gate",
               "host-compile (ubuntu-latest)",
               "host-compile (windows-mingw64)",
@@ -233,7 +234,8 @@ jobs:
           set -euo pipefail
           mkdir -p build/reports
           set +e
-          python3 tools/igi_verify.py --strict --scope all --base-ref origin/develop \
+          python3 tools/igi_verify.py --strict --scope all --live-levels 1-14 \
+            --base-ref origin/develop \
             --exe "$IGI_EXE" --report build/reports/igi_verify_report.json
           rc=$?
           set -e

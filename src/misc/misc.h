@@ -14,7 +14,7 @@ extern "C" {
 #endif
 
 void Adpcm_Decode(const unsigned char * src, short * dst, int intValue, AdpcmState * adpcmState);
-uint32_t Adpcm_Init();
+uint32_t Adpcm_Init(uint16_t * state, uint16_t channels);
 void AeroPart_Init(AeroPart * aeroPart, float floatValue, float floatValue2, float floatValue3, float floatValue4, float floatValue5, float floatValue6, float floatValue7);
 void Alias_Clear(void);
 void Alias_Remove(const char *name);
@@ -159,7 +159,7 @@ void LineFilter_Draw(LineFilter * lineFilter);
 void LineFilter_DrawPrim(FilterPrim * filterPrim);
 uint32_t LineFilter_New();
 void LineFilter_Render(LineFilter * lineFilter);
-void LineFilter_SetLevel(LineFilter * lineFilter, float floatValue);
+void LineFilter_SetLevel(LineFilter * lineFilter, uint32_t level_bits);
 void LoadingScreen_Delete(LoadingScreen * loadingScreen);
 LoadingScreen * LoadingScreen_New(int intValue);
 void LoadingScreen_Step(LoadingScreen * loadingScreen, int intValue);
@@ -280,7 +280,7 @@ void SimBoneDynCubeObj_Shutdown(void);
 SimpointObj * SimpointObjContainer_Add(SimpointObjContainer * simpointObjContainer, uint16_t uint16Value, Vec3d * pos, Matrix * matrix2, Vec3f * vel);
 int32_t SimpointObjContainer_New();
 void SimpointObjContainer_Run(SimpointObjContainer * simpointObjContainer);
-uint32_t SimpointObjContainer_SetAutoDelete();
+void SimpointObjContainer_SetAutoDelete(int32_t container, uint8_t enabled);
 void Spas12_Close(void);
 void Spas12_Create(Gun * gun);
 void Spas12_Open(void);
@@ -325,7 +325,7 @@ void TexSet_Free(TexSet * texSet);
 TexSet * TexSet_Load(const char * text);
 uint32_t UseQuery_Consider();
 void VUMeter_Draw(VUMeter * vuMeter, float floatValue, float floatValue2, float floatValue3, float floatValue4, int intValue, int intValue2);
-void VUMeter_Init(VUMeter * vuMeter, int intValue, float floatValue);
+void VUMeter_Init(VUMeter * vuMeter, int intValue, uint32_t decay_bits);
 void VUMeter_Update(VUMeter * vuMeter, void * dataPtr);
 void ViewModules_Init(void);
 void ViewModules_Shutdown(void);

@@ -61,10 +61,10 @@ its own, so the figure is a claim about the review ledger and nothing else.
 | surface | VERIFIED |
 |---|---:|
 | this page | 10 |
-| review ledger records (`functions[]`, 1470 entries) | 67 |
-| review ledger `summary` block | 67 |
+| review ledger records (`functions[]`, 2631 entries) | 1239 |
+| review ledger `summary` block | 1239 |
 | this page, as last committed | 10 |
-| the page published on `origin/develop` | 15 |
+| the page published on `origin/develop` | 10 |
 
 ## Measured session
 
@@ -91,6 +91,26 @@ The session's failures, named rather than averaged away:
 - tests/test_coverage_consistency.py::test_published_verified_matches_the_ledger -- the page published VERIFIED 61 against the ledger's 64; this regeneration is that fix
 - tests/test_igi_verify_gate.py (4 checks) -- the base tree's own gate self-tests fail at origin/develop 1d4d960a5 with no diff involved, reproduced on a clean develop worktree: 4 failed, 58 passed
 - tests/test_native_mode.py::test_native_mode_boot_terminates_with_diagnostic -- native mode cannot execute AppMain_WinMain at 0048F530 (caller FDFDFD00), one function earlier than the AppContext_SetCountry refusal that test asserts
+
+## Four-measure coverage score
+
+The parallel coverage register (`tools/coverage_score_register.json`) scores
+every active native in scope on the owner's four measures: retail CFG block
+coverage, return-value coverage, the argument boundary matrix and fault-path
+parity. It is independent of the verification classes above and may only rise.
+
+- scope: 2656 active natives
+- aggregate mean minimum: 0.265321 (floor 0.265321)
+- natives at 1.0: 613
+- measurement commit: `be0ed974b6b070579b1c154f95d9782850c8ad0f`
+- fuzz sweep: 32 cases, seed `coverage-score/1`
+
+| measure | mean across scope |
+|---|---:|
+| argument_matrix | 0.515114 |
+| cfg_blocks | 0.833656 |
+| fault_parity | 0.340938 |
+| return_values | 0.774857 |
 
 ## Per-module coverage
 

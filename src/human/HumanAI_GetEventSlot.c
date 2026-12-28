@@ -17,9 +17,10 @@
 
 uint8_t HumanAI_GetEventSlot(void)
 {
-  if (globalData_0053c922 == -1) {
+  rt_native_method_enter(0x00450C80u, "HumanAI_GetEventSlot", 0u);
+  if (globalData_0053c922 == 0xFF) {
     globalData_0053c922 = TaskEvent_Alloc(0);
   }
-  return (uint8_t)(0);
+  return (uint8_t)(globalData_0053c922);
 
 }
