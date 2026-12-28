@@ -1015,7 +1015,8 @@ int main(int argc, char **argv)
            "render=%d resources=%d memory=%d audio=%d filter='%s' "
            "player=%d movement=%d physics=%d collision=%d animation=%d sample_hz=%g log_delay=%g native_methods=%d "
            "exclude='%s' inventory=%d inventory_file='%s' guest_calls_file='%s' "
-           "toolkit=%d overlay=%d overlay_key='%s' console=%d console_file='%s' console_key='%s'",
+           "toolkit=%d overlay=%d overlay_key='%s' console=%d console_file='%s' console_key='%s' "
+           "capture=%d capture_dir='%s' capture_key='%s'",
            g_rt_config.path[0] ? g_rt_config.path : "(defaults)", rt_config_exec_mode_name(),
            g_rt_config.log_enabled ? "on" : "off", rt_log_sev_name(g_rt_config.log_level),
            g_rt_config.native_calls, g_rt_config.guest_calls, g_rt_config.dispatch_log,
@@ -1027,7 +1028,8 @@ int main(int argc, char **argv)
            g_rt_config.native_methods, g_rt_config.exclude_filter, g_rt_config.inventory,
            g_rt_config.inventory_file, g_rt_config.guest_calls_file, g_rt_config.toolkit_enabled,
            g_rt_config.toolkit_overlay, g_rt_config.toolkit_overlay_key, g_rt_config.toolkit_console,
-           g_rt_config.toolkit_console_file, g_rt_config.toolkit_console_key);
+           g_rt_config.toolkit_console_file, g_rt_config.toolkit_console_key, g_rt_config.toolkit_capture,
+           g_rt_config.toolkit_capture_dir, g_rt_config.toolkit_capture_key);
     toolkit_init();
 
     mem_init();

@@ -7,6 +7,7 @@
 #include "igi_fixes.h"
 #include "render.h"
 #include "toolkit.h"
+#include "toolkit_png.h"
 
 #include <stdatomic.h>
 #include <stddef.h>
@@ -377,6 +378,36 @@ void render_begin_frame(void)
 }
 
 
+/* Reversed toolkit screenshot: the capture key armed a request, so read the
+ * framebuffer (glReadPixels returns it bottom-up, PNG stores top-down) and
+ * write a PNG into capture_dir. */
+static void toolkit_capture_frame(void)
+{
+    size_t stride = (size_t)fb_w * 4u;
+    uint8_t *pixels = malloc(stride * (size_t)fb_h);
+    uint8_t *top_down = malloc(stride * (size_t)fb_h);
+    char path[1200];
+    if (!pixels || !top_down) {
+        free(pixels);
+        free(top_down);
+        return;
+    }
+    glPixelStorei(GL_PACK_ALIGNMENT, 4);
+    glReadPixels(0, 0, fb_w, fb_h, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    for (int row = 0; row < fb_h; row++)
+        memcpy(top_down + (size_t)row * stride, pixels + (size_t)(fb_h - 1 - row) * stride, stride);
+    if (toolkit_capture_path(path, sizeof(path), g_frame_serial) != 0) {
+        rt_log_cat(RT_CAT_RENDER, RT_LOG_WARN, "toolkit-capture: cannot build a path in '%s'",
+                   g_rt_config.toolkit_capture_dir);
+    } else if (toolkit_png_write_rgba(path, top_down, fb_w, fb_h) != 0) {
+        rt_log_cat(RT_CAT_RENDER, RT_LOG_WARN, "toolkit-capture: cannot write %s", path);
+    } else {
+        rt_log_cat(RT_CAT_RENDER, RT_LOG_INFO, "toolkit-capture: wrote %s (%dx%d)", path, fb_w, fb_h);
+    }
+    free(top_down);
+    free(pixels);
+}
+
 /* IGI_SHOT=N: save every Nth presented frame as shot_<frame>.bmp (debugging aid); the
  * benchmark's screenshots go to bench_shot_<measured frame>.bmp. */
 static void maybe_screenshot(void)
@@ -388,6 +419,8 @@ static void maybe_screenshot(void)
         every = e ? atoi(e) : 0;
     }
     frame++;
+    if (toolkit_capture_take_request())
+        toolkit_capture_frame();
     int forced = g_trace_next_frame == 2;
     int bench_shot = bench_shot_due();
     const char *tick_shot = tick_test_shot_due();

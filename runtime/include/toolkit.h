@@ -81,4 +81,17 @@ int toolkit_overlay_format(const ToolkitOverlayFrame *frame,
  * format it.  `fps` is the renderer's measured frame rate. */
 int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS]);
 
+/* ---- screenshot capture -------------------------------------------------- *
+ * Off unless [toolkit] capture is on.  The capture key (default F12) only
+ * arms a request; the renderer reads the framebuffer with glReadPixels on the
+ * next presented frame and writes a PNG into capture_dir. */
+int toolkit_capture_enabled(void);
+int toolkit_capture_key_matches(const char *key_name);
+void toolkit_capture_request(void);
+/* Consume the armed request (1 when a screenshot is due, 0 otherwise). */
+int toolkit_capture_take_request(void);
+/* Next screenshot path: <capture_dir>/toolkit_<frame:06u>.png, creating the
+ * directory when it is missing.  Returns 0 on success and -1 on a bad path. */
+int toolkit_capture_path(char *buffer, size_t size, uint32_t frame_serial);
+
 #endif

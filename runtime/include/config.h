@@ -77,6 +77,9 @@ typedef struct RuntimeConfig {
     int toolkit_console;                /* run the command file ([toolkit] console) */
     char toolkit_console_file[1024];    /* command file executed at startup ([toolkit] console_file) */
     char toolkit_console_key[32];       /* key that re-runs the file ([toolkit] console_key; "" = F10) */
+    int toolkit_capture;                /* screenshot capture ([toolkit] capture) */
+    char toolkit_capture_dir[1024];     /* screenshot directory ([toolkit] capture_dir; "" = ".") */
+    char toolkit_capture_key[32];       /* screenshot key ([toolkit] capture_key; "" = F12) */
 } RuntimeConfig;
 
 extern RuntimeConfig g_rt_config;
