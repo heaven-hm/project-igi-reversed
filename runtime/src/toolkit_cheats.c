@@ -1,6 +1,7 @@
 /* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats. */
 #include "toolkit_cheats.h"
 #include "runtime.h"
+#include "../../src/weapon/weapon.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -157,12 +158,9 @@ void toolkit_cheats_note_player(uint32_t human)
     if (toolkit_weapon_armed) {
         toolkit_weapon_armed = 0;
         uint32_t ammo_list = human + TOOLKIT_CHEAT_AMMO_LIST_OFFSET;
-        Ctx *context = rt_current_ctx();
-        if (context && toolkit_guest_ok(ammo_list, 4u)) {
-            uint32_t arguments[3] = { ammo_list, (uint32_t)toolkit_weapon_id,
-                                      (uint32_t)toolkit_weapon_amount };
-            uint32_t result = guest_call(context, TOOLKIT_CHEAT_AMMO_ADD_FUNCTION, 3, arguments);
-            (void)result;
+        if (toolkit_guest_ok(ammo_list, 4u)) {
+            AmmoList_Add((AmmoList *)(uintptr_t)ammo_list, toolkit_weapon_id,
+                         toolkit_weapon_amount);
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                            "toolkit-cheat: weapon %d (+%d) given to entity %08X", toolkit_weapon_id,
                            toolkit_weapon_amount, human);

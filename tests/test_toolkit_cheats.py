@@ -59,22 +59,28 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 }
 
 static Ctx fake_context;
-static uint32_t last_call_address;
-static int last_call_argument_count;
-static uint32_t last_call_arguments[8];
+static void *last_ammo_list;
+static int last_weapon_id;
+static int last_weapon_amount;
+static int ammo_add_calls;
 
 Ctx *rt_current_ctx(void)
 {
     return &fake_context;
 }
 
-uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
+void AmmoList_Add(void *ammo_list, int weapon_id, int amount)
 {
-    (void)context;
-    last_call_address = function_address;
-    last_call_argument_count = argument_count;
-    for (int index = 0; index < argument_count && index < 8; index++)
-        last_call_arguments[index] = arguments[index];
+    last_ammo_list = ammo_list;
+    last_weapon_id = weapon_id;
+    last_weapon_amount = amount;
+    ammo_add_calls++;
+}
+
+uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
+                    const uint32_t *arguments)
+{
+    (void)context; (void)function_address; (void)argument_count; (void)arguments;
     return 0x77u;
 }
 
@@ -174,10 +180,10 @@ int main(void)
     check(toolkit_cheat_weapon_pending(), "weapon grant is armed");
     toolkit_cheats_note_player(human);
     check(!toolkit_cheat_weapon_pending(), "weapon grant applied once");
-    check(last_call_address == TOOLKIT_CHEAT_AMMO_ADD_FUNCTION, "AmmoList_Add is called");
-    check(last_call_argument_count == 3, "AmmoList_Add takes three arguments");
-    check(last_call_arguments[0] == human + TOOLKIT_CHEAT_AMMO_LIST_OFFSET, "ammo list is player + 0x340");
-    check(last_call_arguments[1] == 3u && last_call_arguments[2] == 90u, "weapon id and amount passed");
+    check(ammo_add_calls == 1, "AmmoList_Add is called once");
+    check((uint32_t)(uintptr_t)last_ammo_list == human + TOOLKIT_CHEAT_AMMO_LIST_OFFSET,
+          "ammo list is player + 0x340");
+    check(last_weapon_id == 3 && last_weapon_amount == 90, "weapon id and amount passed");
 
     /* Console command drives the cheat. */
     toolkit_cheats_reset();

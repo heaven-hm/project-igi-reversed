@@ -14,6 +14,7 @@
 #include "toolkit_console.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #define TOOLKIT_MENU_ROW_HEIGHT 25
@@ -183,10 +184,47 @@ void toolkit_menu_set_teleport_target(double x, double y, double z)
     toolkit_menu_teleport_valid = 1;
 }
 
+int toolkit_menu_set_teleport_text(const char *text)
+{
+    if (!text || !*text)
+        return 0;
+    char *end = NULL;
+    double coordinates[3];
+    for (int index = 0; index < 3; index++) {
+        coordinates[index] = strtod(text, &end);
+        if (end == text)
+            return 0;
+        text = end;
+    }
+    while (*text == ' ' || *text == '\t')
+        text++;
+    if (*text)
+        return 0;
+    toolkit_menu_set_teleport_target(coordinates[0], coordinates[1], coordinates[2]);
+    return 1;
+}
+
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount)
 {
     toolkit_menu_weapon_id = weapon_id;
     toolkit_menu_weapon_amount = amount > 0 ? amount : 1;
+}
+
+int toolkit_menu_cycle_slow_motion(void)
+{
+    int percent = toolkit_cheat_slow_percent() - TOOLKIT_MENU_SLOW_MOTION_STEP;
+    if (percent < TOOLKIT_CHEAT_SLOW_MIN)
+        percent = 100;
+    return toolkit_cheat_slow(percent);
+}
+
+void toolkit_menu_reset_mods(void)
+{
+    toolkit_cheats_reset();
+    toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
+    toolkit_menu_teleport_valid = 0;
+    toolkit_menu_weapon_id = 1;
+    toolkit_menu_weapon_amount = 100;
 }
 
 int toolkit_menu_run_action(int action_id)
@@ -200,6 +238,12 @@ int toolkit_menu_run_action(int action_id)
         return 1;
     case TOOLKIT_MENU_ACTION_WEAPON:
         toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
+        return 1;
+    case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
+        toolkit_menu_cycle_slow_motion();
+        return 1;
+    case TOOLKIT_MENU_ACTION_RESET:
+        toolkit_menu_reset_mods();
         return 1;
     case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
@@ -246,9 +290,11 @@ void toolkit_menu_define_default_pages(void)
     if (root) {
         toolkit_menu_add_toggle(root, "God Mode", TOOLKIT_MENU_TOGGLE_GOD);
         toolkit_menu_add_toggle(root, "Unlimited Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
-        toolkit_menu_add_toggle(root, "Slow Motion", TOOLKIT_MENU_TOGGLE_SLOW);
+        toolkit_menu_add_action(root, "Slow Motion", TOOLKIT_MENU_ACTION_SLOW_CYCLE);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
-        toolkit_menu_add_action(root, "Weapon", TOOLKIT_MENU_ACTION_WEAPON);
+        toolkit_menu_add_input(root, "Teleport Target", TOOLKIT_MENU_INPUT_TELEPORT);
+        toolkit_menu_add_action(root, "Weapon Spawn", TOOLKIT_MENU_ACTION_WEAPON);
+        toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
         toolkit_menu_add_action(root, "Debug Overlay", TOOLKIT_MENU_ACTION_OPEN_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);

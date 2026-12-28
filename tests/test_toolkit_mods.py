@@ -1,0 +1,216 @@
+"""Reversed Mods - the menu rows drive the recovered C gate functions.
+
+Each Reversed Mods row is mapped to the same gate the recovered game bodies
+read: ``igi_god_mode()`` (src/human/HumanPlayer_CheckDeath.c),
+``igi_unlimited_ammo()`` (src/human/HumanPlayer_WeaponReleaseRun.c),
+``igi_slow_ms()`` (src/qtask/Timer_GetMs.c) and ``igi_teleport_take()``
+(src/human/HumanPlayer_Update.c).  The harness compiles the runtime model and
+the recovered ``src/igi.h`` gate inline together, clicks each row through the
+model and asserts that the native-facing gate changed.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+HARNESS_SOURCE = r"""
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "runtime.h"
+#include "igi.h"
+#include "toolkit.h"
+#include "toolkit_cheats.h"
+#include "toolkit_console.h"
+#include "toolkit_menu.h"
+
+uint8_t *g_mem;
+uint32_t g_guest_mem_size;
+char g_game_dir[1024];
+
+void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
+{
+    (void)cat; (void)sev; (void)fmt;
+}
+
+void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
+{
+    (void)cat; (void)sev; (void)fmt;
+}
+
+/* toolkit_menu.c links the list fillers; this fixture never calls them. */
+int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS])
+{
+    (void)fps; (void)lines;
+    return 0;
+}
+
+int toolkit_console_scrollback_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int max_lines)
+{
+    (void)lines; (void)max_lines;
+    return 0;
+}
+
+int toolkit_console_submit_line(const char *line)
+{
+    (void)line;
+    return 0;
+}
+
+static Ctx fake_context;
+
+Ctx *rt_current_ctx(void)
+{
+    return &fake_context;
+}
+
+uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
+{
+    (void)context; (void)address; (void)argument_count; (void)arguments;
+    return 0;
+}
+
+void AmmoList_Add(AmmoList *ammo_list, int weapon_id, int amount)
+{
+    (void)ammo_list; (void)weapon_id; (void)amount;
+}
+
+static int failures;
+
+static void check(int condition, const char *what)
+{
+    if (!condition) {
+        printf("FAIL: %s\n", what);
+        failures++;
+    }
+}
+
+static const ToolkitMenuRow *row_for(ToolkitMenuScreen *screen, const char *label)
+{
+    for (int index = 0; index < screen->row_count; index++)
+        if (strcmp(screen->rows[index].label, label) == 0)
+            return &screen->rows[index];
+    return NULL;
+}
+
+static int click_row(ToolkitMenuScreen *screen, const char *label)
+{
+    const ToolkitMenuRow *row = row_for(screen, label);
+    if (!row)
+        return -1;
+    if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
+        return toolkit_menu_set_toggle(row->identifier, !toolkit_menu_toggle_value(row->identifier));
+    return toolkit_menu_run_action(row->identifier);
+}
+
+int main(void)
+{
+    g_guest_mem_size = 0x600000u;
+    g_mem = calloc(1, g_guest_mem_size);
+    if (!g_mem)
+        return 2;
+    toolkit_cheats_reset();
+    toolkit_menu_reset();
+    toolkit_menu_define_default_pages();
+    ToolkitMenuScreen *root = toolkit_menu_find_screen(TOOLKIT_MENU_ROOT_SCREEN_ID);
+    check(root != NULL, "root Reversed Mods page exists");
+
+    /* Every row the owner asked for is on the page, in order. */
+    static const char *const labels[] = {
+        "God Mode", "Unlimited Ammo", "Slow Motion", "Teleport",
+        "Teleport Target", "Weapon Spawn", "Reset All"
+    };
+    for (int index = 0; index < 7; index++) {
+        check(root && index < root->row_count &&
+                  strcmp(root->rows[index].label, labels[index]) == 0,
+              labels[index]);
+    }
+
+    /* Clicking the God Mode row flips the gate HumanPlayer_CheckDeath reads. */
+    check(igi_god_mode() == 0, "god mode starts off");
+    check(click_row(root, "God Mode") == 1 && igi_god_mode() == 1,
+          "God Mode row enables the igi_god_mode gate");
+    check(click_row(root, "God Mode") == 1 && igi_god_mode() == 0,
+          "God Mode row disables the igi_god_mode gate");
+
+    /* Clicking Unlimited Ammo flips the gate the weapon bodies read. */
+    check(igi_unlimited_ammo() == 0, "unlimited ammo starts off");
+    check(click_row(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 1,
+          "Unlimited Ammo row enables the igi_unlimited_ammo gate");
+    check(click_row(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 0,
+          "Unlimited Ammo row disables the igi_unlimited_ammo gate");
+
+    /* Clicking Slow Motion cycles 25..100 through the igi_slow_ms gate. */
+    check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");
+    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 750u,
+          "Slow Motion row selects 75%");
+    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 500u,
+          "Slow Motion row selects 50%");
+    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 250u,
+          "Slow Motion row selects 25%");
+    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 1000u,
+          "Slow Motion row wraps back to 100%");
+    click_row(root, "Slow Motion");
+    check(igi_slow_ms(1u) == 1u, "a slowed 1 ms tick still advances");
+
+    /* The Teleport Target row sets the coordinate; Teleport arms igi_teleport_take. */
+    check(toolkit_menu_set_teleport_text("40.5 12 -8.25") == 1,
+          "the Teleport Target text parses three coordinates");
+    check(click_row(root, "Teleport") == 1, "Teleport row runs");
+    double x = 0.0, y = 0.0, z = 0.0;
+    check(igi_teleport_take(&x, &y, &z) == 1, "Teleport row arms the igi_teleport_take gate");
+    check(x == 40.5 && y == 12.0 && z == -8.25,
+          "the teleport take carries the coordinate set from the menu");
+
+    /* Weapon Spawn arms the player grant. */
+    check(toolkit_cheat_weapon_pending() == 0, "no weapon grant is pending at start");
+    check(click_row(root, "Weapon Spawn") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Weapon Spawn row arms the grant");
+
+    /* Reset All returns every gate to stock. */
+    click_row(root, "God Mode");
+    click_row(root, "Unlimited Ammo");
+    click_row(root, "Slow Motion");
+    click_row(root, "Weapon Spawn");
+    check(click_row(root, "Reset All") == 1, "Reset All row runs");
+    check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
+              igi_slow_ms(1000u) == 1000u && toolkit_cheat_weapon_pending() == 0 &&
+              igi_teleport_take(&x, &y, &z) == 0,
+          "Reset All clears every gate the recovered bodies read");
+
+    free(g_mem);
+    if (failures) {
+        printf("%d check(s) failed\n", failures);
+        return 1;
+    }
+    printf("toolkit mods checks passed\n");
+    return 0;
+}
+"""
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
+def test_recovered_native_gates_from_menu_rows(tmp_path: Path) -> None:
+    source = tmp_path / "toolkit_mods_harness.c"
+    source.write_text(HARNESS_SOURCE)
+    binary = tmp_path / "toolkit_mods_harness"
+    subprocess.run(
+        [
+            "cc", "-std=c11", "-O1", "-o", str(binary), str(source),
+            str(ROOT / "runtime" / "src" / "toolkit_menu.c"),
+            str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
+            f"-I{ROOT / 'runtime' / 'include'}",
+            f"-I{ROOT / 'src'}",
+        ],
+        check=True,
+    )
+    proc = subprocess.run([str(binary)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "toolkit mods checks passed" in proc.stdout
