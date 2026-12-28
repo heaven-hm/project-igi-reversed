@@ -91,6 +91,13 @@ static float read_float(uint32_t address)
     return value;
 }
 
+static double read_double(uint32_t address)
+{
+    double value;
+    memcpy(&value, g_mem + address, 8u);
+    return value;
+}
+
 int main(void)
 {
     g_guest_mem_size = 0x600000u;
@@ -118,6 +125,24 @@ int main(void)
     check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 1, "unlimited ammo sets the flag");
     toolkit_cheat_ammo(0);
     check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 0, "disabling clears the flag");
+
+    /* Teleport writes HumanPlayer.pos (1/4096 world units) once. */
+    check(!toolkit_cheat_teleport_pending(), "no teleport pending by default");
+    toolkit_cheat_teleport(10.0, 2.0, -30.0);
+    check(toolkit_cheat_teleport_pending(), "teleport is armed");
+    toolkit_cheats_note_player(human);
+    check(!toolkit_cheat_teleport_pending(), "teleport applied once");
+    double position_x, position_y, position_z;
+    memcpy(&position_x, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET, 8u);
+    memcpy(&position_y, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET + 8u, 8u);
+    memcpy(&position_z, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET + 16u, 8u);
+    check(position_x == 10.0 * 4096.0, "x written in 1/4096 units");
+    check(position_y == 2.0 * 4096.0, "y written in 1/4096 units");
+    check(position_z == -30.0 * 4096.0, "z written in 1/4096 units");
+    double sentinel = 7.0;
+    memcpy(g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET, &sentinel, 8u);
+    toolkit_cheats_note_player(human);
+    check(read_double(human + TOOLKIT_CHEAT_POSITION_OFFSET) == 7.0, "no second teleport without arming");
 
     /* Console command drives the cheat. */
     toolkit_cheats_reset();

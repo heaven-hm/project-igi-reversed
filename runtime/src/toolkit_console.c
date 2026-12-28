@@ -111,7 +111,7 @@ static void toolkit_console_help(void)
                    "mem.read <address> [length] | mem.write <address> <value> [width]");
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
-                   "spawn (stub) | teleport (stub) | help");
+                   "teleport <x> <y> <z> | spawn (stub) | help");
 }
 
 static int toolkit_console_mem_read(const char *address_text, const char *length_text)
@@ -371,14 +371,31 @@ int toolkit_console_execute(const char *line)
         }
         return toolkit_console_call(tokens[1], &tokens[2], token_count - 2);
     }
-    if (toolkit_console_ieq(command, "spawn") || toolkit_console_ieq(command, "teleport")) {
+    if (toolkit_console_ieq(command, "spawn")) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
-                       "toolkit-console: %s is a stub in this wave; it lands with the cheats wave",
-                       command);
+                       "toolkit-console: spawn is a stub in this wave; it lands with the cheats wave");
         return -1;
     }
     if (toolkit_console_ieq(command, "cheat")) {
         return toolkit_console_cheat(token_count, tokens);
+    }
+    if (toolkit_console_ieq(command, "teleport")) {
+        if (token_count != 4) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                           "toolkit-console: teleport needs x y z (world units)");
+            return -1;
+        }
+        double coordinates[3];
+        for (int index = 0; index < 3; index++) {
+            char *end = NULL;
+            coordinates[index] = strtod(tokens[index + 1], &end);
+            if (!end || *end) {
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: teleport: bad coordinate '%s'",
+                               tokens[index + 1]);
+                return -1;
+            }
+        }
+        return toolkit_cheat_teleport(coordinates[0], coordinates[1], coordinates[2]);
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;

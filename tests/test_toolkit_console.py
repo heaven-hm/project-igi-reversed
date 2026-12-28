@@ -169,12 +169,12 @@ int main(int argc, char **argv)
     check_has("is not a registered native", "unregistered native is reported");
     check(toolkit_console_execute("call 0x0040D000") == -1, "unregistered address fails");
 
-    /* 5. spawn/teleport are stubs, not silent no-ops. */
+    /* 5. spawn is still a stub; teleport is a real cheat command. */
     reset_output();
     check(toolkit_console_execute("spawn 1 2 3") == -1, "spawn is a failing stub");
     check_has("spawn is a stub", "spawn stub says so");
-    check(toolkit_console_execute("teleport 1 2 3") == -1, "teleport is a failing stub");
-    check_has("teleport is a stub", "teleport stub says so");
+    check(toolkit_console_execute("teleport 1 2 3") == 0, "teleport is handled by the cheats module");
+    check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");

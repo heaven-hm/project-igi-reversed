@@ -4,7 +4,9 @@
  *   - god mode clears the accumulated damage float at Human + 0x254 (the value
  *     HumanPlayer_CheckDeath compares against the threshold at Human + 0x258);
  *   - unlimited ammo sets 0x0056E214, the flag HumanPlayer_SetUnlimitedAmmo
- *     writes and the weapon state machines read.
+ *     writes and the weapon state machines read;
+ *   - teleport writes the player position vector (HumanPlayer.pos at +0x20, the
+ *     three doubles HumanPlayer_Update prints, stored in 1/4096 world units).
  *
  * The per-frame effects run from toolkit_cheats_note_player, called from the
  * HumanPlayer_Update diagnostic hook, so nothing happens while the individual
@@ -17,6 +19,8 @@
 
 #define TOOLKIT_CHEAT_DAMAGE_OFFSET 0x254u
 #define TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS 0x0056E214u
+#define TOOLKIT_CHEAT_POSITION_OFFSET 0x20u
+#define TOOLKIT_CHEAT_POSITION_SCALE 4096.0
 
 /* Forget every cheat state (console reset). */
 void toolkit_cheats_reset(void);
@@ -27,5 +31,8 @@ int toolkit_cheat_god(int enabled);
 int toolkit_cheat_god_enabled(void);
 int toolkit_cheat_ammo(int enabled);
 int toolkit_cheat_ammo_enabled(void);
+/* Arms a teleport; applied to the player on the next observed frame. */
+int toolkit_cheat_teleport(double x, double y, double z);
+int toolkit_cheat_teleport_pending(void);
 
 #endif
