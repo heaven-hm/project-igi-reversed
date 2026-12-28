@@ -52,6 +52,7 @@ static uint32_t toolkit_menu_bound_manager;
 static int toolkit_menu_pending_screen;
 static int toolkit_menu_pending_close;
 static int toolkit_menu_refresh_widget;
+static int toolkit_menu_last_screen;
 static uint32_t toolkit_menu_tick_since_refresh;
 static uint32_t toolkit_menu_refresh_countdown;
 
@@ -319,6 +320,55 @@ static void toolkit_menu_script_set_list(Ctx *context)
     toolkit_menu_epilog(context, out, 0);
 }
 
+static uint32_t toolkit_menu_input_task(int screen_id, int input_id)
+{
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
+    if (!screen)
+        return 0;
+    for (int index = 0; index < screen->row_count; index++)
+        if (screen->rows[index].kind == TOOLKIT_MENU_ROW_INPUT &&
+            screen->rows[index].identifier == input_id)
+            return toolkit_menu_task_by_id(screen->rows[index].widget_id);
+    return 0;
+}
+
+static int toolkit_menu_input_text(int screen_id, int input_id, char *out, size_t size)
+{
+    if (!out || size == 0)
+        return 0;
+    out[0] = '\0';
+    uint32_t task = toolkit_menu_input_task(screen_id, input_id);
+    if (!task || !toolkit_menu_guest_ok(task + 0x54u, 1u))
+        return 0;
+    snprintf(out, size, "%s", (const char *)(g_mem + task + 0x54u));
+    return 1;
+}
+
+static void toolkit_menu_input_clear(int screen_id, int input_id)
+{
+    uint32_t task = toolkit_menu_input_task(screen_id, input_id);
+    if (task && toolkit_menu_guest_ok(task + 0x54u, 1u))
+        g_mem[task + 0x54u] = '\0';
+}
+
+/* The game's InputBox draws its blinking caret only after the row is
+ * activated; ~ opens the console page, so activate its command box here and
+ * place the caret at the end of the text. */
+static void toolkit_menu_focus_console_input(void)
+{
+    uint32_t task = toolkit_menu_input_task(TOOLKIT_MENU_CONSOLE_SCREEN_ID,
+                                            TOOLKIT_MENU_INPUT_CONSOLE);
+    if (!task)
+        return;
+    InputBox_Activate((InputBox *)(uintptr_t)task);
+    if (toolkit_menu_guest_ok(task + 0x195u, 1u))
+        g_mem[task + 0x195u] = 1;
+    if (toolkit_menu_guest_ok(task + 0x1a0u, 4u) && toolkit_menu_guest_ok(task + 0x54u, 1u)) {
+        uint32_t cursor = (uint32_t)strlen((const char *)(g_mem + task + 0x54u));
+        memcpy(g_mem + task + 0x1a0u, &cursor, 4u);
+    }
+}
+
 static void toolkit_menu_script_submit_input(Ctx *context)
 {
     uint32_t out, data, args;
@@ -328,7 +378,12 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     toolkit_menu_script_arg_string(args, 1, line, sizeof(line));
     int result = 0;
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
+        char row_text[TOOLKIT_CONSOLE_INPUT_CHARS];
+        if (toolkit_menu_input_text(TOOLKIT_MENU_CONSOLE_SCREEN_ID, TOOLKIT_MENU_INPUT_CONSOLE,
+                                    row_text, sizeof(row_text)) && row_text[0])
+            snprintf(line, sizeof(line), "%s", row_text);
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
+        toolkit_menu_input_clear(TOOLKIT_MENU_CONSOLE_SCREEN_ID, TOOLKIT_MENU_INPUT_CONSOLE);
         toolkit_menu_refresh_widget = 0;
     } else if (input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X &&
                input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z) {
@@ -897,6 +952,7 @@ void toolkit_menu_init(void)
     toolkit_menu_refresh_widget = 0;
     toolkit_menu_tick_since_refresh = 0;
     toolkit_menu_refresh_countdown = 0;
+    toolkit_menu_last_screen = 0;
 }
 
 uint8_t toolkit_menu_key_dik(void)
@@ -991,6 +1047,9 @@ void toolkit_menu_tick(void)
         return;
 
     int active = toolkit_menu_screen_of_manager(toolkit_menu_bound_manager);
+    if (active == TOOLKIT_MENU_CONSOLE_SCREEN_ID && active != toolkit_menu_last_screen)
+        toolkit_menu_focus_console_input();
+    toolkit_menu_last_screen = active;
     if (active >= TOOLKIT_MENU_ROOT_SCREEN_ID && active <= TOOLKIT_MENU_CONSOLE_SCREEN_ID &&
         toolkit_menu_has_list(active)) {
         if (toolkit_menu_refresh_widget == 0) {
