@@ -19,6 +19,7 @@
 #include "../../src/qtask/qtask.h"
 #include "../../src/script/script.h"
 #include "../../src/core/core.h"
+#include "../../src/varstring/varstring.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -653,8 +654,13 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
         if (!parameters[index])
             return 0;
     uint32_t text = toolkit_menu_task_new(parent, -1, "MenuText", debug_name, parameters, 5);
-    if (text)
+    if (text) {
+        /* MenuText has no Changed handler to bind its On Click Script VarString
+         * (MenuText_Create initialises it at +0x11C); bind it here so the click
+         * expression is live and MenuText_LoadParameters' HasExpr test passes. */
+        VarString_Bind((VarString *)(uintptr_t)(text + 0x11cu), (Task *)(uintptr_t)text);
         toolkit_menu_task_changed(text);
+    }
     return text;
 }
 
@@ -702,8 +708,10 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         toolkit_menu_action_script(row->identifier, script, sizeof(script));
     else
         script[0] = '\0';
-    int selectable = row->kind == TOOLKIT_MENU_ROW_TOGGLE || row->kind == TOOLKIT_MENU_ROW_LIST ||
-                     row->kind == TOOLKIT_MENU_ROW_INPUT;
+    /* Every row is a selectable item so keyboard focus and Enter reach it;
+     * MenuFrame_Run forwards the activation to the row's MenuText, whose
+     * bound On Click Script runs the action. */
+    int selectable = 1;
     uint32_t frame = toolkit_menu_build_frame(container, key, x, y, screen->frame_width,
                                              TOOLKIT_MENU_ROW_HEIGHT, 8, selectable);
     if (!frame)

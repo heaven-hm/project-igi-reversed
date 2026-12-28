@@ -201,6 +201,8 @@ void *Task_NewHead(void *parent, uint16_t type, void *arg)
 
 void Level_SetTaskId(int task_id, void *task) { (void)task_id; (void)task; }
 void VarString_Init(void *var_string) { (void)var_string; }
+void VarString_Bind(void *var_string, void *task) { (void)var_string; (void)task; }
+void InputBox_Activate(void *input_box) { (void)input_box; }
 
 static int failures;
 
