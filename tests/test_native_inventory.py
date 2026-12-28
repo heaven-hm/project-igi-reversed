@@ -119,6 +119,28 @@ def test_inventory_not_dropped_by_log_delay(tmp_path: Path) -> None:
     assert DEBUG_CREATE_NAME in rows, text
 
 
+def test_guest_inventory_records_distinct_guest_functions(tmp_path: Path) -> None:
+    inv = tmp_path / "guest_inventory.log"
+    # Declining the C11 hook in hybrid mode runs the guest body, which is what
+    # the distinct-guest inventory counts.  log_delay=10 would suppress the
+    # live guest-call line but must not drop the inventory row.
+    cfg = _config(tmp_path, native_methods=False, extra="guest_calls = true\nlog_delay = 10\n")
+    with Emu(extra_env={"IGI_CONFIG": str(cfg), "IGI_GUEST_CALLS_FILE": str(inv),
+                        "IGI_NATIVE": f"-{EVENT0_ADDR:08X}"}) as e:
+        for _ in range(3):
+            res = e.call_src(EVENT0_NAME)
+            assert res.status == "IDENTICAL", res
+
+    text = _wait_for_file(inv)
+    assert text, "guest inventory file was not written at clean exit"
+    rows = _parse_rows(text)
+    assert EVENT0_NAME in rows, text
+    addr, count = rows[EVENT0_NAME]
+    assert addr == EVENT0_ADDR
+    assert count >= 3, count
+    assert len(re.findall(rf"(?m)^0x{EVENT0_ADDR:08X}\s", text)) == 1
+
+
 def test_exclude_filter_suppresses_live_log_but_not_inventory(tmp_path: Path) -> None:
     inv = tmp_path / "native_inventory_excl.log"
     cfg = _config(tmp_path, native_methods=True, extra=f"exclude = {EVENT0_NAME}\n")
