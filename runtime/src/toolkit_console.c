@@ -1,5 +1,6 @@
 /* Reversed toolkit: command console for hybrid runs. */
 #include "toolkit_console.h"
+#include "toolkit_cheats.h"
 #include "runtime.h"
 
 #include <ctype.h>
@@ -109,7 +110,8 @@ static void toolkit_console_help(void)
                    "toolkit-console: set <name> <value> | get <name> | "
                    "mem.read <address> [length] | mem.write <address> <value> [width]");
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "toolkit-console: call <native> [arg ...] | spawn (stub) | teleport (stub) | help");
+                   "toolkit-console: call <native> [arg ...] | cheat god on|off | "
+                   "spawn (stub) | teleport (stub) | help");
 }
 
 static int toolkit_console_mem_read(const char *address_text, const char *length_text)
@@ -240,6 +242,37 @@ static int toolkit_console_call(const char *name, char **argument_texts, int arg
     return 0;
 }
 
+static int toolkit_console_toggle(const char *text)
+{
+    if (toolkit_console_ieq(text, "on") || toolkit_console_ieq(text, "1") ||
+        toolkit_console_ieq(text, "true"))
+        return 1;
+    if (toolkit_console_ieq(text, "off") || toolkit_console_ieq(text, "0") ||
+        toolkit_console_ieq(text, "false"))
+        return 0;
+    return -1;
+}
+
+static int toolkit_console_cheat(int token_count, char **tokens)
+{
+    if (token_count == 1) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: cheats god=%d",
+                       toolkit_cheat_god_enabled());
+        return 0;
+    }
+    if (toolkit_console_ieq(tokens[1], "god")) {
+        int toggle = token_count == 3 ? toolkit_console_toggle(tokens[2]) : -1;
+        if (toggle < 0) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: cheat god needs on or off");
+            return -1;
+        }
+        toolkit_cheat_god(toggle);
+        return 0;
+    }
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown cheat '%s'", tokens[1]);
+    return -1;
+}
+
 int toolkit_console_execute(const char *line)
 {
     char buffer[512];
@@ -339,6 +372,9 @@ int toolkit_console_execute(const char *line)
                        "toolkit-console: %s is a stub in this wave; it lands with the cheats wave",
                        command);
         return -1;
+    }
+    if (toolkit_console_ieq(command, "cheat")) {
+        return toolkit_console_cheat(token_count, tokens);
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;

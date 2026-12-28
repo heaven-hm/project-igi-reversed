@@ -227,6 +227,7 @@ def test_toolkit_console_commands_and_file(tmp_path: Path) -> None:
         [
             "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
             str(ROOT / "runtime" / "src" / "toolkit_console.c"),
+            str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

@@ -1,0 +1,156 @@
+"""Reversed toolkit cheat tests.
+
+Each cheat writes a field the recovered game code already reads, so the
+portable test compiles the cheat module with the host compiler and checks the
+exact guest-memory effect against a seeded image: god mode clears the damage
+float at Human + 0x254 that HumanPlayer_CheckDeath compares against its death
+threshold.  The console command that drives it is checked in the same harness.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+HARNESS_SOURCE = r"""
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "runtime.h"
+#include "toolkit_cheats.h"
+#include "toolkit_console.h"
+
+uint8_t *g_mem;
+uint32_t g_guest_mem_size;
+
+static char console_output[8192];
+static size_t console_output_used;
+
+void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
+{
+    (void)cat;
+    (void)sev;
+    va_list arguments;
+    va_start(arguments, fmt);
+    int written = vsnprintf(console_output + console_output_used,
+                            sizeof(console_output) - console_output_used, fmt, arguments);
+    va_end(arguments);
+    if (written > 0) {
+        size_t room = sizeof(console_output) - console_output_used;
+        console_output_used += (size_t)written < room ? (size_t)written : room - 1u;
+        if (console_output_used + 1u < sizeof(console_output))
+            console_output[console_output_used++] = '\n';
+    }
+}
+
+const SrcFuncMeta g_src_active_meta[] = { { 0, "", "", 0, 0, 0 } };
+const uint32_t g_src_active_meta_count = 0u;
+
+const SrcFuncMeta *src_active_lookup(uint32_t address)
+{
+    (void)address;
+    return NULL;
+}
+
+static Ctx fake_context;
+
+Ctx *rt_current_ctx(void)
+{
+    return &fake_context;
+}
+
+uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
+{
+    (void)context;
+    (void)function_address;
+    (void)argument_count;
+    (void)arguments;
+    return 0u;
+}
+
+static int failures;
+
+static void check(int condition, const char *what)
+{
+    if (!condition) {
+        printf("FAIL: %s\n", what);
+        failures++;
+    }
+}
+
+static float read_float(uint32_t address)
+{
+    float value;
+    memcpy(&value, g_mem + address, 4u);
+    return value;
+}
+
+int main(void)
+{
+    g_guest_mem_size = 0x600000u;
+    g_mem = calloc(1, g_guest_mem_size);
+    if (!g_mem)
+        return 2;
+    uint32_t human = 0x00200000u;
+
+    /* Defaults: nothing armed. */
+    check(!toolkit_cheat_god_enabled(), "god mode off by default");
+
+    /* God mode zeroes the accumulated damage the death check reads. */
+    float damage = 12.5f;
+    memcpy(g_mem + human + TOOLKIT_CHEAT_DAMAGE_OFFSET, &damage, 4u);
+    toolkit_cheats_note_player(human);
+    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 12.5f, "damage untouched while god mode is off");
+    toolkit_cheat_god(1);
+    toolkit_cheats_note_player(human);
+    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 0.0f, "god mode clears the damage");
+    toolkit_cheat_god(0);
+
+    /* Console command drives the cheat. */
+    toolkit_cheats_reset();
+    toolkit_console_reset();
+    g_rt_config.toolkit_enabled = 1;
+    g_rt_config.toolkit_console = 1;
+    console_output_used = 0;
+    console_output[0] = '\0';
+    check(toolkit_console_execute("cheat god on") == 0 && toolkit_cheat_god_enabled(), "cheat god on");
+    check(toolkit_console_execute("cheat god off") == 0 && !toolkit_cheat_god_enabled(), "cheat god off");
+    check(toolkit_console_execute("cheat god maybe") == -1, "bad toggle fails");
+    check(toolkit_console_execute("cheat") == 0, "cheat status prints");
+    check(strstr(console_output, "cheats god=0") != NULL, "cheat status line");
+
+    free(g_mem);
+    if (failures) {
+        printf("%d check(s) failed\n", failures);
+        return 1;
+    }
+    printf("toolkit cheat checks passed\n");
+    return 0;
+}
+"""
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
+def test_toolkit_cheats_god_mode_and_console_command(tmp_path: Path) -> None:
+    source = tmp_path / "toolkit_cheats_harness.c"
+    source.write_text(HARNESS_SOURCE)
+    binary = tmp_path / "toolkit_cheats_harness"
+    subprocess.run(
+        [
+            "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
+            str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
+            str(ROOT / "runtime" / "src" / "toolkit_console.c"),
+            str(ROOT / "runtime" / "src" / "config.c"),
+            f"-I{ROOT / 'runtime' / 'include'}",
+        ],
+        check=True,
+    )
+    proc = subprocess.run([str(binary)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "toolkit cheat checks passed" in proc.stdout

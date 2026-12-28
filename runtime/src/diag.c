@@ -18,6 +18,7 @@
 #include "diag.h"
 #include "runtime.h"
 #include "toolkit.h"
+#include "toolkit_cheats.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -274,6 +275,7 @@ void rt_diag_entry(Ctx *c, uint32_t entry, uint32_t esp)
     case 0x004109A0u: { /* HumanPlayer_Update */
         uint32_t h = a0;
         toolkit_overlay_note_player(h, NULL);
+        toolkit_cheats_note_player(h);
         if (diag_allowed(RT_CAT_PLAYER, entry)) {
             uint32_t state = diag_u32(h + 0x2fcu);
             uint32_t body = diag_u8(h + 0x33du);
