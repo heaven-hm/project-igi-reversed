@@ -1,19 +1,18 @@
-/* Reversed Mods - Code below here updated to add mods to original game: menu model and script writer.
+/* Reversed Mods - Code below here updated to add mods to original game: menu model and actions.
  *
- * Model and QSC serializer for the Reversed Mods menu.  Nothing here touches
- * the game's memory: the model holds screens and rows, and the serializer
- * writes the same task shape the retail MenuManager reads (see
- * project-igi-mod-base src/ui/menu_script.cpp, ADAPTED under its own licence:
- * Task_DeclareParameters prologue, MenuScreen -> MenuFrame -> MenuText /
- * ToggleBox / ListBox nesting, 25 px rows with 4 px spacing, and the action
- * strings that call MenuManager_RequestScreen / MenuManager_LeaveMenus).
+ * Model and row behaviour for the Reversed Mods menu.  Nothing here touches
+ * the game's memory: the model holds screens and rows, the live runtime bridge
+ * in toolkit_menu_game.c creates the matching MenuScreen/MenuFrame/MenuText
+ * tasks in C through the game's Task_New, and this file supplies the click
+ * expressions (MenuManager_RequestScreen / MenuManager_LeaveMenus / IGI_RM_*)
+ * and the toggle/action effects.  The 25 px rows with 4 px spacing follow the
+ * widget layout documented by project-igi-dev (runtime/src/igi_fixes.c).
  */
 #include "toolkit_menu.h"
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
 
-#include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -115,230 +114,32 @@ int toolkit_menu_add_input(ToolkitMenuScreen *screen, const char *label, int inp
     return toolkit_menu_add_row(screen, label, TOOLKIT_MENU_ROW_INPUT, input_id);
 }
 
-/* ---- QSC script writer --------------------------------------------------- */
+/* ---- row scripts --------------------------------------------------------- */
 
-typedef struct ToolkitMenuWriter {
-    char *buffer;
-    size_t size;
-    size_t used;
-    int overflow;
-} ToolkitMenuWriter;
-
-static void toolkit_menu_write(ToolkitMenuWriter *writer, const char *text)
-{
-    size_t length = strlen(text);
-    if (writer->used + length + 1u > writer->size) {
-        writer->overflow = 1;
-        return;
-    }
-    memcpy(writer->buffer + writer->used, text, length);
-    writer->used += length;
-    writer->buffer[writer->used] = '\0';
-}
-
-static void toolkit_menu_write_format(ToolkitMenuWriter *writer, const char *format, ...)
-{
-    if (writer->overflow)
-        return;
-    char scratch[512];
-    va_list arguments;
-    va_start(arguments, format);
-    vsnprintf(scratch, sizeof(scratch), format, arguments);
-    va_end(arguments);
-    toolkit_menu_write(writer, scratch);
-}
-
-/* Escape a QSC string literal the way the mod-base generator does. */
-static void toolkit_menu_write_quoted(ToolkitMenuWriter *writer, const char *text)
-{
-    toolkit_menu_write(writer, "\"");
-    for (const char *cursor = text ? text : ""; *cursor; cursor++) {
-        if (*cursor == '\\' || *cursor == '"')
-            toolkit_menu_write(writer, "\\");
-        char glyph[2] = { *cursor, '\0' };
-        toolkit_menu_write(writer, glyph);
-    }
-    toolkit_menu_write(writer, "\"");
-}
-
-static void toolkit_menu_write_quoted_format(ToolkitMenuWriter *writer, const char *format, ...)
-{
-    char scratch[256];
-    va_list arguments;
-    va_start(arguments, format);
-    vsnprintf(scratch, sizeof(scratch), format, arguments);
-    va_end(arguments);
-    toolkit_menu_write_quoted(writer, scratch);
-}
-
-/* The action string a MenuText click runs.  The navigation ids use the retail
- * script symbols directly (they are registered with the live MenuManager
- * context by MenuManager_Create); the effect ids go through our runtime
- * callback so the flags change inside our own code. */
-static void toolkit_menu_action_script(int action_id, char *buffer, size_t size)
-{
-    switch (action_id) {
-    case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
-        snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                 TOOLKIT_MENU_OVERLAY_SCREEN_ID);
-        break;
-    case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
-        snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                 TOOLKIT_MENU_CONSOLE_SCREEN_ID);
-        break;
-    case TOOLKIT_MENU_ACTION_BACK:
-        snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                 TOOLKIT_MENU_ROOT_SCREEN_ID);
-        break;
-    case TOOLKIT_MENU_ACTION_RESUME:
-        /* Same close shape as the mod-base "Okay" button: run the callback and
-         * leave to the retail in-game screen with reason 9 (idle). */
-        snprintf(buffer, size, "IGI_RM_Action(%d) - MenuManager_LeaveMenus(%d, 9)", action_id,
-                 TOOLKIT_MENU_IN_GAME_SCREEN_ID);
-        break;
-    default:
-        snprintf(buffer, size, "IGI_RM_Action(%d)", action_id);
-        break;
-    }
-}
-
-static void toolkit_menu_write_declarations(ToolkitMenuWriter *writer)
-{
-    /* The parameter declaration prologue is verbatim from the known-good
-     * mod-base script (src/ui/menu_script.cpp); the InputBox rows are the
-     * retail "String Length" / "On Modify Script" / "Hide Input" trio. */
-    toolkit_menu_write(writer,
-        "Task_DeclareParameters(\"MenuScreen\", \"Background\", \"String32\", \"Frame x0\", "
-        "\"Int32\", \"Frame y0\", \"Int32\", \"Frame x1\", \"Int32\", \"Frame y1\", \"Int32\", "
-        "\"On Press Escape\", \"VarString\", \"On Init Data\", \"VarString\", \"On Change "
-        "Data\", \"VarString\");\n"
-        "Task_DeclareParameters(\"MenuFrame\", \"Sprite Resource\", \"String32\", \"X-Pos\", "
-        "\"Int32\", \"Y-Pos\", \"Int32\", \"Width\", \"Int32\", \"Height\", \"Int32\", "
-        "\"LineUpMode\", \"Int32\", \"X-Spacing\", \"Int16\", \"Y-Spacing\", \"Int16\", \"Is "
-        "Selectable\", \"bool8\");\n"
-        "Task_DeclareParameters(\"MenuText\", \"Text Resource\", \"String32\", \"Font "
-        "Resource\", \"String32\", \"ColourIndex\", \"Int32\", \"On Click Script\", "
-        "\"VarString\", \"Click Sound Resource\", \"String32\");\n"
-        "Task_DeclareParameters(\"ToggleBox\", \"Get Data Script\", \"VarString\", \"Set Data "
-        "Script\", \"VarString\");\n"
-        "Task_DeclareParameters(\"ListBox\", \"Sprite Resource\", \"String32\", \"Font "
-        "Resource\", \"String32\", \"Width\", \"Int32\", \"Collect Items Script\", "
-        "\"VarString\", \"Get Data Script\", \"VarString\", \"Set Data Script\", \"VarString\", "
-        "\"Modify Data Script\", \"VarString\");\n"
-        "Task_DeclareParameters(\"InputBox\", \"Width\", \"Int32\", \"String Length\", "
-        "\"Int32\", \"Get Data Script\", \"VarString\", \"Set Data Script\", \"VarString\", "
-        "\"On Modify Script\", \"VarString\", \"Hide Input\", \"bool8\");\n");
-}
-
-static void toolkit_menu_write_row(ToolkitMenuWriter *writer, const ToolkitMenuScreen *screen,
-                                   const ToolkitMenuRow *row, int row_index, int y)
-{
-    const int screen_x = screen->frame_x;
-    const int screen_width = screen->frame_width;
-    toolkit_menu_write_format(writer,
-                              "Task_New(-1, \"MenuFrame\", \"row_%d\", \"\", %d, %d, %d, %d, 8, "
-                              "20, 4, ",
-                              row_index, screen_x, y, screen_width, TOOLKIT_MENU_ROW_HEIGHT);
-    if (row->kind == TOOLKIT_MENU_ROW_ACTION) {
-        char action_script[192];
-        toolkit_menu_action_script(row->identifier, action_script, sizeof(action_script));
-        toolkit_menu_write(writer, "FALSE, Task_New(-1, \"MenuText\", \"\", ");
-        toolkit_menu_write_quoted(writer, row->label);
-        toolkit_menu_write_format(writer, ", \"%s\", 2, ", TOOLKIT_MENU_FONT);
-        toolkit_menu_write_quoted(writer, action_script);
-        toolkit_menu_write(writer, ", \"\"))");
-        return;
-    }
-    toolkit_menu_write(writer, "TRUE, Task_New(-1, \"MenuText\", \"\", ");
-    toolkit_menu_write_quoted(writer, row->label);
-    toolkit_menu_write_format(writer, ", \"%s\", 2, \"\", \"\")", TOOLKIT_MENU_FONT);
-    if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
-        toolkit_menu_write_format(writer, ", Task_New(%d, \"ToggleBox\", \"\", ", row->widget_id);
-        toolkit_menu_write_quoted_format(writer, "IGI_RM_GetToggle(%d)", row->identifier);
-        toolkit_menu_write(writer, ", ");
-        toolkit_menu_write_quoted_format(writer, "IGI_RM_SetToggle(%d,this.isOn)",
-                                         row->identifier);
-        toolkit_menu_write(writer, ")");
-    } else if (row->kind == TOOLKIT_MENU_ROW_LIST) {
-        toolkit_menu_write_format(writer,
-                                  ", Task_New(%d, \"ListBox\", \"\", \"slide\", \"%s\", 140, ",
-                                  row->widget_id, TOOLKIT_MENU_LIST_FONT);
-        toolkit_menu_write_quoted_format(writer, "IGI_RM_FillList(%d)", row->identifier);
-        toolkit_menu_write(writer, ", ");
-        toolkit_menu_write_quoted_format(writer, "IGI_RM_GetList(%d)", row->identifier);
-        toolkit_menu_write(writer, ", ");
-        toolkit_menu_write_quoted_format(writer, "IGI_RM_SetList(%d,this.nActiveID)",
-                                         row->identifier);
-        toolkit_menu_write(writer, ", ");
-        toolkit_menu_write_quoted_format(writer, "IGI_RM_SetList(%d,this.nActiveID)",
-                                         row->identifier);
-        toolkit_menu_write(writer, ")");
-    } else if (row->kind == TOOLKIT_MENU_ROW_INPUT) {
-        toolkit_menu_write_format(writer, ", Task_New(%d, \"InputBox\", \"\", 240, 64, \"\", \"\", ",
-                                  row->widget_id);
-        toolkit_menu_write_quoted_format(writer, "IGI_RM_SubmitInput(%d,this.zData)",
-                                         row->identifier);
-        toolkit_menu_write(writer, ", FALSE)");
-    }
-    toolkit_menu_write(writer, ")");
-}
-
-static void toolkit_menu_write_screen(ToolkitMenuWriter *writer, const ToolkitMenuScreen *screen)
-{
-    const int x0 = screen->frame_x;
-    const int y0 = screen->frame_y;
-    const int width = screen->frame_width;
-    const int height = (screen->row_count + 2) * TOOLKIT_MENU_ROW_PITCH + 8;
-    const int x1 = x0 + width;
-    const int y1 = y0 + height;
-    char escape_script[192];
-    toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, escape_script, sizeof(escape_script));
-
-    toolkit_menu_write_format(writer, "Task_New(%d, \"MenuScreen\", ", screen->screen_id);
-    toolkit_menu_write_quoted(writer, screen->title);
-    toolkit_menu_write(writer, ", \"\", ");
-    toolkit_menu_write_format(writer, "%d, %d, %d, %d, ", x0, y0, x1, y1);
-    toolkit_menu_write_quoted(writer, escape_script);
-    toolkit_menu_write_format(writer,
-                              ", \"\", \"\", Task_New(-1, \"MenuFrame\", \"\", \"\", %d, %d, %d, "
-                              "%d, 1, 4, 4, FALSE, Task_New(-1, \"MenuText\", \"title\", ",
-                              x0, y0, width, height);
-    toolkit_menu_write_quoted(writer, screen->title);
-    toolkit_menu_write_format(writer, ", \"%s\", 2, \"\", \"\")", TOOLKIT_MENU_FONT);
-
-    int row_y = y0 + TOOLKIT_MENU_ROW_PITCH;
-    for (int row_index = 0; row_index < screen->row_count; row_index++) {
-        toolkit_menu_write(writer, ", ");
-        toolkit_menu_write_row(writer, screen, &screen->rows[row_index], row_index, row_y);
-        row_y += TOOLKIT_MENU_ROW_PITCH;
-    }
-    /* The close row sits after the last control row.  Selectable = FALSE so the
-     * MenuText click runs (MenuManager_AddItems stops at a selectable window). */
-    char resume_script[192];
-    toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, resume_script, sizeof(resume_script));
-    toolkit_menu_write_format(writer,
-                              ", Task_New(-1, \"MenuFrame\", \"CloseFrame\", \"\", %d, %d, %d, "
-                              "%d, 8, 20, 4, FALSE, Task_New(-1, \"MenuText\", \"resume\", "
-                              "\"Close\", \"%s\", 2, ",
-                              x0, row_y, width, TOOLKIT_MENU_ROW_HEIGHT, TOOLKIT_MENU_FONT);
-    toolkit_menu_write_quoted(writer, resume_script);
-    toolkit_menu_write(writer, ", \"menu_ok\"))");
-    toolkit_menu_write(writer, "));\n");
-}
-
-int toolkit_menu_build_script(char *buffer, size_t size)
+/* The expression string a MenuText click (or a list collect item) runs.  The
+ * navigation ids call the retail MenuManager script symbols, registered with
+ * the live manager context by MenuManager_Create; the effect ids go through
+ * our runtime callback so the toolkit flags change inside our own code. */
+int toolkit_menu_action_script(int action_id, char *buffer, size_t size)
 {
     if (!buffer || size == 0)
         return -1;
-    buffer[0] = '\0';
-    ToolkitMenuWriter writer = { buffer, size, 0, 0 };
-    toolkit_menu_write_declarations(&writer);
-    for (int index = 0; index < toolkit_menu_screen_count; index++) {
-        toolkit_menu_write_screen(&writer, &toolkit_menu_screens[index]);
+    switch (action_id) {
+    case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
+        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
+                        TOOLKIT_MENU_OVERLAY_SCREEN_ID);
+    case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
+        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
+                        TOOLKIT_MENU_CONSOLE_SCREEN_ID);
+    case TOOLKIT_MENU_ACTION_BACK:
+        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
+                        TOOLKIT_MENU_ROOT_SCREEN_ID);
+    case TOOLKIT_MENU_ACTION_RESUME:
+        return snprintf(buffer, size, "IGI_RM_Action(%d) - MenuManager_LeaveMenus(%d, 9)",
+                        action_id, TOOLKIT_MENU_IN_GAME_SCREEN_ID);
+    default:
+        return snprintf(buffer, size, "IGI_RM_Action(%d)", action_id);
     }
-    if (writer.overflow)
-        return -1;
-    return (int)writer.used;
 }
 
 /* ---- row behaviour ------------------------------------------------------- */
@@ -417,6 +218,11 @@ int toolkit_menu_run_action(int action_id)
             toolkit_menu_leave_handler();
         return 1;
     default:
+        if (action_id >= TOOLKIT_MENU_ACTION_TOGGLE_BASE &&
+            action_id < TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT) {
+            int toggle_id = action_id - TOOLKIT_MENU_ACTION_TOGGLE_BASE;
+            return toolkit_menu_set_toggle(toggle_id, !toolkit_menu_toggle_value(toggle_id));
+        }
         return 0;
     }
 }

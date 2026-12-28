@@ -6,9 +6,9 @@
  * MenuManager_Activate, MenuManager_RequestScreen, MenuManager_LeaveMenus,
  * MenuManager_FocusItem, MenuManager_EnableInput/DisableInput and
  * MenuManager_AddResource).  A caller describes a screen with create_screen,
- * add_row, add_toggle and add_action; toolkit_menu_build_script() turns the
- * model into the QSC task shape the retail MenuManager reads, and the runtime
- * bridge requests and leaves the screen through those natives.
+ * add_row, add_toggle and add_action; the runtime bridge creates the matching
+ * MenuScreen/MenuFrame/MenuText tasks in C through the game's Task_New and
+ * requests and leaves the screen through those natives.
  *
  * The task shapes follow the known-good menu script of project-igi-mod-base
  * (src/ui/menu_script.cpp: Task_New "MenuScreen"/"MenuFrame"/"MenuText"/
@@ -30,7 +30,6 @@
 #define TOOLKIT_MENU_MAX_SCREENS 4
 #define TOOLKIT_MENU_MAX_ROWS 12
 #define TOOLKIT_MENU_LABEL_CHARS 48
-#define TOOLKIT_MENU_SCRIPT_CHARS 12288
 
 /* Screens created for the Reversed Mods pages.  The retail in-game menu uses
  * ids up to 934; these stay clear of the retail range (modbase picks ids that
@@ -55,6 +54,8 @@
 #define TOOLKIT_MENU_ACTION_OPEN_CONSOLE 3
 #define TOOLKIT_MENU_ACTION_RESUME 4
 #define TOOLKIT_MENU_ACTION_BACK 5
+/* Toggle rows run IGI_RM_Action(TOOLKIT_MENU_ACTION_TOGGLE_BASE + toggle id). */
+#define TOOLKIT_MENU_ACTION_TOGGLE_BASE 10
 
 /* List identifiers for the dynamic list boxes (Debug overlay lines, console
  * scrollback). */
@@ -104,10 +105,8 @@ int toolkit_menu_add_action(ToolkitMenuScreen *screen, const char *label, int ac
 int toolkit_menu_add_list(ToolkitMenuScreen *screen, const char *label, int list_id);
 int toolkit_menu_add_input(ToolkitMenuScreen *screen, const char *label, int input_id);
 
-/* Serialize the model into a QSC script the retail QSC compiler accepts.
- * Returns the number of characters written (excluding the terminator), or a
- * negative value when the buffer is too small. */
-int toolkit_menu_build_script(char *buffer, size_t size);
+/* The expression string a row click runs.  Returns the formatted length. */
+int toolkit_menu_action_script(int action_id, char *buffer, size_t size);
 
 /* ---- row behaviour (shared with the script callbacks) ---------------------- */
 

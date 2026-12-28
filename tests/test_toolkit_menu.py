@@ -127,7 +127,7 @@ static int left_screen;
 static int left_reason;
 static int registered_functions;
 static int registered_int_functions;
-static int run_script_calls;
+static int task_new_calls;
 static int request_calls;
 static int leave_calls;
 
@@ -160,9 +160,13 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
             return fake_screen_task;
         return 0;
     }
-    case 0x004F0CF0u:   /* Task_RunScript */
-        run_script_calls++;
-        return fake_screen_task;
+    case 0x004F0780u:   /* Task_New (script entry): creates the task tree in C */
+        task_new_calls++;
+        return 0;
+    case 0x00401A70u:   /* TaskType_Find */
+        return 99u;
+    case 0x00401C10u:   /* Task_FindLastChild */
+        return 0x00320000u;
     case 0x004F1A70u:   /* Param_GetChangedEvent */
         return 3u;
     case 0x004B8890u:   /* Script_RegisterFunction */
@@ -292,29 +296,24 @@ int main(int argc, char **argv)
     check(toolkit_menu_find_screen(TOOLKIT_MENU_CONSOLE_SCREEN_ID) != NULL,
           "Console page exists");
 
-    /* 2. The generated QSC script carries the retail task shapes. */
-    static char script[TOOLKIT_MENU_SCRIPT_CHARS];
-    int script_length = toolkit_menu_build_script(script, sizeof(script));
-    check(script_length > 0, "the script writer succeeds");
-    check(strstr(script, "Task_DeclareParameters(\"MenuScreen\"") != NULL,
-          "declares MenuScreen parameters");
-    check(strstr(script, "Task_New(2000, \"MenuScreen\", \"Reversed Mods\"") != NULL,
-          "root screen task has id 2000 and its title");
-    check(strstr(script, "\"MenuFrame\"") != NULL, "rows are MenuFrame tasks");
-    check(strstr(script, "\"MenuText\"") != NULL, "rows carry MenuText labels");
-    check(strstr(script, "\"ToggleBox\", \"\", \"IGI_RM_GetToggle(0)\", \"IGI_RM_SetToggle(0,this.isOn)\"") != NULL,
-          "God Mode is a toggle box bound to the runtime callbacks");
-    check(strstr(script, "\"IGI_RM_Action(0)\"") != NULL, "Teleport calls the runtime action callback");
-    check(strstr(script, "MenuManager_RequestScreen(2001, FALSE)") != NULL,
+    /* 2. The row click expressions carry the retail MenuManager calls. */
+    char action_script[192];
+    check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_TELEPORT, action_script,
+                                     sizeof(action_script)) > 0 &&
+              strcmp(action_script, "IGI_RM_Action(0)") == 0,
+          "Teleport calls the runtime action callback");
+    check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_OVERLAY, action_script,
+                                     sizeof(action_script)) > 0 &&
+              strcmp(action_script, "MenuManager_RequestScreen(2001, FALSE)") == 0,
           "the overlay row requests the Debug Overlay page");
-    check(strstr(script, "MenuManager_RequestScreen(2002, FALSE)") != NULL,
+    check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_CONSOLE, action_script,
+                                     sizeof(action_script)) > 0 &&
+              strcmp(action_script, "MenuManager_RequestScreen(2002, FALSE)") == 0,
           "the console row requests the Console page");
-    check(strstr(script, "IGI_RM_Action(4) - MenuManager_LeaveMenus(900, 9)") != NULL,
+    check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, action_script,
+                                     sizeof(action_script)) > 0 &&
+              strcmp(action_script, "IGI_RM_Action(4) - MenuManager_LeaveMenus(900, 9)") == 0,
           "the Close row leaves the retail in-game menu");
-    check(strstr(script, "\"ListBox\"") != NULL, "overlay/console pages use a ListBox");
-    check(strstr(script, "\"IGI_RM_FillList(0)\"") != NULL, "overlay list fills from the runtime");
-    check(strstr(script, "IGI_RM_SubmitInput(0,this.zData)") != NULL,
-          "the console InputBox submits into the runtime");
 
     /* 3. Toggle and action dispatch into the existing cheat gates. */
     check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1) == 1, "God Mode toggle accepted");
@@ -347,7 +346,7 @@ int main(int argc, char **argv)
     WR32(fake_game + 0x44u, fake_root);
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
-    check(run_script_calls == 1, "the menu script runs in the live MenuManager tree");
+    check(task_new_calls >= 4, "the page tasks are created in C with Task_New");
     check(request_calls >= 1 && requested_manager_seen == (int)fake_manager,
           "MenuManager_RequestScreen was called with the live manager");
     check(requested_screen == TOOLKIT_MENU_ROOT_SCREEN_ID, "the root page was requested");
@@ -449,5 +448,3 @@ def test_toolkit_menu_model_and_bridge(tmp_path: Path) -> None:
     proc = subprocess.run([str(binary), str(game_dir)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "toolkit menu checks passed" in proc.stdout
-    written = (game_dir / "menusystem" / "reversed_mods.qsc").read_text()
-    assert "Task_New(2000, \"MenuScreen\", \"Reversed Mods\"" in written
