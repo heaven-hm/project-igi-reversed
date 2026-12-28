@@ -349,7 +349,7 @@ tools/check_compile.sh                        # C11 syntax check (all functions)
 python3 tools/verify_sources.py               # Catalog consistency
 python3 tools/release_check.py tree           # VERSION / CHANGELOG / CMake agree
 cmake --build build --target check            # CMake consistency target
-cmake --build build --target difftest         # Differential + live boot test
+cmake --build build --target difftest         # Differential + live boot test (full suite; ~16 min on an 8 GB Apple-silicon Mac)
 ```
 
 ### Versioning & Releases
