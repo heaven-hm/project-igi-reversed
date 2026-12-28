@@ -50,6 +50,8 @@ int toolkit_cheat_slow_percent(void);
 /* Arms a weapon/ammo grant for the player; applied on the next observed frame. */
 int toolkit_cheat_weapon(int weapon_id, int amount);
 int toolkit_cheat_weapon_pending(void);
+/* Consume an armed weapon grant; 1 when one was pending. */
+int toolkit_cheat_weapon_take(int *weapon_id, int *amount);
 
 /* Scale a game millisecond value by the slow-motion percentage (identity at
  * 100).  Used by the GetTickCount shim. */
