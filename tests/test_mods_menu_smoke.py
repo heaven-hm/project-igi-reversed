@@ -73,6 +73,7 @@ def test_walk_plan_opens_each_row_and_types_the_console_command() -> None:
     tokens = script.split(",")
 
     assert any(token.endswith(":key+42") for token in tokens)
+    assert any(token.endswith(":key+01") for token in tokens)  # Escape nudge to manager idle
     assert any(token.endswith(":key+29") for token in tokens)
     assert any(":text=12.5" in token for token in tokens)
     assert any(":text=-3" in token for token in tokens)

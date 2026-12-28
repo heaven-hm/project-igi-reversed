@@ -39,6 +39,10 @@ int render_overlay_enabled(void);
 /* Block until at least one event is available, then pump. */
 void platform_wait(void);
 void platform_show_cursor(int show);
+/* Modal native message box for the toolkit message box handler (warning = 1
+ * for a warning icon, 0 for an error).  Blocks until the player dismisses it;
+ * returns 1 when a dialog was shown, 0 when the run is headless or failed. */
+int platform_message_box(const char *title, const char *text, int warning);
 /* Keep the host cursor inside the window and report relative motion. */
 void platform_capture_mouse(int on);
 

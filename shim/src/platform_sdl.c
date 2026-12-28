@@ -321,6 +321,16 @@ void platform_show_cursor(int show)
         SDL_ShowCursor(show ? SDL_ENABLE : SDL_DISABLE);
 }
 
+int platform_message_box(const char *title, const char *text, int warning)
+{
+    if (igi_is_headless())
+        return 0;
+    Uint32 flags = warning ? SDL_MESSAGEBOX_WARNING : SDL_MESSAGEBOX_ERROR;
+    SDL_Window *parent = (window && window_shown) ? window : NULL;
+    return SDL_ShowSimpleMessageBox(flags, title ? title : "Project IGI",
+                                    text ? text : "", parent) == 0;
+}
+
 /* ---- events ------------------------------------------------------------- */
 
 /* Window coordinates -> game resolution. */
