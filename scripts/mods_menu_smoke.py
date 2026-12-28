@@ -1,25 +1,35 @@
 #!/usr/bin/env python3
 """Live smoke test for the Reversed Mods menu (hybrid mode, macOS).
 
-Drives a built ``igi1`` for about a minute through the existing live harness
-(``scripts/igi_live_run_testing.py``), presses the Reversed Mods menu key
-(F8 by default, the menu lane's default ``[toolkit] menu_key``), activates the
-first row (God Mode), and requires two runtime markers in the log:
+Drives a built ``igi1`` through the existing live harness
+(``scripts/igi_live_run_testing.py``) in hybrid mode, opens the Reversed Mods
+menu with the menu key (F8 by default), walks every root-menu row once, and
+then uses the ``~`` console command page.  The run is headless-friendly
+(``--headless`` sets ``IGI_HEADLESS=1``) and ignores host input
+(``IGI_NO_HOST_INPUT=1``) so only the scripted keys and clicks fire.
 
-* the menu opened: ``toolkit-menu: requested screen 2000``;
-* the row toggle took effect: ``toolkit-cheat: god mode on`` (override with
-  ``--toggle-pattern`` when a different row is exercised).
+The walk, in order, with the log marker each step must leave behind:
 
-Host keyboard/mouse events are ignored (``IGI_NO_HOST_INPUT=1``) so the only
-menu key in the run is the scripted one, and ``--headless`` runs the game with
-``IGI_HEADLESS=1`` for a display-free session.
+* God Mode row           -> ``toolkit-cheat: god mode on``
+* Unlimited Ammo row     -> ``toolkit-cheat: unlimited ammo on``
+* Slow Motion row        -> ``toolkit-cheat: slow motion 75%``
+* Teleport X/Y/Z rows    -> ``toolkit-cheat: teleport to 12.50 -3.00 7.25 armed``
+  (each axis is typed into its InputBox before the Teleport action row runs)
+* Weapon Spawn row       -> ``toolkit-cheat: weapon 1 (+100) armed``
+* Reset All row          -> confirmed by the console ``cheat`` state line
+  ``toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0``
+* ``~`` console + ``cheat`` command -> ``toolkit-menu: screen 2002 requested``
+  and the console state line above
 
-    # against the live build (level 4, 60 s)
+Row clicks use the menu's own geometry (frame x=160, width=360, first row
+y=40, pitch 29) in game coordinates, with the scripted mouse starting at
+(0, 0) because host input is disabled.
+
+    # full walk against the built game (level 4, 60 s)
     python3 scripts/mods_menu_smoke.py --binary build/igi1 --game-dir ~/Downloads/IGI
 
-    # headless session with a different menu key / row marker
-    python3 scripts/mods_menu_smoke.py --headless --menu-key F9 \
-        --toggle-pattern "toolkit-cheat: unlimited ammo on"
+    # headless session
+    python3 scripts/mods_menu_smoke.py --headless
 
     # show the generated plan and command without launching the game
     python3 scripts/mods_menu_smoke.py --dry-run
@@ -30,14 +40,45 @@ import argparse
 import configparser
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 HARNESS = REPO / "scripts" / "igi_live_run_testing.py"
-DEFAULT_MENU_PATTERN = r"toolkit-menu: requested screen 2000"
-DEFAULT_TOGGLE_PATTERN = r"toolkit-cheat: god mode on"
+
+# Reversed Mods root menu rows: 12 rows at 25 px height + 4 px spacing inside
+# a 360 px wide frame at x=160, starting at y=40 (runtime/src/toolkit_menu.c).
+ROW_CLICK_X = 340
+ROW_FIRST_CLICK_Y = 52
+ROW_PITCH = 29
+ROW_GOD = 0
+ROW_AMMO = 1
+ROW_SLOW = 2
+ROW_TELEPORT = 3
+ROW_TELEPORT_X = 4
+ROW_TELEPORT_Y = 5
+ROW_TELEPORT_Z = 6
+ROW_WEAPON = 7
+ROW_RESET = 8
+ROW_CONSOLE_INPUT_Y = 52
+
+TELEPORT_X_TEXT = "12.5"
+TELEPORT_Y_TEXT = "-3"
+TELEPORT_Z_TEXT = "7.25"
+CONSOLE_COMMAND = "cheat"
+
+EXPECTED_EFFECTS = {
+    "menu_open": r"toolkit-menu: screen (?:2000|900) requested",
+    "god_mode_on": r"toolkit-cheat: god mode on",
+    "unlimited_ammo_on": r"toolkit-cheat: unlimited ammo on",
+    "slow_motion_75": r"toolkit-cheat: slow motion 75%",
+    "teleport_armed": r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed",
+    "weapon_armed": r"toolkit-cheat: weapon 1 \(\+100\) armed",
+    "reset_all_state": r"toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
+    "console_open": r"toolkit-menu: screen 2002 requested",
+}
 
 
 def _load_harness():
@@ -49,7 +90,7 @@ def _load_harness():
 
 
 def prepare_smoke_ini(source: Path, destination: Path, menu_key: str) -> None:
-    """Copy the game ini and pin the toolkit/menu options for the smoke run."""
+    """Copy the game ini and pin the toolkit options the walk needs."""
     parser = configparser.ConfigParser(inline_comment_prefixes=("#", ";"), interpolation=None)
     parser.read_string(source.read_text())
     if not parser.has_section("execution"):
@@ -59,22 +100,82 @@ def prepare_smoke_ini(source: Path, destination: Path, menu_key: str) -> None:
         parser.add_section("toolkit")
     parser.set("toolkit", "enabled", "true")
     parser.set("toolkit", "menu_key", menu_key)
+    parser.set("toolkit", "console", "true")
+    parser.set("toolkit", "console_file", "")
+    parser.set("toolkit", "overlay", "false")
     with destination.open("w") as handle:
         parser.write(handle)
 
 
-def build_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]:
-    """The scripted input: open the menu, activate the first row, navigate once."""
-    return [
+def _click(plan: list[dict], row: int, wait: float = 0.35) -> None:
+    plan.append({"type": "move", "x": ROW_CLICK_X,
+                 "y": ROW_FIRST_CLICK_Y + row * ROW_PITCH})
+    plan.append({"type": "mouse", "button": "lmb", "clicks": 1})
+    plan.append({"type": "wait", "seconds": wait})
+
+
+def _type_and_submit(plan: list[dict], row: int, text: str, toggle_key: str) -> None:
+    _click(plan, row, wait=0.25)
+    plan.append({"type": "text", "value": text})
+    plan.append({"type": "wait", "seconds": 0.1})
+    plan.append({"type": "key", "key": toggle_key, "hold": 0.15})
+    plan.append({"type": "wait", "seconds": 0.35})
+
+
+def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]:
+    """Scripted input: open the menu, walk every row, then the ~ console."""
+    plan: list[dict] = [
         {"type": "wait", "seconds": settle},
         {"type": "key", "key": menu_key, "hold": 0.15},
-        {"type": "wait", "seconds": 1.0},
+        {"type": "wait", "seconds": 2.0},
+    ]
+    _click(plan, ROW_GOD)
+    _click(plan, ROW_AMMO)
+    _click(plan, ROW_SLOW)
+    _type_and_submit(plan, ROW_TELEPORT_X, TELEPORT_X_TEXT, toggle_key)
+    _type_and_submit(plan, ROW_TELEPORT_Y, TELEPORT_Y_TEXT, toggle_key)
+    _type_and_submit(plan, ROW_TELEPORT_Z, TELEPORT_Z_TEXT, toggle_key)
+    _click(plan, ROW_TELEPORT)
+    _click(plan, ROW_WEAPON)
+    _click(plan, ROW_RESET)
+    plan += [
+        {"type": "key", "key": menu_key, "hold": 0.15},
+        {"type": "wait", "seconds": 1.5},
+        {"type": "key", "key": "backquote", "hold": 0.15},
+        {"type": "wait", "seconds": 2.0},
+        {"type": "move", "x": ROW_CLICK_X, "y": ROW_CONSOLE_INPUT_Y},
+        {"type": "mouse", "button": "lmb", "clicks": 1},
+        {"type": "wait", "seconds": 0.25},
+        {"type": "text", "value": CONSOLE_COMMAND},
+        {"type": "wait", "seconds": 0.1},
         {"type": "key", "key": toggle_key, "hold": 0.15},
         {"type": "wait", "seconds": 0.5},
-        {"type": "key", "key": "down", "hold": 0.15},
-        {"type": "wait", "seconds": 0.2},
-        {"type": "key", "key": toggle_key, "hold": 0.15},
     ]
+    return plan
+
+
+def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> dict:
+    """Check every expected effect, key delivery and marker sample in the log."""
+    checks = {name: re.search(pattern, log_text) is not None
+              for name, pattern in EXPECTED_EFFECTS.items()}
+    menu_key_sent = re.search(
+        rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(menu_key_code)}\s*$",
+        log_text) is not None
+    console_key_sent = re.search(
+        rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(console_key_code)}\s*$",
+        log_text) is not None
+    samples = {
+        "menu": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-menu:.*$", log_text)][:10],
+        "cheat": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-cheat:.*$", log_text)][:12],
+        "console": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-console:.*$", log_text)][:10],
+    }
+    return {
+        "checks": checks,
+        "menu_key_sent": menu_key_sent,
+        "console_key_sent": console_key_sent,
+        "samples": samples,
+        "all_effects": all(checks.values()),
+    }
 
 
 def build_command(args: argparse.Namespace, ini: Path, plan_path: Path,
@@ -99,27 +200,6 @@ def build_command(args: argparse.Namespace, ini: Path, plan_path: Path,
     return command
 
 
-def analyze_smoke(log_text: str, menu_pattern: str, toggle_pattern: str,
-                  menu_key_code: str) -> dict:
-    """Decide whether the live log shows the menu opening and a row toggle."""
-    import re
-
-    menu_open = re.search(menu_pattern, log_text) is not None
-    row_toggled = re.search(toggle_pattern, log_text) is not None
-    menu_key_sent = re.search(
-        rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(menu_key_code)}\s*$",
-        log_text) is not None
-    menu_lines = re.findall(r"(?m)^.*toolkit-menu:.*$", log_text)
-    cheat_lines = re.findall(r"(?m)^.*toolkit-cheat:.*$", log_text)
-    return {
-        "menu_opened": menu_open,
-        "row_toggled": row_toggled,
-        "menu_key_sent": menu_key_sent,
-        "menu_lines": [line.strip() for line in menu_lines[:8]],
-        "cheat_lines": [line.strip() for line in cheat_lines[:8]],
-    }
-
-
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -140,10 +220,6 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="menu key name, e.g. F8 (default: F8)")
     parser.add_argument("--toggle-key", default="return",
                         help="key that activates the focused row (default: return)")
-    parser.add_argument("--menu-pattern", default=DEFAULT_MENU_PATTERN,
-                        help="regex required in the log for the menu opening")
-    parser.add_argument("--toggle-pattern", default=DEFAULT_TOGGLE_PATTERN,
-                        help="regex required in the log for the row toggle")
     parser.add_argument("--headless", action="store_true",
                         help="run the game with IGI_HEADLESS=1 (no window)")
     parser.add_argument("--allow-host-input", action="store_true",
@@ -191,13 +267,15 @@ def main(argv: list[str] | None = None) -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     smoke_ini = args.out_dir / "smoke.igi.ini"
     plan_path = args.out_dir / "smoke-plan.json"
-    plan = build_plan(args.settle, menu_key_token, args.toggle_key.lower())
+    plan = build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower())
     prepare_smoke_ini(args.ini, smoke_ini, args.menu_key)
 
     input_script = live.plan_to_input(plan)
-    if f"key+{live.DIK[menu_key_token]}" not in input_script:
-        print("error: menu key missing from the generated input plan", file=sys.stderr)
-        return 2
+    for key_token in (menu_key_token, "backquote", args.toggle_key.lower()):
+        if f"key+{live.DIK[key_token]}" not in input_script:
+            print(f"error: {key_token} missing from the generated input plan",
+                  file=sys.stderr)
+            return 2
     plan_path.write_text(json.dumps(plan, indent=2) + "\n")
 
     env = []
@@ -212,7 +290,7 @@ def main(argv: list[str] | None = None) -> int:
         print("command=" + " ".join(command))
         return 0
 
-    print(f"mods-menu smoke: level {args.level}, {args.seconds}s, menu key {args.menu_key}"
+    print(f"mods-menu walk: level {args.level}, {args.seconds}s, menu key {args.menu_key}"
           f"{' (headless)' if args.headless else ''}", flush=True)
     launch = subprocess.run(command)
     log_path = None
@@ -229,12 +307,11 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     log_text = log_path.read_text(errors="replace")
-    markers = analyze_smoke(log_text, args.menu_pattern, args.toggle_pattern,
-                            live.DIK[menu_key_token])
+    analysis = analyze_smoke(log_text, live.DIK[menu_key_token], live.DIK["backquote"])
     info = live.analyze_log(log_text, expected_mode="hybrid")
     crashed = bool(info.get("stop_reason") or info.get("runtime_errors"))
-    passed = (markers["menu_opened"] and markers["row_toggled"] and markers["menu_key_sent"]
-              and not crashed)
+    passed = (analysis["all_effects"] and analysis["menu_key_sent"]
+              and analysis["console_key_sent"] and not crashed)
 
     result = {
         "status": "pass" if passed else "fail",
@@ -247,7 +324,10 @@ def main(argv: list[str] | None = None) -> int:
         "headless": args.headless,
         "input": input_script,
         "log": str(log_path),
-        "markers": markers,
+        "checks": analysis["checks"],
+        "menu_key_sent": analysis["menu_key_sent"],
+        "console_key_sent": analysis["console_key_sent"],
+        "samples": analysis["samples"],
         "crashed": crashed,
         "stop_reason": info.get("stop_reason"),
         "runtime_errors": info.get("runtime_errors"),
@@ -256,17 +336,19 @@ def main(argv: list[str] | None = None) -> int:
     args.json.write_text(json.dumps(result, indent=2) + "\n")
 
     print(f"log: {log_path}")
-    print(f"  menu key delivered: {'yes' if markers['menu_key_sent'] else 'no'}")
-    print(f"  menu opened: {'yes' if markers['menu_opened'] else 'no'}")
-    print(f"  row toggle: {'yes' if markers['row_toggled'] else 'no'}"
-          f" (pattern: {args.toggle_pattern})")
+    print(f"  menu key delivered: {'yes' if analysis['menu_key_sent'] else 'no'}")
+    print(f"  console key delivered: {'yes' if analysis['console_key_sent'] else 'no'}")
+    for name, ok in analysis["checks"].items():
+        print(f"  {'PASS' if ok else 'FAIL'}  {name}")
     if crashed:
         print(f"  crash: {info.get('stop_reason') or info.get('runtime_errors')}")
-    if markers["cheat_lines"]:
-        print("  toolkit-cheat lines:")
-        for line in markers["cheat_lines"]:
-            print(f"    {line}")
-    print(f"mods-menu smoke: {'PASS' if passed else 'FAIL'} ({args.json})")
+    for category in ("cheat", "menu", "console"):
+        lines = analysis["samples"][category]
+        if lines:
+            print(f"  {category} lines:")
+            for line in lines:
+                print(f"    {line}")
+    print(f"mods-menu walk: {'PASS' if passed else 'FAIL'} ({args.json})")
     return 0 if passed else 1
 
 

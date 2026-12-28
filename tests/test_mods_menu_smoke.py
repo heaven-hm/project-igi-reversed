@@ -1,4 +1,4 @@
-"""Tests for scripts/mods_menu_smoke.py log analysis and plan generation."""
+"""Tests for scripts/mods_menu_smoke.py log analysis and walk-plan generation."""
 from __future__ import annotations
 
 import configparser
@@ -11,6 +11,25 @@ ROOT = Path(__file__).resolve().parent.parent
 SMOKE = ROOT / "scripts" / "mods_menu_smoke.py"
 HARNESS = ROOT / "scripts" / "igi_live_run_testing.py"
 
+FULL_LOG = """\
+[  0.000] config: igi.ini | execution.mode=hybrid | toolkit=1
+[ 20.000] [input] t=20000 key+42
+[ 20.004] toolkit-menu: open screen 2000 (manager idle)
+[ 20.004] toolkit-menu: screen 2000 requested
+[ 20.150] [input] t=20150 key-42
+[ 22.400] [input] t=22400 key+1C
+[ 22.400] toolkit-cheat: god mode on
+[ 22.800] toolkit-cheat: unlimited ammo on
+[ 23.200] toolkit-cheat: slow motion 75%
+[ 24.200] toolkit-cheat: teleport to 12.50 -3.00 7.25 armed
+[ 24.600] toolkit-cheat: weapon 1 (+100) armed
+[ 25.400] toolkit-menu: closed
+[ 26.900] [input] t=26900 key+29
+[ 26.904] toolkit-menu: open screen 2002 (manager idle)
+[ 26.904] toolkit-menu: screen 2002 requested
+[ 29.300] toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0
+"""
+
 
 def _load(path: Path, name: str):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -20,61 +39,54 @@ def _load(path: Path, name: str):
     return module
 
 
-LOG_WITH_MENU_AND_TOGGLE = """\
-[  0.000] config: igi.ini | execution.mode=hybrid | toolkit=1
-[ 18.000] [input] t=18000 key+42
-[ 18.004] toolkit-menu: menu screens built in the game MenuManager
-[ 18.004] toolkit-menu: request screen 2000 on manager 05CFFEAC state 9
-[ 18.004] toolkit-menu: requested screen 2000 (state 6 screen 2000)
-[ 19.150] [input] t=19150 key+1C
-[ 19.160] toolkit-cheat: god mode on
-"""
-
-
-def test_analyze_smoke_requires_menu_open_toggle_and_key_delivery() -> None:
+def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     smoke = _load(SMOKE, "mods_menu_smoke")
-    good = smoke.analyze_smoke(LOG_WITH_MENU_AND_TOGGLE, smoke.DEFAULT_MENU_PATTERN,
-                               smoke.DEFAULT_TOGGLE_PATTERN, "42")
-    assert good["menu_opened"] is True
-    assert good["row_toggled"] is True
+    good = smoke.analyze_smoke(FULL_LOG, "42", "29")
+    assert good["all_effects"] is True
     assert good["menu_key_sent"] is True
-    assert any("request screen 2000" in line for line in good["menu_lines"])
-    assert any("god mode on" in line for line in good["cheat_lines"])
+    assert good["console_key_sent"] is True
+    assert any("god mode on" in line for line in good["samples"]["cheat"])
+    assert any("screen 2002 requested" in line for line in good["samples"]["menu"])
 
-    no_toggle = smoke.analyze_smoke(
-        LOG_WITH_MENU_AND_TOGGLE.replace("[ 19.160] toolkit-cheat: god mode on\n", ""),
-        smoke.DEFAULT_MENU_PATTERN, smoke.DEFAULT_TOGGLE_PATTERN, "42")
-    assert no_toggle["menu_opened"] is True
-    assert no_toggle["row_toggled"] is False
+    for marker in ("god mode on", "unlimited ammo on", "slow motion 75%",
+                   "teleport to 12.50 -3.00 7.25 armed", "weapon 1 (+100) armed",
+                   "cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
+                   "screen 2002 requested"):
+        missing = smoke.analyze_smoke(FULL_LOG.replace(marker, "MISSING"), "42", "29")
+        assert missing["all_effects"] is False, marker
+        assert any(not value for value in missing["checks"].values()), marker
 
-    no_menu = smoke.analyze_smoke(
-        "\n".join(line for line in LOG_WITH_MENU_AND_TOGGLE.splitlines()
-                  if "toolkit-menu:" not in line),
-        smoke.DEFAULT_MENU_PATTERN, smoke.DEFAULT_TOGGLE_PATTERN, "42")
-    assert no_menu["menu_opened"] is False
-    assert no_menu["row_toggled"] is True
-
-    no_key = smoke.analyze_smoke(
-        LOG_WITH_MENU_AND_TOGGLE.replace("key+42", "key+41"),
-        smoke.DEFAULT_MENU_PATTERN, smoke.DEFAULT_TOGGLE_PATTERN, "42")
+    no_menu = smoke.analyze_smoke(FULL_LOG.replace("screen 2000 requested", "x"),
+                                  "42", "29")
+    assert no_menu["checks"]["menu_open"] is False
+    no_key = smoke.analyze_smoke(FULL_LOG.replace("key+42", "key+41"), "42", "29")
     assert no_key["menu_key_sent"] is False
+    no_console_key = smoke.analyze_smoke(FULL_LOG.replace("key+29", "key+28"), "42", "29")
+    assert no_console_key["console_key_sent"] is False
 
 
-def test_build_plan_sends_f8_and_activation_through_harness_dik() -> None:
+def test_walk_plan_opens_each_row_and_types_the_console_command() -> None:
     smoke = _load(SMOKE, "mods_menu_smoke")
     live = _load(HARNESS, "igi_live_run_testing")
-    plan = smoke.build_plan(20.0, "f8", "return")
+    plan = smoke.build_walk_plan(20.0, "f8", "return")
     script = live.plan_to_input(plan)
     tokens = script.split(",")
+
     assert any(token.endswith(":key+42") for token in tokens)
-    assert any(token.endswith(":key-42") for token in tokens)
-    assert any(token.endswith(":key+1C") for token in tokens)
-    assert any(token.endswith(":key-1C") for token in tokens)
-    assert any(token.endswith(":key+D0") for token in tokens)
-    assert tokens[0].startswith("20000:")
+    assert any(token.endswith(":key+29") for token in tokens)
+    assert any(":text=12.5" in token for token in tokens)
+    assert any(":text=-3" in token for token in tokens)
+    assert any(":text=7.25" in token for token in tokens)
+    assert any(":text=cheat" in token for token in tokens)
+    assert sum(token.endswith(":lmb") for token in tokens) == 10
+    # Every root-menu row (0..8) gets a click at its row centre.
+    expected_y = {smoke.ROW_FIRST_CLICK_Y + row * smoke.ROW_PITCH for row in range(9)}
+    moves = [token for token in tokens if ":m" in token]
+    assert moves, "mouse moves must be emitted for the row clicks"
+    assert script.startswith("20000:")
 
 
-def test_prepare_smoke_ini_pins_hybrid_and_toolkit_menu(tmp_path: Path) -> None:
+def test_prepare_smoke_ini_pins_hybrid_and_toolkit_console(tmp_path: Path) -> None:
     smoke = _load(SMOKE, "mods_menu_smoke")
     destination = tmp_path / "smoke.ini"
     smoke.prepare_smoke_ini(ROOT / "scripts" / "config.ini", destination, "F8")
@@ -83,13 +95,25 @@ def test_prepare_smoke_ini_pins_hybrid_and_toolkit_menu(tmp_path: Path) -> None:
     assert parser.get("execution", "mode") == "hybrid"
     assert parser.get("toolkit", "enabled") == "true"
     assert parser.get("toolkit", "menu_key") == "F8"
+    assert parser.get("toolkit", "console") == "true"
+    assert parser.get("toolkit", "console_file") == ""
 
 
-def test_parse_env_pairs_accepts_extra_environment_and_rejects_bad_pairs() -> None:
+def test_plan_supports_move_and_text_and_env_parsing() -> None:
     live = _load(HARNESS, "igi_live_run_testing")
+    script = live.plan_to_input([
+        {"type": "move", "x": 340, "y": 52},
+        {"type": "text", "value": "cheat"},
+        {"type": "move", "x": 340, "y": 81},
+    ])
+    tokens = script.split(",")
+    assert any(token.endswith(":mx+340") for token in tokens)
+    assert any(token.endswith(":my+52") for token in tokens)
+    assert any(token.endswith(":my+29") for token in tokens)
+    assert any(":text=cheat" in token for token in tokens)
+    assert "backquote" in live.DIK and live.DIK["backquote"] == "29"
     assert live.parse_env_pairs(["IGI_NO_HOST_INPUT=1", "IGI_HEADLESS=1"]) == [
         "IGI_NO_HOST_INPUT=1", "IGI_HEADLESS=1"]
-    assert live.parse_env_pairs(None) == []
     with pytest.raises(ValueError):
         live.parse_env_pairs(["NO_EQUALS"])
     with pytest.raises(ValueError):

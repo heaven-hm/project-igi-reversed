@@ -496,6 +496,7 @@ DIK = {
     "backspace": "0E", "tab": "0F", "q": "10", "w": "11", "e": "12", "r": "13",
     "lctrl": "1D", "a": "1E", "s": "1F", "d": "20", "f": "21", "c": "2E",
     "lshift": "2A", "rshift": "36", "num_mul": "37", "space": "39",
+    "backquote": "29",
     "return": "1C", "rctrl": "9D", "up": "C8", "down": "D0", "left": "CB",
     "right": "CD", "f1": "3B", "f2": "3C", "f3": "3D", "f4": "3E", "f5": "3F",
     "f6": "40", "f7": "41", "f8": "42", "f9": "43", "f10": "44", "f11": "57",
@@ -519,9 +520,25 @@ def parse_env_pairs(values: list[str] | None) -> list[str]:
 def plan_to_input(plan: list[dict]) -> str:
     """Convert the plan to IGI_INPUT="ms:action,..." consumed by the runtime."""
     t, out = 0, []
+    mouse_x, mouse_y = 0, 0
     for a in plan:
         if a["type"] == "wait":
             t += int(float(a.get("seconds", 0)) * 1000)
+        elif a["type"] == "move":
+            dx = int(a.get("x", 0)) - mouse_x
+            dy = int(a.get("y", 0)) - mouse_y
+            if dx:
+                out.append(f"{t}:mx{dx:+d}")
+            if dy:
+                out.append(f"{t}:my{dy:+d}")
+            mouse_x += dx
+            mouse_y += dy
+            t += 40
+        elif a["type"] == "text":
+            value = str(a.get("value", ""))
+            if value:
+                out.append(f"{t}:text={value}")
+                t += 60
         elif a["type"] == "key":
             code = DIK.get(a["key"].lower())
             if not code:
