@@ -65,6 +65,16 @@ void toolkit_overlay_toggle(void)
                toolkit_overlay_shown ? "shown" : "hidden");
 }
 
+uint8_t toolkit_overlay_key_dik(void)
+{
+    return rt_config_function_key_dik(g_rt_config.toolkit_overlay_key, "F9");
+}
+
+uint8_t toolkit_capture_key_dik(void)
+{
+    return rt_config_function_key_dik(g_rt_config.toolkit_capture_key, "F12");
+}
+
 /* Case-insensitive key-name comparison.  An empty configured key selects the
  * documented default F9, so the overlay can be toggled without a config file. */
 int toolkit_overlay_key_matches(const char *key_name)

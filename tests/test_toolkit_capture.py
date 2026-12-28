@@ -75,9 +75,11 @@ int main(int argc, char **argv)
     toolkit_capture_request();
     check(toolkit_capture_take_request() == 1, "armed request is taken once");
     check(toolkit_capture_take_request() == 0, "request is cleared after taking");
+    check(toolkit_capture_key_dik() == 0x58, "default capture key maps to F12's DirectInput code");
     snprintf(g_rt_config.toolkit_capture_key, sizeof(g_rt_config.toolkit_capture_key), "F8");
     check(toolkit_capture_key_matches("F8") && !toolkit_capture_key_matches("F12"),
           "configured capture key replaces the default");
+    check(toolkit_capture_key_dik() == 0x42, "configured capture key maps to its DirectInput code");
 
     snprintf(g_rt_config.toolkit_capture_dir, sizeof(g_rt_config.toolkit_capture_dir), "%s",
              capture_dir);

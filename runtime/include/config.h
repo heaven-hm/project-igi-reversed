@@ -153,6 +153,10 @@ void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
  * low-volume events that must be auditable even while traces are enabled. */
 void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
     __attribute__((format(printf, 3, 4)));
+/* DirectInput scan code for an "Fn" config key ("F1".."F12"), with an empty
+ * configured name selecting the given default.  Zero when the name is not a
+ * function key: scripted input and the SDL event path arrive as DIK codes. */
+uint8_t rt_config_function_key_dik(const char *configured, const char *fallback);
 void rt_native_call_event(uint32_t addr, const char *name, uint64_t index, int trampoline);
 void rt_native_method_enter(uint32_t addr, const char *name, unsigned arg_count, ...);
 void rt_guest_call_event(uint32_t addr, const char *name);

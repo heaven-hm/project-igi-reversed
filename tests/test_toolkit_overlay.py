@@ -95,6 +95,13 @@ int main(void)
     snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "F12");
     check(toolkit_overlay_key_matches("F12"), "configured key matches");
     check(!toolkit_overlay_key_matches("F9"), "the configured key replaces F9");
+    check(toolkit_overlay_key_dik() == 0x58, "F12 maps to its DirectInput code");
+    g_rt_config.toolkit_overlay_key[0] = '\0';
+    check(toolkit_overlay_key_dik() == 0x43, "empty overlay key maps to F9's DirectInput code");
+    check(rt_config_function_key_dik("F1", "F9") == 0x3B, "F1 maps to its DirectInput code");
+    check(rt_config_function_key_dik("F8", "F9") == 0x42, "F8 maps to its DirectInput code");
+    check(rt_config_function_key_dik("G", "F9") == 0, "non function keys have no DirectInput mapping");
+    check(rt_config_function_key_dik("F13", "F9") == 0, "keys past F12 have no DirectInput mapping");
 
     /* 4. Formatting is pure: no player yet. */
     ToolkitOverlayFrame frame;
