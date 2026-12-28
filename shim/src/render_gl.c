@@ -7,7 +7,6 @@
 #include "igi_fixes.h"
 #include "render.h"
 #include "toolkit.h"
-#include "toolkit_console.h"
 #include "toolkit_png.h"
 
 #include <stdatomic.h>
@@ -2519,40 +2518,8 @@ static void perf_overlay_draw(void)
     snprintf(lines[10], sizeof(lines[10]), "2D %.1f %.1f KB %u R %.1f", (double)a[PC_2D_N],
              (double)(a[PC_2D_US] / 1000.0f), (unsigned)(a[PC_2D_BYTES] / 1024.0f), (double)a[PC_READBACK_N]);
     snprintf(lines[11], sizeof(lines[11]), "M %d %s", diag_mode, diag_names[diag_mode]);
-    o.origin_row = toolkit_overlay_visible() ? TOOLKIT_OVERLAY_LINES + 1 : 0;
-    send_params();
-    rq_exec(bk_overlay, &o, sizeof(o));
-}
-
-/* The reversed toolkit's debug overlay (runtime/src/toolkit.c): the top-left
- * corner of the game window.  The performance overlay drops below it so both
- * can be shown at once. */
-static void toolkit_overlay_draw(void)
-{
-    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
-    if (toolkit_overlay_render(perf.fps, lines) <= 0)
-        return;
-    OverlayCmd o;
-    memset(&o, 0, sizeof(o));
-    for (int line = 0; line < TOOLKIT_OVERLAY_LINES; line++)
-        snprintf(o.lines[line], OVERLAY_CHARS, "%s", lines[line]);
     o.origin_row = 0;
-    rq_exec(bk_overlay, &o, sizeof(o));
-}
-
-/* The interactive console prompt: the scrollback and the input line sit at the
- * bottom-left of the game window. */
-static void toolkit_console_draw(void)
-{
-    char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS];
-    int count = toolkit_console_prompt_lines(lines);
-    if (count <= 0)
-        return;
-    OverlayCmd o;
-    memset(&o, 0, sizeof(o));
-    for (int line = 0; line < count; line++)
-        snprintf(o.lines[line], OVERLAY_CHARS, "%s", lines[line]);
-    o.origin_row = 181 / 6 - TOOLKIT_CONSOLE_LINES - 1;   /* the last lines of the window */
+    send_params();
     rq_exec(bk_overlay, &o, sizeof(o));
 }
 
@@ -2646,10 +2613,6 @@ static void perf_frame_begin_swap(void)
     }
     if (perf.enabled)
         perf_overlay_draw();
-    if (toolkit_overlay_visible())
-        toolkit_overlay_draw();
-    if (toolkit_console_prompt_open())
-        toolkit_console_draw();
 }
 
 /* With the render thread: the time the game waited for the previous frame. */
