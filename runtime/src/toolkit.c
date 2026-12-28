@@ -19,16 +19,16 @@ static uint64_t toolkit_window_calls;
 static uint64_t toolkit_window_start_ms;
 static unsigned toolkit_native_rate;
 
+/* Standard C clock(): available on every host under -std=c11 without a POSIX
+ * feature macro (clock_gettime is hidden by strict c11 on glibc and absent from
+ * MinGW).  The ticker rate is measured over one-second windows of this clock,
+ * which is processor time here and advances as the game loop runs. */
 static uint64_t toolkit_now_ms(void)
 {
-#if defined(_WIN32)
-    extern uint32_t win32_perf_counter_ms(void);
-    return win32_perf_counter_ms();
-#else
-    struct timespec now;
-    clock_gettime(CLOCK_MONOTONIC, &now);
-    return (uint64_t)now.tv_sec * 1000u + (uint64_t)(now.tv_nsec / 1000000);
-#endif
+    clock_t ticks = clock();
+    if (ticks == (clock_t)-1)
+        return 0;
+    return (uint64_t)((double)ticks * 1000.0 / (double)CLOCKS_PER_SEC);
 }
 
 int toolkit_enabled(void)
