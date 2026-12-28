@@ -38,20 +38,38 @@ int platform_pop_key_event(KeyEvent *out)
     return 1;
 }
 
+/* The toolkit keys, matched by DirectInput scan code so the real keyboard and
+ * scripted input share one handler: the single overlay toggle key (the
+ * configured overlay_key, F9 by default), the console run key and the capture
+ * key.  Returns 1 when the key belongs to the toolkit, so the caller does not
+ * pass it on to the game. */
+int platform_toolkit_key(uint8_t dik, int down)
+{
+    if (!down)
+        return 0;
+    if (toolkit_overlay_enabled() && dik == toolkit_overlay_key_dik()) {
+        toolkit_overlay_toggle();
+        return 1;
+    }
+    if (toolkit_console_enabled() && dik == toolkit_console_key_dik()) {
+        toolkit_console_run_startup();   /* scripted input can re-run the command file */
+        return 1;
+    }
+    if (toolkit_capture_enabled() && dik == toolkit_capture_key_dik()) {
+        toolkit_capture_request();
+        return 1;
+    }
+    return 0;
+}
+
 /* Press or release a key the way the real keyboard does: DirectInput state and
  * buffer, plus the Win32 key messages the menus read (menu keys only). */
 void platform_key(uint8_t dik, int down)
 {
+    if (platform_toolkit_key(dik, down) || toolkit_console_prompt_key(dik, down))
+        return;
     g_key_state[dik] = down ? 0x80 : 0;
     platform_push_key(dik, down);
-    if (down) {
-        if (toolkit_overlay_enabled() && dik == toolkit_overlay_key_dik())
-            toolkit_overlay_toggle();
-        else if (toolkit_console_enabled() && dik == toolkit_console_key_dik())
-            toolkit_console_run_startup();   /* scripted input can re-run the command file */
-        else if (toolkit_capture_enabled() && dik == toolkit_capture_key_dik())
-            toolkit_capture_request();
-    }
     static const struct { uint8_t dik; uint8_t vk; } vk[] = {
         { 0x01, 0x1B }, { 0x1C, 0x0D }, { 0xC8, 0x26 }, { 0xD0, 0x28 }, { 0xCB, 0x25 }, { 0xCD, 0x27 },
     };
@@ -140,6 +158,11 @@ void platform_scripted_input(void)
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "[input] t=%lu %s", at, buf);
         if (strcmp(buf, "trace") == 0) {
             g_trace_next_frame = 1;   /* log the next frame's draws and save it */
+            script = end ? end + 1 : NULL;
+            continue;
+        }
+        if (strncmp(buf, "text=", 5) == 0) {
+            platform_scripted_text(buf + 5);   /* typed text, as SDL_TEXTINPUT */
             script = end ? end + 1 : NULL;
             continue;
         }

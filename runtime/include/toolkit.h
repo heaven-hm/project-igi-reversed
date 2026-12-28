@@ -61,12 +61,10 @@ int toolkit_overlay_visible(void);
 /* Show or hide the overlay (the configured key calls toolkit_overlay_toggle). */
 void toolkit_overlay_toggle(void);
 void toolkit_overlay_set_visible(int visible);
-/* Case-insensitive comparison of an SDL key name ("F9") with the configured
- * overlay key; an empty configured key means the default F9. */
-int toolkit_overlay_key_matches(const char *key_name);
-/* DirectInput scan code for an "Fn" key name (default F9 for the overlay, F12
- * for the capture); 0 when the name is not a function key. */
+/* The single overlay toggle key: DirectInput scan code of the configured
+ * overlay_key (F9 by default); 0 when the name is not a function key. */
 uint8_t toolkit_overlay_key_dik(void);
+/* DirectInput scan code of the configured capture key (F12 by default). */
 uint8_t toolkit_capture_key_dik(void);
 
 /* Reset the runtime-facing state; called once after the config is loaded. */
@@ -90,7 +88,6 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
  * arms a request; the renderer reads the framebuffer with glReadPixels on the
  * next presented frame and writes a PNG into capture_dir. */
 int toolkit_capture_enabled(void);
-int toolkit_capture_key_matches(const char *key_name);
 void toolkit_capture_request(void);
 /* Consume the armed request (1 when a screenshot is due, 0 otherwise). */
 int toolkit_capture_take_request(void);

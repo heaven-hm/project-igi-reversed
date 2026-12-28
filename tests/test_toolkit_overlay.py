@@ -85,19 +85,14 @@ int main(void)
     toolkit_overlay_set_visible(1);
     check(toolkit_overlay_visible(), "set_visible(1) shows the overlay");
 
-    /* 3. Key names: an empty key means F9, comparison ignores case. */
+    /* 3. One toggle key: the configured overlay_key, F9 by default. */
     g_rt_config.toolkit_overlay_key[0] = '\0';
-    check(toolkit_overlay_key_matches("F9"), "empty config key matches F9");
-    check(toolkit_overlay_key_matches("f9"), "key comparison is case-insensitive");
-    check(!toolkit_overlay_key_matches("F10"), "F10 is not the default key");
-    check(!toolkit_overlay_key_matches(""), "empty key name never matches");
-    check(!toolkit_overlay_key_matches(NULL), "null key name never matches");
+    check(toolkit_overlay_key_dik() == 0x43, "empty overlay key is F9");
+    check(toolkit_overlay_key_dik() == 0x43, "the overlay toggle key is F9 only");
+    check(toolkit_overlay_key_dik() != toolkit_capture_key_dik(), "capture key F12 is not the overlay key");
     snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "F12");
-    check(toolkit_overlay_key_matches("F12"), "configured key matches");
-    check(!toolkit_overlay_key_matches("F9"), "the configured key replaces F9");
-    check(toolkit_overlay_key_dik() == 0x58, "F12 maps to its DirectInput code");
+    check(toolkit_overlay_key_dik() == 0x58, "configured overlay key replaces F9");
     g_rt_config.toolkit_overlay_key[0] = '\0';
-    check(toolkit_overlay_key_dik() == 0x43, "empty overlay key maps to F9's DirectInput code");
     check(rt_config_function_key_dik("F1", "F9") == 0x3B, "F1 maps to its DirectInput code");
     check(rt_config_function_key_dik("F8", "F9") == 0x42, "F8 maps to its DirectInput code");
     check(rt_config_function_key_dik("G", "F9") == 0, "non function keys have no DirectInput mapping");
@@ -226,6 +221,15 @@ def _run_headless_config(tmp_path: Path, config_text: str, extra_env: dict[str, 
         config_file.write_text(config_text)
         command.append(f"--config={config_file}")
     return subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=20)
+
+
+def test_toolkit_overlay_is_drawn_at_the_top_left() -> None:
+    """The overlay sits in the top-left corner: origin_row 0 in the overlay draw."""
+    source = (ROOT / "shim" / "src" / "render_gl.c").read_text()
+    start = source.index("static void toolkit_overlay_draw(void)")
+    body = source[start:source.index("\n}\n", start)]
+    assert "o.origin_row = 0;" in body
+    assert "origin_row = OVERLAY_LINES" not in body
 
 
 @pytest.mark.retail

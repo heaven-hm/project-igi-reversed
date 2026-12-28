@@ -3,7 +3,6 @@
 #include "bench.h"
 #include "gl_compat.h"
 #include "runtime.h"
-#include "toolkit.h"
 #include "toolkit_console.h"
 
 #include <SDL.h>
@@ -352,25 +351,12 @@ static void handle_event(const SDL_Event *e)
             g_trace_next_frame = 1;    /* Cmd+P: dump the next frame's draws */
             break;
         }
-        if (e->type == SDL_KEYDOWN && !e->key.repeat && toolkit_overlay_enabled() &&
-            toolkit_overlay_key_matches(SDL_GetKeyName(e->key.keysym.sym))) {
-            toolkit_overlay_toggle();
-            break;
-        }
-        if (e->type == SDL_KEYDOWN && !e->key.repeat && toolkit_console_enabled() &&
-            toolkit_console_key_matches(SDL_GetKeyName(e->key.keysym.sym))) {
-            toolkit_console_run_startup();
-            break;
-        }
-        if (e->type == SDL_KEYDOWN && !e->key.repeat && toolkit_capture_enabled() &&
-            toolkit_capture_key_matches(SDL_GetKeyName(e->key.keysym.sym))) {
-            toolkit_capture_request();
-            break;
-        }
         int down = e->type == SDL_KEYDOWN;
         uint8_t dik = sdl_to_dik(e->key.keysym.scancode);
         if (dik) {
             if (!e->key.repeat) {
+                if (platform_toolkit_key(dik, down) || toolkit_console_prompt_key(dik, down))
+                    break;
                 g_key_state[dik] = down ? 0x80 : 0;
                 platform_push_key(dik, down);
             }
@@ -391,6 +377,10 @@ static void handle_event(const SDL_Event *e)
         break;
     }
     case SDL_TEXTINPUT:
+        if (toolkit_console_prompt_open()) {
+            toolkit_console_prompt_type(e->text.text);
+            break;
+        }
         for (const unsigned char *p = (const unsigned char *)e->text.text; *p; p++)
             if (*p >= 0x20 && *p < 0x80)
                 user32_post_message(0x0102, *p, 1);
@@ -428,6 +418,21 @@ static void handle_event(const SDL_Event *e)
     default:
         break;
     }
+}
+
+/* Scripted text input (IGI_INPUT "text=..."): the same destination as the
+ * SDL_TEXTINPUT handler - the toolkit console when its prompt is open, the
+ * game's WM_CHAR queue otherwise.  (SDL_PushEvent crashes in sdl2-compat, so
+ * the script does not go through the SDL event queue.) */
+void platform_scripted_text(const char *text)
+{
+    if (toolkit_console_prompt_open()) {
+        toolkit_console_prompt_type(text);
+        return;
+    }
+    for (const unsigned char *p = (const unsigned char *)text; *p; p++)
+        if (*p >= 0x20 && *p < 0x80)
+            user32_post_message(0x0102, *p, 1);
 }
 
 void platform_pump(void)

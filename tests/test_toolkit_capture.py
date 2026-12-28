@@ -69,17 +69,13 @@ int main(int argc, char **argv)
 
     /* Capture state: off by default, key match, request/take, path building. */
     check(!toolkit_capture_enabled(), "capture off by default");
-    check(toolkit_capture_key_matches("F12"), "default capture key is F12");
-    check(toolkit_capture_key_matches("f12"), "capture key match is case-insensitive");
-    check(!toolkit_capture_key_matches("F9"), "F9 is not the capture key");
     toolkit_capture_request();
     check(toolkit_capture_take_request() == 1, "armed request is taken once");
     check(toolkit_capture_take_request() == 0, "request is cleared after taking");
-    check(toolkit_capture_key_dik() == 0x58, "default capture key maps to F12's DirectInput code");
+    g_rt_config.toolkit_capture_key[0] = '\0';
+    check(toolkit_capture_key_dik() == 0x58, "default capture key is F12");
     snprintf(g_rt_config.toolkit_capture_key, sizeof(g_rt_config.toolkit_capture_key), "F8");
-    check(toolkit_capture_key_matches("F8") && !toolkit_capture_key_matches("F12"),
-          "configured capture key replaces the default");
-    check(toolkit_capture_key_dik() == 0x42, "configured capture key maps to its DirectInput code");
+    check(toolkit_capture_key_dik() == 0x42, "configured capture key replaces F12");
 
     snprintf(g_rt_config.toolkit_capture_dir, sizeof(g_rt_config.toolkit_capture_dir), "%s",
              capture_dir);

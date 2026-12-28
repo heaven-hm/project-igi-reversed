@@ -119,15 +119,10 @@ int main(int argc, char **argv)
     check(!toolkit_console_enabled(), "console still off without [toolkit] console");
     g_rt_config.toolkit_console = 1;
     check(toolkit_console_enabled(), "console enabled with both switches");
-    check(toolkit_console_key_matches("F10"), "default console key is F10");
-    check(toolkit_console_key_matches("f10"), "console key match is case-insensitive");
-    check(!toolkit_console_key_matches("F9"), "F9 is not the console key");
+    g_rt_config.toolkit_console_key[0] = '\0';
+    check(toolkit_console_key_dik() == 0x44, "default console key is F10");
     snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F11");
-    check(toolkit_console_key_matches("F11"), "configured console key matches");
-    check(!toolkit_console_key_matches("F10"), "configured key replaces the default");
-    check(toolkit_console_key_dik() == 0x57, "F11 maps to its DirectInput code");
-    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F10");
-    check(toolkit_console_key_dik() == 0x44, "F10 maps to its DirectInput code");
+    check(toolkit_console_key_dik() == 0x57, "configured console key replaces F10");
     snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F12");
     check(toolkit_console_key_dik() == 0x58, "F12 maps to its DirectInput code");
     snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "G");
@@ -205,6 +200,59 @@ int main(int argc, char **argv)
         check(toolkit_console_run_file("/nonexistent/toolkit.txt") == -1,
               "missing file returns -1");
     }
+
+    /* 8. Interactive prompt: ~ opens it, typing edits, Enter runs, history. */
+    toolkit_console_reset();
+    reset_output();
+    g_rt_config.toolkit_enabled = 1;
+    g_rt_config.toolkit_console = 1;
+    char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS];
+    check(!toolkit_console_prompt_open(), "prompt starts closed");
+    check(toolkit_console_prompt_lines(lines) == 0, "closed prompt draws nothing");
+    check(toolkit_console_prompt_key(0x1E, 1) == 0, "game keys pass while the prompt is closed");
+    check(toolkit_console_prompt_key(0x29, 1) == 1, "backquote is consumed");
+    check(toolkit_console_prompt_open(), "backquote opens the prompt");
+    check_has("prompt open", "opening the prompt is logged");
+    check(toolkit_console_prompt_key(0x1E, 1) == 1, "game keys are swallowed while open");
+    toolkit_console_prompt_type("set prompt 7");
+    toolkit_console_prompt_type("");   /* control characters are dropped */
+    check(toolkit_console_prompt_lines(lines) == 1 && strcmp(lines[0], "> set prompt 7_") == 0,
+          "the input line shows what was typed");
+    check(toolkit_console_prompt_key(0x0E, 1) == 1, "backspace is consumed");
+    toolkit_console_prompt_type("0");
+    toolkit_console_prompt_lines(lines);
+    check(strcmp(lines[0], "> set prompt 0_") == 0, "backspace edits the input line");
+    reset_output();
+    check(toolkit_console_prompt_key(0x1C, 1) == 1, "enter is consumed");
+    check_has("set prompt = 0", "enter ran the typed command");
+    check(toolkit_console_prompt_lines(lines) == 3, "scrollback holds the command and its output");
+    check(strcmp(lines[0], "> set prompt 0") == 0, "the command is echoed into the scrollback");
+    check(strcmp(lines[1], "set prompt = 0") == 0, "the command output is echoed into the scrollback");
+    check(strcmp(lines[2], "> _") == 0, "the input line is cleared after enter");
+    toolkit_console_prompt_type("get prompt");
+    toolkit_console_prompt_key(0x1C, 1);
+    check_has("prompt = 0", "the second typed command ran");
+    check(toolkit_console_prompt_key(0xC8, 1) == 1, "up is consumed");
+    toolkit_console_prompt_lines(lines);
+    check(strcmp(lines[4], "> get prompt_") == 0, "up recalls the last command");
+    toolkit_console_prompt_key(0xC8, 1);
+    toolkit_console_prompt_lines(lines);
+    check(strcmp(lines[4], "> set prompt 0_") == 0, "up again recalls the older command");
+    toolkit_console_prompt_key(0xD0, 1);
+    toolkit_console_prompt_lines(lines);
+    check(strcmp(lines[4], "> get prompt_") == 0, "down walks the history back");
+    toolkit_console_prompt_key(0xD0, 1);
+    toolkit_console_prompt_lines(lines);
+    check(strcmp(lines[4], "> _") == 0, "down past the newest command clears the input line");
+    check(toolkit_console_prompt_key(0x01, 1) == 1, "escape is consumed");
+    check(!toolkit_console_prompt_open(), "escape closes the prompt");
+    check(toolkit_console_prompt_key(0x1E, 1) == 0, "game keys pass again once closed");
+    check(toolkit_console_prompt_key(0x29, 1) == 1 && toolkit_console_prompt_open(),
+          "backquote opens the prompt again");
+    toolkit_console_prompt_key(0x29, 1);
+    check(!toolkit_console_prompt_open(), "backquote closes the prompt again");
+    g_rt_config.toolkit_enabled = 0;
+    check(toolkit_console_prompt_key(0x29, 1) == 0, "a disabled toolkit leaves the key to the game");
 
     free(g_mem);
     if (failures) {
