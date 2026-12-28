@@ -63,6 +63,24 @@ static uint32_t last_call_address;
 static int last_call_argument_count;
 static uint32_t last_call_arguments[8];
 
+uint32_t scratch_strdup_permanent(const char *text)
+{
+    static uint32_t scratch = 0x00400000u;
+    uint32_t length = (uint32_t)strlen(text) + 1u;
+    uint32_t address = scratch;
+    scratch += (length + 15u) & ~15u;
+    if (scratch >= g_guest_mem_size)
+        return 0;
+    memcpy(g_mem + address, text, length);
+    return address;
+}
+
+uint32_t src_symbol_address(const char *function_name)
+{
+    (void)function_name;
+    return 0;
+}
+
 Ctx *rt_current_ctx(void)
 {
     return &fake_context;

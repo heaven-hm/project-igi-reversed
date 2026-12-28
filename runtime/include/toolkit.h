@@ -95,4 +95,13 @@ int toolkit_capture_take_request(void);
  * directory when it is missing.  Returns 0 on success and -1 on a bad path. */
 int toolkit_capture_path(char *buffer, size_t size, uint32_t frame_serial);
 
+/* ---- message box --------------------------------------------------------- *
+ * Host UI for the recovered App_MessageBox: shows the formatted warning or
+ * error text in a modal native dialog and blocks until dismissed (the retail
+ * MessageBoxA contract).  Returns 1 when the toolkit handled the message and
+ * 0 when the toolkit is off, leaving the retail MessageBoxA path unchanged. */
+int toolkit_message_box_show(const char *text, const char *caption, uint32_t message_type);
+/* Frame-boundary tick: services the test trigger (IGI_MESSAGE_TEST). */
+void toolkit_message_tick(void);
+
 #endif

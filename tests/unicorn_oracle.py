@@ -277,6 +277,7 @@ class UnicornOracle:
         if import_stubs is not None:
             stubs = import_stubs
         import_targets: dict[int, str] = {}
+        target_stubs: dict[int, ImportStub] = {}
 
         def image_u32(va: int) -> int | None:
             off = va - self.base
@@ -292,6 +293,8 @@ class UnicornOracle:
             if stub is not None and stub.name != import_name:
                 raise ValueError(f"import stub at {slot:08X} says {stub.name!r}, "
                                  f"but the IAT slot resolves to {import_name!r}")
+            if stub is not None and target:
+                target_stubs[target] = stub
         uc = Uc(UC_ARCH_X86, UC_MODE_32)
         uc.mem_map(self.base, self.size)
         uc.mem_write(self.base, self.image)
@@ -305,6 +308,17 @@ class UnicornOracle:
                     uc.mem_map(p, PAGE)
                     mapped.add(p)
             uc.mem_write(a, data)
+        # Some compiled code caches an import pointer (`mov esi,[IAT]; call esi`)
+        # instead of `call dword ptr [slot]`.  Map those stub targets with a
+        # one-byte `ret` so the translator accepts the block and on_code can
+        # answer the call before the ret executes.
+        for target in target_stubs:
+            p = target & ~(PAGE - 1)
+            if self.base <= p < self.base + self.size or p in mapped:
+                continue
+            uc.mem_map(p, PAGE)
+            mapped.add(p)
+            uc.mem_write(target, b"\xC3")
 
         scratch = _ScratchHeap(uc)
         problem: list[str] = []
@@ -337,6 +351,27 @@ class UnicornOracle:
             # untouched because the call never happens. Slots that are not stubbed
             # execute the call and reach their unresolved thunk exactly as before.
             if stubs:
+                stub = target_stubs.get(address)
+                if stub is not None:
+                    sp = u.reg_read(UC_X86_REG_ESP)
+                    return_to = int.from_bytes(u.mem_read(sp, 4), "little")
+                    here = [int.from_bytes(u.mem_read(sp + 4 + 4 * i, 4), "little")
+                            for i in range(stub.args)]
+                    ret = stub.handler(scratch, here) if stub.handler is not None else stub.ret
+                    for want, alt in stub.ret_by_arg0:
+                        if here and here[0] == want:
+                            ret = alt
+                            break
+                    if stub.writes is not None and here and stub.handler is None:
+                        index, store = stub.writes
+                        if index < len(here):
+                            u.mem_write(here[index], (store & 0xFFFFFFFF).to_bytes(4, "little"))
+                    u.reg_write(UC_X86_REG_EAX, ret & 0xFFFFFFFF)
+                    u.reg_write(UC_X86_REG_EIP, return_to)
+                    pop_bytes = stub.pop_bytes if stub.pop_bytes is not None else 4 * stub.args
+                    u.reg_write(UC_X86_REG_ESP, sp + 4 + pop_bytes)
+                    stub_calls.append((stub.name, address, here))
+                    return
                 raw = bytes(u.mem_read(address, 2))
                 if raw == b"\xFF\x15":
                     slot = int.from_bytes(u.mem_read(address + 2, 4), "little")

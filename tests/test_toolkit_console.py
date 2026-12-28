@@ -67,6 +67,28 @@ static uint32_t last_call_address;
 static int last_call_argument_count;
 static uint32_t last_call_arguments[TOOLKIT_CONSOLE_MAX_ARGS];
 
+static uint32_t console_scratch_next = 0x00400000u;
+
+uint32_t scratch_strdup_permanent(const char *text)
+{
+    uint32_t length = (uint32_t)strlen(text) + 1u;
+    uint32_t address = console_scratch_next;
+    console_scratch_next += (length + 15u) & ~15u;
+    if (console_scratch_next >= g_guest_mem_size)
+        return 0;
+    memcpy(g_mem + address, text, length);
+    return address;
+}
+
+uint32_t src_symbol_address(const char *name)
+{
+    if (name && strcmp(name, "Warning_Show") == 0)
+        return 0x004AF810u;
+    if (name && strcmp(name, "Error_Show") == 0)
+        return 0x004AF7B0u;
+    return 0;
+}
+
 Ctx *rt_current_ctx(void)
 {
     return &fake_context;
@@ -186,6 +208,24 @@ int main(int argc, char **argv)
     check(toolkit_console_execute("call NotANative") == -1, "unregistered name fails");
     check_has("is not a registered native", "unregistered native is reported");
     check(toolkit_console_execute("call 0x0040D000") == -1, "unregistered address fails");
+
+    /* 4b. warn/error drive the game's own Warning_Show/Error_Show by symbol. */
+    reset_output();
+    check(toolkit_console_execute("warn disk full") == 0, "warn command succeeds");
+    check(last_call_address == 0x004AF810u && last_call_argument_count == 2,
+          "warn calls Warning_Show with the format and the message");
+    check(strcmp((const char *)(g_mem + last_call_arguments[0]), "%s") == 0 &&
+              strcmp((const char *)(g_mem + last_call_arguments[1]), "disk full") == 0,
+          "warn passes a %s format and the message text as guest strings");
+    check(toolkit_console_execute("error out of memory") == 0, "error command succeeds");
+    check(last_call_address == 0x004AF7B0u && last_call_argument_count == 2,
+          "error calls Error_Show with the format and the message");
+    check(strcmp((const char *)(g_mem + last_call_arguments[1]), "out of memory") == 0,
+          "error passes the message text");
+    check(toolkit_console_execute("warn") == 0, "warn without a message uses the test message");
+    check(strcmp((const char *)(g_mem + last_call_arguments[1]),
+                 "test warning for the message box") == 0,
+          "warn without a message passes the default text");
 
     /* 5. spawn is still a stub; teleport is a real cheat command. */
     reset_output();

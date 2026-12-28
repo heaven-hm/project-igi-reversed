@@ -93,6 +93,12 @@ uint32_t scratch_strdup_permanent(const char *text)
     return address;
 }
 
+uint32_t src_symbol_address(const char *function_name)
+{
+    (void)function_name;
+    return 0;
+}
+
 #define MAX_THUNKS 16
 static GuestFn thunk_functions[MAX_THUNKS];
 static const char *thunk_names[MAX_THUNKS];
