@@ -301,7 +301,7 @@ static int toolkit_make_directory(const char *path)
         return 0;
 #endif
     struct stat info;
-    return stat(path, &info) == 0 && (info.st_mode & S_IFDIR) != 0 ? 0 : -1;
+    return stat(path, &info) == 0 && S_ISDIR(info.st_mode) ? 0 : -1;
 }
 
 int toolkit_capture_path(char *buffer, size_t size, uint32_t frame_serial)
