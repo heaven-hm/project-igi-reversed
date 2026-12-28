@@ -125,6 +125,13 @@ int main(int argc, char **argv)
     snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F11");
     check(toolkit_console_key_matches("F11"), "configured console key matches");
     check(!toolkit_console_key_matches("F10"), "configured key replaces the default");
+    check(toolkit_console_key_dik() == 0x57, "F11 maps to its DirectInput code");
+    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F10");
+    check(toolkit_console_key_dik() == 0x44, "F10 maps to its DirectInput code");
+    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F12");
+    check(toolkit_console_key_dik() == 0x58, "F12 maps to its DirectInput code");
+    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "G");
+    check(toolkit_console_key_dik() == 0, "non function keys have no DirectInput mapping");
 
     /* 2. Variables: set/get, decimal and hex values, unknown name fails. */
     toolkit_console_reset();
@@ -169,12 +176,12 @@ int main(int argc, char **argv)
     check_has("is not a registered native", "unregistered native is reported");
     check(toolkit_console_execute("call 0x0040D000") == -1, "unregistered address fails");
 
-    /* 5. spawn/teleport are stubs, not silent no-ops. */
+    /* 5. spawn is still a stub; teleport is a real cheat command. */
     reset_output();
     check(toolkit_console_execute("spawn 1 2 3") == -1, "spawn is a failing stub");
     check_has("spawn is a stub", "spawn stub says so");
-    check(toolkit_console_execute("teleport 1 2 3") == -1, "teleport is a failing stub");
-    check_has("teleport is a stub", "teleport stub says so");
+    check(toolkit_console_execute("teleport 1 2 3") == 0, "teleport is handled by the cheats module");
+    check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");
@@ -227,6 +234,7 @@ def test_toolkit_console_commands_and_file(tmp_path: Path) -> None:
         [
             "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
             str(ROOT / "runtime" / "src" / "toolkit_console.c"),
+            str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

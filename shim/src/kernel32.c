@@ -4,6 +4,7 @@
 #endif
 #include "shim.h"
 #include "bench.h"
+#include "toolkit_cheats.h"
 
 #include <SDL.h>
 #include <ctype.h>
@@ -1010,7 +1011,9 @@ uint64_t g_idle_us;
 
 SHIM(kernel32, GetTickCount)
 {
-    stdcall_ret(c, us_to_ms(win32_perf_counter()) + 60000u, 0);
+    /* Timer_GetMs (and with it the scheduler's time base) reads this clock, so
+     * the reversed-toolkit slow-motion cheat scales it here. */
+    stdcall_ret(c, toolkit_cheat_scale_ms(us_to_ms(win32_perf_counter())) + 60000u, 0);
 }
 
 SHIM(kernel32, QueryPerformanceCounter)

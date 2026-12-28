@@ -7,6 +7,7 @@
 #include "tick_rate.h"
 #include "toolkit.h"
 #include "toolkit_console.h"
+#include "toolkit_cheats.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1075,6 +1076,7 @@ int main(int argc, char **argv)
     c->r[4] = GUEST_STACK_BASE + GUEST_STACK_SIZE - 64u;
     win32_init(argc, argv);
     toolkit_console_reset();
+    toolkit_cheats_reset();
     toolkit_console_run_startup();
 
     if (difftest_mode && *difftest_mode)

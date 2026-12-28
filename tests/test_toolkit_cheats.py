@@ -1,0 +1,221 @@
+"""Reversed toolkit cheat tests.
+
+Each cheat writes a field the recovered game code already reads, so the
+portable test compiles the cheat module with the host compiler and checks the
+exact guest-memory effect against a seeded image: god mode clears the damage
+float at Human + 0x254 that HumanPlayer_CheckDeath compares against its death
+threshold.  The console command that drives it is checked in the same harness.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+HARNESS_SOURCE = r"""
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "runtime.h"
+#include "toolkit_cheats.h"
+#include "toolkit_console.h"
+
+uint8_t *g_mem;
+uint32_t g_guest_mem_size;
+
+static char console_output[8192];
+static size_t console_output_used;
+
+void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
+{
+    (void)cat;
+    (void)sev;
+    va_list arguments;
+    va_start(arguments, fmt);
+    int written = vsnprintf(console_output + console_output_used,
+                            sizeof(console_output) - console_output_used, fmt, arguments);
+    va_end(arguments);
+    if (written > 0) {
+        size_t room = sizeof(console_output) - console_output_used;
+        console_output_used += (size_t)written < room ? (size_t)written : room - 1u;
+        if (console_output_used + 1u < sizeof(console_output))
+            console_output[console_output_used++] = '\n';
+    }
+}
+
+const SrcFuncMeta g_src_active_meta[] = { { 0, "", "", 0, 0, 0 } };
+const uint32_t g_src_active_meta_count = 0u;
+
+const SrcFuncMeta *src_active_lookup(uint32_t address)
+{
+    (void)address;
+    return NULL;
+}
+
+static Ctx fake_context;
+static uint32_t last_call_address;
+static int last_call_argument_count;
+static uint32_t last_call_arguments[8];
+
+Ctx *rt_current_ctx(void)
+{
+    return &fake_context;
+}
+
+uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
+{
+    (void)context;
+    last_call_address = function_address;
+    last_call_argument_count = argument_count;
+    for (int index = 0; index < argument_count && index < 8; index++)
+        last_call_arguments[index] = arguments[index];
+    return 0x77u;
+}
+
+static int failures;
+
+static void check(int condition, const char *what)
+{
+    if (!condition) {
+        printf("FAIL: %s\n", what);
+        failures++;
+    }
+}
+
+static float read_float(uint32_t address)
+{
+    float value;
+    memcpy(&value, g_mem + address, 4u);
+    return value;
+}
+
+static double read_double(uint32_t address)
+{
+    double value;
+    memcpy(&value, g_mem + address, 8u);
+    return value;
+}
+
+int main(void)
+{
+    g_guest_mem_size = 0x600000u;
+    g_mem = calloc(1, g_guest_mem_size);
+    if (!g_mem)
+        return 2;
+    uint32_t human = 0x00200000u;
+
+    /* Defaults: nothing armed. */
+    check(!toolkit_cheat_god_enabled(), "god mode off by default");
+
+    /* God mode zeroes the accumulated damage the death check reads. */
+    float damage = 12.5f;
+    memcpy(g_mem + human + TOOLKIT_CHEAT_DAMAGE_OFFSET, &damage, 4u);
+    toolkit_cheats_note_player(human);
+    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 12.5f, "damage untouched while god mode is off");
+    toolkit_cheat_god(1);
+    toolkit_cheats_note_player(human);
+    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 0.0f, "god mode clears the damage");
+    check(strstr(console_output, "god mode absorbed 12.50 damage") != NULL, "absorbed damage is logged");
+    toolkit_cheat_god(0);
+
+    /* Unlimited ammo sets the game's own flag at 0x0056E214. */
+    check(!toolkit_cheat_ammo_enabled(), "unlimited ammo off by default");
+    toolkit_cheat_ammo(1);
+    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 1, "unlimited ammo sets the flag");
+    toolkit_cheat_ammo(0);
+    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 0, "disabling clears the flag");
+
+    /* Teleport writes HumanPlayer.pos (1/4096 world units) once. */
+    check(!toolkit_cheat_teleport_pending(), "no teleport pending by default");
+    toolkit_cheat_teleport(10.0, 2.0, -30.0);
+    check(toolkit_cheat_teleport_pending(), "teleport is armed");
+    toolkit_cheats_note_player(human);
+    check(!toolkit_cheat_teleport_pending(), "teleport applied once");
+    double position_x, position_y, position_z;
+    memcpy(&position_x, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET, 8u);
+    memcpy(&position_y, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET + 8u, 8u);
+    memcpy(&position_z, g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET + 16u, 8u);
+    check(position_x == 10.0 * 4096.0, "x written in 1/4096 units");
+    check(position_y == 2.0 * 4096.0, "y written in 1/4096 units");
+    check(position_z == -30.0 * 4096.0, "z written in 1/4096 units");
+    double sentinel = 7.0;
+    memcpy(g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET, &sentinel, 8u);
+    toolkit_cheats_note_player(human);
+    check(read_double(human + TOOLKIT_CHEAT_POSITION_OFFSET) == 7.0, "no second teleport without arming");
+
+    /* Slow motion scales the GetTickCount clock. */
+    check(toolkit_cheat_slow_percent() == 100, "slow motion normal by default");
+    check(toolkit_cheat_scale_ms(1000u) == 1000u, "100%% is the identity");
+    toolkit_cheat_slow(50);
+    check(toolkit_cheat_scale_ms(1000u) == 500u, "50%% halves the clock");
+    check(toolkit_cheat_scale_ms(33u) == 16u, "fractions truncate");
+    toolkit_cheat_slow(200);
+    check(toolkit_cheat_slow_percent() == 100, "percent clamps at 100");
+    toolkit_cheat_slow(1);
+    check(toolkit_cheat_slow_percent() == 5, "percent clamps at 5");
+    toolkit_cheat_slow(100);
+
+    /* Weapon grant calls the game's AmmoList_Add on the player's ammo list. */
+    toolkit_cheat_weapon(3, 90);
+    check(toolkit_cheat_weapon_pending(), "weapon grant is armed");
+    toolkit_cheats_note_player(human);
+    check(!toolkit_cheat_weapon_pending(), "weapon grant applied once");
+    check(last_call_address == TOOLKIT_CHEAT_AMMO_ADD_FUNCTION, "AmmoList_Add is called");
+    check(last_call_argument_count == 3, "AmmoList_Add takes three arguments");
+    check(last_call_arguments[0] == human + TOOLKIT_CHEAT_AMMO_LIST_OFFSET, "ammo list is player + 0x340");
+    check(last_call_arguments[1] == 3u && last_call_arguments[2] == 90u, "weapon id and amount passed");
+
+    /* Console command drives the cheat. */
+    toolkit_cheats_reset();
+    toolkit_console_reset();
+    g_rt_config.toolkit_enabled = 1;
+    g_rt_config.toolkit_console = 1;
+    console_output_used = 0;
+    console_output[0] = '\0';
+    check(toolkit_console_execute("cheat god on") == 0 && toolkit_cheat_god_enabled(), "cheat god on");
+    check(toolkit_console_execute("cheat god off") == 0 && !toolkit_cheat_god_enabled(), "cheat god off");
+    check(toolkit_console_execute("cheat ammo on") == 0 && toolkit_cheat_ammo_enabled(), "cheat ammo on");
+    check(toolkit_console_execute("cheat slow 25") == 0 && toolkit_cheat_slow_percent() == 25, "cheat slow 25");
+    check(toolkit_console_execute("cheat slow off") == 0 && toolkit_cheat_slow_percent() == 100, "cheat slow off");
+    check(toolkit_console_execute("cheat slow 1") == -1, "slow below range fails");
+    check(toolkit_console_execute("cheat god maybe") == -1, "bad toggle fails");
+    check(toolkit_console_execute("weapon 5 10") == 0 && toolkit_cheat_weapon_pending(), "weapon command arms");
+    check(toolkit_console_execute("weapon x") == -1, "weapon needs a numeric id");
+    check(toolkit_console_execute("cheat") == 0, "cheat status prints");
+    check(strstr(console_output, "cheats god=0 ammo=1 slow=100% teleport=0 weapon=1") != NULL, "cheat status line");
+
+    free(g_mem);
+    if (failures) {
+        printf("%d check(s) failed\n", failures);
+        return 1;
+    }
+    printf("toolkit cheat checks passed\n");
+    return 0;
+}
+"""
+
+
+@pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
+def test_toolkit_cheats_god_mode_and_console_command(tmp_path: Path) -> None:
+    source = tmp_path / "toolkit_cheats_harness.c"
+    source.write_text(HARNESS_SOURCE)
+    binary = tmp_path / "toolkit_cheats_harness"
+    subprocess.run(
+        [
+            "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
+            str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
+            str(ROOT / "runtime" / "src" / "toolkit_console.c"),
+            str(ROOT / "runtime" / "src" / "config.c"),
+            f"-I{ROOT / 'runtime' / 'include'}",
+        ],
+        check=True,
+    )
+    proc = subprocess.run([str(binary)], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert "toolkit cheat checks passed" in proc.stdout
