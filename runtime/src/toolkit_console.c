@@ -36,6 +36,22 @@ int toolkit_console_key_matches(const char *key_name)
     return *configured == '\0' && *key_name == '\0';
 }
 
+uint8_t toolkit_console_key_dik(void)
+{
+    const char *configured = g_rt_config.toolkit_console_key;
+    if (!configured[0])
+        configured = "F10";
+    if (tolower((unsigned char)configured[0]) != 'f')
+        return 0;
+    char *end = NULL;
+    long number = strtol(configured + 1, &end, 10);
+    if (!end || *end || number < 1 || number > 12)
+        return 0;
+    if (number <= 10)
+        return (uint8_t)(0x3B + (number - 1));
+    return (uint8_t)(number == 11 ? 0x57 : 0x58);
+}
+
 static int toolkit_console_ieq(const char *left, const char *right)
 {
     while (*left && *right) {

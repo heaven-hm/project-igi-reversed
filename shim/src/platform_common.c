@@ -2,6 +2,7 @@
 #include "platform.h"
 #include "runtime.h"
 #include "shim.h"
+#include "toolkit_console.h"
 
 #include <SDL.h>
 #include <stdio.h>
@@ -42,6 +43,8 @@ void platform_key(uint8_t dik, int down)
 {
     g_key_state[dik] = down ? 0x80 : 0;
     platform_push_key(dik, down);
+    if (down && toolkit_console_enabled() && dik == toolkit_console_key_dik())
+        toolkit_console_run_startup();   /* scripted input can re-run the command file */
     static const struct { uint8_t dik; uint8_t vk; } vk[] = {
         { 0x01, 0x1B }, { 0x1C, 0x0D }, { 0xC8, 0x26 }, { 0xD0, 0x28 }, { 0xCB, 0x25 }, { 0xCD, 0x27 },
     };

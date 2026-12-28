@@ -39,6 +39,9 @@ void toolkit_console_reset(void);
 int toolkit_console_enabled(void);
 /* Case-insensitive comparison with the configured console key ("" = F10). */
 int toolkit_console_key_matches(const char *key_name);
+/* DirectInput code of the configured console key when it is a function key
+ * (F1..F12), 0 otherwise; lets scripted input (IGI_INPUT) press the key. */
+uint8_t toolkit_console_key_dik(void);
 
 /* Execute one command line.  Returns 0 on success and -1 on a malformed or
  * failed command (the reason is logged). */

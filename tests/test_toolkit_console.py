@@ -125,6 +125,13 @@ int main(int argc, char **argv)
     snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F11");
     check(toolkit_console_key_matches("F11"), "configured console key matches");
     check(!toolkit_console_key_matches("F10"), "configured key replaces the default");
+    check(toolkit_console_key_dik() == 0x57, "F11 maps to its DirectInput code");
+    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F10");
+    check(toolkit_console_key_dik() == 0x44, "F10 maps to its DirectInput code");
+    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "F12");
+    check(toolkit_console_key_dik() == 0x58, "F12 maps to its DirectInput code");
+    snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "G");
+    check(toolkit_console_key_dik() == 0, "non function keys have no DirectInput mapping");
 
     /* 2. Variables: set/get, decimal and hex values, unknown name fails. */
     toolkit_console_reset();
