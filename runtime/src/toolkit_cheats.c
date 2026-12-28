@@ -91,8 +91,8 @@ int toolkit_cheat_slow(int percent)
 {
     if (percent > 100)
         percent = 100;
-    if (percent < 5)
-        percent = 5;
+    if (percent < TOOLKIT_CHEAT_SLOW_MIN)
+        percent = TOOLKIT_CHEAT_SLOW_MIN;
     toolkit_slow_percent = percent;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: slow motion %d%%", toolkit_slow_percent);
     return toolkit_slow_percent;
@@ -120,9 +120,13 @@ int toolkit_cheat_weapon_pending(void)
 
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 {
-    if (toolkit_slow_percent == 100)
+    if (toolkit_slow_percent >= 100 || milliseconds == 0u)
         return milliseconds;
-    return (uint32_t)(((uint64_t)milliseconds * (uint64_t)toolkit_slow_percent) / 100u);
+    uint32_t scaled =
+        (uint32_t)(((uint64_t)milliseconds * (uint64_t)toolkit_slow_percent) / 100u);
+    /* A scaled tick must still advance: rounding a 1 ms tick to 0 froze the
+     * game's clock until the cheat was turned off. */
+    return scaled == 0u ? 1u : scaled;
 }
 
 void toolkit_cheats_note_player(uint32_t human)

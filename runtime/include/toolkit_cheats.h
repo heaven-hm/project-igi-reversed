@@ -27,6 +27,8 @@
 #define TOOLKIT_CHEAT_POSITION_SCALE 4096.0
 #define TOOLKIT_CHEAT_AMMO_LIST_OFFSET 0x340u
 #define TOOLKIT_CHEAT_AMMO_ADD_FUNCTION 0x0047CE00u
+/* Slow motion below 25% rounds the 1 ms tick away and freezes the game clock. */
+#define TOOLKIT_CHEAT_SLOW_MIN 25
 
 /* Forget every cheat state (console reset). */
 void toolkit_cheats_reset(void);

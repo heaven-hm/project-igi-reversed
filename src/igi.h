@@ -286,15 +286,12 @@ static inline int igi_unlimited_ammo(void) {
 static inline int igi_teleport_take(double *x, double *y, double *z) {
     return toolkit_cheat_teleport_take && toolkit_cheat_teleport_take(x, y, z);
 }
-/* Slow motion: the toolkit percentage (100 = normal); the tick body scales
- * the elapsed milliseconds with it. */
-extern int toolkit_cheat_slow_percent(void) IGI_GATE_WEAK;
+/* Slow motion: the tick body scales the elapsed milliseconds through the
+ * toolkit's clamp (at least 1 ms so the clock always advances). */
+extern uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds) IGI_GATE_WEAK;
 static inline uint32_t igi_slow_ms(uint32_t milliseconds) {
-    if (!toolkit_cheat_slow_percent)
+    if (!toolkit_cheat_scale_ms)
         return milliseconds;
-    int percent = toolkit_cheat_slow_percent();
-    if (percent <= 0 || percent >= 100)
-        return milliseconds;
-    return (uint32_t)(((uint64_t)milliseconds * (uint64_t)percent) / 100u);
+    return toolkit_cheat_scale_ms(milliseconds);
 }
 #endif

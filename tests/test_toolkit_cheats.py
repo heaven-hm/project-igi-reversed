@@ -162,7 +162,11 @@ int main(void)
     toolkit_cheat_slow(200);
     check(toolkit_cheat_slow_percent() == 100, "percent clamps at 100");
     toolkit_cheat_slow(1);
-    check(toolkit_cheat_slow_percent() == 5, "percent clamps at 5");
+    check(toolkit_cheat_slow_percent() == 25, "percent clamps at 25");
+    toolkit_cheat_slow(25);
+    check(toolkit_cheat_scale_ms(1u) == 1u, "a scaled 1 ms tick still advances the clock");
+    check(toolkit_cheat_scale_ms(40u) == 10u, "25%% of 40 ms is 10 ms");
+    check(toolkit_cheat_scale_ms(0u) == 0u, "zero stays zero");
     toolkit_cheat_slow(100);
 
     /* Weapon grant calls the game's AmmoList_Add on the player's ammo list. */
@@ -192,6 +196,11 @@ int main(void)
     check(toolkit_console_execute("weapon 5 10") == 0 && toolkit_cheat_weapon_pending(), "weapon command arms");
     check(toolkit_console_execute("weapon x") == -1, "weapon needs a numeric id");
     check(toolkit_console_execute("cheat") == 0, "cheat status prints");
+    check(toolkit_console_execute("cheat slow 50") == 0 && toolkit_cheat_slow_percent() == 50,
+          "slow motion set from the console");
+    check(toolkit_console_execute("cheat reset") == 0 && toolkit_cheat_slow_percent() == 100 &&
+              !toolkit_cheat_god_enabled() && !toolkit_cheat_ammo_enabled(),
+          "cheat reset restores every mod to stock");
     check(strstr(console_output, "cheats god=0 ammo=1 slow=100% teleport=0 weapon=1") != NULL, "cheat status line");
 
     free(g_mem);
