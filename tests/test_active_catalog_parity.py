@@ -4,6 +4,11 @@ Every call here goes through ``Emu.diff``, i.e. C11 against this project's own
 recompiled guest translation (see ``tests/emu.py``). It is a broad regression
 sweep, not retail-differential evidence: retail evidence comes from
 ``tests.harness.Harness.check`` / ``tests/test_us_verified_igire.py`` only.
+
+Zeroed scratch buffers produce NaNs in float functions. The sign of a NaN a host
+FPU generates is architecture-defined (x86 sets it, ARM clears it), so
+``diff_region`` treats NaN-sign-only word differences as equal for this parity
+sweep; the retail comparison stays byte-exact.
 """
 from __future__ import annotations
 
@@ -24,7 +29,7 @@ class TestActiveCatalogParity(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         verify_retail_sha256(find_retail_exe())
-        cls.emu = Emu()
+        cls.emu = Emu(extra_env={"IGI_DIFFTEST_NAN_SIGN_TOLERANT": "1"})
 
     @classmethod
     def tearDownClass(cls) -> None:

@@ -31,7 +31,13 @@ void Vec3d_Cross(Vec3d * vec3D, const Vec3d * vec3D2, const Vec3d * vec3D3)
   ry.bits = *((uint64_t *)igi_ptr((uintptr_t)(right + 0x08)));
   rz.bits = *((uint64_t *)igi_ptr((uintptr_t)(right + 0x10)));
   x = (__typeof__(0.0L))ly.value * (__typeof__(0.0L))rz.value - (__typeof__(0.0L))lz.value * (__typeof__(0.0L))ry.value;
-  y = (__typeof__(0.0L))lz.value * (__typeof__(0.0L))rx.value - (__typeof__(0.0L))lx.value * (__typeof__(0.0L))rz.value;
+  y = (__typeof__(0.0L))rz.value * (__typeof__(0.0L))lx.value - (__typeof__(0.0L))lz.value * (__typeof__(0.0L))rx.value;
+  {
+    /* Retail negates with fchs (sign bit flip), which turns a +0.0 difference into -0.0;
+       the volatile keeps the compiler from reassociating the negation into the subtraction. */
+    volatile __typeof__(0.0L) x87_subtract = y;
+    y = -x87_subtract;
+  }
   z = (__typeof__(0.0L))lx.value * (__typeof__(0.0L))ry.value - (__typeof__(0.0L))rx.value * (__typeof__(0.0L))ly.value;
   result.value = (__typeof__(1.0))x;
   *((uint64_t *)igi_ptr((uintptr_t)(out + 0x00))) = result.bits;

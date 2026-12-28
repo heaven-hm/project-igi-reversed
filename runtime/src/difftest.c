@@ -294,6 +294,18 @@ void difftest_on_fatal(const char *msg)
 #endif
 }
 
+/* IEEE 754 leaves the sign of a NaN produced by an operation unspecified, and a
+ * host FPU writes its own default NaN (x86 sets the sign bit, ARM clears it).
+ * Two words that differ only in that sign bit are the same value for this C11-vs-
+ * guest parity comparison; the retail comparison in Harness.check stays byte-exact. */
+static int nan_sign_tolerant;
+
+static int nan_sign_only(uint32_t left, uint32_t right)
+{
+    return nan_sign_tolerant && ((left ^ right) == 0x80000000u) &&
+           ((left & 0x7FFFFFFFu) > 0x7F800000u);
+}
+
 static unsigned diff_region(uint32_t base, uint32_t len, const uint8_t *oracle_buf, const uint8_t *src_buf,
                             const uint8_t *init_buf, unsigned *writes_out, char *detail, size_t detail_cap)
 {
@@ -305,7 +317,7 @@ static unsigned diff_region(uint32_t base, uint32_t len, const uint8_t *oracle_b
         memcpy(&vi, init_buf + off, 4);
         if (vo != vi || vs != vi)
             (*writes_out)++;
-        if (vo != vs) {
+        if (vo != vs && !nan_sign_only(vo, vs)) {
             if (diffs == 0 && detail && detail_cap) {
                 snprintf(detail, detail_cap, "mem@%08X(src=%08X,retail=%08X)", base + off, vs, vo);
             }
@@ -856,6 +868,11 @@ int difftest_main(Ctx *c)
     alloc_snap(&pre_snap);
     alloc_snap(&oracle_snap);
     save_snap(&base_snap);
+
+    {
+        const char *tolerant = getenv("IGI_DIFFTEST_NAN_SIGN_TOLERANT");
+        nan_sign_tolerant = tolerant && *tolerant && strcmp(tolerant, "0") != 0;
+    }
 
     if (strcmp(mode, "stdio") == 0)
         return stdio_loop(c);

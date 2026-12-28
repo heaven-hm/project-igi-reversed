@@ -30,3 +30,15 @@ def test_Vec3d_Cross_cross_product_of_binary_fractions(h) -> None:
     }
     res = h.check("Vec3d_Cross", args=[out, left, right], mem=mem, watch={out: 0x18})
     assert res.status == "IDENTICAL"
+
+
+def test_Vec3d_Cross_zero_vectors_keep_the_fchs_negated_zero(h) -> None:
+    """Retail computes y as -(right.z*left.x - left.z*right.x); the outer fchs
+    turns the +0.0 of 0-0 into -0.0, which the body must preserve."""
+    out, left, right = 0x00B00000, 0x00B01000, 0x00B02000
+    mem = {out: bytes(0x18), left: bytes(0x18), right: bytes(0x18)}
+    res = h.check("Vec3d_Cross", args=[out, left, right], mem=mem, watch={out: 0x18})
+    assert res.status == "IDENTICAL"
+    assert h.emu.read(out, 0x18) == (
+        b"\x00" * 8 + b"\x00\x00\x00\x00\x00\x00\x00\x80" + b"\x00" * 8
+    )

@@ -43,6 +43,7 @@ HANDLER_SLOT_STRIDE = 0x600
 HANDLER_FLAG_TABLE = 0x0054FF34
 HANDLER_FLAG_STRIDE = 0x180
 SLOTS = (4, 6, 7, 8, 9, ALLOCATED_SLOT, WORLD_EVENT0_SLOT)
+TYPE_USED_FLAG = 0x00AF5F05
 
 
 def _mem() -> dict[int, bytes]:
@@ -85,3 +86,20 @@ def test_BoneDynCubeObj_Open_registers_its_task_type_and_handlers(h) -> None:
     assert _row(h, ALLOCATED_SLOT) == 0x004F4390, "the allocated event slot must hold Vehicle_CollFilter"
     assert _row(h, WORLD_EVENT0_SLOT) == 0x004D94F0, "the world event slot must hold BoneDynCubeObj_ActivateHandler"
     assert _row(h, 6) == 0x004D95A0, "slot 6 must hold BoneDynCubeObj_MoveHandler"
+
+
+def test_BoneDynCubeObj_Open_hands_its_type_to_the_allocated_event(h) -> None:
+    """The event record carries the task type TaskType_New returned (retail
+    pushes eax after the TaskType_New call), not a constant zero."""
+    mem = _mem()
+    mem[TYPE_USED_FLAG] = bytes([1])
+    watch = _watch()
+    for slot in SLOTS:
+        watch[HANDLER_TABLE + slot * HANDLER_SLOT_STRIDE] = 8
+        watch[HANDLER_FLAG_TABLE + slot * HANDLER_FLAG_STRIDE] = 2
+    result = h.check("BoneDynCubeObj_Open", mem=mem, watch=watch,
+                     import_stubs=HEAP_IMPORT_STUBS)
+    assert result.status == "IDENTICAL", f"{result.status}: {result.detail}"
+    assert h.emu.read(TYPE_GLOBAL, 2) == b"\x01\x00", "TaskType_New must return type index 1"
+    assert h.emu.read(EVENT_SLOT, 2) == b"\x01\x00", "the event record must store the new type"
+    assert h.emu.read(EVENT_ALLOC_GLOBAL, 1)[0] == ALLOCATED_SLOT
