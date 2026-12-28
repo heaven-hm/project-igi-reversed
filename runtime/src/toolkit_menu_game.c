@@ -815,20 +815,29 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
     if (!down || !toolkit_enabled())
         return 0;
     int active = toolkit_menu_active_screen();
+    int ours = active >= TOOLKIT_MENU_ROOT_SCREEN_ID && active <= TOOLKIT_MENU_CONSOLE_SCREEN_ID;
     if (toolkit_menu_key_dik() && dik == toolkit_menu_key_dik()) {
-        if (active >= TOOLKIT_MENU_ROOT_SCREEN_ID &&
-            active <= TOOLKIT_MENU_CONSOLE_SCREEN_ID)
+        if (ours)
             toolkit_menu_pending_close = 1;
         else
             toolkit_menu_pending_screen = TOOLKIT_MENU_ROOT_SCREEN_ID;
         return 1;
     }
+    if (dik == 0x29 && toolkit_console_enabled()) {
+        if (active == TOOLKIT_MENU_CONSOLE_SCREEN_ID)
+            toolkit_menu_pending_close = 1;
+        else if (!ours)
+            toolkit_menu_pending_screen = TOOLKIT_MENU_CONSOLE_SCREEN_ID;
+        return 1;
+    }
     if (toolkit_overlay_enabled() && dik == toolkit_overlay_key_dik()) {
-        toolkit_menu_pending_screen = TOOLKIT_MENU_OVERLAY_SCREEN_ID;
+        if (!ours)
+            toolkit_menu_pending_screen = TOOLKIT_MENU_OVERLAY_SCREEN_ID;
         return 1;
     }
     if (toolkit_console_enabled() && dik == toolkit_console_key_dik()) {
-        toolkit_menu_pending_screen = TOOLKIT_MENU_CONSOLE_SCREEN_ID;
+        if (!ours)
+            toolkit_menu_pending_screen = TOOLKIT_MENU_CONSOLE_SCREEN_ID;
         return 1;
     }
     return 0;
@@ -856,18 +865,33 @@ void toolkit_menu_tick(void)
         if (manager && toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager)
             toolkit_menu_script_ready = 0;
         if (toolkit_menu_pending_screen && manager) {
-            int screen_id = toolkit_menu_pending_screen;
-            toolkit_menu_pending_screen = 0;
-            if (!toolkit_menu_ensure_script(manager))
-                return;
-            toolkit_menu_update_frame_rate();
-            toolkit_menu_request(screen_id);
-            toolkit_menu_refresh_countdown = 0;
-            toolkit_menu_refresh_widget = 0;
+            uint32_t manager_state =
+                toolkit_menu_guest_u32(manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET);
+            /* Only open from the idle state; during a cutscene the manager sits
+             * in a state that does not tick, so keep the request pending. */
+            if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE) {
+                int screen_id = toolkit_menu_pending_screen;
+                toolkit_menu_pending_screen = 0;
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                               "toolkit-menu: open screen %d (manager idle)", screen_id);
+                if (!toolkit_menu_ensure_script(manager))
+                    return;
+                toolkit_menu_update_frame_rate();
+                if (toolkit_menu_request(screen_id)) {
+                    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                                   "toolkit-menu: screen %d requested", screen_id);
+                } else {
+                    rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                                   "toolkit-menu: screen %d could not be requested", screen_id);
+                }
+                toolkit_menu_refresh_countdown = 0;
+                toolkit_menu_refresh_widget = 0;
+            }
         }
         if (toolkit_menu_pending_close && manager) {
             toolkit_menu_pending_close = 0;
-            toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9);
+            if (toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9))
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: closed");
         }
     }
     if (!toolkit_menu_script_ready || !toolkit_menu_bound_manager)

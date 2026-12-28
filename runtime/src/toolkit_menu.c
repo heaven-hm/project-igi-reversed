@@ -263,15 +263,11 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(overlay, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
+    /* The `~` command screen is a single MenuFrame with one InputBox row. */
     ToolkitMenuScreen *console = toolkit_menu_create_screen(TOOLKIT_MENU_CONSOLE_SCREEN_ID,
                                                             "Console");
-    if (console) {
-        toolkit_menu_add_list(console, "Output", TOOLKIT_MENU_LIST_CONSOLE);
+    if (console)
         toolkit_menu_add_input(console, "Command", TOOLKIT_MENU_INPUT_CONSOLE);
-        toolkit_menu_add_action(console, "Debug Overlay", TOOLKIT_MENU_ACTION_OPEN_OVERLAY);
-        toolkit_menu_add_action(console, "Back", TOOLKIT_MENU_ACTION_BACK);
-        toolkit_menu_add_action(console, "Resume", TOOLKIT_MENU_ACTION_RESUME);
-    }
 }
 
 void toolkit_menu_set_frame_rate(double fps)
