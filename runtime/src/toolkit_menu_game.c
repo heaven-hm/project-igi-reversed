@@ -442,68 +442,162 @@ static uint32_t toolkit_menu_expressions_args(const uint32_t *expressions, int c
     return args;
 }
 
-/* Task_New reads the id, type name and debug name from arg indices 0-2 and the
- * widget parameters from the widget's ParamTable through Expr evaluation. */
+/* Parameter slots of the retail menu widgets.  The offsets come from each
+ * widget's ParamTable (globalData_0057bbc4..0057bc10); values are written
+ * directly into the task fields so no script expression has to resolve
+ * strings through the resource manager. */
+enum {
+    TOOLKIT_MENU_PARAM_STRING32 = 0,
+    TOOLKIT_MENU_PARAM_INT = 1,
+    TOOLKIT_MENU_PARAM_INT16 = 2,
+    TOOLKIT_MENU_PARAM_BOOL8 = 3,
+    TOOLKIT_MENU_PARAM_VARSTRING = 4
+};
+
+static uint32_t toolkit_menu_param_table(const char *type_name)
+{
+    if (strcmp(type_name, "MenuScreen") == 0)
+        return toolkit_menu_guest_u32(0x0057BC04u);
+    if (strcmp(type_name, "MenuFrame") == 0)
+        return toolkit_menu_guest_u32(0x0057BC10u);
+    if (strcmp(type_name, "MenuText") == 0)
+        return toolkit_menu_guest_u32(0x0057BBF4u);
+    if (strcmp(type_name, "ToggleBox") == 0)
+        return toolkit_menu_guest_u32(0x0057BBD0u);
+    if (strcmp(type_name, "ListBox") == 0)
+        return toolkit_menu_guest_u32(0x0057BBDCu);
+    if (strcmp(type_name, "InputBox") == 0)
+        return toolkit_menu_guest_u32(0x0057BBC4u);
+    return 0;
+}
+
+static int toolkit_menu_param_kinds(const char *type_name, int *kinds, int max)
+{
+    static const int screen_kinds[] = { 0, 1, 1, 1, 1, 4, 4, 4 };
+    static const int frame_kinds[] = { 0, 1, 1, 1, 1, 1, 2, 2, 3 };
+    static const int text_kinds[] = { 0, 0, 1, 4, 0 };
+    static const int toggle_kinds[] = { 4, 4 };
+    static const int list_kinds[] = { 0, 0, 1, 4, 4, 4, 4 };
+    static const int input_kinds[] = { 1, 1, 4, 4, 4, 3 };
+    const int *source = NULL;
+    int count = 0;
+    if (strcmp(type_name, "MenuScreen") == 0) {
+        source = screen_kinds; count = 8;
+    } else if (strcmp(type_name, "MenuFrame") == 0) {
+        source = frame_kinds; count = 9;
+    } else if (strcmp(type_name, "MenuText") == 0) {
+        source = text_kinds; count = 5;
+    } else if (strcmp(type_name, "ToggleBox") == 0) {
+        source = toggle_kinds; count = 2;
+    } else if (strcmp(type_name, "ListBox") == 0) {
+        source = list_kinds; count = 7;
+    } else if (strcmp(type_name, "InputBox") == 0) {
+        source = input_kinds; count = 6;
+    }
+    if (!source || count > max)
+        return 0;
+    for (int index = 0; index < count; index++)
+        kinds[index] = source[index];
+    return count;
+}
+
+static uint32_t toolkit_menu_expression_guest_string(uint32_t expression)
+{
+    if (!expression || !toolkit_menu_guest_ok(expression, 12u))
+        return 0;
+    return toolkit_menu_guest_u32(expression + 8u);
+}
+
 static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *type_name,
                                       const char *debug_name, const uint32_t *parameters,
                                       int parameter_count)
 {
-    uint32_t expressions[64];
-    if (parameter_count > 60)
+    (void)debug_name;
+    uint32_t name_address = toolkit_menu_pool_string(type_name);
+    if (!name_address)
         return 0;
-    expressions[0] = toolkit_menu_expression_int(task_id);
-    expressions[1] = toolkit_menu_expression_string(type_name);
-    expressions[2] = toolkit_menu_expression_string(debug_name ? debug_name : "");
-    for (int index = 0; index < parameter_count; index++)
-        expressions[3 + index] = parameters[index];
-    for (int index = 0; index < parameter_count + 3; index++)
-        if (!expressions[index])
-            return 0;
-    uint32_t args = toolkit_menu_expressions_args(expressions, parameter_count + 3);
-    uint32_t out = toolkit_menu_pool_alloc(64u);
-    if (!args || !out)
+    uint16_t type = TaskType_Find((const char *)(uintptr_t)name_address);
+    if (!type)
         return 0;
-    if (toolkit_menu_guest_ok(TOOLKIT_MENU_TASK_NEW_ALLOWED, 1u))
-        g_mem[TOOLKIT_MENU_TASK_NEW_ALLOWED] = 1;
-    Task_New_004F0780((int32_t *)(uintptr_t)out, parent, args);
-    uint32_t task = 0;
-    if (task_id >= 0) {
-        task = toolkit_menu_task_by_id(task_id);
-    } else {
-        uint32_t name_address = toolkit_menu_pool_string(type_name);
-        if (!name_address)
-            return 0;
-        uint16_t type = TaskType_Find((const char *)(uintptr_t)name_address);
-        if (!type)
-            return 0;
-        task = igi_guest_addr(Task_FindLastChild((Task *)(uintptr_t)parent, type));
-    }
-    /* The create handler binds the owning MenuManager at +0x44 only when the
-     * task was created with a null argument; Task_New_004F0780 passes the
-     * ScriptArgs there, so bind the live manager explicitly. */
+    uint32_t task = (uint32_t)(uintptr_t)Task_New((int32_t)parent, type, 0u);
+    if (!task)
+        return 0;
+    if (task_id >= 0 && !Task_FindById(task_id))
+        Level_SetTaskId(task_id, (void *)(uintptr_t)task);
     if (task && toolkit_menu_build_manager &&
-        toolkit_menu_guest_ok(task + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET, 4u)) {
+        toolkit_menu_guest_ok(task + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET, 4u))
         memcpy(g_mem + task + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET,
                &toolkit_menu_build_manager, 4u);
-        /* ToggleBox and ListBox copy the manager pointer into their internal
-         * windows while creating them, before the create handler receives the
-         * bound manager; bind those windows here as well. */
-        static const struct {
-            const char *type;
-            uint32_t child_offsets[2];
-        } sub_windows[] = {
-            { "ToggleBox", { 0x94u, 0x98u } },
-            { "ListBox", { 0xd4u, 0xd8u } }
-        };
-        for (size_t index = 0; index < sizeof(sub_windows) / sizeof(sub_windows[0]); index++) {
-            if (strcmp(type_name, sub_windows[index].type) != 0)
+    uint32_t table = toolkit_menu_param_table(type_name);
+    int kinds[16];
+    int kind_count = toolkit_menu_param_kinds(type_name, kinds, 16);
+    if (table && kind_count > 0 &&
+        toolkit_menu_guest_ok(table, 12u)) {
+        int entry_count = (int)toolkit_menu_guest_u32(table);
+        uint32_t entries = toolkit_menu_guest_u32(table + 8u);
+        for (int index = 0; index < parameter_count && index < kind_count && index < entry_count;
+             index++) {
+            if (!entries || !toolkit_menu_guest_ok(entries + (uint32_t)index * 16u, 16u))
                 continue;
-            for (int child = 0; child < 2; child++) {
-                uint32_t window = toolkit_menu_guest_u32(task + sub_windows[index].child_offsets[child]);
-                if (window && toolkit_menu_guest_ok(window + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET, 4u))
-                    memcpy(g_mem + window + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET,
-                           &toolkit_menu_build_manager, 4u);
+            uint32_t offset = toolkit_menu_guest_u32(entries + (uint32_t)index * 16u);
+            uint32_t field = task + offset;
+            uint32_t expression = parameters[index];
+            if (!expression || !toolkit_menu_guest_ok(expression, 12u))
+                continue;
+            switch (kinds[index]) {
+            case TOOLKIT_MENU_PARAM_STRING32: {
+                uint32_t text = toolkit_menu_expression_guest_string(expression);
+                if (text && toolkit_menu_guest_ok(field, 32u))
+                    snprintf((char *)(g_mem + field), 32u, "%s", (const char *)(g_mem + text));
+                break;
             }
+            case TOOLKIT_MENU_PARAM_INT:
+            case TOOLKIT_MENU_PARAM_INT16:
+            case TOOLKIT_MENU_PARAM_BOOL8: {
+                uint32_t value = toolkit_menu_guest_u32(expression + 8u);
+                if (!toolkit_menu_guest_ok(field, 4u))
+                    break;
+                if (kinds[index] == TOOLKIT_MENU_PARAM_INT)
+                    memcpy(g_mem + field, &value, 4u);
+                else if (kinds[index] == TOOLKIT_MENU_PARAM_INT16) {
+                    uint16_t short_value = (uint16_t)value;
+                    memcpy(g_mem + field, &short_value, 2u);
+                } else {
+                    g_mem[field] = (uint8_t)value;
+                }
+                break;
+            }
+            case TOOLKIT_MENU_PARAM_VARSTRING: {
+                uint32_t text = toolkit_menu_expression_guest_string(expression);
+                if (!text || !toolkit_menu_guest_ok(field, 0x50u))
+                    break;
+                VarString_Init((void *)(uintptr_t)field);
+                memcpy(g_mem + field, &text, 4u);
+                break;
+            }
+            default:
+                break;
+            }
+        }
+    }
+    /* ToggleBox and ListBox copy the manager pointer into their internal
+     * windows while creating them, before the create handler receives the
+     * bound manager; bind those windows here as well. */
+    static const struct {
+        const char *type;
+        uint32_t child_offsets[2];
+    } sub_windows[] = {
+        { "ToggleBox", { 0x94u, 0x98u } },
+        { "ListBox", { 0xd4u, 0xd8u } }
+    };
+    for (size_t index = 0; index < sizeof(sub_windows) / sizeof(sub_windows[0]); index++) {
+        if (strcmp(type_name, sub_windows[index].type) != 0)
+            continue;
+        for (int child = 0; child < 2; child++) {
+            uint32_t window = toolkit_menu_guest_u32(task + sub_windows[index].child_offsets[child]);
+            if (window && toolkit_menu_guest_ok(window + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET, 4u))
+                memcpy(g_mem + window + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET,
+                       &toolkit_menu_build_manager, 4u);
         }
     }
     return task;

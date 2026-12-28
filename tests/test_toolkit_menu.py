@@ -184,8 +184,17 @@ void Task_New_004F0780(int32_t *out, uint32_t parent, uint32_t args)
     (void)out;
     (void)parent;
     (void)args;
-    task_new_calls++;
 }
+
+int32_t Task_New(int32_t parent, uint32_t type, uint32_t arg)
+{
+    (void)parent; (void)type; (void)arg;
+    task_new_calls++;
+    return (int32_t)0x00330000u;
+}
+
+void Level_SetTaskId(int task_id, void *task) { (void)task_id; (void)task; }
+void VarString_Init(void *var_string) { (void)var_string; }
 
 static int failures;
 
