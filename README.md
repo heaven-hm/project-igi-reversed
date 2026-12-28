@@ -4,7 +4,7 @@
 
 **An independent reverse-engineering project for Project I.G.I. — recovering readable C from machine code via Ghidra & Binary Ninja, with a portable runtime for macOS, Linux & Windows.**
 
-[![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE) ![C11](https://img.shields.io/badge/C-C11-00599C.svg) ![Platform: macOS](https://img.shields.io/badge/macOS-supported-000000.svg) ![Platform: Linux](https://img.shields.io/badge/Linux-supported-2E7D32.svg) ![Platform: Windows](https://img.shields.io/badge/Windows-supported-0078D6.svg) ![Functions](https://img.shields.io/badge/functions-5%2C724-FF6F00.svg) ![Coverage](https://img.shields.io/badge/coverage-95.2%25-43A047.svg) ![Lines of C](https://img.shields.io/badge/C%20lines-305%2C402-6A1B9A.svg) ![Modules](https://img.shields.io/badge/modules-102-1565C0.svg)
+[![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE) ![C](https://img.shields.io/badge/C-C-00599C.svg) ![Platform: macOS](https://img.shields.io/badge/macOS-supported-000000.svg) ![Platform: Linux](https://img.shields.io/badge/Linux-supported-2E7D32.svg) ![Platform: Windows](https://img.shields.io/badge/Windows-supported-0078D6.svg) ![Functions](https://img.shields.io/badge/functions-5%2C724-FF6F00.svg) ![Coverage](https://img.shields.io/badge/coverage-95.2%25-43A047.svg) ![Lines of C](https://img.shields.io/badge/C%20lines-305%2C402-6A1B9A.svg) ![Modules](https://img.shields.io/badge/modules-102-1565C0.svg)
 
 ---
 
@@ -24,8 +24,8 @@
 
 | Component                      | Path                                 | Description                                                              |
 |:------------------------------ |:------------------------------------ |:------------------------------------------------------------------------ |
-| 📄 **Reconstructed C Catalog** | `src/`                               | 5,724 C11 files — one per recovered function, fully named & verified     |
-| ⚙️ **Portable Runtime**        | `runtime/`, `shim/`, `tools/recomp/` | Builds all C11 functions, recompiles `IGI.EXE` to C, runs on SDL2/OpenGL |
+| 📄 **Reconstructed C Catalog** | `src/`                               | 5,724 C files — one per recovered function, fully named & verified     |
+| ⚙️ **Portable Runtime**        | `runtime/`, `shim/`, `tools/recomp/` | Builds all C functions, recompiles `IGI.EXE` to C, runs on SDL2/OpenGL |
 
 Both parts target the **US retail v1.0** `IGI.EXE`. ABI-verified functions (1,665 active hooks) execute directly in `build/igi1` on a 4 GiB-aligned guest memory image.
 
@@ -55,7 +55,7 @@ Both parts target the **US retail v1.0** `IGI.EXE`. ABI-verified functions (1,66
 Independent research using **Ghidra 12.2** and **Binary Ninja**, started ~2 months before the IGI decomp/recomp projects. All recovered C comes from my own static analysis — not copied from another project.
 
 > [!NOTE]
-> **Hybrid approach** — This project runs both the original game code (recompiled x86) and custom C11 natives simultaneously, enabling future mods and development.
+> **Hybrid approach** — This project runs both the original game code (recompiled x86) and custom C natives simultaneously, enabling future mods and development.
 
 ### Lineage
 
@@ -68,8 +68,8 @@ Independent research using **Ghidra 12.2** and **Binary Ninja**, started ~2 mont
 
 | Mode                 | Behaviour                                           |
 |:-------------------- |:--------------------------------------------------- |
-| `hybrid` _(default)_ | Native C11 hooks + guest x86 fallback               |
-| `native`             | C11 hooks only — unregistered functions fail loudly |
+| `hybrid` _(default)_ | Native C hooks + guest x86 fallback               |
+| `native`             | C hooks only — unregistered functions fail loudly |
 | `original`           | Guest x86 only — native hooks bypassed              |
 
 ---
@@ -96,8 +96,7 @@ Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 | Coverage | Functions | Share |
 | :------- | --------: | ----: |
 | Total recovered | **5,724** | 100% |
-| C11 source compiled | **5,724** | 100% |
-| ✅ Active direct-native C11 | **2,866** | 50.1% |
+| ✅ Active direct-native C | **2,866** | 50.1% |
 | 🔄 Recompiled x86 fallback | **2,858** | 49.9% |
 | Trampolines generated | **220** | 186 natives exercised |
 
@@ -110,11 +109,13 @@ Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 | REVIEW_FAILED | **0** | 0.0% |
 | NOT_REVIEWED | **0** | 0.0% |
 
-*Counts read from the dispatch totals re-measured at `develop 17ba657b9 + catalog-activation-batch1` and the review ledger's records; commit `676348249`, 2026-12-28. Generated, not typed: a hand-maintained count is how this table said 1,665 while the build carried 1,710.*
+
 
 <!-- status-table:end -->
 
-> The active C11 count reflects direct-native execution, not merely file presence.
+## 🏆 Achievements
+
+- 🏆 **50% of the game is our own C** — 2,866 of 5,724 functions run as recovered C in Hybrid mode; the rest of the original game still runs, recompiled.
 
 ---
 
@@ -123,7 +124,7 @@ Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 | Dependency                             | Purpose                      |
 |:-------------------------------------- |:---------------------------- |
 | US retail v1.0 `IGI.EXE` + game folder | The binary to analyse/run    |
-| CMake ≥ 3.20, Ninja, C11 compiler      | Build system                 |
+| CMake ≥ 3.20, Ninja, C compiler      | Build system                 |
 | Python 3 + `capstone`                  | Recompiler at configure time |
 | SDL2 + OpenGL                          | Runtime rendering/input      |
 | FFmpeg _(optional)_                    | AVI cutscenes                |
@@ -166,7 +167,7 @@ cmake --build build --parallel 8
 | 2    | **Recover names from binary** — Script registrar table at `0x004B8890` provides 120 `(name, ptr)` pairs |
 | 3    | **Resolve remaining names** — Placeholder looked up in EU v1.1 reference symbol vocabulary              |
 | 4    | **Verify against code** — Candidate adopted only if callee address sets agree (Jaccard ≥ 0.80)          |
-| 5    | **Normalise** — Ghidra types → C11 fixed-width; byte helpers → inline calls; readable identifiers       |
+| 5    | **Normalise** — Ghidra types → C fixed-width; byte helpers → inline calls; readable identifiers       |
 
 ---
 
@@ -177,11 +178,6 @@ One resident example each for Jones, a vehicle and the AI—the player's animati
 Reading the animation-done flag through human -> view -> anim state — `src/human/HumanPlayer_AnimDone.c`:
 
 ```c
-#define HUMAN_VIEW_OFFSET 0x4EC
-#define ANIM_STATE_OFFSET 0x70
-#define ANIM_FLAGS_OFFSET 4
-#define ANIM_DONE_FLAG 0x100u
-
 char HumanPlayer_AnimDone(Human * human2)
 {
   const int32_t *human = (const int32_t *)igi_ptr((uintptr_t)(human2));
@@ -216,7 +212,6 @@ Clearing every route in the AI graph to unset (`next = -1`, `dist = -1.0f`) — 
 ```c
 void AIGraph_ClearRoutes(AIGraph * aiGraph)
 {
-  rt_native_method_enter(0x00509340u, "AIGraph_ClearRoutes", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(aiGraph)));
   GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
   int32_t capacity = self->graph.capacity;
 
@@ -288,8 +283,8 @@ uint8_t Human_IsDead(int32_t humanAddress)
 [execution]
 mode = hybrid
 ; original = guest x86 only
-; hybrid   = native C11 + guest fallback (default)
-; native   = native C11 only (fail loudly on unregistered)
+; hybrid   = native C + guest fallback (default)
+; native   = native C only (fail loudly on unregistered)
 
 [logging]
 enabled = true
@@ -341,7 +336,7 @@ cmake --build build --parallel 8
 ### Checks & Tests
 
 ```sh
-tools/check_compile.sh                        # C11 syntax check (all functions)
+tools/check_compile.sh                        # C syntax check (all functions)
 python3 tools/verify_sources.py               # Catalog consistency
 python3 tools/release_check.py tree           # VERSION / CHANGELOG / CMake agree
 cmake --build build --target check            # CMake consistency target
@@ -418,7 +413,7 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 | 275 unnamed functions     | Mostly CRT internals → `unknown/Unresolved_<address>.c`                   |
 | 240 weaker-evidence names | `callgraph-weak`, `catalog-only`, `address-only` in `symbols/symbols.tsv` |
 | Approximate types         | Ghidra-inferred; structures as byte offsets; x87 as `long double`         |
-| Mixed execution           | 1,665 native C11 + 4,059 recompiled x86, trampolining via `guest_call`    |
+| Mixed execution           | 1,665 native C + 4,059 recompiled x86, trampolining via `guest_call`    |
 | Runtime is a port         | Follows igi-recomp; SDL2/OpenGL; no Win32 API implementation              |
 | Verified                  | All 1,665 active functions + headless boot differentially tested          |
 
