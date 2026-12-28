@@ -377,6 +377,8 @@ static int toolkit_menu_register_callbacks(void)
 static uint32_t toolkit_menu_expression_pool;
 static uint32_t toolkit_menu_expression_used;
 static uint32_t toolkit_menu_build_manager;
+static uint32_t toolkit_menu_varstrings[64];
+static int toolkit_menu_varstring_count;
 
 static uint32_t toolkit_menu_pool_alloc(uint32_t size)
 {
@@ -583,6 +585,8 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
                 memcpy(g_mem + allocated, g_mem + text, length);
                 VarString_Init((void *)(uintptr_t)field);
                 memcpy(g_mem + field, &allocated, 4u);
+                if (toolkit_menu_varstring_count < 64)
+                    toolkit_menu_varstrings[toolkit_menu_varstring_count++] = field;
                 break;
             }
             default:
