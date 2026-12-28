@@ -7,6 +7,7 @@
 #include "tick_rate.h"
 #include "toolkit.h"
 #include "toolkit_console.h"
+#include "toolkit_menu.h"
 #include "toolkit_cheats.h"
 
 #include <stdio.h>
@@ -1032,6 +1033,7 @@ int main(int argc, char **argv)
            g_rt_config.toolkit_console_file, g_rt_config.toolkit_console_key, g_rt_config.toolkit_capture,
            g_rt_config.toolkit_capture_dir, g_rt_config.toolkit_capture_key);
     toolkit_init();
+    toolkit_menu_init();
 
     mem_init();
     rt_log("guest memory base: %p (4 GiB aligned, %u MiB usable)",

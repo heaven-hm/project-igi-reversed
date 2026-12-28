@@ -5,6 +5,7 @@
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
+#include "toolkit_menu.h"
 
 #include <SDL.h>
 #include <stdio.h>
@@ -48,14 +49,8 @@ int platform_toolkit_key(uint8_t dik, int down)
 {
     if (!down)
         return 0;
-    if (toolkit_overlay_enabled() && dik == toolkit_overlay_key_dik()) {
-        toolkit_overlay_toggle();
+    if (toolkit_menu_key(dik, down))
         return 1;
-    }
-    if (toolkit_console_enabled() && dik == toolkit_console_key_dik()) {
-        toolkit_console_run_startup();   /* scripted input can re-run the command file */
-        return 1;
-    }
     if (toolkit_capture_enabled() && dik == toolkit_capture_key_dik()) {
         toolkit_capture_request();
         return 1;
@@ -72,7 +67,7 @@ int platform_toolkit_key(uint8_t dik, int down)
  * buffer, plus the Win32 key messages the menus read (menu keys only). */
 void platform_key(uint8_t dik, int down)
 {
-    if (platform_toolkit_key(dik, down) || toolkit_console_prompt_key(dik, down))
+    if (platform_toolkit_key(dik, down))
         return;
     g_key_state[dik] = down ? 0x80 : 0;
     platform_push_key(dik, down);

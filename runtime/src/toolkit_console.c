@@ -589,20 +589,20 @@ static void toolkit_console_prompt_scroll_history(int step)
              toolkit_console_history[index]);
 }
 
-static void toolkit_console_prompt_submit(void)
+int toolkit_console_submit_line(const char *line)
 {
-    char line[TOOLKIT_CONSOLE_INPUT_CHARS];
+    if (!line)
+        return -1;
+    char command_line[TOOLKIT_CONSOLE_INPUT_CHARS];
     char shown[TOOLKIT_CONSOLE_CHARS];
-    snprintf(line, sizeof(line), "%s", toolkit_console_input);
-    snprintf(shown, sizeof(shown), "> %s", line);
+    snprintf(command_line, sizeof(command_line), "%s", line);
+    snprintf(shown, sizeof(shown), "> %s", command_line);
     toolkit_console_scrollback_add(shown);
-    toolkit_console_input[0] = '\0';
-    toolkit_console_history_index = -1;
-    const char *command = line;
+    const char *command = command_line;
     while (*command == ' ' || *command == '\t')
         command++;
     if (!*command)
-        return;
+        return 0;
     if (toolkit_console_history_count == TOOLKIT_CONSOLE_HISTORY) {
         memmove(toolkit_console_history[0], toolkit_console_history[1],
                 sizeof(toolkit_console_history[0]) * (TOOLKIT_CONSOLE_HISTORY - 1));
@@ -611,7 +611,29 @@ static void toolkit_console_prompt_submit(void)
     snprintf(toolkit_console_history[toolkit_console_history_count],
              sizeof(toolkit_console_history[0]), "%s", command);
     toolkit_console_history_count++;
-    toolkit_console_execute(command);
+    return toolkit_console_execute(command);
+}
+
+static void toolkit_console_prompt_submit(void)
+{
+    char line[TOOLKIT_CONSOLE_INPUT_CHARS];
+    snprintf(line, sizeof(line), "%s", toolkit_console_input);
+    toolkit_console_input[0] = '\0';
+    toolkit_console_history_index = -1;
+    toolkit_console_submit_line(line);
+}
+
+int toolkit_console_scrollback_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int max_lines)
+{
+    if (!lines || max_lines <= 0)
+        return 0;
+    int first = 0;
+    if (toolkit_console_scrollback_count > max_lines)
+        first = toolkit_console_scrollback_count - max_lines;
+    int count = toolkit_console_scrollback_count - first;
+    for (int row = 0; row < count; row++)
+        snprintf(lines[row], TOOLKIT_CONSOLE_CHARS, "%s", toolkit_console_scrollback[first + row]);
+    return count;
 }
 
 int toolkit_console_prompt_key(uint8_t dik, int down)

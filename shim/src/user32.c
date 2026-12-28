@@ -1,6 +1,7 @@
 /* user32.dll + gdi32.dll: one top-level window driven by the platform layer. */
 #include "platform.h"
 #include "shim.h"
+#include "toolkit_menu.h"
 
 #include <stdio.h>
 
@@ -298,6 +299,7 @@ SHIM(user32, PeekMessageA)
 {
     uint32_t out = ARG(0), remove = ARG(4) & 1u;
     platform_pump();
+    toolkit_menu_tick();
     stdcall_ret(c, (uint32_t)get_message(out, remove), 5);
 }
 

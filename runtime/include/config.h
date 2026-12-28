@@ -73,6 +73,7 @@ typedef struct RuntimeConfig {
        switch is off by default, so a default run behaves exactly as before. */
     int toolkit_enabled;                /* master switch: [toolkit] enabled / IGI_TOOLKIT */
     int toolkit_overlay;                /* debug overlay available ([toolkit] overlay) */
+    char toolkit_menu_key[32];          /* key that opens the Reversed Mods menu ([toolkit] menu_key; "" = F8) */
     char toolkit_overlay_key[32];       /* toggle key name ([toolkit] overlay_key; "" = F9) */
     int toolkit_console;                /* run the command file ([toolkit] console) */
     char toolkit_console_file[1024];    /* command file executed at startup ([toolkit] console_file) */

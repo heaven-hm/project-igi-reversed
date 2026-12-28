@@ -28,6 +28,7 @@ RuntimeConfig g_rt_config = {
     .toolkit_enabled = 0,
     .toolkit_overlay = 0,
     .toolkit_overlay_key = "",
+    .toolkit_menu_key = "",
     .toolkit_console = 0,
     .toolkit_console_file = "",
     .toolkit_console_key = "",
@@ -360,6 +361,10 @@ static int apply_key(const char *section, const char *key, const char *val, int 
             snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "%s", val);
             return 0;
         }
+        if (ieq(key, "menu_key") || ieq(key, "mods_key")) {
+            snprintf(g_rt_config.toolkit_menu_key, sizeof(g_rt_config.toolkit_menu_key), "%s", val);
+            return 0;
+        }
         if (ieq(key, "console") || ieq(key, "command_console")) {
             if (!parse_bool(val, &b)) {
                 snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
@@ -568,6 +573,9 @@ static void apply_env(void)
     v = getenv("IGI_TOOLKIT_OVERLAY_KEY");
     if (v && *v)
         snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "%s", v);
+    v = getenv("IGI_TOOLKIT_MENU_KEY");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_menu_key, sizeof(g_rt_config.toolkit_menu_key), "%s", v);
     apply_env_bool("IGI_TOOLKIT_CONSOLE", &g_rt_config.toolkit_console);
     v = getenv("IGI_TOOLKIT_CONSOLE_FILE");
     if (v && *v)
