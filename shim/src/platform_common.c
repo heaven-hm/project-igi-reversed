@@ -3,6 +3,7 @@
 #include "runtime.h"
 #include "shim.h"
 #include "toolkit.h"
+#include "toolkit_cheats.h"
 #include "toolkit_console.h"
 
 #include <SDL.h>
@@ -57,6 +58,11 @@ int platform_toolkit_key(uint8_t dik, int down)
     }
     if (toolkit_capture_enabled() && dik == toolkit_capture_key_dik()) {
         toolkit_capture_request();
+        return 1;
+    }
+    if (dik == 0x41 && toolkit_enabled()) {   /* F8: reset every mod to stock */
+        toolkit_cheats_reset();
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: reset key: all mods off");
         return 1;
     }
     return 0;

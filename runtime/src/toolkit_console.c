@@ -331,13 +331,20 @@ static int toolkit_console_cheat(int token_count, char **tokens)
             return 0;
         }
         int64_t percent = 0;
-        if (token_count != 3 || !toolkit_parse_value(tokens[2], &percent) || percent < 5 ||
-            percent > 100) {
+        if (token_count != 3 || !toolkit_parse_value(tokens[2], &percent) ||
+            percent < TOOLKIT_CHEAT_SLOW_MIN || percent > 100) {
             toolkit_console_note(RT_LOG_WARN,
-                           "toolkit-console: cheat slow needs a percentage 5..100 or off");
+                           "toolkit-console: cheat slow needs a percentage 25..100 or off");
             return -1;
         }
         toolkit_cheat_slow((int)percent);
+        return 0;
+    }
+    if (toolkit_console_ieq(tokens[1], "reset") || toolkit_console_ieq(tokens[1], "off")) {
+        /* Back to stock: every mod flag off and the clock at 100%, so a slowed
+         * or altered game is recoverable from the prompt. */
+        toolkit_cheats_reset();
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
         return 0;
     }
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown cheat '%s'", tokens[1]);
