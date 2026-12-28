@@ -11,6 +11,8 @@ static int toolkit_ammo_cheat;
 static int toolkit_teleport_armed;
 static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
 
+static int toolkit_slow_percent = 100;
+
 static int toolkit_guest_ok(uint32_t address, uint32_t length)
 {
     return address >= GUEST_NULL_GUARD && address <= g_guest_mem_size &&
@@ -22,6 +24,7 @@ void toolkit_cheats_reset(void)
     toolkit_god_mode = 0;
     toolkit_ammo_cheat = 0;
     toolkit_teleport_armed = 0;
+    toolkit_slow_percent = 100;
 }
 
 int toolkit_cheat_god(int enabled)
@@ -65,6 +68,29 @@ int toolkit_cheat_teleport(double x, double y, double z)
 int toolkit_cheat_teleport_pending(void)
 {
     return toolkit_teleport_armed;
+}
+
+int toolkit_cheat_slow(int percent)
+{
+    if (percent > 100)
+        percent = 100;
+    if (percent < 5)
+        percent = 5;
+    toolkit_slow_percent = percent;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: slow motion %d%%", toolkit_slow_percent);
+    return toolkit_slow_percent;
+}
+
+int toolkit_cheat_slow_percent(void)
+{
+    return toolkit_slow_percent;
+}
+
+uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
+{
+    if (toolkit_slow_percent == 100)
+        return milliseconds;
+    return (uint32_t)(((uint64_t)milliseconds * (uint64_t)toolkit_slow_percent) / 100u);
 }
 
 void toolkit_cheats_note_player(uint32_t human)

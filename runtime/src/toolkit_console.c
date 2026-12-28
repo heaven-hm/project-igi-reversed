@@ -111,7 +111,7 @@ static void toolkit_console_help(void)
                    "mem.read <address> [length] | mem.write <address> <value> [width]");
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
-                   "teleport <x> <y> <z> | spawn (stub) | help");
+                   "cheat slow <percent> | teleport <x> <y> <z> | spawn (stub) | help");
 }
 
 static int toolkit_console_mem_read(const char *address_text, const char *length_text)
@@ -256,8 +256,9 @@ static int toolkit_console_toggle(const char *text)
 static int toolkit_console_cheat(int token_count, char **tokens)
 {
     if (token_count == 1) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: cheats god=%d ammo=%d",
-                       toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled());
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: cheats god=%d ammo=%d slow=%d%%",
+                       toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
+                       toolkit_cheat_slow_percent());
         return 0;
     }
     if (toolkit_console_ieq(tokens[1], "god") || toolkit_console_ieq(tokens[1], "ammo")) {
@@ -271,6 +272,21 @@ static int toolkit_console_cheat(int token_count, char **tokens)
             toolkit_cheat_god(toggle);
         else
             toolkit_cheat_ammo(toggle);
+        return 0;
+    }
+    if (toolkit_console_ieq(tokens[1], "slow")) {
+        if (token_count == 3 && toolkit_console_ieq(tokens[2], "off")) {
+            toolkit_cheat_slow(100);
+            return 0;
+        }
+        int64_t percent = 0;
+        if (token_count != 3 || !toolkit_parse_value(tokens[2], &percent) || percent < 5 ||
+            percent > 100) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                           "toolkit-console: cheat slow needs a percentage 5..100 or off");
+            return -1;
+        }
+        toolkit_cheat_slow((int)percent);
         return 0;
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown cheat '%s'", tokens[1]);

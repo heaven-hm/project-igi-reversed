@@ -144,6 +144,18 @@ int main(void)
     toolkit_cheats_note_player(human);
     check(read_double(human + TOOLKIT_CHEAT_POSITION_OFFSET) == 7.0, "no second teleport without arming");
 
+    /* Slow motion scales the GetTickCount clock. */
+    check(toolkit_cheat_slow_percent() == 100, "slow motion normal by default");
+    check(toolkit_cheat_scale_ms(1000u) == 1000u, "100%% is the identity");
+    toolkit_cheat_slow(50);
+    check(toolkit_cheat_scale_ms(1000u) == 500u, "50%% halves the clock");
+    check(toolkit_cheat_scale_ms(33u) == 16u, "fractions truncate");
+    toolkit_cheat_slow(200);
+    check(toolkit_cheat_slow_percent() == 100, "percent clamps at 100");
+    toolkit_cheat_slow(1);
+    check(toolkit_cheat_slow_percent() == 5, "percent clamps at 5");
+    toolkit_cheat_slow(100);
+
     /* Console command drives the cheat. */
     toolkit_cheats_reset();
     toolkit_console_reset();
@@ -154,9 +166,12 @@ int main(void)
     check(toolkit_console_execute("cheat god on") == 0 && toolkit_cheat_god_enabled(), "cheat god on");
     check(toolkit_console_execute("cheat god off") == 0 && !toolkit_cheat_god_enabled(), "cheat god off");
     check(toolkit_console_execute("cheat ammo on") == 0 && toolkit_cheat_ammo_enabled(), "cheat ammo on");
+    check(toolkit_console_execute("cheat slow 25") == 0 && toolkit_cheat_slow_percent() == 25, "cheat slow 25");
+    check(toolkit_console_execute("cheat slow off") == 0 && toolkit_cheat_slow_percent() == 100, "cheat slow off");
+    check(toolkit_console_execute("cheat slow 1") == -1, "slow below range fails");
     check(toolkit_console_execute("cheat god maybe") == -1, "bad toggle fails");
     check(toolkit_console_execute("cheat") == 0, "cheat status prints");
-    check(strstr(console_output, "cheats god=0 ammo=1") != NULL, "cheat status line");
+    check(strstr(console_output, "cheats god=0 ammo=1 slow=100%") != NULL, "cheat status line");
 
     free(g_mem);
     if (failures) {

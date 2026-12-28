@@ -6,7 +6,9 @@
  *   - unlimited ammo sets 0x0056E214, the flag HumanPlayer_SetUnlimitedAmmo
  *     writes and the weapon state machines read;
  *   - teleport writes the player position vector (HumanPlayer.pos at +0x20, the
- *     three doubles HumanPlayer_Update prints, stored in 1/4096 world units).
+ *     three doubles HumanPlayer_Update prints, stored in 1/4096 world units);
+ *   - slow motion scales the millisecond clock GetTickCount returns, which is
+ *     Timer_GetMs and the scheduler's time base.
  *
  * The per-frame effects run from toolkit_cheats_note_player, called from the
  * HumanPlayer_Update diagnostic hook, so nothing happens while the individual
@@ -34,5 +36,12 @@ int toolkit_cheat_ammo_enabled(void);
 /* Arms a teleport; applied to the player on the next observed frame. */
 int toolkit_cheat_teleport(double x, double y, double z);
 int toolkit_cheat_teleport_pending(void);
+/* Percent of real time the game runs at: 100 = normal, 50 = half speed. */
+int toolkit_cheat_slow(int percent);
+int toolkit_cheat_slow_percent(void);
+
+/* Scale a game millisecond value by the slow-motion percentage (identity at
+ * 100).  Used by the GetTickCount shim. */
+uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds);
 
 #endif
