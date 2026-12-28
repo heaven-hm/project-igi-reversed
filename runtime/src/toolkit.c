@@ -6,8 +6,15 @@
 #include <stdio.h>
 #include <string.h>
 #include <time.h>
+#if defined(_WIN32)
+#include <direct.h>
+#include <sys/stat.h>
+#else
+#include <sys/stat.h>
+#endif
 
 static int toolkit_overlay_shown;
+static int toolkit_capture_pending;
 static uint32_t toolkit_player_entity;
 static int toolkit_player_valid;
 static char toolkit_player_mode[16];
@@ -88,6 +95,7 @@ void toolkit_init(void)
     toolkit_window_calls = 0;
     toolkit_window_start_ms = toolkit_now_ms();
     toolkit_native_rate = 0;
+    __atomic_store_n(&toolkit_capture_pending, 0, __ATOMIC_RELAXED);
 }
 
 void toolkit_overlay_note_player(uint32_t entity, const char *mode)
@@ -245,4 +253,64 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
         }
     }
     return toolkit_overlay_format(&frame, lines);
+}
+
+/* ---- screenshot capture -------------------------------------------------- */
+
+int toolkit_capture_enabled(void)
+{
+    return g_rt_config.toolkit_enabled && g_rt_config.toolkit_capture;
+}
+
+int toolkit_capture_key_matches(const char *key_name)
+{
+    const char *configured = g_rt_config.toolkit_capture_key;
+    if (!configured[0])
+        configured = "F12";
+    if (!key_name)
+        return 0;
+    while (*configured && *key_name) {
+        if (tolower((unsigned char)*configured) != tolower((unsigned char)*key_name))
+            return 0;
+        configured++;
+        key_name++;
+    }
+    return *configured == '\0' && *key_name == '\0';
+}
+
+void toolkit_capture_request(void)
+{
+    __atomic_store_n(&toolkit_capture_pending, 1, __ATOMIC_RELEASE);
+    rt_log_cat(RT_CAT_RENDER, RT_LOG_INFO, "toolkit-capture: screenshot requested");
+}
+
+int toolkit_capture_take_request(void)
+{
+    return __atomic_exchange_n(&toolkit_capture_pending, 0, __ATOMIC_ACQ_REL) != 0;
+}
+
+/* One directory deep: a missing capture_dir is created, a nested path must
+ * already exist (the console's operator chooses the directory). */
+static int toolkit_make_directory(const char *path)
+{
+#if defined(_WIN32)
+    if (_mkdir(path) == 0)
+        return 0;
+#else
+    if (mkdir(path, 0755) == 0)
+        return 0;
+#endif
+    struct stat info;
+    return stat(path, &info) == 0 && (info.st_mode & S_IFDIR) != 0 ? 0 : -1;
+}
+
+int toolkit_capture_path(char *buffer, size_t size, uint32_t frame_serial)
+{
+    if (!buffer || size == 0)
+        return -1;
+    const char *directory = g_rt_config.toolkit_capture_dir[0] ? g_rt_config.toolkit_capture_dir : ".";
+    if (strcmp(directory, ".") != 0 && toolkit_make_directory(directory) != 0)
+        return -1;
+    int written = snprintf(buffer, size, "%s/toolkit_%06u.png", directory, frame_serial);
+    return written > 0 && (size_t)written < size ? 0 : -1;
 }

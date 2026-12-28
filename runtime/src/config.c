@@ -31,6 +31,9 @@ RuntimeConfig g_rt_config = {
     .toolkit_console = 0,
     .toolkit_console_file = "",
     .toolkit_console_key = "",
+    .toolkit_capture = 0,
+    .toolkit_capture_dir = "",
+    .toolkit_capture_key = "",
 };
 
 const char *rt_log_sev_name(RtLogSev sev)
@@ -374,6 +377,23 @@ static int apply_key(const char *section, const char *key, const char *val, int 
             snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "%s", val);
             return 0;
         }
+        if (ieq(key, "capture") || ieq(key, "screenshot")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.toolkit_capture = b;
+            return 0;
+        }
+        if (ieq(key, "capture_dir") || ieq(key, "screenshot_dir") || ieq(key, "capture_path")) {
+            snprintf(g_rt_config.toolkit_capture_dir, sizeof(g_rt_config.toolkit_capture_dir), "%s", val);
+            return 0;
+        }
+        if (ieq(key, "capture_key") || ieq(key, "screenshot_key")) {
+            snprintf(g_rt_config.toolkit_capture_key, sizeof(g_rt_config.toolkit_capture_key), "%s", val);
+            return 0;
+        }
         return 0;
     }
     return 0;
@@ -555,6 +575,13 @@ static void apply_env(void)
     v = getenv("IGI_TOOLKIT_CONSOLE_KEY");
     if (v && *v)
         snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "%s", v);
+    apply_env_bool("IGI_TOOLKIT_CAPTURE", &g_rt_config.toolkit_capture);
+    v = getenv("IGI_TOOLKIT_CAPTURE_DIR");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_capture_dir, sizeof(g_rt_config.toolkit_capture_dir), "%s", v);
+    v = getenv("IGI_TOOLKIT_CAPTURE_KEY");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_capture_key, sizeof(g_rt_config.toolkit_capture_key), "%s", v);
 }
 
 static int file_exists(const char *path)

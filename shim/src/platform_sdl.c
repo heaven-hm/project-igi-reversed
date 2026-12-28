@@ -362,6 +362,11 @@ static void handle_event(const SDL_Event *e)
             toolkit_console_run_startup();
             break;
         }
+        if (e->type == SDL_KEYDOWN && !e->key.repeat && toolkit_capture_enabled() &&
+            toolkit_capture_key_matches(SDL_GetKeyName(e->key.keysym.sym))) {
+            toolkit_capture_request();
+            break;
+        }
         int down = e->type == SDL_KEYDOWN;
         uint8_t dik = sdl_to_dik(e->key.keysym.scancode);
         if (dik) {
