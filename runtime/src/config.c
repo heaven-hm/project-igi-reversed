@@ -28,6 +28,9 @@ RuntimeConfig g_rt_config = {
     .toolkit_enabled = 0,
     .toolkit_overlay = 0,
     .toolkit_overlay_key = "",
+    .toolkit_console = 0,
+    .toolkit_console_file = "",
+    .toolkit_console_key = "",
 };
 
 const char *rt_log_sev_name(RtLogSev sev)
@@ -354,6 +357,23 @@ static int apply_key(const char *section, const char *key, const char *val, int 
             snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "%s", val);
             return 0;
         }
+        if (ieq(key, "console") || ieq(key, "command_console")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.toolkit_console = b;
+            return 0;
+        }
+        if (ieq(key, "console_file") || ieq(key, "command_file")) {
+            snprintf(g_rt_config.toolkit_console_file, sizeof(g_rt_config.toolkit_console_file), "%s", val);
+            return 0;
+        }
+        if (ieq(key, "console_key") || ieq(key, "command_key")) {
+            snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "%s", val);
+            return 0;
+        }
         return 0;
     }
     return 0;
@@ -528,6 +548,13 @@ static void apply_env(void)
     v = getenv("IGI_TOOLKIT_OVERLAY_KEY");
     if (v && *v)
         snprintf(g_rt_config.toolkit_overlay_key, sizeof(g_rt_config.toolkit_overlay_key), "%s", v);
+    apply_env_bool("IGI_TOOLKIT_CONSOLE", &g_rt_config.toolkit_console);
+    v = getenv("IGI_TOOLKIT_CONSOLE_FILE");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_console_file, sizeof(g_rt_config.toolkit_console_file), "%s", v);
+    v = getenv("IGI_TOOLKIT_CONSOLE_KEY");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_console_key, sizeof(g_rt_config.toolkit_console_key), "%s", v);
 }
 
 static int file_exists(const char *path)

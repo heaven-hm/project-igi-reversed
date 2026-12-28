@@ -74,6 +74,9 @@ typedef struct RuntimeConfig {
     int toolkit_enabled;                /* master switch: [toolkit] enabled / IGI_TOOLKIT */
     int toolkit_overlay;                /* debug overlay available ([toolkit] overlay) */
     char toolkit_overlay_key[32];       /* toggle key name ([toolkit] overlay_key; "" = F9) */
+    int toolkit_console;                /* run the command file ([toolkit] console) */
+    char toolkit_console_file[1024];    /* command file executed at startup ([toolkit] console_file) */
+    char toolkit_console_key[32];       /* key that re-runs the file ([toolkit] console_key; "" = F10) */
 } RuntimeConfig;
 
 extern RuntimeConfig g_rt_config;
