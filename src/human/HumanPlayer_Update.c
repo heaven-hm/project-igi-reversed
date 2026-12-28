@@ -29,6 +29,13 @@ void HumanPlayer_Update(HumanPlayer * humanPlayer)
       *((double *)igi_ptr((uintptr_t)((human + 0x30)))) = teleport_z * 4096.0;
     }
   }
+  /* Reversed Mods: weapon spawner.  An armed grant is added to the player's
+   * ammo list through the recovered AmmoList_Add. */
+  {
+    int weapon_id = 0, weapon_amount = 0;
+    if (igi_weapon_take(&weapon_id, &weapon_amount))
+      AmmoList_Add((AmmoList *)igi_ptr((uintptr_t)((human + 0x340))), weapon_id, weapon_amount);
+  }
   float * floatPtr1;
   float floatValue2;
   float floatValue3;
