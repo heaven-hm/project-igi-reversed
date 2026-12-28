@@ -17,6 +17,7 @@
  */
 #include "diag.h"
 #include "runtime.h"
+#include "toolkit.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -211,6 +212,7 @@ static void diag_sample(RtLogCat cat, uint32_t entry, uint32_t entity,
 static void diag_player_mode(RtLogCat cat, uint32_t entry, uint32_t human,
                              uint32_t mode, const char *name)
 {
+    toolkit_overlay_note_player(human, name);
     if (!diag_allowed(cat, entry))
         return;
     uint64_t key = diag_key((uint32_t)cat, 0x10u, 0u, human);
@@ -271,6 +273,7 @@ void rt_diag_entry(Ctx *c, uint32_t entry, uint32_t esp)
         break;
     case 0x004109A0u: { /* HumanPlayer_Update */
         uint32_t h = a0;
+        toolkit_overlay_note_player(h, NULL);
         if (diag_allowed(RT_CAT_PLAYER, entry)) {
             uint32_t state = diag_u32(h + 0x2fcu);
             uint32_t body = diag_u8(h + 0x33du);

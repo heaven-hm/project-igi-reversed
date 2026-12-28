@@ -5,6 +5,7 @@
 #include "runtime.h"
 #include "../../src/igi.h"
 #include "tick_rate.h"
+#include "toolkit.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -467,6 +468,8 @@ void rt_native_method_enter(uint32_t addr, const char *name, unsigned arg_count,
        record path is allocation- and I/O-free; the file is flushed at exit. */
     if (g_rt_config.inventory && g_rt_config.log_enabled)
         rt_inventory_record(addr, name);
+    if (g_rt_config.toolkit_enabled && g_rt_config.toolkit_overlay)
+        toolkit_overlay_note_native(addr, name);
 
     if (!rt_config_native_methods_enabled())
         return;
@@ -1010,7 +1013,8 @@ int main(int argc, char **argv)
     rt_log("config: %s | execution.mode=%s | logging=%s level=%s native_calls=%d guest_calls=%d dispatch=%d "
            "render=%d resources=%d memory=%d audio=%d filter='%s' "
            "player=%d movement=%d physics=%d collision=%d animation=%d sample_hz=%g log_delay=%g native_methods=%d "
-           "exclude='%s' inventory=%d inventory_file='%s' guest_calls_file='%s'",
+           "exclude='%s' inventory=%d inventory_file='%s' guest_calls_file='%s' "
+           "toolkit=%d overlay=%d overlay_key='%s'",
            g_rt_config.path[0] ? g_rt_config.path : "(defaults)", rt_config_exec_mode_name(),
            g_rt_config.log_enabled ? "on" : "off", rt_log_sev_name(g_rt_config.log_level),
            g_rt_config.native_calls, g_rt_config.guest_calls, g_rt_config.dispatch_log,
@@ -1020,7 +1024,9 @@ int main(int argc, char **argv)
            g_rt_config.cat_enabled[RT_CAT_PHYSICS], g_rt_config.cat_enabled[RT_CAT_COLLISION],
            g_rt_config.cat_enabled[RT_CAT_ANIMATION], g_rt_config.sample_hz, g_rt_config.log_delay,
            g_rt_config.native_methods, g_rt_config.exclude_filter, g_rt_config.inventory,
-           g_rt_config.inventory_file, g_rt_config.guest_calls_file);
+           g_rt_config.inventory_file, g_rt_config.guest_calls_file, g_rt_config.toolkit_enabled,
+           g_rt_config.toolkit_overlay, g_rt_config.toolkit_overlay_key);
+    toolkit_init();
 
     mem_init();
     rt_log("guest memory base: %p (4 GiB aligned, %u MiB usable)",

@@ -1274,9 +1274,12 @@ void bk_overlay(const void *p)
 {
     const OverlayCmd *o = p;
     size_t width = 0;
+    int used_rows = 1;
     for (int i = 0; i < OVERLAY_LINES; i++) {
         size_t l = strlen(o->lines[i]);
         width = l > width ? l : width;
+        if (l)
+            used_rows = i + 1;
     }
     glDisable(GL_SCISSOR_TEST);
     glDisable(GL_BLEND);
@@ -1298,16 +1301,19 @@ void bk_overlay(const void *p)
     c_load_matrix(GL_PROJECTION, m);
     c_load_matrix(GL_MODELVIEW, identity_matrix);
     float px = (float)B.fb_h / 181.0f;   /* ~3 px per font pixel at 544 lines */
-    float bw = px * (float)(width * 4u + 2u), bh = px * (float)(OVERLAY_LINES * 6 + 1);
-    static char prev[OVERLAY_LINES][40];
+    float top = px * 6.0f * (float)o->origin_row;
+    float bw = px * (float)(width * 4u + 2u), bh = px * (float)(used_rows * 6 + 1);
+    static char prev[OVERLAY_LINES][OVERLAY_CHARS];
+    static int prev_origin;
     static float prev_px;
-    if (memcmp(prev, o->lines, sizeof(prev)) || prev_px != px) {
+    if (memcmp(prev, o->lines, sizeof(prev)) || prev_origin != o->origin_row || prev_px != px) {
         memcpy(prev, o->lines, sizeof(prev));
+        prev_origin = o->origin_row;
         prev_px = px;
         ov_count = 0;
-        ov_quad(0, 0, bw, bh);   /* background: first quad */
+        ov_quad(0, top, bw, top + bh);   /* background: first quad */
         for (int i = 0; i < OVERLAY_LINES; i++)
-            overlay_text(px, px * (1.0f + 6.0f * (float)i), px, o->lines[i]);
+            overlay_text(px, top + px * (1.0f + 6.0f * (float)i), px, o->lines[i]);
     }
     /* Background (first quad = 6 verts) in black, then the glyphs in yellow, each
      * group from the start of its own vertex pointer (first = 0). */

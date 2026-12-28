@@ -6,6 +6,7 @@
 #include "tick_test.h"
 #include "igi_fixes.h"
 #include "render.h"
+#include "toolkit.h"
 
 #include <stdatomic.h>
 #include <stddef.h>
@@ -2488,6 +2489,21 @@ static void perf_overlay_draw(void)
     rq_exec(bk_overlay, &o, sizeof(o));
 }
 
+/* The reversed toolkit's debug overlay (runtime/src/toolkit.c): drawn under the
+ * performance overlay so both can be shown at once. */
+static void toolkit_overlay_draw(void)
+{
+    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
+    if (toolkit_overlay_render(perf.fps, lines) <= 0)
+        return;
+    OverlayCmd o;
+    memset(&o, 0, sizeof(o));
+    for (int line = 0; line < TOOLKIT_OVERLAY_LINES; line++)
+        snprintf(o.lines[line], OVERLAY_CHARS, "%s", lines[line]);
+    o.origin_row = OVERLAY_LINES + 1;
+    rq_exec(bk_overlay, &o, sizeof(o));
+}
+
 /* The debug pad combos (diagnostic modes, frame traces) only work with the overlay on. */
 int render_overlay_enabled(void)
 {
@@ -2578,6 +2594,8 @@ static void perf_frame_begin_swap(void)
     }
     if (perf.enabled)
         perf_overlay_draw();
+    if (toolkit_overlay_visible())
+        toolkit_overlay_draw();
 }
 
 /* With the render thread: the time the game waited for the previous frame. */

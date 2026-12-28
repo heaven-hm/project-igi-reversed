@@ -3,6 +3,7 @@
 #include "bench.h"
 #include "gl_compat.h"
 #include "runtime.h"
+#include "toolkit.h"
 
 #include <SDL.h>
 #include <stdatomic.h>
@@ -348,6 +349,11 @@ static void handle_event(const SDL_Event *e)
     case SDL_KEYUP: {
         if (e->type == SDL_KEYDOWN && e->key.keysym.sym == SDLK_p && (e->key.keysym.mod & KMOD_GUI)) {
             g_trace_next_frame = 1;    /* Cmd+P: dump the next frame's draws */
+            break;
+        }
+        if (e->type == SDL_KEYDOWN && !e->key.repeat && toolkit_overlay_enabled() &&
+            toolkit_overlay_key_matches(SDL_GetKeyName(e->key.keysym.sym))) {
+            toolkit_overlay_toggle();
             break;
         }
         int down = e->type == SDL_KEYDOWN;
