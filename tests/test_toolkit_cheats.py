@@ -120,8 +120,9 @@ int main(void)
     check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 12.5f, "damage untouched while god mode is off");
     toolkit_cheat_god(1);
     toolkit_cheats_note_player(human);
-    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 0.0f, "god mode clears the damage");
-    check(strstr(console_output, "god mode absorbed 12.50 damage") != NULL, "absorbed damage is logged");
+    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 12.5f,
+          "the damage field is left to the HumanPlayer_CheckDeath branch");
+    check(strstr(console_output, "god mode sees 12.50 damage") != NULL, "the damage is reported");
     toolkit_cheat_god(0);
 
     /* Unlimited ammo sets the game's own flag at 0x0056E214. */

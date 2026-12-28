@@ -21,6 +21,12 @@ void HumanPlayer_CheckDeath(HumanPlayer * humanPlayer)
   int32_t param = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
   char charValue1;
 
+  /* Reversed toolkit god mode: the damage accumulator (+0x254) is cleared and
+   * the death check returns before PlayerXPHit / the death flags run. */
+  if (igi_god_mode()) {
+    *((uint32_t *)igi_ptr((uintptr_t)((param + 0x254)))) = 0;
+    return;
+  }
   if (igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((param + 600))))) <= igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((param + 0x254)))))) {
     charValue1 = PlayerXPHit();
     if (charValue1 == '\0') {

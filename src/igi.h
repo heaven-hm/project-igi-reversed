@@ -261,4 +261,24 @@ static inline void igi_assign_bytes(void *target, size_t targetSize,
     }
 }
 
+
+
+/* ---- reversed toolkit cheat gates ------------------------------------------ *
+ * runtime/src/toolkit_cheats.c defines these switches and the console's
+ * `cheat` command flips them.  A harness that links one recovered body without
+ * the runtime sees a weak, absent symbol: the gate reads as off and the body
+ * takes the retail path unchanged. */
+#if defined(__GNUC__) || defined(__clang__)
+#define IGI_GATE_WEAK __attribute__((weak))
+#else
+#define IGI_GATE_WEAK
+#endif
+extern int toolkit_cheat_god_enabled(void) IGI_GATE_WEAK;
+extern int toolkit_cheat_ammo_enabled(void) IGI_GATE_WEAK;
+static inline int igi_god_mode(void) {
+    return toolkit_cheat_god_enabled && toolkit_cheat_god_enabled();
+}
+static inline int igi_unlimited_ammo(void) {
+    return toolkit_cheat_ammo_enabled && toolkit_cheat_ammo_enabled();
+}
 #endif

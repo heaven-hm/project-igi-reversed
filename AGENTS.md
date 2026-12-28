@@ -1,5 +1,22 @@
 # Project IGI — Agent Engineering and Verification Protocol
 
+## RULE #1 — mods live in the recovered C sources
+
+Every reversed-mods change lives in the recovered C source of the active natives
+(the 2,866 active natives under `src/`), behind a toolkit flag:
+
+- The cheat/mods behaviour belongs in the native that owns it: god mode in the
+  damage/death bodies (`HumanPlayer_CheckDeath` and the damage handlers), unlimited
+  ammo in the ammo-decrement body, teleport in the position-owning body, and so on.
+- The runtime (`runtime/`, `shim/`) owns only the flags, the console, the overlay and
+  the menu UI — never the game behaviour itself.
+- No external memory pokes, no third-party hooks, no runtime doing what a recovered
+  C native should own.
+- Every flag defaults to off, so the default path stays retail-identical for the
+  differential suite; each flag needs a default-unchanged and a flag-on-effect test.
+
+---
+
 **Document:** `AGENTS.md`  
 **Project:** `heaven-hm/project-igi-reversed`  
 **Verification target:** Original US retail Project IGI v1.0  

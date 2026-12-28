@@ -118,20 +118,17 @@ void toolkit_cheats_note_player(uint32_t human)
     if (!human)
         return;
     if (toolkit_god_mode) {
-        /* HumanPlayer_CheckDeath dies once damage (+0x254) reaches the
-         * threshold (+0x258); clearing the total each frame keeps the player
-         * alive through every hit. */
+        /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human): a
+         * damage total at +0x254 that reaches the threshold +0x258 is cleared
+         * there instead of killing the player.  This note only reports it. */
         uint32_t damage_address = human + TOOLKIT_CHEAT_DAMAGE_OFFSET;
         if (toolkit_guest_ok(damage_address, 4u)) {
             float damage = 0.0f;
             memcpy(&damage, g_mem + damage_address, 4u);
-            if (damage != 0.0f) {
-                float zero = 0.0f;
-                memcpy(g_mem + damage_address, &zero, 4u);
+            if (damage != 0.0f)
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                               "toolkit-cheat: god mode absorbed %.2f damage at entity %08X", damage,
+                               "toolkit-cheat: god mode sees %.2f damage at entity %08X", damage,
                                human);
-            }
         }
     }
     if (toolkit_teleport_armed) {

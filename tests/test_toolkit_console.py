@@ -162,9 +162,18 @@ int main(int argc, char **argv)
     check(toolkit_console_execute("call Task_GetCount") == 0, "call by name");
     check(last_call_address == 0x00401A60u && last_call_argument_count == 0, "name resolved to the address");
     check_has("call Task_GetCount @ 00401A60 (0 args) = 00001234", "call result is echoed");
-    check(toolkit_console_execute("call 0x4109A0 0x7") == 0, "call by address with one argument");
-    check(last_call_address == 0x004109A0u && last_call_argument_count == 1 && last_call_arguments[0] == 7u,
+    check(toolkit_console_execute("call 0x4109A0 0x200000") == 0, "call by address with one argument");
+    check(last_call_address == 0x004109A0u && last_call_argument_count == 1 &&
+              last_call_arguments[0] == 0x200000u,
           "address and argument reached the dispatch");
+    reset_output();
+    check(toolkit_console_execute("call HumanPlayer_Update 0") == -1,
+          "a null guest pointer argument is refused instead of crashing the native");
+    check_has("argument 1 ('0') is not a guest pointer", "the bad pointer is reported");
+    check(toolkit_console_execute("call HumanPlayer_Update 0x7FFFFFFF") == -1,
+          "a pointer argument outside guest memory is refused");
+    check(toolkit_console_execute("call HumanPlayer_Update 0x100000") == 0,
+          "a pointer argument inside guest memory is accepted");
     check(toolkit_console_execute("call 0x4109A0 1 2") == -1, "more arguments than the signature fails");
     check_has("takes 1 argument(s), 2 given", "argument count mismatch is reported");
     check(toolkit_console_execute("call NotANative") == -1, "unregistered name fails");
@@ -214,8 +223,12 @@ int main(int argc, char **argv)
     check(toolkit_console_prompt_open(), "backquote opens the prompt");
     check_has("prompt open", "opening the prompt is logged");
     check(toolkit_console_prompt_key(0x1E, 1) == 1, "game keys are swallowed while open");
+    toolkit_console_prompt_type("\x60");
+    toolkit_console_prompt_type("~");
+    check(toolkit_console_prompt_lines(lines) == 1 && strcmp(lines[0], "> _") == 0,
+          "the prompt toggle key text input is not typed into the line");
     toolkit_console_prompt_type("set prompt 7");
-    toolkit_console_prompt_type("");   /* control characters are dropped */
+    toolkit_console_prompt_type("\x01\x7f");   /* control characters are dropped */
     check(toolkit_console_prompt_lines(lines) == 1 && strcmp(lines[0], "> set prompt 7_") == 0,
           "the input line shows what was typed");
     check(toolkit_console_prompt_key(0x0E, 1) == 1, "backspace is consumed");

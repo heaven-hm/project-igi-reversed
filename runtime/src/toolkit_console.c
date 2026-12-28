@@ -266,6 +266,18 @@ static int toolkit_console_call(const char *name, char **argument_texts, int arg
                            argument_texts[index]);
             return -1;
         }
+        if (value < 0 || value > 0xFFFFFFFFll) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: call: argument '%s' is out of range",
+                           argument_texts[index]);
+            return -1;
+        }
+        if ((meta->arg_is_ptr & (1u << index)) &&
+            (value < (int64_t)GUEST_NULL_GUARD || (uint64_t)value > (uint64_t)g_guest_mem_size)) {
+            toolkit_console_note(RT_LOG_WARN,
+                           "toolkit-console: call: %s argument %d ('%s') is not a guest pointer",
+                           meta->name, index + 1, argument_texts[index]);
+            return -1;
+        }
         arguments[index] = (uint32_t)value;
     }
     Ctx *context = rt_current_ctx();
@@ -541,6 +553,8 @@ void toolkit_console_prompt_type(const char *text)
         unsigned char ch = (unsigned char)*text;
         if (ch < 0x20 || ch > 0x7E)
             continue;
+        if (ch == '\x60' || ch == '~')
+            continue;   /* the prompt toggle key's own text input, not a typed character */
         toolkit_console_history_index = -1;
         toolkit_console_input[length++] = (char)ch;
     }
