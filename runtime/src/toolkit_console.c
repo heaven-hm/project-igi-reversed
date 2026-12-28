@@ -110,7 +110,7 @@ static void toolkit_console_help(void)
                    "toolkit-console: set <name> <value> | get <name> | "
                    "mem.read <address> [length] | mem.write <address> <value> [width]");
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "toolkit-console: call <native> [arg ...] | cheat god on|off | "
+                   "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
                    "spawn (stub) | teleport (stub) | help");
 }
 
@@ -256,17 +256,21 @@ static int toolkit_console_toggle(const char *text)
 static int toolkit_console_cheat(int token_count, char **tokens)
 {
     if (token_count == 1) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: cheats god=%d",
-                       toolkit_cheat_god_enabled());
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: cheats god=%d ammo=%d",
+                       toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled());
         return 0;
     }
-    if (toolkit_console_ieq(tokens[1], "god")) {
+    if (toolkit_console_ieq(tokens[1], "god") || toolkit_console_ieq(tokens[1], "ammo")) {
         int toggle = token_count == 3 ? toolkit_console_toggle(tokens[2]) : -1;
         if (toggle < 0) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: cheat god needs on or off");
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: cheat %s needs on or off",
+                           tokens[1]);
             return -1;
         }
-        toolkit_cheat_god(toggle);
+        if (toolkit_console_ieq(tokens[1], "god"))
+            toolkit_cheat_god(toggle);
+        else
+            toolkit_cheat_ammo(toggle);
         return 0;
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown cheat '%s'", tokens[1]);

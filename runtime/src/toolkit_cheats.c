@@ -6,6 +6,7 @@
 #include <string.h>
 
 static int toolkit_god_mode;
+static int toolkit_ammo_cheat;
 
 static int toolkit_guest_ok(uint32_t address, uint32_t length)
 {
@@ -16,6 +17,7 @@ static int toolkit_guest_ok(uint32_t address, uint32_t length)
 void toolkit_cheats_reset(void)
 {
     toolkit_god_mode = 0;
+    toolkit_ammo_cheat = 0;
 }
 
 int toolkit_cheat_god(int enabled)
@@ -29,6 +31,21 @@ int toolkit_cheat_god(int enabled)
 int toolkit_cheat_god_enabled(void)
 {
     return toolkit_god_mode;
+}
+
+int toolkit_cheat_ammo(int enabled)
+{
+    toolkit_ammo_cheat = enabled != 0;
+    if (toolkit_guest_ok(TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS, 1u))
+        g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] = (uint8_t)(toolkit_ammo_cheat ? 1 : 0);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: unlimited ammo %s",
+                   toolkit_ammo_cheat ? "on" : "off");
+    return toolkit_ammo_cheat;
+}
+
+int toolkit_cheat_ammo_enabled(void)
+{
+    return toolkit_ammo_cheat;
 }
 
 void toolkit_cheats_note_player(uint32_t human)

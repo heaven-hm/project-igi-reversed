@@ -112,6 +112,13 @@ int main(void)
     check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 0.0f, "god mode clears the damage");
     toolkit_cheat_god(0);
 
+    /* Unlimited ammo sets the game's own flag at 0x0056E214. */
+    check(!toolkit_cheat_ammo_enabled(), "unlimited ammo off by default");
+    toolkit_cheat_ammo(1);
+    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 1, "unlimited ammo sets the flag");
+    toolkit_cheat_ammo(0);
+    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 0, "disabling clears the flag");
+
     /* Console command drives the cheat. */
     toolkit_cheats_reset();
     toolkit_console_reset();
@@ -121,9 +128,10 @@ int main(void)
     console_output[0] = '\0';
     check(toolkit_console_execute("cheat god on") == 0 && toolkit_cheat_god_enabled(), "cheat god on");
     check(toolkit_console_execute("cheat god off") == 0 && !toolkit_cheat_god_enabled(), "cheat god off");
+    check(toolkit_console_execute("cheat ammo on") == 0 && toolkit_cheat_ammo_enabled(), "cheat ammo on");
     check(toolkit_console_execute("cheat god maybe") == -1, "bad toggle fails");
     check(toolkit_console_execute("cheat") == 0, "cheat status prints");
-    check(strstr(console_output, "cheats god=0") != NULL, "cheat status line");
+    check(strstr(console_output, "cheats god=0 ammo=1") != NULL, "cheat status line");
 
     free(g_mem);
     if (failures) {
