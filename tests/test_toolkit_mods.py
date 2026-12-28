@@ -125,9 +125,9 @@ int main(void)
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
         "God Mode", "Unlimited Ammo", "Slow Motion", "Teleport",
-        "Teleport Target", "Weapon Spawn", "Reset All"
+        "Teleport X", "Teleport Y", "Teleport Z", "Weapon Spawn", "Reset All"
     };
-    for (int index = 0; index < 7; index++) {
+    for (int index = 0; index < 9; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);

@@ -329,8 +329,10 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
         toolkit_menu_refresh_widget = 0;
-    } else if (input_id == TOOLKIT_MENU_INPUT_TELEPORT) {
-        result = toolkit_menu_set_teleport_text(line);
+    } else if (input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X &&
+               input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z) {
+        result = toolkit_menu_set_teleport_axis_text(input_id - TOOLKIT_MENU_INPUT_TELEPORT_X,
+                                                     line);
     }
     toolkit_menu_epilog(context, out, result);
 }
@@ -519,11 +521,21 @@ static void toolkit_menu_task_changed(uint32_t task)
                    block ? (void *)(uintptr_t)(block + 200u) : NULL);
 }
 
+/* The resource manager prefixes resolved strings (and the placeholder it
+ * hands back for an unknown key) with "RM:"; the menu always shows the plain
+ * label. */
+static const char *toolkit_menu_visible_label(const char *label)
+{
+    if (label && strncmp(label, "RM:", 3) == 0)
+        return label + 3;
+    return label ? label : "";
+}
+
 static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name, const char *label,
                                         const char *click_script, const char *sound)
 {
     uint32_t parameters[5] = {
-        toolkit_menu_expression_string(label),
+        toolkit_menu_expression_string(toolkit_menu_visible_label(label)),
         toolkit_menu_expression_string(TOOLKIT_MENU_FONT),
         toolkit_menu_expression_int(2),
         toolkit_menu_expression_string(click_script),
@@ -696,31 +708,6 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
     return screen_task;
 }
 
-/* The Reversed Mods rows attach to the game's existing in-game menu screen
- * (id 900) instead of creating a new screen id: requesting an id with no
- * matching MenuScreen task freezes the retail manager.  Only when the screen
- * task is missing (a main-menu boot before the resource runs) is a
- * MenuScreen task created for it. */
-static uint32_t toolkit_menu_attach_root(const ToolkitMenuScreen *screen)
-{
-    uint32_t screen_task = toolkit_menu_task_by_id(screen->screen_id);
-    if (!screen_task)
-        return toolkit_menu_build_screen(screen);
-    int x0 = screen->frame_x;
-    int y0 = screen->frame_y;
-    int width = screen->frame_width;
-    int height = (screen->row_count + 1) * TOOLKIT_MENU_ROW_PITCH + 8;
-    uint32_t container = toolkit_menu_build_frame(screen_task, "reversed container", x0, y0,
-                                                  width, height, 1, 0);
-    if (!container)
-        return 0;
-    if (!toolkit_menu_build_text(container, "reversed title", screen->title, "", ""))
-        return 0;
-    if (!toolkit_menu_build_rows(container, screen))
-        return 0;
-    return screen_task;
-}
-
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
     if (!manager)
@@ -736,9 +723,7 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
         if (!screen)
             continue;
-        uint32_t built = screen->screen_id == TOOLKIT_MENU_ROOT_SCREEN_ID
-                             ? toolkit_menu_attach_root(screen)
-                             : toolkit_menu_build_screen(screen);
+        uint32_t built = toolkit_menu_build_screen(screen);
         if (!built) {
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                            "toolkit-menu: screen %d could not be built", screen_id);

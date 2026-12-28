@@ -34,6 +34,7 @@ static int toolkit_menu_next_widget_id = TOOLKIT_MENU_WIDGET_ID_BASE;
 
 static double toolkit_menu_teleport_x, toolkit_menu_teleport_y, toolkit_menu_teleport_z;
 static int toolkit_menu_teleport_valid;
+static int toolkit_menu_teleport_axis_valid[3];
 static int toolkit_menu_weapon_id = 1;
 static int toolkit_menu_weapon_amount = 100;
 static double toolkit_menu_frame_rate;
@@ -48,6 +49,9 @@ void toolkit_menu_reset(void)
     toolkit_menu_next_widget_id = TOOLKIT_MENU_WIDGET_ID_BASE;
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
+    toolkit_menu_teleport_axis_valid[0] = 0;
+    toolkit_menu_teleport_axis_valid[1] = 0;
+    toolkit_menu_teleport_axis_valid[2] = 0;
     toolkit_menu_weapon_id = 1;
     toolkit_menu_weapon_amount = 100;
     toolkit_menu_frame_rate = 0.0;
@@ -182,6 +186,34 @@ void toolkit_menu_set_teleport_target(double x, double y, double z)
     toolkit_menu_teleport_y = y;
     toolkit_menu_teleport_z = z;
     toolkit_menu_teleport_valid = 1;
+    toolkit_menu_teleport_axis_valid[0] = 1;
+    toolkit_menu_teleport_axis_valid[1] = 1;
+    toolkit_menu_teleport_axis_valid[2] = 1;
+}
+
+int toolkit_menu_set_teleport_axis_text(int axis, const char *text)
+{
+    if (axis < 0 || axis > 2 || !text || !*text)
+        return 0;
+    char *end = NULL;
+    double value = strtod(text, &end);
+    if (end == text)
+        return 0;
+    while (*end == ' ' || *end == '\t')
+        end++;
+    if (*end)
+        return 0;
+    if (axis == 0)
+        toolkit_menu_teleport_x = value;
+    else if (axis == 1)
+        toolkit_menu_teleport_y = value;
+    else
+        toolkit_menu_teleport_z = value;
+    toolkit_menu_teleport_axis_valid[axis] = 1;
+    if (toolkit_menu_teleport_axis_valid[0] && toolkit_menu_teleport_axis_valid[1] &&
+        toolkit_menu_teleport_axis_valid[2])
+        toolkit_menu_teleport_valid = 1;
+    return 1;
 }
 
 int toolkit_menu_set_teleport_text(const char *text)
@@ -292,7 +324,9 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Unlimited Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
         toolkit_menu_add_action(root, "Slow Motion", TOOLKIT_MENU_ACTION_SLOW_CYCLE);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
-        toolkit_menu_add_input(root, "Teleport Target", TOOLKIT_MENU_INPUT_TELEPORT);
+        toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);
+        toolkit_menu_add_input(root, "Teleport Y", TOOLKIT_MENU_INPUT_TELEPORT_Y);
+        toolkit_menu_add_input(root, "Teleport Z", TOOLKIT_MENU_INPUT_TELEPORT_Z);
         toolkit_menu_add_action(root, "Weapon Spawn", TOOLKIT_MENU_ACTION_WEAPON);
         toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
         toolkit_menu_add_action(root, "Debug Overlay", TOOLKIT_MENU_ACTION_OPEN_OVERLAY);

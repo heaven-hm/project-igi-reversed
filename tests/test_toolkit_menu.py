@@ -271,7 +271,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(TOOLKIT_MENU_ROOT_SCREEN_ID);
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 10, "root page has the ten mod rows");
+    check(root && root->row_count == 12, "root page has the twelve mod rows");
     check(root && strcmp(root->rows[0].label, "God Mode") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_GOD,
@@ -288,27 +288,35 @@ int main(int argc, char **argv)
               root->rows[3].kind == TOOLKIT_MENU_ROW_ACTION &&
               root->rows[3].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
           "row 3 teleports to the set coordinate");
-    check(root && strcmp(root->rows[4].label, "Teleport Target") == 0 &&
+    check(root && strcmp(root->rows[4].label, "Teleport X") == 0 &&
               root->rows[4].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[4].identifier == TOOLKIT_MENU_INPUT_TELEPORT,
-          "row 4 sets the teleport coordinate");
-    check(root && strcmp(root->rows[5].label, "Weapon Spawn") == 0 &&
-              root->rows[5].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[5].identifier == TOOLKIT_MENU_ACTION_WEAPON,
-          "row 5 spawns the weapon grant");
-    check(root && strcmp(root->rows[6].label, "Reset All") == 0 &&
-              root->rows[6].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[6].identifier == TOOLKIT_MENU_ACTION_RESET,
-          "row 6 resets every mod");
-    check(root && strcmp(root->rows[7].label, "Debug Overlay") == 0 &&
-              root->rows[7].identifier == TOOLKIT_MENU_ACTION_OPEN_OVERLAY,
-          "row 7 opens the Debug Overlay page");
-    check(root && strcmp(root->rows[8].label, "Console") == 0 &&
-              root->rows[8].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
-          "row 8 opens the Console page");
-    check(root && strcmp(root->rows[9].label, "Resume") == 0 &&
-              root->rows[9].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 9 resumes the game");
+              root->rows[4].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
+          "row 4 sets the teleport X coordinate");
+    check(root && strcmp(root->rows[5].label, "Teleport Y") == 0 &&
+              root->rows[5].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[5].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
+          "row 5 sets the teleport Y coordinate");
+    check(root && strcmp(root->rows[6].label, "Teleport Z") == 0 &&
+              root->rows[6].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[6].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
+          "row 6 sets the teleport Z coordinate");
+    check(root && strcmp(root->rows[7].label, "Weapon Spawn") == 0 &&
+              root->rows[7].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[7].identifier == TOOLKIT_MENU_ACTION_WEAPON,
+          "row 7 spawns the weapon grant");
+    check(root && strcmp(root->rows[8].label, "Reset All") == 0 &&
+              root->rows[8].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[8].identifier == TOOLKIT_MENU_ACTION_RESET,
+          "row 8 resets every mod");
+    check(root && strcmp(root->rows[9].label, "Debug Overlay") == 0 &&
+              root->rows[9].identifier == TOOLKIT_MENU_ACTION_OPEN_OVERLAY,
+          "row 9 opens the Debug Overlay page");
+    check(root && strcmp(root->rows[10].label, "Console") == 0 &&
+              root->rows[10].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
+          "row 10 opens the Console page");
+    check(root && strcmp(root->rows[11].label, "Resume") == 0 &&
+              root->rows[11].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 11 resumes the game");
     check(toolkit_menu_find_screen(TOOLKIT_MENU_OVERLAY_SCREEN_ID) != NULL,
           "Debug Overlay page exists");
     check(toolkit_menu_find_screen(TOOLKIT_MENU_CONSOLE_SCREEN_ID) != NULL,
@@ -399,6 +407,7 @@ int main(int argc, char **argv)
     /* 4. Live bridge: a seeded Game/MenuManager tree opens the page. */
     WR32(0x0057BABCu, fake_game);
     WR32(fake_game + 0x44u, fake_root);
+    WR32(fake_manager + 0x28u, 9u);   /* manager idle: the page may open */
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
     check(task_new_calls >= 4, "the page tasks are created in C with Task_New");

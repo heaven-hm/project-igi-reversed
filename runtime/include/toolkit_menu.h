@@ -72,7 +72,9 @@
 
 /* Input identifiers for InputBox rows (console command entry). */
 #define TOOLKIT_MENU_INPUT_CONSOLE 0
-#define TOOLKIT_MENU_INPUT_TELEPORT 1
+#define TOOLKIT_MENU_INPUT_TELEPORT_X 1
+#define TOOLKIT_MENU_INPUT_TELEPORT_Y 2
+#define TOOLKIT_MENU_INPUT_TELEPORT_Z 3
 
 typedef enum ToolkitMenuRowKind {
     TOOLKIT_MENU_ROW_ACTION = 0,
@@ -130,6 +132,8 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled);
 void toolkit_menu_set_teleport_target(double x, double y, double z);
 /* Parse "x y z" (world units, as the Teleport Target row accepts it). */
 int toolkit_menu_set_teleport_text(const char *text);
+/* One teleport axis (0 = X, 1 = Y, 2 = Z) from its InputBox row. */
+int toolkit_menu_set_teleport_axis_text(int axis, const char *text);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
 /* Step the Slow Motion row through 100 -> 75 -> 50 -> 25 -> 100. Returns the
  * percentage now stored in the toolkit gate (read by igi_slow_ms). */
