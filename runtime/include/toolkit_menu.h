@@ -31,10 +31,11 @@
 #define TOOLKIT_MENU_MAX_ROWS 12
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
-/* Screens created for the Reversed Mods pages.  The retail in-game menu uses
- * ids up to 934; these stay clear of the retail range (modbase picks ids that
- * Task_FindById does not already own). */
-#define TOOLKIT_MENU_ROOT_SCREEN_ID 2000
+/* Screen ids: the Reversed Mods rows attach to the retail in-game menu screen
+ * (task id 900) instead of creating a new screen id; a requested id that has
+ * no matching MenuScreen task leaves the retail manager frozen.  The Debug
+ * Overlay and Console pages are our own screens created beside it. */
+#define TOOLKIT_MENU_ROOT_SCREEN_ID 900
 #define TOOLKIT_MENU_OVERLAY_SCREEN_ID 2001
 #define TOOLKIT_MENU_CONSOLE_SCREEN_ID 2002
 #define TOOLKIT_MENU_IN_GAME_SCREEN_ID 900
@@ -54,8 +55,15 @@
 #define TOOLKIT_MENU_ACTION_OPEN_CONSOLE 3
 #define TOOLKIT_MENU_ACTION_RESUME 4
 #define TOOLKIT_MENU_ACTION_BACK 5
+/* Clicking Slow Motion steps the percentage 100 -> 75 -> 50 -> 25 -> 100. */
+#define TOOLKIT_MENU_ACTION_SLOW_CYCLE 6
+/* Back to stock: every gate off, clock at 100%, no armed grant. */
+#define TOOLKIT_MENU_ACTION_RESET 7
 /* Toggle rows run IGI_RM_Action(TOOLKIT_MENU_ACTION_TOGGLE_BASE + toggle id). */
 #define TOOLKIT_MENU_ACTION_TOGGLE_BASE 10
+
+/* Slow-motion step used by the menu row (the gate clamps to 25..100). */
+#define TOOLKIT_MENU_SLOW_MOTION_STEP 25
 
 /* List identifiers for the dynamic list boxes (Debug overlay lines, console
  * scrollback). */
@@ -64,6 +72,7 @@
 
 /* Input identifiers for InputBox rows (console command entry). */
 #define TOOLKIT_MENU_INPUT_CONSOLE 0
+#define TOOLKIT_MENU_INPUT_TELEPORT 1
 
 typedef enum ToolkitMenuRowKind {
     TOOLKIT_MENU_ROW_ACTION = 0,
@@ -119,7 +128,14 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled);
 /* Arm a teleport target and choose the weapon grant. The target is applied by
  * HumanPlayer_Update through igi_teleport_take(). */
 void toolkit_menu_set_teleport_target(double x, double y, double z);
+/* Parse "x y z" (world units, as the Teleport Target row accepts it). */
+int toolkit_menu_set_teleport_text(const char *text);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
+/* Step the Slow Motion row through 100 -> 75 -> 50 -> 25 -> 100. Returns the
+ * percentage now stored in the toolkit gate (read by igi_slow_ms). */
+int toolkit_menu_cycle_slow_motion(void);
+/* Reset every mod to stock: gates off, 100% clock, no armed grant. */
+void toolkit_menu_reset_mods(void);
 int toolkit_menu_run_action(int action_id);
 
 /* Navigation callbacks installed by the live runtime bridge. A pure model

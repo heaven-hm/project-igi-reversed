@@ -155,7 +155,7 @@ void Task_InitSystem(void);
 void Task_MoveAfter(Task * task, Task * after);
 int32_t Task_New();
 Task * Task_NewHead(Task * task, uint16_t uint16Value, void * dataPtr);
-uint32_t Task_New_004F0780();
+uint32_t Task_New_004F0780(int32_t * out, uint32_t parent, uint32_t args);
 uint32_t Task_Nothing();
 void Task_ReturnZero(void * dataPtr, int * intPtr);
 uint32_t Task_RunScript();

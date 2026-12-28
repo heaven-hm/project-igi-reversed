@@ -111,12 +111,6 @@ uint32_t thunk_register(GuestFn fn, const char *name)
     return 0xFE000000u + (uint32_t)(thunk_count - 1) * 4u;
 }
 
-#define MAX_CALLS 128
-static uint32_t call_addresses[MAX_CALLS];
-static uint32_t call_arguments[MAX_CALLS][4];
-static int call_counts[MAX_CALLS];
-static int call_count;
-
 static uint32_t fake_manager = 0x00300000u;
 static uint32_t fake_root = 0x00280000u;
 static uint32_t fake_game = 0x00270000u;
@@ -169,7 +163,7 @@ void Script_RegisterIntFunction(const char *text, void *data, void *data2, int a
 { (void)text; (void)data; (void)data2; (void)argc; registered_int_functions++; }
 uint8_t Param_GetChangedEvent(void) { return 3u; }
 int Script_GetArgInt(void *args, int index) { return (int)script_args_int_value((uint32_t)(uintptr_t)args, index); }
-uint32_t Script_GetArgString(void *args, int index, uint32_t buffer, uint32_t size)
+uint32_t Script_GetArgString(int32_t args, int32_t index, uint32_t buffer, uint32_t size)
 { (void)args; (void)index; snprintf((char *)(g_mem + buffer), size, "set menu_probe 9"); return buffer; }
 
 static uint32_t script_args_int_value(uint32_t script_args, int index)
@@ -181,65 +175,16 @@ static uint32_t script_args_int_value(uint32_t script_args, int index)
 
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
-    (void)context;
-    if (call_count < MAX_CALLS) {
-        call_addresses[call_count] = address;
-        call_counts[call_count] = argument_count;
-        for (int index = 0; index < argument_count && index < 4; index++)
-            call_arguments[call_count][index] = arguments[index];
-        call_count++;
-    }
-    switch (address) {
-    case 0x00418AF0u:   /* MenuManager_GetType */
-        return 42u;
-    case 0x00401BE0u:   /* Task_FindChild */
-        return fake_manager;
-    case 0x004F1030u: { /* Task_FindById */
-        int task_id = (int)arguments[0];
-        if (task_id >= TOOLKIT_MENU_ROOT_SCREEN_ID &&
-            task_id <= TOOLKIT_MENU_CONSOLE_SCREEN_ID)
-            return fake_screen_task;
-        return 0;
-    }
-    case 0x004F0780u:   /* Task_New (script entry): creates the task tree in C */
-        task_new_calls++;
-        return 0;
-    case 0x00401A70u:   /* TaskType_Find */
-        return 99u;
-    case 0x00401C10u:   /* Task_FindLastChild */
-        return 0x00320000u;
-    case 0x004F1A70u:   /* Param_GetChangedEvent */
-        return 3u;
-    case 0x004B8890u:   /* Script_RegisterFunction */
-        registered_functions++;
-        return 0;
-    case 0x004B88C0u:   /* Script_RegisterIntFunction */
-        registered_int_functions++;
-        return 0;
-    case 0x004B8A20u:   /* Script_GetArgInt */
-        return script_args_int_value(arguments[0], (int)arguments[1]);
-    case 0x004B8A80u:   /* Script_GetArgString */
-        snprintf((char *)(g_mem + arguments[2]), arguments[3], "set menu_probe 9");
-        return arguments[2];
-    case 0x004174A0u:   /* MenuManager_RequestScreen */
-        request_calls++;
-        requested_manager_seen = (int)arguments[1];
-        requested_screen = (int)script_args_int_value(arguments[2], 0);
-        return 0;
-    case 0x00417790u:   /* MenuManager_LeaveMenus */
-        leave_calls++;
-        left_screen = (int)script_args_int_value(arguments[2], 0);
-        left_reason = (int)script_args_int_value(arguments[2], 1);
-        return 0;
-    case 0x00402870u:   /* Flow_GetFps */
-        return 60u;
-    case 0x00416D60u:   /* Game_SetPaused */
-        return 0;
-    case 0x0041F2D0u:   /* ListBox_AddItem */
-        return 0;
-    default:
-        return 0;
-    }
+    (void)context; (void)address; (void)argument_count; (void)arguments;
+    return 0;
+}
+
+void Task_New_004F0780(int32_t *out, uint32_t parent, uint32_t args)
+{
+    (void)out;
+    (void)parent;
+    (void)args;
+    task_new_calls++;
 }
 
 static int failures;
@@ -326,12 +271,44 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(TOOLKIT_MENU_ROOT_SCREEN_ID);
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count >= 5, "root page has the five mod rows");
-    check(root && strcmp(root->rows[0].label, "God Mode") == 0, "row 0 is God Mode");
-    check(root && strcmp(root->rows[1].label, "Unlimited Ammo") == 0, "row 1 is Unlimited Ammo");
-    check(root && strcmp(root->rows[2].label, "Slow Motion") == 0, "row 2 is Slow Motion");
-    check(root && strcmp(root->rows[3].label, "Teleport") == 0, "row 3 is Teleport");
-    check(root && strcmp(root->rows[4].label, "Weapon") == 0, "row 4 is Weapon");
+    check(root && root->row_count == 10, "root page has the ten mod rows");
+    check(root && strcmp(root->rows[0].label, "God Mode") == 0 &&
+              root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_GOD,
+          "row 0 is the God Mode toggle");
+    check(root && strcmp(root->rows[1].label, "Unlimited Ammo") == 0 &&
+              root->rows[1].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[1].identifier == TOOLKIT_MENU_TOGGLE_AMMO,
+          "row 1 is the Unlimited Ammo toggle");
+    check(root && strcmp(root->rows[2].label, "Slow Motion") == 0 &&
+              root->rows[2].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[2].identifier == TOOLKIT_MENU_ACTION_SLOW_CYCLE,
+          "row 2 cycles Slow Motion 25-100%");
+    check(root && strcmp(root->rows[3].label, "Teleport") == 0 &&
+              root->rows[3].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[3].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
+          "row 3 teleports to the set coordinate");
+    check(root && strcmp(root->rows[4].label, "Teleport Target") == 0 &&
+              root->rows[4].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[4].identifier == TOOLKIT_MENU_INPUT_TELEPORT,
+          "row 4 sets the teleport coordinate");
+    check(root && strcmp(root->rows[5].label, "Weapon Spawn") == 0 &&
+              root->rows[5].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[5].identifier == TOOLKIT_MENU_ACTION_WEAPON,
+          "row 5 spawns the weapon grant");
+    check(root && strcmp(root->rows[6].label, "Reset All") == 0 &&
+              root->rows[6].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[6].identifier == TOOLKIT_MENU_ACTION_RESET,
+          "row 6 resets every mod");
+    check(root && strcmp(root->rows[7].label, "Debug Overlay") == 0 &&
+              root->rows[7].identifier == TOOLKIT_MENU_ACTION_OPEN_OVERLAY,
+          "row 7 opens the Debug Overlay page");
+    check(root && strcmp(root->rows[8].label, "Console") == 0 &&
+              root->rows[8].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
+          "row 8 opens the Console page");
+    check(root && strcmp(root->rows[9].label, "Resume") == 0 &&
+              root->rows[9].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 9 resumes the game");
     check(toolkit_menu_find_screen(TOOLKIT_MENU_OVERLAY_SCREEN_ID) != NULL,
           "Debug Overlay page exists");
     check(toolkit_menu_find_screen(TOOLKIT_MENU_CONSOLE_SCREEN_ID) != NULL,
@@ -343,6 +320,18 @@ int main(int argc, char **argv)
                                      sizeof(action_script)) > 0 &&
               strcmp(action_script, "IGI_RM_Action(0)") == 0,
           "Teleport calls the runtime action callback");
+    check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_WEAPON, action_script,
+                                     sizeof(action_script)) > 0 &&
+              strcmp(action_script, "IGI_RM_Action(1)") == 0,
+          "Weapon Spawn calls the runtime action callback");
+    check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_SLOW_CYCLE, action_script,
+                                     sizeof(action_script)) > 0 &&
+              strcmp(action_script, "IGI_RM_Action(6)") == 0,
+          "Slow Motion calls the runtime action callback");
+    check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESET, action_script,
+                                     sizeof(action_script)) > 0 &&
+              strcmp(action_script, "IGI_RM_Action(7)") == 0,
+          "Reset All calls the runtime action callback");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_OVERLAY, action_script,
                                      sizeof(action_script)) > 0 &&
               strcmp(action_script, "MenuManager_RequestScreen(2001, FALSE)") == 0,
@@ -369,14 +358,39 @@ int main(int argc, char **argv)
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_SLOW, 0);
     check(toolkit_cheat_slow_percent() == 100, "Slow Motion toggle off restores 100%");
 
-    toolkit_menu_set_teleport_target(12.5, -3.0, 7.25);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_SLOW, 0);
+    check(toolkit_menu_cycle_slow_motion() == 75, "Slow Motion row steps to 75%");
+    check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_SLOW_CYCLE) == 1 &&
+              toolkit_cheat_slow_percent() == 50,
+          "Slow Motion row steps to 50%");
+    check(toolkit_menu_cycle_slow_motion() == 25, "Slow Motion row steps to 25%");
+    check(toolkit_menu_cycle_slow_motion() == 100, "Slow Motion row wraps back to 100%");
+
+    toolkit_menu_set_teleport_text("12.5 -3.0 7.25");
     check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_TELEPORT) == 1, "Teleport action runs");
     double tx = 0, ty = 0, tz = 0;
     check(toolkit_cheat_teleport_take(&tx, &ty, &tz) == 1, "Teleport armed the body target");
     check(tx == 12.5 && ty == -3.0 && tz == 7.25, "Teleport target carries the world coordinates");
+    check(toolkit_menu_set_teleport_text("12.5 -3.0") == 0, "a partial coordinate is rejected");
+    check(toolkit_menu_set_teleport_text("12.5 -3.0 7.25 extra") == 0,
+          "trailing text after the coordinate is rejected");
     toolkit_menu_set_weapon_grant(7, 30);
     check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_WEAPON) == 1, "Weapon action runs");
     check(toolkit_cheat_weapon_pending() == 1, "Weapon action armed the grant");
+
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_AMMO, 1);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_SLOW, 1);
+    toolkit_menu_set_teleport_text("1 2 3");
+    toolkit_menu_run_action(TOOLKIT_MENU_ACTION_TELEPORT);
+    toolkit_menu_run_action(TOOLKIT_MENU_ACTION_WEAPON);
+    check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_RESET) == 1, "Reset All action runs");
+    check(toolkit_cheat_god_enabled() == 0 && toolkit_cheat_ammo_enabled() == 0 &&
+              toolkit_cheat_slow_percent() == 100 && toolkit_cheat_teleport_pending() == 0 &&
+              toolkit_cheat_weapon_pending() == 0,
+          "Reset All returns every gate to stock");
+    check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_TELEPORT) == 0,
+          "Reset All clears the armed teleport target");
 
     int requested_hook = 0;
     toolkit_menu_set_request_handler((void (*)(int))0);

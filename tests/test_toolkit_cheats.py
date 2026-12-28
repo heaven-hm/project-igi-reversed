@@ -182,8 +182,6 @@ int main(void)
     check(!toolkit_cheat_weapon_pending(), "the request is cleared after taking");
     check(toolkit_cheat_weapon_take(&weapon_id, &weapon_amount) == 0,
           "no second take without arming");
-    check(last_call_address != TOOLKIT_CHEAT_AMMO_ADD_FUNCTION,
-          "the runtime no longer calls AmmoList_Add itself");
 
     /* Console command drives the cheat. */
     toolkit_cheats_reset();

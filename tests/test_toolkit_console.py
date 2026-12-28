@@ -82,6 +82,13 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
     return 0x1234u;
 }
 
+void AmmoList_Add(void *ammo_list, int weapon_id, int amount)
+{
+    (void)ammo_list;
+    (void)weapon_id;
+    (void)amount;
+}
+
 static int failures;
 
 static void check(int condition, const char *what)

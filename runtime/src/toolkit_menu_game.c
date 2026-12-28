@@ -15,43 +15,22 @@
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
 #include "runtime.h"
+#include "../../src/menu/menu.h"
+#include "../../src/qtask/qtask.h"
+#include "../../src/script/script.h"
+#include "../../src/core/core.h"
 
-#include <math.h>
+#include <ctype.h>
 #include <stdio.h>
 #include <string.h>
-
-/* Recovered C11 natives (src/) called directly by symbol. */
-extern int Flow_GetFps(void);
-extern void *Task_FindById(int task_id);
-extern void *Task_FindChild(void *task, uint16_t type);
-extern void *Task_FindLastChild(void *task, uint16_t type);
-extern uint16_t TaskType_Find(const char *name);
-extern uint16_t MenuManager_GetType(void);
-extern void *MenuManager_RequestScreen(void *out, void *manager, void *data);
-extern void *MenuManager_LeaveMenus(void *out, void *manager, void *data);
-extern void Task_Broadcast(void *task, uint8_t event, void *data);
-extern void ListBox_AddItem(const char *text, int id);
-extern void ListBox_Layout(void *list_box);
-extern uint32_t Task_New_004F0780(void *out, uint32_t parent, uint32_t args);
-extern uint32_t Script_RegisterFunction(uint32_t name, uint32_t callback, uint32_t data,
-                                        uint32_t argc);
-extern void Script_RegisterIntFunction(const char *text, void *data, void *data2, int argc);
-extern int Script_GetArgInt(void *args, int index);
-extern uint32_t Script_GetArgString(void *args, int index, uint32_t buffer, uint32_t size);
-extern uint8_t Param_GetChangedEvent(void);
 
 /* Game data slots (not code addresses). */
 #define TOOLKIT_MENU_GAME_POINTER_SLOT 0x0057BABCu
 #define TOOLKIT_MENU_GAME_ROOT_OFFSET 0x44u
-#define TOOLKIT_MENU_GAME_PLAYER_TABLE_OFFSET 0xC0u
 #define TOOLKIT_MENU_MENU_MANAGER_SCREEN_OFFSET 0x20u
 #define TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET 0x28u
 #define TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE 9u
 #define TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET 0x44u
-#define TOOLKIT_MENU_HUMAN_POSITION_X 0x20u
-#define TOOLKIT_MENU_HUMAN_POSITION_Y 0x28u
-#define TOOLKIT_MENU_HUMAN_POSITION_Z 0x30u
-#define TOOLKIT_MENU_POSITION_SCALE 4096.0
 #define TOOLKIT_MENU_TASK_NEW_ALLOWED 0x0054DD16u
 #define TOOLKIT_MENU_EXPRESSION_POOL 65536u
 #define TOOLKIT_MENU_EXPRESSION_BYTES 40u
@@ -69,7 +48,6 @@ static uint32_t toolkit_menu_guest_string;
 static int toolkit_menu_script_ready;
 static int toolkit_menu_callbacks_registered;
 static uint32_t toolkit_menu_bound_manager;
-static uint32_t toolkit_menu_tracked_player;
 static int toolkit_menu_pending_screen;
 static int toolkit_menu_pending_close;
 static int toolkit_menu_refresh_widget;
@@ -87,15 +65,6 @@ static uint32_t toolkit_menu_guest_u32(uint32_t address)
     if (!toolkit_menu_guest_ok(address, 4u))
         return 0;
     uint32_t value;
-    memcpy(&value, g_mem + address, sizeof value);
-    return value;
-}
-
-static double toolkit_menu_guest_f64(uint32_t address)
-{
-    if (!toolkit_menu_guest_ok(address, 8u))
-        return 0.0;
-    double value;
     memcpy(&value, g_mem + address, sizeof value);
     return value;
 }
@@ -124,7 +93,7 @@ static uint32_t toolkit_menu_guest_string_alloc(const char *text)
 
 static int toolkit_menu_script_arg_int(uint32_t script_args, int index)
 {
-    return Script_GetArgInt((void *)(uintptr_t)script_args, index);
+    return Script_GetArgInt((ScriptArgs *)(uintptr_t)script_args, index);
 }
 
 static int toolkit_menu_script_arg_string(uint32_t script_args, int index, char *out, size_t size)
@@ -137,7 +106,7 @@ static int toolkit_menu_script_arg_string(uint32_t script_args, int index, char 
     uint32_t buffer = toolkit_menu_guest_string_alloc("");
     if (!buffer)
         return 0;
-    Script_GetArgString((void *)(uintptr_t)script_args, index, buffer, (uint32_t)size);
+    Script_GetArgString((int32_t)script_args, index, buffer, (uint32_t)size);
     snprintf(out, size, "%s", (const char *)(g_mem + buffer));
     return 1;
 }
@@ -155,12 +124,12 @@ static uint32_t toolkit_menu_live_manager(void)
     uint16_t manager_type = MenuManager_GetType();
     if (!manager_type)
         return 0;
-    return (uint32_t)(uintptr_t)Task_FindChild((void *)(uintptr_t)root, manager_type);
+    return igi_guest_addr(Task_FindChild((Task *)(uintptr_t)root, manager_type));
 }
 
 static uint32_t toolkit_menu_task_by_id(int task_id)
 {
-    return (uint32_t)(uintptr_t)Task_FindById(task_id);
+    return igi_guest_addr(Task_FindById(task_id));
 }
 
 /* ---- synthetic ScriptArgs for the MenuManager command natives ------------ */
@@ -232,7 +201,8 @@ int toolkit_menu_request(int screen_id)
     uint32_t result = toolkit_menu_script_value_out();
     if (!script_args || !result)
         return 0;
-    MenuManager_RequestScreen((void *)(uintptr_t)result, (void *)(uintptr_t)manager,
+    MenuManager_RequestScreen((ScriptValue *)(uintptr_t)result,
+                              (MenuManager *)(uintptr_t)manager,
                               (void *)(uintptr_t)script_args);
     toolkit_menu_refresh_widget = 0;
     return 1;
@@ -247,7 +217,8 @@ int toolkit_menu_leave(int return_screen_id, int reason)
     uint32_t result = toolkit_menu_script_value_out();
     if (!script_args || !result)
         return 0;
-    MenuManager_LeaveMenus((void *)(uintptr_t)result, (void *)(uintptr_t)manager,
+    MenuManager_LeaveMenus((ScriptValue *)(uintptr_t)result,
+                           (MenuManager *)(uintptr_t)manager,
                            (void *)(uintptr_t)script_args);
     toolkit_menu_refresh_widget = 0;
     return 1;
@@ -356,10 +327,12 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     toolkit_menu_script_arg_string(args, 1, line, sizeof(line));
     int result = 0;
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
-        result = toolkit_console_submit_line(line);
+        result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
         toolkit_menu_refresh_widget = 0;
+    } else if (input_id == TOOLKIT_MENU_INPUT_TELEPORT) {
+        result = toolkit_menu_set_teleport_text(line);
     }
-    toolkit_menu_epilog(context, out, result >= 0 ? 1 : 0);
+    toolkit_menu_epilog(context, out, result);
 }
 
 static int toolkit_menu_register_callbacks(void)
@@ -390,7 +363,8 @@ static int toolkit_menu_register_callbacks(void)
                                        (void *)(uintptr_t)thunk, NULL,
                                        (int)callbacks[index].argument_count);
         else
-            Script_RegisterFunction(name_address, thunk, 0u, callbacks[index].argument_count);
+            Script_RegisterFunction(name_address, thunk, 0u,
+                                    callbacks[index].argument_count);
     }
     toolkit_menu_callbacks_registered = 1;
     return 1;
@@ -469,14 +443,15 @@ static uint32_t toolkit_menu_expressions_args(const uint32_t *expressions, int c
 /* Task_New reads the id, type name and debug name from arg indices 0-2 and the
  * widget parameters from the widget's ParamTable through Expr evaluation. */
 static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *type_name,
-                                      const uint32_t *parameters, int parameter_count)
+                                      const char *debug_name, const uint32_t *parameters,
+                                      int parameter_count)
 {
     uint32_t expressions[64];
     if (parameter_count > 60)
         return 0;
     expressions[0] = toolkit_menu_expression_int(task_id);
     expressions[1] = toolkit_menu_expression_string(type_name);
-    expressions[2] = toolkit_menu_expression_string("");
+    expressions[2] = toolkit_menu_expression_string(debug_name ? debug_name : "");
     for (int index = 0; index < parameter_count; index++)
         expressions[3 + index] = parameters[index];
     for (int index = 0; index < parameter_count + 3; index++)
@@ -488,8 +463,7 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
         return 0;
     if (toolkit_menu_guest_ok(TOOLKIT_MENU_TASK_NEW_ALLOWED, 1u))
         g_mem[TOOLKIT_MENU_TASK_NEW_ALLOWED] = 1;
-    uint32_t new_arguments[3] = { out, parent, args };
-    guest_call(rt_current_ctx(), 0x004F0780u, 3, new_arguments);
+    Task_New_004F0780((int32_t *)(uintptr_t)out, parent, args);
     uint32_t task = 0;
     if (task_id >= 0) {
         task = toolkit_menu_task_by_id(task_id);
@@ -500,7 +474,7 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
         uint16_t type = TaskType_Find((const char *)(uintptr_t)name_address);
         if (!type)
             return 0;
-        task = (uint32_t)(uintptr_t)Task_FindLastChild((void *)(uintptr_t)parent, type);
+        task = igi_guest_addr(Task_FindLastChild((Task *)(uintptr_t)parent, type));
     }
     /* The create handler binds the owning MenuManager at +0x44 only when the
      * task was created with a null argument; Task_New_004F0780 passes the
@@ -558,15 +532,14 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
     for (int index = 0; index < 5; index++)
         if (!parameters[index])
             return 0;
-    uint32_t text = toolkit_menu_task_new(parent, -1, "MenuText", parameters, 5);
-    (void)debug_name;
+    uint32_t text = toolkit_menu_task_new(parent, -1, "MenuText", debug_name, parameters, 5);
     if (text)
         toolkit_menu_task_changed(text);
     return text;
 }
 
-static uint32_t toolkit_menu_build_frame(uint32_t parent, int x, int y, int width, int height,
-                                         int line_up_mode, int selectable)
+static uint32_t toolkit_menu_build_frame(uint32_t parent, const char *debug_name, int x, int y,
+                                         int width, int height, int line_up_mode, int selectable)
 {
     uint32_t parameters[9] = {
         toolkit_menu_expression_string(""),
@@ -582,10 +555,19 @@ static uint32_t toolkit_menu_build_frame(uint32_t parent, int x, int y, int widt
     for (int index = 0; index < 9; index++)
         if (!parameters[index])
             return 0;
-    uint32_t frame = toolkit_menu_task_new(parent, -1, "MenuFrame", parameters, 9);
+    uint32_t frame = toolkit_menu_task_new(parent, -1, "MenuFrame", debug_name, parameters, 9);
     if (frame)
         toolkit_menu_task_changed(frame);
     return frame;
+}
+
+static void toolkit_menu_row_key(const char *label, char *key, size_t size)
+{
+    size_t used = (size_t)snprintf(key, size, "reversed ");
+    for (const char *cursor = label ? label : ""; *cursor && used + 1u < size; cursor++)
+        key[used++] = (char)tolower((unsigned char)*cursor);
+    if (used < size)
+        key[used] = '\0';
 }
 
 static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScreen *screen,
@@ -594,17 +576,19 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
     int x = screen->frame_x;
     int y = screen->frame_y + row_index * TOOLKIT_MENU_ROW_PITCH;
     char script[192];
-    if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
-        script[0] = '\0';
-    else
+    char key[TOOLKIT_MENU_LABEL_CHARS + 16];
+    toolkit_menu_row_key(row->label, key, sizeof(key));
+    if (row->kind == TOOLKIT_MENU_ROW_ACTION)
         toolkit_menu_action_script(row->identifier, script, sizeof(script));
+    else
+        script[0] = '\0';
     int selectable = row->kind == TOOLKIT_MENU_ROW_TOGGLE || row->kind == TOOLKIT_MENU_ROW_LIST ||
                      row->kind == TOOLKIT_MENU_ROW_INPUT;
-    uint32_t frame = toolkit_menu_build_frame(container, x, y, screen->frame_width,
+    uint32_t frame = toolkit_menu_build_frame(container, key, x, y, screen->frame_width,
                                              TOOLKIT_MENU_ROW_HEIGHT, 8, selectable);
     if (!frame)
         return 0;
-    if (!toolkit_menu_build_text(frame, "", row->label, script, ""))
+    if (!toolkit_menu_build_text(frame, key, row->label, script, ""))
         return 0;
     if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
         char get_script[64];
@@ -613,7 +597,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         snprintf(set_script, sizeof(set_script), "IGI_RM_SetToggle(%d,this.isOn)", row->identifier);
         uint32_t toggle_parameters[2] = { toolkit_menu_expression_string(get_script),
                                           toolkit_menu_expression_string(set_script) };
-        uint32_t toggle = toolkit_menu_task_new(frame, row->widget_id, "ToggleBox",
+        uint32_t toggle = toolkit_menu_task_new(frame, row->widget_id, "ToggleBox", key,
                                                 toggle_parameters, 2);
         toolkit_menu_task_changed(toggle);
     } else if (row->kind == TOOLKIT_MENU_ROW_LIST) {
@@ -631,7 +615,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
             toolkit_menu_expression_string(set_script),
             toolkit_menu_expression_string(set_script)
         };
-        uint32_t list_box = toolkit_menu_task_new(frame, row->widget_id, "ListBox",
+        uint32_t list_box = toolkit_menu_task_new(frame, row->widget_id, "ListBox", key,
                                                   list_parameters, 7);
         toolkit_menu_task_changed(list_box);
     } else if (row->kind == TOOLKIT_MENU_ROW_INPUT) {
@@ -646,10 +630,22 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
             toolkit_menu_expression_string(submit_script),
             toolkit_menu_expression_int(0)
         };
-        uint32_t input_box = toolkit_menu_task_new(frame, row->widget_id, "InputBox",
+        uint32_t input_box = toolkit_menu_task_new(frame, row->widget_id, "InputBox", key,
                                                    input_parameters, 6);
         toolkit_menu_task_changed(input_box);
     }
+    return 1;
+}
+
+static int toolkit_menu_build_rows(uint32_t container, const ToolkitMenuScreen *screen)
+{
+    for (int index = 0; index < screen->row_count; index++)
+        if (!toolkit_menu_build_row(container, screen, &screen->rows[index], index)) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                           "toolkit-menu: row %d on screen %d could not be created", index,
+                           screen->screen_id);
+            return 0;
+        }
     return 1;
 }
 
@@ -675,31 +671,53 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
         if (!parameters[index])
             return 0;
     uint32_t screen_task = toolkit_menu_task_new(toolkit_menu_build_manager,
-                                                 screen->screen_id, "MenuScreen", parameters, 8);
+                                                 screen->screen_id, "MenuScreen",
+                                                 "reversed screen", parameters, 8);
     if (!screen_task)
         return 0;
     toolkit_menu_task_changed(screen_task);
-    uint32_t container = toolkit_menu_build_frame(screen_task, x0, y0, width, height, 1, 0);
+    uint32_t container = toolkit_menu_build_frame(screen_task, "reversed container", x0, y0,
+                                                  width, height, 1, 0);
     if (!container)
         return 0;
-    if (!toolkit_menu_build_text(container, "title", screen->title, "", ""))
+    if (!toolkit_menu_build_text(container, "reversed title", screen->title, "", ""))
         return 0;
-    for (int index = 0; index < screen->row_count; index++)
-        if (!toolkit_menu_build_row(container, screen, &screen->rows[index], index)) {
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
-                           "toolkit-menu: row %d on screen %d could not be created", index,
-                           screen->screen_id);
-            return 0;
-        }
+    if (!toolkit_menu_build_rows(container, screen))
+        return 0;
     int controls_y = y0 + screen->row_count * TOOLKIT_MENU_ROW_PITCH;
-    uint32_t controls = toolkit_menu_build_frame(container, x0, controls_y, width,
-                                                 TOOLKIT_MENU_ROW_HEIGHT, 8, 0);
+    uint32_t controls = toolkit_menu_build_frame(container, "reversed controls", x0, controls_y,
+                                                 width, TOOLKIT_MENU_ROW_HEIGHT, 8, 0);
     if (controls) {
         char okay_script[192];
         toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, okay_script, sizeof(okay_script));
         toolkit_menu_build_text(controls, "okay", "Okay", okay_script, "menu_ok");
         toolkit_menu_build_text(controls, "cancel", "Cancel", okay_script, "menu_cancel");
     }
+    return screen_task;
+}
+
+/* The Reversed Mods rows attach to the game's existing in-game menu screen
+ * (id 900) instead of creating a new screen id: requesting an id with no
+ * matching MenuScreen task freezes the retail manager.  Only when the screen
+ * task is missing (a main-menu boot before the resource runs) is a
+ * MenuScreen task created for it. */
+static uint32_t toolkit_menu_attach_root(const ToolkitMenuScreen *screen)
+{
+    uint32_t screen_task = toolkit_menu_task_by_id(screen->screen_id);
+    if (!screen_task)
+        return toolkit_menu_build_screen(screen);
+    int x0 = screen->frame_x;
+    int y0 = screen->frame_y;
+    int width = screen->frame_width;
+    int height = (screen->row_count + 1) * TOOLKIT_MENU_ROW_PITCH + 8;
+    uint32_t container = toolkit_menu_build_frame(screen_task, "reversed container", x0, y0,
+                                                  width, height, 1, 0);
+    if (!container)
+        return 0;
+    if (!toolkit_menu_build_text(container, "reversed title", screen->title, "", ""))
+        return 0;
+    if (!toolkit_menu_build_rows(container, screen))
+        return 0;
     return screen_task;
 }
 
@@ -718,7 +736,10 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
         if (!screen)
             continue;
-        if (!toolkit_menu_build_screen(screen)) {
+        uint32_t built = screen->screen_id == TOOLKIT_MENU_ROOT_SCREEN_ID
+                             ? toolkit_menu_attach_root(screen)
+                             : toolkit_menu_build_screen(screen);
+        if (!built) {
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                            "toolkit-menu: screen %d could not be built", screen_id);
             return 0;
@@ -763,33 +784,6 @@ static int toolkit_menu_has_list(int screen_id)
     return 0;
 }
 
-static void toolkit_menu_track_player(void)
-{
-    uint32_t game = toolkit_menu_guest_u32(TOOLKIT_MENU_GAME_POINTER_SLOT);
-    if (!game)
-        return;
-    uint32_t table = toolkit_menu_guest_u32(game + TOOLKIT_MENU_GAME_PLAYER_TABLE_OFFSET);
-    if (!table)
-        return;
-    uint32_t player = toolkit_menu_guest_u32(table);
-    if (!player) {
-        toolkit_menu_tracked_player = 0;
-        return;
-    }
-    if (player == toolkit_menu_tracked_player)
-        return;
-    double x = toolkit_menu_guest_f64(player + TOOLKIT_MENU_HUMAN_POSITION_X) /
-               TOOLKIT_MENU_POSITION_SCALE;
-    double y = toolkit_menu_guest_f64(player + TOOLKIT_MENU_HUMAN_POSITION_Y) /
-               TOOLKIT_MENU_POSITION_SCALE;
-    double z = toolkit_menu_guest_f64(player + TOOLKIT_MENU_HUMAN_POSITION_Z) /
-               TOOLKIT_MENU_POSITION_SCALE;
-    if (!isfinite(x) || !isfinite(y) || !isfinite(z))
-        return;
-    toolkit_menu_tracked_player = player;
-    toolkit_menu_set_teleport_target(x, y, z);
-}
-
 void toolkit_menu_init(void)
 {
     toolkit_menu_reset();
@@ -797,7 +791,6 @@ void toolkit_menu_init(void)
     toolkit_menu_script_ready = 0;
     toolkit_menu_callbacks_registered = 0;
     toolkit_menu_bound_manager = 0;
-    toolkit_menu_tracked_player = 0;
     toolkit_menu_pending_screen = 0;
     toolkit_menu_pending_close = 0;
     toolkit_menu_refresh_widget = 0;
@@ -859,7 +852,6 @@ void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !g_mem)
         return;
-    toolkit_menu_track_player();
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {
         uint32_t manager = toolkit_menu_live_manager();
         if (manager && toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager)
