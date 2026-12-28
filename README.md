@@ -177,6 +177,11 @@ One resident example each for Jones, a vehicle and the AI—the player's animati
 Reading the animation-done flag through human -> view -> anim state — `src/human/HumanPlayer_AnimDone.c`:
 
 ```c
+#define HUMAN_VIEW_OFFSET 0x4EC
+#define ANIM_STATE_OFFSET 0x70
+#define ANIM_FLAGS_OFFSET 4
+#define ANIM_DONE_FLAG 0x100u
+
 char HumanPlayer_AnimDone(Human * human2)
 {
   const int32_t *human = (const int32_t *)igi_ptr((uintptr_t)(human2));
