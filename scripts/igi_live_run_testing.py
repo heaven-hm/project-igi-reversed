@@ -497,9 +497,23 @@ DIK = {
     "lctrl": "1D", "a": "1E", "s": "1F", "d": "20", "f": "21", "c": "2E",
     "lshift": "2A", "rshift": "36", "num_mul": "37", "space": "39",
     "return": "1C", "rctrl": "9D", "up": "C8", "down": "D0", "left": "CB",
-    "right": "CD", "f9": "43", "f10": "44", "f12": "58",
+    "right": "CD", "f1": "3B", "f2": "3C", "f3": "3D", "f4": "3E", "f5": "3F",
+    "f6": "40", "f7": "41", "f8": "42", "f9": "43", "f10": "44", "f11": "57",
+    "f12": "58",
     "num_plus": "4E", "num_minus": "4A", "num_enter": "9C",
 }
+
+
+def parse_env_pairs(values: list[str] | None) -> list[str]:
+    """Validate KEY=VALUE pairs passed through to the game process."""
+    pairs: list[str] = []
+    for item in values or []:
+        name, sep, value = item.partition("=")
+        if (not sep or not name or not name.replace("_", "").isalnum()
+                or name[0].isdigit()):
+            raise ValueError(f"invalid env pair '{item}' (expected KEY=VALUE)")
+        pairs.append(f"{name}={value}")
+    return pairs
 
 
 def plan_to_input(plan: list[dict]) -> str:
@@ -752,7 +766,8 @@ def run_once(lldb: str, binary: Path, game_dir: Path, ini: Path, mode: str,
              run_dir: Path | None = None, hang_after: int = 10,
              input_method: str = "sdl", require_gameplay: bool = False,
              breakpoints: list[str] | None = None,
-             fatal_breakpoints: bool = True) -> dict:
+             fatal_breakpoints: bool = True,
+             env: list[str] | None = None) -> dict:
     original = ini.read_text()
     log_path = out_dir / f"{datetime.now():%Y%m%d-%H%M%S}-{mode}-L{level or 0}.log"
     gargs = ([level_arg.format(level=level)] if level is not None else []) + game_args
@@ -761,7 +776,7 @@ def run_once(lldb: str, binary: Path, game_dir: Path, ini: Path, mode: str,
         if mode in ("hybrid", "native"):
             ensure_trace_logging(ini)
         ini_path = ini.resolve()
-        env_pairs = [f"IGI_CONFIG={ini_path}"]
+        env_pairs = [f"IGI_CONFIG={ini_path}", *parse_env_pairs(env)]
         input_script = plan_to_input(plan) if plan and input_method == "sdl" else ""
         if input_script:
             env_pairs.append(f"IGI_INPUT={input_script}")
@@ -913,6 +928,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--require-gameplay", action="store_true",
                     help="treat a running run without a gameplay/progress marker as incomplete")
     ap.add_argument("--json", type=Path, default=None)
+    ap.add_argument("--env", action="append", default=[],
+                    help="extra KEY=VALUE environment for the game (repeatable)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args(argv)
 
@@ -1000,7 +1017,8 @@ def main(argv: list[str] | None = None) -> int:
                            args.out_dir, run_dir, hang_after, input_method,
                            require_gameplay=args.require_gameplay,
                            breakpoints=breakpoints,
-                           fatal_breakpoints=fatal_breakpoints)
+                           fatal_breakpoints=fatal_breakpoints,
+                           env=args.env)
             (run_dir / "result.json").write_text(json.dumps(res, indent=2) + "\n")
             return res
         print(f"== level {level or '-'} run {rep + 1}: {', '.join(args.modes)} "

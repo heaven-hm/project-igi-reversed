@@ -125,6 +125,47 @@ static int task_new_calls;
 static int request_calls;
 static int leave_calls;
 
+static uint32_t script_args_int_value(uint32_t script_args, int index);
+
+int Flow_GetFps(void) { return 60; }
+void *Task_FindById(int task_id)
+{
+    if (task_id >= TOOLKIT_MENU_ROOT_SCREEN_ID && task_id <= TOOLKIT_MENU_CONSOLE_SCREEN_ID)
+        return (void *)(uintptr_t)fake_screen_task;
+    return NULL;
+}
+void *Task_FindChild(void *task, uint16_t type) { (void)task; (void)type; return (void *)(uintptr_t)fake_manager; }
+void *Task_FindLastChild(void *task, uint16_t type) { (void)task; (void)type; return (void *)(uintptr_t)0x00320000u; }
+uint16_t TaskType_Find(const char *name) { (void)name; return 99u; }
+uint16_t MenuManager_GetType(void) { return 42u; }
+void *MenuManager_RequestScreen(void *out, void *manager, void *data)
+{
+    (void)out;
+    request_calls++;
+    requested_manager_seen = (int)(uintptr_t)manager;
+    requested_screen = (int)script_args_int_value((uint32_t)(uintptr_t)data, 0);
+    return NULL;
+}
+void *MenuManager_LeaveMenus(void *out, void *manager, void *data)
+{
+    (void)out; (void)manager;
+    leave_calls++;
+    left_screen = (int)script_args_int_value((uint32_t)(uintptr_t)data, 0);
+    left_reason = (int)script_args_int_value((uint32_t)(uintptr_t)data, 1);
+    return NULL;
+}
+void Task_Broadcast(void *task, uint8_t event, void *data) { (void)task; (void)event; (void)data; }
+void ListBox_AddItem(const char *text, int id) { (void)text; (void)id; }
+void ListBox_Layout(void *list_box) { (void)list_box; }
+uint32_t Script_RegisterFunction(uint32_t name, uint32_t callback, uint32_t data, uint32_t argc)
+{ (void)name; (void)callback; (void)data; (void)argc; registered_functions++; return 0; }
+void Script_RegisterIntFunction(const char *text, void *data, void *data2, int argc)
+{ (void)text; (void)data; (void)data2; (void)argc; registered_int_functions++; }
+uint8_t Param_GetChangedEvent(void) { return 3u; }
+int Script_GetArgInt(void *args, int index) { return (int)script_args_int_value((uint32_t)(uintptr_t)args, index); }
+uint32_t Script_GetArgString(int32_t args, int32_t index, uint32_t buffer, uint32_t size)
+{ (void)args; (void)index; snprintf((char *)(g_mem + buffer), size, "set menu_probe 9"); return buffer; }
+
 static uint32_t script_args_int_value(uint32_t script_args, int index)
 {
     uint32_t list = RD32(script_args + 8u);
@@ -132,26 +173,10 @@ static uint32_t script_args_int_value(uint32_t script_args, int index)
     return RD32(expression + 8u);
 }
 
-/* The recovered game functions are called by symbol directly; these stubs
- * record the calls and supply the seeded game task tree. */
-uint16_t MenuManager_GetType(void)
+uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
-    return 42u;
-}
-
-void *Task_FindChild(void *root, uint16_t type)
-{
-    (void)root;
-    (void)type;
-    return (void *)(uintptr_t)fake_manager;
-}
-
-void *Task_FindById(int task_id)
-{
-    if (task_id >= TOOLKIT_MENU_ROOT_SCREEN_ID &&
-        task_id <= TOOLKIT_MENU_CONSOLE_SCREEN_ID)
-        return (void *)(uintptr_t)fake_screen_task;
-    return NULL;
+    (void)context; (void)address; (void)argument_count; (void)arguments;
+    return 0;
 }
 
 void Task_New_004F0780(int32_t *out, uint32_t parent, uint32_t args)
@@ -160,115 +185,6 @@ void Task_New_004F0780(int32_t *out, uint32_t parent, uint32_t args)
     (void)parent;
     (void)args;
     task_new_calls++;
-}
-
-uint16_t TaskType_Find(const char *type_name)
-{
-    (void)type_name;
-    return 99u;
-}
-
-void *Task_FindLastChild(void *task, uint16_t type)
-{
-    (void)task;
-    (void)type;
-    return (void *)(uintptr_t)0x00320000u;
-}
-
-uint8_t Param_GetChangedEvent(void)
-{
-    return 3u;
-}
-
-uint32_t Script_RegisterFunction(uint32_t name, uint32_t callback, uint32_t data, uint32_t argc)
-{
-    (void)name;
-    (void)callback;
-    (void)data;
-    (void)argc;
-    registered_functions++;
-    return 0;
-}
-
-void Script_RegisterIntFunction(const char *name, void *callback, void *data, int argc)
-{
-    (void)name;
-    (void)callback;
-    (void)data;
-    (void)argc;
-    registered_int_functions++;
-}
-
-int Script_GetArgInt(void *script_args, int index)
-{
-    return (int)script_args_int_value((uint32_t)(uintptr_t)script_args, index);
-}
-
-uint32_t Script_GetArgString(int32_t script_args, int32_t index, uint32_t buffer, uint32_t size)
-{
-    (void)index;
-    snprintf((char *)(g_mem + buffer), size, "set menu_probe 9");
-    return (uint32_t)script_args;
-}
-
-void *MenuManager_RequestScreen(void *out, void *manager, void *args)
-{
-    (void)out;
-    request_calls++;
-    requested_manager_seen = (int)(uintptr_t)manager;
-    requested_screen = (int)script_args_int_value((uint32_t)(uintptr_t)args, 0);
-    return NULL;
-}
-
-void *MenuManager_LeaveMenus(void *out, void *manager, void *args)
-{
-    (void)out;
-    (void)manager;
-    leave_calls++;
-    left_screen = (int)script_args_int_value((uint32_t)(uintptr_t)args, 0);
-    left_reason = (int)script_args_int_value((uint32_t)(uintptr_t)args, 1);
-    return NULL;
-}
-
-int Flow_GetFps(void)
-{
-    return 60;
-}
-
-void Game_SetPaused(char paused)
-{
-    (void)paused;
-}
-
-void ListBox_AddItem(const char *text, int value)
-{
-    (void)text;
-    (void)value;
-}
-
-void ListBox_Layout(void *list_box)
-{
-    (void)list_box;
-}
-
-void Task_Broadcast(void *task, uint8_t event, void *data)
-{
-    (void)task;
-    (void)event;
-    (void)data;
-}
-
-void AmmoList_Add(void *ammo_list, int weapon_id, int amount)
-{
-    (void)ammo_list;
-    (void)weapon_id;
-    (void)amount;
-}
-
-uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
-{
-    (void)context; (void)address; (void)argument_count; (void)arguments;
-    return 0;
 }
 
 static int failures;

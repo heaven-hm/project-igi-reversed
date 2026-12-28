@@ -286,6 +286,11 @@ static inline int igi_unlimited_ammo(void) {
 static inline int igi_teleport_take(double *x, double *y, double *z) {
     return toolkit_cheat_teleport_take && toolkit_cheat_teleport_take(x, y, z);
 }
+/* Weapon grant: 1 when a weapon/ammo grant is armed; writes the id and amount. */
+extern int toolkit_cheat_weapon_take(int *weapon_id, int *amount) IGI_GATE_WEAK;
+static inline int igi_weapon_take(int *weapon_id, int *amount) {
+    return toolkit_cheat_weapon_take && toolkit_cheat_weapon_take(weapon_id, amount);
+}
 /* Slow motion: the tick body scales the elapsed milliseconds through the
  * toolkit's clamp (at least 1 ms so the clock always advances). */
 extern uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds) IGI_GATE_WEAK;

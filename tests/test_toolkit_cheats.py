@@ -59,28 +59,22 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 }
 
 static Ctx fake_context;
-static void *last_ammo_list;
-static int last_weapon_id;
-static int last_weapon_amount;
-static int ammo_add_calls;
+static uint32_t last_call_address;
+static int last_call_argument_count;
+static uint32_t last_call_arguments[8];
 
 Ctx *rt_current_ctx(void)
 {
     return &fake_context;
 }
 
-void AmmoList_Add(void *ammo_list, int weapon_id, int amount)
+uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
 {
-    last_ammo_list = ammo_list;
-    last_weapon_id = weapon_id;
-    last_weapon_amount = amount;
-    ammo_add_calls++;
-}
-
-uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
-                    const uint32_t *arguments)
-{
-    (void)context; (void)function_address; (void)argument_count; (void)arguments;
+    (void)context;
+    last_call_address = function_address;
+    last_call_argument_count = argument_count;
+    for (int index = 0; index < argument_count && index < 8; index++)
+        last_call_arguments[index] = arguments[index];
     return 0x77u;
 }
 
@@ -175,15 +169,19 @@ int main(void)
     check(toolkit_cheat_scale_ms(0u) == 0u, "zero stays zero");
     toolkit_cheat_slow(100);
 
-    /* Weapon grant calls the game's AmmoList_Add on the player's ammo list. */
+    /* Weapon grant is armed by the runtime and added by the HumanPlayer_Update
+     * body through the recovered AmmoList_Add. */
     toolkit_cheat_weapon(3, 90);
     check(toolkit_cheat_weapon_pending(), "weapon grant is armed");
     toolkit_cheats_note_player(human);
-    check(!toolkit_cheat_weapon_pending(), "weapon grant applied once");
-    check(ammo_add_calls == 1, "AmmoList_Add is called once");
-    check((uint32_t)(uintptr_t)last_ammo_list == human + TOOLKIT_CHEAT_AMMO_LIST_OFFSET,
-          "ammo list is player + 0x340");
-    check(last_weapon_id == 3 && last_weapon_amount == 90, "weapon id and amount passed");
+    check(toolkit_cheat_weapon_pending(), "the runtime does not consume the grant");
+    int weapon_id = 0, weapon_amount = 0;
+    check(toolkit_cheat_weapon_take(&weapon_id, &weapon_amount) == 1,
+          "the armed grant is taken once by the body");
+    check(weapon_id == 3 && weapon_amount == 90, "weapon id and amount reach the body");
+    check(!toolkit_cheat_weapon_pending(), "the request is cleared after taking");
+    check(toolkit_cheat_weapon_take(&weapon_id, &weapon_amount) == 0,
+          "no second take without arming");
 
     /* Console command drives the cheat. */
     toolkit_cheats_reset();
