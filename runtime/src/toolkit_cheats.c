@@ -13,6 +13,10 @@ static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
 
 static int toolkit_slow_percent = 100;
 
+static int toolkit_weapon_armed;
+static int toolkit_weapon_id;
+static int toolkit_weapon_amount;
+
 static int toolkit_guest_ok(uint32_t address, uint32_t length)
 {
     return address >= GUEST_NULL_GUARD && address <= g_guest_mem_size &&
@@ -25,6 +29,7 @@ void toolkit_cheats_reset(void)
     toolkit_ammo_cheat = 0;
     toolkit_teleport_armed = 0;
     toolkit_slow_percent = 100;
+    toolkit_weapon_armed = 0;
 }
 
 int toolkit_cheat_god(int enabled)
@@ -86,6 +91,21 @@ int toolkit_cheat_slow_percent(void)
     return toolkit_slow_percent;
 }
 
+int toolkit_cheat_weapon(int weapon_id, int amount)
+{
+    toolkit_weapon_id = weapon_id;
+    toolkit_weapon_amount = amount > 0 ? amount : 1;
+    toolkit_weapon_armed = 1;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: weapon %d (+%d) armed", weapon_id,
+                   toolkit_weapon_amount);
+    return 0;
+}
+
+int toolkit_cheat_weapon_pending(void)
+{
+    return toolkit_weapon_armed;
+}
+
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 {
     if (toolkit_slow_percent == 100)
@@ -120,6 +140,20 @@ void toolkit_cheats_note_player(uint32_t human)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                            "toolkit-cheat: teleported entity %08X to %.2f %.2f %.2f", human,
                            toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z);
+        }
+    }
+    if (toolkit_weapon_armed) {
+        toolkit_weapon_armed = 0;
+        uint32_t ammo_list = human + TOOLKIT_CHEAT_AMMO_LIST_OFFSET;
+        Ctx *context = rt_current_ctx();
+        if (context && toolkit_guest_ok(ammo_list, 4u)) {
+            uint32_t arguments[3] = { ammo_list, (uint32_t)toolkit_weapon_id,
+                                      (uint32_t)toolkit_weapon_amount };
+            uint32_t result = guest_call(context, TOOLKIT_CHEAT_AMMO_ADD_FUNCTION, 3, arguments);
+            (void)result;
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-cheat: weapon %d (+%d) given to entity %08X", toolkit_weapon_id,
+                           toolkit_weapon_amount, human);
         }
     }
 }

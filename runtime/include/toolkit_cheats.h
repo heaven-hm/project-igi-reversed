@@ -8,7 +8,9 @@
  *   - teleport writes the player position vector (HumanPlayer.pos at +0x20, the
  *     three doubles HumanPlayer_Update prints, stored in 1/4096 world units);
  *   - slow motion scales the millisecond clock GetTickCount returns, which is
- *     Timer_GetMs and the scheduler's time base.
+ *     Timer_GetMs and the scheduler's time base;
+ *   - the weapon spawner calls the game's own AmmoList_Add (0x0047CE00) on the
+ *     player's ammo list at HumanPlayer + 0x340.
  *
  * The per-frame effects run from toolkit_cheats_note_player, called from the
  * HumanPlayer_Update diagnostic hook, so nothing happens while the individual
@@ -23,6 +25,8 @@
 #define TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS 0x0056E214u
 #define TOOLKIT_CHEAT_POSITION_OFFSET 0x20u
 #define TOOLKIT_CHEAT_POSITION_SCALE 4096.0
+#define TOOLKIT_CHEAT_AMMO_LIST_OFFSET 0x340u
+#define TOOLKIT_CHEAT_AMMO_ADD_FUNCTION 0x0047CE00u
 
 /* Forget every cheat state (console reset). */
 void toolkit_cheats_reset(void);
@@ -39,6 +43,9 @@ int toolkit_cheat_teleport_pending(void);
 /* Percent of real time the game runs at: 100 = normal, 50 = half speed. */
 int toolkit_cheat_slow(int percent);
 int toolkit_cheat_slow_percent(void);
+/* Arms a weapon/ammo grant for the player; applied on the next observed frame. */
+int toolkit_cheat_weapon(int weapon_id, int amount);
+int toolkit_cheat_weapon_pending(void);
 
 /* Scale a game millisecond value by the slow-motion percentage (identity at
  * 100).  Used by the GetTickCount shim. */

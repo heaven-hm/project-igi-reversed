@@ -111,7 +111,8 @@ static void toolkit_console_help(void)
                    "mem.read <address> [length] | mem.write <address> <value> [width]");
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
-                   "cheat slow <percent> | teleport <x> <y> <z> | spawn (stub) | help");
+                   "cheat slow <percent> | teleport <x> <y> <z> | weapon <id> [amount] | "
+                   "spawn (stub) | help");
 }
 
 static int toolkit_console_mem_read(const char *address_text, const char *length_text)
@@ -256,9 +257,11 @@ static int toolkit_console_toggle(const char *text)
 static int toolkit_console_cheat(int token_count, char **tokens)
 {
     if (token_count == 1) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: cheats god=%d ammo=%d slow=%d%%",
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-console: cheats god=%d ammo=%d slow=%d%% teleport=%d weapon=%d",
                        toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
-                       toolkit_cheat_slow_percent());
+                       toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
+                       toolkit_cheat_weapon_pending());
         return 0;
     }
     if (toolkit_console_ieq(tokens[1], "god") || toolkit_console_ieq(tokens[1], "ammo")) {
@@ -412,6 +415,23 @@ int toolkit_console_execute(const char *line)
             }
         }
         return toolkit_cheat_teleport(coordinates[0], coordinates[1], coordinates[2]);
+    }
+    if (toolkit_console_ieq(command, "weapon")) {
+        if (token_count < 2 || token_count > 3) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                           "toolkit-console: weapon needs an ammo/weapon id and an optional amount");
+            return -1;
+        }
+        int64_t weapon_id = 0, amount = 1;
+        if (!toolkit_parse_value(tokens[1], &weapon_id) || weapon_id < 0 || weapon_id > 0xFFFF) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: weapon: bad id '%s'", tokens[1]);
+            return -1;
+        }
+        if (token_count == 3 && (!toolkit_parse_value(tokens[2], &amount) || amount <= 0 || amount > 100000)) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'", tokens[2]);
+            return -1;
+        }
+        return toolkit_cheat_weapon((int)weapon_id, (int)amount);
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;

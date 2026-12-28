@@ -59,6 +59,9 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 }
 
 static Ctx fake_context;
+static uint32_t last_call_address;
+static int last_call_argument_count;
+static uint32_t last_call_arguments[8];
 
 Ctx *rt_current_ctx(void)
 {
@@ -68,10 +71,11 @@ Ctx *rt_current_ctx(void)
 uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
 {
     (void)context;
-    (void)function_address;
-    (void)argument_count;
-    (void)arguments;
-    return 0u;
+    last_call_address = function_address;
+    last_call_argument_count = argument_count;
+    for (int index = 0; index < argument_count && index < 8; index++)
+        last_call_arguments[index] = arguments[index];
+    return 0x77u;
 }
 
 static int failures;
@@ -156,6 +160,16 @@ int main(void)
     check(toolkit_cheat_slow_percent() == 5, "percent clamps at 5");
     toolkit_cheat_slow(100);
 
+    /* Weapon grant calls the game's AmmoList_Add on the player's ammo list. */
+    toolkit_cheat_weapon(3, 90);
+    check(toolkit_cheat_weapon_pending(), "weapon grant is armed");
+    toolkit_cheats_note_player(human);
+    check(!toolkit_cheat_weapon_pending(), "weapon grant applied once");
+    check(last_call_address == TOOLKIT_CHEAT_AMMO_ADD_FUNCTION, "AmmoList_Add is called");
+    check(last_call_argument_count == 3, "AmmoList_Add takes three arguments");
+    check(last_call_arguments[0] == human + TOOLKIT_CHEAT_AMMO_LIST_OFFSET, "ammo list is player + 0x340");
+    check(last_call_arguments[1] == 3u && last_call_arguments[2] == 90u, "weapon id and amount passed");
+
     /* Console command drives the cheat. */
     toolkit_cheats_reset();
     toolkit_console_reset();
@@ -170,8 +184,10 @@ int main(void)
     check(toolkit_console_execute("cheat slow off") == 0 && toolkit_cheat_slow_percent() == 100, "cheat slow off");
     check(toolkit_console_execute("cheat slow 1") == -1, "slow below range fails");
     check(toolkit_console_execute("cheat god maybe") == -1, "bad toggle fails");
+    check(toolkit_console_execute("weapon 5 10") == 0 && toolkit_cheat_weapon_pending(), "weapon command arms");
+    check(toolkit_console_execute("weapon x") == -1, "weapon needs a numeric id");
     check(toolkit_console_execute("cheat") == 0, "cheat status prints");
-    check(strstr(console_output, "cheats god=0 ammo=1 slow=100%") != NULL, "cheat status line");
+    check(strstr(console_output, "cheats god=0 ammo=1 slow=100% teleport=0 weapon=1") != NULL, "cheat status line");
 
     free(g_mem);
     if (failures) {
