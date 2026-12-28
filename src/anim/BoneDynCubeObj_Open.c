@@ -32,12 +32,12 @@ void BoneDynCubeObj_Open(void)
   type = TaskType_New(string_BoneDynCubeObj_0054861c,0xd8,globalData_0054875c,0,0);
   globalData_00548618 = (uint16_t)type;
   globalData_0054861a = (uint8_t)TaskEvent_Alloc((uint16_t)type);
-  TaskType_SetHandler((uint32_t)(globalData_00548618),(uint32_t)(4),(uint32_t)igi_guest_function("BoneDynCubeObj_EnterHandler"));
-  TaskType_SetHandler((uint32_t)(globalData_00548618),(uint32_t)(7),(uint32_t)igi_guest_function("BoneDynCubeObj_GetInfo"));
-  TaskType_SetHandler((uint32_t)(globalData_00548618),(uint32_t)(9),(uint32_t)igi_guest_function("BoneDynCubeObj_LineHit"));
-  TaskType_SetHandler((uint32_t)(globalData_00548618),(uint32_t)(8),(uint32_t)igi_guest_function("BoneDynCubeObj_CollLine"));
-  TaskType_SetHandler((uint32_t)(globalData_00548618),(uint32_t)(globalData_0054861a),(uint32_t)igi_guest_function("Vehicle_CollFilter"));
-  TaskType_SetHandler((uint32_t)(globalData_00548618),(uint32_t)(World_GetEvent0()),(uint32_t)igi_guest_function("BoneDynCubeObj_ActivateHandler"));
-  TaskType_SetHandler((uint32_t)(globalData_00548618),(uint32_t)(6),(uint32_t)igi_guest_function("BoneDynCubeObj_MoveHandler"));
+  TaskType_SetHandler(globalData_00548618,4,(uint32_t)igi_guest_function("BoneDynCubeObj_EnterHandler"));
+  TaskType_SetHandler(globalData_00548618,7,(uint32_t)igi_guest_function("BoneDynCubeObj_GetInfo"));
+  TaskType_SetHandler(globalData_00548618,9,(uint32_t)igi_guest_function("BoneDynCubeObj_LineHit"));
+  TaskType_SetHandler(globalData_00548618,8,(uint32_t)igi_guest_function("BoneDynCubeObj_CollLine"));
+  TaskType_SetHandler(globalData_00548618,globalData_0054861a,(uint32_t)igi_guest_function("Vehicle_CollFilter"));
+  TaskType_SetHandler(globalData_00548618,World_GetEvent0(),(uint32_t)igi_guest_function("BoneDynCubeObj_ActivateHandler"));
+  TaskType_SetHandler(globalData_00548618,6,(uint32_t)igi_guest_function("BoneDynCubeObj_MoveHandler"));
   return;
 }
