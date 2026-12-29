@@ -102,7 +102,7 @@ void *Game_Get(void)
     return (void *)(uintptr_t)RD32(0x0057BABCu);
 }
 
-int Game_IsPaused(void)
+char Game_IsPaused(void)
 {
     return 0;
 }
@@ -151,7 +151,24 @@ uint32_t scratch_strdup_permanent(const char *text)
 
 uint32_t src_symbol_address(const char *function_name)
 {
-    (void)function_name;
+    if (strcmp(function_name, "Task_NewHead") == 0)
+        return 0x004013B0u;
+    if (strcmp(function_name, "Script_RegisterFunction") == 0)
+        return 0x004B8890u;
+    if (strcmp(function_name, "Script_RegisterIntFunction") == 0)
+        return 0x004B88C0u;
+    if (strcmp(function_name, "Mem_Alloc") == 0)
+        return 0x004B0C60u;
+    if (strcmp(function_name, "VarString_Bind") == 0)
+        return 0x004F1400u;
+    if (strcmp(function_name, "InputBox_Activate") == 0)
+        return 0x0041DB30u;
+    if (strcmp(function_name, "MenuManager_Run") == 0)
+        return 0x00418080u;
+    if (strcmp(function_name, "Game_IsPaused") == 0)
+        return 0x00416D50u;
+    if (strcmp(function_name, "Game_SetPaused") == 0)
+        return 0x00416D60u;
     return 0;
 }
 
@@ -212,6 +229,8 @@ void *MenuManager_RequestScreen(void *out, void *manager, void *data)
     request_calls++;
     requested_manager_seen = (int)(uintptr_t)manager;
     requested_screen = (int)script_args_int_value((uint32_t)(uintptr_t)data, 0);
+    WR32(fake_manager + 0x20u, (uint32_t)requested_screen);
+    WR32(fake_manager + 0x28u, 1u);
     return NULL;
 }
 void *MenuManager_LeaveMenus(void *out, void *manager, void *data)
