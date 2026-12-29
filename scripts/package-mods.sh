@@ -162,6 +162,8 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 | \`cheat reset\` (or \`cheat off\`) | Reset every mod to stock |
 | \`teleport <x> <y> <z>\` | Teleport the player to world coordinates |
 | \`weapon <id> [amount]\` | Grant a weapon/ammo id to the player |
+| \`warn <text>\` | Show a warning message box through the game's \`Warning_Show\` |
+| \`error <text>\` | Show an error message box through the game's \`Error_Show\` |
 | \`set <name> <value>\` / \`get <name>\` | Console variables |
 | \`mem.read <address> [length]\` | Hex dump of guest memory (default 16 bytes, max 64) |
 | \`mem.write <address> <value> [width]\` | Little-endian write, width 1, 2 or 4 (default 4) |
