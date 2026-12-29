@@ -204,6 +204,7 @@ uint32_t thunk_register(GuestFn fn, const char *name)
 }
 
 static uint32_t fake_manager = 0x00300000u;
+static uint32_t current_manager = 0x00300000u;
 static uint32_t fake_root = 0x00280000u;
 static uint32_t fake_game = 0x00270000u;
 static uint32_t fake_screen_task = 0x00310000u;
@@ -219,8 +220,8 @@ static int leave_calls;
 
 static uint32_t script_args_int_value(uint32_t script_args, int index);
 
-static int used_task_ids[16];
-static uint32_t used_task_ptrs[16];
+static int used_task_ids[64];
+static uintptr_t used_task_tasks[64];
 static int used_task_count;
 int Flow_GetFps(void) { return 60; }
 uint32_t win32_tick_count(void) { return 0u; }
@@ -228,10 +229,10 @@ void *Task_FindById(int task_id)
 {
     for (int index = 0; index < used_task_count; index++)
         if (used_task_ids[index] == task_id)
-            return (void *)(uintptr_t)used_task_ptrs[index];
+            return (void *)used_task_tasks[index];
     return NULL;
 }
-void *Task_FindChild(void *task, uint16_t type) { (void)task; (void)type; return (void *)(uintptr_t)fake_manager; }
+void *Task_FindChild(void *task, uint16_t type) { (void)task; (void)type; return (void *)(uintptr_t)current_manager; }
 void *Task_FindLastChild(void *task, uint16_t type) { (void)task; (void)type; return (void *)(uintptr_t)0x00320000u; }
 uint16_t TaskType_Find(const char *name) { (void)name; return 99u; }
 uint16_t MenuManager_GetType(void) { return 42u; }
@@ -273,12 +274,15 @@ static uint32_t script_args_int_value(uint32_t script_args, int index)
     return RD32(expression + 8u);
 }
 
+static uintptr_t next_task_address = 0x00330000u;
+
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
     (void)context; (void)argument_count; (void)arguments;
     if (address == 0x004013B0u) {   /* Task_NewHead */
         task_new_calls++;
-        return 0x00330000u;
+        next_task_address += 0x1000u;
+        return (uint32_t)next_task_address;
     }
     if (address == 0x004B0C60u)     /* Mem_Alloc for VarString text */
         return scratch_alloc_permanent(64u, 4u);
@@ -306,7 +310,8 @@ void *Task_NewHead(void *parent, uint16_t type, void *arg)
 {
     (void)parent; (void)type; (void)arg;
     task_new_calls++;
-    return (void *)(uintptr_t)0x00330000u;
+    next_task_address += 0x1000u;
+    return (void *)next_task_address;
 }
 
 uint16_t MenuWindow_GetType(void) { return 99u; }
@@ -314,9 +319,9 @@ char TaskType_IsA(uint16_t task_type, uint16_t ancestor) { return task_type == a
 
 void Level_SetTaskId(int task_id, void *task)
 {
-    if (used_task_count < 16) {
+    if (used_task_count < 64) {
         used_task_ids[used_task_count] = task_id;
-        used_task_ptrs[used_task_count] = (uint32_t)(uintptr_t)task;
+        used_task_tasks[used_task_count] = (uintptr_t)task;
         used_task_count++;
     }
 }
@@ -326,7 +331,19 @@ void InputBox_Activate(void *input_box) { (void)input_box; }
 void Game_SetPaused(char paused) { (void)paused; }
 void MenuManager_DisableInput(void *manager) { (void)manager; }
 void MenuManager_EnableInput(void *manager) { (void)manager; }
-void Task_Delete(void *task) { (void)task; }
+void Task_Delete(void *task)
+{
+    for (int index = 0; index < used_task_count; index++) {
+        if (used_task_tasks[index] != (uintptr_t)task)
+            continue;
+        for (int shift = index; shift + 1 < used_task_count; shift++) {
+            used_task_ids[shift] = used_task_ids[shift + 1];
+            used_task_tasks[shift] = used_task_tasks[shift + 1];
+        }
+        used_task_count--;
+        return;
+    }
+}
 void toolkit_status_message_suppress(int suppress) { (void)suppress; }
 void Mem_Free(void *data) { (void)data; }
 
@@ -631,6 +648,26 @@ int main(int argc, char **argv)
     check(toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9) == 1, "leave wrapper succeeds");
     check(leave_calls == 1 && left_screen == 900 && left_reason == 9,
           "leave wrapper passes the in-game screen and idle reason to MenuManager_LeaveMenus");
+
+    /* 6b. A level load creates a new MenuManager task: the old manager's
+     * screens are freed and the new manager gets freshly chosen free ids. */
+    int stale_root_id = toolkit_menu_root_screen_id();
+    uint32_t new_manager = 0x00340000u;
+    WR32(fake_manager + 0x28u, 9u);
+    WR32(new_manager + 0x28u, 9u);
+    current_manager = new_manager;
+    /* An unrelated task still holds the old root id: the new page must not
+     * be requested under an id that maps to someone else's task. */
+    Level_SetTaskId(stale_root_id, (void *)(uintptr_t)0x003F0000u);
+    toolkit_menu_key(0x42, 1);
+    toolkit_menu_tick();
+    check(toolkit_menu_root_screen_id() != stale_root_id,
+          "a new manager gets freshly chosen screen ids");
+    check(RD32(new_manager + 0x20u) == (uint32_t)toolkit_menu_root_screen_id() &&
+              RD32(new_manager + 0x28u) == 1u,
+          "the new manager is pointed at the freshly built root page");
+    check(toolkit_menu_active_screen() == toolkit_menu_root_screen_id(),
+          "the live manager holds our freshly built root screen");
 
     /* 7. Dynamic lists: overlay lines and console scrollback. */
     WR32(0x00567C58u, 77u);
