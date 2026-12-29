@@ -1,0 +1,43 @@
+# PROJ-101 — Reversed Mods: multi-level end-to-end verification and screenshots
+
+## Outcome
+
+Automated end-to-end walk of the Reversed Mods menu passed on levels 4, 8 and 9 at head `dcb7d54d4` (pushed directly to `public/reversed-mods`): **29/29 checks per level**, no `CRASH` or `FATAL` log markers, and both F12 screenshots captured and validated per level.
+
+Command:
+
+```
+python3 scripts/mods_menu_smoke.py --binary build/igi1 --game-dir ~/Downloads/IGI --levels 4,8,9 --out-dir scratch/reports/PROJ-101
+```
+
+| Level | Result | Checks | CRASH/FATAL | Reversed Mods screenshot (F12) | Console page screenshot (F12) | Log |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4 | PASS | 29/29 | none | `scratch/reports/PROJ-101/level-4/captures/toolkit_000655.png` (5120x1842, 37,728,945 B) | `scratch/reports/PROJ-101/level-4/captures/toolkit_001129.png` (5120x1842, 37,728,945 B) | `scratch/reports/PROJ-101/level-4/20261229-224312-direct-L4.log` |
+| 8 | PASS | 29/29 | none | `scratch/reports/PROJ-101/level-8/captures/toolkit_000647.png` (5120x1842, 28,228,318 B) | `scratch/reports/PROJ-101/level-8/captures/toolkit_001126.png` (5120x1842, 28,228,318 B) | `scratch/reports/PROJ-101/level-8/20261229-224439-direct-L8.log` |
+| 9 | PASS | 29/29 | none | `scratch/reports/PROJ-101/level-9/captures/toolkit_000660.png` (5120x1842, 37,728,945 B) | `scratch/reports/PROJ-101/level-9/captures/toolkit_001136.png` (5120x1842, 37,728,945 B) | `scratch/reports/PROJ-101/level-9/20261229-224606-direct-L9.log` |
+
+Each check set covers: screen ids, menu open, Health toggle, god mode, Ammo toggle, unlimited ammo, Magz Unlimited toggle + magz state, Slow Motion row + 50%, Teleport X/Y/Z inputs, teleport armed, Weapon list selection, Ammo Amount input, Give Weapon, Reset All row + reset state, Debug Overlay row + overlay shown + overlay live, Console row, console request, second console command, Resume row, closed twice, second console open, screenshots valid, and no CRASH/FATAL.
+
+Screenshots are real F12 captures from the running game; downscaled copies are in `~/.capy/artifacts/captain-igi-captain/renders/PROJ-101/`, and the raw logs plus summary JSON are in `~/.capy/artifacts/captain-igi-captain/logs/proj-101/`.
+
+### Smoke harness changes
+
+- `scripts/mods_menu_smoke.py` now enables toolkit capture, sets an absolute `capture_dir` per level (the game runs with cwd = game dir), presses F12 on the Reversed Mods page and on the console page, validates both PNGs (PNG signature + non-zero size), and asserts one check per new menu row: Health, Ammo, Magz Unlimited, Slow Motion, Teleport X/Y/Z, Weapon list + Ammo Amount, Give Weapon, Reset All, Debug Overlay, Console and Resume.
+- `tests/test_mods_menu_smoke.py` covers the extended log markers and capture configuration.
+
+## PR
+
+No PR (direct push to `public/reversed-mods`): `dcb7d54d4` (smoke script + tests) and the report commit after it. Never touched `develop`.
+
+## Needs
+
+Nothing blocking. All igi1 processes started by this run were killed by the smoke harness; no igi1 from this worktree remained.
+
+## Cost
+
+- ~4.5 min for the final 4/8/9 walk, plus one from-scratch configure/build (~4.5 min).
+- Ptolemy cost: local runs only.
+
+## Lesson
+
+A capture path in the ini is interpreted relative to the game process cwd, not the repo — resolve `capture_dir` to an absolute path before writing the smoke ini, and validate the written PNG files rather than relying on render-category log lines (which the smoke ini suppresses).
