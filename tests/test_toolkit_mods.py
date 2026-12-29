@@ -119,7 +119,7 @@ int main(void)
     toolkit_cheats_reset();
     toolkit_menu_reset();
     toolkit_menu_define_default_pages();
-    ToolkitMenuScreen *root = toolkit_menu_find_screen(TOOLKIT_MENU_ROOT_SCREEN_ID);
+    ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
 
     /* Every row the owner asked for is on the page, in order. */

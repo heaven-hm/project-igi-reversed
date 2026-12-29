@@ -229,7 +229,7 @@ def test_toolkit_overlay_lives_in_the_game_menu() -> None:
     assert "toolkit_overlay_draw" not in renderer
     menu = (ROOT / "runtime" / "src" / "toolkit_menu.c").read_text()
     assert "toolkit_overlay_render" in menu
-    assert "TOOLKIT_MENU_OVERLAY_SCREEN_ID" in menu
+    assert "toolkit_menu_overlay_screen_id()" in menu
     header = (ROOT / "runtime" / "include" / "toolkit_menu.h").read_text()
     assert "Debug Overlay" in (ROOT / "runtime" / "src" / "toolkit_menu.c").read_text()
     assert "TOOLKIT_MENU_LIST_OVERLAY" in header

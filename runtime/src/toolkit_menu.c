@@ -42,11 +42,43 @@ static double toolkit_menu_frame_rate;
 static void (*toolkit_menu_request_handler)(int screen_id);
 static void (*toolkit_menu_leave_handler)(void);
 
+static int toolkit_menu_root_id = TOOLKIT_MENU_SCREEN_ID_MIN;
+static int toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
+static int toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
+
+int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
+int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
+int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
+
+static void toolkit_menu_rename_screen(int old_id, int new_id)
+{
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(old_id);
+    if (screen && new_id > 0)
+        screen->screen_id = new_id;
+}
+
+void toolkit_menu_set_screen_ids(int root, int overlay, int console)
+{
+    if (root <= 0 || overlay <= 0 || console <= 0)
+        return;
+    if (root == overlay || root == console || overlay == console)
+        return;
+    toolkit_menu_rename_screen(toolkit_menu_root_id, root);
+    toolkit_menu_rename_screen(toolkit_menu_overlay_id, overlay);
+    toolkit_menu_rename_screen(toolkit_menu_console_id, console);
+    toolkit_menu_root_id = root;
+    toolkit_menu_overlay_id = overlay;
+    toolkit_menu_console_id = console;
+}
+
 void toolkit_menu_reset(void)
 {
     memset(toolkit_menu_screens, 0, sizeof(toolkit_menu_screens));
     toolkit_menu_screen_count = 0;
     toolkit_menu_next_widget_id = TOOLKIT_MENU_WIDGET_ID_BASE;
+    toolkit_menu_root_id = TOOLKIT_MENU_SCREEN_ID_MIN;
+    toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
+    toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
     toolkit_menu_teleport_axis_valid[0] = 0;
@@ -132,13 +164,13 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size)
     switch (action_id) {
     case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
         return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        TOOLKIT_MENU_OVERLAY_SCREEN_ID);
+                        toolkit_menu_overlay_screen_id());
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
         return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        TOOLKIT_MENU_CONSOLE_SCREEN_ID);
+                        toolkit_menu_console_screen_id());
     case TOOLKIT_MENU_ACTION_BACK:
         return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        TOOLKIT_MENU_ROOT_SCREEN_ID);
+                        toolkit_menu_root_screen_id());
     case TOOLKIT_MENU_ACTION_RESUME:
         return snprintf(buffer, size, "IGI_RM_Action(%d) - MenuManager_LeaveMenus(%d, 9)",
                         action_id, TOOLKIT_MENU_IN_GAME_SCREEN_ID);
@@ -280,11 +312,11 @@ int toolkit_menu_run_action(int action_id)
     case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
     case TOOLKIT_MENU_ACTION_BACK: {
-        int target = TOOLKIT_MENU_ROOT_SCREEN_ID;
+        int target = toolkit_menu_root_screen_id();
         if (action_id == TOOLKIT_MENU_ACTION_OPEN_OVERLAY)
-            target = TOOLKIT_MENU_OVERLAY_SCREEN_ID;
+            target = toolkit_menu_overlay_screen_id();
         else if (action_id == TOOLKIT_MENU_ACTION_OPEN_CONSOLE)
-            target = TOOLKIT_MENU_CONSOLE_SCREEN_ID;
+            target = toolkit_menu_console_screen_id();
         if (toolkit_menu_request_handler)
             toolkit_menu_request_handler(target);
         return 1;
@@ -317,7 +349,7 @@ void toolkit_menu_set_leave_handler(void (*handler)(void))
 
 void toolkit_menu_define_default_pages(void)
 {
-    ToolkitMenuScreen *root = toolkit_menu_create_screen(TOOLKIT_MENU_ROOT_SCREEN_ID,
+    ToolkitMenuScreen *root = toolkit_menu_create_screen(toolkit_menu_root_screen_id(),
                                                          "Reversed Mods");
     if (root) {
         toolkit_menu_add_toggle(root, "God Mode", TOOLKIT_MENU_TOGGLE_GOD);
@@ -334,7 +366,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
-    ToolkitMenuScreen *overlay = toolkit_menu_create_screen(TOOLKIT_MENU_OVERLAY_SCREEN_ID,
+    ToolkitMenuScreen *overlay = toolkit_menu_create_screen(toolkit_menu_overlay_screen_id(),
                                                             "Debug Overlay");
     if (overlay) {
         toolkit_menu_add_list(overlay, "Overlay", TOOLKIT_MENU_LIST_OVERLAY);
@@ -344,7 +376,7 @@ void toolkit_menu_define_default_pages(void)
     }
 
     /* The `~` command screen is a single MenuFrame with one InputBox row. */
-    ToolkitMenuScreen *console = toolkit_menu_create_screen(TOOLKIT_MENU_CONSOLE_SCREEN_ID,
+    ToolkitMenuScreen *console = toolkit_menu_create_screen(toolkit_menu_console_screen_id(),
                                                             "Console");
     if (console)
         toolkit_menu_add_input(console, "Command", TOOLKIT_MENU_INPUT_CONSOLE);

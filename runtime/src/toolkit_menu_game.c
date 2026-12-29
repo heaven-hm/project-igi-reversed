@@ -55,6 +55,10 @@ static int toolkit_menu_refresh_widget;
 static int toolkit_menu_last_screen;
 static uint32_t toolkit_menu_tick_since_refresh;
 static uint32_t toolkit_menu_refresh_countdown;
+static int toolkit_menu_driving;
+static uint32_t toolkit_menu_drive_at;
+
+extern uint32_t win32_tick_count(void);
 
 static int toolkit_menu_guest_ok(uint32_t address, uint32_t length)
 {
@@ -199,13 +203,12 @@ int toolkit_menu_request(int screen_id)
     uint32_t screen_task = toolkit_menu_task_by_id(screen_id);
     if (!manager || !screen_task)
         return 0;
-    uint32_t script_args = toolkit_menu_build_script_args(screen_id, 0);
-    uint32_t result = toolkit_menu_script_value_out();
-    if (!script_args || !result)
-        return 0;
-    MenuManager_RequestScreen((ScriptValue *)(uintptr_t)result,
-                              (MenuManager *)(uintptr_t)manager,
-                              (void *)(uintptr_t)script_args);
+    /* Open directly from the idle state; RequestScreen is the in-menu
+     * transition and has no fade context to advance from state 6. */
+    uint32_t screen_word = (uint32_t)screen_id;
+    uint32_t open_state = 1u;
+    memcpy(g_mem + manager + TOOLKIT_MENU_MENU_MANAGER_SCREEN_OFFSET, &screen_word, 4u);
+    memcpy(g_mem + manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET, &open_state, 4u);
     toolkit_menu_refresh_widget = 0;
     return 1;
 }
@@ -356,11 +359,12 @@ static void toolkit_menu_input_clear(int screen_id, int input_id)
  * place the caret at the end of the text. */
 static void toolkit_menu_focus_console_input(void)
 {
-    uint32_t task = toolkit_menu_input_task(TOOLKIT_MENU_CONSOLE_SCREEN_ID,
+    uint32_t task = toolkit_menu_input_task(toolkit_menu_console_screen_id(),
                                             TOOLKIT_MENU_INPUT_CONSOLE);
     if (!task)
         return;
-    InputBox_Activate((InputBox *)(uintptr_t)task);
+    uint32_t activate_arguments[1] = { task };
+    guest_call(rt_current_ctx(), 0x0041DB30u, 1, activate_arguments);
     if (toolkit_menu_guest_ok(task + 0x195u, 1u))
         g_mem[task + 0x195u] = 1;
     if (toolkit_menu_guest_ok(task + 0x1a0u, 4u) && toolkit_menu_guest_ok(task + 0x54u, 1u)) {
@@ -376,14 +380,15 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     int input_id = toolkit_menu_script_arg_int(args, 0);
     char line[TOOLKIT_CONSOLE_INPUT_CHARS];
     toolkit_menu_script_arg_string(args, 1, line, sizeof(line));
+    int screen_id = input_id == TOOLKIT_MENU_INPUT_CONSOLE ? toolkit_menu_console_screen_id()
+                                                           : toolkit_menu_root_screen_id();
+    char row_text[TOOLKIT_CONSOLE_INPUT_CHARS];
+    if (toolkit_menu_input_text(screen_id, input_id, row_text, sizeof(row_text)) && row_text[0])
+        snprintf(line, sizeof(line), "%s", row_text);
     int result = 0;
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
-        char row_text[TOOLKIT_CONSOLE_INPUT_CHARS];
-        if (toolkit_menu_input_text(TOOLKIT_MENU_CONSOLE_SCREEN_ID, TOOLKIT_MENU_INPUT_CONSOLE,
-                                    row_text, sizeof(row_text)) && row_text[0])
-            snprintf(line, sizeof(line), "%s", row_text);
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
-        toolkit_menu_input_clear(TOOLKIT_MENU_CONSOLE_SCREEN_ID, TOOLKIT_MENU_INPUT_CONSOLE);
+        toolkit_menu_input_clear(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
         toolkit_menu_refresh_widget = 0;
     } else if (input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X &&
                input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z) {
@@ -409,7 +414,7 @@ static int toolkit_menu_register_callbacks(void)
         { "IGI_RM_FillList", toolkit_menu_script_fill_list, 1u, 0 },
         { "IGI_RM_GetList", toolkit_menu_script_get_list, 1u, 1 },
         { "IGI_RM_SetList", toolkit_menu_script_set_list, 2u, 0 },
-        { "IGI_RM_SubmitInput", toolkit_menu_script_submit_input, 2u, 0 },
+        { "IGI_RM_SubmitInput", toolkit_menu_script_submit_input, 1u, 0 },
     };
     for (size_t index = 0; index < sizeof(callbacks) / sizeof(callbacks[0]); index++) {
         uint32_t name_address = scratch_strdup_permanent(callbacks[index].name);
@@ -807,7 +812,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         toolkit_menu_task_changed(list_box);
     } else if (row->kind == TOOLKIT_MENU_ROW_INPUT) {
         char submit_script[96];
-        snprintf(submit_script, sizeof(submit_script), "IGI_RM_SubmitInput(%d,this.zData)",
+        snprintf(submit_script, sizeof(submit_script), "IGI_RM_SubmitInput(%d)",
                  row->identifier);
         uint32_t input_parameters[6] = {
             toolkit_menu_expression_int(240),
@@ -838,8 +843,6 @@ static int toolkit_menu_build_rows(uint32_t container, const ToolkitMenuScreen *
 
 static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
 {
-    char escape_script[192];
-    toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, escape_script, sizeof(escape_script));
     int x0 = screen->frame_x;
     int y0 = screen->frame_y;
     int width = screen->frame_width;
@@ -850,7 +853,7 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
         toolkit_menu_expression_int(y0),
         toolkit_menu_expression_int(x0 + width),
         toolkit_menu_expression_int(y0 + height),
-        toolkit_menu_expression_string(escape_script),
+        toolkit_menu_expression_string(""),
         toolkit_menu_expression_string(""),
         toolkit_menu_expression_string("")
     };
@@ -883,8 +886,36 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
     return screen_task;
 }
 
+static void toolkit_menu_pick_screen_ids(void)
+{
+    static int chosen;
+    if (chosen)
+        return;
+    int root = 0, overlay = 0, console = 0;
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX; id++) {
+        if (Task_FindById(id) != NULL)
+            continue;
+        if (!root)
+            root = id;
+        else if (!overlay)
+            overlay = id;
+        else {
+            console = id;
+            break;
+        }
+    }
+    if (root && overlay && console) {
+        toolkit_menu_set_screen_ids(root, overlay, console);
+        chosen = 1;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-menu: screen ids root %d overlay %d console %d", root, overlay,
+                       console);
+    }
+}
+
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
+    toolkit_menu_pick_screen_ids();
     if (!manager)
         return 0;
     if (toolkit_menu_bound_manager == manager && toolkit_menu_script_ready)
@@ -893,8 +924,10 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         return 0;
     toolkit_menu_expression_used = 0;
     toolkit_menu_build_manager = manager;
-    for (int screen_id = TOOLKIT_MENU_ROOT_SCREEN_ID;
-         screen_id <= TOOLKIT_MENU_CONSOLE_SCREEN_ID; screen_id++) {
+    int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
+                          toolkit_menu_console_screen_id() };
+    for (int index = 0; index < 3; index++) {
+        int screen_id = screen_ids[index];
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
         if (!screen)
             continue;
@@ -905,10 +938,10 @@ static int toolkit_menu_ensure_script(uint32_t manager)
             return 0;
         }
     }
-    if (!toolkit_menu_task_by_id(TOOLKIT_MENU_ROOT_SCREEN_ID)) {
+    if (!toolkit_menu_task_by_id(toolkit_menu_root_screen_id())) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                        "toolkit-menu: Task_New created no screen task for %d",
-                       TOOLKIT_MENU_ROOT_SCREEN_ID);
+                       toolkit_menu_root_screen_id());
         return 0;
     }
     toolkit_menu_bound_manager = manager;
@@ -957,6 +990,8 @@ void toolkit_menu_init(void)
     toolkit_menu_tick_since_refresh = 0;
     toolkit_menu_refresh_countdown = 0;
     toolkit_menu_last_screen = 0;
+    toolkit_menu_driving = 0;
+    toolkit_menu_drive_at = 0;
 }
 
 uint8_t toolkit_menu_key_dik(void)
@@ -969,29 +1004,30 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
     if (!down || !toolkit_enabled())
         return 0;
     int active = toolkit_menu_active_screen();
-    int ours = active >= TOOLKIT_MENU_ROOT_SCREEN_ID && active <= TOOLKIT_MENU_CONSOLE_SCREEN_ID;
+    int ours = active == toolkit_menu_root_screen_id() || active == toolkit_menu_overlay_screen_id() ||
+               active == toolkit_menu_console_screen_id();
     if (toolkit_menu_key_dik() && dik == toolkit_menu_key_dik()) {
         if (ours)
             toolkit_menu_pending_close = 1;
         else
-            toolkit_menu_pending_screen = TOOLKIT_MENU_ROOT_SCREEN_ID;
+            toolkit_menu_pending_screen = toolkit_menu_root_screen_id();
         return 1;
     }
     if (dik == 0x29 && toolkit_console_enabled()) {
-        if (active == TOOLKIT_MENU_CONSOLE_SCREEN_ID)
+        if (active == toolkit_menu_console_screen_id())
             toolkit_menu_pending_close = 1;
         else if (!ours)
-            toolkit_menu_pending_screen = TOOLKIT_MENU_CONSOLE_SCREEN_ID;
+            toolkit_menu_pending_screen = toolkit_menu_console_screen_id();
         return 1;
     }
     if (toolkit_overlay_enabled() && dik == toolkit_overlay_key_dik()) {
         if (!ours)
-            toolkit_menu_pending_screen = TOOLKIT_MENU_OVERLAY_SCREEN_ID;
+            toolkit_menu_pending_screen = toolkit_menu_overlay_screen_id();
         return 1;
     }
     if (toolkit_console_enabled() && dik == toolkit_console_key_dik()) {
         if (!ours)
-            toolkit_menu_pending_screen = TOOLKIT_MENU_CONSOLE_SCREEN_ID;
+            toolkit_menu_pending_screen = toolkit_menu_console_screen_id();
         return 1;
     }
     return 0;
@@ -1031,6 +1067,8 @@ void toolkit_menu_tick(void)
                     return;
                 toolkit_menu_update_frame_rate();
                 if (toolkit_menu_request(screen_id)) {
+                    toolkit_menu_driving = 1;
+                    toolkit_menu_drive_at = 0;
                     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                                    "toolkit-menu: screen %d requested", screen_id);
                 } else {
@@ -1047,14 +1085,30 @@ void toolkit_menu_tick(void)
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: closed");
         }
     }
+    if (toolkit_menu_driving && toolkit_menu_bound_manager) {
+        uint32_t manager = toolkit_menu_bound_manager;
+        uint32_t state = toolkit_menu_guest_u32(manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET);
+        if (state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE && !toolkit_menu_pending_screen &&
+            !toolkit_menu_pending_close) {
+            toolkit_menu_driving = 0;
+        } else {
+            uint32_t now = win32_tick_count();
+            if (toolkit_menu_drive_at == 0 || now - toolkit_menu_drive_at >= 16u) {
+                toolkit_menu_drive_at = now;
+                uint32_t run_arguments[1] = { manager };
+                guest_call(rt_current_ctx(), 0x00418080u, 1, run_arguments);
+            }
+        }
+    }
     if (!toolkit_menu_script_ready || !toolkit_menu_bound_manager)
         return;
 
     int active = toolkit_menu_screen_of_manager(toolkit_menu_bound_manager);
-    if (active == TOOLKIT_MENU_CONSOLE_SCREEN_ID && active != toolkit_menu_last_screen)
+    if (active == toolkit_menu_console_screen_id() && active != toolkit_menu_last_screen)
         toolkit_menu_focus_console_input();
     toolkit_menu_last_screen = active;
-    if (active >= TOOLKIT_MENU_ROOT_SCREEN_ID && active <= TOOLKIT_MENU_CONSOLE_SCREEN_ID &&
+    if ((active == toolkit_menu_root_screen_id() || active == toolkit_menu_overlay_screen_id() ||
+         active == toolkit_menu_console_screen_id()) &&
         toolkit_menu_has_list(active)) {
         if (toolkit_menu_refresh_widget == 0) {
             toolkit_menu_update_frame_rate();

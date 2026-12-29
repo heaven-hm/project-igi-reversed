@@ -31,14 +31,16 @@
 #define TOOLKIT_MENU_MAX_ROWS 12
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
-/* Screen ids: the Reversed Mods rows attach to the retail in-game menu screen
- * (task id 900) instead of creating a new screen id; a requested id that has
- * no matching MenuScreen task leaves the retail manager frozen.  The Debug
- * Overlay and Console pages are our own screens created beside it. */
-#define TOOLKIT_MENU_ROOT_SCREEN_ID 2000
-#define TOOLKIT_MENU_OVERLAY_SCREEN_ID 2001
-#define TOOLKIT_MENU_CONSOLE_SCREEN_ID 2002
+/* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
+ * from this range at menu build time so they never collide with retail menu
+ * screens.  The in-game screen id is the retail 900 resume target. */
+#define TOOLKIT_MENU_SCREEN_ID_MIN 2000
+#define TOOLKIT_MENU_SCREEN_ID_MAX 2040
 #define TOOLKIT_MENU_IN_GAME_SCREEN_ID 900
+int toolkit_menu_root_screen_id(void);
+int toolkit_menu_overlay_screen_id(void);
+int toolkit_menu_console_screen_id(void);
+void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 
 /* Toggle identifiers are shared between the model, the script callbacks and
  * the cheat setters in runtime/src/toolkit_cheats.c. */
