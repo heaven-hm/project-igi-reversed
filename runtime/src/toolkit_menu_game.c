@@ -926,12 +926,13 @@ static void toolkit_menu_pick_screen_ids(void)
     if (chosen)
         return;
     int root = 0, overlay = 0, console = 0;
-    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX; id++) {
-        if (Task_FindById(id) != NULL)
-            continue;
-        if (!root)
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !root; id++)
+        if (!Task_FindById(id))
             root = id;
-        else if (!overlay)
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MAX; id >= TOOLKIT_MENU_SCREEN_ID_MIN; id--) {
+        if (id == root || Task_FindById(id))
+            continue;
+        if (!overlay)
             overlay = id;
         else {
             console = id;
@@ -1169,6 +1170,7 @@ void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !g_mem)
         return;
+    toolkit_menu_pick_screen_ids();
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {
         uint32_t manager = toolkit_menu_live_manager();
         if (manager && toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager)
