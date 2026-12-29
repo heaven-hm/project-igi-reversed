@@ -133,11 +133,17 @@ static int leave_calls;
 
 static uint32_t script_args_int_value(uint32_t script_args, int index);
 
+static int used_task_ids[16];
+static int used_task_count;
 int Flow_GetFps(void) { return 60; }
+uint32_t win32_tick_count(void) { return 0u; }
 void *Task_FindById(int task_id)
 {
-    if (task_id >= TOOLKIT_MENU_ROOT_SCREEN_ID && task_id <= TOOLKIT_MENU_CONSOLE_SCREEN_ID)
+    if (task_id == 2001 || task_id == 2002)
         return (void *)(uintptr_t)fake_screen_task;
+    for (int index = 0; index < used_task_count; index++)
+        if (used_task_ids[index] == task_id)
+            return (void *)(uintptr_t)fake_screen_task;
     return NULL;
 }
 void *Task_FindChild(void *task, uint16_t type) { (void)task; (void)type; return (void *)(uintptr_t)fake_manager; }
@@ -188,6 +194,16 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
     }
     if (address == 0x004B0C60u)     /* Mem_Alloc for VarString text */
         return scratch_alloc_permanent(64u, 4u);
+    if (address == 0x004B8890u) {   /* Script_RegisterFunction */
+        registered_functions++;
+        return 0;
+    }
+    if (address == 0x004B88C0u) {   /* Script_RegisterIntFunction */
+        registered_int_functions++;
+        return 0;
+    }
+    if (address == 0x004F1400u)     /* VarString_Bind */
+        return 0;
     return 0;
 }
 
@@ -205,8 +221,18 @@ void *Task_NewHead(void *parent, uint16_t type, void *arg)
     return (void *)(uintptr_t)0x00330000u;
 }
 
-void Level_SetTaskId(int task_id, void *task) { (void)task_id; (void)task; }
+void Level_SetTaskId(int task_id, void *task)
+{
+    (void)task;
+    if (used_task_count < 16)
+        used_task_ids[used_task_count++] = task_id;
+}
 void VarString_Init(void *var_string) { (void)var_string; }
+void VarString_Bind(void *var_string, void *task) { (void)var_string; (void)task; }
+void InputBox_Activate(void *input_box) { (void)input_box; }
+void Game_SetPaused(char paused) { (void)paused; }
+void MenuManager_DisableInput(void *manager) { (void)manager; }
+void MenuManager_EnableInput(void *manager) { (void)manager; }
 
 static int failures;
 
@@ -290,7 +316,7 @@ int main(int argc, char **argv)
 
     /* 1. The model has the three pages and the rows the owner asked for. */
     toolkit_menu_init();
-    ToolkitMenuScreen *root = toolkit_menu_find_screen(TOOLKIT_MENU_ROOT_SCREEN_ID);
+    ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
     check(root && root->row_count == 12, "root page has the twelve mod rows");
     check(root && strcmp(root->rows[0].label, "God Mode") == 0 &&
@@ -338,13 +364,19 @@ int main(int argc, char **argv)
     check(root && strcmp(root->rows[11].label, "Resume") == 0 &&
               root->rows[11].identifier == TOOLKIT_MENU_ACTION_RESUME,
           "row 11 resumes the game");
-    check(toolkit_menu_find_screen(TOOLKIT_MENU_OVERLAY_SCREEN_ID) != NULL,
+    check(toolkit_menu_find_screen(toolkit_menu_overlay_screen_id()) != NULL,
           "Debug Overlay page exists");
-    check(toolkit_menu_find_screen(TOOLKIT_MENU_CONSOLE_SCREEN_ID) != NULL,
+    check(toolkit_menu_find_screen(toolkit_menu_console_screen_id()) != NULL,
           "Console page exists");
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
     char action_script[192];
+    char overlay_script[96];
+    char console_script[96];
+    snprintf(overlay_script, sizeof(overlay_script), "MenuManager_RequestScreen(%d, FALSE)",
+             toolkit_menu_overlay_screen_id());
+    snprintf(console_script, sizeof(console_script), "MenuManager_RequestScreen(%d, FALSE)",
+             toolkit_menu_console_screen_id());
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_TELEPORT, action_script,
                                      sizeof(action_script)) > 0 &&
               strcmp(action_script, "IGI_RM_Action(0)") == 0,
@@ -363,11 +395,11 @@ int main(int argc, char **argv)
           "Reset All calls the runtime action callback");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_OVERLAY, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, "MenuManager_RequestScreen(2001, FALSE)") == 0,
+              strcmp(action_script, overlay_script) == 0,
           "the overlay row requests the Debug Overlay page");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_CONSOLE, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, "MenuManager_RequestScreen(2002, FALSE)") == 0,
+              strcmp(action_script, console_script) == 0,
           "the console row requests the Console page");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, action_script,
                                      sizeof(action_script)) > 0 &&
@@ -432,9 +464,9 @@ int main(int argc, char **argv)
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
     check(task_new_calls >= 4, "the page tasks are created in C with Task_New");
-    check(request_calls >= 1 && requested_manager_seen == (int)fake_manager,
-          "MenuManager_RequestScreen was called with the live manager");
-    check(requested_screen == TOOLKIT_MENU_ROOT_SCREEN_ID, "the root page was requested");
+    check(RD32(fake_manager + 0x20u) == (uint32_t)toolkit_menu_root_screen_id() &&
+              RD32(fake_manager + 0x28u) == 1u,
+          "the manager was pointed at the root page open state");
     check(registered_functions + registered_int_functions == 7,
           "seven script callbacks are registered");
 
@@ -459,11 +491,11 @@ int main(int argc, char **argv)
         check(RD32(out) == 1 && toolkit_cheat_teleport_pending(), "IGI_RM_Action arms the action");
     }
 
-    /* 6. Request/leave wrappers carry their screen ids through ScriptArgs. */
-    request_calls = 0;
-    check(toolkit_menu_request(TOOLKIT_MENU_CONSOLE_SCREEN_ID) == 1, "request wrapper succeeds");
-    check(request_calls == 1 && requested_screen == TOOLKIT_MENU_CONSOLE_SCREEN_ID,
-          "request wrapper passes the screen id to MenuManager_RequestScreen");
+    /* 6. Request/leave wrappers carry their screen ids to the manager. */
+    check(toolkit_menu_request(toolkit_menu_console_screen_id()) == 1, "request wrapper succeeds");
+    check(RD32(fake_manager + 0x20u) == (uint32_t)toolkit_menu_console_screen_id() &&
+              RD32(fake_manager + 0x28u) == 1u,
+          "request wrapper points the manager at the console page");
     check(toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9) == 1, "leave wrapper succeeds");
     check(leave_calls == 1 && left_screen == 900 && left_reason == 9,
           "leave wrapper passes the in-game screen and idle reason to MenuManager_LeaveMenus");

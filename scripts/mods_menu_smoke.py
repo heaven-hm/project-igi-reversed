@@ -80,7 +80,7 @@ EXPECTED_EFFECTS = {
     "teleport_armed": r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed",
     "weapon_armed": r"toolkit-cheat: weapon 1 \(\+100\) armed",
     "reset_all_state": r"toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
-    "console_open": r"toolkit-menu: screen 2002 requested",
+    "console_open": r"toolkit-menu: screen (?!2000\b)\d+ requested",
 }
 
 
