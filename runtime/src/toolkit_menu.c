@@ -301,6 +301,8 @@ int toolkit_menu_run_action(int action_id)
                                toolkit_menu_teleport_z);
         return 1;
     case TOOLKIT_MENU_ACTION_WEAPON:
+        if (toolkit_cheat_weapon_pending())
+            return 1;
         toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:

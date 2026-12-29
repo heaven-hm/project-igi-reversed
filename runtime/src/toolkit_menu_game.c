@@ -900,12 +900,13 @@ static void toolkit_menu_pick_screen_ids(void)
     if (chosen)
         return;
     int root = 0, overlay = 0, console = 0;
-    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX; id++) {
-        if (Task_FindById(id) != NULL)
-            continue;
-        if (!root)
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !root; id++)
+        if (!Task_FindById(id))
             root = id;
-        else if (!overlay)
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MAX; id >= TOOLKIT_MENU_SCREEN_ID_MIN; id--) {
+        if (id == root || Task_FindById(id))
+            continue;
+        if (!overlay)
             overlay = id;
         else {
             console = id;
@@ -999,7 +1000,9 @@ static void toolkit_menu_refresh_lists(int screen_id)
         if (screen->rows[index].kind != TOOLKIT_MENU_ROW_LIST)
             continue;
         uint32_t list_box = toolkit_menu_task_by_id(screen->rows[index].widget_id);
-        if (list_box)
+        if (list_box && toolkit_menu_guest_ok(list_box, 0x30u) &&
+            (toolkit_menu_guest_u32(list_box + 0x1cu) & 0xffffu) == 268u &&
+            toolkit_menu_guest_u32(list_box + 0x44u) == toolkit_menu_build_manager)
             ListBox_Layout((void *)(uintptr_t)list_box);
     }
 }
@@ -1087,6 +1090,7 @@ void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !g_mem)
         return;
+    toolkit_menu_pick_screen_ids();
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {
         uint32_t manager = toolkit_menu_live_manager();
         if (manager && toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager)
