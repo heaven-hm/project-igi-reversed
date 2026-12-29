@@ -240,6 +240,14 @@ uint8_t Human_IsDead(int32_t humanAddress)
 
 ---
 
+## 🎮 Reversed Mods
+
+Writing the game as C11 natives unlocks what this repository is really for: inbuilt game mods, new features and bug fixes built directly inside the recovered source instead of patched into the original binary — and this is the future of the repository, because every recovered native is another hook we can keep building on, with more to come from the same recovered source. The [`reversed-mods` branch](https://github.com/heaven-hm/project-igi-reversed/tree/reversed-mods) is the first of it: an in-game Reversed Mods menu with God Mode, Unlimited Ammo, Slow Motion, Teleport, Weapon Spawn, a debug overlay and console, all implemented in the recovered C11 natives — try it from the branch or the [releases](https://github.com/heaven-hm/project-igi-reversed/releases).
+
+![Reversed Mods menu in-game](docs/media/reversed-mods-menu.png)
+
+---
+
 ## ⚙️ How the Runtime Works
 
 | Step | What Happens                                                                                              |
