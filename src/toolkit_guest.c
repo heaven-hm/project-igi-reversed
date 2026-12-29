@@ -152,18 +152,6 @@ int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text)
     return 1;
 }
 
-int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
-{
-    return Guest_MemoryReadF64(human + 0x20u, x) &&
-           Guest_MemoryReadF64(human + 0x28u, y) &&
-           Guest_MemoryReadF64(human + 0x30u, z);
-}
-
-int Guest_HumanDamage(uint32_t human, float *damage)
-{
-    return Guest_MemoryReadF32(human + 0x254u, damage);
-}
-
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state)
 {
     return Guest_MemoryReadU32(manager + 0x20u, screen) &&

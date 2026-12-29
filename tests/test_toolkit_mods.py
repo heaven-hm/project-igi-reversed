@@ -33,6 +33,18 @@ HARNESS_SOURCE = r"""
 
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
+
+int Human_GetState(Human *human)
+{
+    (void)human;
+    return 0;
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    (void)human;
+    return 0;
+}
 char g_game_dir[1024];
 
 Game *Game_Get(void)

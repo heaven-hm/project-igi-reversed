@@ -31,6 +31,8 @@ uint32_t g_guest_mem_size;
 
 #define TEST_HUMAN_DAMAGE_OFFSET 0x254u
 #define TEST_HUMAN_POSITION_OFFSET 0x20u
+#define TEST_HUMAN_STATE_OFFSET 0x2FCu
+#define TEST_HUMAN_DEAD_OFFSET 0x33Cu
 #define TEST_AMMO_FLAG_ADDRESS 0x0056E214u
 
 void *Game_Get(void)
@@ -71,6 +73,16 @@ static Ctx fake_context;
 static uint32_t last_call_address;
 static int last_call_argument_count;
 static uint32_t last_call_arguments[8];
+
+int Human_GetState(void *human)
+{
+    return (int)RD32((uint32_t)(uintptr_t)human + TEST_HUMAN_STATE_OFFSET);
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    return (uint8_t)RD32((uint32_t)human + TEST_HUMAN_DEAD_OFFSET);
+}
 
 uint32_t scratch_strdup_permanent(const char *text)
 {
@@ -143,13 +155,15 @@ int main(void)
     /* God mode zeroes the accumulated damage the death check reads. */
     float damage = 12.5f;
     memcpy(g_mem + human + TEST_HUMAN_DAMAGE_OFFSET, &damage, 4u);
+    uint32_t state = 3u;
+    memcpy(g_mem + human + TEST_HUMAN_STATE_OFFSET, &state, 4u);
     toolkit_cheats_note_player(human);
     check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f, "damage untouched while god mode is off");
     toolkit_cheat_god(1);
     toolkit_cheats_note_player(human);
     check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f,
           "the damage field is left to the HumanPlayer_CheckDeath branch");
-    check(strstr(console_output, "god mode sees 12.50 damage") != NULL, "the damage is reported");
+    check(strstr(console_output, "god mode sees state 3 dead 0") != NULL, "the player state is reported");
     toolkit_cheat_god(0);
 
     /* Unlimited ammo is a branch in the weapon state bodies, so the runtime

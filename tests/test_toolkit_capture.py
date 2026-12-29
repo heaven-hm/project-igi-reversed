@@ -48,6 +48,18 @@ char Human_IsCrouching(void *human)
     return 0;
 }
 
+void Human_GetEyePos(double *out, void *human)
+{
+    (void)human;
+    out[0] = out[1] = out[2] = out[3] = 0.0;
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    (void)human;
+    return 0;
+}
+
 void *Game_Get(void)
 {
     return NULL;

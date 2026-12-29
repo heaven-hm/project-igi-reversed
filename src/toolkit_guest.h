@@ -33,10 +33,6 @@ int Guest_MemoryWriteU64(uint32_t address, uint64_t value);
 int Guest_MemoryReadString(uint32_t address, char *out, size_t size);
 int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text);
 
-/* Player observation fields read by the overlay and the god-mode report. */
-int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z);
-int Guest_HumanDamage(uint32_t human, float *damage);
-
 /* Menu manager state and screen fields the bridge switches between pages. */
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);
 int Guest_MenuManagerSetScreenState(uint32_t manager, uint32_t screen, uint32_t state);

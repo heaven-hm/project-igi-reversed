@@ -1,7 +1,7 @@
 /* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats. */
 #include "toolkit_cheats.h"
 #include "runtime.h"
-#include "../../src/toolkit_guest.h"
+#include "../../src/human/human.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -139,14 +139,14 @@ void toolkit_cheats_note_player(uint32_t human)
     if (!human)
         return;
     if (toolkit_god_mode) {
-        /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human): a
-         * damage total at +0x254 that reaches the threshold +0x258 is cleared
-         * there instead of killing the player.  This note only reports it. */
-        float damage = 0.0f;
-        if (Guest_HumanDamage(human, &damage) && damage != 0.0f)
+        /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human).
+         * This note only reports the player's recovered state. */
+        int state = Human_GetState((Human *)(uintptr_t)human);
+        uint8_t dead = Human_IsDead((int32_t)human);
+        if (state != 0 || dead != 0)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                           "toolkit-cheat: god mode sees %.2f damage at entity %08X", damage,
-                           human);
+                           "toolkit-cheat: god mode sees state %d dead %u at entity %08X",
+                           state, (unsigned)dead, human);
     }
     if (toolkit_teleport_armed) {
         /* The write itself is the teleport branch inside HumanPlayer_Update
