@@ -13,6 +13,7 @@
 #include "toolkit.h"
 #include "runtime.h"
 #include "platform.h"
+#include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -96,25 +97,44 @@ int toolkit_message_box_show(const char *text, const char *caption, uint32_t mes
     return 1;
 }
 
+static int toolkit_status_suppressed;
+
+void toolkit_status_message_suppress(int suppress)
+{
+    toolkit_status_suppressed = suppress ? 1 : 0;
+}
+
+/* In-game feedback goes through the game's own HUD status message, the same
+ * native the retail mission uses for pickups; no host or OS dialog. */
 void toolkit_status_message(const char *text)
 {
-    if (!g_rt_config.toolkit_enabled)
+    if (!g_rt_config.toolkit_enabled || toolkit_status_suppressed)
         return;
     const char *message = text ? text : "";
-    uint32_t address = src_symbol_address("App_MessageBox");
+    uint32_t address = src_symbol_address("StatusMessageShow");
     Ctx *context = rt_current_ctx();
-    if (!address || !context) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
-                       "toolkit-status: App_MessageBox is not available");
+    if (!address || !context || !Guest_MemoryAvailable())
         return;
-    }
-    uint32_t guest_text = scratch_strdup_permanent(message);
-    if (!guest_text) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
-                       "toolkit-status: could not allocate the status text");
+    uint32_t owner = 0u;
+    uint32_t level_address = src_symbol_address("Level_GetDynamic");
+    if (level_address)
+        owner = guest_call(context, level_address, 0, NULL);
+    if (!owner)
+        owner = Guest_GameRoot();
+    if (!owner)
         return;
+    static uint32_t text_buffer;
+    static uint32_t portrait;
+    static uint32_t sound;
+    if (!text_buffer) {
+        text_buffer = scratch_alloc_permanent(256u, 1);
+        portrait = scratch_strdup_permanent("");
+        sound = scratch_strdup_permanent("");
     }
-    uint32_t arguments[1] = { guest_text };
+    if (!text_buffer || !portrait || !sound ||
+        !Guest_MemoryWriteString(text_buffer, 256u, message))
+        return;
+    uint32_t arguments[4] = { owner, text_buffer, portrait, sound };
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-status: %s", message);
-    guest_call(context, address, 1, arguments);
+    guest_call(context, address, 4, arguments);
 }

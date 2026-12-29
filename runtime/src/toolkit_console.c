@@ -22,6 +22,7 @@ static char toolkit_console_history[TOOLKIT_CONSOLE_HISTORY][TOOLKIT_CONSOLE_INP
 static int toolkit_console_history_count;
 static int toolkit_console_history_index = -1;
 static int toolkit_console_prompt_shown;
+static char toolkit_console_last_shown[192];
 
 static void toolkit_console_scrollback_add(const char *line)
 {
@@ -49,6 +50,12 @@ static void toolkit_console_note(RtLogSev sev, const char *format, ...)
     if (strncmp(shown, "toolkit-console: ", 17) == 0)
         shown += 17;
     toolkit_console_scrollback_add(shown);
+    snprintf(toolkit_console_last_shown, sizeof(toolkit_console_last_shown), "%s", shown);
+}
+
+const char *toolkit_console_last_note(void)
+{
+    return toolkit_console_last_shown;
 }
 
 void toolkit_console_reset(void)
@@ -285,11 +292,15 @@ static int toolkit_console_cheat(int token_count, char **tokens)
             toolkit_cheat_god(toggle);
         else
             toolkit_cheat_ammo(toggle);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %s",
+                       toolkit_console_ieq(tokens[1], "god") ? "god mode" : "unlimited ammo",
+                       toggle ? "on" : "off");
         return 0;
     }
     if (toolkit_console_ieq(tokens[1], "slow")) {
         if (token_count == 3 && toolkit_console_ieq(tokens[2], "off")) {
             toolkit_cheat_slow(100);
+            toolkit_console_note(RT_LOG_INFO, "toolkit-console: slow motion off");
             return 0;
         }
         int64_t percent = 0;
@@ -300,6 +311,8 @@ static int toolkit_console_cheat(int token_count, char **tokens)
             return -1;
         }
         toolkit_cheat_slow((int)percent);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: slow motion %d%%",
+                       toolkit_cheat_slow_percent());
         return 0;
     }
     if (toolkit_console_ieq(tokens[1], "reset") || toolkit_console_ieq(tokens[1], "off")) {
@@ -420,7 +433,10 @@ int toolkit_console_execute(const char *line)
                 return -1;
             }
         }
-        return toolkit_cheat_teleport(coordinates[0], coordinates[1], coordinates[2]);
+        int result = toolkit_cheat_teleport(coordinates[0], coordinates[1], coordinates[2]);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: teleport %.2f %.2f %.2f armed",
+                       coordinates[0], coordinates[1], coordinates[2]);
+        return result;
     }
     if (toolkit_console_ieq(command, "weapon")) {
         if (token_count < 2 || token_count > 3) {
@@ -437,7 +453,10 @@ int toolkit_console_execute(const char *line)
             toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'", tokens[2]);
             return -1;
         }
-        return toolkit_cheat_weapon((int)weapon_id, (int)amount);
+        int result = toolkit_cheat_weapon((int)weapon_id, (int)amount);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %d (+%d) armed",
+                       (int)weapon_id, (int)amount);
+        return result;
     }
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;
