@@ -23,8 +23,9 @@ FULL_LOG = """\
 [ 23.200] toolkit-cheat: slow motion 75%
 [ 24.200] toolkit-cheat: teleport to 12.50 -3.00 7.25 armed
 [ 24.600] toolkit-cheat: weapon 1 (+100) armed
-[ 25.400] toolkit-menu: screen 2040 requested
-[ 25.800] toolkit-menu: screen 2000 requested
+[ 25.400] toolkit-overlay: shown
+[ 25.800] toolkit-status: FPS 30.0
+[ 25.900] toolkit-menu: screen 2000 requested
 [ 26.400] toolkit-menu: screen 2039 requested
 [ 26.900] toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0
 [ 27.200] toolkit-menu: closed
@@ -58,7 +59,8 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     for marker in ("god mode on", "unlimited ammo on", "slow motion 75%",
                    "teleport to 12.50 -3.00 7.25 armed", "weapon 1 (+100) armed",
                    "cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
-                   "screen 2040 requested", "screen 2039 requested"):
+                   "toolkit-overlay: shown", "toolkit-status: FPS",
+                   "screen 2039 requested"):
         missing = smoke.analyze_smoke(FULL_LOG.replace(marker, "MISSING"), "42", "29")
         assert missing["all_effects"] is False, marker
         assert any(not value for value in missing["checks"].values()), marker

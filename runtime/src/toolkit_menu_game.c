@@ -33,6 +33,7 @@
 #define TOOLKIT_MENU_ROW_HEIGHT 25
 #define TOOLKIT_MENU_ROW_SPACING 4
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
+#define TOOLKIT_MENU_INPUT_VALUE_CHARS 80
 #define TOOLKIT_MENU_WIDGET_ID_MIN 2100
 #define TOOLKIT_MENU_WIDGET_ID_MAX 2999
 
@@ -52,6 +53,8 @@ static int32_t toolkit_menu_pointer_x;
 static int32_t toolkit_menu_pointer_y;
 static int toolkit_menu_pointer_down;
 static int toolkit_menu_pointer_was_down;
+static uint32_t toolkit_menu_overlay_published_at;
+static uint32_t toolkit_menu_row_task[3][TOOLKIT_MENU_MAX_ROWS][3];
 
 extern uint32_t win32_tick_count(void);
 
@@ -520,7 +523,7 @@ static int toolkit_menu_varstring_count;
 #define TOOLKIT_MENU_INPUT_COUNT 4
 static uint32_t toolkit_menu_input_value_node[TOOLKIT_MENU_INPUT_COUNT];
 static uint32_t toolkit_menu_input_value_text[TOOLKIT_MENU_INPUT_COUNT];
-static char toolkit_menu_input_value_shown[TOOLKIT_MENU_INPUT_COUNT][64];
+static char toolkit_menu_input_value_shown[TOOLKIT_MENU_INPUT_COUNT][TOOLKIT_MENU_INPUT_VALUE_CHARS];
 
 static void toolkit_menu_input_value_key(int input_id, char *key, size_t size)
 {
@@ -855,6 +858,27 @@ static void toolkit_menu_row_key(const char *label, char *key, size_t size)
         key[used] = '\0';
 }
 
+static void toolkit_menu_hide_input_text(uint32_t input_box)
+{
+    uint32_t native_text = toolkit_menu_read_u32(input_box + 0x19cu);
+    if (!native_text)
+        return;
+    uint32_t arguments[1] = { native_text };
+    toolkit_menu_call_symbol("Text_Free", 1, arguments);
+    Guest_MemoryWriteU32(input_box + 0x19cu, 0u);
+}
+
+static int toolkit_menu_screen_slot(int screen_id)
+{
+    if (screen_id == toolkit_menu_root_screen_id())
+        return 0;
+    if (screen_id == toolkit_menu_overlay_screen_id())
+        return 1;
+    if (screen_id == toolkit_menu_console_screen_id())
+        return 2;
+    return -1;
+}
+
 static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScreen *screen,
                                        const ToolkitMenuRow *row, int row_index)
 {
@@ -866,19 +890,24 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
     if (row->kind == TOOLKIT_MENU_ROW_ACTION)
         toolkit_menu_action_script(row->identifier, script, sizeof(script));
     else if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
-        toolkit_menu_action_script(TOOLKIT_MENU_ACTION_TOGGLE_BASE + row->identifier, script,
-                                   sizeof(script));
+        script[0] = '\0';
     else if (row->kind == TOOLKIT_MENU_ROW_INPUT)
         snprintf(script, sizeof(script), "IGI_RM_FocusInput(%d)", row->identifier);
     else
         script[0] = '\0';
     int selectable = 1;
     uint32_t frame = toolkit_menu_build_frame(container, key, x, y, screen->frame_width,
-                                             TOOLKIT_MENU_ROW_HEIGHT, 8, selectable);
+                                             TOOLKIT_MENU_ROW_HEIGHT, 0, selectable);
     if (!frame)
         return 0;
-    if (!toolkit_menu_build_text(frame, key, row->label, script, ""))
+    uint32_t label_task = toolkit_menu_build_text(frame, key, row->label, script, "");
+    if (!label_task)
         return 0;
+    int slot = toolkit_menu_screen_slot(screen->screen_id);
+    if (slot >= 0 && row_index >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS) {
+        toolkit_menu_row_task[slot][row_index][0] = frame;
+        toolkit_menu_row_task[slot][row_index][1] = label_task;
+    }
     if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
         char get_script[64];
         char set_script[96];
@@ -890,6 +919,8 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
                                                 toggle_parameters, 2);
         toolkit_menu_task_changed(toggle);
         toolkit_menu_place_widget(toggle, screen->frame_x + screen->frame_width - 70, y + 4);
+        if (slot >= 0 && row_index >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS)
+            toolkit_menu_row_task[slot][row_index][2] = toggle;
     } else if (row->kind == TOOLKIT_MENU_ROW_LIST) {
         uint32_t list_parameters[7] = {
             toolkit_menu_expression_string("slide"),
@@ -919,6 +950,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         uint32_t input_box = toolkit_menu_task_new(frame, row->widget_id, "InputBox", key,
                                                    input_parameters, 6);
         toolkit_menu_task_changed(input_box);
+        toolkit_menu_hide_input_text(input_box);
         toolkit_menu_place_widget(input_box, screen->frame_x + 100, y + 3);
         if (row->identifier >= 0 && row->identifier < TOOLKIT_MENU_INPUT_COUNT) {
             char value_key[32];
@@ -974,7 +1006,7 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
         return 0;
     toolkit_menu_task_changed(screen_task);
     uint32_t container = toolkit_menu_build_frame(screen_task, "reversed container", x0, y0,
-                                                  width, height, 1, 0);
+                                                  width, height, 0, 0);
     if (!container)
         return 0;
     if (!toolkit_menu_build_rows(container, screen))
@@ -1201,11 +1233,16 @@ static void toolkit_menu_sync_input_value(int screen_id, int input_id)
     char value[64];
     value[0] = '\0';
     Guest_TaskNameRead(input, value, sizeof(value));
-    if (strcmp(value, toolkit_menu_input_value_shown[input_id]) == 0)
+    uint8_t editing = 0u;
+    Guest_MemoryReadU8(input + 0x195u, &editing);
+    char display[TOOLKIT_MENU_INPUT_VALUE_CHARS];
+    int blink = editing != 0u && ((win32_tick_count() / 500u) & 1u) == 0u;
+    snprintf(display, sizeof(display), "%s%s", value, blink ? "|" : "");
+    if (strcmp(display, toolkit_menu_input_value_shown[input_id]) == 0)
         return;
     snprintf(toolkit_menu_input_value_shown[input_id],
-             sizeof(toolkit_menu_input_value_shown[input_id]), "%s", value);
-    Guest_MemoryWriteString(node + 0x40u, 0x44u, value);
+             sizeof(toolkit_menu_input_value_shown[input_id]), "%s", display);
+    Guest_MemoryWriteString(node + 0x40u, 0x44u, display);
     toolkit_menu_task_changed(label);
 }
 
@@ -1344,6 +1381,29 @@ static void toolkit_menu_handle_pointer_click(uint32_t manager, int active, uint
     }
 }
 
+static int toolkit_menu_focused_toggle(int screen_id)
+{
+    if (!toolkit_menu_bound_manager)
+        return -1;
+    uint32_t focused = toolkit_menu_read_u32(toolkit_menu_bound_manager + 0x38u);
+    if (!focused)
+        return -1;
+    int slot = toolkit_menu_screen_slot(screen_id);
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
+    if (slot < 0 || !screen)
+        return -1;
+    for (int row_index = 0; row_index < screen->row_count && row_index < TOOLKIT_MENU_MAX_ROWS;
+         row_index++) {
+        const ToolkitMenuRow *row = &screen->rows[row_index];
+        if (row->kind != TOOLKIT_MENU_ROW_TOGGLE)
+            continue;
+        for (int task_index = 0; task_index < 3; task_index++)
+            if (toolkit_menu_row_task[slot][row_index][task_index] == focused)
+                return row->identifier;
+    }
+    return -1;
+}
+
 int toolkit_menu_handle_key(uint8_t dik, int down)
 {
     if (!down || !toolkit_enabled())
@@ -1360,6 +1420,13 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
         return 1;
     }
     if (ours) {
+        if (active == toolkit_menu_root_screen_id() && (dik == 0xCDu || dik == 0xCBu)) {
+            int toggle = toolkit_menu_focused_toggle(active);
+            if (toggle >= 0) {
+                toolkit_menu_set_toggle(toggle, dik == 0xCDu);
+                return 1;
+            }
+        }
         int menu_key = 0;
         if (dik == 0xD0u)
             menu_key = 0xfffffffc;
@@ -1468,8 +1535,40 @@ static void toolkit_menu_set_game_paused(int paused)
     }
 }
 
+static void toolkit_menu_publish_overlay(void)
+{
+    if (!toolkit_menu_overlay_active()) {
+        toolkit_menu_overlay_published_at = 0;
+        return;
+    }
+    if (toolkit_menu_game_paused())
+        return;
+    uint32_t now = win32_tick_count();
+    if (toolkit_menu_overlay_published_at != 0u &&
+        now - toolkit_menu_overlay_published_at < 1500u)
+        return;
+    toolkit_menu_overlay_published_at = now;
+    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
+    int line_count = toolkit_overlay_render((double)Flow_GetFps(), lines);
+    char text[TOOLKIT_OVERLAY_LINES * (TOOLKIT_OVERLAY_CHARS + 1) + 1];
+    size_t used = 0;
+    for (int index = 0; index < line_count; index++) {
+        size_t length = strlen(lines[index]);
+        if (used + length + 2u >= sizeof(text))
+            break;
+        if (used != 0u)
+            text[used++] = '\n';
+        memcpy(text + used, lines[index], length);
+        used += length;
+    }
+    text[used] = '\0';
+    if (used != 0u)
+        toolkit_status_message(text);
+}
+
 void toolkit_menu_tick(void)
 {
+    toolkit_menu_publish_overlay();
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {

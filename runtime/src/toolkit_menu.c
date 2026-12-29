@@ -12,6 +12,7 @@
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
+#include "runtime.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -36,6 +37,7 @@ static int toolkit_menu_teleport_axis_valid[3];
 static int toolkit_menu_weapon_id = 1;
 static int toolkit_menu_weapon_amount = 100;
 static double toolkit_menu_frame_rate;
+static int toolkit_menu_overlay_live;
 
 static void (*toolkit_menu_request_handler)(int screen_id);
 static void (*toolkit_menu_leave_handler)(void);
@@ -88,6 +90,7 @@ void toolkit_menu_reset(void)
     toolkit_menu_weapon_id = 1;
     toolkit_menu_weapon_amount = 100;
     toolkit_menu_frame_rate = 0.0;
+    toolkit_menu_overlay_live = 0;
     toolkit_menu_request_handler = NULL;
     toolkit_menu_leave_handler = NULL;
 }
@@ -217,6 +220,18 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled)
     return 1;
 }
 
+void toolkit_menu_overlay_toggle(void)
+{
+    toolkit_menu_overlay_live = !toolkit_menu_overlay_live;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: %s",
+                   toolkit_menu_overlay_live ? "shown" : "hidden");
+}
+
+int toolkit_menu_overlay_active(void)
+{
+    return toolkit_menu_overlay_live;
+}
+
 void toolkit_menu_set_teleport_target(double x, double y, double z)
 {
     toolkit_menu_teleport_x = x;
@@ -316,7 +331,8 @@ static void toolkit_menu_report_action(int action_id, int result)
                  result ? "every mod returned to stock" : "failed");
         break;
     case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
-        snprintf(feedback, sizeof(feedback), "Debug Overlay opened");
+        snprintf(feedback, sizeof(feedback), "Debug Overlay: %s",
+                 toolkit_menu_overlay_active() ? "ON" : "OFF");
         break;
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
         snprintf(feedback, sizeof(feedback), "Console opened");
@@ -362,12 +378,13 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
+        toolkit_menu_overlay_toggle();
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
     case TOOLKIT_MENU_ACTION_BACK: {
         int target = toolkit_menu_root_screen_id();
-        if (action_id == TOOLKIT_MENU_ACTION_OPEN_OVERLAY)
-            target = toolkit_menu_overlay_screen_id();
-        else if (action_id == TOOLKIT_MENU_ACTION_OPEN_CONSOLE)
+        if (action_id == TOOLKIT_MENU_ACTION_OPEN_CONSOLE)
             target = toolkit_menu_console_screen_id();
         if (toolkit_menu_request_handler)
             toolkit_menu_request_handler(target);
