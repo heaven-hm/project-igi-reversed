@@ -96,7 +96,6 @@ uint32_t win32_tick_count(void);   /* shim/src/kernel32.c */
 
 static void save_config(Ctx *c)
 {
-    (void)c;
     static uint32_t last_ms;
     uint32_t now = win32_tick_count();
     if (last_ms && now - last_ms < 2000u)
@@ -105,7 +104,11 @@ static void save_config(Ctx *c)
     const char *path = Guest_ConfigScriptPath();
     if (!path || strcmp(path, "LOCAL:config.qsc") != 0)
         return;   /* not the expected executable */
-    Config_Write(path);
+    uint32_t script_path = Guest_ConfigScriptAddress();
+    uint32_t function_address = src_symbol_address("Config_Write");
+    if (!script_path || !function_address)
+        return;
+    guest_call(c, function_address, 1, &script_path);
 }
 
 /* ---- idle time ------------------------------------------------------------

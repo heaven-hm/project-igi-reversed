@@ -193,10 +193,9 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
     frame.task_count = Task_GetCount();
     if (toolkit_player_valid && toolkit_player_entity) {
         double position_x = 0.0, position_y = 0.0, position_z = 0.0;
-        uint8_t body = 0u;
-        if (Guest_HumanPosition(toolkit_player_entity, &position_x, &position_y, &position_z) &&
-            Guest_HumanBody(toolkit_player_entity, &body)) {
+        if (Guest_HumanPosition(toolkit_player_entity, &position_x, &position_y, &position_z)) {
             uint32_t state = (uint32_t)Human_GetState((Human *)(uintptr_t)toolkit_player_entity);
+            uint8_t body = (uint8_t)Human_IsCrouching((Human *)(uintptr_t)toolkit_player_entity);
             frame.has_player = 1;
             frame.player_x = position_x * TOOLKIT_POSITION_SCALE;
             frame.player_y = position_y * TOOLKIT_POSITION_SCALE;

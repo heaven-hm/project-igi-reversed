@@ -159,11 +159,6 @@ int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
            Guest_MemoryReadF64(human + 0x30u, z);
 }
 
-int Guest_HumanBody(uint32_t human, uint8_t *body)
-{
-    return Guest_MemoryReadU8(human + 0x33du, body);
-}
-
 int Guest_HumanDamage(uint32_t human, float *damage)
 {
     return Guest_MemoryReadF32(human + 0x254u, damage);
@@ -200,6 +195,11 @@ const char *Guest_MenuFontName(int list_font)
 const char *Guest_ConfigScriptPath(void)
 {
     return (const char *)string_LOCAL_config_qsc_005362f4;
+}
+
+uint32_t Guest_ConfigScriptAddress(void)
+{
+    return (uint32_t)((const uint8_t *)string_LOCAL_config_qsc_005362f4 - g_mem);
 }
 
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size)
