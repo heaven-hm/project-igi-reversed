@@ -67,6 +67,44 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 
 static Ctx fake_context;
 static uint32_t scratch_next = 0x00400000u;
+static int fake_game_paused;
+
+int Task_GetCount(void)
+{
+    return (int)RD32(0x00567C58u);
+}
+
+void *Game_Get(void)
+{
+    return (void *)(uintptr_t)RD32(0x0057BABCu);
+}
+
+int Game_IsPaused(void)
+{
+    return fake_game_paused;
+}
+
+void Game_SetPaused(int paused)
+{
+    fake_game_paused = paused;
+}
+
+void MenuManager_Run(void *menu_manager)
+{
+    (void)menu_manager;
+}
+
+uint32_t Mem_Alloc(int32_t size, int32_t align)
+{
+    return scratch_alloc_permanent((uint32_t)size, (uint32_t)align);
+}
+
+void MenuScreen_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BC04u); }
+void MenuFrame_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BC10u); }
+void MenuText_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBF4u); }
+void ToggleBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBD0u); }
+void ListBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBDCu); }
+void InputBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBC4u); }
 
 Ctx *rt_current_ctx(void)
 {
@@ -498,7 +536,7 @@ int main(int argc, char **argv)
           "leave wrapper passes the in-game screen and idle reason to MenuManager_LeaveMenus");
 
     /* 7. Dynamic lists: overlay lines and console scrollback. */
-    WR32(TOOLKIT_TASK_COUNT_ADDRESS, 77u);
+    WR32(0x00567C58u, 77u);
     toolkit_menu_set_frame_rate(60.0);
     collected_count = 0;
     int overlay_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_OVERLAY, collect_line, NULL);
@@ -554,6 +592,7 @@ def test_toolkit_menu_model_and_bridge(tmp_path: Path) -> None:
             str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
             str(ROOT / "runtime" / "src" / "toolkit_console.c"),
             str(ROOT / "runtime" / "src" / "toolkit.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

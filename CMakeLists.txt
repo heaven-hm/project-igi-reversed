@@ -145,7 +145,7 @@ file(GLOB RUNTIME_SOURCES CONFIGURE_DEPENDS runtime/src/*.c)
 file(GLOB SHIM_SOURCES CONFIGURE_DEPENDS shim/src/*.c)
 
 # ---- the igi1 executable (igi1.exe on Windows, igi1.app on macOS) --------
-add_executable(igi1 ${RUNTIME_SOURCES} ${SHIM_SOURCES} "${GEN_DIR}/src_dispatch.c")
+add_executable(igi1 ${RUNTIME_SOURCES} ${SHIM_SOURCES} "${CMAKE_SOURCE_DIR}/src/toolkit_guest.c" "${GEN_DIR}/src_dispatch.c")
 target_include_directories(igi1 PRIVATE runtime/include shim/include "${GEN_DIR}")
 target_compile_options(igi1 PRIVATE -Wall -Wextra ${IGI_COMMON_FLAGS})
 target_compile_definitions(igi1 PRIVATE IGI_PORT_VERSION="${IGI_PORT_VERSION}")
