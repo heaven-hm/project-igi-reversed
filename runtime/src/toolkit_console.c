@@ -562,7 +562,12 @@ int toolkit_console_submit_line(const char *line)
     snprintf(toolkit_console_history[toolkit_console_history_count],
              sizeof(toolkit_console_history[0]), "%s", command);
     toolkit_console_history_count++;
-    return toolkit_console_execute(command);
+    int result = toolkit_console_execute(command);
+    char feedback[TOOLKIT_CONSOLE_INPUT_CHARS + 64];
+    snprintf(feedback, sizeof(feedback), "Console:\n\n%s\n\n%s", command,
+             result < 0 ? "FAILED" : "OK");
+    toolkit_status_message(feedback);
+    return result;
 }
 
 static void toolkit_console_prompt_submit(void)

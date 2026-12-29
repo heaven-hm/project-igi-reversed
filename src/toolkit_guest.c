@@ -2,6 +2,7 @@
 #include "toolkit_guest.h"
 
 #include "core/core.h"
+#include "menu/menu.h"
 #include "globals.h"
 
 #include <string.h>
@@ -152,6 +153,13 @@ int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text)
     return 1;
 }
 
+int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
+{
+    return Guest_MemoryReadF64(human + 0x20u, x) &&
+           Guest_MemoryReadF64(human + 0x28u, y) &&
+           Guest_MemoryReadF64(human + 0x30u, z);
+}
+
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state)
 {
     return Guest_MemoryReadU32(manager + 0x20u, screen) &&
@@ -183,6 +191,16 @@ const char *Guest_MenuFontName(int list_font)
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size)
 {
     return Guest_MemoryReadString(task + 0x54u, out, size);
+}
+
+void Guest_ListBoxTarget(uint32_t list_box)
+{
+    globalData_0057bbd8 = list_box;
+}
+
+int Guest_TaskNameWrite(uint32_t task, const char *text)
+{
+    return Guest_MemoryWriteString(task + 0x54u, 0x100u, text ? text : "");
 }
 
 int Guest_TaskNameClear(uint32_t task)

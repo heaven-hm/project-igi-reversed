@@ -91,6 +91,9 @@ static void scripted_mouse_button(int button, int down)
     static const uint32_t up_msg[3] = { 0x0202u, 0x0205u, 0x0208u };
     uint32_t lparam = ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu);
     g_mouse.buttons[button] = down ? 0x80u : 0u;
+    toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
+    if (button == 0)
+        toolkit_menu_pointer_button(down);
     user32_post_message(down ? down_msg[button] : up_msg[button], 0, lparam);
 }
 
@@ -198,6 +201,7 @@ void platform_scripted_input(void)
                 g_mouse.dy += v;
                 g_mouse.y += v;
             }
+            toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
             user32_post_message(0x0200, 0, ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu));
             script = end ? end + 1 : NULL;
             continue;

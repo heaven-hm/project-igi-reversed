@@ -62,6 +62,11 @@ void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
     (void)cat; (void)sev; (void)fmt;
 }
 
+void toolkit_status_message(const char *text)
+{
+    (void)text;
+}
+
 /* toolkit_menu.c links the list fillers and console submit; this fixture only
  * drives the menu model, the console module has its own harness. */
 int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS])

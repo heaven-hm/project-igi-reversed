@@ -90,6 +90,15 @@ def prepare_smoke_ini(source: Path, destination: Path, menu_key: str) -> None:
     parser.set("toolkit", "console", "true")
     parser.set("toolkit", "console_file", "")
     parser.set("toolkit", "overlay", "false")
+    if not parser.has_section("logging"):
+        parser.add_section("logging")
+    parser.set("logging", "enabled", "true")
+    parser.set("logging", "level", "info")
+    for key in ("native_calls", "guest_calls", "dispatch", "rendering",
+                "render", "resources", "memory", "audio", "player", "movement",
+                "physics", "collision", "animation", "native_methods"):
+        parser.set("logging", key, "false")
+    parser.set("logging", "log_delay", "10")
     with destination.open("w") as handle:
         parser.write(handle)
 
@@ -106,6 +115,8 @@ def _focus_step(plan: list[dict], key: str, count: int) -> None:
 
 def _submit_input(plan: list[dict], text: str, toggle_key: str) -> None:
     _key(plan, "return", wait=0.6)
+    for _ in range(20):
+        _key(plan, "backspace", wait=0.05, hold=0.05)
     plan.append({"type": "text", "value": text})
     plan.append({"type": "wait", "seconds": 0.3})
     _key(plan, toggle_key, wait=0.7)

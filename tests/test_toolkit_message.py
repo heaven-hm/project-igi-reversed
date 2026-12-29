@@ -52,15 +52,33 @@ static int last_warning;
 static char last_title[64];
 static char last_text[512];
 
-Ctx *rt_current_ctx(void) { return NULL; }
+static uint32_t status_call_address;
+static int status_call_arguments;
+static uint32_t status_call_argument0;
+static char last_guest_text[256];
+
+static Ctx fake_context;
+Ctx *rt_current_ctx(void) { return &fake_context; }
 uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
                     const uint32_t *arguments)
 {
-    (void)context; (void)function_address; (void)argument_count; (void)arguments;
+    (void)context;
+    status_call_address = function_address;
+    status_call_arguments = argument_count;
+    status_call_argument0 = (arguments && argument_count > 0) ? arguments[0] : 0;
     return 0;
 }
-uint32_t scratch_strdup_permanent(const char *text) { (void)text; return 0; }
-uint32_t src_symbol_address(const char *function_name) { (void)function_name; return 0; }
+uint32_t scratch_strdup_permanent(const char *text)
+{
+    snprintf(last_guest_text, sizeof(last_guest_text), "%s", text ? text : "");
+    return 0x00100000u;
+}
+uint32_t src_symbol_address(const char *function_name)
+{
+    if (function_name && strcmp(function_name, "App_MessageBox") == 0)
+        return 0x004988D0u;
+    return 0;
+}
 
 int platform_message_box(const char *title, const char *text, int warning)
 {
@@ -105,6 +123,14 @@ int main(void)
     if (!strstr(log_output, "toolkit-message: warning box") ||
         !strstr(log_output, "toolkit-message: error box")) {
         printf("FAIL: log markers missing\n--- log ---\n%s\n", log_output);
+        failures++;
+    }
+    g_rt_config.toolkit_enabled = 1;
+    status_call_address = 0;
+    toolkit_status_message("God Mode: ON");
+    if (status_call_address != 0x004988D0u || status_call_arguments != 1 ||
+        status_call_argument0 != 0x00100000u || strcmp(last_guest_text, "God Mode: ON") != 0) {
+        printf("FAIL: status feedback did not call the recovered App_MessageBox native\n");
         failures++;
     }
     if (failures) {
