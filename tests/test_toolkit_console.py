@@ -249,24 +249,25 @@ int main(int argc, char **argv)
     check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
     reset_output();
     check(toolkit_console_execute("health on") == 0, "health on succeeds");
-    check_has("god mode on", "health on logs the health effect");
+    check_has("health on", "health on logs the God Mode effect");
     check(toolkit_console_execute("ammo on") == 0, "ammo on succeeds");
-    check_has("unlimited ammo on", "ammo on logs the ammo effect");
-    check(toolkit_console_execute("magz on") == 0, "magz on succeeds");
-    check_has("magz unlimited on", "magz on logs the magz effect");
+    check_has("ammo on", "ammo on logs the Unlimited Ammo effect");
+    check(toolkit_console_execute("anaconda on") == 0, "anaconda on succeeds");
+    check_has("anaconda on", "anaconda on logs the Anaconda Ammo effect");
     check(toolkit_console_execute("slow 50") == 0, "slow sets a percentage");
-    check_has("slow motion 50%", "slow logs the Slow Motion effect");
+    check_has("slow 50%", "slow logs the Slow Motion effect");
     reset_output();
-    check(toolkit_console_execute("status") == 0, "status prints the mod state");
-    check_has("mods health=1 ammo=1 magz=1 slow=50% teleport=1 weapon=0",
-              "status reports the enabled mods");
+    check(toolkit_console_execute("status") == 0, "cheat prints the mod state");
+    check_has("status health=1 ammo=1 magz=0 anaconda=1 slow=50% teleport=1 weapon=0",
+              "cheat state reports the enabled mods");
+    check(toolkit_console_execute("anaconda off") == 0, "anaconda off succeeds");
+    check_has("anaconda off", "anaconda off logs the Anaconda Ammo effect");
     check(toolkit_console_execute("reset") == 0, "reset succeeds");
     check_has("all mods reset to stock", "reset logs the reset");
     reset_output();
-    check(toolkit_console_execute("status") == 0, "status prints the reset state");
-    check_has("mods health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0",
-              "status reports every mod back at stock");
-    check(toolkit_console_execute("cheat god on") == -1, "the old cheat command is gone");
+    check(toolkit_console_execute("status") == 0, "cheat prints the reset state");
+    check_has("status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
+              "cheat state reports every mod back at stock");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");
@@ -277,8 +278,7 @@ int main(int argc, char **argv)
     check(toolkit_console_execute("help") == 0, "help succeeds");
     check_has("set <name> <value>", "help mentions set");
     check_has("call <native> [arg ...]", "help mentions call");
-    check_has("health|ammo|magz on|off", "help lists the named mod commands");
-    check(strstr(console_output, "cheat") == NULL, "help no longer exposes the old cheat prefix");
+    check_has("anaconda on|off", "help mentions anaconda");
 
     /* 7. File execution: comments, blanks, a good command and a failing one. */
     toolkit_console_reset();

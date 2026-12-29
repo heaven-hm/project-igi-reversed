@@ -50,7 +50,8 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_TOGGLE_MAGZ 3
 #define TOOLKIT_MENU_TOGGLE_OVERLAY 4
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
-#define TOOLKIT_MENU_TOGGLE_COUNT 6
+#define TOOLKIT_MENU_TOGGLE_ANACONDA 6
+#define TOOLKIT_MENU_TOGGLE_COUNT 7
 /* The row is shown as Health; the flag stays the original god-mode gate. */
 #define TOOLKIT_MENU_TOGGLE_HEALTH TOOLKIT_MENU_TOGGLE_GOD
 

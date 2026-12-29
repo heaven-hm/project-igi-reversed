@@ -4,6 +4,8 @@
  * the runtime only owns the flags:
  *   - god mode is the branch in HumanPlayer_CheckDeath (src/human);
  *   - unlimited ammo is the branch in HumanPlayer_WeaponPlaceRun/ReleaseRun;
+ *   - the Anaconda ammo pool fix is the branch in Gun_ParamChangedHandler
+ *     (src/weapon);
  *   - teleport and the weapon spawner are branches in HumanPlayer_Update;
  *   - slow motion is the scaling in Timer_GetMs (src/qtask).
  *
@@ -30,6 +32,8 @@ int toolkit_cheat_ammo(int enabled);
 int toolkit_cheat_ammo_enabled(void);
 int toolkit_cheat_magz(int enabled);
 int toolkit_cheat_magz_enabled(void);
+int toolkit_cheat_anaconda(int enabled);
+int toolkit_cheat_anaconda_enabled(void);
 /* Arms a teleport; applied to the player on the next observed frame. */
 int toolkit_cheat_teleport(double x, double y, double z);
 int toolkit_cheat_teleport_pending(void);

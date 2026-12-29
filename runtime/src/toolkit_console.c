@@ -170,9 +170,10 @@ static void toolkit_console_help(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: set <name> <value> | get <name>");
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: health|ammo|magz on|off | slow <percent>|off | status | reset | "
-                   "teleport <x> <y> <z> | weapon <id> [amount] | call <native> [arg ...] | "
-                   "warn <text> | error <text> | help");
+                   "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
+                   "magz on|off | anaconda on|off | slow <percent> | reset | status | "
+                   "teleport <x> <y> <z> | weapon <id> [amount] | "
+                   "warn <text> | error <text> | spawn (stub) | help");
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -295,8 +296,20 @@ static int toolkit_console_toggle(const char *text)
     return -1;
 }
 
-static int toolkit_console_toggle_mod(const char *name, int (*setter)(int), int token_count,
-                                       char **tokens)
+static int toolkit_console_state(void)
+{
+    toolkit_console_note(RT_LOG_INFO,
+                   "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
+                   "slow=%d%% teleport=%d weapon=%d",
+                   toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
+                   toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
+                   toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
+                   toolkit_cheat_weapon_pending());
+    return 0;
+}
+
+static int toolkit_console_toggle_mod(int token_count, char **tokens, const char *name,
+                                      int (*setter)(int), int (*getter)(void))
 {
     int toggle = token_count == 2 ? toolkit_console_toggle(tokens[1]) : -1;
     if (toggle < 0) {
@@ -304,6 +317,8 @@ static int toolkit_console_toggle_mod(const char *name, int (*setter)(int), int 
         return -1;
     }
     setter(toggle);
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %s", name,
+                         getter() ? "on" : "off");
     return 0;
 }
 
@@ -311,6 +326,7 @@ static int toolkit_console_slow(int token_count, char **tokens)
 {
     if (token_count == 2 && toolkit_console_ieq(tokens[1], "off")) {
         toolkit_cheat_slow(100);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: slow off");
         return 0;
     }
     int64_t percent = 0;
@@ -321,16 +337,8 @@ static int toolkit_console_slow(int token_count, char **tokens)
         return -1;
     }
     toolkit_cheat_slow((int)percent);
-    return 0;
-}
-
-static int toolkit_console_status(void)
-{
-    toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: mods health=%d ammo=%d magz=%d slow=%d%% teleport=%d weapon=%d",
-                   toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
-                   toolkit_cheat_magz_enabled(), toolkit_cheat_slow_percent(),
-                   toolkit_cheat_teleport_pending(), toolkit_cheat_weapon_pending());
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: slow %d%%",
+                   toolkit_cheat_slow_percent());
     return 0;
 }
 
@@ -423,18 +431,23 @@ int toolkit_console_execute(const char *line)
         return -1;
     }
     if (toolkit_console_ieq(command, "health"))
-        return toolkit_console_toggle_mod("health", toolkit_cheat_god, token_count, tokens);
+        return toolkit_console_toggle_mod(token_count, tokens, "health", toolkit_cheat_god,
+                                          toolkit_cheat_god_enabled);
     if (toolkit_console_ieq(command, "ammo"))
-        return toolkit_console_toggle_mod("ammo", toolkit_cheat_ammo, token_count, tokens);
+        return toolkit_console_toggle_mod(token_count, tokens, "ammo", toolkit_cheat_ammo,
+                                          toolkit_cheat_ammo_enabled);
     if (toolkit_console_ieq(command, "magz"))
-        return toolkit_console_toggle_mod("magz", toolkit_cheat_magz, token_count, tokens);
+        return toolkit_console_toggle_mod(token_count, tokens, "magz", toolkit_cheat_magz,
+                                          toolkit_cheat_magz_enabled);
+    if (toolkit_console_ieq(command, "anaconda"))
+        return toolkit_console_toggle_mod(token_count, tokens, "anaconda",
+                                          toolkit_cheat_anaconda,
+                                          toolkit_cheat_anaconda_enabled);
     if (toolkit_console_ieq(command, "slow"))
         return toolkit_console_slow(token_count, tokens);
     if (toolkit_console_ieq(command, "status"))
-        return toolkit_console_status();
+        return toolkit_console_state();
     if (toolkit_console_ieq(command, "reset")) {
-        /* Back to stock: every mod flag off and the clock at 100%, so a slowed
-         * or altered game is recoverable from the prompt. */
         toolkit_cheats_reset();
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
         return 0;

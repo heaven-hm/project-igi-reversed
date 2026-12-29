@@ -9,6 +9,7 @@
 static int toolkit_god_mode;
 static int toolkit_ammo_cheat;
 static int toolkit_magz_cheat;
+static int toolkit_anaconda_ammo_fix;
 
 static int toolkit_teleport_armed;
 static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
@@ -24,6 +25,7 @@ void toolkit_cheats_reset(void)
     toolkit_god_mode = 0;
     toolkit_ammo_cheat = 0;
     toolkit_magz_cheat = 0;
+    toolkit_anaconda_ammo_fix = 0;
     toolkit_teleport_armed = 0;
     toolkit_slow_percent = 100;
     toolkit_weapon_armed = 0;
@@ -32,7 +34,7 @@ void toolkit_cheats_reset(void)
 int toolkit_cheat_god(int enabled)
 {
     toolkit_god_mode = enabled != 0;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: god mode %s",
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: health %s",
                    toolkit_god_mode ? "on" : "off");
     return toolkit_god_mode;
 }
@@ -48,7 +50,7 @@ int toolkit_cheat_ammo(int enabled)
      * (src/human/HumanPlayer_WeaponReleaseRun.c, HumanPlayer_WeaponPlaceRun.c):
      * they pass the flag to Weapon_UseAmmo and keep the weapon when it is on. */
     toolkit_ammo_cheat = enabled != 0;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: unlimited ammo %s",
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: ammo %s",
                    toolkit_ammo_cheat ? "on" : "off");
     return toolkit_ammo_cheat;
 }
@@ -63,7 +65,7 @@ int toolkit_cheat_magz(int enabled)
     /* The unlimited-magazines branch lives in Gun_FireHandler (src/weapon): the
      * clip counter at +0x144 is not decremented while this gate is on. */
     toolkit_magz_cheat = enabled != 0;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: magz unlimited %s",
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: magz %s",
                    toolkit_magz_cheat ? "on" : "off");
     return toolkit_magz_cheat;
 }
@@ -71,6 +73,22 @@ int toolkit_cheat_magz(int enabled)
 int toolkit_cheat_magz_enabled(void)
 {
     return toolkit_magz_cheat;
+}
+
+int toolkit_cheat_anaconda(int enabled)
+{
+    /* The Anaconda pool selection lives in Gun_ParamChangedHandler (src/weapon):
+     * the Colt Anaconda resolves its ammo type by the .44 magnum calibre
+     * instead of the retail .357 record it shares with the Desert Eagle. */
+    toolkit_anaconda_ammo_fix = enabled != 0;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: anaconda %s",
+                   toolkit_anaconda_ammo_fix ? "on" : "off");
+    return toolkit_anaconda_ammo_fix;
+}
+
+int toolkit_cheat_anaconda_enabled(void)
+{
+    return toolkit_anaconda_ammo_fix;
 }
 
 int toolkit_cheat_teleport(double x, double y, double z)
@@ -165,22 +183,7 @@ uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 
 void toolkit_cheats_note_player(uint32_t human)
 {
-    if (!human)
-        return;
-    if (toolkit_god_mode) {
-        /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human).
-         * This note polls the player every frame, so report only when the
-         * entity or its dead state changes instead of flooding the log. */
-        static uint32_t reported_human;
-        static int reported_dead = -1;
-        int state = Human_GetState((Human *)(uintptr_t)human);
-        int dead = (int)Human_IsDead((int32_t)human);
-        if (reported_human != human || reported_dead != dead) {
-            reported_human = human;
-            reported_dead = dead;
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                           "toolkit-cheat: god mode sees state %d dead %d at entity %08X",
-                           state, dead, human);
-        }
-    }
+    /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human). */
+    (void)human;
 }
+

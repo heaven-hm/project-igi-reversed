@@ -157,12 +157,12 @@ int main(void)
 
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
-        "Health", "Ammo", "Magz", "Slow Motion", "Teleport",
+        "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
     };
-    for (int index = 0; index < 15; index++) {
+    for (int index = 0; index < 16; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -188,6 +188,13 @@ int main(void)
           "Magz row enables the igi_magz_unlimited gate");
     check(click_row(root, "Magz") == 1 && igi_magz_unlimited() == 0,
           "Magz row disables the igi_magz_unlimited gate");
+
+    /* Clicking Anaconda Ammo flips the gate the ammo-pool mapping reads. */
+    check(igi_anaconda_ammo_fix() == 0, "Anaconda ammo fix starts off");
+    check(click_row(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 1,
+          "Anaconda Ammo row enables the igi_anaconda_ammo_fix gate");
+    check(click_row(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 0,
+          "Anaconda Ammo row disables the igi_anaconda_ammo_fix gate");
 
     /* The Slow Motion % row accepts any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");
@@ -236,11 +243,13 @@ int main(void)
     /* Reset All returns every gate to stock. */
     click_row(root, "Health");
     click_row(root, "Ammo");
+    click_row(root, "Anaconda Ammo");
     toolkit_menu_set_slow_percent(50);
     click_row(root, "Add Weapon");
     check(click_row(root, "Reset All") == 1, "Reset All row runs");
     check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
-              igi_slow_ms(1000u) == 1000u && toolkit_cheat_weapon_pending() == 0 &&
+              igi_anaconda_ammo_fix() == 0 && igi_slow_ms(1000u) == 1000u &&
+              toolkit_cheat_weapon_pending() == 0 &&
               igi_teleport_take(&x, &y, &z) == 0,
           "Reset All clears every gate the recovered bodies read");
 

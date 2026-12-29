@@ -155,6 +155,5 @@ void toolkit_status_message(const char *text)
         return;
     uint32_t arguments[4] = { owner, text_buffer, portrait, sound };
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-status: %s", message);
-    toolkit_status_message_clear();
     guest_call(context, address, 4, arguments);
 }
