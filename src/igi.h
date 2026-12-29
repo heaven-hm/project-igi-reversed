@@ -302,11 +302,22 @@ static inline int igi_teleport_take(double *x, double *y, double *z) {
     return IGI_GATE_PRESENT(toolkit_cheat_teleport_take) &&
            toolkit_cheat_teleport_take(x, y, z);
 }
+/* Report a teleport the recovered body applied, so the runtime can log it. */
+extern void toolkit_cheat_note_teleport(double x, double y, double z) IGI_GATE_WEAK;
+static inline void igi_note_teleport_applied(double x, double y, double z) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_teleport))
+        toolkit_cheat_note_teleport(x, y, z);
+}
 /* Weapon grant: 1 when a weapon/ammo grant is armed; writes the id and amount. */
 extern int toolkit_cheat_weapon_take(int *weapon_id, int *amount) IGI_GATE_WEAK;
 static inline int igi_weapon_take(int *weapon_id, int *amount) {
     return IGI_GATE_PRESENT(toolkit_cheat_weapon_take) &&
            toolkit_cheat_weapon_take(weapon_id, amount);
+}
+extern void toolkit_cheat_note_weapon(int weapon_id, int amount, int equipped) IGI_GATE_WEAK;
+static inline void igi_note_weapon_applied(int weapon_id, int amount, int equipped) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon))
+        toolkit_cheat_note_weapon(weapon_id, amount, equipped);
 }
 /* Slow motion: the tick body scales the elapsed milliseconds through the
  * toolkit's clamp (at least 1 ms so the clock always advances). */

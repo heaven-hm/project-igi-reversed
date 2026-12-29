@@ -71,9 +71,6 @@ static uint32_t toolkit_menu_screen_titles[3];
 static uint32_t toolkit_menu_resource_nodes[64];
 static int toolkit_menu_resource_node_count;
 static int toolkit_menu_cleanup_pending;
-static uint32_t toolkit_menu_overlay_task;
-static uint32_t toolkit_menu_overlay_shown_at;
-static int toolkit_menu_overlay_shown_mode = -1;
 static void toolkit_menu_cleanup(uint32_t manager);
 static int toolkit_menu_screen_ids_chosen;
 static int toolkit_menu_widget_ids_chosen;
@@ -1525,9 +1522,6 @@ static void toolkit_menu_cleanup(uint32_t manager)
         }
     }
     toolkit_menu_resource_node_count = 0;
-    toolkit_menu_overlay_task = 0;
-    toolkit_menu_overlay_shown_mode = -1;
-    toolkit_menu_overlay_shown_at = 0;
     toolkit_menu_script_ready = 0;
     toolkit_menu_bound_manager = 0;
     toolkit_menu_last_screen = 0;
@@ -1574,6 +1568,41 @@ static int toolkit_menu_valid_list_box(uint32_t list_box)
     return 1;
 }
 
+static void toolkit_menu_resolve_weapon_ids(void)
+{
+    static const char *const names[12] = {
+        "WEAPON_ID_KNIFE", "WEAPON_ID_GLOCK", "WEAPON_ID_MP5SD", "WEAPON_ID_M16A2",
+        "WEAPON_ID_DRAGUNOV", "WEAPON_ID_SPAS12", "WEAPON_ID_RPG18", "WEAPON_ID_GRENADE",
+        "WEAPON_ID_FLASHBANG", "WEAPON_ID_PROXIMITYMINE", "WEAPON_ID_MEDIPACK",
+        "WEAPON_ID_BINOCULARS"
+    };
+    static int logged;
+    if (!src_symbol_address("Script_EvalConst"))
+        return;
+    int ids[12];
+    int resolved = 0;
+    for (int index = 0; index < 12; index++) {
+        uint32_t text = scratch_strdup_permanent(names[index]);
+        uint32_t arguments[1] = { text };
+        ids[index] = (int)toolkit_menu_call_symbol("Script_EvalConst", 1, arguments);
+        if (ids[index] > 0)
+            resolved++;
+        else
+            ids[index] = 0;
+    }
+    if (resolved > 0) {
+        toolkit_menu_set_weapon_ids(ids, 12);
+        if (!toolkit_menu_selected_weapon_id() || toolkit_menu_selected_weapon_id() == 1)
+            toolkit_menu_set_weapon_grant(ids[0], toolkit_menu_selected_weapon_amount());
+    }
+    if (!logged && resolved > 0) {
+        logged = 1;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-menu: weapon ids resolved %d knife=%d glock=%d m16=%d",
+                       resolved, ids[0], ids[1], ids[3]);
+    }
+}
+
 static void toolkit_menu_refresh_lists(int screen_id, int include_static)
 {
     ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
@@ -1584,6 +1613,8 @@ static void toolkit_menu_refresh_lists(int screen_id, int include_static)
             continue;
         if (!include_static && screen->rows[index].identifier == TOOLKIT_MENU_LIST_WEAPONS)
             continue;
+        if (screen->rows[index].identifier == TOOLKIT_MENU_LIST_WEAPONS)
+            toolkit_menu_resolve_weapon_ids();
         uint32_t list_box = toolkit_menu_task_by_id(screen->rows[index].widget_id);
         if (!toolkit_menu_valid_list_box(list_box))
             continue;
@@ -1992,73 +2023,10 @@ static void toolkit_menu_apply_layout(int screen_id)
     }
 }
 
-/* The Debug Overlay is a persistent HUD message owned by the game's own
- * StatusMessage natives: StatusMessageShow creates the task, the game's
- * StatusMessageScreen draws it, and the text-only mode is the recovered
- * plain-line flag (+0x1c6).  The message is refreshed before its timer runs
- * out and cleared when the overlay is toggled off. */
-static void toolkit_menu_overlay_service(void)
-{
-    if (!toolkit_enabled() || !Guest_MemoryAvailable())
-        return;
-    if (!toolkit_menu_overlay_active()) {
-        if (toolkit_menu_overlay_task) {
-            toolkit_status_message_clear();
-            toolkit_menu_overlay_task = 0;
-            toolkit_menu_overlay_shown_mode = -1;
-            toolkit_menu_overlay_shown_at = 0;
-        }
-        return;
-    }
-    uint32_t now = win32_tick_count();
-    int mode = toolkit_menu_overlay_mode();
-    if (toolkit_menu_overlay_task && mode == toolkit_menu_overlay_shown_mode &&
-        now >= toolkit_menu_overlay_shown_at && now - toolkit_menu_overlay_shown_at < 2200u)
-        return;
-    uint32_t address = src_symbol_address("StatusMessageShow");
-    Ctx *context = rt_current_ctx();
-    if (!address || !context)
-        return;
-    int fps = Flow_GetFps();
-    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
-    toolkit_overlay_render(fps >= 0 ? (double)fps : 0.0, lines);
-    char text[384];
-    snprintf(text, sizeof(text), "%s  %s\n%s  %s\n%s  %s  %s", lines[0], lines[1], lines[2],
-             lines[3], lines[4], lines[5], lines[6]);
-    static uint32_t work;
-    static uint32_t empty;
-    if (!work) {
-        work = scratch_alloc_permanent(384u, 1);
-        empty = scratch_strdup_permanent("");
-    }
-    if (!work || !empty || !Guest_MemoryWriteString(work, 384u, text))
-        return;
-    uint32_t owner = src_symbol_address("Level_GetDynamic")
-                         ? guest_call(context, src_symbol_address("Level_GetDynamic"), 0, NULL)
-                         : 0u;
-    if (!owner)
-        owner = Guest_GameRoot();
-    if (!owner)
-        return;
-    toolkit_status_message_clear();
-    uint32_t arguments[4] = { owner, work, empty, empty };
-    uint32_t task = guest_call(context, address, 4, arguments);
-    if (task) {
-        /* Text-only HUD line (plain draw, no box); a longer lifetime keeps the
-         * overlay up between refreshes. */
-        Guest_MemoryWriteU8(task + 0x1c6u, mode ? 0u : 1u);
-        Guest_MemoryWriteU32(task + 0x1d8u, 0x41200000u);
-    }
-    toolkit_menu_overlay_task = task;
-    toolkit_menu_overlay_shown_mode = mode;
-    toolkit_menu_overlay_shown_at = now;
-}
-
 void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
-    toolkit_menu_overlay_service();
     if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
         uint32_t stale_manager = toolkit_menu_bound_manager;

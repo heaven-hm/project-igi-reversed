@@ -116,9 +116,9 @@ EOF
 write_mod_commands() {
     local target="$1"
     cat > "$target" <<'EOF'
-cheat god on
-cheat ammo on
-cheat slow off
+health on
+ammo on
+slow off
 EOF
 }
 
@@ -145,7 +145,7 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 
 | Key | Action |
 | --- | --- |
-| F8 | Open/close the Reversed Mods menu: Health, Ammo, Magz, Slow Motion, Teleport, Weapon, Debug Overlay, Console, Resume |
+| F8 | Open/close the Reversed Mods menu: Health, Ammo, Magz, Slow Motion, Teleport, Add Weapon, Debug Overlay, Console, Resume |
 | F9 | Toggle the debug overlay |
 | F10 | Re-run \`igi-mods-commands.txt\` |
 | F12 | Save a screenshot to \`screenshots/\` (the folder is created on demand) |
@@ -156,10 +156,12 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 | Command | Effect |
 | --- | --- |
 | \`help\` | List the commands |
-| \`cheat god on\|off\` | God mode |
-| \`cheat ammo on\|off\` | Unlimited ammo |
-| \`cheat slow <25..100>\|off\` | Slow motion percentage (off = 100%) |
-| \`cheat reset\` (or \`cheat off\`) | Reset every mod to stock |
+| \`health on\|off\` | Health (god mode) |
+| \`ammo on\|off\` | Unlimited ammo |
+| \`magz on\|off\` | Unlimited magazines |
+| \`slow <1..100>\|off\` | Slow motion percentage (off = 100%) |
+| \`status\` | Show the current mod state |
+| \`reset\` | Reset every mod to stock |
 | \`teleport <x> <y> <z>\` | Teleport the player to world coordinates |
 | \`weapon <id> [amount]\` | Grant a weapon/ammo id to the player |
 | \`warn <text>\` | Show a warning message box through the game's \`Warning_Show\` |

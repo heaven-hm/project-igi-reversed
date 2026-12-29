@@ -159,7 +159,7 @@ int main(void)
     static const char *const labels[] = {
         "Health", "Ammo", "Magz", "Slow Motion", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
-        "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
+        "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
     };
     for (int index = 0; index < 15; index++) {
@@ -228,16 +228,16 @@ int main(void)
     check(x == 40.5 && y == 12.0 && z == -8.25,
           "the teleport take carries the coordinate set from the menu");
 
-    /* Give Weapon arms the player grant. */
+    /* Add Weapon arms the player grant. */
     check(toolkit_cheat_weapon_pending() == 0, "no weapon grant is pending at start");
-    check(click_row(root, "Give Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
-          "Give Weapon row arms the grant");
+    check(click_row(root, "Add Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Add Weapon row arms the grant");
 
     /* Reset All returns every gate to stock. */
     click_row(root, "Health");
     click_row(root, "Ammo");
     toolkit_menu_set_slow_percent(50);
-    click_row(root, "Give Weapon");
+    click_row(root, "Add Weapon");
     check(click_row(root, "Reset All") == 1, "Reset All row runs");
     check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
               igi_slow_ms(1000u) == 1000u && toolkit_cheat_weapon_pending() == 0 &&

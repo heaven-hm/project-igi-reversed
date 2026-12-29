@@ -159,6 +159,8 @@ int toolkit_menu_set_teleport_text(const char *text);
 /* One teleport axis (0 = X, 1 = Y, 2 = Z) from its InputBox row. */
 int toolkit_menu_set_teleport_axis_text(int axis, const char *text);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
+/* Replace the weapon list ids with the game's resolved WEAPON_ID constants. */
+void toolkit_menu_set_weapon_ids(const int *ids, int count);
 /* Step the Slow Motion row through 100 -> 75 -> 50 -> 25 -> 100. Returns the
  * percentage now stored in the toolkit gate (read by igi_slow_ms). */
 int toolkit_menu_cycle_slow_motion(void);
@@ -166,7 +168,7 @@ int toolkit_menu_cycle_slow_motion(void);
 int toolkit_menu_set_slow_percent(int percent);
 /* Move the Slow Motion strip by delta percent, clamped to 1..100. */
 int toolkit_menu_step_slow_motion(int delta);
-/* Current weapon choice used by the Give Weapon row. */
+/* Current weapon choice used by the Add Weapon row. */
 int toolkit_menu_selected_weapon_id(void);
 int toolkit_menu_selected_weapon_amount(void);
 /* Reset every mod to stock: gates off, 100% clock, no armed grant. */

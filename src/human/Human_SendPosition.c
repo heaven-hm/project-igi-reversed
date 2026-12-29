@@ -33,6 +33,19 @@ void Human_SendPosition(Human * human2)
   int32_t task_count;
   int32_t element;
 
+  /* Reversed Mods: teleport.  HumanPlayer_Update is a guest body, so apply
+   * the armed target here, in the active body that sends the player's position
+   * after movement; the jump/fall state (0x1c) keeps it armed until grounded. */
+  if (Game_GetPlayer(0) == human) {
+    int32_t player_state = *(int32_t *)igi_ptr((uintptr_t)(human + 0x2fc));
+    double teleport_x, teleport_y, teleport_z;
+    if (player_state != 0x1c && igi_teleport_take(&teleport_x, &teleport_y, &teleport_z)) {
+      *(double *)igi_ptr((uintptr_t)(human + 0x20)) = teleport_x * 4096.0;
+      *(double *)igi_ptr((uintptr_t)(human + 0x28)) = teleport_y * 4096.0;
+      *(double *)igi_ptr((uintptr_t)(human + 0x30)) = teleport_z * 4096.0;
+      igi_note_teleport_applied(teleport_x, teleport_y, teleport_z);
+    }
+  }
   message[0] = human;
   for (element = 0; element != 6; element = element + 1) {
     message[2 + element] = *(uint32_t *)igi_ptr((uintptr_t)(human + 0x20u + (uint32_t)element * 4u));

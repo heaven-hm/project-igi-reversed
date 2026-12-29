@@ -112,6 +112,7 @@ typedef struct OverlayCmd {
     char lines[OVERLAY_LINES][OVERLAY_CHARS];
     int origin_row;            /* first text row, in font rows (0 = top edge) */
     int background;            /* 0 = text only, 1 = black box, 2 = green box */
+    int bottom;                /* anchor the block at the bottom-left edge */
 } OverlayCmd;
 
 void bk_params(const void *frame_params);

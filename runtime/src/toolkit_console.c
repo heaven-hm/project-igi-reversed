@@ -170,9 +170,9 @@ static void toolkit_console_help(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: set <name> <value> | get <name>");
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
-                   "cheat slow <percent> | teleport <x> <y> <z> | weapon <id> [amount] | "
-                   "warn <text> | error <text> | spawn (stub) | help");
+                   "toolkit-console: health|ammo|magz on|off | slow <percent>|off | status | reset | "
+                   "teleport <x> <y> <z> | weapon <id> [amount] | call <native> [arg ...] | "
+                   "warn <text> | error <text> | help");
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -295,66 +295,43 @@ static int toolkit_console_toggle(const char *text)
     return -1;
 }
 
-static int toolkit_console_cheat(int token_count, char **tokens)
+static int toolkit_console_toggle_mod(const char *name, int (*setter)(int), int token_count,
+                                       char **tokens)
 {
-    if (token_count == 1) {
-        toolkit_console_note(RT_LOG_INFO,
-                       "toolkit-console: cheats god=%d ammo=%d mags=%d slow=%d%% teleport=%d weapon=%d",
-                       toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
-                       toolkit_cheat_magz_enabled(), toolkit_cheat_slow_percent(),
-                       toolkit_cheat_teleport_pending(), toolkit_cheat_weapon_pending());
+    int toggle = token_count == 2 ? toolkit_console_toggle(tokens[1]) : -1;
+    if (toggle < 0) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s needs on or off", name);
+        return -1;
+    }
+    setter(toggle);
+    return 0;
+}
+
+static int toolkit_console_slow(int token_count, char **tokens)
+{
+    if (token_count == 2 && toolkit_console_ieq(tokens[1], "off")) {
+        toolkit_cheat_slow(100);
         return 0;
     }
-    if (toolkit_console_ieq(tokens[1], "god") || toolkit_console_ieq(tokens[1], "ammo") ||
-        toolkit_console_ieq(tokens[1], "mags") || toolkit_console_ieq(tokens[1], "magz") ||
-        toolkit_console_ieq(tokens[1], "clips")) {
-        int toggle = token_count == 3 ? toolkit_console_toggle(tokens[2]) : -1;
-        if (toggle < 0) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: cheat %s needs on or off",
-                           tokens[1]);
-            return -1;
-        }
-        const char *label = "unlimited ammo";
-        if (toolkit_console_ieq(tokens[1], "god")) {
-            toolkit_cheat_god(toggle);
-            label = "god mode";
-        } else if (toolkit_console_ieq(tokens[1], "ammo")) {
-            toolkit_cheat_ammo(toggle);
-        } else {
-            toolkit_cheat_magz(toggle);
-            label = "magz unlimited";
-        }
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %s", label,
-                       toggle ? "on" : "off");
-        return 0;
+    int64_t percent = 0;
+    if (token_count != 2 || !toolkit_parse_value(tokens[1], &percent) ||
+        percent < TOOLKIT_CHEAT_SLOW_MIN || percent > 100) {
+        toolkit_console_note(RT_LOG_WARN,
+                       "toolkit-console: slow needs a percentage 1..100 or off");
+        return -1;
     }
-    if (toolkit_console_ieq(tokens[1], "slow")) {
-        if (token_count == 3 && toolkit_console_ieq(tokens[2], "off")) {
-            toolkit_cheat_slow(100);
-            toolkit_console_note(RT_LOG_INFO, "toolkit-console: slow motion off");
-            return 0;
-        }
-        int64_t percent = 0;
-        if (token_count != 3 || !toolkit_parse_value(tokens[2], &percent) ||
-            percent < TOOLKIT_CHEAT_SLOW_MIN || percent > 100) {
-            toolkit_console_note(RT_LOG_WARN,
-                           "toolkit-console: cheat slow needs a percentage 1..100 or off");
-            return -1;
-        }
-        toolkit_cheat_slow((int)percent);
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: slow motion %d%%",
-                       toolkit_cheat_slow_percent());
-        return 0;
-    }
-    if (toolkit_console_ieq(tokens[1], "reset") || toolkit_console_ieq(tokens[1], "off")) {
-        /* Back to stock: every mod flag off and the clock at 100%, so a slowed
-         * or altered game is recoverable from the prompt. */
-        toolkit_cheats_reset();
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
-        return 0;
-    }
-    toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown cheat '%s'", tokens[1]);
-    return -1;
+    toolkit_cheat_slow((int)percent);
+    return 0;
+}
+
+static int toolkit_console_status(void)
+{
+    toolkit_console_note(RT_LOG_INFO,
+                   "toolkit-console: mods health=%d ammo=%d magz=%d slow=%d%% teleport=%d weapon=%d",
+                   toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
+                   toolkit_cheat_magz_enabled(), toolkit_cheat_slow_percent(),
+                   toolkit_cheat_teleport_pending(), toolkit_cheat_weapon_pending());
+    return 0;
 }
 
 int toolkit_console_execute(const char *line)
@@ -445,8 +422,22 @@ int toolkit_console_execute(const char *line)
                        "toolkit-console: spawn is a stub in this wave; it lands with the cheats wave");
         return -1;
     }
-    if (toolkit_console_ieq(command, "cheat")) {
-        return toolkit_console_cheat(token_count, tokens);
+    if (toolkit_console_ieq(command, "health"))
+        return toolkit_console_toggle_mod("health", toolkit_cheat_god, token_count, tokens);
+    if (toolkit_console_ieq(command, "ammo"))
+        return toolkit_console_toggle_mod("ammo", toolkit_cheat_ammo, token_count, tokens);
+    if (toolkit_console_ieq(command, "magz"))
+        return toolkit_console_toggle_mod("magz", toolkit_cheat_magz, token_count, tokens);
+    if (toolkit_console_ieq(command, "slow"))
+        return toolkit_console_slow(token_count, tokens);
+    if (toolkit_console_ieq(command, "status"))
+        return toolkit_console_status();
+    if (toolkit_console_ieq(command, "reset")) {
+        /* Back to stock: every mod flag off and the clock at 100%, so a slowed
+         * or altered game is recoverable from the prompt. */
+        toolkit_cheats_reset();
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
+        return 0;
     }
     if (toolkit_console_ieq(command, "teleport")) {
         if (token_count != 4) {

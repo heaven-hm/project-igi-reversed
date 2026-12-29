@@ -36,6 +36,7 @@ static int toolkit_menu_teleport_valid;
 static int toolkit_menu_teleport_axis_valid[3];
 static int toolkit_menu_weapon_id = 1;
 static int toolkit_menu_weapon_amount = 100;
+static int toolkit_menu_weapon_ids[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
 static double toolkit_menu_frame_rate;
 static int toolkit_menu_overlay_live;
 static int toolkit_menu_overlay_mode_value = 0;
@@ -340,6 +341,17 @@ void toolkit_menu_set_weapon_grant(int weapon_id, int amount)
     toolkit_menu_weapon_amount = amount > 0 ? amount : 1;
 }
 
+void toolkit_menu_set_weapon_ids(const int *ids, int count)
+{
+    if (!ids || count <= 0)
+        return;
+    if (count > 12)
+        count = 12;
+    for (int index = 0; index < count; index++)
+        if (ids[index] > 0)
+            toolkit_menu_weapon_ids[index] = ids[index];
+}
+
 int toolkit_menu_cycle_slow_motion(void)
 {
     int percent = toolkit_cheat_slow_percent() - TOOLKIT_MENU_SLOW_MOTION_STEP;
@@ -395,7 +407,7 @@ static void toolkit_menu_report_action(int action_id, int result)
                  result ? "target armed" : "no target set");
         break;
     case TOOLKIT_MENU_ACTION_WEAPON:
-        snprintf(feedback, sizeof(feedback), "Weapon Spawn: %s",
+        snprintf(feedback, sizeof(feedback), "Add Weapon: %s",
                  result ? "armed" : "not ready");
         break;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
@@ -519,7 +531,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_input(root, "Teleport Z", TOOLKIT_MENU_INPUT_TELEPORT_Z);
         toolkit_menu_add_list(root, "Weapon", TOOLKIT_MENU_LIST_WEAPONS);
         toolkit_menu_add_input(root, "Ammo Amount", TOOLKIT_MENU_INPUT_WEAPON_AMMO);
-        toolkit_menu_add_action(root, "Give Weapon", TOOLKIT_MENU_ACTION_WEAPON);
+        toolkit_menu_add_action(root, "Add Weapon", TOOLKIT_MENU_ACTION_WEAPON);
         toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
@@ -574,18 +586,13 @@ int toolkit_menu_fill_list(int list_id, void (*add_item)(void *context, const ch
         return count;
     }
     if (list_id == TOOLKIT_MENU_LIST_WEAPONS) {
-        static const struct {
-            const char *label;
-            int id;
-        } weapons[] = {
-            { "Knife", 1 },          { "Glock 17", 2 },    { "MP5 SD", 3 },
-            { "M16 A2", 4 },         { "Dragunov", 5 },   { "Shotgun", 6 },
-            { "RPG-7", 7 },          { "Grenade", 8 },    { "Smoke Grenade", 9 },
-            { "Flashbang", 10 },     { "Proximity Mine", 11 }, { "Medipack", 12 }
+        static const char *const weapons[] = {
+            "Knife", "Glock 17", "MP5 SD", "M16 A2", "Dragunov", "Shotgun",
+            "RPG-7", "Grenade", "Flashbang", "Proximity Mine", "Medipack", "Binoculars"
         };
         int count = (int)(sizeof(weapons) / sizeof(weapons[0]));
         for (int index = 0; index < count; index++)
-            add_item(context, weapons[index].label, weapons[index].id);
+            add_item(context, weapons[index], toolkit_menu_weapon_ids[index]);
         return count;
     }
     return 0;

@@ -236,22 +236,24 @@ int main(void)
     g_rt_config.toolkit_console = 1;
     console_output_used = 0;
     console_output[0] = '\0';
-    check(toolkit_console_execute("cheat god on") == 0 && toolkit_cheat_god_enabled(), "cheat god on");
-    check(toolkit_console_execute("cheat god off") == 0 && !toolkit_cheat_god_enabled(), "cheat god off");
-    check(toolkit_console_execute("cheat ammo on") == 0 && toolkit_cheat_ammo_enabled(), "cheat ammo on");
-    check(toolkit_console_execute("cheat slow 25") == 0 && toolkit_cheat_slow_percent() == 25, "cheat slow 25");
-    check(toolkit_console_execute("cheat slow off") == 0 && toolkit_cheat_slow_percent() == 100, "cheat slow off");
-    check(toolkit_console_execute("cheat slow 0") == -1, "slow below range fails");
-    check(toolkit_console_execute("cheat god maybe") == -1, "bad toggle fails");
+    check(toolkit_console_execute("health on") == 0 && toolkit_cheat_god_enabled(), "health on");
+    check(toolkit_console_execute("health off") == 0 && !toolkit_cheat_god_enabled(), "health off");
+    check(toolkit_console_execute("ammo on") == 0 && toolkit_cheat_ammo_enabled(), "ammo on");
+    check(toolkit_console_execute("magz on") == 0 && toolkit_cheat_magz_enabled(), "magz on");
+    check(toolkit_console_execute("slow 25") == 0 && toolkit_cheat_slow_percent() == 25, "slow 25");
+    check(toolkit_console_execute("slow off") == 0 && toolkit_cheat_slow_percent() == 100, "slow off");
+    check(toolkit_console_execute("slow 0") == -1, "slow below range fails");
+    check(toolkit_console_execute("health maybe") == -1, "bad toggle fails");
     check(toolkit_console_execute("weapon 5 10") == 0 && toolkit_cheat_weapon_pending(), "weapon command arms");
     check(toolkit_console_execute("weapon x") == -1, "weapon needs a numeric id");
-    check(toolkit_console_execute("cheat") == 0, "cheat status prints");
-    check(toolkit_console_execute("cheat slow 50") == 0 && toolkit_cheat_slow_percent() == 50,
+    check(toolkit_console_execute("status") == 0, "status prints");
+    check(toolkit_console_execute("slow 50") == 0 && toolkit_cheat_slow_percent() == 50,
           "slow motion set from the console");
-    check(toolkit_console_execute("cheat reset") == 0 && toolkit_cheat_slow_percent() == 100 &&
-              !toolkit_cheat_god_enabled() && !toolkit_cheat_ammo_enabled(),
-          "cheat reset restores every mod to stock");
-    check(strstr(console_output, "cheats god=0 ammo=1 mags=0 slow=100% teleport=0 weapon=1") != NULL, "cheat status line");
+    check(toolkit_console_execute("reset") == 0 && toolkit_cheat_slow_percent() == 100 &&
+              !toolkit_cheat_god_enabled() && !toolkit_cheat_ammo_enabled() &&
+              !toolkit_cheat_magz_enabled(),
+          "reset restores every mod to stock");
+    check(strstr(console_output, "mods health=0 ammo=1 magz=1 slow=100% teleport=0 weapon=1") != NULL, "status line");
 
     free(g_mem);
     if (failures) {

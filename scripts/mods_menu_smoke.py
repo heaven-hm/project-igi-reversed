@@ -12,23 +12,24 @@ input (``IGI_NO_HOST_INPUT=1``) so only the scripted keys fire.
 
 The walk, in order, with the log marker each step must leave behind:
 
-* God Mode row           -> ``toolkit-cheat: god mode on``
+* Health row             -> ``toolkit-cheat: god mode on``
 * Unlimited Ammo row     -> ``toolkit-cheat: unlimited ammo on``
 * Slow Motion strip      -> ten Left presses step 100% down to 50%
   (``toolkit-cheat: slow motion 50%``)
 * Teleport X/Y/Z rows    -> ``toolkit-cheat: teleport to 12.50 -3.00 7.25 armed``
   (each axis is typed into its InputBox before the Teleport action row runs)
-* Weapon Spawn row       -> ``toolkit-cheat: weapon 1 (+100) armed``
-* Reset All row          -> confirmed by the console ``cheat`` state line
-  ``toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0``
+* Add Weapon row         -> ``toolkit-cheat: weapon 1 (+100) armed`` and
+  ``toolkit-cheat: weapon 1 (+100) equipped``
+* Reset All row          -> confirmed by the console ``status`` state line
+  ``toolkit-console: mods health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0``
 * Debug Overlay row      -> ``toolkit-menu: screen <overlay> requested`` and
   its Back row returns to the root screen
-* Console row + ``cheat`` + ``frobnicate`` -> one console frame per command
-  (``toolkit-menu: console frame ... "> cheat OK ..."`` and a FAILED frame)
+* Console row + ``status`` + ``frobnicate`` -> one console frame per command
+  (``toolkit-menu: console frame ... "> status OK ..."`` and a FAILED frame)
 * Resume row + F8 reopen -> the menu closes and reopens at the root screen
 * F12 capture          -> one PNG of the Reversed Mods page and one of the
   console page, checked for a PNG signature and non-zero size
-* ``~`` console + ``cheat`` -> a second console state line
+* ``~`` console + ``status`` -> a second console state line
 
 Row selection uses the menu's keyboard focus (title is focus item 0, row i is
 item i+1; Down/Up move focus, Return activates the focused row's On Click
@@ -66,8 +67,8 @@ HARNESS = REPO / "scripts" / "igi_live_run_testing.py"
 TELEPORT_X_TEXT = "12.5"
 TELEPORT_Y_TEXT = "-3"
 TELEPORT_Z_TEXT = "7.25"
-CONSOLE_PAGE_COMMAND = "cheat"
-CONSOLE_KEY_COMMAND = "cheat"
+CONSOLE_PAGE_COMMAND = "status"
+CONSOLE_KEY_COMMAND = "status"
 FROBNICATE_COMMAND = "frobnicate"
 CAPTURE_KEY = "F12"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
@@ -175,8 +176,13 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _submit_input(plan, "250", toggle_key)            # Ammo Amount
     _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=0.4)                    # Give Weapon
-    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=0.4)                    # Add Weapon
+
+    # Resume so the armed teleport and weapon grant are applied by the player
+    # bodies, then reopen at the root and reset every mod.
+    _key(plan, "escape", wait=2.5)
+    _key(plan, menu_key, wait=2.0)
+    _focus_step(plan, "down", 12)
     _key(plan, "return", wait=0.4)                    # Reset All
 
     # Debug Overlay toggles the persistent on-screen overlay on; the next row
@@ -219,7 +225,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         rf"toolkit-menu: screen {console_id} requested", log_text))
     closed_count = len(re.findall(r"toolkit-menu: closed", log_text))
     state_lines = len(re.findall(
-        r"toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0", log_text))
+        r"toolkit-console: mods health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0", log_text))
     capture_writes = re.findall(r"toolkit-capture: wrote (\S+) \((\d+)x(\d+)\)", log_text)
     checks = {
         "screen_ids_logged": ids is not None,
@@ -232,8 +238,8 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "magz_on": re.search(r"toolkit-cheat: magz unlimited on", log_text) is not None,
         "slow_motion_strip": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
-        "console_frame_cheat": re.search(
-            r'toolkit-menu: console frame \d+ "> cheat OK', log_text) is not None,
+        "console_frame_status": re.search(
+            r'toolkit-menu: console frame \d+ "> status OK', log_text) is not None,
         "console_frame_failed": re.search(
             r'toolkit-menu: console frame \d+ "> frobnicate FAILED', log_text) is not None,
         "teleport_axes_input": (re.search(r"toolkit-menu: teleport X set", log_text) is not None and
@@ -241,11 +247,14 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
                                 re.search(r"toolkit-menu: teleport Z set", log_text) is not None),
         "teleport_armed": re.search(
             r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed", log_text) is not None,
+        "teleport_applied": re.search(
+            r"toolkit-cheat: teleport applied at 12\.50 -3\.00 7\.25", log_text) is not None,
         "weapon_list_selected": re.search(r"toolkit-menu: weapon selected 2", log_text) is not None,
         "ammo_amount_input": re.search(r"toolkit-menu: weapon ammo 250", log_text) is not None,
         "weapon_armed": re.search(
             r"toolkit-cheat: weapon \d+ \(\+250\) armed", log_text) is not None,
-        "weapon_row_action": re.search(r"toolkit-menu: Weapon Spawn: armed", log_text) is not None,
+        "weapon_row_action": re.search(r"toolkit-menu: Add Weapon: armed", log_text) is not None,
+        "weapon_equipped": re.search(r"toolkit-cheat: weapon \d+ \(\+250\) equipped", log_text) is not None,
         "reset_all_menu": re.search(
             r"toolkit-menu: Reset All: every mod returned to stock", log_text) is not None,
         "reset_all_state": state_lines >= 1,

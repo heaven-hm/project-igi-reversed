@@ -99,6 +99,12 @@ int toolkit_cheat_teleport_take(double *x, double *y, double *z)
     return 1;
 }
 
+void toolkit_cheat_note_teleport(double x, double y, double z)
+{
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: teleport applied at %.2f %.2f %.2f", x,
+                   y, z);
+}
+
 int toolkit_cheat_slow(int percent)
 {
     if (percent > 100)
@@ -140,6 +146,12 @@ int toolkit_cheat_weapon_take(int *weapon_id, int *amount)
     return 1;
 }
 
+void toolkit_cheat_note_weapon(int weapon_id, int amount, int equipped)
+{
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: weapon %d (+%d) %s", weapon_id,
+                   amount, equipped ? "equipped" : "added");
+}
+
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 {
     if (toolkit_slow_percent >= 100 || milliseconds == 0u)
@@ -157,16 +169,14 @@ void toolkit_cheats_note_player(uint32_t human)
         return;
     if (toolkit_god_mode) {
         /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human).
-         * This note polls the player every frame, so report only the state
-         * when it changes instead of flooding the log. */
+         * This note polls the player every frame, so report only when the
+         * entity or its dead state changes instead of flooding the log. */
         static uint32_t reported_human;
-        static int reported_state = -1;
         static int reported_dead = -1;
         int state = Human_GetState((Human *)(uintptr_t)human);
         int dead = (int)Human_IsDead((int32_t)human);
-        if (reported_human != human || reported_state != state || reported_dead != dead) {
+        if (reported_human != human || reported_dead != dead) {
             reported_human = human;
-            reported_state = state;
             reported_dead = dead;
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                            "toolkit-cheat: god mode sees state %d dead %d at entity %08X",

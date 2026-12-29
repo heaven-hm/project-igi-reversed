@@ -35,6 +35,8 @@ int toolkit_cheat_teleport(double x, double y, double z);
 int toolkit_cheat_teleport_pending(void);
 /* Consume an armed target (world units); 1 when one was pending. */
 int toolkit_cheat_teleport_take(double *x, double *y, double *z);
+/* Report a teleport the player body applied (world units). */
+void toolkit_cheat_note_teleport(double x, double y, double z);
 /* Percent of real time the game runs at: 100 = normal, 50 = half speed. */
 int toolkit_cheat_slow(int percent);
 int toolkit_cheat_slow_percent(void);
@@ -43,6 +45,8 @@ int toolkit_cheat_weapon(int weapon_id, int amount);
 int toolkit_cheat_weapon_pending(void);
 /* Consume an armed weapon grant; 1 when one was pending. */
 int toolkit_cheat_weapon_take(int *weapon_id, int *amount);
+/* Report a weapon the player body added and whether it was equipped. */
+void toolkit_cheat_note_weapon(int weapon_id, int amount, int equipped);
 
 /* Scale a game millisecond value by the slow-motion percentage (identity at
  * 100).  Used by the GetTickCount shim. */

@@ -23,6 +23,36 @@ void HumanPlayer_UpdateWeaponInput(HumanPlayerSM * humanPlayerStateMachine, Huma
   uint32_t uintValue1;
   uint32_t uintValue2;
 
+  /* Reversed Mods: Add Weapon.  An armed grant creates the weapon through the
+   * recovered Gun_New path and equips it in the player's first weapon slot. */
+  {
+    int weapon_id = 0, weapon_amount = 0;
+    if (igi_weapon_take(&weapon_id, &weapon_amount) && WeaponType_Find(weapon_id) != 0) {
+      uint32_t gun_arguments[5] = { (uint32_t)human, 0u, (uint32_t)weapon_id,
+                                    (uint32_t)weapon_amount, 1u };
+      uint32_t weapon = igi_call_guest(0x00477C50u, 5u, gun_arguments);
+      if (weapon != 0) {
+        uint32_t slot_arguments[3] = { (uint32_t)(human + 0x4c4), 0u, weapon };
+        igi_call_guest(0x004F2070u, 3u, slot_arguments);
+      }
+      igi_note_weapon_applied(weapon_id, weapon_amount, weapon != 0);
+    }
+  }
+  /* Reversed Mods: Ammo and Magz keep the loaded magazine at capacity in the
+   * active per-frame player weapon body, so firing never runs the clip dry. */
+  if (igi_magz_unlimited() || igi_unlimited_ammo()) {
+    uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(human + 0x4c4)));
+    if (weapon != 0) {
+      int32_t type = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x128)));
+      if (type != 0) {
+        int32_t capacity = *((int32_t *)igi_ptr((uintptr_t)(type + 0x648)));
+        int32_t magazine = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144)));
+        if ((capacity > 0) && (magazine < capacity))
+          *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144))) = capacity;
+      }
+    }
+  }
+
   uintValue1 = *((uint32_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((human + 0x4ec)))) + 0x70)))) + 4))));
   uintValue2 = *((uint32_t *)igi_ptr((uintptr_t)((stateMachine + 8)))) & 0xfff7001c;
   if ((uintValue1 & 0x100) != 0) {

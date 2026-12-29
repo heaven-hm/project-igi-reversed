@@ -31,21 +31,23 @@ FULL_LOG = """\
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
 [ 24.200] toolkit-cheat: teleport to 12.50 -3.00 7.25 armed
-[ 24.210] toolkit-menu: Teleport: target armed
+[ 24.210] toolkit-cheat: teleport applied at 12.50 -3.00 7.25
+[ 24.220] toolkit-menu: Teleport: target armed
 [ 24.300] toolkit-menu: weapon selected 2
 [ 24.400] toolkit-menu: weapon ammo 250
 [ 24.600] toolkit-cheat: weapon 2 (+250) armed
-[ 24.610] toolkit-menu: Weapon Spawn: armed
+[ 24.610] toolkit-cheat: weapon 2 (+250) equipped
+[ 24.620] toolkit-menu: Add Weapon: armed
 [ 24.900] toolkit-menu: Reset All: every mod returned to stock
 [ 25.400] toolkit-overlay: shown
 [ 25.401] toolkit-menu: Debug Overlay: ON
 [ 25.800] toolkit-menu: Console opened
 [ 25.900] toolkit-menu: screen 2000 requested
-[ 25.950] toolkit-menu: console frame 0 "> cheat OK cheats god=0 ammo=0 mags=0"
+[ 25.950] toolkit-menu: console frame 0 "> status OK mods health=0 ammo=0 magz=0"
 [ 26.100] toolkit-menu: console frame 1 "> frobnicate FAILED unknown command '"
 [ 26.400] toolkit-capture: wrote captures/toolkit_000200.png (1280x720)
 [ 26.500] toolkit-menu: screen 2039 requested
-[ 26.900] toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0
+[ 26.900] toolkit-console: mods health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0
 [ 27.200] toolkit-menu: Resume
 [ 27.201] toolkit-menu: closed
 [ 27.900] toolkit-menu: screen 2000 requested
@@ -53,7 +55,7 @@ FULL_LOG = """\
 [ 26.900] [input] t=26900 key+29
 [ 29.300] toolkit-menu: open screen 2039
 [ 29.300] toolkit-menu: screen 2039 requested
-[ 30.000] toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0
+[ 30.000] toolkit-console: mods health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0
 [ 30.500] toolkit-menu: closed
 """
 
@@ -76,10 +78,12 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
     for marker in ("god mode on", "unlimited ammo on", "magz unlimited on", "slow motion 50%",
-                   "teleport to 12.50 -3.00 7.25 armed", "weapon 2 (+250) armed",
-                   "cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0",
+                   "teleport to 12.50 -3.00 7.25 armed",
+                   "teleport applied at 12.50 -3.00 7.25",
+                   "weapon 2 (+250) armed", "weapon 2 (+250) equipped",
+                   "mods health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
-                   "> cheat OK ",
+                   "> status OK ",
                    "> frobnicate FAILED",
                    "screen 2039 requested"):
         missing = smoke.analyze_smoke(FULL_LOG.replace(marker, "MISSING"), "42", "29")
@@ -116,7 +120,7 @@ def test_walk_plan_navigates_rows_and_types_the_console_command() -> None:
     assert any(":text=12.5" in token for token in tokens)
     assert any(":text=-3" in token for token in tokens)
     assert any(":text=7.25" in token for token in tokens)
-    assert sum(":text=cheat" in token for token in tokens) == 2
+    assert sum(":text=status" in token for token in tokens) == 2
     assert sum(":text=frobnicate" in token for token in tokens) == 1
     assert sum(token.endswith(":key+CB") for token in tokens) >= 10  # Slow Motion strip Left
     assert script.startswith("20000:")

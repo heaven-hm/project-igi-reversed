@@ -1322,18 +1322,25 @@ void bk_overlay(const void *p)
     c_load_matrix(GL_PROJECTION, m);
     c_load_matrix(GL_MODELVIEW, identity_matrix);
     float px = (float)B.fb_h / 181.0f;   /* ~3 px per font pixel at 544 lines */
-    float top = px * 6.0f * (float)o->origin_row;
     float bw = px * (float)(width * 4u + 2u), bh = px * (float)(used_rows * 6 + 1);
+    float top = px * 6.0f * (float)o->origin_row;
+    if (o->bottom) {
+        top = (float)B.fb_h - bh - px * 2.0f;
+        if (top < 0.0f)
+            top = 0.0f;
+    }
     int box = o->background ? 6 : 0;
     static char prev[OVERLAY_LINES][OVERLAY_CHARS];
     static int prev_origin;
     static int prev_background;
+    static int prev_bottom;
     static float prev_px;
     if (memcmp(prev, o->lines, sizeof(prev)) || prev_origin != o->origin_row ||
-        prev_background != o->background || prev_px != px) {
+        prev_background != o->background || prev_bottom != o->bottom || prev_px != px) {
         memcpy(prev, o->lines, sizeof(prev));
         prev_origin = o->origin_row;
         prev_background = o->background;
+        prev_bottom = o->bottom;
         prev_px = px;
         ov_count = 0;
         if (box)
