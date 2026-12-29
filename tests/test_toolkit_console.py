@@ -238,6 +238,23 @@ int main(int argc, char **argv)
     check_has("spawn is a stub", "spawn stub says so");
     check(toolkit_console_execute("teleport 1 2 3") == 0, "teleport is handled by the cheats module");
     check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
+    reset_output();
+    check(toolkit_console_execute("cheat god on") == 0, "cheat god on succeeds");
+    check_has("god mode on", "cheat god on logs the God Mode effect");
+    check(toolkit_console_execute("cheat ammo on") == 0, "cheat ammo on succeeds");
+    check_has("unlimited ammo on", "cheat ammo on logs the Unlimited Ammo effect");
+    check(toolkit_console_execute("cheat slow 50") == 0, "cheat slow sets a percentage");
+    check_has("slow motion 50%", "cheat slow logs the Slow Motion effect");
+    reset_output();
+    check(toolkit_console_execute("cheat") == 0, "cheat prints the mod state");
+    check_has("cheats god=1 ammo=1 slow=50% teleport=1 weapon=0",
+              "cheat state reports the enabled mods");
+    check(toolkit_console_execute("cheat reset") == 0, "cheat reset succeeds");
+    check_has("all mods reset to stock", "cheat reset logs the reset");
+    reset_output();
+    check(toolkit_console_execute("cheat") == 0, "cheat prints the reset state");
+    check_has("cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
+              "cheat state reports every mod back at stock");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");

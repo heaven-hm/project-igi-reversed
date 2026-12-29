@@ -1,0 +1,365 @@
+"""Reversed Mods - one focused automated check per mod and menu action.
+
+The live smoke (``scripts/mods_menu_smoke.py``) exercises the real game window;
+these host-compiled checks pin the menu model behind each row so a refactor that
+breaks a single mod fails a named test.  Every mod is asserted against the
+recovered C gate the game body reads:
+
+* God Mode        -> ``igi_god_mode()``
+* Unlimited Ammo  -> ``igi_unlimited_ammo()``
+* Slow Motion     -> ``igi_slow_ms()``
+* Teleport X/Y/Z  -> per-axis input text and ``igi_teleport_take()``
+* Weapon Spawn    -> ``toolkit_cheat_weapon_pending()`` / ``toolkit_cheat_weapon_take()``
+* Reset All       -> every gate back to stock
+* Debug Overlay / Console / Back / Resume / menu rows -> request/leave callbacks
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+
+HARNESS_SOURCE = r"""
+#include <stdarg.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "runtime.h"
+#include "igi.h"
+#include "toolkit.h"
+#include "toolkit_cheats.h"
+#include "toolkit_console.h"
+#include "toolkit_menu.h"
+
+uint8_t *g_mem;
+uint32_t g_guest_mem_size;
+char g_game_dir[1024];
+
+void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
+{
+    (void)cat; (void)sev; (void)fmt;
+}
+
+void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
+{
+    (void)cat; (void)sev; (void)fmt;
+}
+
+/* toolkit_menu.c links the list fillers and console submit; this fixture only
+ * drives the menu model, the console module has its own harness. */
+int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS])
+{
+    (void)fps; (void)lines;
+    return 0;
+}
+
+int toolkit_console_scrollback_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int max_lines)
+{
+    (void)lines; (void)max_lines;
+    return 0;
+}
+
+int toolkit_console_submit_line(const char *line)
+{
+    (void)line;
+    return 0;
+}
+
+static Ctx fake_context;
+
+Ctx *rt_current_ctx(void)
+{
+    return &fake_context;
+}
+
+uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
+{
+    (void)context; (void)address; (void)argument_count; (void)arguments;
+    return 0;
+}
+
+void AmmoList_Add(AmmoList *ammo_list, int weapon_id, int amount)
+{
+    (void)ammo_list; (void)weapon_id; (void)amount;
+}
+
+Game *Game_Get(void)
+{
+    return NULL;
+}
+
+static int failures;
+
+static void check(int condition, const char *what)
+{
+    if (!condition) {
+        printf("FAIL: %s\n", what);
+        failures++;
+    }
+}
+
+static const ToolkitMenuRow *row_named(ToolkitMenuScreen *screen, const char *label)
+{
+    for (int index = 0; index < screen->row_count; index++)
+        if (strcmp(screen->rows[index].label, label) == 0)
+            return &screen->rows[index];
+    return NULL;
+}
+
+static int click_named(ToolkitMenuScreen *screen, const char *label)
+{
+    const ToolkitMenuRow *row = row_named(screen, label);
+    if (!row)
+        return -1;
+    if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
+        return toolkit_menu_set_toggle(row->identifier, !toolkit_menu_toggle_value(row->identifier));
+    return toolkit_menu_run_action(row->identifier);
+}
+
+static int requested_screen;
+static int leave_count;
+
+static void capture_request(int screen_id)
+{
+    requested_screen = screen_id;
+}
+
+static void capture_leave(void)
+{
+    leave_count++;
+}
+
+static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
+                       ToolkitMenuScreen *console_screen)
+{
+    static const char *const root_labels[] = {
+        "God Mode", "Unlimited Ammo", "Slow Motion", "Teleport",
+        "Teleport X", "Teleport Y", "Teleport Z", "Weapon Spawn", "Reset All",
+        "Debug Overlay", "Console", "Resume"
+    };
+    check(root != NULL, "root Reversed Mods page exists");
+    if (!root)
+        return;
+    check(root->row_count == 12, "root page has twelve rows");
+    for (int index = 0; index < 12; index++) {
+        check(index < root->row_count &&
+                  strcmp(root->rows[index].label, root_labels[index]) == 0,
+              root_labels[index]);
+    }
+    check(overlay != NULL && overlay->row_count == 4, "Debug Overlay page has four rows");
+    static const char *const overlay_labels[] = { "Overlay", "Console", "Back", "Resume" };
+    for (int index = 0; index < 4 && overlay; index++) {
+        check(index < overlay->row_count &&
+                  strcmp(overlay->rows[index].label, overlay_labels[index]) == 0,
+              overlay_labels[index]);
+    }
+    check(console_screen != NULL && console_screen->row_count == 1 &&
+              strcmp(console_screen->rows[0].label, "Command") == 0,
+          "Console page holds the command input row");
+}
+
+static void check_god(ToolkitMenuScreen *root)
+{
+    check(igi_god_mode() == 0, "god mode starts off");
+    check(click_named(root, "God Mode") == 1 && igi_god_mode() == 1,
+          "God Mode row enables the igi_god_mode gate");
+    check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_GOD) == 1,
+          "God Mode toggle shows on");
+    check(click_named(root, "God Mode") == 1 && igi_god_mode() == 0,
+          "God Mode row disables the igi_god_mode gate");
+}
+
+static void check_ammo(ToolkitMenuScreen *root)
+{
+    check(igi_unlimited_ammo() == 0, "unlimited ammo starts off");
+    check(click_named(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 1,
+          "Unlimited Ammo row enables the igi_unlimited_ammo gate");
+    check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_AMMO) == 1,
+          "Unlimited Ammo toggle shows on");
+    check(click_named(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 0,
+          "Unlimited Ammo row disables the igi_unlimited_ammo gate");
+}
+
+static void check_slow(ToolkitMenuScreen *root)
+{
+    check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");
+    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 750u,
+          "Slow Motion row selects 75%");
+    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 500u,
+          "Slow Motion row selects 50%");
+    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 250u,
+          "Slow Motion row selects 25%");
+    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 1000u,
+          "Slow Motion row wraps back to 100%");
+}
+
+static void check_teleport(ToolkitMenuScreen *root)
+{
+    double x = 0.0, y = 0.0, z = 0.0;
+    check(click_named(root, "Teleport") == 0, "Teleport refuses to arm without all axes");
+    check(igi_teleport_take(&x, &y, &z) == 0, "an unarmed Teleport leaves the gate off");
+    check(toolkit_menu_set_teleport_axis_text(0, "12.5") == 1,
+          "Teleport X row accepts a decimal");
+    check(toolkit_menu_set_teleport_axis_text(1, "nope") == 0,
+          "Teleport Y row rejects non-numeric text");
+    check(click_named(root, "Teleport") == 0, "Teleport still refuses with two axes missing");
+    check(toolkit_menu_set_teleport_axis_text(1, "-3") == 1,
+          "Teleport Y row accepts a negative value");
+    check(click_named(root, "Teleport") == 0, "Teleport still refuses with Z missing");
+    check(toolkit_menu_set_teleport_axis_text(2, "7.25") == 1,
+          "Teleport Z row accepts a decimal");
+    check(click_named(root, "Teleport") == 1, "Teleport row arms all three input axes");
+    check(igi_teleport_take(&x, &y, &z) == 1,
+          "Teleport row arms the igi_teleport_take gate");
+    check(x == 12.5 && y == -3.0 && z == 7.25,
+          "the teleport take carries the values typed into Teleport X/Y/Z");
+    check(igi_teleport_take(&x, &y, &z) == 0, "the armed teleport is consumed once");
+}
+
+static void check_weapon(ToolkitMenuScreen *root)
+{
+    int weapon_id = 0;
+    int amount = 0;
+    check(toolkit_cheat_weapon_pending() == 0, "no weapon grant is pending at start");
+    check(click_named(root, "Weapon Spawn") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Weapon Spawn row arms the grant");
+    check(toolkit_cheat_weapon_take(&weapon_id, &amount) == 1,
+          "the weapon grant can be taken by the player body");
+    check(weapon_id == 1 && amount == 100, "Weapon Spawn grants weapon 1 (+100)");
+    check(toolkit_cheat_weapon_pending() == 0, "the weapon grant is consumed once");
+    check(click_named(root, "Weapon Spawn") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Weapon Spawn re-arms the grant");
+}
+
+static void check_reset(ToolkitMenuScreen *root)
+{
+    double x = 0.0, y = 0.0, z = 0.0;
+    check(click_named(root, "God Mode") == 1, "God Mode on before reset");
+    check(click_named(root, "Unlimited Ammo") == 1, "Unlimited Ammo on before reset");
+    check(click_named(root, "Slow Motion") == 1, "Slow Motion 75% before reset");
+    check(toolkit_menu_set_teleport_axis_text(0, "1") == 1 &&
+              toolkit_menu_set_teleport_axis_text(1, "2") == 1 &&
+              toolkit_menu_set_teleport_axis_text(2, "3") == 1,
+          "Teleport X/Y/Z set before reset");
+    check(click_named(root, "Teleport") == 1, "Teleport armed before reset");
+    check(click_named(root, "Weapon Spawn") == 1, "Weapon Spawn armed before reset");
+    check(click_named(root, "Reset All") == 1, "Reset All row runs");
+    check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
+              igi_slow_ms(1000u) == 1000u,
+          "Reset All clears the toggles and slow motion");
+    check(toolkit_cheat_weapon_pending() == 0, "Reset All clears the weapon grant");
+    check(igi_teleport_take(&x, &y, &z) == 0, "Reset All clears the teleport request");
+    check(click_named(root, "Teleport") == 0, "Reset All clears the teleport target");
+    check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_GOD) == 0 &&
+              toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_AMMO) == 0,
+          "Reset All clears the menu toggle widgets");
+}
+
+static void check_navigation(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay)
+{
+    toolkit_menu_set_request_handler(capture_request);
+    toolkit_menu_set_leave_handler(capture_leave);
+    requested_screen = 0;
+    leave_count = 0;
+    check(click_named(root, "Debug Overlay") == 1 &&
+              requested_screen == toolkit_menu_overlay_screen_id(),
+          "Debug Overlay row requests the Debug Overlay page");
+    check(click_named(root, "Console") == 1 &&
+              requested_screen == toolkit_menu_console_screen_id(),
+          "Console row requests the Console page");
+    check(click_named(overlay, "Console") == 1 &&
+              requested_screen == toolkit_menu_console_screen_id(),
+          "the Debug Overlay page Console row requests the Console page");
+    check(click_named(overlay, "Back") == 1 &&
+              requested_screen == toolkit_menu_root_screen_id(),
+          "the Debug Overlay page Back row requests the root page");
+    check(click_named(overlay, "Resume") == 1 && leave_count == 1,
+          "the Debug Overlay page Resume row leaves the menu");
+    check(click_named(root, "Resume") == 1 && leave_count == 2,
+          "the root Resume row leaves the menu");
+}
+
+int main(int argc, char **argv)
+{
+    if (argc < 2)
+        return 2;
+    const char *mode = argv[1];
+    g_guest_mem_size = 0x600000u;
+    g_mem = calloc(1, g_guest_mem_size);
+    if (!g_mem)
+        return 2;
+    toolkit_cheats_reset();
+    toolkit_menu_reset();
+    toolkit_menu_define_default_pages();
+    ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
+    ToolkitMenuScreen *overlay = toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
+    ToolkitMenuScreen *console_screen = toolkit_menu_find_screen(toolkit_menu_console_screen_id());
+
+    if (strcmp(mode, "rows") == 0) {
+        check_rows(root, overlay, console_screen);
+    } else if (strcmp(mode, "god") == 0) {
+        check_god(root);
+    } else if (strcmp(mode, "ammo") == 0) {
+        check_ammo(root);
+    } else if (strcmp(mode, "slow") == 0) {
+        check_slow(root);
+    } else if (strcmp(mode, "teleport") == 0) {
+        check_teleport(root);
+    } else if (strcmp(mode, "weapon") == 0) {
+        check_weapon(root);
+    } else if (strcmp(mode, "reset") == 0) {
+        check_reset(root);
+    } else if (strcmp(mode, "navigation") == 0) {
+        check_navigation(root, overlay);
+    } else {
+        printf("unknown mode: %s\n", mode);
+        free(g_mem);
+        return 2;
+    }
+
+    free(g_mem);
+    if (failures) {
+        printf("%d check(s) failed\n", failures);
+        return 1;
+    }
+    printf("mods feature '%s' checks passed\n", mode);
+    return 0;
+}
+"""
+
+
+@pytest.fixture(scope="module")
+def mods_harness(tmp_path_factory: pytest.TempPathFactory) -> Path:
+    if shutil.which("cc") is None:
+        pytest.skip("no host C compiler")
+    directory = tmp_path_factory.mktemp("mods_features")
+    source = directory / "mods_features_harness.c"
+    source.write_text(HARNESS_SOURCE)
+    binary = directory / "mods_features_harness"
+    subprocess.run(
+        [
+            "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
+            str(ROOT / "runtime" / "src" / "toolkit_menu.c"),
+            str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
+            f"-I{ROOT / 'runtime' / 'include'}",
+            f"-I{ROOT / 'src'}",
+        ],
+        check=True,
+    )
+    return binary
+
+
+@pytest.mark.parametrize(
+    "mode",
+    ["rows", "god", "ammo", "slow", "teleport", "weapon", "reset", "navigation"],
+)
+def test_mods_feature_coverage(mods_harness: Path, mode: str) -> None:
+    proc = subprocess.run([str(mods_harness), mode], capture_output=True, text=True)
+    assert proc.returncode == 0, proc.stdout + proc.stderr
+    assert f"mods feature '{mode}' checks passed" in proc.stdout
