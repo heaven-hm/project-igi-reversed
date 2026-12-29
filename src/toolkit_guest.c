@@ -202,6 +202,11 @@ const char *Guest_MenuFontName(int list_font)
     return list_font ? string_font1_fnt_0053b574 : string_font3_fnt_0053b55c;
 }
 
+const char *Guest_ConfigScriptPath(void)
+{
+    return (const char *)string_LOCAL_config_qsc_005362f4;
+}
+
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size)
 {
     return Guest_MemoryReadString(task + 0x54u, out, size);
