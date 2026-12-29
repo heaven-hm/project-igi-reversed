@@ -40,8 +40,6 @@ int Guest_MenuManagerSetScreenState(uint32_t manager, uint32_t screen, uint32_t 
 /* Game root, the game's own menu font names, and the config script path. */
 uint32_t Guest_GameRoot(void);
 const char *Guest_MenuFontName(int list_font);
-const char *Guest_ConfigScriptPath(void);
-uint32_t Guest_ConfigScriptAddress(void);
 
 /* Task name at the common Task header's +0x54 text slot. */
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size);

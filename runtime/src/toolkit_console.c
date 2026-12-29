@@ -3,7 +3,6 @@
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "runtime.h"
-#include "../../src/toolkit_guest.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -138,8 +137,7 @@ static ToolkitConsoleVariable *toolkit_find_variable(const char *name, int creat
 static void toolkit_console_help(void)
 {
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: set <name> <value> | get <name> | "
-                   "mem.read <address> [length] | mem.write <address> <value> [width]");
+                   "toolkit-console: set <name> <value> | get <name>");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | cheat god|ammo on|off | "
                    "cheat slow <percent> | teleport <x> <y> <z> | weapon <id> [amount] | "
@@ -183,90 +181,6 @@ static int toolkit_console_show_game_message(int is_error, int token_count, char
     uint32_t arguments[2] = { format, text };
     guest_call(context, address, 2, arguments);
     toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s(\"%s\") returned", name, message);
-    return 0;
-}
-
-static int toolkit_console_mem_read(const char *address_text, const char *length_text)
-{
-    uint32_t address = 0;
-    if (!toolkit_parse_address(address_text, &address)) {
-        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.read: bad address '%s'",
-                       address_text ? address_text : "");
-        return -1;
-    }
-    uint32_t length = 16u;
-    if (length_text) {
-        int64_t parsed = 0;
-        if (!toolkit_parse_value(length_text, &parsed) || parsed <= 0 || parsed > 64) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.read: bad length '%s'",
-                           length_text);
-            return -1;
-        }
-        length = (uint32_t)parsed;
-    }
-    if (!Guest_MemoryRangeValid(address, length)) {
-        toolkit_console_note(RT_LOG_WARN,
-                       "toolkit-console: mem.read: %08X+%u is outside guest memory", address, length);
-        return -1;
-    }
-    uint8_t bytes[64];
-    if (!Guest_MemoryReadBytes(address, bytes, length)) {
-        toolkit_console_note(RT_LOG_WARN,
-                       "toolkit-console: mem.read: %08X+%u is outside guest memory", address, length);
-        return -1;
-    }
-    char dump[64 * 3 + 1];
-    size_t used = 0;
-    for (uint32_t offset = 0; offset < length && used + 4u < sizeof(dump); offset++) {
-        used += (size_t)snprintf(dump + used, sizeof(dump) - used, "%s%02X",
-                                 offset ? " " : "", (unsigned)bytes[offset]);
-    }
-    dump[used] = '\0';
-    toolkit_console_note(RT_LOG_INFO, "toolkit-console: mem.read %08X [%u] = %s", address,
-                   length, dump);
-    return 0;
-}
-
-static int toolkit_console_mem_write(const char *address_text, const char *value_text,
-                                     const char *width_text)
-{
-    uint32_t address = 0;
-    int64_t value = 0;
-    int64_t width = 4;
-    if (!toolkit_parse_address(address_text, &address)) {
-        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.write: bad address '%s'",
-                       address_text ? address_text : "");
-        return -1;
-    }
-    if (!toolkit_parse_value(value_text, &value)) {
-        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.write: bad value '%s'",
-                       value_text ? value_text : "");
-        return -1;
-    }
-    if (width_text && (!toolkit_parse_value(width_text, &width) || (width != 1 && width != 2 && width != 4))) {
-        toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.write: width must be 1, 2 or 4");
-        return -1;
-    }
-    if (!Guest_MemoryRangeValid(address, (uint32_t)width)) {
-        toolkit_console_note(RT_LOG_WARN,
-                       "toolkit-console: mem.write: %08X+%d is outside guest memory", address,
-                       (int)width);
-        return -1;
-    }
-    uint32_t word = (uint32_t)value;
-    uint8_t bytes[4];
-    for (int64_t byte = 0; byte < width; byte++)
-        bytes[byte] = (uint8_t)(word >> (8 * byte));
-    if (!Guest_MemoryWriteBytes(address, bytes, (uint32_t)width)) {
-        toolkit_console_note(RT_LOG_WARN,
-                       "toolkit-console: mem.write: %08X+%d is outside guest memory", address,
-                       (int)width);
-        return -1;
-    }
-    toolkit_console_note(RT_LOG_INFO, "toolkit-console: mem.write %08X = %.*X (%d byte%s)",
-                   address, (int)(width * 2), (unsigned)(word & (width == 4 ? 0xFFFFFFFFu
-                                                              : (1u << (8 * width)) - 1u)),
-                   (int)width, width == 1 ? "" : "s");
     return 0;
 }
 
@@ -470,21 +384,6 @@ int toolkit_console_execute(const char *line)
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s = %lld", variable->name,
                        (long long)variable->value);
         return 0;
-    }
-    if (toolkit_console_ieq(command, "mem.read")) {
-        if (token_count < 2 || token_count > 3) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: mem.read needs an address");
-            return -1;
-        }
-        return toolkit_console_mem_read(tokens[1], token_count == 3 ? tokens[2] : NULL);
-    }
-    if (toolkit_console_ieq(command, "mem.write")) {
-        if (token_count < 3 || token_count > 4) {
-            toolkit_console_note(RT_LOG_WARN,
-                           "toolkit-console: mem.write needs an address and a value");
-            return -1;
-        }
-        return toolkit_console_mem_write(tokens[1], tokens[2], token_count == 4 ? tokens[3] : NULL);
     }
     if (toolkit_console_ieq(command, "call")) {
         if (token_count < 2) {

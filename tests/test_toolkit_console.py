@@ -185,23 +185,11 @@ int main(int argc, char **argv)
     check_has("no variable named 'missing'", "unknown variable is reported");
     check(toolkit_console_execute("set speed 1 2") == -1, "set rejects extra tokens");
 
-    /* 3. Memory: little-endian write and hex dump read. */
+    /* 3. Raw-memory debug commands are not part of the mod toolkit. */
     reset_output();
-    check(toolkit_console_execute("mem.write 200000 0x11223344") == 0, "4-byte write");
-    check(g_mem[0x200000] == 0x44 && g_mem[0x200001] == 0x33 && g_mem[0x200002] == 0x22 &&
-              g_mem[0x200003] == 0x11, "write is little endian");
-    check(toolkit_console_execute("mem.write 200010 0xAB 1") == 0, "1-byte write");
-    check(g_mem[0x200010] == 0xAB && g_mem[0x200011] == 0, "1-byte write touches one byte");
-    check(toolkit_console_execute("mem.write 200020 0x5678 2") == 0, "2-byte write");
-    check(g_mem[0x200020] == 0x78 && g_mem[0x200021] == 0x56, "2-byte write is little endian");
-    reset_output();
-    check(toolkit_console_execute("mem.read 200000 4") == 0, "read of written bytes");
-    check_has("mem.read 00200000 [4] = 44 33 22 11", "memory dump shows the written bytes");
-    check(toolkit_console_execute("mem.read 5FFFFE 4") == -1, "read past the image fails");
-    check_has("outside guest memory", "out-of-range read is reported");
-    check(toolkit_console_execute("mem.write 5FFFFE 1 4") == -1, "write past the image fails");
-    check(toolkit_console_execute("mem.write 200000 1 3") == -1, "width must be 1, 2 or 4");
-    check(toolkit_console_execute("mem.read nothex") == -1, "bad address fails");
+    check(toolkit_console_execute("mem.write 200000 0x11223344") == -1, "mem.write is not available");
+    check_has("unknown command 'mem.write'", "mem.write is reported unknown");
+    check(toolkit_console_execute("mem.read 200000 4") == -1, "mem.read is not available");
 
     /* 4. call: name and address resolution, registered natives only. */
     reset_output();
@@ -258,7 +246,7 @@ int main(int argc, char **argv)
     /* 6. help lists the commands. */
     reset_output();
     check(toolkit_console_execute("help") == 0, "help succeeds");
-    check_has("mem.write <address> <value> [width]", "help mentions mem.write");
+    check_has("set <name> <value>", "help mentions set");
     check_has("call <native> [arg ...]", "help mentions call");
 
     /* 7. File execution: comments, blanks, a good command and a failing one. */
@@ -383,8 +371,6 @@ def test_toolkit_console_runs_command_file_headless(tmp_path: Path) -> None:
     script = tmp_path / "commands.txt"
     script.write_text(
         "set counter 7\n"
-        "mem.write 00567C58 0x11223344\n"
-        "mem.read 00567C58 4\n"
         "spawn 1 2 3\n"
     )
     config = tmp_path / "toolkit.ini"
