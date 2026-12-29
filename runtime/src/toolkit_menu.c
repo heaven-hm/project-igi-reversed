@@ -19,10 +19,10 @@
 #include <string.h>
 
 #define TOOLKIT_MENU_ROW_HEIGHT 25
-#define TOOLKIT_MENU_ROW_SPACING 4
+#define TOOLKIT_MENU_ROW_SPACING 2
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
 #define TOOLKIT_MENU_FRAME_X 160
-#define TOOLKIT_MENU_FRAME_Y 40
+#define TOOLKIT_MENU_FRAME_Y 10
 #define TOOLKIT_MENU_FRAME_WIDTH 360
 #define TOOLKIT_MENU_WIDGET_ID_BASE 2100
 #define TOOLKIT_MENU_SLOW_MOTION_PERCENT 50
@@ -179,6 +179,8 @@ int toolkit_menu_toggle_value(int toggle_id)
         return toolkit_cheat_ammo_enabled() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_SLOW:
         return toolkit_cheat_slow_percent() < 100 ? 1 : 0;
+    case TOOLKIT_MENU_TOGGLE_OVERLAY:
+        return toolkit_menu_overlay_active() ? 1 : 0;
     default:
         return -1;
     }
@@ -188,11 +190,13 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
 {
     switch (toggle_id) {
     case TOOLKIT_MENU_TOGGLE_GOD:
-        return "God Mode";
+        return "Health";
     case TOOLKIT_MENU_TOGGLE_AMMO:
-        return "Unlimited Ammo";
+        return "Ammo";
     case TOOLKIT_MENU_TOGGLE_SLOW:
         return "Slow Motion";
+    case TOOLKIT_MENU_TOGGLE_OVERLAY:
+        return "Debug Overlay";
     default:
         return "Toggle";
     }
@@ -210,13 +214,17 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled)
     case TOOLKIT_MENU_TOGGLE_SLOW:
         toolkit_cheat_slow(enabled ? TOOLKIT_MENU_SLOW_MOTION_PERCENT : 100);
         break;
+    case TOOLKIT_MENU_TOGGLE_OVERLAY:
+        if (toolkit_menu_overlay_active() != (enabled ? 1 : 0))
+            toolkit_menu_overlay_toggle();
+        break;
     default:
         return 0;
     }
     char feedback[96];
     snprintf(feedback, sizeof(feedback), "%s: %s",
              toolkit_menu_toggle_label(toggle_id), enabled ? "ON" : "OFF");
-    toolkit_status_message(feedback);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: %s", feedback);
     return 1;
 }
 
@@ -302,6 +310,23 @@ int toolkit_menu_cycle_slow_motion(void)
     return toolkit_cheat_slow(percent);
 }
 
+int toolkit_menu_set_slow_percent(int percent)
+{
+    int result = toolkit_cheat_slow(percent);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: slow motion %d%%", result);
+    return result;
+}
+
+int toolkit_menu_selected_weapon_id(void)
+{
+    return toolkit_menu_weapon_id;
+}
+
+int toolkit_menu_selected_weapon_amount(void)
+{
+    return toolkit_menu_weapon_amount;
+}
+
 void toolkit_menu_reset_mods(void)
 {
     toolkit_cheats_reset();
@@ -348,7 +373,7 @@ static void toolkit_menu_report_action(int action_id, int result)
                  result ? "OK" : "failed");
         break;
     }
-    toolkit_status_message(feedback);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: %s", feedback);
 }
 
 int toolkit_menu_run_action(int action_id)
@@ -424,16 +449,18 @@ void toolkit_menu_define_default_pages(void)
     ToolkitMenuScreen *root = toolkit_menu_create_screen(toolkit_menu_root_screen_id(),
                                                          "Reversed Mods");
     if (root) {
-        toolkit_menu_add_toggle(root, "God Mode", TOOLKIT_MENU_TOGGLE_GOD);
-        toolkit_menu_add_toggle(root, "Unlimited Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
-        toolkit_menu_add_action(root, "Slow Motion", TOOLKIT_MENU_ACTION_SLOW_CYCLE);
+        toolkit_menu_add_toggle(root, "Health", TOOLKIT_MENU_TOGGLE_HEALTH);
+        toolkit_menu_add_toggle(root, "Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
+        toolkit_menu_add_input(root, "Slow Motion %", TOOLKIT_MENU_INPUT_SLOW_PERCENT);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);
         toolkit_menu_add_input(root, "Teleport Y", TOOLKIT_MENU_INPUT_TELEPORT_Y);
         toolkit_menu_add_input(root, "Teleport Z", TOOLKIT_MENU_INPUT_TELEPORT_Z);
-        toolkit_menu_add_action(root, "Weapon Spawn", TOOLKIT_MENU_ACTION_WEAPON);
+        toolkit_menu_add_list(root, "Weapon", TOOLKIT_MENU_LIST_WEAPONS);
+        toolkit_menu_add_input(root, "Ammo Amount", TOOLKIT_MENU_INPUT_WEAPON_AMMO);
+        toolkit_menu_add_action(root, "Give Weapon", TOOLKIT_MENU_ACTION_WEAPON);
         toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
-        toolkit_menu_add_action(root, "Debug Overlay", TOOLKIT_MENU_ACTION_OPEN_OVERLAY);
+        toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
@@ -450,8 +477,10 @@ void toolkit_menu_define_default_pages(void)
     /* The `~` command screen is a single MenuFrame with one InputBox row. */
     ToolkitMenuScreen *console = toolkit_menu_create_screen(toolkit_menu_console_screen_id(),
                                                             "Console");
-    if (console)
+    if (console) {
+        toolkit_menu_add_list(console, "History", TOOLKIT_MENU_LIST_CONSOLE);
         toolkit_menu_add_input(console, "Command", TOOLKIT_MENU_INPUT_CONSOLE);
+    }
 }
 
 void toolkit_menu_set_frame_rate(double fps)
@@ -476,6 +505,21 @@ int toolkit_menu_fill_list(int list_id, void (*add_item)(void *context, const ch
         int count = toolkit_console_scrollback_lines(lines, TOOLKIT_CONSOLE_LINES);
         for (int index = 0; index < count; index++)
             add_item(context, lines[index], index);
+        return count;
+    }
+    if (list_id == TOOLKIT_MENU_LIST_WEAPONS) {
+        static const struct {
+            const char *label;
+            int id;
+        } weapons[] = {
+            { "Knife", 1 },          { "Glock 17", 2 },    { "MP5 SD", 3 },
+            { "M16 A2", 4 },         { "Dragunov", 5 },   { "Shotgun", 6 },
+            { "RPG-7", 7 },          { "Grenade", 8 },    { "Smoke Grenade", 9 },
+            { "Flashbang", 10 },     { "Proximity Mine", 11 }, { "Medipack", 12 }
+        };
+        int count = (int)(sizeof(weapons) / sizeof(weapons[0]));
+        for (int index = 0; index < count; index++)
+            add_item(context, weapons[index].label, weapons[index].id);
         return count;
     }
     return 0;

@@ -307,7 +307,7 @@ static int toolkit_console_cheat(int token_count, char **tokens)
         if (token_count != 3 || !toolkit_parse_value(tokens[2], &percent) ||
             percent < TOOLKIT_CHEAT_SLOW_MIN || percent > 100) {
             toolkit_console_note(RT_LOG_WARN,
-                           "toolkit-console: cheat slow needs a percentage 25..100 or off");
+                           "toolkit-console: cheat slow needs a percentage 1..100 or off");
             return -1;
         }
         toolkit_cheat_slow((int)percent);
@@ -582,10 +582,7 @@ int toolkit_console_submit_line(const char *line)
              sizeof(toolkit_console_history[0]), "%s", command);
     toolkit_console_history_count++;
     int result = toolkit_console_execute(command);
-    char feedback[TOOLKIT_CONSOLE_INPUT_CHARS + 64];
-    snprintf(feedback, sizeof(feedback), "Console:\n\n%s\n\n%s", command,
-             result < 0 ? "FAILED" : "OK");
-    toolkit_status_message(feedback);
+    toolkit_console_scrollback_add(result < 0 ? "FAILED" : "OK");
     return result;
 }
 

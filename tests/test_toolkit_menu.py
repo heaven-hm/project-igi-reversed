@@ -425,19 +425,19 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 12, "root page has the twelve mod rows");
-    check(root && strcmp(root->rows[0].label, "God Mode") == 0 &&
+    check(root && root->row_count == 14, "root page has the fourteen mod rows");
+    check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
-              root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_GOD,
-          "row 0 is the God Mode toggle");
-    check(root && strcmp(root->rows[1].label, "Unlimited Ammo") == 0 &&
+              root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
+          "row 0 is the Health toggle");
+    check(root && strcmp(root->rows[1].label, "Ammo") == 0 &&
               root->rows[1].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[1].identifier == TOOLKIT_MENU_TOGGLE_AMMO,
-          "row 1 is the Unlimited Ammo toggle");
-    check(root && strcmp(root->rows[2].label, "Slow Motion") == 0 &&
-              root->rows[2].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[2].identifier == TOOLKIT_MENU_ACTION_SLOW_CYCLE,
-          "row 2 cycles Slow Motion 25-100%");
+          "row 1 is the Ammo toggle");
+    check(root && strcmp(root->rows[2].label, "Slow Motion %") == 0 &&
+              root->rows[2].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[2].identifier == TOOLKIT_MENU_INPUT_SLOW_PERCENT,
+          "row 2 sets Slow Motion 1-100%");
     check(root && strcmp(root->rows[3].label, "Teleport") == 0 &&
               root->rows[3].kind == TOOLKIT_MENU_ROW_ACTION &&
               root->rows[3].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
@@ -454,23 +454,32 @@ int main(int argc, char **argv)
               root->rows[6].kind == TOOLKIT_MENU_ROW_INPUT &&
               root->rows[6].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
           "row 6 sets the teleport Z coordinate");
-    check(root && strcmp(root->rows[7].label, "Weapon Spawn") == 0 &&
-              root->rows[7].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[7].identifier == TOOLKIT_MENU_ACTION_WEAPON,
-          "row 7 spawns the weapon grant");
-    check(root && strcmp(root->rows[8].label, "Reset All") == 0 &&
-              root->rows[8].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[8].identifier == TOOLKIT_MENU_ACTION_RESET,
-          "row 8 resets every mod");
-    check(root && strcmp(root->rows[9].label, "Debug Overlay") == 0 &&
-              root->rows[9].identifier == TOOLKIT_MENU_ACTION_OPEN_OVERLAY,
-          "row 9 opens the Debug Overlay page");
-    check(root && strcmp(root->rows[10].label, "Console") == 0 &&
-              root->rows[10].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
-          "row 10 opens the Console page");
-    check(root && strcmp(root->rows[11].label, "Resume") == 0 &&
-              root->rows[11].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 11 resumes the game");
+    check(root && strcmp(root->rows[7].label, "Weapon") == 0 &&
+              root->rows[7].kind == TOOLKIT_MENU_ROW_LIST &&
+              root->rows[7].identifier == TOOLKIT_MENU_LIST_WEAPONS,
+          "row 7 shows the weapon list");
+    check(root && strcmp(root->rows[8].label, "Ammo Amount") == 0 &&
+              root->rows[8].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[8].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
+          "row 8 sets the weapon ammo amount");
+    check(root && strcmp(root->rows[9].label, "Give Weapon") == 0 &&
+              root->rows[9].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[9].identifier == TOOLKIT_MENU_ACTION_WEAPON,
+          "row 9 grants the selected weapon");
+    check(root && strcmp(root->rows[10].label, "Reset All") == 0 &&
+              root->rows[10].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[10].identifier == TOOLKIT_MENU_ACTION_RESET,
+          "row 10 resets every mod");
+    check(root && strcmp(root->rows[11].label, "Debug Overlay") == 0 &&
+              root->rows[11].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[11].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
+          "row 11 toggles the persistent Debug Overlay");
+    check(root && strcmp(root->rows[12].label, "Console") == 0 &&
+              root->rows[12].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
+          "row 12 opens the Console page");
+    check(root && strcmp(root->rows[13].label, "Resume") == 0 &&
+              root->rows[13].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 13 resumes the game");
     check(toolkit_menu_find_screen(toolkit_menu_overlay_screen_id()) != NULL,
           "Debug Overlay page exists");
     check(toolkit_menu_find_screen(toolkit_menu_console_screen_id()) != NULL,
@@ -484,11 +493,12 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 12,
-          "screen id remap keeps the twelve rows on the root page");
-    check(renamed_console && renamed_console->row_count == 1 &&
-              renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_INPUT,
-          "screen id remap keeps the console input row on the console page");
+    check(renamed_root && renamed_root->row_count == 14,
+          "screen id remap keeps the fourteen rows on the root page");
+    check(renamed_console && renamed_console->row_count == 2 &&
+              renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LIST &&
+              renamed_console->rows[1].kind == TOOLKIT_MENU_ROW_INPUT,
+          "screen id remap keeps the console history and input rows on the console page");
     toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
@@ -628,13 +638,23 @@ int main(int argc, char **argv)
             found_tasks = 1;
     check(found_tasks, "the overlay list shows the task count the overlay module reads");
 
+    collected_count = 0;
+    int weapon_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_WEAPONS, collect_line, NULL);
+    check(weapon_rows >= 8 && strstr(collected_lines[0], "Knife") != NULL,
+          "the weapon list offers selectable weapons");
+    toolkit_menu_set_weapon_grant(5, 42);
+    check(toolkit_menu_selected_weapon_id() == 5 && toolkit_menu_selected_weapon_amount() == 42,
+          "the weapon selection and ammo amount are retained by the model");
+
     toolkit_console_reset();
     check(toolkit_console_submit_line("set menu_probe 9") == 0, "console command line runs");
     collected_count = 0;
     int console_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_CONSOLE, collect_line, NULL);
-    check(console_rows == 2, "the console list shows the echoed command and its output");
+    check(console_rows == 3, "the console list shows the echoed command, output, and status");
     check(strstr(collected_lines[0], "> set menu_probe 9") != NULL,
           "the first console row echoes the command");
+    check(strcmp(collected_lines[2], "OK") == 0,
+          "the console list shows the immediate status row");
 
     /* 8. The console InputBox callback submits its text. */
     GuestFn submit = find_thunk("IGI_RM_SubmitInput");
@@ -650,14 +670,14 @@ int main(int argc, char **argv)
     status_calls = 0;
     last_status[0] = '\0';
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1);
-    check(status_calls == 1 && strstr(last_status, "God Mode: ON") != NULL,
-          "a menu toggle shows a status box through App_MessageBox");
+    check(status_calls == 0 && strstr(log_output, "Health: ON") != NULL,
+          "a menu toggle logs feedback instead of publishing a status box");
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
     status_calls = 0;
     last_status[0] = '\0';
     toolkit_menu_run_action(TOOLKIT_MENU_ACTION_SLOW_CYCLE);
-    check(status_calls == 1 && strstr(last_status, "Slow Motion:") != NULL,
-          "a menu action shows a status box through App_MessageBox");
+    check(status_calls == 0 && strstr(log_output, "Slow Motion:") != NULL,
+          "a menu action logs feedback instead of publishing a status box");
 
     free(g_mem);
     if (failures) {

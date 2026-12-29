@@ -155,15 +155,16 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                        ToolkitMenuScreen *console_screen)
 {
     static const char *const root_labels[] = {
-        "God Mode", "Unlimited Ammo", "Slow Motion", "Teleport",
-        "Teleport X", "Teleport Y", "Teleport Z", "Weapon Spawn", "Reset All",
-        "Debug Overlay", "Console", "Resume"
+        "Health", "Ammo", "Slow Motion %", "Teleport",
+        "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
+        "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
+        "Console", "Resume"
     };
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 12, "root page has twelve rows");
-    for (int index = 0; index < 12; index++) {
+    check(root->row_count == 14, "root page has fourteen rows");
+    for (int index = 0; index < 14; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);
@@ -175,44 +176,45 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                   strcmp(overlay->rows[index].label, overlay_labels[index]) == 0,
               overlay_labels[index]);
     }
-    check(console_screen != NULL && console_screen->row_count == 1 &&
-              strcmp(console_screen->rows[0].label, "Command") == 0,
-          "Console page holds the command input row");
+    check(console_screen != NULL && console_screen->row_count == 2 &&
+              strcmp(console_screen->rows[0].label, "History") == 0 &&
+              strcmp(console_screen->rows[1].label, "Command") == 0,
+          "Console page holds the history list and command input rows");
 }
 
 static void check_god(ToolkitMenuScreen *root)
 {
     check(igi_god_mode() == 0, "god mode starts off");
-    check(click_named(root, "God Mode") == 1 && igi_god_mode() == 1,
-          "God Mode row enables the igi_god_mode gate");
+    check(click_named(root, "Health") == 1 && igi_god_mode() == 1,
+          "Health row enables the igi_god_mode gate");
     check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_GOD) == 1,
-          "God Mode toggle shows on");
-    check(click_named(root, "God Mode") == 1 && igi_god_mode() == 0,
-          "God Mode row disables the igi_god_mode gate");
+          "Health toggle shows on");
+    check(click_named(root, "Health") == 1 && igi_god_mode() == 0,
+          "Health row disables the igi_god_mode gate");
 }
 
 static void check_ammo(ToolkitMenuScreen *root)
 {
     check(igi_unlimited_ammo() == 0, "unlimited ammo starts off");
-    check(click_named(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 1,
-          "Unlimited Ammo row enables the igi_unlimited_ammo gate");
+    check(click_named(root, "Ammo") == 1 && igi_unlimited_ammo() == 1,
+          "Ammo row enables the igi_unlimited_ammo gate");
     check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_AMMO) == 1,
-          "Unlimited Ammo toggle shows on");
-    check(click_named(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 0,
-          "Unlimited Ammo row disables the igi_unlimited_ammo gate");
+          "Ammo toggle shows on");
+    check(click_named(root, "Ammo") == 1 && igi_unlimited_ammo() == 0,
+          "Ammo row disables the igi_unlimited_ammo gate");
 }
 
 static void check_slow(ToolkitMenuScreen *root)
 {
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");
-    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 750u,
+    check(toolkit_menu_set_slow_percent(75) == 75 && igi_slow_ms(1000u) == 750u,
           "Slow Motion row selects 75%");
-    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 500u,
+    check(toolkit_menu_set_slow_percent(50) == 50 && igi_slow_ms(1000u) == 500u,
           "Slow Motion row selects 50%");
-    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 250u,
+    check(toolkit_menu_set_slow_percent(25) == 25 && igi_slow_ms(1000u) == 250u,
           "Slow Motion row selects 25%");
-    check(click_named(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 1000u,
-          "Slow Motion row wraps back to 100%");
+    check(toolkit_menu_set_slow_percent(100) == 100 && igi_slow_ms(1000u) == 1000u,
+          "Slow Motion row restores 100%");
 }
 
 static void check_teleport(ToolkitMenuScreen *root)
@@ -243,28 +245,28 @@ static void check_weapon(ToolkitMenuScreen *root)
     int weapon_id = 0;
     int amount = 0;
     check(toolkit_cheat_weapon_pending() == 0, "no weapon grant is pending at start");
-    check(click_named(root, "Weapon Spawn") == 1 && toolkit_cheat_weapon_pending() == 1,
-          "Weapon Spawn row arms the grant");
+    check(click_named(root, "Give Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Give Weapon row arms the grant");
     check(toolkit_cheat_weapon_take(&weapon_id, &amount) == 1,
           "the weapon grant can be taken by the player body");
-    check(weapon_id == 1 && amount == 100, "Weapon Spawn grants weapon 1 (+100)");
+    check(weapon_id == 1 && amount == 100, "Give Weapon grants weapon 1 (+100)");
     check(toolkit_cheat_weapon_pending() == 0, "the weapon grant is consumed once");
-    check(click_named(root, "Weapon Spawn") == 1 && toolkit_cheat_weapon_pending() == 1,
-          "Weapon Spawn re-arms the grant");
+    check(click_named(root, "Give Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Give Weapon re-arms the grant");
 }
 
 static void check_reset(ToolkitMenuScreen *root)
 {
     double x = 0.0, y = 0.0, z = 0.0;
-    check(click_named(root, "God Mode") == 1, "God Mode on before reset");
-    check(click_named(root, "Unlimited Ammo") == 1, "Unlimited Ammo on before reset");
-    check(click_named(root, "Slow Motion") == 1, "Slow Motion 75% before reset");
+    check(click_named(root, "Health") == 1, "Health on before reset");
+    check(click_named(root, "Ammo") == 1, "Ammo on before reset");
+    check(toolkit_menu_set_slow_percent(75) == 75, "Slow Motion 75% before reset");
     check(toolkit_menu_set_teleport_axis_text(0, "1") == 1 &&
               toolkit_menu_set_teleport_axis_text(1, "2") == 1 &&
               toolkit_menu_set_teleport_axis_text(2, "3") == 1,
           "Teleport X/Y/Z set before reset");
     check(click_named(root, "Teleport") == 1, "Teleport armed before reset");
-    check(click_named(root, "Weapon Spawn") == 1, "Weapon Spawn armed before reset");
+    check(click_named(root, "Give Weapon") == 1, "Give Weapon armed before reset");
     check(click_named(root, "Reset All") == 1, "Reset All row runs");
     check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
               igi_slow_ms(1000u) == 1000u,

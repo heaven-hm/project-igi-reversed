@@ -207,8 +207,8 @@ int main(void)
     check(toolkit_cheat_scale_ms(33u) == 16u, "fractions truncate");
     toolkit_cheat_slow(200);
     check(toolkit_cheat_slow_percent() == 100, "percent clamps at 100");
-    toolkit_cheat_slow(1);
-    check(toolkit_cheat_slow_percent() == 25, "percent clamps at 25");
+    toolkit_cheat_slow(0);
+    check(toolkit_cheat_slow_percent() == 1, "percent clamps at 1");
     toolkit_cheat_slow(25);
     check(toolkit_cheat_scale_ms(1u) == 1u, "a scaled 1 ms tick still advances the clock");
     check(toolkit_cheat_scale_ms(40u) == 10u, "25%% of 40 ms is 10 ms");
@@ -241,7 +241,7 @@ int main(void)
     check(toolkit_console_execute("cheat ammo on") == 0 && toolkit_cheat_ammo_enabled(), "cheat ammo on");
     check(toolkit_console_execute("cheat slow 25") == 0 && toolkit_cheat_slow_percent() == 25, "cheat slow 25");
     check(toolkit_console_execute("cheat slow off") == 0 && toolkit_cheat_slow_percent() == 100, "cheat slow off");
-    check(toolkit_console_execute("cheat slow 1") == -1, "slow below range fails");
+    check(toolkit_console_execute("cheat slow 0") == -1, "slow below range fails");
     check(toolkit_console_execute("cheat god maybe") == -1, "bad toggle fails");
     check(toolkit_console_execute("weapon 5 10") == 0 && toolkit_cheat_weapon_pending(), "weapon command arms");
     check(toolkit_console_execute("weapon x") == -1, "weapon needs a numeric id");

@@ -146,40 +146,42 @@ int main(void)
 
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
-        "God Mode", "Unlimited Ammo", "Slow Motion", "Teleport",
-        "Teleport X", "Teleport Y", "Teleport Z", "Weapon Spawn", "Reset All"
+        "Health", "Ammo", "Slow Motion %", "Teleport",
+        "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
+        "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
+        "Console", "Resume"
     };
-    for (int index = 0; index < 9; index++) {
+    for (int index = 0; index < 14; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
     }
 
-    /* Clicking the God Mode row flips the gate HumanPlayer_CheckDeath reads. */
+    /* Clicking the Health row flips the gate HumanPlayer_CheckDeath reads. */
     check(igi_god_mode() == 0, "god mode starts off");
-    check(click_row(root, "God Mode") == 1 && igi_god_mode() == 1,
-          "God Mode row enables the igi_god_mode gate");
-    check(click_row(root, "God Mode") == 1 && igi_god_mode() == 0,
-          "God Mode row disables the igi_god_mode gate");
+    check(click_row(root, "Health") == 1 && igi_god_mode() == 1,
+          "Health row enables the igi_god_mode gate");
+    check(click_row(root, "Health") == 1 && igi_god_mode() == 0,
+          "Health row disables the igi_god_mode gate");
 
-    /* Clicking Unlimited Ammo flips the gate the weapon bodies read. */
+    /* Clicking Ammo flips the gate the weapon bodies read. */
     check(igi_unlimited_ammo() == 0, "unlimited ammo starts off");
-    check(click_row(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 1,
-          "Unlimited Ammo row enables the igi_unlimited_ammo gate");
-    check(click_row(root, "Unlimited Ammo") == 1 && igi_unlimited_ammo() == 0,
-          "Unlimited Ammo row disables the igi_unlimited_ammo gate");
+    check(click_row(root, "Ammo") == 1 && igi_unlimited_ammo() == 1,
+          "Ammo row enables the igi_unlimited_ammo gate");
+    check(click_row(root, "Ammo") == 1 && igi_unlimited_ammo() == 0,
+          "Ammo row disables the igi_unlimited_ammo gate");
 
-    /* Clicking Slow Motion cycles 25..100 through the igi_slow_ms gate. */
+    /* The Slow Motion % row sets any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");
-    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 750u,
+    check(toolkit_menu_set_slow_percent(75) == 75 && igi_slow_ms(1000u) == 750u,
           "Slow Motion row selects 75%");
-    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 500u,
+    check(toolkit_menu_set_slow_percent(50) == 50 && igi_slow_ms(1000u) == 500u,
           "Slow Motion row selects 50%");
-    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 250u,
-          "Slow Motion row selects 25%");
-    check(click_row(root, "Slow Motion") == 1 && igi_slow_ms(1000u) == 1000u,
-          "Slow Motion row wraps back to 100%");
-    click_row(root, "Slow Motion");
+    check(toolkit_menu_set_slow_percent(1) == 1 && igi_slow_ms(1000u) == 10u,
+          "Slow Motion row selects 1%");
+    check(toolkit_menu_set_slow_percent(100) == 100 && igi_slow_ms(1000u) == 1000u,
+          "Slow Motion row restores 100%");
+    toolkit_menu_set_slow_percent(50);
     check(igi_slow_ms(1u) == 1u, "a slowed 1 ms tick still advances");
 
     /* The Teleport Target row sets the coordinate; Teleport arms igi_teleport_take. */
@@ -191,16 +193,16 @@ int main(void)
     check(x == 40.5 && y == 12.0 && z == -8.25,
           "the teleport take carries the coordinate set from the menu");
 
-    /* Weapon Spawn arms the player grant. */
+    /* Give Weapon arms the player grant. */
     check(toolkit_cheat_weapon_pending() == 0, "no weapon grant is pending at start");
-    check(click_row(root, "Weapon Spawn") == 1 && toolkit_cheat_weapon_pending() == 1,
-          "Weapon Spawn row arms the grant");
+    check(click_row(root, "Give Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Give Weapon row arms the grant");
 
     /* Reset All returns every gate to stock. */
-    click_row(root, "God Mode");
-    click_row(root, "Unlimited Ammo");
-    click_row(root, "Slow Motion");
-    click_row(root, "Weapon Spawn");
+    click_row(root, "Health");
+    click_row(root, "Ammo");
+    toolkit_menu_set_slow_percent(50);
+    click_row(root, "Give Weapon");
     check(click_row(root, "Reset All") == 1, "Reset All row runs");
     check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
               igi_slow_ms(1000u) == 1000u && toolkit_cheat_weapon_pending() == 0 &&

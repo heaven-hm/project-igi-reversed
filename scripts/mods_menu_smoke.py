@@ -137,31 +137,35 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
 
     # Root focus starts on item 0 (the title); row i is focus item i+1.
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                   # God Mode (Right toggles, Enter does not)
+    _key(plan, "right", wait=0.35)                    # Health (Right toggles)
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                   # Unlimited Ammo (Right toggles, Enter does not)
+    _key(plan, "right", wait=0.35)                    # Ammo (Right toggles)
     _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=0.35)                  # Slow Motion
-    _focus_step(plan, "down", 1)                     # Teleport (skip for now)
+    _submit_input(plan, "50", toggle_key)             # Slow Motion %
+    _focus_step(plan, "down", 1)                      # Teleport (skip for now)
     _focus_step(plan, "down", 1)
-    _submit_input(plan, TELEPORT_X_TEXT, toggle_key)  # Teleport X
+    _submit_input(plan, TELEPORT_X_TEXT, toggle_key)   # Teleport X
     _focus_step(plan, "down", 1)
-    _submit_input(plan, TELEPORT_Y_TEXT, toggle_key)  # Teleport Y
+    _submit_input(plan, TELEPORT_Y_TEXT, toggle_key)   # Teleport Y
     _focus_step(plan, "down", 1)
-    _submit_input(plan, TELEPORT_Z_TEXT, toggle_key)  # Teleport Z
+    _submit_input(plan, TELEPORT_Z_TEXT, toggle_key)   # Teleport Z
     _focus_step(plan, "up", 3)
-    _key(plan, "return", wait=0.4)                   # Teleport (armed)
+    _key(plan, "return", wait=0.4)                    # Teleport (armed)
     _focus_step(plan, "down", 4)
-    _key(plan, "return", wait=0.4)                   # Weapon Spawn
+    _key(plan, "right", wait=0.4)                     # Weapon list selection
     _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=0.4)                   # Reset All
+    _submit_input(plan, "250", toggle_key)            # Ammo Amount
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=0.4)                    # Give Weapon
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=0.4)                    # Reset All
 
-    # Debug Overlay row toggles the live status overlay on; the next row opens
-    # the console page.
+    # Debug Overlay toggles the persistent on-screen overlay on; the next row
+    # opens the console page.
     _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=1.2)                   # Debug Overlay
-    _focus_step(plan, "down", 1)                     # Debug Overlay -> Console
-    _key(plan, "return", wait=1.2)                   # Console page
+    _key(plan, "right", wait=1.2)                     # Debug Overlay
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=1.2)                    # Console page
     plan.append({"type": "text", "value": CONSOLE_PAGE_COMMAND})
     plan.append({"type": "wait", "seconds": 0.15})
     _key(plan, toggle_key, wait=0.6)
@@ -169,7 +173,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
 
     # Reopen through F8 and leave the menu with the Resume row.
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 12)
+    _focus_step(plan, "down", 14)
     _key(plan, "return", wait=1.5)
 
     # `~` opens the console directly for a second console command.
@@ -198,14 +202,15 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
         "god_mode_on": re.search(r"toolkit-cheat: god mode on", log_text) is not None,
         "unlimited_ammo_on": re.search(r"toolkit-cheat: unlimited ammo on", log_text) is not None,
-        "slow_motion_75": re.search(r"toolkit-cheat: slow motion 75%", log_text) is not None,
+        "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
         "teleport_armed": re.search(
             r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed", log_text) is not None,
         "weapon_armed": re.search(
-            r"toolkit-cheat: weapon 1 \(\+100\) armed", log_text) is not None,
+            r"toolkit-cheat: weapon \d+ \(\+250\) armed", log_text) is not None,
         "reset_all_state": state_lines >= 1,
         "overlay_toggled": re.search(r"toolkit-overlay: shown", log_text) is not None,
-        "overlay_live": re.search(r"toolkit-status: FPS", log_text) is not None,
+        "overlay_live": (re.search(r"toolkit-overlay: shown", log_text) is not None and
+                         re.search(r"toolkit-status:", log_text) is None),
         "console_row_open": console_requests >= 1,
         "console_key_command": state_lines >= 2,
         "resume_closed": closed_count >= 2,

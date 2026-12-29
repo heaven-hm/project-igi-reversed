@@ -28,7 +28,7 @@
 #include <stdint.h>
 
 #define TOOLKIT_MENU_MAX_SCREENS 4
-#define TOOLKIT_MENU_MAX_ROWS 12
+#define TOOLKIT_MENU_MAX_ROWS 20
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
 /* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
@@ -47,7 +47,10 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_TOGGLE_GOD 0
 #define TOOLKIT_MENU_TOGGLE_AMMO 1
 #define TOOLKIT_MENU_TOGGLE_SLOW 2
-#define TOOLKIT_MENU_TOGGLE_COUNT 3
+#define TOOLKIT_MENU_TOGGLE_OVERLAY 3
+#define TOOLKIT_MENU_TOGGLE_COUNT 4
+/* The row is shown as Health; the flag stays the original god-mode gate. */
+#define TOOLKIT_MENU_TOGGLE_HEALTH TOOLKIT_MENU_TOGGLE_GOD
 
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */
@@ -71,12 +74,17 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
  * scrollback). */
 #define TOOLKIT_MENU_LIST_OVERLAY 0
 #define TOOLKIT_MENU_LIST_CONSOLE 1
+#define TOOLKIT_MENU_LIST_WEAPONS 2
+#define TOOLKIT_MENU_LIST_COUNT 3
 
 /* Input identifiers for InputBox rows (console command entry). */
 #define TOOLKIT_MENU_INPUT_CONSOLE 0
 #define TOOLKIT_MENU_INPUT_TELEPORT_X 1
 #define TOOLKIT_MENU_INPUT_TELEPORT_Y 2
 #define TOOLKIT_MENU_INPUT_TELEPORT_Z 3
+#define TOOLKIT_MENU_INPUT_WEAPON_AMMO 4
+#define TOOLKIT_MENU_INPUT_SLOW_PERCENT 5
+#define TOOLKIT_MENU_INPUT_COUNT 6
 
 typedef enum ToolkitMenuRowKind {
     TOOLKIT_MENU_ROW_ACTION = 0,
@@ -140,6 +148,11 @@ void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
 /* Step the Slow Motion row through 100 -> 75 -> 50 -> 25 -> 100. Returns the
  * percentage now stored in the toolkit gate (read by igi_slow_ms). */
 int toolkit_menu_cycle_slow_motion(void);
+/* Set the slow-motion percentage directly (1..100, 100 = full speed). */
+int toolkit_menu_set_slow_percent(int percent);
+/* Current weapon choice used by the Give Weapon row. */
+int toolkit_menu_selected_weapon_id(void);
+int toolkit_menu_selected_weapon_amount(void);
 /* Reset every mod to stock: gates off, 100% clock, no armed grant. */
 void toolkit_menu_reset_mods(void);
 int toolkit_menu_run_action(int action_id);

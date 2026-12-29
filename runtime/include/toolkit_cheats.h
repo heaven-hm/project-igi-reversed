@@ -17,7 +17,7 @@
 #include <stdint.h>
 
 /* Slow motion below 25% rounds the 1 ms tick away and freezes the game clock. */
-#define TOOLKIT_CHEAT_SLOW_MIN 25
+#define TOOLKIT_CHEAT_SLOW_MIN 1
 
 /* Forget every cheat state (console reset). */
 void toolkit_cheats_reset(void);

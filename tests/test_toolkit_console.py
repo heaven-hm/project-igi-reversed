@@ -316,25 +316,26 @@ int main(int argc, char **argv)
     reset_output();
     check(toolkit_console_prompt_key(0x1C, 1) == 1, "enter is consumed");
     check_has("set prompt = 0", "enter ran the typed command");
-    check(toolkit_console_prompt_lines(lines) == 3, "scrollback holds the command and its output");
+    check(toolkit_console_prompt_lines(lines) == 4, "scrollback holds the command and its output");
     check(strcmp(lines[0], "> set prompt 0") == 0, "the command is echoed into the scrollback");
     check(strcmp(lines[1], "set prompt = 0") == 0, "the command output is echoed into the scrollback");
-    check(strcmp(lines[2], "> _") == 0, "the input line is cleared after enter");
+    check(strcmp(lines[2], "OK") == 0, "the command status is added immediately");
+    check(strcmp(lines[3], "> _") == 0, "the input line is cleared after enter");
     toolkit_console_prompt_type("get prompt");
     toolkit_console_prompt_key(0x1C, 1);
     check_has("prompt = 0", "the second typed command ran");
     check(toolkit_console_prompt_key(0xC8, 1) == 1, "up is consumed");
     toolkit_console_prompt_lines(lines);
-    check(strcmp(lines[4], "> get prompt_") == 0, "up recalls the last command");
+    check(strcmp(lines[6], "> get prompt_") == 0, "up recalls the last command");
     toolkit_console_prompt_key(0xC8, 1);
     toolkit_console_prompt_lines(lines);
-    check(strcmp(lines[4], "> set prompt 0_") == 0, "up again recalls the older command");
+    check(strcmp(lines[6], "> set prompt 0_") == 0, "up again recalls the older command");
     toolkit_console_prompt_key(0xD0, 1);
     toolkit_console_prompt_lines(lines);
-    check(strcmp(lines[4], "> get prompt_") == 0, "down walks the history back");
+    check(strcmp(lines[6], "> get prompt_") == 0, "down walks the history back");
     toolkit_console_prompt_key(0xD0, 1);
     toolkit_console_prompt_lines(lines);
-    check(strcmp(lines[4], "> _") == 0, "down past the newest command clears the input line");
+    check(strcmp(lines[6], "> _") == 0, "down past the newest command clears the input line");
     check(toolkit_console_prompt_key(0x01, 1) == 1, "escape is consumed");
     check(!toolkit_console_prompt_open(), "escape closes the prompt");
     check(toolkit_console_prompt_key(0x1E, 1) == 0, "game keys pass again once closed");
@@ -346,10 +347,12 @@ int main(int argc, char **argv)
     last_status[0] = '\0';
     check(toolkit_console_submit_line("set feedback 1") == 0,
           "submit_line runs the console command");
-    check(status_calls == 1 && strstr(last_status, "Console:") != NULL &&
-              strstr(last_status, "set feedback 1") != NULL &&
-              strstr(last_status, "OK") != NULL,
-          "submit_line shows a status box through App_MessageBox");
+    char history[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS];
+    int history_rows = toolkit_console_scrollback_lines(history, TOOLKIT_CONSOLE_LINES);
+    check(status_calls == 0 && history_rows >= 3 &&
+              strcmp(history[history_rows - 3], "> set feedback 1") == 0 &&
+              strcmp(history[history_rows - 1], "OK") == 0,
+          "submit_line appends its command and status to scrollback without a status box");
     g_rt_config.toolkit_enabled = 0;
     check(toolkit_console_prompt_key(0x29, 1) == 0, "a disabled toolkit leaves the key to the game");
 
