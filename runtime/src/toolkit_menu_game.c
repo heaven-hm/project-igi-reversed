@@ -48,6 +48,10 @@ static uint32_t toolkit_menu_drive_at;
 static uint16_t toolkit_menu_list_box_type;
 static int toolkit_menu_pause_owned;
 static int toolkit_menu_prefill_screen;
+static int32_t toolkit_menu_pointer_x;
+static int32_t toolkit_menu_pointer_y;
+static int toolkit_menu_pointer_down;
+static int toolkit_menu_pointer_was_down;
 
 extern uint32_t win32_tick_count(void);
 
@@ -798,6 +802,8 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
         Guest_MemoryReadU32(parent + 0x24u, &frame_y);
         Guest_MemoryWriteU32(text + 0x20u, frame_x + 4u);
         Guest_MemoryWriteU32(text + 0x24u, frame_y + 2u);
+        Guest_MemoryWriteU32(text + 0x28u, toolkit_menu_read_u32(parent + 0x28u));
+        Guest_MemoryWriteU32(text + 0x2cu, toolkit_menu_read_u32(parent + 0x2cu));
     }
     return text;
 }
@@ -1212,6 +1218,22 @@ static int toolkit_menu_valid_list_box(uint32_t list_box)
     return 1;
 }
 
+static void toolkit_menu_refresh_toggle_widgets(int screen_id)
+{
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
+    if (!screen)
+        return;
+    for (int index = 0; index < screen->row_count; index++) {
+        if (screen->rows[index].kind != TOOLKIT_MENU_ROW_TOGGLE)
+            continue;
+        uint32_t toggle = toolkit_menu_task_by_id(screen->rows[index].widget_id);
+        if (!toggle)
+            continue;
+        uint32_t arguments[1] = { toggle };
+        toolkit_menu_call_symbol("ToggleBox_Layout", 1, arguments);
+    }
+}
+
 static void toolkit_menu_refresh_lists(int screen_id)
 {
     ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
@@ -1273,6 +1295,42 @@ void toolkit_menu_init(void)
 uint8_t toolkit_menu_key_dik(void)
 {
     return rt_config_function_key_dik(g_rt_config.toolkit_menu_key, "F8");
+}
+
+void toolkit_menu_pointer_set(int32_t x, int32_t y)
+{
+    toolkit_menu_pointer_x = x;
+    toolkit_menu_pointer_y = y;
+}
+
+void toolkit_menu_pointer_button(int down)
+{
+    toolkit_menu_pointer_down = down ? 1 : 0;
+}
+
+static void toolkit_menu_handle_pointer_click(uint32_t manager, int active, uint32_t state)
+{
+    if (!toolkit_menu_pointer_was_down || toolkit_menu_pointer_down || state != 2u)
+        return;
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(active);
+    if (!screen)
+        return;
+    int input_x = (int)toolkit_menu_read_u32(manager + 0x27d8u);
+    int input_y = (int)toolkit_menu_read_u32(manager + 0x27dcu);
+    for (int index = 0; index < screen->row_count; index++) {
+        int row_y = screen->frame_y + index * TOOLKIT_MENU_ROW_PITCH;
+        if (input_x < screen->frame_x || input_x >= screen->frame_x + screen->frame_width ||
+            input_y < row_y || input_y >= row_y + TOOLKIT_MENU_ROW_HEIGHT)
+            continue;
+        ToolkitMenuRow *row = &screen->rows[index];
+        if (row->kind == TOOLKIT_MENU_ROW_ACTION)
+            toolkit_menu_run_action(row->identifier);
+        else if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
+            toolkit_menu_set_toggle(row->identifier, !toolkit_menu_toggle_value(row->identifier));
+        else if (row->kind == TOOLKIT_MENU_ROW_INPUT)
+            toolkit_menu_focus_input(active, row->identifier);
+        return;
+    }
 }
 
 int toolkit_menu_handle_key(uint8_t dik, int down)
@@ -1344,6 +1402,28 @@ int toolkit_menu_key(uint8_t dik, int down)
     return toolkit_menu_handle_key(dik, down);
 }
 
+/* The original cursor runs from relative motion when the window is fullscreen
+ * (globalData_00bc20f4/f8) and from the last mouse-move position when it is
+ * windowed (globalData_0057bc58/5c).  Neither is refreshed while our menu owns
+ * the frame, so map the platform's current pointer position onto both forms
+ * before MenuManager_Run consumes the cursor state. */
+static void toolkit_menu_sync_pointer(uint32_t manager)
+{
+    uint32_t cursor = 0u;
+    if (!manager || !Guest_MemoryReadU32(manager + 0x27c8u, &cursor) || !cursor)
+        return;
+    int32_t current_x = (int32_t)toolkit_menu_read_u32(cursor + 0x24u);
+    int32_t current_y = (int32_t)toolkit_menu_read_u32(cursor + 0x28u);
+    int32_t target_x = toolkit_menu_pointer_x;
+    int32_t target_y = toolkit_menu_pointer_y;
+    float delta_x = (float)(target_x - current_x) / 320.0f;
+    float delta_y = (float)(target_y - current_y) / 240.0f;
+    Guest_MemoryWriteBytes(0x00bc20f4u, &delta_x, sizeof(delta_x));
+    Guest_MemoryWriteBytes(0x00bc20f8u, &delta_y, sizeof(delta_y));
+    Guest_MemoryWriteU32(0x0057bc58u, (uint32_t)target_x);
+    Guest_MemoryWriteU32(0x0057bc5cu, (uint32_t)target_y);
+}
+
 static void toolkit_menu_update_frame_rate(void)
 {
     int fps = Flow_GetFps();
@@ -1413,6 +1493,7 @@ void toolkit_menu_tick(void)
                                  ? toolkit_menu_request(screen_id)
                                  : toolkit_menu_switch_screen(screen_id);
                 if (opened) {
+                    MenuManager_EnableInput((MenuManager *)(uintptr_t)manager);
                     toolkit_menu_driving = 1;
                     toolkit_menu_drive_at = 0;
                     toolkit_menu_set_game_paused(1);
@@ -1445,13 +1526,24 @@ void toolkit_menu_tick(void)
             uint32_t now = win32_tick_count();
             if (toolkit_menu_drive_at == 0 || now - toolkit_menu_drive_at >= 16u) {
                 toolkit_menu_drive_at = now;
+                toolkit_menu_sync_pointer(manager);
+                toolkit_menu_call_symbol("Mouse_Update", 0, NULL);
+                /* Our pages handle their own row clicks below so the whole row
+                 * reacts; keep the native menu mouse state clear to avoid a
+                 * second activation when the click lands on the text itself. */
+                uint32_t buttons = toolkit_menu_read_u32(0x00c28f8cu);
+                Guest_MemoryWriteU32(0x00c28f8cu, buttons & ~1u);
                 uint32_t run_arguments[1] = { manager };
                 toolkit_menu_call_symbol("MenuManager_Run", 1, run_arguments);
+                toolkit_menu_handle_pointer_click(manager, (int)manager_screen, state);
+                toolkit_menu_pointer_was_down = toolkit_menu_pointer_down;
             }
         }
     }
-    if (!toolkit_menu_script_ready || !toolkit_menu_bound_manager)
+    if (!toolkit_menu_script_ready || !toolkit_menu_bound_manager) {
+        toolkit_menu_pointer_was_down = toolkit_menu_pointer_down;
         return;
+    }
 
     uint32_t active_screen_id = 0u;
     uint32_t active_state = 0u;
@@ -1486,10 +1578,13 @@ void toolkit_menu_tick(void)
         toolkit_menu_last_screen = 0;
     else if (active_state == 2u)
         toolkit_menu_last_screen = active;
-    if ((active == toolkit_menu_root_screen_id() || active == toolkit_menu_overlay_screen_id() ||
-         active == toolkit_menu_console_screen_id()) &&
-        toolkit_menu_has_list(active)) {
-        toolkit_menu_update_frame_rate();
+    if (ours_active && active_state == 2u) {
+        if (active == toolkit_menu_root_screen_id())
+            toolkit_menu_refresh_toggle_widgets(active);
+        if (toolkit_menu_has_list(active)) {
+            toolkit_menu_update_frame_rate();
+            toolkit_menu_refresh_lists(active);
+        }
         toolkit_menu_refresh_widget = 1;
     } else {
         toolkit_menu_refresh_widget = 0;
