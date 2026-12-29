@@ -188,6 +188,16 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
     }
     if (address == 0x004B0C60u)     /* Mem_Alloc for VarString text */
         return scratch_alloc_permanent(64u, 4u);
+    if (address == 0x004B8890u) {   /* Script_RegisterFunction */
+        registered_functions++;
+        return 0;
+    }
+    if (address == 0x004B88C0u) {   /* Script_RegisterIntFunction */
+        registered_int_functions++;
+        return 0;
+    }
+    if (address == 0x004F1400u)     /* VarString_Bind */
+        return 0;
     return 0;
 }
 
