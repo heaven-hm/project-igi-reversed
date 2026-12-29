@@ -66,11 +66,16 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_ACTION_SLOW_CYCLE 6
 /* Back to stock: every gate off, clock at 100%, no armed grant. */
 #define TOOLKIT_MENU_ACTION_RESET 7
+/* Slow Motion strip arrows: decrement / increment by TOOLKIT_MENU_SLOW_STEP. */
+#define TOOLKIT_MENU_ACTION_SLOW_DOWN 8
+#define TOOLKIT_MENU_ACTION_SLOW_UP 9
 /* Toggle rows run IGI_RM_Action(TOOLKIT_MENU_ACTION_TOGGLE_BASE + toggle id). */
 #define TOOLKIT_MENU_ACTION_TOGGLE_BASE 10
 
-/* Slow-motion step used by the menu row (the gate clamps to 25..100). */
+/* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25
+/* One click of the Slow Motion strip's arrow buttons. */
+#define TOOLKIT_MENU_SLOW_STEP 5
 
 /* List identifiers for the dynamic list boxes (Debug overlay lines, console
  * scrollback). */
@@ -85,15 +90,19 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_INPUT_TELEPORT_Y 2
 #define TOOLKIT_MENU_INPUT_TELEPORT_Z 3
 #define TOOLKIT_MENU_INPUT_WEAPON_AMMO 4
-#define TOOLKIT_MENU_INPUT_SLOW_PERCENT 5
-#define TOOLKIT_MENU_INPUT_COUNT 6
+#define TOOLKIT_MENU_INPUT_COUNT 5
+
+/* Numeric strips: a label, a '<' and '>' button and the current value. */
+#define TOOLKIT_MENU_STRIP_SLOW 0
+#define TOOLKIT_MENU_STRIP_COUNT 1
 
 typedef enum ToolkitMenuRowKind {
     TOOLKIT_MENU_ROW_ACTION = 0,
     TOOLKIT_MENU_ROW_TOGGLE = 1,
     TOOLKIT_MENU_ROW_LIST = 2,
     TOOLKIT_MENU_ROW_INPUT = 3,
-    TOOLKIT_MENU_ROW_LABEL = 4
+    TOOLKIT_MENU_ROW_LABEL = 4,
+    TOOLKIT_MENU_ROW_STRIP = 5
 } ToolkitMenuRowKind;
 
 typedef struct ToolkitMenuRow {
@@ -129,6 +138,7 @@ int toolkit_menu_add_action(ToolkitMenuScreen *screen, const char *label, int ac
 int toolkit_menu_add_list(ToolkitMenuScreen *screen, const char *label, int list_id);
 int toolkit_menu_add_input(ToolkitMenuScreen *screen, const char *label, int input_id);
 int toolkit_menu_add_label(ToolkitMenuScreen *screen, const char *label, int line_id);
+int toolkit_menu_add_strip(ToolkitMenuScreen *screen, const char *label, int strip_id);
 
 /* The expression string a row click runs.  Returns the formatted length. */
 int toolkit_menu_action_script(int action_id, char *buffer, size_t size);
@@ -154,6 +164,8 @@ void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
 int toolkit_menu_cycle_slow_motion(void);
 /* Set the slow-motion percentage directly (1..100, 100 = full speed). */
 int toolkit_menu_set_slow_percent(int percent);
+/* Move the Slow Motion strip by delta percent, clamped to 1..100. */
+int toolkit_menu_step_slow_motion(int delta);
 /* Current weapon choice used by the Give Weapon row. */
 int toolkit_menu_selected_weapon_id(void);
 int toolkit_menu_selected_weapon_amount(void);

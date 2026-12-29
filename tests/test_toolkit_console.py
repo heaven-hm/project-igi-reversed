@@ -324,6 +324,14 @@ int main(int argc, char **argv)
     toolkit_console_prompt_type("get prompt");
     toolkit_console_prompt_key(0x1C, 1);
     check_has("prompt = 0", "the second typed command ran");
+    char command_history[TOOLKIT_CONSOLE_HISTORY][TOOLKIT_CONSOLE_CHARS];
+    check(toolkit_console_history_lines(command_history, TOOLKIT_CONSOLE_HISTORY) == 2,
+          "one history frame per submitted command");
+    check(strncmp(command_history[0], "> set prompt 0 OK", 17) == 0,
+          "history frame carries the command and OK status");
+    check(strncmp(command_history[1], "> get prompt OK", 15) == 0 &&
+              strstr(command_history[1], "prompt = 0") != NULL,
+          "history frame carries the command output");
     check(toolkit_console_prompt_key(0xC8, 1) == 1, "up is consumed");
     toolkit_console_prompt_lines(lines);
     check(strcmp(lines[6], "> get prompt_") == 0, "up recalls the last command");

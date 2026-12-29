@@ -157,7 +157,7 @@ int main(void)
 
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
-        "Health", "Ammo", "Magz", "Slow Motion %", "Teleport",
+        "Health", "Ammo", "Magz", "Slow Motion", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
@@ -199,6 +199,23 @@ int main(void)
           "Slow Motion row selects 1%");
     check(toolkit_menu_set_slow_percent(100) == 100 && igi_slow_ms(1000u) == 1000u,
           "Slow Motion row restores 100%");
+    check(toolkit_menu_step_slow_motion(-TOOLKIT_MENU_SLOW_STEP) == 95 &&
+              igi_slow_ms(1000u) == 950u,
+          "Slow Motion strip steps down by 5%");
+    check(toolkit_menu_step_slow_motion(-TOOLKIT_MENU_SLOW_STEP) == 90 &&
+              igi_slow_ms(1000u) == 900u,
+          "Slow Motion strip steps down again");
+    for (int step = 0; step < 30; step++)
+        toolkit_menu_step_slow_motion(-TOOLKIT_MENU_SLOW_STEP);
+    check(toolkit_cheat_slow_percent() == 1 && igi_slow_ms(1000u) == 10u,
+          "Slow Motion strip clamps at 1%");
+    toolkit_menu_step_slow_motion(TOOLKIT_MENU_SLOW_STEP);
+    check(toolkit_cheat_slow_percent() == 6 && igi_slow_ms(1000u) == 60u,
+          "Slow Motion strip steps up from the clamp");
+    for (int step = 0; step < 30; step++)
+        toolkit_menu_step_slow_motion(TOOLKIT_MENU_SLOW_STEP);
+    check(toolkit_cheat_slow_percent() == 100 && igi_slow_ms(1000u) == 1000u,
+          "Slow Motion strip clamps at 100%");
     toolkit_menu_set_slow_percent(50);
     check(igi_slow_ms(1u) == 1u, "a slowed 1 ms tick still advances");
 

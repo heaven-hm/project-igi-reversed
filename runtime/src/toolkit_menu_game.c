@@ -36,8 +36,8 @@
 #define TOOLKIT_MENU_TITLE_HEIGHT 30
 #define TOOLKIT_MENU_ROW_SPACING 2
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
-#define TOOLKIT_MENU_INPUT_COUNT 6
 #define TOOLKIT_MENU_INPUT_VALUE_CHARS 80
+#define TOOLKIT_MENU_STRIP_VALUE_CHARS 32
 #define TOOLKIT_MENU_HISTORY_LINES (TOOLKIT_CONSOLE_LINES - 1)
 #define TOOLKIT_MENU_WIDGET_ID_MIN 2100
 #define TOOLKIT_MENU_WIDGET_ID_MAX 2999
@@ -61,6 +61,11 @@ static uint32_t toolkit_menu_screen_tasks[3];
 static uint32_t toolkit_menu_row_labels[3][TOOLKIT_MENU_MAX_ROWS];
 static uint32_t toolkit_menu_row_frames[3][TOOLKIT_MENU_MAX_ROWS];
 static uint32_t toolkit_menu_row_widgets[3][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_strip_down[3][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_strip_up[3][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_strip_value[3][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_strip_node[TOOLKIT_MENU_STRIP_COUNT];
+static char toolkit_menu_strip_shown[TOOLKIT_MENU_STRIP_COUNT][TOOLKIT_MENU_STRIP_VALUE_CHARS];
 static uint32_t toolkit_menu_screen_containers[3];
 static uint32_t toolkit_menu_screen_titles[3];
 static uint32_t toolkit_menu_resource_nodes[64];
@@ -521,6 +526,7 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
         toolkit_menu_input_clear(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
+        toolkit_menu_focus_console_input();
         toolkit_menu_refresh_widget = 0;
     } else if (input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X &&
                input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z) {
@@ -536,13 +542,6 @@ static void toolkit_menu_script_submit_input(Ctx *context)
             toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), (int)amount);
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: weapon ammo %d",
                            (int)amount);
-            result = 1;
-        }
-    } else if (input_id == TOOLKIT_MENU_INPUT_SLOW_PERCENT) {
-        char *end = NULL;
-        long percent = strtol(line, &end, 10);
-        if (end != line && percent >= 1 && percent <= 100) {
-            toolkit_menu_set_slow_percent((int)percent);
             result = 1;
         }
     }
@@ -1046,6 +1045,14 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         char submit_script[96];
         snprintf(submit_script, sizeof(submit_script), "IGI_RM_SubmitInput(%d)",
                  row->identifier);
+        uint32_t value_text = 0u;
+        if (row->identifier >= 0 && row->identifier < TOOLKIT_MENU_INPUT_COUNT) {
+            char value_key[32];
+            toolkit_menu_input_value_key(row->identifier, value_key, sizeof(value_key));
+            value_text = toolkit_menu_build_text(frame, "value", value_key, "", "");
+            if (value_text)
+                toolkit_menu_place_widget(value_text, screen->frame_x + 142, y + 5);
+        }
         uint32_t input_parameters[6] = {
             toolkit_menu_expression_int(200),
             toolkit_menu_expression_int(64),
@@ -1061,17 +1068,38 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         toolkit_menu_place_widget(input_box, screen->frame_x + 140, y + 3);
         if (screen_slot >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS)
             toolkit_menu_row_widgets[screen_slot][row_index] = input_box;
-        if (row->identifier >= 0 && row->identifier < TOOLKIT_MENU_INPUT_COUNT) {
-            char value_key[32];
-            toolkit_menu_input_value_key(row->identifier, value_key, sizeof(value_key));
-            uint32_t value_text = toolkit_menu_build_text(frame, "value", value_key, "", "");
-            if (value_text) {
-                uint32_t input_x = toolkit_menu_read_u32(input_box + 0x20u);
-                uint32_t input_y = toolkit_menu_read_u32(input_box + 0x24u);
-                Guest_MemoryWriteU32(value_text + 0x20u, input_x + 2u);
-                Guest_MemoryWriteU32(value_text + 0x24u, input_y + 2u);
-                toolkit_menu_input_value_text[row->identifier] = value_text;
-            }
+        if (value_text && row->identifier >= 0 && row->identifier < TOOLKIT_MENU_INPUT_COUNT)
+            toolkit_menu_input_value_text[row->identifier] = value_text;
+    } else if (row->kind == TOOLKIT_MENU_ROW_STRIP) {
+        char down_script[64];
+        char up_script[64];
+        snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)",
+                 TOOLKIT_MENU_ACTION_SLOW_DOWN);
+        snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)",
+                 TOOLKIT_MENU_ACTION_SLOW_UP);
+        uint32_t down = toolkit_menu_build_text(frame, "strip down", "rm strip left",
+                                                down_script, "");
+        char value_key[32];
+        snprintf(value_key, sizeof(value_key), "rm strip value %d", row->identifier);
+        uint32_t value = toolkit_menu_build_text(frame, "strip value", value_key, "", "");
+        uint32_t up = toolkit_menu_build_text(frame, "strip up", "rm strip right",
+                                              up_script, "");
+        if (down) {
+            toolkit_menu_place_widget(down, screen->frame_x + screen->frame_width - 150,
+                                      y + 3);
+            if (screen_slot >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS)
+                toolkit_menu_strip_down[screen_slot][row_index] = down;
+        }
+        if (value) {
+            toolkit_menu_place_widget(value, screen->frame_x + screen->frame_width - 122,
+                                      y + 3);
+            if (screen_slot >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS)
+                toolkit_menu_strip_value[screen_slot][row_index] = value;
+        }
+        if (up) {
+            toolkit_menu_place_widget(up, screen->frame_x + screen->frame_width - 58, y + 3);
+            if (screen_slot >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS)
+                toolkit_menu_strip_up[screen_slot][row_index] = up;
         }
     }
     return 1;
@@ -1224,8 +1252,14 @@ static void toolkit_menu_register_strings(uint32_t manager, const ToolkitMenuScr
     if (!screen)
         return;
     toolkit_menu_register_string(manager, screen->title);
-    for (int index = 0; index < screen->row_count; index++)
-        toolkit_menu_register_string(manager, screen->rows[index].label);
+    for (int index = 0; index < screen->row_count; index++) {
+        const ToolkitMenuRow *row = &screen->rows[index];
+        if (screen->screen_id == toolkit_menu_console_screen_id() &&
+            row->kind == TOOLKIT_MENU_ROW_LABEL && row->identifier >= 0 &&
+            row->identifier < TOOLKIT_MENU_HISTORY_LINES)
+            continue;
+        toolkit_menu_register_string(manager, row->label);
+    }
 }
 
 static void toolkit_menu_register_input_values(uint32_t manager)
@@ -1241,6 +1275,26 @@ static void toolkit_menu_register_input_values(uint32_t manager)
             Guest_MemoryWriteString(node + 0x40u, 0x44u, "");
             toolkit_menu_input_value_shown[input_id][0] = '\0';
         }
+    }
+}
+
+static void toolkit_menu_register_strip_values(uint32_t manager)
+{
+    memset(toolkit_menu_strip_node, 0, sizeof(toolkit_menu_strip_node));
+    memset(toolkit_menu_strip_shown, 0, sizeof(toolkit_menu_strip_shown));
+    uint32_t left = toolkit_menu_register_string(manager, "rm strip left");
+    uint32_t right = toolkit_menu_register_string(manager, "rm strip right");
+    if (left)
+        Guest_MemoryWriteString(left + 0x40u, 0x44u, "<");
+    if (right)
+        Guest_MemoryWriteString(right + 0x40u, 0x44u, ">");
+    for (int strip_id = 0; strip_id < TOOLKIT_MENU_STRIP_COUNT; strip_id++) {
+        char key[32];
+        snprintf(key, sizeof(key), "rm strip value %d", strip_id);
+        uint32_t node = toolkit_menu_register_string(manager, key);
+        toolkit_menu_strip_node[strip_id] = node;
+        if (node)
+            Guest_MemoryWriteString(node + 0x40u, 0x44u, "");
     }
 }
 
@@ -1293,9 +1347,13 @@ static int toolkit_menu_ensure_script(uint32_t manager)
             toolkit_menu_register_strings(manager, screen);
     }
     toolkit_menu_register_input_values(manager);
+    toolkit_menu_register_strip_values(manager);
     toolkit_menu_register_console_history(manager);
     memset(toolkit_menu_row_labels, 0, sizeof(toolkit_menu_row_labels));
     memset(toolkit_menu_row_frames, 0, sizeof(toolkit_menu_row_frames));
+    memset(toolkit_menu_strip_down, 0, sizeof(toolkit_menu_strip_down));
+    memset(toolkit_menu_strip_up, 0, sizeof(toolkit_menu_strip_up));
+    memset(toolkit_menu_strip_value, 0, sizeof(toolkit_menu_strip_value));
     for (int index = 0; index < 3; index++) {
         toolkit_menu_screen_tasks[index] = 0;
         int screen_id = screen_ids[index];
@@ -1328,8 +1386,6 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     char seed[32];
     snprintf(seed, sizeof(seed), "%d", toolkit_menu_selected_weapon_amount());
     toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_WEAPON_AMMO, seed);
-    snprintf(seed, sizeof(seed), "%d", toolkit_cheat_slow_percent());
-    toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_SLOW_PERCENT, seed);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: menu screens built in the game MenuManager");
     return 1;
 }
@@ -1437,6 +1493,11 @@ static void toolkit_menu_cleanup(uint32_t manager)
     memset(toolkit_menu_row_labels, 0, sizeof(toolkit_menu_row_labels));
     memset(toolkit_menu_row_frames, 0, sizeof(toolkit_menu_row_frames));
     memset(toolkit_menu_row_widgets, 0, sizeof(toolkit_menu_row_widgets));
+    memset(toolkit_menu_strip_down, 0, sizeof(toolkit_menu_strip_down));
+    memset(toolkit_menu_strip_up, 0, sizeof(toolkit_menu_strip_up));
+    memset(toolkit_menu_strip_value, 0, sizeof(toolkit_menu_strip_value));
+    memset(toolkit_menu_strip_node, 0, sizeof(toolkit_menu_strip_node));
+    memset(toolkit_menu_strip_shown, 0, sizeof(toolkit_menu_strip_shown));
     memset(toolkit_menu_screen_containers, 0, sizeof(toolkit_menu_screen_containers));
     memset(toolkit_menu_screen_titles, 0, sizeof(toolkit_menu_screen_titles));
     memset(toolkit_menu_input_value_node, 0, sizeof(toolkit_menu_input_value_node));
@@ -1672,6 +1733,15 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
                 return 1;
         }
     }
+    if (ours && (dik == 0xCBu || dik == 0xCDu) && !toolkit_menu_input_editing(active)) {
+        int row_index = toolkit_menu_focused_row(active);
+        ToolkitMenuScreen *page = toolkit_menu_find_screen(active);
+        if (row_index >= 0 && page && page->rows[row_index].kind == TOOLKIT_MENU_ROW_STRIP) {
+            toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
+                                                       : TOOLKIT_MENU_SLOW_STEP);
+            return 1;
+        }
+    }
     if (ours && (dik == 0xCBu || dik == 0xCDu)) {
         uint32_t manager = toolkit_menu_bound_manager;
         uint32_t focused = manager ? toolkit_menu_read_u32(manager + 0x38u) : 0u;
@@ -1811,10 +1881,39 @@ static void toolkit_menu_sync_input_value(int screen_id, int input_id)
     toolkit_menu_task_changed(label);
 }
 
+static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
+{
+    if (strip_id < 0 || strip_id >= TOOLKIT_MENU_STRIP_COUNT)
+        return;
+    int slot = toolkit_menu_screen_index(screen_id);
+    ToolkitMenuScreen *page = toolkit_menu_find_screen(screen_id);
+    if (slot < 0 || !page)
+        return;
+    uint32_t label = 0u;
+    for (int index = 0; index < page->row_count && index < TOOLKIT_MENU_MAX_ROWS; index++) {
+        if (page->rows[index].kind == TOOLKIT_MENU_ROW_STRIP &&
+            page->rows[index].identifier == strip_id) {
+            label = toolkit_menu_strip_value[slot][index];
+            break;
+        }
+    }
+    uint32_t node = toolkit_menu_strip_node[strip_id];
+    if (!node || !label)
+        return;
+    char display[TOOLKIT_MENU_STRIP_VALUE_CHARS];
+    snprintf(display, sizeof(display), "%d%%", toolkit_cheat_slow_percent());
+    if (strcmp(display, toolkit_menu_strip_shown[strip_id]) == 0)
+        return;
+    snprintf(toolkit_menu_strip_shown[strip_id], sizeof(toolkit_menu_strip_shown[strip_id]),
+             "%s", display);
+    Guest_MemoryWriteString(node + 0x40u, 0x44u, display);
+    toolkit_menu_task_changed(label);
+}
+
 static void toolkit_menu_update_console_history(void)
 {
     char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS];
-    int count = toolkit_console_scrollback_lines(lines, TOOLKIT_CONSOLE_LINES);
+    int count = toolkit_console_history_lines(lines, TOOLKIT_MENU_HISTORY_LINES);
     int first = count > TOOLKIT_MENU_HISTORY_LINES ? count - TOOLKIT_MENU_HISTORY_LINES : 0;
     int visible = count - first;
     for (int line = 0; line < TOOLKIT_MENU_HISTORY_LINES; line++) {
@@ -1829,6 +1928,8 @@ static void toolkit_menu_update_console_history(void)
                  "%s", text);
         Guest_MemoryWriteString(node + 0x40u, 0x44u, text);
         toolkit_menu_task_changed(label);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: console frame %d \"%s\"", line,
+                       text);
     }
 }
 
@@ -1873,6 +1974,20 @@ static void toolkit_menu_apply_layout(int screen_id)
                                           row_y + 4);
             else if (screen->rows[index].kind == TOOLKIT_MENU_ROW_INPUT)
                 toolkit_menu_place_widget(widget, screen->frame_x + 140, row_y + 3);
+        }
+        if (screen->rows[index].kind == TOOLKIT_MENU_ROW_STRIP) {
+            uint32_t down = toolkit_menu_strip_down[slot][index];
+            uint32_t value = toolkit_menu_strip_value[slot][index];
+            uint32_t up = toolkit_menu_strip_up[slot][index];
+            if (down)
+                toolkit_menu_place_widget(down, screen->frame_x + screen->frame_width - 150,
+                                          row_y + 3);
+            if (value)
+                toolkit_menu_place_widget(value, screen->frame_x + screen->frame_width - 122,
+                                          row_y + 3);
+            if (up)
+                toolkit_menu_place_widget(up, screen->frame_x + screen->frame_width - 58,
+                                          row_y + 3);
         }
     }
 }
@@ -2056,17 +2171,17 @@ void toolkit_menu_tick(void)
         toolkit_menu_prefill_teleport_inputs();
     if (active == toolkit_menu_root_screen_id() && active_state == 2u) {
         for (int input_id = TOOLKIT_MENU_INPUT_TELEPORT_X;
-             input_id <= TOOLKIT_MENU_INPUT_SLOW_PERCENT; input_id++)
+             input_id <= TOOLKIT_MENU_INPUT_WEAPON_AMMO; input_id++)
             toolkit_menu_sync_input_value(active, input_id);
+        toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_sync_weapon_choice(active);
     }
     if (active == toolkit_menu_console_screen_id() && active_state == 2u &&
         active != toolkit_menu_last_screen)
         toolkit_menu_focus_console_input();
-    if (active == toolkit_menu_console_screen_id() && active_state == 2u) {
+    if (active == toolkit_menu_console_screen_id() && active_state == 2u)
         toolkit_menu_sync_input_value(active, TOOLKIT_MENU_INPUT_CONSOLE);
-        toolkit_menu_update_console_history();
-    }
+    toolkit_menu_update_console_history();
     if (!ours_active)
         toolkit_menu_last_screen = 0;
     else if (active_state == 2u)

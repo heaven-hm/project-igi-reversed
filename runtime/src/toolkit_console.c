@@ -24,6 +24,20 @@ static int toolkit_console_history_index = -1;
 static int toolkit_console_prompt_shown;
 static char toolkit_console_last_shown[192];
 
+/* One entry per submitted command for the menu's Console page frames: the
+ * command, the status it returned, and the last line it printed. */
+typedef struct ToolkitConsoleEntry {
+    char command[TOOLKIT_CONSOLE_CHARS];
+    char output[TOOLKIT_CONSOLE_CHARS];
+    int failed;
+} ToolkitConsoleEntry;
+
+static ToolkitConsoleEntry toolkit_console_entries[TOOLKIT_CONSOLE_HISTORY];
+static int toolkit_console_entry_count;
+static int toolkit_console_capturing_output;
+static int toolkit_console_command_output_set;
+static char toolkit_console_command_output[TOOLKIT_CONSOLE_CHARS];
+
 static void toolkit_console_scrollback_add(const char *line)
 {
     if (toolkit_console_scrollback_count == TOOLKIT_CONSOLE_LINES - 1) {
@@ -50,6 +64,11 @@ static void toolkit_console_note(RtLogSev sev, const char *format, ...)
     if (strncmp(shown, "toolkit-console: ", 17) == 0)
         shown += 17;
     toolkit_console_scrollback_add(shown);
+    if (toolkit_console_capturing_output) {
+        snprintf(toolkit_console_command_output, sizeof(toolkit_console_command_output), "%s",
+                 shown);
+        toolkit_console_command_output_set = 1;
+    }
     snprintf(toolkit_console_last_shown, sizeof(toolkit_console_last_shown), "%s", shown);
 }
 
@@ -67,6 +86,11 @@ void toolkit_console_reset(void)
     toolkit_console_history_count = 0;
     toolkit_console_history_index = -1;
     toolkit_console_prompt_shown = 0;
+    memset(toolkit_console_entries, 0, sizeof(toolkit_console_entries));
+    toolkit_console_entry_count = 0;
+    toolkit_console_capturing_output = 0;
+    toolkit_console_command_output_set = 0;
+    toolkit_console_command_output[0] = '\0';
 }
 
 int toolkit_console_enabled(void)
@@ -588,8 +612,22 @@ int toolkit_console_submit_line(const char *line)
     snprintf(toolkit_console_history[toolkit_console_history_count],
              sizeof(toolkit_console_history[0]), "%s", command);
     toolkit_console_history_count++;
+    toolkit_console_command_output[0] = '\0';
+    toolkit_console_command_output_set = 0;
+    toolkit_console_capturing_output = 1;
     int result = toolkit_console_execute(command);
+    toolkit_console_capturing_output = 0;
     toolkit_console_scrollback_add(result < 0 ? "FAILED" : "OK");
+    if (toolkit_console_entry_count == TOOLKIT_CONSOLE_HISTORY) {
+        memmove(&toolkit_console_entries[0], &toolkit_console_entries[1],
+                sizeof(toolkit_console_entries[0]) * (TOOLKIT_CONSOLE_HISTORY - 1));
+        toolkit_console_entry_count--;
+    }
+    ToolkitConsoleEntry *entry = &toolkit_console_entries[toolkit_console_entry_count++];
+    snprintf(entry->command, sizeof(entry->command), "%s", command);
+    snprintf(entry->output, sizeof(entry->output), "%s",
+             toolkit_console_command_output_set ? toolkit_console_command_output : "");
+    entry->failed = result < 0;
     return result;
 }
 
@@ -612,6 +650,26 @@ int toolkit_console_scrollback_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int ma
     int count = toolkit_console_scrollback_count - first;
     for (int row = 0; row < count; row++)
         snprintf(lines[row], TOOLKIT_CONSOLE_CHARS, "%s", toolkit_console_scrollback[first + row]);
+    return count;
+}
+
+int toolkit_console_history_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int max_lines)
+{
+    if (!lines || max_lines <= 0)
+        return 0;
+    int first = 0;
+    if (toolkit_console_entry_count > max_lines)
+        first = toolkit_console_entry_count - max_lines;
+    int count = toolkit_console_entry_count - first;
+    for (int row = 0; row < count; row++) {
+        const ToolkitConsoleEntry *entry = &toolkit_console_entries[first + row];
+        const char *status = entry->failed ? "FAILED" : "OK";
+        if (entry->output[0])
+            snprintf(lines[row], TOOLKIT_CONSOLE_CHARS, "> %s %s %s", entry->command, status,
+                     entry->output);
+        else
+            snprintf(lines[row], TOOLKIT_CONSOLE_CHARS, "> %s %s", entry->command, status);
+    }
     return count;
 }
 
