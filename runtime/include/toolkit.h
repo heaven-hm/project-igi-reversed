@@ -92,6 +92,13 @@ int toolkit_capture_path(char *buffer, size_t size, uint32_t frame_serial);
  * MessageBoxA contract).  Returns 1 when the toolkit handled the message and
  * 0 when the toolkit is off, leaving the retail MessageBoxA path unchanged. */
 int toolkit_message_box_show(const char *text, const char *caption, uint32_t message_type);
+/* Show a modal status box through the recovered App_MessageBox native.  Used
+ * after a console command or a Reversed Mods menu action so the player gets
+ * visible command feedback. */
+void toolkit_status_message(const char *text);
+/* Live menu pages show feedback on the HUD instead of a modal box; model
+ * feedback helpers skip the box while this is set. */
+void toolkit_status_message_suppress(int suppress);
 /* Frame-boundary tick: services the test trigger (IGI_MESSAGE_TEST). */
 void toolkit_message_tick(void);
 

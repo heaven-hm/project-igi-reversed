@@ -306,7 +306,9 @@ static void toolkit_menu_script_action(Ctx *context)
     uint32_t out, data, args;
     toolkit_menu_prolog(context, &out, &data, &args);
     int action_id = toolkit_menu_script_arg_int(args, 0);
+    toolkit_status_message_suppress(1);
     int result = toolkit_menu_run_action(action_id);
+    toolkit_status_message_suppress(0);
     toolkit_menu_status_action(action_id, result);
     toolkit_menu_epilog(context, out, result);
 }
@@ -325,7 +327,9 @@ static void toolkit_menu_script_set_toggle(Ctx *context)
     toolkit_menu_prolog(context, &out, &data, &args);
     int toggle_id = toolkit_menu_script_arg_int(args, 0);
     int enabled = toolkit_menu_script_arg_int(args, 1);
+    toolkit_status_message_suppress(1);
     int result = toolkit_menu_set_toggle(toggle_id, enabled);
+    toolkit_status_message_suppress(0);
     if (result)
         toolkit_menu_status_toggle(toggle_id, enabled);
     toolkit_menu_epilog(context, out, result);
@@ -422,6 +426,9 @@ static void toolkit_menu_focus_input_task(uint32_t task)
 
 static void toolkit_menu_focus_input(int screen_id, int input_id)
 {
+    if (screen_id == toolkit_menu_root_screen_id() &&
+        input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X && input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z)
+        toolkit_menu_input_clear(screen_id, input_id);
     toolkit_menu_focus_input_task(toolkit_menu_input_task(screen_id, input_id));
 }
 
@@ -476,7 +483,9 @@ static void toolkit_menu_script_submit_input(Ctx *context)
         snprintf(line, sizeof(line), "%s", row_text);
     int result = 0;
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
+        toolkit_status_message_suppress(1);
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
+        toolkit_status_message_suppress(0);
         toolkit_menu_show_status(toolkit_console_last_note());
         toolkit_menu_input_clear(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
         toolkit_menu_refresh_widget = 0;
@@ -1135,12 +1144,16 @@ static void toolkit_menu_set_input_text(int screen_id, int input_id, const char 
 static int toolkit_menu_teleport_input_focused(void)
 {
     uint32_t focused = toolkit_menu_read_u32(toolkit_menu_bound_manager + 0x38u);
-    if (!focused)
-        return 0;
     for (int input_id = TOOLKIT_MENU_INPUT_TELEPORT_X;
-         input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z; input_id++)
-        if (toolkit_menu_input_task(toolkit_menu_root_screen_id(), input_id) == focused)
+         input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z; input_id++) {
+        uint32_t task = toolkit_menu_input_task(toolkit_menu_root_screen_id(), input_id);
+        if (!task)
+            continue;
+        uint8_t editing = 0u;
+        if (task == focused ||
+            (Guest_MemoryReadU8(task + 0x195u, &editing) && editing != 0u))
             return 1;
+    }
     return 0;
 }
 

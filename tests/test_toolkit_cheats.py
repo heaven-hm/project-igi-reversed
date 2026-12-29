@@ -43,6 +43,11 @@ void *Game_Get(void)
 static char console_output[8192];
 static size_t console_output_used;
 
+void toolkit_status_message(const char *text)
+{
+    (void)text;
+}
+
 void rt_log_cat_now(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
 {
     (void)cat;

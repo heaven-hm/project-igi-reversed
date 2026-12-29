@@ -420,6 +420,7 @@ static void handle_event(const SDL_Event *e)
     case SDL_WINDOWEVENT:
         if (e->window.event == SDL_WINDOWEVENT_FOCUS_GAINED) {
             apply_mouse_capture();
+            SDL_StartTextInput();
             user32_post_message(0x001C, 1, 0);   /* WM_ACTIVATEAPP */
             user32_post_message(0x0006, 1, 0);   /* WM_ACTIVATE */
         } else if (e->window.event == SDL_WINDOWEVENT_FOCUS_LOST) {

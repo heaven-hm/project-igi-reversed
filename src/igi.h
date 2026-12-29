@@ -267,35 +267,48 @@ static inline void igi_assign_bytes(void *target, size_t targetSize,
  * runtime/src/toolkit_cheats.c defines these switches and the console's
  * `cheat` command flips them.  A harness that links one recovered body without
  * the runtime sees a weak, absent symbol: the gate reads as off and the body
- * takes the retail path unchanged. */
-#if defined(__GNUC__) || defined(__clang__)
+ * takes the retail path unchanged.
+ *
+ * MinGW's PE linker cannot bind a weak-undefined call to the runtime's own
+ * definition (ld reports IMAGE_REL_AMD64_REL32 against an undefined symbol for
+ * every `toolkit_cheat_*` gate), so Windows declares the gates strong: every
+ * igi1 link carries runtime/src/toolkit_cheats.c, and the presence checks
+ * vanish because the gate is always there. */
+#if defined(_WIN32)
+#define IGI_GATE_WEAK
+#define IGI_GATE_PRESENT(gate) 1
+#elif defined(__GNUC__) || defined(__clang__)
 #define IGI_GATE_WEAK __attribute__((weak))
+#define IGI_GATE_PRESENT(gate) ((gate) != NULL)
 #else
 #define IGI_GATE_WEAK
+#define IGI_GATE_PRESENT(gate) ((gate) != NULL)
 #endif
 extern int toolkit_cheat_god_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_ammo_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_teleport_take(double *x, double *y, double *z) IGI_GATE_WEAK;
 static inline int igi_god_mode(void) {
-    return toolkit_cheat_god_enabled && toolkit_cheat_god_enabled();
+    return IGI_GATE_PRESENT(toolkit_cheat_god_enabled) && toolkit_cheat_god_enabled();
 }
 static inline int igi_unlimited_ammo(void) {
-    return toolkit_cheat_ammo_enabled && toolkit_cheat_ammo_enabled();
+    return IGI_GATE_PRESENT(toolkit_cheat_ammo_enabled) && toolkit_cheat_ammo_enabled();
 }
 /* 1 when a teleport target is armed; writes the target in world units. */
 static inline int igi_teleport_take(double *x, double *y, double *z) {
-    return toolkit_cheat_teleport_take && toolkit_cheat_teleport_take(x, y, z);
+    return IGI_GATE_PRESENT(toolkit_cheat_teleport_take) &&
+           toolkit_cheat_teleport_take(x, y, z);
 }
 /* Weapon grant: 1 when a weapon/ammo grant is armed; writes the id and amount. */
 extern int toolkit_cheat_weapon_take(int *weapon_id, int *amount) IGI_GATE_WEAK;
 static inline int igi_weapon_take(int *weapon_id, int *amount) {
-    return toolkit_cheat_weapon_take && toolkit_cheat_weapon_take(weapon_id, amount);
+    return IGI_GATE_PRESENT(toolkit_cheat_weapon_take) &&
+           toolkit_cheat_weapon_take(weapon_id, amount);
 }
 /* Slow motion: the tick body scales the elapsed milliseconds through the
  * toolkit's clamp (at least 1 ms so the clock always advances). */
 extern uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds) IGI_GATE_WEAK;
 static inline uint32_t igi_slow_ms(uint32_t milliseconds) {
-    if (!toolkit_cheat_scale_ms)
+    if (!IGI_GATE_PRESENT(toolkit_cheat_scale_ms))
         return milliseconds;
     return toolkit_cheat_scale_ms(milliseconds);
 }
@@ -307,7 +320,7 @@ extern int toolkit_message_box_show(const char *text, const char *caption,
                                     uint32_t message_type) IGI_GATE_WEAK;
 static inline int igi_message_box_show(const char *text, const char *caption,
                                        uint32_t message_type) {
-    return toolkit_message_box_show &&
+    return IGI_GATE_PRESENT(toolkit_message_box_show) &&
            toolkit_message_box_show(text, caption, message_type);
 }
 #endif
