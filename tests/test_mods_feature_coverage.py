@@ -157,7 +157,7 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
     static const char *const root_labels[] = {
         "Health", "Ammo", "Magz Unlimited", "Slow Motion %", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
-        "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
+        "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
     };
     check(root != NULL, "root Reversed Mods page exists");
@@ -253,14 +253,14 @@ static void check_weapon(ToolkitMenuScreen *root)
     int weapon_id = 0;
     int amount = 0;
     check(toolkit_cheat_weapon_pending() == 0, "no weapon grant is pending at start");
-    check(click_named(root, "Give Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
-          "Give Weapon row arms the grant");
+    check(click_named(root, "Add Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Add Weapon row arms the grant");
     check(toolkit_cheat_weapon_take(&weapon_id, &amount) == 1,
           "the weapon grant can be taken by the player body");
-    check(weapon_id == 1 && amount == 100, "Give Weapon grants weapon 1 (+100)");
+    check(weapon_id == 1 && amount == 100, "Add Weapon grants weapon 1 (+100)");
     check(toolkit_cheat_weapon_pending() == 0, "the weapon grant is consumed once");
-    check(click_named(root, "Give Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
-          "Give Weapon re-arms the grant");
+    check(click_named(root, "Add Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
+          "Add Weapon re-arms the grant");
     ToolkitMenuScreen *overlay_page =
         toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
     check(click_named(overlay_page, "Green Box") == 1 && toolkit_menu_overlay_mode() == 1,
@@ -280,7 +280,7 @@ static void check_reset(ToolkitMenuScreen *root)
               toolkit_menu_set_teleport_axis_text(2, "3") == 1,
           "Teleport X/Y/Z set before reset");
     check(click_named(root, "Teleport") == 1, "Teleport armed before reset");
-    check(click_named(root, "Give Weapon") == 1, "Give Weapon armed before reset");
+    check(click_named(root, "Add Weapon") == 1, "Add Weapon armed before reset");
     check(click_named(root, "Reset All") == 1, "Reset All row runs");
     check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
               igi_slow_ms(1000u) == 1000u,

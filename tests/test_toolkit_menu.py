@@ -484,7 +484,7 @@ int main(int argc, char **argv)
               root->rows[9].kind == TOOLKIT_MENU_ROW_INPUT &&
               root->rows[9].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
           "row 9 sets the weapon ammo amount");
-    check(root && strcmp(root->rows[10].label, "Give Weapon") == 0 &&
+    check(root && strcmp(root->rows[10].label, "Add Weapon") == 0 &&
               root->rows[10].kind == TOOLKIT_MENU_ROW_ACTION &&
               root->rows[10].identifier == TOOLKIT_MENU_ACTION_WEAPON,
           "row 10 grants the selected weapon");
@@ -533,7 +533,7 @@ int main(int argc, char **argv)
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_WEAPON, action_script,
                                      sizeof(action_script)) > 0 &&
               strcmp(action_script, "IGI_RM_Action(1)") == 0,
-          "Weapon Spawn calls the runtime action callback");
+          "Add Weapon calls the runtime action callback");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_SLOW_CYCLE, action_script,
                                      sizeof(action_script)) > 0 &&
               strcmp(action_script, "IGI_RM_Action(6)") == 0,

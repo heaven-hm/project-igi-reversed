@@ -190,14 +190,13 @@ int main(void)
     memset(guest_text_buffer, 0, sizeof(guest_text_buffer));
     guest_next_alloc = 0x00100000u;
     toolkit_status_message("God Mode: ON");
-    if (call_count < 4 || call_addresses[0] != 0x00490000u ||
-        call_addresses[1] != 0x00490010u || call_addresses[2] != 0x00490030u ||
-        call_addresses[3] != 0x00490020u) {
-        printf("FAIL: status feedback did not query and clear the status screen before showing\n");
+    if (call_count < 2 || call_addresses[0] != 0x00490000u ||
+        call_addresses[1] != 0x00490020u) {
+        printf("FAIL: status feedback did not query the live owner and show the message\n");
         failures++;
-    } else if (call_arguments[3] != 4 || call_argument0[3] != 0x00200000u ||
-               call_argument1[3] != 0x00100000u || call_argument2[3] != 0x00101000u ||
-               call_argument3[3] != 0x00102000u ||
+    } else if (call_arguments[1] != 4 || call_argument0[1] != 0x00200000u ||
+               call_argument1[1] != 0x00100000u || call_argument2[1] != 0x00101000u ||
+               call_argument3[1] != 0x00102000u ||
                strcmp((const char *)guest_text_buffer, "God Mode: ON") != 0) {
         printf("FAIL: status feedback did not call StatusMessageShow with the live owner and text\n");
         failures++;

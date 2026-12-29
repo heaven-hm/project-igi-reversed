@@ -248,21 +248,21 @@ int main(int argc, char **argv)
     check(toolkit_console_execute("teleport 1 2 3") == 0, "teleport is handled by the cheats module");
     check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
     reset_output();
-    check(toolkit_console_execute("cheat god on") == 0, "cheat god on succeeds");
-    check_has("god mode on", "cheat god on logs the God Mode effect");
-    check(toolkit_console_execute("cheat ammo on") == 0, "cheat ammo on succeeds");
-    check_has("unlimited ammo on", "cheat ammo on logs the Unlimited Ammo effect");
-    check(toolkit_console_execute("cheat slow 50") == 0, "cheat slow sets a percentage");
-    check_has("slow motion 50%", "cheat slow logs the Slow Motion effect");
+    check(toolkit_console_execute("health on") == 0, "health on succeeds");
+    check_has("health on", "health on logs the God Mode effect");
+    check(toolkit_console_execute("ammo on") == 0, "ammo on succeeds");
+    check_has("ammo on", "ammo on logs the Unlimited Ammo effect");
+    check(toolkit_console_execute("slow 50") == 0, "slow sets a percentage");
+    check_has("slow 50%", "slow logs the Slow Motion effect");
     reset_output();
-    check(toolkit_console_execute("cheat") == 0, "cheat prints the mod state");
-    check_has("cheats god=1 ammo=1 mags=0 slow=50% teleport=1 weapon=0",
+    check(toolkit_console_execute("status") == 0, "cheat prints the mod state");
+    check_has("status health=1 ammo=1 magz=0 slow=50% teleport=1 weapon=0",
               "cheat state reports the enabled mods");
-    check(toolkit_console_execute("cheat reset") == 0, "cheat reset succeeds");
-    check_has("all mods reset to stock", "cheat reset logs the reset");
+    check(toolkit_console_execute("reset") == 0, "reset succeeds");
+    check_has("all mods reset to stock", "reset logs the reset");
     reset_output();
-    check(toolkit_console_execute("cheat") == 0, "cheat prints the reset state");
-    check_has("cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0",
+    check(toolkit_console_execute("status") == 0, "cheat prints the reset state");
+    check_has("status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0",
               "cheat state reports every mod back at stock");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");

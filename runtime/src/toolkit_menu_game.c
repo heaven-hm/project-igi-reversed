@@ -1832,17 +1832,53 @@ static void toolkit_menu_apply_layout(int screen_id)
  * StatusMessageScreen draws it, and the text-only mode is the recovered
  * plain-line flag (+0x1c6).  The message is refreshed before its timer runs
  * out and cleared when the overlay is toggled off. */
+static void toolkit_menu_overlay_remove(void)
+{
+    uint32_t task = toolkit_menu_overlay_task;
+    if (!task)
+        return;
+    Ctx *context = rt_current_ctx();
+    uint32_t screen_get = src_symbol_address("StatusScreen_Get");
+    uint32_t remove_line = src_symbol_address("StatusMessageScreen_RemoveLine");
+    uint32_t status_screen_get = screen_get && context ? guest_call(context, screen_get, 0, NULL) : 0u;
+    uint32_t screen = 0u;
+    if (status_screen_get)
+        Guest_MemoryReadU32(status_screen_get + 0x4e4u, &screen);
+    if (context && remove_line && screen && Guest_MemoryRangeValid(screen, 0x100u)) {
+        for (int slot = 0; slot < 24; slot++) {
+            uint32_t entry = screen + (uint32_t)slot * 0x102cu;
+            uint8_t active = 0u;
+            uint32_t reference = 0u;
+            uint32_t message = 0u;
+            if (!Guest_MemoryReadU8(entry + 0x40u, &active) || !active)
+                continue;
+            if (!Guest_MemoryReadU32(entry + 0x20u, &reference) || !reference ||
+                !Guest_MemoryRangeValid(reference, 4u))
+                continue;
+            if (!Guest_MemoryReadU32(reference, &message) || message != task)
+                continue;
+            uint32_t arguments[2] = { screen, (uint32_t)slot };
+            guest_call(context, remove_line, 2, arguments);
+            break;
+        }
+    }
+    toolkit_menu_overlay_task = 0;
+    toolkit_menu_overlay_shown_mode = -1;
+    toolkit_menu_overlay_shown_at = 0;
+}
+
+/* The Debug Overlay is a persistent HUD message owned by the game's own
+ * StatusMessage natives: StatusMessageShow creates the task, the game's
+ * StatusMessageScreen draws it, and the text-only mode is the recovered
+ * plain-line flag (+0x1c6).  +0x1c7 asks the status screen to anchor it
+ * top-right.  The message is refreshed before its timer runs out and removed
+ * (only our own slot) when the overlay is toggled off. */
 static void toolkit_menu_overlay_service(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
     if (!toolkit_menu_overlay_active()) {
-        if (toolkit_menu_overlay_task) {
-            toolkit_status_message_clear();
-            toolkit_menu_overlay_task = 0;
-            toolkit_menu_overlay_shown_mode = -1;
-            toolkit_menu_overlay_shown_at = 0;
-        }
+        toolkit_menu_overlay_remove();
         return;
     }
     uint32_t now = win32_tick_count();
@@ -1858,8 +1894,8 @@ static void toolkit_menu_overlay_service(void)
     char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
     toolkit_overlay_render(fps >= 0 ? (double)fps : 0.0, lines);
     char text[384];
-    snprintf(text, sizeof(text), "%s  %s\n%s  %s\n%s  %s  %s", lines[0], lines[1], lines[2],
-             lines[3], lines[4], lines[5], lines[6]);
+    snprintf(text, sizeof(text), "%s  %s\n%s  %s\n%s  %s", lines[0], lines[1], lines[2], lines[4],
+             lines[5], lines[6]);
     static uint32_t work;
     static uint32_t empty;
     if (!work) {
@@ -1875,13 +1911,12 @@ static void toolkit_menu_overlay_service(void)
         owner = Guest_GameRoot();
     if (!owner)
         return;
-    toolkit_status_message_clear();
+    toolkit_menu_overlay_remove();
     uint32_t arguments[4] = { owner, work, empty, empty };
     uint32_t task = guest_call(context, address, 4, arguments);
     if (task) {
-        /* Text-only HUD line (plain draw, no box); a longer lifetime keeps the
-         * overlay up between refreshes. */
         Guest_MemoryWriteU8(task + 0x1c6u, mode ? 0u : 1u);
+        Guest_MemoryWriteU8(task + 0x1c7u, 1u);
         Guest_MemoryWriteU32(task + 0x1d8u, 0x41200000u);
     }
     toolkit_menu_overlay_task = task;

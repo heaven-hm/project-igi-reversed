@@ -378,7 +378,7 @@ static void toolkit_menu_report_action(int action_id, int result)
                  result ? "target armed" : "no target set");
         break;
     case TOOLKIT_MENU_ACTION_WEAPON:
-        snprintf(feedback, sizeof(feedback), "Weapon Spawn: %s",
+        snprintf(feedback, sizeof(feedback), "Add Weapon: %s",
                  result ? "armed" : "not ready");
         break;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
@@ -492,7 +492,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_input(root, "Teleport Z", TOOLKIT_MENU_INPUT_TELEPORT_Z);
         toolkit_menu_add_list(root, "Weapon", TOOLKIT_MENU_LIST_WEAPONS);
         toolkit_menu_add_input(root, "Ammo Amount", TOOLKIT_MENU_INPUT_WEAPON_AMMO);
-        toolkit_menu_add_action(root, "Give Weapon", TOOLKIT_MENU_ACTION_WEAPON);
+        toolkit_menu_add_action(root, "Add Weapon", TOOLKIT_MENU_ACTION_WEAPON);
         toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);

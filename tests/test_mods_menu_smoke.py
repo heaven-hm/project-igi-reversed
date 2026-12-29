@@ -19,13 +19,13 @@ FULL_LOG = """\
 [ 20.004] toolkit-menu: screen 2000 requested
 [ 20.150] [input] t=20150 key-42
 [ 20.600] toolkit-capture: wrote captures/toolkit_000100.png (1280x720)
-[ 22.400] toolkit-cheat: god mode on
+[ 22.400] toolkit-cheat: health on
 [ 22.401] toolkit-menu: Health: ON
-[ 22.800] toolkit-cheat: unlimited ammo on
+[ 22.800] toolkit-cheat: ammo on
 [ 22.801] toolkit-menu: Ammo: ON
 [ 23.000] toolkit-menu: Magz Unlimited: ON
-[ 23.001] toolkit-cheat: magz unlimited on
-[ 23.200] toolkit-cheat: slow motion 50%
+[ 23.001] toolkit-cheat: magz on
+[ 23.200] toolkit-cheat: slow 50%
 [ 23.201] toolkit-menu: slow motion 50%
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
@@ -35,7 +35,7 @@ FULL_LOG = """\
 [ 24.300] toolkit-menu: weapon selected 2
 [ 24.400] toolkit-menu: weapon ammo 250
 [ 24.600] toolkit-cheat: weapon 2 (+250) armed
-[ 24.610] toolkit-menu: Weapon Spawn: armed
+[ 24.610] toolkit-menu: Add Weapon: armed
 [ 24.900] toolkit-menu: Reset All: every mod returned to stock
 [ 25.400] toolkit-overlay: shown
 [ 25.401] toolkit-menu: Debug Overlay: ON
@@ -43,7 +43,7 @@ FULL_LOG = """\
 [ 25.900] toolkit-menu: screen 2000 requested
 [ 26.400] toolkit-capture: wrote captures/toolkit_000200.png (1280x720)
 [ 26.500] toolkit-menu: screen 2039 requested
-[ 26.900] toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0
+[ 26.900] toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0
 [ 27.200] toolkit-menu: Resume
 [ 27.201] toolkit-menu: closed
 [ 27.900] toolkit-menu: screen 2000 requested
@@ -51,7 +51,7 @@ FULL_LOG = """\
 [ 26.900] [input] t=26900 key+29
 [ 29.300] toolkit-menu: open screen 2039
 [ 29.300] toolkit-menu: screen 2039 requested
-[ 30.000] toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0
+[ 30.000] toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0
 [ 30.500] toolkit-menu: closed
 """
 
@@ -70,12 +70,12 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert good["all_effects"] is True
     assert good["menu_key_sent"] is True
     assert good["console_key_sent"] is True
-    assert any("god mode on" in line for line in good["samples"]["cheat"])
+    assert any("health on" in line for line in good["samples"]["cheat"])
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
-    for marker in ("god mode on", "unlimited ammo on", "magz unlimited on", "slow motion 50%",
+    for marker in ("health on", "ammo on", "magz on", "slow 50%",
                    "teleport to 12.50 -3.00 7.25 armed", "weapon 2 (+250) armed",
-                   "cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0",
+                   "status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
                    "screen 2039 requested"):
         missing = smoke.analyze_smoke(FULL_LOG.replace(marker, "MISSING"), "42", "29")
@@ -112,7 +112,7 @@ def test_walk_plan_navigates_rows_and_types_the_console_command() -> None:
     assert any(":text=12.5" in token for token in tokens)
     assert any(":text=-3" in token for token in tokens)
     assert any(":text=7.25" in token for token in tokens)
-    assert sum(":text=cheat" in token for token in tokens) == 2
+    assert sum(":text=status" in token for token in tokens) == 2
     assert script.startswith("20000:")
 
 
@@ -140,14 +140,14 @@ def test_plan_supports_move_and_text_and_env_parsing() -> None:
     live = _load(HARNESS, "igi_live_run_testing")
     script = live.plan_to_input([
         {"type": "move", "x": 340, "y": 52},
-        {"type": "text", "value": "cheat"},
+        {"type": "text", "value": "status"},
         {"type": "move", "x": 340, "y": 81},
     ])
     tokens = script.split(",")
     assert any(token.endswith(":mx+340") for token in tokens)
     assert any(token.endswith(":my+52") for token in tokens)
     assert any(token.endswith(":my+29") for token in tokens)
-    assert any(":text=cheat" in token for token in tokens)
+    assert any(":text=status" in token for token in tokens)
     assert "backquote" in live.DIK and live.DIK["backquote"] == "29"
     assert live.parse_env_pairs(["IGI_NO_HOST_INPUT=1", "IGI_HEADLESS=1"]) == [
         "IGI_NO_HOST_INPUT=1", "IGI_HEADLESS=1"]

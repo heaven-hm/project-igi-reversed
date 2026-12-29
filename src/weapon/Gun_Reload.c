@@ -44,12 +44,14 @@ uint32_t Gun_Reload(int32_t param1, char * param2)
     intValue6 = *(int32_t *)(intValue6 + 0x648) - *(int32_t *)(intValue3 + 0x144);
     if (intValue6 != 0) {
       if (intValue6 <= intValue2) {
-        *(int32_t *)(find + 4) = intValue2 - intValue6;
+        if (!igi_unlimited_ammo())
+          *(int32_t *)(find + 4) = intValue2 - intValue6;
         *(int32_t *)(intValue3 + 0x144) = *(int32_t *)(intValue3 + 0x144) + intValue6;
         return 0;
       }
       *(int32_t *)(intValue3 + 0x144) = *(int32_t *)(intValue3 + 0x144) + intValue2;
-      *(uint32_t *)(find + 4) = 0;
+      if (!igi_unlimited_ammo())
+        *(uint32_t *)(find + 4) = 0;
     }
   }
   return 0;
