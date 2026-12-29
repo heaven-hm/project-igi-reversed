@@ -213,6 +213,23 @@ int toolkit_menu_request(int screen_id)
     return 1;
 }
 
+static int toolkit_menu_switch_screen(int screen_id)
+{
+    uint32_t manager = toolkit_menu_live_manager();
+    uint32_t screen_task = toolkit_menu_task_by_id(screen_id);
+    if (!manager || !screen_task)
+        return 0;
+    uint32_t script_args = toolkit_menu_build_script_args(screen_id, 0);
+    uint32_t result = toolkit_menu_script_value_out();
+    if (!script_args || !result)
+        return 0;
+    MenuManager_RequestScreen((ScriptValue *)(uintptr_t)result,
+                              (MenuManager *)(uintptr_t)manager,
+                              (void *)(uintptr_t)script_args);
+    toolkit_menu_refresh_widget = 0;
+    return 1;
+}
+
 int toolkit_menu_leave(int return_screen_id, int reason)
 {
     uint32_t manager = toolkit_menu_live_manager();
@@ -1016,7 +1033,7 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
     if (dik == 0x29 && toolkit_console_enabled()) {
         if (active == toolkit_menu_console_screen_id())
             toolkit_menu_pending_close = 1;
-        else if (!ours)
+        else
             toolkit_menu_pending_screen = toolkit_menu_console_screen_id();
         return 1;
     }
@@ -1056,17 +1073,26 @@ void toolkit_menu_tick(void)
         if (toolkit_menu_pending_screen && manager) {
             uint32_t manager_state =
                 toolkit_menu_guest_u32(manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET);
-            /* Only open from the idle state; during a cutscene the manager sits
-             * in a state that does not tick, so keep the request pending. */
-            if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE) {
+            int active_screen = toolkit_menu_screen_of_manager(manager);
+            int ours = active_screen == toolkit_menu_root_screen_id() ||
+                       active_screen == toolkit_menu_overlay_screen_id() ||
+                       active_screen == toolkit_menu_console_screen_id();
+            /* Open from idle; switch from one of our own active pages through
+             * the in-menu transition.  During a cutscene the manager sits in a
+             * state that does not tick, so keep the request pending. */
+            if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ||
+                (manager_state == 2u && ours)) {
                 int screen_id = toolkit_menu_pending_screen;
                 toolkit_menu_pending_screen = 0;
-                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                               "toolkit-menu: open screen %d (manager idle)", screen_id);
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: open screen %d",
+                               screen_id);
                 if (!toolkit_menu_ensure_script(manager))
                     return;
                 toolkit_menu_update_frame_rate();
-                if (toolkit_menu_request(screen_id)) {
+                int opened = manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE
+                                 ? toolkit_menu_request(screen_id)
+                                 : toolkit_menu_switch_screen(screen_id);
+                if (opened) {
                     toolkit_menu_driving = 1;
                     toolkit_menu_drive_at = 0;
                     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
