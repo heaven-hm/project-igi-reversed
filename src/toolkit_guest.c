@@ -2,6 +2,7 @@
 #include "toolkit_guest.h"
 
 #include "core/core.h"
+#include "menu/menu.h"
 #include "globals.h"
 
 #include <string.h>
@@ -205,6 +206,16 @@ uint32_t Guest_ConfigScriptAddress(void)
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size)
 {
     return Guest_MemoryReadString(task + 0x54u, out, size);
+}
+
+void Guest_ListBoxTarget(uint32_t list_box)
+{
+    globalData_0057bbd8 = list_box;
+}
+
+int Guest_TaskNameWrite(uint32_t task, const char *text)
+{
+    return Guest_MemoryWriteString(task + 0x54u, 0x100u, text ? text : "");
 }
 
 int Guest_TaskNameClear(uint32_t task)

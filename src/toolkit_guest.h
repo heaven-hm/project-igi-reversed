@@ -49,6 +49,8 @@ uint32_t Guest_ConfigScriptAddress(void);
 
 /* Task name at the common Task header's +0x54 text slot. */
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size);
+void Guest_ListBoxTarget(uint32_t list_box);
+int Guest_TaskNameWrite(uint32_t task, const char *text);
 int Guest_TaskNameClear(uint32_t task);
 
 #endif

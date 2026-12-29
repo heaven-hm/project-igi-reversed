@@ -229,6 +229,7 @@ void *MenuManager_LeaveMenus(void *out, void *manager, void *data)
 }
 void Task_Broadcast(void *task, uint8_t event, void *data) { (void)task; (void)event; (void)data; }
 void ListBox_AddItem(const char *text, int id) { (void)text; (void)id; }
+void ListBox_Clear(void *list_box) { (void)list_box; }
 void ListBox_Layout(void *list_box) { (void)list_box; }
 uint32_t Script_RegisterFunction(uint32_t name, uint32_t callback, uint32_t data, uint32_t argc)
 { (void)name; (void)callback; (void)data; (void)argc; registered_functions++; return 0; }
@@ -281,6 +282,9 @@ void *Task_NewHead(void *parent, uint16_t type, void *arg)
     task_new_calls++;
     return (void *)(uintptr_t)0x00330000u;
 }
+
+uint16_t MenuWindow_GetType(void) { return 99u; }
+char TaskType_IsA(uint16_t task_type, uint16_t ancestor) { return task_type == ancestor; }
 
 void Level_SetTaskId(int task_id, void *task)
 {
