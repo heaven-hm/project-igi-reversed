@@ -155,6 +155,11 @@ int toolkit_menu_add_input(ToolkitMenuScreen *screen, const char *label, int inp
     return toolkit_menu_add_row(screen, label, TOOLKIT_MENU_ROW_INPUT, input_id);
 }
 
+int toolkit_menu_add_label(ToolkitMenuScreen *screen, const char *label, int line_id)
+{
+    return toolkit_menu_add_row(screen, label, TOOLKIT_MENU_ROW_LABEL, line_id);
+}
+
 /* ---- row scripts --------------------------------------------------------- */
 
 /* The expression string a MenuText click (or a list collect item) runs.  The
@@ -478,7 +483,11 @@ void toolkit_menu_define_default_pages(void)
     ToolkitMenuScreen *console = toolkit_menu_create_screen(toolkit_menu_console_screen_id(),
                                                             "Console");
     if (console) {
-        toolkit_menu_add_list(console, "History", TOOLKIT_MENU_LIST_CONSOLE);
+        for (int line = 0; line < TOOLKIT_CONSOLE_LINES - 1; line++) {
+            char label[32];
+            snprintf(label, sizeof(label), "Console line %d", line);
+            toolkit_menu_add_label(console, label, line);
+        }
         toolkit_menu_add_input(console, "Command", TOOLKIT_MENU_INPUT_CONSOLE);
     }
 }

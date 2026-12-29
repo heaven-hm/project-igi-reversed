@@ -176,10 +176,11 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                   strcmp(overlay->rows[index].label, overlay_labels[index]) == 0,
               overlay_labels[index]);
     }
-    check(console_screen != NULL && console_screen->row_count == 2 &&
-              strcmp(console_screen->rows[0].label, "History") == 0 &&
-              strcmp(console_screen->rows[1].label, "Command") == 0,
-          "Console page holds the history list and command input rows");
+    check(console_screen != NULL && console_screen->row_count == 9 &&
+              console_screen->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
+              console_screen->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
+              strcmp(console_screen->rows[8].label, "Command") == 0,
+          "Console page holds eight history frames and the command input row");
 }
 
 static void check_god(ToolkitMenuScreen *root)

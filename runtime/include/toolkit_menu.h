@@ -90,7 +90,8 @@ typedef enum ToolkitMenuRowKind {
     TOOLKIT_MENU_ROW_ACTION = 0,
     TOOLKIT_MENU_ROW_TOGGLE = 1,
     TOOLKIT_MENU_ROW_LIST = 2,
-    TOOLKIT_MENU_ROW_INPUT = 3
+    TOOLKIT_MENU_ROW_INPUT = 3,
+    TOOLKIT_MENU_ROW_LABEL = 4
 } ToolkitMenuRowKind;
 
 typedef struct ToolkitMenuRow {
@@ -125,6 +126,7 @@ int toolkit_menu_add_toggle(ToolkitMenuScreen *screen, const char *label, int to
 int toolkit_menu_add_action(ToolkitMenuScreen *screen, const char *label, int action_id);
 int toolkit_menu_add_list(ToolkitMenuScreen *screen, const char *label, int list_id);
 int toolkit_menu_add_input(ToolkitMenuScreen *screen, const char *label, int input_id);
+int toolkit_menu_add_label(ToolkitMenuScreen *screen, const char *label, int line_id);
 
 /* The expression string a row click runs.  Returns the formatted length. */
 int toolkit_menu_action_script(int action_id, char *buffer, size_t size);

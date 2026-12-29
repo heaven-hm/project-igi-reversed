@@ -495,10 +495,11 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
     check(renamed_root && renamed_root->row_count == 14,
           "screen id remap keeps the fourteen rows on the root page");
-    check(renamed_console && renamed_console->row_count == 2 &&
-              renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LIST &&
-              renamed_console->rows[1].kind == TOOLKIT_MENU_ROW_INPUT,
-          "screen id remap keeps the console history and input rows on the console page");
+    check(renamed_console && renamed_console->row_count == 9 &&
+              renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
+              renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
+              renamed_console->rows[8].kind == TOOLKIT_MENU_ROW_INPUT,
+          "screen id remap keeps the eight console history rows and command input on the console page");
     toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
 
     /* 2. The row click expressions carry the retail MenuManager calls. */

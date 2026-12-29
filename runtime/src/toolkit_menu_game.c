@@ -38,6 +38,7 @@
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
 #define TOOLKIT_MENU_INPUT_COUNT 6
 #define TOOLKIT_MENU_INPUT_VALUE_CHARS 80
+#define TOOLKIT_MENU_HISTORY_LINES (TOOLKIT_CONSOLE_LINES - 1)
 #define TOOLKIT_MENU_WIDGET_ID_MIN 2100
 #define TOOLKIT_MENU_WIDGET_ID_MAX 2999
 
@@ -557,6 +558,9 @@ static int toolkit_menu_varstring_count;
 static uint32_t toolkit_menu_input_value_node[TOOLKIT_MENU_INPUT_COUNT];
 static uint32_t toolkit_menu_input_value_text[TOOLKIT_MENU_INPUT_COUNT];
 static char toolkit_menu_input_value_shown[TOOLKIT_MENU_INPUT_COUNT][TOOLKIT_MENU_INPUT_VALUE_CHARS];
+static uint32_t toolkit_menu_history_node[TOOLKIT_MENU_HISTORY_LINES];
+static uint32_t toolkit_menu_history_label[TOOLKIT_MENU_HISTORY_LINES];
+static char toolkit_menu_history_shown[TOOLKIT_MENU_HISTORY_LINES][TOOLKIT_CONSOLE_CHARS];
 
 static void toolkit_menu_input_value_key(int input_id, char *key, size_t size)
 {
@@ -955,7 +959,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         snprintf(script, sizeof(script), "IGI_RM_FocusInput(%d)", row->identifier);
     else
         script[0] = '\0';
-    int selectable = 1;
+    int selectable = row->kind == TOOLKIT_MENU_ROW_LABEL ? 0 : 1;
     uint32_t frame = toolkit_menu_build_frame(container, key, x, y, screen->frame_width,
                                              TOOLKIT_MENU_ROW_HEIGHT, 0, selectable);
     if (!frame)
@@ -968,6 +972,10 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         toolkit_menu_row_labels[screen_slot][row_index] = label_task;
         toolkit_menu_row_frames[screen_slot][row_index] = frame;
     }
+    if (screen->screen_id == toolkit_menu_console_screen_id() &&
+        row->kind == TOOLKIT_MENU_ROW_LABEL && row->identifier >= 0 &&
+        row->identifier < TOOLKIT_MENU_HISTORY_LINES)
+        toolkit_menu_history_label[row->identifier] = label_task;
     if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
         char get_script[64];
         char set_script[96];
@@ -1187,6 +1195,26 @@ static void toolkit_menu_register_input_values(uint32_t manager)
     }
 }
 
+static void toolkit_menu_register_console_history(uint32_t manager)
+{
+    memset(toolkit_menu_history_node, 0, sizeof(toolkit_menu_history_node));
+    memset(toolkit_menu_history_label, 0, sizeof(toolkit_menu_history_label));
+    memset(toolkit_menu_history_shown, 0, sizeof(toolkit_menu_history_shown));
+    ToolkitMenuScreen *console = toolkit_menu_find_screen(toolkit_menu_console_screen_id());
+    if (!console)
+        return;
+    for (int index = 0; index < console->row_count; index++) {
+        const ToolkitMenuRow *row = &console->rows[index];
+        if (row->kind != TOOLKIT_MENU_ROW_LABEL || row->identifier < 0 ||
+            row->identifier >= TOOLKIT_MENU_HISTORY_LINES)
+            continue;
+        uint32_t node = toolkit_menu_register_string(manager, row->label);
+        toolkit_menu_history_node[row->identifier] = node;
+        if (node)
+            Guest_MemoryWriteString(node + 0x40u, 0x44u, "");
+    }
+}
+
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
     toolkit_menu_pick_screen_ids();
@@ -1208,6 +1236,7 @@ static int toolkit_menu_ensure_script(uint32_t manager)
             toolkit_menu_register_strings(manager, screen);
     }
     toolkit_menu_register_input_values(manager);
+    toolkit_menu_register_console_history(manager);
     memset(toolkit_menu_row_labels, 0, sizeof(toolkit_menu_row_labels));
     memset(toolkit_menu_row_frames, 0, sizeof(toolkit_menu_row_frames));
     for (int index = 0; index < 3; index++) {
@@ -1665,6 +1694,27 @@ static void toolkit_menu_sync_input_value(int screen_id, int input_id)
     toolkit_menu_task_changed(label);
 }
 
+static void toolkit_menu_update_console_history(void)
+{
+    char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSOLE_CHARS];
+    int count = toolkit_console_scrollback_lines(lines, TOOLKIT_CONSOLE_LINES);
+    int first = count > TOOLKIT_MENU_HISTORY_LINES ? count - TOOLKIT_MENU_HISTORY_LINES : 0;
+    int visible = count - first;
+    for (int line = 0; line < TOOLKIT_MENU_HISTORY_LINES; line++) {
+        const char *text = line < visible ? lines[first + line] : "";
+        uint32_t node = toolkit_menu_history_node[line];
+        uint32_t label = toolkit_menu_history_label[line];
+        if (!node || !label)
+            continue;
+        if (strcmp(toolkit_menu_history_shown[line], text) == 0)
+            continue;
+        snprintf(toolkit_menu_history_shown[line], sizeof(toolkit_menu_history_shown[line]),
+                 "%s", text);
+        Guest_MemoryWriteString(node + 0x40u, 0x44u, text);
+        toolkit_menu_task_changed(label);
+    }
+}
+
 void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
@@ -1784,8 +1834,10 @@ void toolkit_menu_tick(void)
     if (active == toolkit_menu_console_screen_id() && active_state == 2u &&
         active != toolkit_menu_last_screen)
         toolkit_menu_focus_console_input();
-    if (active == toolkit_menu_console_screen_id() && active_state == 2u)
+    if (active == toolkit_menu_console_screen_id() && active_state == 2u) {
         toolkit_menu_sync_input_value(active, TOOLKIT_MENU_INPUT_CONSOLE);
+        toolkit_menu_update_console_history();
+    }
     if (!ours_active)
         toolkit_menu_last_screen = 0;
     else if (active_state == 2u)
