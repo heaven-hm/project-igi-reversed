@@ -63,6 +63,9 @@ static uint32_t toolkit_menu_row_frames[3][TOOLKIT_MENU_MAX_ROWS];
 static uint32_t toolkit_menu_resource_nodes[64];
 static int toolkit_menu_resource_node_count;
 static int toolkit_menu_cleanup_pending;
+static void toolkit_menu_cleanup(uint32_t manager);
+static int toolkit_menu_screen_ids_chosen;
+static int toolkit_menu_widget_ids_chosen;
 static int toolkit_menu_has_list(int screen_id);
 static void toolkit_menu_refresh_lists(int screen_id, int include_static);
 static void toolkit_menu_set_input_text(int screen_id, int input_id, const char *text);
@@ -134,6 +137,32 @@ static uint32_t toolkit_menu_live_manager(void)
 static uint32_t toolkit_menu_task_by_id(int task_id)
 {
     return igi_guest_addr(Task_FindById(task_id));
+}
+
+/* Screen and widget ids are chosen against the live task table, so a page
+ * built for a new MenuManager must not reuse the ids of the old manager's
+ * screens. */
+static void toolkit_menu_reset_ids(void)
+{
+    toolkit_menu_screen_ids_chosen = 0;
+    toolkit_menu_widget_ids_chosen = 0;
+}
+
+/* A screen task belongs to the manager only when Task_FindById resolves to the
+ * task we built for it and that task still carries our manager pointer. */
+static int toolkit_menu_owns_screen(uint32_t manager, int screen_id)
+{
+    uint32_t task = toolkit_menu_task_by_id(screen_id);
+    if (!task || !manager)
+        return 0;
+    int ours = 0;
+    for (int index = 0; index < 3; index++)
+        if (toolkit_menu_screen_tasks[index] == task)
+            ours = 1;
+    if (!ours)
+        return 0;
+    uint32_t bound = 0u;
+    return Guest_MemoryReadU32(task + TOOLKIT_MENU_TASK_MANAGER_OFFSET, &bound) && bound == manager;
 }
 
 static uint32_t toolkit_menu_call_symbol(const char *name, int argument_count,
@@ -210,9 +239,12 @@ int toolkit_menu_request(int screen_id)
     if (screen_id <= 0)
         return 0;
     uint32_t manager = toolkit_menu_live_manager();
-    uint32_t screen_task = toolkit_menu_task_by_id(screen_id);
-    if (!manager || !screen_task)
+    if (!manager || !toolkit_menu_owns_screen(manager, screen_id)) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                       "toolkit-menu: screen %d is not ours on manager %08X", screen_id,
+                       manager);
         return 0;
+    }
     /* Open directly from the idle state; RequestScreen is the in-menu
      * transition and has no fade context to advance from state 6. */
     if (!Guest_MenuManagerSetScreenState(manager, (uint32_t)screen_id, 1u))
@@ -241,8 +273,7 @@ static int toolkit_menu_resolve_screen_id(int screen_id)
 static int toolkit_menu_switch_screen(int screen_id)
 {
     uint32_t manager = toolkit_menu_live_manager();
-    uint32_t screen_task = toolkit_menu_task_by_id(screen_id);
-    if (!manager || !screen_task)
+    if (!manager || !toolkit_menu_owns_screen(manager, screen_id))
         return 0;
     uint32_t script_args = toolkit_menu_build_script_args(screen_id, 0);
     uint32_t result = toolkit_menu_script_value_out();
@@ -1046,6 +1077,9 @@ static int toolkit_menu_build_rows(uint32_t container, const ToolkitMenuScreen *
     return 1;
 }
 
+static void toolkit_menu_pick_screen_ids(void);
+static void toolkit_menu_pick_widget_ids(void);
+
 static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
 {
     int x0 = screen->frame_x;
@@ -1086,8 +1120,7 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
 
 static void toolkit_menu_pick_screen_ids(void)
 {
-    static int chosen;
-    if (chosen)
+    if (toolkit_menu_screen_ids_chosen)
         return;
     int root = 0, overlay = 0, console = 0;
     for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !root; id++)
@@ -1105,7 +1138,7 @@ static void toolkit_menu_pick_screen_ids(void)
     }
     if (root && overlay && console) {
         toolkit_menu_set_screen_ids(root, overlay, console);
-        chosen = 1;
+        toolkit_menu_screen_ids_chosen = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                        "toolkit-menu: screen ids root %d overlay %d console %d", root, overlay,
                        console);
@@ -1117,8 +1150,7 @@ static void toolkit_menu_pick_screen_ids(void)
  * to that other task. */
 static void toolkit_menu_pick_widget_ids(void)
 {
-    static int chosen;
-    if (chosen)
+    if (toolkit_menu_widget_ids_chosen)
         return;
     int next = TOOLKIT_MENU_WIDGET_ID_MIN;
     int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
@@ -1137,7 +1169,7 @@ static void toolkit_menu_pick_widget_ids(void)
             screen->rows[row_index].widget_id = next++;
         }
     }
-    chosen = 1;
+    toolkit_menu_widget_ids_chosen = 1;
 }
 
 static uint32_t toolkit_menu_register_string(uint32_t manager, const char *label)
@@ -1217,10 +1249,18 @@ static void toolkit_menu_register_console_history(uint32_t manager)
 
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
-    toolkit_menu_pick_screen_ids();
-    toolkit_menu_pick_widget_ids();
     if (!manager)
         return 0;
+    if (toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager) {
+        uint32_t stale_manager = toolkit_menu_bound_manager;
+        toolkit_menu_cleanup_pending = 0;
+        toolkit_menu_driving = 0;
+        toolkit_menu_pause_owned = 0;
+        toolkit_menu_cleanup(stale_manager);
+        toolkit_menu_reset_ids();
+    }
+    toolkit_menu_pick_screen_ids();
+    toolkit_menu_pick_widget_ids();
     if (toolkit_menu_bound_manager == manager && toolkit_menu_script_ready)
         return 1;
     if (!toolkit_menu_register_callbacks())
@@ -1253,10 +1293,12 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         }
         toolkit_menu_screen_tasks[index] = built;
     }
-    if (!toolkit_menu_task_by_id(toolkit_menu_root_screen_id())) {
+    if (!toolkit_menu_owns_screen(manager, toolkit_menu_root_screen_id())) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
-                       "toolkit-menu: Task_New created no screen task for %d",
-                       toolkit_menu_root_screen_id());
+                       "toolkit-menu: screen task %d is not ours on manager %08X",
+                       toolkit_menu_root_screen_id(), manager);
+        toolkit_menu_cleanup(manager);
+        toolkit_menu_reset_ids();
         return 0;
     }
     toolkit_menu_bound_manager = manager;
@@ -1352,6 +1394,8 @@ static void toolkit_menu_cleanup(uint32_t manager)
 {
     if (!manager)
         return;
+    uint32_t live_manager = toolkit_menu_live_manager();
+    int manager_live = live_manager && live_manager == manager;
     int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
                           toolkit_menu_console_screen_id() };
     /* Delete our own screen tasks only after the manager is idle.  The old
@@ -1361,7 +1405,7 @@ static void toolkit_menu_cleanup(uint32_t manager)
         uint32_t task = toolkit_menu_screen_tasks[index];
         if (!task)
             continue;
-        if (Guest_MemoryRangeValid(manager + 0x30u, 12u)) {
+        if (manager_live && Guest_MemoryRangeValid(manager + 0x30u, 12u)) {
             uint32_t value = 0u;
             if (Guest_MemoryReadU32(manager + 0x30u, &value) && value == task)
                 Guest_MemoryWriteU32(manager + 0x30u, 0u);
@@ -1377,7 +1421,7 @@ static void toolkit_menu_cleanup(uint32_t manager)
     memset(toolkit_menu_row_frames, 0, sizeof(toolkit_menu_row_frames));
     memset(toolkit_menu_input_value_node, 0, sizeof(toolkit_menu_input_value_node));
     memset(toolkit_menu_input_value_text, 0, sizeof(toolkit_menu_input_value_text));
-    if (toolkit_menu_resource_node_count > 0 &&
+    if (manager_live && toolkit_menu_resource_node_count > 0 &&
         Guest_MemoryRangeValid(manager + 0x260u, 4u)) {
         uint32_t previous = 0;
         uint32_t node = toolkit_menu_read_u32(manager + 0x260u);
@@ -1719,18 +1763,22 @@ void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
-    if (toolkit_menu_script_ready && toolkit_menu_bound_manager &&
+    if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
         uint32_t stale_manager = toolkit_menu_bound_manager;
         toolkit_menu_cleanup_pending = 0;
         toolkit_menu_driving = 0;
         toolkit_menu_pause_owned = 0;
         toolkit_menu_cleanup(stale_manager);
+        toolkit_menu_reset_ids();
     }
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {
         uint32_t manager = toolkit_menu_live_manager();
-        if (manager && toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager)
-            toolkit_menu_script_ready = 0;
+        if (manager && toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager) {
+            uint32_t stale_manager = toolkit_menu_bound_manager;
+            toolkit_menu_cleanup(stale_manager);
+            toolkit_menu_reset_ids();
+        }
         if (toolkit_menu_pending_screen && manager) {
             uint32_t manager_screen = 0u;
             uint32_t manager_state = 0u;

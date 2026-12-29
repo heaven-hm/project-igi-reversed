@@ -20,10 +20,14 @@ void HumanPlayer_Update(HumanPlayer * humanPlayer)
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
   /* Reversed Mods: teleport.  An armed target is written into the player's
    * position vector (+0x20, three doubles in 1/4096 world units) here, in the
-   * body that owns the player's position. */
+   * body that owns the player's position.  The jump/fall state (0x1c) keeps
+   * the target armed: applying it while airborne leaves the fall body with an
+   * inconsistent position and the next HUD status-message draw reads a bad
+   * slot. */
   {
+    int32_t player_state = *((int32_t *)igi_ptr((uintptr_t)((human + 0x2fc))));
     double teleport_x, teleport_y, teleport_z;
-    if (igi_teleport_take(&teleport_x, &teleport_y, &teleport_z)) {
+    if (player_state != 0x1c && igi_teleport_take(&teleport_x, &teleport_y, &teleport_z)) {
       *((double *)igi_ptr((uintptr_t)((human + 0x20)))) = teleport_x * 4096.0;
       *((double *)igi_ptr((uintptr_t)((human + 0x28)))) = teleport_y * 4096.0;
       *((double *)igi_ptr((uintptr_t)((human + 0x30)))) = teleport_z * 4096.0;
