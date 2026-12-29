@@ -141,6 +141,8 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.35)                    # Ammo (Right toggles)
     _focus_step(plan, "down", 1)
+    _key(plan, "right", wait=0.35)                    # Magz Unlimited
+    _focus_step(plan, "down", 1)
     _submit_input(plan, "50", toggle_key)             # Slow Motion %
     _focus_step(plan, "down", 1)                      # Teleport (skip for now)
     _focus_step(plan, "down", 1)
@@ -171,9 +173,9 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, toggle_key, wait=0.6)
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row.
+    # Reopen through F8 and leave the menu with the Resume row (row 14).
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 14)
+    _focus_step(plan, "down", 15)
     _key(plan, "return", wait=1.5)
 
     # `~` opens the console directly for a second console command.
@@ -196,12 +198,13 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         rf"toolkit-menu: screen {console_id} requested", log_text))
     closed_count = len(re.findall(r"toolkit-menu: closed", log_text))
     state_lines = len(re.findall(
-        r"toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0", log_text))
+        r"toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0", log_text))
     checks = {
         "screen_ids_logged": ids is not None,
         "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
         "god_mode_on": re.search(r"toolkit-cheat: god mode on", log_text) is not None,
         "unlimited_ammo_on": re.search(r"toolkit-cheat: unlimited ammo on", log_text) is not None,
+        "magz_on": re.search(r"toolkit-cheat: magz unlimited on", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
         "teleport_armed": re.search(
             r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed", log_text) is not None,
@@ -210,7 +213,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "reset_all_state": state_lines >= 1,
         "overlay_toggled": re.search(r"toolkit-overlay: shown", log_text) is not None,
         "overlay_live": (re.search(r"toolkit-overlay: shown", log_text) is not None and
-                         re.search(r"toolkit-status:", log_text) is None),
+                         re.search(r"toolkit-status: FPS", log_text) is None),
         "console_row_open": console_requests >= 1,
         "console_key_command": state_lines >= 2,
         "resume_closed": closed_count >= 2,

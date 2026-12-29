@@ -1324,30 +1324,35 @@ void bk_overlay(const void *p)
     float px = (float)B.fb_h / 181.0f;   /* ~3 px per font pixel at 544 lines */
     float top = px * 6.0f * (float)o->origin_row;
     float bw = px * (float)(width * 4u + 2u), bh = px * (float)(used_rows * 6 + 1);
+    int box = o->background ? 6 : 0;
     static char prev[OVERLAY_LINES][OVERLAY_CHARS];
     static int prev_origin;
+    static int prev_background;
     static float prev_px;
-    if (memcmp(prev, o->lines, sizeof(prev)) || prev_origin != o->origin_row || prev_px != px) {
+    if (memcmp(prev, o->lines, sizeof(prev)) || prev_origin != o->origin_row ||
+        prev_background != o->background || prev_px != px) {
         memcpy(prev, o->lines, sizeof(prev));
         prev_origin = o->origin_row;
+        prev_background = o->background;
         prev_px = px;
         ov_count = 0;
-        ov_quad(0, top, bw, top + bh);   /* background: first quad */
+        if (box)
+            ov_quad(0, top, bw, top + bh);   /* background: first quad */
         for (int i = 0; i < OVERLAY_LINES; i++)
             overlay_text(px, top + px * (1.0f + 6.0f * (float)i), px, o->lines[i]);
     }
-    /* Background (first quad = 6 verts) in black, then the glyphs in yellow, each
-     * group from the start of its own vertex pointer (first = 0). */
     glEnableClientState(GL_VERTEX_ARRAY);
     glVertexPointer(2, GL_FLOAT, 0, ov_verts);
     ptr_cache_reset();
-    glColor4f(0, 0, 0, 1);
-    glDrawArrays(GL_TRIANGLES, 0, 6);
+    if (box) {
+        glColor4f(o->background == 2 ? 0.0f : 0.0f, o->background == 2 ? 0.45f : 0.0f, 0.0f, 1);
+        glDrawArrays(GL_TRIANGLES, 0, 6);
+    }
     glColor4f(1, 1, 0, 1);
-    if (ov_count > 6) {
-        glVertexPointer(2, GL_FLOAT, 0, &ov_verts[6 * 2]);
+    if (ov_count > box) {
+        glVertexPointer(2, GL_FLOAT, 0, &ov_verts[box * 2]);
         ptr_cache_reset();
-        glDrawArrays(GL_TRIANGLES, 0, ov_count - 6);
+        glDrawArrays(GL_TRIANGLES, 0, ov_count - box);
     }
     glColor4f(1, 1, 1, 1);
 }

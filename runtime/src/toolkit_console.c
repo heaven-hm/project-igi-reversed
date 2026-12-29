@@ -275,25 +275,32 @@ static int toolkit_console_cheat(int token_count, char **tokens)
 {
     if (token_count == 1) {
         toolkit_console_note(RT_LOG_INFO,
-                       "toolkit-console: cheats god=%d ammo=%d slow=%d%% teleport=%d weapon=%d",
+                       "toolkit-console: cheats god=%d ammo=%d mags=%d slow=%d%% teleport=%d weapon=%d",
                        toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
-                       toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
-                       toolkit_cheat_weapon_pending());
+                       toolkit_cheat_magz_enabled(), toolkit_cheat_slow_percent(),
+                       toolkit_cheat_teleport_pending(), toolkit_cheat_weapon_pending());
         return 0;
     }
-    if (toolkit_console_ieq(tokens[1], "god") || toolkit_console_ieq(tokens[1], "ammo")) {
+    if (toolkit_console_ieq(tokens[1], "god") || toolkit_console_ieq(tokens[1], "ammo") ||
+        toolkit_console_ieq(tokens[1], "mags") || toolkit_console_ieq(tokens[1], "magz") ||
+        toolkit_console_ieq(tokens[1], "clips")) {
         int toggle = token_count == 3 ? toolkit_console_toggle(tokens[2]) : -1;
         if (toggle < 0) {
             toolkit_console_note(RT_LOG_WARN, "toolkit-console: cheat %s needs on or off",
                            tokens[1]);
             return -1;
         }
-        if (toolkit_console_ieq(tokens[1], "god"))
+        const char *label = "unlimited ammo";
+        if (toolkit_console_ieq(tokens[1], "god")) {
             toolkit_cheat_god(toggle);
-        else
+            label = "god mode";
+        } else if (toolkit_console_ieq(tokens[1], "ammo")) {
             toolkit_cheat_ammo(toggle);
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %s",
-                       toolkit_console_ieq(tokens[1], "god") ? "god mode" : "unlimited ammo",
+        } else {
+            toolkit_cheat_magz(toggle);
+            label = "magz unlimited";
+        }
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %s", label,
                        toggle ? "on" : "off");
         return 0;
     }

@@ -20,20 +20,21 @@ FULL_LOG = """\
 [ 20.150] [input] t=20150 key-42
 [ 22.400] toolkit-cheat: god mode on
 [ 22.800] toolkit-cheat: unlimited ammo on
+[ 23.000] toolkit-cheat: magz unlimited on
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 24.200] toolkit-cheat: teleport to 12.50 -3.00 7.25 armed
 [ 24.600] toolkit-cheat: weapon 2 (+250) armed
 [ 25.400] toolkit-overlay: shown
 [ 25.900] toolkit-menu: screen 2000 requested
 [ 26.400] toolkit-menu: screen 2039 requested
-[ 26.900] toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0
+[ 26.900] toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0
 [ 27.200] toolkit-menu: closed
 [ 27.900] toolkit-menu: screen 2000 requested
 [ 28.400] toolkit-menu: closed
 [ 26.900] [input] t=26900 key+29
 [ 29.300] toolkit-menu: open screen 2039
 [ 29.300] toolkit-menu: screen 2039 requested
-[ 30.000] toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0
+[ 30.000] toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0
 [ 30.500] toolkit-menu: closed
 """
 
@@ -55,9 +56,9 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("god mode on" in line for line in good["samples"]["cheat"])
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
-    for marker in ("god mode on", "unlimited ammo on", "slow motion 50%",
+    for marker in ("god mode on", "unlimited ammo on", "magz unlimited on", "slow motion 50%",
                    "teleport to 12.50 -3.00 7.25 armed", "weapon 2 (+250) armed",
-                   "cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
+                   "cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
                    "screen 2039 requested"):
         missing = smoke.analyze_smoke(FULL_LOG.replace(marker, "MISSING"), "42", "29")

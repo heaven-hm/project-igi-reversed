@@ -2520,6 +2520,7 @@ static void perf_overlay_draw(void)
              (double)(a[PC_2D_US] / 1000.0f), (unsigned)(a[PC_2D_BYTES] / 1024.0f), (double)a[PC_READBACK_N]);
     snprintf(lines[11], sizeof(lines[11]), "M %d %s", diag_mode, diag_names[diag_mode]);
     o.origin_row = 0;
+    o.background = 1;
     send_params();
     rq_exec(bk_overlay, &o, sizeof(o));
 }
@@ -2537,6 +2538,7 @@ static void toolkit_overlay_draw(void)
     for (int line = 0; line < TOOLKIT_OVERLAY_LINES; line++)
         snprintf(o.lines[line], OVERLAY_CHARS, "%s", lines[line]);
     o.origin_row = 0;
+    o.background = toolkit_menu_overlay_mode() ? 2 : 0;
     rq_exec(bk_overlay, &o, sizeof(o));
 }
 

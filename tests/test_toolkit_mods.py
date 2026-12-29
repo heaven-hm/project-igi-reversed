@@ -122,6 +122,12 @@ static const ToolkitMenuRow *row_for(ToolkitMenuScreen *screen, const char *labe
     return NULL;
 }
 
+static void count_item(void *context, const char *label, int id)
+{
+    (void)label; (void)id;
+    *(int *)context += 1;
+}
+
 static int click_row(ToolkitMenuScreen *screen, const char *label)
 {
     const ToolkitMenuRow *row = row_for(screen, label);
@@ -129,6 +135,11 @@ static int click_row(ToolkitMenuScreen *screen, const char *label)
         return -1;
     if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
         return toolkit_menu_set_toggle(row->identifier, !toolkit_menu_toggle_value(row->identifier));
+    if (row->kind == TOOLKIT_MENU_ROW_LIST) {
+        int count = 0;
+        toolkit_menu_fill_list(row->identifier, count_item, &count);
+        return count;
+    }
     return toolkit_menu_run_action(row->identifier);
 }
 
@@ -146,12 +157,12 @@ int main(void)
 
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
-        "Health", "Ammo", "Slow Motion %", "Teleport",
+        "Health", "Ammo", "Magz Unlimited", "Slow Motion %", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
     };
-    for (int index = 0; index < 14; index++) {
+    for (int index = 0; index < 15; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -171,7 +182,14 @@ int main(void)
     check(click_row(root, "Ammo") == 1 && igi_unlimited_ammo() == 0,
           "Ammo row disables the igi_unlimited_ammo gate");
 
-    /* The Slow Motion % row sets any percentage 1..100. */
+    /* Clicking Magz Unlimited flips the gate the clip counter reads. */
+    check(igi_magz_unlimited() == 0, "magz unlimited starts off");
+    check(click_row(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 1,
+          "Magz Unlimited row enables the igi_magz_unlimited gate");
+    check(click_row(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 0,
+          "Magz Unlimited row disables the igi_magz_unlimited gate");
+
+    /* The Slow Motion % row accepts any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");
     check(toolkit_menu_set_slow_percent(75) == 75 && igi_slow_ms(1000u) == 750u,
           "Slow Motion row selects 75%");

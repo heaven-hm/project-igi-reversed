@@ -155,7 +155,7 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                        ToolkitMenuScreen *console_screen)
 {
     static const char *const root_labels[] = {
-        "Health", "Ammo", "Slow Motion %", "Teleport",
+        "Health", "Ammo", "Magz Unlimited", "Slow Motion %", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
@@ -163,15 +163,17 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 14, "root page has fourteen rows");
-    for (int index = 0; index < 14; index++) {
+    check(root->row_count == 15, "root page has fifteen rows");
+    for (int index = 0; index < 15; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);
     }
-    check(overlay != NULL && overlay->row_count == 4, "Debug Overlay page has four rows");
-    static const char *const overlay_labels[] = { "Overlay", "Console", "Back", "Resume" };
-    for (int index = 0; index < 4 && overlay; index++) {
+    check(overlay != NULL && overlay->row_count == 5, "Debug Overlay page has five rows");
+    static const char *const overlay_labels[] = {
+        "Debug Overlay", "Green Box", "Console", "Back", "Resume"
+    };
+    for (int index = 0; index < 5 && overlay; index++) {
         check(index < overlay->row_count &&
                   strcmp(overlay->rows[index].label, overlay_labels[index]) == 0,
               overlay_labels[index]);
@@ -203,6 +205,11 @@ static void check_ammo(ToolkitMenuScreen *root)
           "Ammo toggle shows on");
     check(click_named(root, "Ammo") == 1 && igi_unlimited_ammo() == 0,
           "Ammo row disables the igi_unlimited_ammo gate");
+    check(igi_magz_unlimited() == 0, "magz unlimited starts off");
+    check(click_named(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 1,
+          "Magz Unlimited row enables the igi_magz_unlimited gate");
+    check(click_named(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 0,
+          "Magz Unlimited row disables the igi_magz_unlimited gate");
 }
 
 static void check_slow(ToolkitMenuScreen *root)
@@ -254,6 +261,12 @@ static void check_weapon(ToolkitMenuScreen *root)
     check(toolkit_cheat_weapon_pending() == 0, "the weapon grant is consumed once");
     check(click_named(root, "Give Weapon") == 1 && toolkit_cheat_weapon_pending() == 1,
           "Give Weapon re-arms the grant");
+    ToolkitMenuScreen *overlay_page =
+        toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
+    check(click_named(overlay_page, "Green Box") == 1 && toolkit_menu_overlay_mode() == 1,
+          "Green Box row selects the green box mode");
+    check(click_named(overlay_page, "Green Box") == 1 && toolkit_menu_overlay_mode() == 0,
+          "Green Box row off returns to text-only mode");
 }
 
 static void check_reset(ToolkitMenuScreen *root)

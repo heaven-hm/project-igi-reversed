@@ -28,6 +28,8 @@ int toolkit_cheat_god(int enabled);
 int toolkit_cheat_god_enabled(void);
 int toolkit_cheat_ammo(int enabled);
 int toolkit_cheat_ammo_enabled(void);
+int toolkit_cheat_magz(int enabled);
+int toolkit_cheat_magz_enabled(void);
 /* Arms a teleport; applied to the player on the next observed frame. */
 int toolkit_cheat_teleport(double x, double y, double z);
 int toolkit_cheat_teleport_pending(void);

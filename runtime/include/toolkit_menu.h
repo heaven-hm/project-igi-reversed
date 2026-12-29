@@ -47,8 +47,10 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_TOGGLE_GOD 0
 #define TOOLKIT_MENU_TOGGLE_AMMO 1
 #define TOOLKIT_MENU_TOGGLE_SLOW 2
-#define TOOLKIT_MENU_TOGGLE_OVERLAY 3
-#define TOOLKIT_MENU_TOGGLE_COUNT 4
+#define TOOLKIT_MENU_TOGGLE_MAGZ 3
+#define TOOLKIT_MENU_TOGGLE_OVERLAY 4
+#define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
+#define TOOLKIT_MENU_TOGGLE_COUNT 6
 /* The row is shown as Health; the flag stays the original god-mode gate. */
 #define TOOLKIT_MENU_TOGGLE_HEALTH TOOLKIT_MENU_TOGGLE_GOD
 
@@ -187,6 +189,9 @@ int toolkit_menu_key(uint8_t dik, int down);
 void toolkit_menu_pointer_set(int32_t x, int32_t y);
 void toolkit_menu_overlay_toggle(void);
 int toolkit_menu_overlay_active(void);
+/* Persistent overlay background: 0 = text only (default), 1 = green box. */
+int toolkit_menu_overlay_mode(void);
+void toolkit_menu_set_overlay_mode(int mode);
 /* Frame boundary hook (PeekMessageA): services the pending open/close request
  * and refreshes the dynamic lists while a page is visible. */
 void toolkit_menu_tick(void);

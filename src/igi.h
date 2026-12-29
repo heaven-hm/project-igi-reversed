@@ -286,6 +286,10 @@ static inline void igi_assign_bytes(void *target, size_t targetSize,
 #endif
 extern int toolkit_cheat_god_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_ammo_enabled(void) IGI_GATE_WEAK;
+extern int toolkit_cheat_magz_enabled(void) IGI_GATE_WEAK;
+static inline int igi_magz_unlimited(void) {
+    return IGI_GATE_PRESENT(toolkit_cheat_magz_enabled) && toolkit_cheat_magz_enabled();
+}
 extern int toolkit_cheat_teleport_take(double *x, double *y, double *z) IGI_GATE_WEAK;
 static inline int igi_god_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_god_enabled) && toolkit_cheat_god_enabled();

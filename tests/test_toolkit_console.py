@@ -256,13 +256,13 @@ int main(int argc, char **argv)
     check_has("slow motion 50%", "cheat slow logs the Slow Motion effect");
     reset_output();
     check(toolkit_console_execute("cheat") == 0, "cheat prints the mod state");
-    check_has("cheats god=1 ammo=1 slow=50% teleport=1 weapon=0",
+    check_has("cheats god=1 ammo=1 mags=0 slow=50% teleport=1 weapon=0",
               "cheat state reports the enabled mods");
     check(toolkit_console_execute("cheat reset") == 0, "cheat reset succeeds");
     check_has("all mods reset to stock", "cheat reset logs the reset");
     reset_output();
     check(toolkit_console_execute("cheat") == 0, "cheat prints the reset state");
-    check_has("cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
+    check_has("cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0",
               "cheat state reports every mod back at stock");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");

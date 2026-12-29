@@ -251,7 +251,7 @@ int main(void)
     check(toolkit_console_execute("cheat reset") == 0 && toolkit_cheat_slow_percent() == 100 &&
               !toolkit_cheat_god_enabled() && !toolkit_cheat_ammo_enabled(),
           "cheat reset restores every mod to stock");
-    check(strstr(console_output, "cheats god=0 ammo=1 slow=100% teleport=0 weapon=1") != NULL, "cheat status line");
+    check(strstr(console_output, "cheats god=0 ammo=1 mags=0 slow=100% teleport=0 weapon=1") != NULL, "cheat status line");
 
     free(g_mem);
     if (failures) {

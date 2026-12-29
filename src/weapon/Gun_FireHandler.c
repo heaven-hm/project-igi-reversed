@@ -346,7 +346,8 @@ label_00478dca:
     *(int32_t *)(group + 0x140) = *(int32_t *)(group + 0x140) + 1;
     lStack_110 = (int64_t)ROUND((60.0 / (double)intValue10) * 30.0);
     *(int32_t *)(group + 0x13c) = (int32_t)lStack_110;
-    if ((*(int32_t *)(group + 300) != 0) && (0 < *(int32_t *)(group + 0x144))) {
+    if ((*(int32_t *)(group + 300) != 0) && (0 < *(int32_t *)(group + 0x144)) &&
+        !igi_magz_unlimited()) {
       *(int32_t *)(group + 0x144) = *(int32_t *)(group + 0x144) + -1;
     }
     random = Screen_GetFrame();

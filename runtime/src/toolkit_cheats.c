@@ -8,6 +8,7 @@
 
 static int toolkit_god_mode;
 static int toolkit_ammo_cheat;
+static int toolkit_magz_cheat;
 
 static int toolkit_teleport_armed;
 static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
@@ -22,6 +23,7 @@ void toolkit_cheats_reset(void)
 {
     toolkit_god_mode = 0;
     toolkit_ammo_cheat = 0;
+    toolkit_magz_cheat = 0;
     toolkit_teleport_armed = 0;
     toolkit_slow_percent = 100;
     toolkit_weapon_armed = 0;
@@ -54,6 +56,21 @@ int toolkit_cheat_ammo(int enabled)
 int toolkit_cheat_ammo_enabled(void)
 {
     return toolkit_ammo_cheat;
+}
+
+int toolkit_cheat_magz(int enabled)
+{
+    /* The unlimited-magazines branch lives in Gun_FireHandler (src/weapon): the
+     * clip counter at +0x144 is not decremented while this gate is on. */
+    toolkit_magz_cheat = enabled != 0;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: magz unlimited %s",
+                   toolkit_magz_cheat ? "on" : "off");
+    return toolkit_magz_cheat;
+}
+
+int toolkit_cheat_magz_enabled(void)
+{
+    return toolkit_magz_cheat;
 }
 
 int toolkit_cheat_teleport(double x, double y, double z)
