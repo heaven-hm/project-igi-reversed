@@ -136,11 +136,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     ]
 
     # Root focus starts on item 0 (the title); row i is focus item i+1.
-    # Toggle rows flip with Left/Right alone; Return must not toggle them.
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                   # God Mode
+    _key(plan, "right", wait=0.35)                   # God Mode (Right toggles, Enter does not)
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                   # Unlimited Ammo
+    _key(plan, "right", wait=0.35)                   # Unlimited Ammo (Right toggles, Enter does not)
     _focus_step(plan, "down", 1)
     _key(plan, "return", wait=0.35)                  # Slow Motion
     _focus_step(plan, "down", 1)                     # Teleport (skip for now)
@@ -157,19 +156,16 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "return", wait=0.4)                   # Reset All
 
-    # Debug Overlay row opens the overlay page; Back returns to the root.
+    # Debug Overlay row toggles the live status overlay on; the next row opens
+    # the console page.
     _focus_step(plan, "down", 1)
     _key(plan, "return", wait=1.2)                   # Debug Overlay
-    _focus_step(plan, "down", 3)                     # title -> Overlay -> Console -> Back
-    _key(plan, "return", wait=1.2)                   # Back to root
-
-    # Console row opens the command page; type a command in its InputBox.
-    _focus_step(plan, "down", 11)
+    _focus_step(plan, "down", 1)                     # Debug Overlay -> Console
     _key(plan, "return", wait=1.2)                   # Console page
     plan.append({"type": "text", "value": CONSOLE_PAGE_COMMAND})
     plan.append({"type": "wait", "seconds": 0.15})
     _key(plan, toggle_key, wait=0.6)
-    _key(plan, "escape", wait=1.5)
+    _key(plan, "escape", wait=2.5)
 
     # Reopen through F8 and leave the menu with the Resume row.
     _key(plan, menu_key, wait=2.0)
@@ -208,8 +204,8 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "weapon_armed": re.search(
             r"toolkit-cheat: weapon 1 \(\+100\) armed", log_text) is not None,
         "reset_all_state": state_lines >= 1,
-        "overlay_open": re.search(
-            rf"toolkit-menu: screen {overlay_id} requested", log_text) is not None,
+        "overlay_toggled": re.search(r"toolkit-overlay: shown", log_text) is not None,
+        "overlay_live": re.search(r"toolkit-status: FPS", log_text) is not None,
         "console_row_open": console_requests >= 1,
         "console_key_command": state_lines >= 2,
         "resume_closed": closed_count >= 2,

@@ -104,6 +104,25 @@ void toolkit_status_message_suppress(int suppress)
     toolkit_status_suppressed = suppress ? 1 : 0;
 }
 
+void toolkit_status_message_clear(void)
+{
+    if (!g_rt_config.toolkit_enabled || !Guest_MemoryAvailable())
+        return;
+    Ctx *context = rt_current_ctx();
+    uint32_t screen_get = src_symbol_address("StatusScreen_Get");
+    if (!context || !screen_get)
+        return;
+    uint32_t status_screen = guest_call(context, screen_get, 0, NULL);
+    uint32_t status_messages = 0u;
+    if (status_screen)
+        Guest_MemoryReadU32(status_screen + 0x4e4u, &status_messages);
+    uint32_t clear = src_symbol_address("StatusMessageScreen_Clear");
+    if (status_messages && clear) {
+        uint32_t clear_arguments[1] = { status_messages };
+        guest_call(context, clear, 1, clear_arguments);
+    }
+}
+
 /* In-game feedback goes through the game's own HUD status message, the same
  * native the retail mission uses for pickups; no host or OS dialog. */
 void toolkit_status_message(const char *text)
@@ -136,5 +155,6 @@ void toolkit_status_message(const char *text)
         return;
     uint32_t arguments[4] = { owner, text_buffer, portrait, sound };
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-status: %s", message);
+    toolkit_status_message_clear();
     guest_call(context, address, 4, arguments);
 }

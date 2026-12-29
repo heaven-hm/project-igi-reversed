@@ -28,34 +28,7 @@ HARNESS_SOURCE = r"""
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 RuntimeConfig g_rt_config;
-
-/* A small fake guest heap so the status feedback can place its text. */
-static unsigned char fake_heap[8192];
-static uint32_t fake_heap_used;
-static uint32_t fake_guest_base = 0x00300000u;
-
 int Guest_MemoryAvailable(void) { return 1; }
-uint32_t Guest_GameRoot(void) { return 0x00500000u; }
-int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text)
-{
-    if (address < fake_guest_base)
-        return 0;
-    uint32_t offset = address - fake_guest_base;
-    if (offset >= sizeof(fake_heap))
-        return 0;
-    snprintf((char *)(fake_heap + offset), size > sizeof(fake_heap) - offset ? sizeof(fake_heap) - offset : size,
-             "%s", text ? text : "");
-    return 1;
-}
-uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
-{
-    (void)align;
-    uint32_t address = fake_guest_base + fake_heap_used;
-    fake_heap_used += (size + 15u) & ~15u;
-    if (fake_heap_used > sizeof(fake_heap))
-        return 0;
-    return address;
-}
 
 static char log_output[4096];
 static size_t log_used;
@@ -80,10 +53,15 @@ static int last_warning;
 static char last_title[64];
 static char last_text[512];
 
-static uint32_t status_call_address;
-static int status_call_arguments;
-static uint32_t status_call_argument0;
-static char last_guest_text[256];
+static uint32_t call_addresses[16];
+static int call_arguments[16];
+static uint32_t call_argument0[16];
+static uint32_t call_argument1[16];
+static uint32_t call_argument2[16];
+static uint32_t call_argument3[16];
+static int call_count;
+static uint8_t guest_text_buffer[256];
+static uint32_t guest_next_alloc = 0x00100000u;
 
 static Ctx fake_context;
 Ctx *rt_current_ctx(void) { return &fake_context; }
@@ -91,30 +69,74 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
                     const uint32_t *arguments)
 {
     (void)context;
-    status_call_address = function_address;
-    status_call_arguments = argument_count;
-    status_call_argument0 = (arguments && argument_count > 0) ? arguments[0] : 0;
-    if (arguments && argument_count > 1 && arguments[1] >= fake_guest_base) {
-        uint32_t offset = arguments[1] - fake_guest_base;
-        if (offset < sizeof(fake_heap))
-            snprintf(last_guest_text, sizeof(last_guest_text), "%s",
-                     (const char *)(fake_heap + offset));
+    if (call_count < 16) {
+        call_addresses[call_count] = function_address;
+        call_arguments[call_count] = argument_count;
+        call_argument0[call_count] = arguments && argument_count > 0 ? arguments[0] : 0u;
+        call_argument1[call_count] = arguments && argument_count > 1 ? arguments[1] : 0u;
+        call_argument2[call_count] = arguments && argument_count > 2 ? arguments[2] : 0u;
+        call_argument3[call_count] = arguments && argument_count > 3 ? arguments[3] : 0u;
+        call_count++;
     }
-    if (function_address == 0x004F0EE0u)
-        return 0x00500000u;   /* Level_GetDynamic hands back the status owner */
-    return 0;
+    if (function_address == 0x00490000u)
+        return 0x00200000u;
+    if (function_address == 0x00490010u)
+        return 0x00300000u;
+    return 0u;
 }
 uint32_t scratch_strdup_permanent(const char *text)
 {
-    snprintf(last_guest_text, sizeof(last_guest_text), "%s", text ? text : "");
-    return 0x00100000u;
+    (void)text;
+    uint32_t address = guest_next_alloc;
+    guest_next_alloc += 0x1000u;
+    return address;
+}
+uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
+{
+    (void)size;
+    (void)align;
+    uint32_t address = guest_next_alloc;
+    guest_next_alloc += 0x1000u;
+    return address;
+}
+uint32_t Guest_GameRoot(void) { return 0x00400000u; }
+int Guest_MemoryWriteU8(uint32_t address, uint8_t value)
+{
+    uint32_t offset = address - 0x00100000u;
+    if (offset < sizeof(guest_text_buffer))
+        guest_text_buffer[offset] = value;
+    return 1;
+}
+int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text)
+{
+    (void)size;
+    uint32_t offset = address - 0x00100000u;
+    if (offset >= sizeof(guest_text_buffer))
+        return 0;
+    size_t length = strlen(text ? text : "");
+    if (offset + length >= sizeof(guest_text_buffer))
+        length = sizeof(guest_text_buffer) - offset - 1u;
+    memcpy(guest_text_buffer + offset, text ? text : "", length);
+    guest_text_buffer[offset + length] = '\0';
+    return 1;
+}
+int Guest_MemoryReadU32(uint32_t address, uint32_t *out)
+{
+    if (!out)
+        return 0;
+    *out = address == 0x003004e4u ? 0x00310000u : 0u;
+    return 1;
 }
 uint32_t src_symbol_address(const char *function_name)
 {
     if (function_name && strcmp(function_name, "StatusMessageShow") == 0)
-        return 0x00485970u;
+        return 0x00490020u;
     if (function_name && strcmp(function_name, "Level_GetDynamic") == 0)
-        return 0x004F0EE0u;
+        return 0x00490000u;
+    if (function_name && strcmp(function_name, "StatusScreen_Get") == 0)
+        return 0x00490010u;
+    if (function_name && strcmp(function_name, "StatusMessageScreen_Clear") == 0)
+        return 0x00490030u;
     return 0;
 }
 
@@ -164,14 +186,20 @@ int main(void)
         failures++;
     }
     g_rt_config.toolkit_enabled = 1;
-    status_call_address = 0;
-    status_call_arguments = 0;
-    status_call_argument0 = 0;
-    last_guest_text[0] = '\0';
+    call_count = 0;
+    memset(guest_text_buffer, 0, sizeof(guest_text_buffer));
+    guest_next_alloc = 0x00100000u;
     toolkit_status_message("God Mode: ON");
-    if (status_call_address != 0x00485970u || status_call_arguments != 4 ||
-        status_call_argument0 != 0x00500000u || strcmp(last_guest_text, "God Mode: ON") != 0) {
-        printf("FAIL: status feedback did not call the recovered StatusMessageShow native\n");
+    if (call_count < 4 || call_addresses[0] != 0x00490000u ||
+        call_addresses[1] != 0x00490010u || call_addresses[2] != 0x00490030u ||
+        call_addresses[3] != 0x00490020u) {
+        printf("FAIL: status feedback did not query and clear the status screen before showing\n");
+        failures++;
+    } else if (call_arguments[3] != 4 || call_argument0[3] != 0x00200000u ||
+               call_argument1[3] != 0x00100000u || call_argument2[3] != 0x00101000u ||
+               call_argument3[3] != 0x00102000u ||
+               strcmp((const char *)guest_text_buffer, "God Mode: ON") != 0) {
+        printf("FAIL: status feedback did not call StatusMessageShow with the live owner and text\n");
         failures++;
     }
     if (failures) {

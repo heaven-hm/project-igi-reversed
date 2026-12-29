@@ -471,7 +471,7 @@ void rt_native_method_enter(uint32_t addr, const char *name, unsigned arg_count,
        record path is allocation- and I/O-free; the file is flushed at exit. */
     if (g_rt_config.inventory && g_rt_config.log_enabled)
         rt_inventory_record(addr, name);
-    if (g_rt_config.toolkit_enabled && g_rt_config.toolkit_overlay)
+    if (g_rt_config.toolkit_enabled)
         toolkit_overlay_note_native(addr, name);
 
     if (!rt_config_native_methods_enabled())

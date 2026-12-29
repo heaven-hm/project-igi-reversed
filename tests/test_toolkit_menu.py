@@ -45,6 +45,10 @@ void toolkit_status_message(const char *text)
     snprintf(last_status, sizeof(last_status), "%s", text ? text : "");
 }
 
+void toolkit_status_message_clear(void)
+{
+}
+
 void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
 {
     (void)cat; (void)sev; (void)fmt;

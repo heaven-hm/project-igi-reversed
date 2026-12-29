@@ -283,9 +283,13 @@ static void check_navigation(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay
     toolkit_menu_set_leave_handler(capture_leave);
     requested_screen = 0;
     leave_count = 0;
-    check(click_named(root, "Debug Overlay") == 1 &&
-              requested_screen == toolkit_menu_overlay_screen_id(),
-          "Debug Overlay row requests the Debug Overlay page");
+    check(toolkit_menu_overlay_active() == 0, "live overlay starts off");
+    check(click_named(root, "Debug Overlay") == 1 && toolkit_menu_overlay_active() == 1 &&
+              requested_screen == 0,
+          "Debug Overlay row toggles the live overlay on");
+    check(click_named(root, "Debug Overlay") == 1 && toolkit_menu_overlay_active() == 0 &&
+              requested_screen == 0,
+          "Debug Overlay row toggles the live overlay off");
     check(click_named(root, "Console") == 1 &&
               requested_screen == toolkit_menu_console_screen_id(),
           "Console row requests the Console page");

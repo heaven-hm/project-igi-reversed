@@ -94,7 +94,7 @@ void toolkit_init(void)
 
 void toolkit_overlay_note_player(uint32_t entity, const char *mode)
 {
-    if (!toolkit_overlay_enabled())
+    if (!toolkit_enabled())
         return;
     if (entity) {
         if (entity != toolkit_player_entity) {
