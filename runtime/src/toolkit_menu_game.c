@@ -20,14 +20,12 @@
 #include "../../src/script/script.h"
 #include "../../src/core/core.h"
 #include "../../src/varstring/varstring.h"
+#include "../../src/globals.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
-/* Game data slots (not code addresses). */
-#define TOOLKIT_MENU_GAME_POINTER_SLOT 0x0057BABCu
-#define TOOLKIT_MENU_GAME_ROOT_OFFSET 0x44u
 #define TOOLKIT_MENU_MENU_MANAGER_SCREEN_OFFSET 0x20u
 #define TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET 0x28u
 #define TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE 9u
@@ -38,14 +36,7 @@
 #define TOOLKIT_MENU_ROW_HEIGHT 25
 #define TOOLKIT_MENU_ROW_SPACING 4
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
-#define TOOLKIT_MENU_FONT "font3.fnt"
-#define TOOLKIT_MENU_LIST_FONT "font1.fnt"
-#define TOOLKIT_MENU_GUEST_BLOCK_SIZE 512u
-#define TOOLKIT_MENU_GUEST_STRING_SIZE 256u
-#define TOOLKIT_MENU_REFRESH_MS 250u
 
-static uint32_t toolkit_menu_guest_block;
-static uint32_t toolkit_menu_guest_string;
 static int toolkit_menu_script_ready;
 static int toolkit_menu_callbacks_registered;
 static uint32_t toolkit_menu_bound_manager;
@@ -75,26 +66,21 @@ static uint32_t toolkit_menu_guest_u32(uint32_t address)
     return value;
 }
 
+static uint32_t toolkit_menu_pool_alloc(uint32_t size);
+
 static uint32_t toolkit_menu_guest_block_alloc(void)
 {
-    if (!toolkit_menu_guest_block)
-        toolkit_menu_guest_block = scratch_alloc_permanent(TOOLKIT_MENU_GUEST_BLOCK_SIZE, 4);
-    if (toolkit_menu_guest_block && toolkit_menu_guest_ok(toolkit_menu_guest_block,
-                                                          TOOLKIT_MENU_GUEST_BLOCK_SIZE))
-        return toolkit_menu_guest_block;
-    return 0;
+    return toolkit_menu_pool_alloc(256u);
 }
 
 static uint32_t toolkit_menu_guest_string_alloc(const char *text)
 {
-    if (!toolkit_menu_guest_string)
-        toolkit_menu_guest_string = scratch_alloc_permanent(TOOLKIT_MENU_GUEST_STRING_SIZE, 1);
-    if (!toolkit_menu_guest_string ||
-        !toolkit_menu_guest_ok(toolkit_menu_guest_string, TOOLKIT_MENU_GUEST_STRING_SIZE))
+    size_t length = strlen(text ? text : "") + 1u;
+    uint32_t address = toolkit_menu_pool_alloc((uint32_t)length);
+    if (!address)
         return 0;
-    snprintf((char *)(g_mem + toolkit_menu_guest_string), TOOLKIT_MENU_GUEST_STRING_SIZE, "%s",
-             text ? text : "");
-    return toolkit_menu_guest_string;
+    snprintf((char *)(g_mem + address), length, "%s", text ? text : "");
+    return address;
 }
 
 static int toolkit_menu_script_arg_int(uint32_t script_args, int index)
@@ -121,10 +107,12 @@ static int toolkit_menu_script_arg_string(uint32_t script_args, int index, char 
 
 static uint32_t toolkit_menu_live_manager(void)
 {
-    uint32_t game = toolkit_menu_guest_u32(TOOLKIT_MENU_GAME_POINTER_SLOT);
-    if (!game)
-        return 0;
-    uint32_t root = toolkit_menu_guest_u32(game + TOOLKIT_MENU_GAME_ROOT_OFFSET);
+    typedef struct ToolkitMenuGameView {
+        uint8_t prefix[0x44];
+        uint32_t root;
+    } ToolkitMenuGameView;
+    ToolkitMenuGameView *game = (ToolkitMenuGameView *)Game_Get();
+    uint32_t root = game ? game->root : 0;
     if (!root)
         return 0;
     uint16_t manager_type = MenuManager_GetType();
@@ -719,7 +707,7 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
 {
     uint32_t parameters[5] = {
         toolkit_menu_expression_string(toolkit_menu_visible_label(label)),
-        toolkit_menu_expression_string(TOOLKIT_MENU_FONT),
+        toolkit_menu_expression_string(string_font3_fnt_0053b55c),
         toolkit_menu_expression_int(2),
         toolkit_menu_expression_string(click_script),
         toolkit_menu_expression_string(sound)
@@ -817,7 +805,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
                  row->identifier);
         uint32_t list_parameters[7] = {
             toolkit_menu_expression_string("slide"),
-            toolkit_menu_expression_string(TOOLKIT_MENU_LIST_FONT),
+            toolkit_menu_expression_string(string_font1_fnt_0053b574),
             toolkit_menu_expression_int(140),
             toolkit_menu_expression_string(fill_script),
             toolkit_menu_expression_string(""),
@@ -1200,12 +1188,12 @@ void toolkit_menu_tick(void)
             toolkit_menu_update_frame_rate();
             toolkit_menu_refresh_lists(active);
             toolkit_menu_refresh_widget = 1;
-            toolkit_menu_refresh_countdown = TOOLKIT_MENU_REFRESH_MS;
+            toolkit_menu_refresh_countdown = 250u;
         } else if (toolkit_menu_refresh_countdown > 0 &&
                    --toolkit_menu_refresh_countdown == 0) {
             toolkit_menu_update_frame_rate();
             toolkit_menu_refresh_lists(active);
-            toolkit_menu_refresh_countdown = TOOLKIT_MENU_REFRESH_MS;
+            toolkit_menu_refresh_countdown = 250u;
         }
         toolkit_menu_tick_since_refresh++;
     } else {

@@ -230,6 +230,7 @@ void Level_SetTaskId(int task_id, void *task)
 void VarString_Init(void *var_string) { (void)var_string; }
 void VarString_Bind(void *var_string, void *task) { (void)var_string; (void)task; }
 void InputBox_Activate(void *input_box) { (void)input_box; }
+void *Game_Get(void) { return (void *)(g_mem + 0x00270000u); }
 void Game_SetPaused(char paused) { (void)paused; }
 void MenuManager_DisableInput(void *manager) { (void)manager; }
 void MenuManager_EnableInput(void *manager) { (void)manager; }
