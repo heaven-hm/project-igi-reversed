@@ -40,6 +40,18 @@ uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 char g_game_dir[1024];
 
+int Human_GetState(Human *human)
+{
+    (void)human;
+    return 0;
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    (void)human;
+    return 0;
+}
+
 void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
 {
     (void)cat; (void)sev; (void)fmt;

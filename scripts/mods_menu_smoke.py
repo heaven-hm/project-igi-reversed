@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Live smoke test for the Reversed Mods menu (hybrid mode, macOS).
 
-Drives a built ``igi1`` through the existing live harness
-(``scripts/igi_live_run_testing.py``) in hybrid mode, opens the Reversed Mods
-menu with the menu key (F8 by default), walks every root-menu row through the
-game's own focus handling, and then uses the ``~`` console command page.  The
-toolkit defers the first open until the MenuManager leaves its gameplay state,
-so the plan presses Escape right after F8; the pending Reversed Mods screen
-opens on the next tick.  The run is headless-friendly (``--headless`` sets
-``IGI_HEADLESS=1``) and ignores host input (``IGI_NO_HOST_INPUT=1``) so only
-the scripted keys fire.
+Launches a built ``igi1`` directly with ``IGI_INPUT`` in hybrid mode (no
+debugger), opens the Reversed Mods menu with the menu key (F8 by default),
+walks every root-menu row through the game's own focus handling, and then uses
+the ``~`` console command page.  The toolkit defers the first open until the
+MenuManager leaves its gameplay state, so the plan presses Escape right after
+F8; the pending Reversed Mods screen opens on the next tick.  The run is
+headless-friendly (``--headless`` sets ``IGI_HEADLESS=1``) and ignores host
+input (``IGI_NO_HOST_INPUT=1``) so only the scripted keys fire.
 
 The walk, in order, with the log marker each step must leave behind:
 
@@ -46,9 +45,12 @@ import argparse
 import configparser
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -92,21 +94,21 @@ def prepare_smoke_ini(source: Path, destination: Path, menu_key: str) -> None:
         parser.write(handle)
 
 
-def _key(plan: list[dict], key: str, wait: float = 0.25, hold: float = 0.12) -> None:
+def _key(plan: list[dict], key: str, wait: float = 0.5, hold: float = 0.15) -> None:
     plan.append({"type": "key", "key": key, "hold": hold})
     plan.append({"type": "wait", "seconds": wait})
 
 
 def _focus_step(plan: list[dict], key: str, count: int) -> None:
     for _ in range(count):
-        _key(plan, key, wait=0.22)
+        _key(plan, key, wait=0.45)
 
 
 def _submit_input(plan: list[dict], text: str, toggle_key: str) -> None:
-    _key(plan, "return", wait=0.3)
+    _key(plan, "return", wait=0.6)
     plan.append({"type": "text", "value": text})
-    plan.append({"type": "wait", "seconds": 0.15})
-    _key(plan, toggle_key, wait=0.45)
+    plan.append({"type": "wait", "seconds": 0.3})
+    _key(plan, toggle_key, wait=0.7)
 
 
 def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]:
@@ -222,26 +224,49 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
     }
 
 
-def build_command(args: argparse.Namespace, ini: Path, plan_path: Path,
-                  out_dir: Path, report_json: Path, env: list[str]) -> list[str]:
-    command = [
-        sys.executable, str(HARNESS),
-        "--game-dir", str(args.game_dir),
-        "--binary", str(args.binary),
-        "--ini", str(ini),
-        "--levels", str(args.level),
-        "--modes", "hybrid",
-        "--seconds", str(args.seconds),
-        "--input-method", "sdl",
-        "--plan", str(plan_path),
-        "--out-dir", str(out_dir),
-        "--json", str(report_json),
-    ]
-    if args.lldb:
-        command += ["--lldb", args.lldb]
+def direct_env(args: argparse.Namespace, ini: Path, input_script: str,
+               env: list[str]) -> dict[str, str]:
+    environment = dict(os.environ)
+    for key in list(environment):
+        if key.startswith(("IGI_LOG_", "IGI_TOOLKIT", "IGI_CONFIG", "IGI_INPUT")):
+            environment.pop(key, None)
     for pair in env:
-        command += ["--env", pair]
-    return command
+        name, _, value = pair.partition("=")
+        environment[name] = value
+    environment["IGI_CONFIG"] = str(ini.resolve())
+    environment["IGI_INPUT"] = input_script
+    return environment
+
+
+def run_direct(args: argparse.Namespace, ini: Path, input_script: str,
+               env: list[str], done=None) -> tuple[str, int, bool]:
+    """Run igi1 straight from the shell with IGI_INPUT (no debugger)."""
+    log_path = args.out_dir / (
+        f"{datetime.now():%Y%m%d-%H%M%S}-direct-L{args.level}.log")
+    command = [str(args.binary), str(args.game_dir), f"Level{args.level}"]
+    scheduled_ms = [int(match.group(1)) for match in re.finditer(r"(?:^|,)(\d+):", input_script)]
+    duration = max(scheduled_ms, default=0) / 1000.0 + 3.0
+    timed_out = False
+    with log_path.open("w") as handle:
+        proc = subprocess.Popen(
+            command, stdout=handle, stderr=subprocess.STDOUT,
+            env=direct_env(args, ini, input_script, env), cwd=str(args.game_dir),
+            start_new_session=True)
+        deadline = time.time() + duration
+        while proc.poll() is None and time.time() < deadline:
+            if done is not None:
+                try:
+                    if done(log_path.read_text(errors="replace")):
+                        break
+                except OSError:
+                    pass
+            time.sleep(0.15)
+        if proc.poll() is None:
+            timed_out = time.time() >= deadline
+            proc.kill()
+            proc.wait(timeout=5)
+        returncode = proc.returncode
+    return str(log_path), returncode, timed_out
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -272,9 +297,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="directory for the ini copy, plan, logs and report")
     parser.add_argument("--json", type=Path, default=None,
                         help="report path (default: <out-dir>/mods-menu-smoke.json)")
-    parser.add_argument("--lldb", default=None, help="explicit lldb binary path")
     parser.add_argument("--dry-run", action="store_true",
-                        help="print the plan and harness command without running")
+                        help="print the plan and direct command without running")
     args = parser.parse_args(argv)
     args.binary = args.binary.expanduser()
     if not args.binary.is_absolute():
@@ -327,7 +351,7 @@ def main(argv: list[str] | None = None) -> int:
         env.append("IGI_NO_HOST_INPUT=1")
     if args.headless:
         env.append("IGI_HEADLESS=1")
-    command = build_command(args, smoke_ini, plan_path, args.out_dir, args.json, env)
+    command = [str(args.binary), str(args.game_dir), f"Level{args.level}"]
     if args.dry_run:
         print(f"binary={args.binary}\ngame_dir={args.game_dir}\nini={smoke_ini}")
         print(f"input={input_script}")
@@ -336,18 +360,13 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"mods-menu walk: level {args.level}, {args.seconds}s, menu key {args.menu_key}"
           f"{' (headless)' if args.headless else ''}", flush=True)
-    launch = subprocess.run(command)
-    log_path = None
-    if args.json.is_file():
-        try:
-            records = json.loads(args.json.read_text())
-            if records and records[0].get("log"):
-                log_path = Path(records[0]["log"])
-        except (OSError, json.JSONDecodeError, IndexError):
-            log_path = None
-    if not log_path or not log_path.is_file():
-        print(f"error: harness reported no log (harness exit {launch.returncode})",
-              file=sys.stderr)
+    log_name, returncode, timed_out = run_direct(
+        args, smoke_ini, input_script, env,
+        done=lambda text: analyze_smoke(
+            text, live.DIK[menu_key_token], live.DIK["backquote"])["all_effects"])
+    log_path = Path(log_name)
+    if not log_path.is_file():
+        print("error: direct run produced no log", file=sys.stderr)
         return 2
 
     log_text = log_path.read_text(errors="replace")
@@ -376,7 +395,8 @@ def main(argv: list[str] | None = None) -> int:
         "crashed": crashed,
         "stop_reason": info.get("stop_reason"),
         "runtime_errors": info.get("runtime_errors"),
-        "harness_rc": launch.returncode,
+        "returncode": returncode,
+        "timed_out": timed_out,
     }
     args.json.write_text(json.dumps(result, indent=2) + "\n")
 
