@@ -24,6 +24,8 @@ The walk, in order, with the log marker each step must leave behind:
   its Back row returns to the root screen
 * Console row + ``cheat`` -> ``toolkit-menu: screen <console> requested``
 * Resume row + F8 reopen -> the menu closes and reopens at the root screen
+* F12 capture          -> one PNG of the Reversed Mods page and one of the
+  console page, checked for a PNG signature and non-zero size
 * ``~`` console + ``cheat`` -> a second console state line
 
 Row selection uses the menu's keyboard focus (title is focus item 0, row i is
@@ -64,6 +66,8 @@ TELEPORT_Y_TEXT = "-3"
 TELEPORT_Z_TEXT = "7.25"
 CONSOLE_PAGE_COMMAND = "cheat"
 CONSOLE_KEY_COMMAND = "cheat"
+CAPTURE_KEY = "F12"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 SCREEN_IDS_PATTERN = r"toolkit-menu: screen ids root (\d+) overlay (\d+) console (\d+)"
 
@@ -76,7 +80,8 @@ def _load_harness():
     return module
 
 
-def prepare_smoke_ini(source: Path, destination: Path, menu_key: str) -> None:
+def prepare_smoke_ini(source: Path, destination: Path, menu_key: str,
+                      capture_dir: Path | None = None) -> None:
     """Copy the game ini and pin the toolkit options the walk needs."""
     parser = configparser.ConfigParser(inline_comment_prefixes=("#", ";"), interpolation=None)
     parser.read_string(source.read_text())
@@ -90,6 +95,9 @@ def prepare_smoke_ini(source: Path, destination: Path, menu_key: str) -> None:
     parser.set("toolkit", "console", "true")
     parser.set("toolkit", "console_file", "")
     parser.set("toolkit", "overlay", "false")
+    parser.set("toolkit", "capture", "true" if capture_dir else "false")
+    parser.set("toolkit", "capture_key", CAPTURE_KEY)
+    parser.set("toolkit", "capture_dir", str(capture_dir.resolve()) if capture_dir else "")
     if not parser.has_section("logging"):
         parser.add_section("logging")
     parser.set("logging", "enabled", "true")
@@ -113,6 +121,10 @@ def _focus_step(plan: list[dict], key: str, count: int) -> None:
         _key(plan, key, wait=0.45)
 
 
+def _capture(plan: list[dict], wait: float = 1.0) -> None:
+    _key(plan, CAPTURE_KEY.lower(), wait=wait, hold=0.15)
+
+
 def _submit_input(plan: list[dict], text: str, toggle_key: str) -> None:
     _key(plan, "return", wait=0.6)
     for _ in range(20):
@@ -134,6 +146,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
         {"type": "key", "key": "escape", "hold": 0.15},
         {"type": "wait", "seconds": 2.0},
     ]
+    _capture(plan)                                   # Reversed Mods page screenshot
 
     # Root focus starts on item 0 (the title); row i is focus item i+1.
     _focus_step(plan, "down", 1)
@@ -171,6 +184,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     plan.append({"type": "text", "value": CONSOLE_PAGE_COMMAND})
     plan.append({"type": "wait", "seconds": 0.15})
     _key(plan, toggle_key, wait=0.6)
+    _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
     # Reopen through F8 and leave the menu with the Resume row (row 14).
@@ -199,23 +213,39 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
     closed_count = len(re.findall(r"toolkit-menu: closed", log_text))
     state_lines = len(re.findall(
         r"toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0", log_text))
+    capture_writes = re.findall(r"toolkit-capture: wrote (\S+) \((\d+)x(\d+)\)", log_text)
     checks = {
         "screen_ids_logged": ids is not None,
         "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
+        "health_row_toggle": re.search(r"toolkit-menu: Health: ON", log_text) is not None,
         "god_mode_on": re.search(r"toolkit-cheat: god mode on", log_text) is not None,
+        "ammo_row_toggle": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
         "unlimited_ammo_on": re.search(r"toolkit-cheat: unlimited ammo on", log_text) is not None,
+        "magz_row": re.search(r"toolkit-menu: Magz Unlimited: ON", log_text) is not None,
         "magz_on": re.search(r"toolkit-cheat: magz unlimited on", log_text) is not None,
+        "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
+        "teleport_axes_input": (re.search(r"toolkit-menu: teleport X set", log_text) is not None and
+                                re.search(r"toolkit-menu: teleport Y set", log_text) is not None and
+                                re.search(r"toolkit-menu: teleport Z set", log_text) is not None),
         "teleport_armed": re.search(
             r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed", log_text) is not None,
+        "weapon_list_selected": re.search(r"toolkit-menu: weapon selected 2", log_text) is not None,
+        "ammo_amount_input": re.search(r"toolkit-menu: weapon ammo 250", log_text) is not None,
         "weapon_armed": re.search(
             r"toolkit-cheat: weapon \d+ \(\+250\) armed", log_text) is not None,
+        "weapon_row_action": re.search(r"toolkit-menu: Weapon Spawn: armed", log_text) is not None,
+        "reset_all_menu": re.search(
+            r"toolkit-menu: Reset All: every mod returned to stock", log_text) is not None,
         "reset_all_state": state_lines >= 1,
         "overlay_toggled": re.search(r"toolkit-overlay: shown", log_text) is not None,
+        "debug_overlay_row": re.search(r"toolkit-menu: Debug Overlay: ON", log_text) is not None,
         "overlay_live": (re.search(r"toolkit-overlay: shown", log_text) is not None and
                          re.search(r"toolkit-status: FPS", log_text) is None),
+        "console_row_action": re.search(r"toolkit-menu: Console opened", log_text) is not None,
         "console_row_open": console_requests >= 1,
         "console_key_command": state_lines >= 2,
+        "resume_row_action": re.search(r"toolkit-menu: Resume", log_text) is not None,
         "resume_closed": closed_count >= 2,
         "console_opened_twice": console_requests >= 2,
         "no_crash_or_fatal": re.search(r"\b(?:CRASH|FATAL)\b", log_text) is None,
@@ -234,6 +264,10 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
     return {
         "checks": checks,
         "screen_ids": {"root": root_id, "overlay": overlay_id, "console": console_id},
+        "captures": [
+            {"path": path, "width": int(width), "height": int(height)}
+            for path, width, height in capture_writes
+        ],
         "menu_key_sent": menu_key_sent,
         "console_key_sent": console_key_sent,
         "samples": samples,
@@ -378,11 +412,15 @@ def main(argv: list[str] | None = None) -> int:
         level_dir.mkdir(parents=True, exist_ok=True)
         smoke_ini = level_dir / "smoke.igi.ini"
         plan_path = level_dir / "smoke-plan.json"
+        capture_dir = level_dir / "captures"
+        capture_dir.mkdir(parents=True, exist_ok=True)
+        for stale in capture_dir.glob("toolkit_*.png"):
+            stale.unlink()
         plan = build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower())
-        prepare_smoke_ini(args.ini, smoke_ini, args.menu_key)
+        prepare_smoke_ini(args.ini, smoke_ini, args.menu_key, capture_dir)
 
         input_script = live.plan_to_input(plan)
-        for key_token in (menu_key_token, "backquote", args.toggle_key.lower()):
+        for key_token in (menu_key_token, "backquote", args.toggle_key.lower(), CAPTURE_KEY.lower()):
             if f"key+{live.DIK[key_token]}" not in input_script:
                 print(f"error: {key_token} missing from the generated input plan",
                       file=sys.stderr)
@@ -413,8 +451,15 @@ def main(argv: list[str] | None = None) -> int:
         analysis = analyze_smoke(log_text, live.DIK[menu_key_token], live.DIK["backquote"])
         info = live.analyze_log(log_text, expected_mode="hybrid")
         crashed = bool(info.get("stop_reason") or info.get("runtime_errors"))
+        captures = []
+        for shot in sorted(capture_dir.glob("toolkit_*.png")):
+            data = shot.read_bytes()
+            valid = len(data) > 1024 and data[:8] == PNG_SIGNATURE
+            captures.append({"path": str(shot), "bytes": len(data), "valid": valid})
+        screenshots_ok = len(captures) >= 2 and all(item["valid"] for item in captures)
+        checks = {**analysis["checks"], "screenshots_valid": screenshots_ok}
         passed = (analysis["all_effects"] and analysis["menu_key_sent"]
-                  and analysis["console_key_sent"] and not crashed)
+                  and analysis["console_key_sent"] and screenshots_ok and not crashed)
 
         result = {
             "status": "pass" if passed else "fail",
@@ -428,7 +473,8 @@ def main(argv: list[str] | None = None) -> int:
             "input": input_script,
             "log": str(log_path),
             "screen_ids": analysis["screen_ids"],
-            "checks": analysis["checks"],
+            "checks": checks,
+            "captures": captures,
             "menu_key_sent": analysis["menu_key_sent"],
             "console_key_sent": analysis["console_key_sent"],
             "samples": analysis["samples"],
@@ -445,8 +491,11 @@ def main(argv: list[str] | None = None) -> int:
         print(f"level {level} log: {log_path}")
         print(f"  menu key delivered: {'yes' if analysis['menu_key_sent'] else 'no'}")
         print(f"  console key delivered: {'yes' if analysis['console_key_sent'] else 'no'}")
-        for name, ok in analysis["checks"].items():
+        for name, ok in checks.items():
             print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+        for item in captures:
+            print(f"  screenshot: {item['path']} ({item['bytes']} bytes, "
+                  f"{'valid' if item['valid'] else 'INVALID'})")
         if crashed:
             print(f"  crash: {info.get('stop_reason') or info.get('runtime_errors')}")
         for category in ("cheat", "menu", "console"):
