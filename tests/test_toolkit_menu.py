@@ -452,10 +452,10 @@ int main(int argc, char **argv)
               root->rows[1].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[1].identifier == TOOLKIT_MENU_TOGGLE_AMMO,
           "row 1 is the Ammo toggle");
-    check(root && strcmp(root->rows[2].label, "Magz Unlimited") == 0 &&
+    check(root && strcmp(root->rows[2].label, "Magz") == 0 &&
               root->rows[2].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[2].identifier == TOOLKIT_MENU_TOGGLE_MAGZ,
-          "row 2 is the Magz Unlimited toggle");
+          "row 2 is the Magz toggle");
     check(root && strcmp(root->rows[3].label, "Slow Motion %") == 0 &&
               root->rows[3].kind == TOOLKIT_MENU_ROW_INPUT &&
               root->rows[3].identifier == TOOLKIT_MENU_INPUT_SLOW_PERCENT,

@@ -23,7 +23,7 @@ FULL_LOG = """\
 [ 22.401] toolkit-menu: Health: ON
 [ 22.800] toolkit-cheat: unlimited ammo on
 [ 22.801] toolkit-menu: Ammo: ON
-[ 23.000] toolkit-menu: Magz Unlimited: ON
+[ 23.000] toolkit-menu: Magz: ON
 [ 23.001] toolkit-cheat: magz unlimited on
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%

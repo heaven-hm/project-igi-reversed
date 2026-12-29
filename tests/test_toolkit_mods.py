@@ -157,7 +157,7 @@ int main(void)
 
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
-        "Health", "Ammo", "Magz Unlimited", "Slow Motion %", "Teleport",
+        "Health", "Ammo", "Magz", "Slow Motion %", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
@@ -182,12 +182,12 @@ int main(void)
     check(click_row(root, "Ammo") == 1 && igi_unlimited_ammo() == 0,
           "Ammo row disables the igi_unlimited_ammo gate");
 
-    /* Clicking Magz Unlimited flips the gate the clip counter reads. */
+    /* Clicking Magz flips the gate the clip counter reads. */
     check(igi_magz_unlimited() == 0, "magz unlimited starts off");
-    check(click_row(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 1,
-          "Magz Unlimited row enables the igi_magz_unlimited gate");
-    check(click_row(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 0,
-          "Magz Unlimited row disables the igi_magz_unlimited gate");
+    check(click_row(root, "Magz") == 1 && igi_magz_unlimited() == 1,
+          "Magz row enables the igi_magz_unlimited gate");
+    check(click_row(root, "Magz") == 1 && igi_magz_unlimited() == 0,
+          "Magz row disables the igi_magz_unlimited gate");
 
     /* The Slow Motion % row accepts any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");

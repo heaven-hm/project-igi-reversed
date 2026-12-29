@@ -1601,6 +1601,39 @@ uint8_t toolkit_menu_key_dik(void)
     return rt_config_function_key_dik(g_rt_config.toolkit_menu_key, "F8");
 }
 
+static int toolkit_menu_focused_row(int screen_id)
+{
+    uint32_t manager = toolkit_menu_bound_manager;
+    uint32_t focused = manager ? toolkit_menu_read_u32(manager + 0x38u) : 0u;
+    int slot = toolkit_menu_screen_index(screen_id);
+    ToolkitMenuScreen *page = toolkit_menu_find_screen(screen_id);
+    if (slot < 0 || !page || !focused)
+        return -1;
+    for (int index = 0; index < page->row_count && index < TOOLKIT_MENU_MAX_ROWS; index++) {
+        if (focused == toolkit_menu_row_labels[slot][index] ||
+            focused == toolkit_menu_row_frames[slot][index] ||
+            focused == toolkit_menu_row_widgets[slot][index])
+            return index;
+    }
+    return -1;
+}
+
+static int toolkit_menu_input_editing(int screen_id)
+{
+    ToolkitMenuScreen *page = toolkit_menu_find_screen(screen_id);
+    if (!page)
+        return 0;
+    for (int index = 0; index < page->row_count; index++) {
+        if (page->rows[index].kind != TOOLKIT_MENU_ROW_INPUT)
+            continue;
+        uint32_t input = toolkit_menu_task_by_id(page->rows[index].widget_id);
+        uint8_t editing = 0u;
+        if (input && Guest_MemoryReadU8(input + 0x195u, &editing) && editing != 0u)
+            return 1;
+    }
+    return 0;
+}
+
 int toolkit_menu_handle_key(uint8_t dik, int down)
 {
     if (!down || !toolkit_enabled())
@@ -1615,6 +1648,23 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
     if (dik == 0x1Cu && active == toolkit_menu_console_screen_id()) {
         toolkit_menu_submit_console_input();
         return 1;
+    }
+    if (ours && dik == 0x1Cu && !toolkit_menu_input_editing(active)) {
+        int row_index = toolkit_menu_focused_row(active);
+        ToolkitMenuScreen *page = toolkit_menu_find_screen(active);
+        if (row_index >= 0 && page) {
+            ToolkitMenuRow *row = &page->rows[row_index];
+            if (row->kind == TOOLKIT_MENU_ROW_ACTION) {
+                toolkit_menu_run_action(row->identifier);
+                return 1;
+            }
+            if (row->kind == TOOLKIT_MENU_ROW_INPUT) {
+                toolkit_menu_focus_input(active, row->identifier);
+                return 1;
+            }
+            if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
+                return 1;
+        }
     }
     if (ours && (dik == 0xCBu || dik == 0xCDu)) {
         uint32_t manager = toolkit_menu_bound_manager;

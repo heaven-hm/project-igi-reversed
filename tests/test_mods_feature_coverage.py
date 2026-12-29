@@ -155,7 +155,7 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                        ToolkitMenuScreen *console_screen)
 {
     static const char *const root_labels[] = {
-        "Health", "Ammo", "Magz Unlimited", "Slow Motion %", "Teleport",
+        "Health", "Ammo", "Magz", "Slow Motion %", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Give Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
@@ -206,10 +206,10 @@ static void check_ammo(ToolkitMenuScreen *root)
     check(click_named(root, "Ammo") == 1 && igi_unlimited_ammo() == 0,
           "Ammo row disables the igi_unlimited_ammo gate");
     check(igi_magz_unlimited() == 0, "magz unlimited starts off");
-    check(click_named(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 1,
-          "Magz Unlimited row enables the igi_magz_unlimited gate");
-    check(click_named(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 0,
-          "Magz Unlimited row disables the igi_magz_unlimited gate");
+    check(click_named(root, "Magz") == 1 && igi_magz_unlimited() == 1,
+          "Magz row enables the igi_magz_unlimited gate");
+    check(click_named(root, "Magz") == 1 && igi_magz_unlimited() == 0,
+          "Magz row disables the igi_magz_unlimited gate");
 }
 
 static void check_slow(ToolkitMenuScreen *root)

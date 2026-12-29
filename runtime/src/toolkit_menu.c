@@ -207,7 +207,7 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
     case TOOLKIT_MENU_TOGGLE_SLOW:
         return "Slow Motion";
     case TOOLKIT_MENU_TOGGLE_MAGZ:
-        return "Magz Unlimited";
+        return "Magz";
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         return "Debug Overlay";
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
@@ -484,7 +484,7 @@ void toolkit_menu_define_default_pages(void)
     if (root) {
         toolkit_menu_add_toggle(root, "Health", TOOLKIT_MENU_TOGGLE_HEALTH);
         toolkit_menu_add_toggle(root, "Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
-        toolkit_menu_add_toggle(root, "Magz Unlimited", TOOLKIT_MENU_TOGGLE_MAGZ);
+        toolkit_menu_add_toggle(root, "Magz", TOOLKIT_MENU_TOGGLE_MAGZ);
         toolkit_menu_add_input(root, "Slow Motion %", TOOLKIT_MENU_INPUT_SLOW_PERCENT);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);

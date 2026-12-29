@@ -154,7 +154,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.35)                    # Ammo (Right toggles)
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                    # Magz Unlimited
+    _key(plan, "right", wait=0.35)                    # Magz
     _focus_step(plan, "down", 1)
     _submit_input(plan, "50", toggle_key)             # Slow Motion %
     _focus_step(plan, "down", 1)                      # Teleport (skip for now)
@@ -221,7 +221,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "god_mode_on": re.search(r"toolkit-cheat: god mode on", log_text) is not None,
         "ammo_row_toggle": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
         "unlimited_ammo_on": re.search(r"toolkit-cheat: unlimited ammo on", log_text) is not None,
-        "magz_row": re.search(r"toolkit-menu: Magz Unlimited: ON", log_text) is not None,
+        "magz_row": re.search(r"toolkit-menu: Magz: ON", log_text) is not None,
         "magz_on": re.search(r"toolkit-cheat: magz unlimited on", log_text) is not None,
         "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
