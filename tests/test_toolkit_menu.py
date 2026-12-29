@@ -389,6 +389,18 @@ int main(int argc, char **argv)
     toolkit_cheats_reset();
     toolkit_console_reset();
 
+    /* 0. ListBox script binding is safe for a real task and bad widget ids. */
+    uint32_t list_task = scratch_alloc_permanent(0xd00u, 4u);
+    check(toolkit_menu_bind_script_field(list_task + 0xbf8u, list_task,
+                                          "IGI_RM_FillList(0)") == 1,
+          "ListBox fill script binds to valid task storage");
+    check(RD32(list_task + 0xbf8u) != 0u && RD32(list_task + 0xc48u) == 0u,
+          "ListBox binding writes the fill field and leaves empty fields zero");
+    check(toolkit_menu_bind_script_field(0xFFFFFFFFu, 0xFFFFFFFFu, "x") == 0,
+          "invalid widget id does not fault");
+    check(toolkit_menu_bind_script_field(list_task + 0xbf8u, 0x00310000u, "x") == 0,
+          "colliding widget id does not overwrite the ListBox field");
+
     /* 1. The model has the three pages and the rows the owner asked for. */
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
@@ -443,6 +455,21 @@ int main(int argc, char **argv)
           "Debug Overlay page exists");
     check(toolkit_menu_find_screen(toolkit_menu_console_screen_id()) != NULL,
           "Console page exists");
+
+    int old_root_id = toolkit_menu_root_screen_id();
+    int old_overlay_id = toolkit_menu_overlay_screen_id();
+    int old_console_id = toolkit_menu_console_screen_id();
+    toolkit_menu_set_screen_ids(2002, 2040, 2039);
+    ToolkitMenuScreen *renamed_root =
+        toolkit_menu_find_screen(toolkit_menu_root_screen_id());
+    ToolkitMenuScreen *renamed_console =
+        toolkit_menu_find_screen(toolkit_menu_console_screen_id());
+    check(renamed_root && renamed_root->row_count == 12,
+          "screen id remap keeps the twelve rows on the root page");
+    check(renamed_console && renamed_console->row_count == 1 &&
+              renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_INPUT,
+          "screen id remap keeps the console input row on the console page");
+    toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
     char action_script[192];

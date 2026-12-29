@@ -202,6 +202,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "console_key_command": state_lines >= 2,
         "resume_closed": closed_count >= 2,
         "console_opened_twice": console_requests >= 2,
+        "no_crash_or_fatal": re.search(r"\b(?:CRASH|FATAL)\b", log_text) is None,
     }
     menu_key_sent = re.search(
         rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(menu_key_code)}\s*$",
@@ -279,8 +280,10 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="game data directory containing IGI.EXE and missions/")
     parser.add_argument("--ini", type=Path, default=None,
                         help="source igi.ini (default: <game-dir>/igi.ini)")
-    parser.add_argument("--level", type=int, default=4,
-                        help="level number to load (default: 4)")
+    parser.add_argument("--levels", default="8,9",
+                        help="comma-separated level numbers to load (default: 8,9)")
+    parser.add_argument("--level", type=int, default=None,
+                        help="single level override (kept for one-level invocations)")
     parser.add_argument("--seconds", type=int, default=60,
                         help="gameplay run time after startup (default: 60)")
     parser.add_argument("--settle", type=float, default=20.0,
@@ -308,6 +311,18 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args.out_dir = (args.out_dir.expanduser() if args.out_dir
                     else REPO / "scratch" / "reports" / "mods-menu-smoke")
     args.json = args.json.expanduser() if args.json else args.out_dir / "mods-menu-smoke.json"
+    if args.level is not None:
+        args.level_list = [args.level]
+    else:
+        args.level_list = []
+        for token in re.split(r"[\s,]+", args.levels):
+            if not token:
+                continue
+            if not token.isdigit() or int(token) <= 0:
+                parser.error(f"invalid level '{token}'")
+            args.level_list.append(int(token))
+        if not args.level_list:
+            parser.error("no levels selected")
     return args
 
 
@@ -333,88 +348,109 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    smoke_ini = args.out_dir / "smoke.igi.ini"
-    plan_path = args.out_dir / "smoke-plan.json"
-    plan = build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower())
-    prepare_smoke_ini(args.ini, smoke_ini, args.menu_key)
-
-    input_script = live.plan_to_input(plan)
-    for key_token in (menu_key_token, "backquote", args.toggle_key.lower()):
-        if f"key+{live.DIK[key_token]}" not in input_script:
-            print(f"error: {key_token} missing from the generated input plan",
-                  file=sys.stderr)
-            return 2
-    plan_path.write_text(json.dumps(plan, indent=2) + "\n")
-
+    base_out_dir = args.out_dir
+    base_json = args.json
     env = []
     if not args.allow_host_input:
         env.append("IGI_NO_HOST_INPUT=1")
     if args.headless:
         env.append("IGI_HEADLESS=1")
-    command = [str(args.binary), str(args.game_dir), f"Level{args.level}"]
+
+    results: list[dict] = []
+    for level in args.level_list:
+        level_dir = base_out_dir / f"level-{level}"
+        level_dir.mkdir(parents=True, exist_ok=True)
+        smoke_ini = level_dir / "smoke.igi.ini"
+        plan_path = level_dir / "smoke-plan.json"
+        plan = build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower())
+        prepare_smoke_ini(args.ini, smoke_ini, args.menu_key)
+
+        input_script = live.plan_to_input(plan)
+        for key_token in (menu_key_token, "backquote", args.toggle_key.lower()):
+            if f"key+{live.DIK[key_token]}" not in input_script:
+                print(f"error: {key_token} missing from the generated input plan",
+                      file=sys.stderr)
+                return 2
+        plan_path.write_text(json.dumps(plan, indent=2) + "\n")
+
+        args.out_dir = level_dir
+        args.level = level
+        command = [str(args.binary), str(args.game_dir), f"Level{level}"]
+        if args.dry_run:
+            print(f"level={level}\nbinary={args.binary}\ngame_dir={args.game_dir}\nini={smoke_ini}")
+            print(f"input={input_script}")
+            print("command=" + " ".join(command))
+            continue
+
+        print(f"mods-menu walk: level {level}, {args.seconds}s, menu key {args.menu_key}"
+              f"{' (headless)' if args.headless else ''}", flush=True)
+        log_name, returncode, timed_out = run_direct(
+            args, smoke_ini, input_script, env,
+            done=lambda text: analyze_smoke(
+                text, live.DIK[menu_key_token], live.DIK["backquote"])["all_effects"])
+        log_path = Path(log_name)
+        if not log_path.is_file():
+            print(f"error: direct run for level {level} produced no log", file=sys.stderr)
+            return 2
+
+        log_text = log_path.read_text(errors="replace")
+        analysis = analyze_smoke(log_text, live.DIK[menu_key_token], live.DIK["backquote"])
+        info = live.analyze_log(log_text, expected_mode="hybrid")
+        crashed = bool(info.get("stop_reason") or info.get("runtime_errors"))
+        passed = (analysis["all_effects"] and analysis["menu_key_sent"]
+                  and analysis["console_key_sent"] and not crashed)
+
+        result = {
+            "status": "pass" if passed else "fail",
+            "binary": str(args.binary),
+            "game_dir": str(args.game_dir),
+            "level": level,
+            "seconds": args.seconds,
+            "menu_key": args.menu_key,
+            "menu_key_dik": live.DIK[menu_key_token],
+            "headless": args.headless,
+            "input": input_script,
+            "log": str(log_path),
+            "screen_ids": analysis["screen_ids"],
+            "checks": analysis["checks"],
+            "menu_key_sent": analysis["menu_key_sent"],
+            "console_key_sent": analysis["console_key_sent"],
+            "samples": analysis["samples"],
+            "crashed": crashed,
+            "stop_reason": info.get("stop_reason"),
+            "runtime_errors": info.get("runtime_errors"),
+            "returncode": returncode,
+            "timed_out": timed_out,
+        }
+        level_json = level_dir / "mods-menu-smoke.json"
+        level_json.write_text(json.dumps(result, indent=2) + "\n")
+        results.append(result)
+
+        print(f"level {level} log: {log_path}")
+        print(f"  menu key delivered: {'yes' if analysis['menu_key_sent'] else 'no'}")
+        print(f"  console key delivered: {'yes' if analysis['console_key_sent'] else 'no'}")
+        for name, ok in analysis["checks"].items():
+            print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+        if crashed:
+            print(f"  crash: {info.get('stop_reason') or info.get('runtime_errors')}")
+        for category in ("cheat", "menu", "console"):
+            lines = analysis["samples"][category]
+            if lines:
+                print(f"  {category} lines:")
+                for line in lines:
+                    print(f"    {line}")
+
     if args.dry_run:
-        print(f"binary={args.binary}\ngame_dir={args.game_dir}\nini={smoke_ini}")
-        print(f"input={input_script}")
-        print("command=" + " ".join(command))
         return 0
 
-    print(f"mods-menu walk: level {args.level}, {args.seconds}s, menu key {args.menu_key}"
-          f"{' (headless)' if args.headless else ''}", flush=True)
-    log_name, returncode, timed_out = run_direct(
-        args, smoke_ini, input_script, env,
-        done=lambda text: analyze_smoke(
-            text, live.DIK[menu_key_token], live.DIK["backquote"])["all_effects"])
-    log_path = Path(log_name)
-    if not log_path.is_file():
-        print("error: direct run produced no log", file=sys.stderr)
-        return 2
-
-    log_text = log_path.read_text(errors="replace")
-    analysis = analyze_smoke(log_text, live.DIK[menu_key_token], live.DIK["backquote"])
-    info = live.analyze_log(log_text, expected_mode="hybrid")
-    crashed = bool(info.get("stop_reason") or info.get("runtime_errors"))
-    passed = (analysis["all_effects"] and analysis["menu_key_sent"]
-              and analysis["console_key_sent"] and not crashed)
-
-    result = {
-        "status": "pass" if passed else "fail",
-        "binary": str(args.binary),
-        "game_dir": str(args.game_dir),
-        "level": args.level,
-        "seconds": args.seconds,
-        "menu_key": args.menu_key,
-        "menu_key_dik": live.DIK[menu_key_token],
-        "headless": args.headless,
-        "input": input_script,
-        "log": str(log_path),
-        "screen_ids": analysis["screen_ids"],
-        "checks": analysis["checks"],
-        "menu_key_sent": analysis["menu_key_sent"],
-        "console_key_sent": analysis["console_key_sent"],
-        "samples": analysis["samples"],
-        "crashed": crashed,
-        "stop_reason": info.get("stop_reason"),
-        "runtime_errors": info.get("runtime_errors"),
-        "returncode": returncode,
-        "timed_out": timed_out,
+    summary = {
+        "status": "pass" if results and all(r["status"] == "pass" for r in results) else "fail",
+        "levels": results,
     }
-    args.json.write_text(json.dumps(result, indent=2) + "\n")
-
-    print(f"log: {log_path}")
-    print(f"  menu key delivered: {'yes' if analysis['menu_key_sent'] else 'no'}")
-    print(f"  console key delivered: {'yes' if analysis['console_key_sent'] else 'no'}")
-    for name, ok in analysis["checks"].items():
-        print(f"  {'PASS' if ok else 'FAIL'}  {name}")
-    if crashed:
-        print(f"  crash: {info.get('stop_reason') or info.get('runtime_errors')}")
-    for category in ("cheat", "menu", "console"):
-        lines = analysis["samples"][category]
-        if lines:
-            print(f"  {category} lines:")
-            for line in lines:
-                print(f"    {line}")
-    print(f"mods-menu walk: {'PASS' if passed else 'FAIL'} ({args.json})")
-    return 0 if passed else 1
+    base_json.write_text(json.dumps(summary, indent=2) + "\n")
+    print(f"mods-menu walk: {summary['status'].upper()} "
+          f"(levels {','.join(str(r['level']) for r in results)}) ({base_json})")
+    return 0 if summary["status"] == "pass" else 1
 
 
 if __name__ == "__main__":

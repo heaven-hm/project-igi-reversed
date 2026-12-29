@@ -48,22 +48,21 @@ int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
 
-static void toolkit_menu_rename_screen(int old_id, int new_id)
-{
-    ToolkitMenuScreen *screen = toolkit_menu_find_screen(old_id);
-    if (screen && new_id > 0)
-        screen->screen_id = new_id;
-}
-
 void toolkit_menu_set_screen_ids(int root, int overlay, int console)
 {
     if (root <= 0 || overlay <= 0 || console <= 0)
         return;
     if (root == overlay || root == console || overlay == console)
         return;
-    toolkit_menu_rename_screen(toolkit_menu_root_id, root);
-    toolkit_menu_rename_screen(toolkit_menu_overlay_id, overlay);
-    toolkit_menu_rename_screen(toolkit_menu_console_id, console);
+    ToolkitMenuScreen *root_screen = toolkit_menu_find_screen(toolkit_menu_root_id);
+    ToolkitMenuScreen *overlay_screen = toolkit_menu_find_screen(toolkit_menu_overlay_id);
+    ToolkitMenuScreen *console_screen = toolkit_menu_find_screen(toolkit_menu_console_id);
+    if (root_screen)
+        root_screen->screen_id = root;
+    if (overlay_screen)
+        overlay_screen->screen_id = overlay;
+    if (console_screen)
+        console_screen->screen_id = console;
     toolkit_menu_root_id = root;
     toolkit_menu_overlay_id = overlay;
     toolkit_menu_console_id = console;

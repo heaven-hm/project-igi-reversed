@@ -63,6 +63,11 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
         assert missing["all_effects"] is False, marker
         assert any(not value for value in missing["checks"].values()), marker
 
+    for bad_line in ("CRASH sig=10 eax=FFFFFFFF", "FATAL: ListBox bind failed"):
+        corrupted = smoke.analyze_smoke(FULL_LOG + bad_line + "\n", "42", "29")
+        assert corrupted["checks"]["no_crash_or_fatal"] is False, bad_line
+        assert corrupted["all_effects"] is False, bad_line
+
     no_menu = smoke.analyze_smoke(FULL_LOG.replace("screen 2000 requested", "x"),
                                   "42", "29")
     assert no_menu["checks"]["menu_open"] is False

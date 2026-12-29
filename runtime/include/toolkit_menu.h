@@ -176,6 +176,10 @@ int toolkit_menu_request(int screen_id);
 int toolkit_menu_leave(int return_screen_id, int reason);
 /* Screen the live MenuManager is showing, or 0 when no menu is up. */
 int toolkit_menu_active_screen(void);
+/* Bind one ListBox/MenuText script field to a task, guarding nonexistent or
+ * colliding widget storage so a bad widget id cannot fault the bridge. */
+int toolkit_menu_bind_script_field(uint32_t field, uint32_t task, const char *text);
+
 /* Make the live manager open its current page (used by the key handler). */
 int toolkit_menu_handle_key(uint8_t dik, int down);
 

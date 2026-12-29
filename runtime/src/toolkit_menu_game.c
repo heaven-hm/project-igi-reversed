@@ -192,6 +192,10 @@ int toolkit_menu_request(int screen_id)
  * request for a default page id is remapped to the id we actually picked. */
 static int toolkit_menu_resolve_screen_id(int screen_id)
 {
+    if (screen_id == toolkit_menu_root_screen_id() ||
+        screen_id == toolkit_menu_overlay_screen_id() ||
+        screen_id == toolkit_menu_console_screen_id())
+        return screen_id;
     if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN)
         return toolkit_menu_root_screen_id();
     if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 1)
@@ -815,8 +819,12 @@ static void toolkit_menu_row_key(const char *label, char *key, size_t size)
         key[used] = '\0';
 }
 
-static void toolkit_menu_bind_script_field(uint32_t field, uint32_t task, const char *text)
+int toolkit_menu_bind_script_field(uint32_t field, uint32_t task, const char *text)
 {
+    if (!field || !task || !Guest_MemoryRangeValid(task, 4u) ||
+        !Guest_MemoryRangeValid(field, 0x50u) || field < task ||
+        field - task > 0x1000u)
+        return 0;
     VarString_Init((void *)(uintptr_t)field);
     if (text && *text) {
         uint32_t length = (uint32_t)strlen(text) + 1u;
@@ -828,6 +836,7 @@ static void toolkit_menu_bind_script_field(uint32_t field, uint32_t task, const 
         }
     }
     VarString_Bind((void *)(uintptr_t)field, (void *)(uintptr_t)task);
+    return 1;
 }
 
 static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScreen *screen,
@@ -1273,6 +1282,7 @@ void toolkit_menu_tick(void)
                                  ? toolkit_menu_request(screen_id)
                                  : toolkit_menu_switch_screen(screen_id);
                 if (opened) {
+                    MenuManager_EnableInput((MenuManager *)(uintptr_t)manager);
                     toolkit_menu_driving = 1;
                     toolkit_menu_drive_at = 0;
                     toolkit_menu_set_game_paused(1);
