@@ -67,6 +67,15 @@ static uint32_t last_call_address;
 static int last_call_argument_count;
 static uint32_t last_call_arguments[TOOLKIT_CONSOLE_MAX_ARGS];
 
+static int status_calls;
+static char last_status[256];
+
+void toolkit_status_message(const char *text)
+{
+    status_calls++;
+    snprintf(last_status, sizeof(last_status), "%s", text ? text : "");
+}
+
 static uint32_t console_scratch_next = 0x00400000u;
 
 uint32_t scratch_strdup_permanent(const char *text)
@@ -311,6 +320,14 @@ int main(int argc, char **argv)
           "backquote opens the prompt again");
     toolkit_console_prompt_key(0x29, 1);
     check(!toolkit_console_prompt_open(), "backquote closes the prompt again");
+    status_calls = 0;
+    last_status[0] = '\0';
+    check(toolkit_console_submit_line("set feedback 1") == 0,
+          "submit_line runs the console command");
+    check(status_calls == 1 && strstr(last_status, "Console:") != NULL &&
+              strstr(last_status, "set feedback 1") != NULL &&
+              strstr(last_status, "OK") != NULL,
+          "submit_line shows a status box through App_MessageBox");
     g_rt_config.toolkit_enabled = 0;
     check(toolkit_console_prompt_key(0x29, 1) == 0, "a disabled toolkit leaves the key to the game");
 

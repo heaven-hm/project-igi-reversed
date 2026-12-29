@@ -195,21 +195,40 @@ int toolkit_menu_toggle_value(int toggle_id)
     }
 }
 
+static const char *toolkit_menu_toggle_label(int toggle_id)
+{
+    switch (toggle_id) {
+    case TOOLKIT_MENU_TOGGLE_GOD:
+        return "God Mode";
+    case TOOLKIT_MENU_TOGGLE_AMMO:
+        return "Unlimited Ammo";
+    case TOOLKIT_MENU_TOGGLE_SLOW:
+        return "Slow Motion";
+    default:
+        return "Toggle";
+    }
+}
+
 int toolkit_menu_set_toggle(int toggle_id, int enabled)
 {
     switch (toggle_id) {
     case TOOLKIT_MENU_TOGGLE_GOD:
         toolkit_cheat_god(enabled ? 1 : 0);
-        return 1;
+        break;
     case TOOLKIT_MENU_TOGGLE_AMMO:
         toolkit_cheat_ammo(enabled ? 1 : 0);
-        return 1;
+        break;
     case TOOLKIT_MENU_TOGGLE_SLOW:
         toolkit_cheat_slow(enabled ? TOOLKIT_MENU_SLOW_MOTION_PERCENT : 100);
-        return 1;
+        break;
     default:
         return 0;
     }
+    char feedback[96];
+    snprintf(feedback, sizeof(feedback), "%s: %s",
+             toolkit_menu_toggle_label(toggle_id), enabled ? "ON" : "OFF");
+    toolkit_status_message(feedback);
+    return 1;
 }
 
 void toolkit_menu_set_teleport_target(double x, double y, double z)
@@ -291,25 +310,70 @@ void toolkit_menu_reset_mods(void)
     toolkit_menu_weapon_amount = 100;
 }
 
+static void toolkit_menu_report_action(int action_id, int result)
+{
+    char feedback[128];
+    switch (action_id) {
+    case TOOLKIT_MENU_ACTION_TELEPORT:
+        snprintf(feedback, sizeof(feedback), "Teleport: %s",
+                 result ? "target armed" : "no target set");
+        break;
+    case TOOLKIT_MENU_ACTION_WEAPON:
+        snprintf(feedback, sizeof(feedback), "Weapon Spawn: %s",
+                 result ? "armed" : "not ready");
+        break;
+    case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
+        snprintf(feedback, sizeof(feedback), "Slow Motion: %d%%", toolkit_cheat_slow_percent());
+        break;
+    case TOOLKIT_MENU_ACTION_RESET:
+        snprintf(feedback, sizeof(feedback), "Reset All: %s",
+                 result ? "every mod returned to stock" : "failed");
+        break;
+    case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
+        snprintf(feedback, sizeof(feedback), "Debug Overlay opened");
+        break;
+    case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
+        snprintf(feedback, sizeof(feedback), "Console opened");
+        break;
+    case TOOLKIT_MENU_ACTION_BACK:
+        snprintf(feedback, sizeof(feedback), "Back");
+        break;
+    case TOOLKIT_MENU_ACTION_RESUME:
+        snprintf(feedback, sizeof(feedback), "Resume");
+        break;
+    default:
+        snprintf(feedback, sizeof(feedback), "Action %d: %s", action_id,
+                 result ? "OK" : "failed");
+        break;
+    }
+    toolkit_status_message(feedback);
+}
+
 int toolkit_menu_run_action(int action_id)
 {
     switch (action_id) {
-    case TOOLKIT_MENU_ACTION_TELEPORT:
-        if (!toolkit_menu_teleport_valid)
-            return 0;
-        toolkit_cheat_teleport(toolkit_menu_teleport_x, toolkit_menu_teleport_y,
-                               toolkit_menu_teleport_z);
-        return 1;
+    case TOOLKIT_MENU_ACTION_TELEPORT: {
+        int result = 0;
+        if (toolkit_menu_teleport_valid) {
+            toolkit_cheat_teleport(toolkit_menu_teleport_x, toolkit_menu_teleport_y,
+                                   toolkit_menu_teleport_z);
+            result = 1;
+        }
+        toolkit_menu_report_action(action_id, result);
+        return result;
+    }
     case TOOLKIT_MENU_ACTION_WEAPON:
-        if (toolkit_cheat_weapon_pending())
-            return 1;
-        toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
+        if (!toolkit_cheat_weapon_pending())
+            toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
+        toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
         toolkit_menu_cycle_slow_motion();
+        toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_RESET:
         toolkit_menu_reset_mods();
+        toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
@@ -321,11 +385,13 @@ int toolkit_menu_run_action(int action_id)
             target = toolkit_menu_console_screen_id();
         if (toolkit_menu_request_handler)
             toolkit_menu_request_handler(target);
+        toolkit_menu_report_action(action_id, 1);
         return 1;
     }
     case TOOLKIT_MENU_ACTION_RESUME:
         if (toolkit_menu_leave_handler)
             toolkit_menu_leave_handler();
+        toolkit_menu_report_action(action_id, 1);
         return 1;
     default:
         if (action_id >= TOOLKIT_MENU_ACTION_TOGGLE_BASE &&
@@ -333,6 +399,7 @@ int toolkit_menu_run_action(int action_id)
             int toggle_id = action_id - TOOLKIT_MENU_ACTION_TOGGLE_BASE;
             return toolkit_menu_set_toggle(toggle_id, !toolkit_menu_toggle_value(toggle_id));
         }
+        toolkit_menu_report_action(action_id, 0);
         return 0;
     }
 }

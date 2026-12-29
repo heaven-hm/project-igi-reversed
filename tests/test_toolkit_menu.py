@@ -36,6 +36,15 @@ char g_game_dir[1024];
 static char log_output[16384];
 static size_t log_used;
 
+static int status_calls;
+static char last_status[256];
+
+void toolkit_status_message(const char *text)
+{
+    status_calls++;
+    snprintf(last_status, sizeof(last_status), "%s", text ? text : "");
+}
+
 void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
 {
     (void)cat; (void)sev; (void)fmt;
@@ -530,6 +539,18 @@ int main(int argc, char **argv)
         check(strstr(log_output, "set menu_probe = 9") != NULL,
               "the InputBox callback ran the typed console command");
     }
+
+    status_calls = 0;
+    last_status[0] = '\0';
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1);
+    check(status_calls == 1 && strstr(last_status, "God Mode: ON") != NULL,
+          "a menu toggle shows a status box through App_MessageBox");
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
+    status_calls = 0;
+    last_status[0] = '\0';
+    toolkit_menu_run_action(TOOLKIT_MENU_ACTION_SLOW_CYCLE);
+    check(status_calls == 1 && strstr(last_status, "Slow Motion:") != NULL,
+          "a menu action shows a status box through App_MessageBox");
 
     free(g_mem);
     if (failures) {

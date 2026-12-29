@@ -95,3 +95,26 @@ int toolkit_message_box_show(const char *text, const char *caption, uint32_t mes
                        "toolkit-message: host dialog unavailable; message shown in the log only");
     return 1;
 }
+
+void toolkit_status_message(const char *text)
+{
+    if (!g_rt_config.toolkit_enabled)
+        return;
+    const char *message = text ? text : "";
+    uint32_t address = src_symbol_address("App_MessageBox");
+    Ctx *context = rt_current_ctx();
+    if (!address || !context) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-status: App_MessageBox is not available");
+        return;
+    }
+    uint32_t guest_text = scratch_strdup_permanent(message);
+    if (!guest_text) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-status: could not allocate the status text");
+        return;
+    }
+    uint32_t arguments[1] = { guest_text };
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-status: %s", message);
+    guest_call(context, address, 1, arguments);
+}
