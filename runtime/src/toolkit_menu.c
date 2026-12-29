@@ -24,8 +24,6 @@
 #define TOOLKIT_MENU_FRAME_Y 40
 #define TOOLKIT_MENU_FRAME_WIDTH 360
 #define TOOLKIT_MENU_WIDGET_ID_BASE 2100
-#define TOOLKIT_MENU_FONT "font3.fnt"
-#define TOOLKIT_MENU_LIST_FONT "font1.fnt"
 #define TOOLKIT_MENU_SLOW_MOTION_PERCENT 50
 
 static ToolkitMenuScreen toolkit_menu_screens[TOOLKIT_MENU_MAX_SCREENS];
@@ -50,22 +48,25 @@ int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
 
-static void toolkit_menu_rename_screen(int old_id, int new_id)
-{
-    ToolkitMenuScreen *screen = toolkit_menu_find_screen(old_id);
-    if (screen && new_id > 0)
-        screen->screen_id = new_id;
-}
-
 void toolkit_menu_set_screen_ids(int root, int overlay, int console)
 {
     if (root <= 0 || overlay <= 0 || console <= 0)
         return;
     if (root == overlay || root == console || overlay == console)
         return;
-    toolkit_menu_rename_screen(toolkit_menu_root_id, root);
-    toolkit_menu_rename_screen(toolkit_menu_overlay_id, overlay);
-    toolkit_menu_rename_screen(toolkit_menu_console_id, console);
+    ToolkitMenuScreen *screens[3] = {
+        toolkit_menu_find_screen(toolkit_menu_root_id),
+        toolkit_menu_find_screen(toolkit_menu_overlay_id),
+        toolkit_menu_find_screen(toolkit_menu_console_id)
+    };
+    if (!screens[0] || !screens[1] || !screens[2])
+        return;
+    for (int index = 0; index < 3; index++)
+        if (screens[index])
+            screens[index]->screen_id = -(index + 1);
+    screens[0]->screen_id = root;
+    screens[1]->screen_id = overlay;
+    screens[2]->screen_id = console;
     toolkit_menu_root_id = root;
     toolkit_menu_overlay_id = overlay;
     toolkit_menu_console_id = console;
@@ -161,22 +162,7 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size)
 {
     if (!buffer || size == 0)
         return -1;
-    switch (action_id) {
-    case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
-        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        toolkit_menu_overlay_screen_id());
-    case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
-        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        toolkit_menu_console_screen_id());
-    case TOOLKIT_MENU_ACTION_BACK:
-        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        toolkit_menu_root_screen_id());
-    case TOOLKIT_MENU_ACTION_RESUME:
-        return snprintf(buffer, size, "IGI_RM_Action(%d) - MenuManager_LeaveMenus(%d, 9)",
-                        action_id, TOOLKIT_MENU_IN_GAME_SCREEN_ID);
-    default:
-        return snprintf(buffer, size, "IGI_RM_Action(%d)", action_id);
-    }
+    return snprintf(buffer, size, "IGI_RM_Action(%d)", action_id);
 }
 
 /* ---- row behaviour ------------------------------------------------------- */

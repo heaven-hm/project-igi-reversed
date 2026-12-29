@@ -1,0 +1,52 @@
+/* Reversed Mods - guest-memory accessors for the runtime toolkit.
+ *
+ * The toolkit, overlay and console live in runtime/ and must never touch the
+ * guest image directly.  Every guest read or write they need goes through one
+ * of these symbols in src/, which bounds-check against the mapped image and
+ * own the recovered field offsets. */
+#ifndef IGI_TOOLKIT_GUEST_H
+#define IGI_TOOLKIT_GUEST_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+int Guest_MemoryAvailable(void);
+int Guest_MemoryRangeValid(uint32_t address, uint32_t length);
+
+int Guest_MemoryReadBytes(uint32_t address, void *out, uint32_t length);
+int Guest_MemoryWriteBytes(uint32_t address, const void *in, uint32_t length);
+int Guest_MemoryFill(uint32_t address, uint32_t length, uint8_t value);
+int Guest_MemoryCopy(uint32_t destination, uint32_t source, uint32_t length);
+int Guest_MemoryCopyString(uint32_t destination, uint32_t destination_size, uint32_t source);
+
+int Guest_MemoryReadU8(uint32_t address, uint8_t *out);
+int Guest_MemoryReadU16(uint32_t address, uint16_t *out);
+int Guest_MemoryReadU32(uint32_t address, uint32_t *out);
+int Guest_MemoryReadU64(uint32_t address, uint64_t *out);
+int Guest_MemoryReadF32(uint32_t address, float *out);
+int Guest_MemoryReadF64(uint32_t address, double *out);
+int Guest_MemoryWriteU8(uint32_t address, uint8_t value);
+int Guest_MemoryWriteU16(uint32_t address, uint16_t value);
+int Guest_MemoryWriteU32(uint32_t address, uint32_t value);
+int Guest_MemoryWriteU64(uint32_t address, uint64_t value);
+
+int Guest_MemoryReadString(uint32_t address, char *out, size_t size);
+int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text);
+
+int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z);
+
+/* Menu manager state and screen fields the bridge switches between pages. */
+int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);
+int Guest_MenuManagerSetScreenState(uint32_t manager, uint32_t screen, uint32_t state);
+
+/* Game root, the game's own menu font names, and the config script path. */
+uint32_t Guest_GameRoot(void);
+const char *Guest_MenuFontName(int list_font);
+
+/* Task name at the common Task header's +0x54 text slot. */
+int Guest_TaskNameRead(uint32_t task, char *out, size_t size);
+void Guest_ListBoxTarget(uint32_t list_box);
+int Guest_TaskNameWrite(uint32_t task, const char *text);
+int Guest_TaskNameClear(uint32_t task);
+
+#endif

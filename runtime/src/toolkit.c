@@ -1,6 +1,8 @@
 /* Reversed Mods - Code below here updated to add mods to original game: debug overlay state and formatting. */
 #include "toolkit.h"
 #include "runtime.h"
+#include "../../src/qtask/qtask.h"
+#include "../../src/human/human.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -118,45 +120,6 @@ uint64_t toolkit_native_call_count(void)
     return __atomic_load_n(&toolkit_native_total, __ATOMIC_RELAXED);
 }
 
-/* Guest reads are bounds-checked against the mapped image so a stale player
- * entity or an unloaded level shows a blank value instead of faulting the run. */
-static int toolkit_guest_ok(uint32_t address, uint32_t length)
-{
-    return address >= GUEST_NULL_GUARD && address <= g_guest_mem_size &&
-           length <= g_guest_mem_size - address;
-}
-
-static uint32_t toolkit_guest_u32(uint32_t address, int *ok)
-{
-    if (!toolkit_guest_ok(address, 4u)) {
-        *ok = 0;
-        return 0u;
-    }
-    uint32_t value;
-    memcpy(&value, g_mem + address, 4u);
-    return value;
-}
-
-static double toolkit_guest_f64(uint32_t address, int *ok)
-{
-    if (!toolkit_guest_ok(address, 8u)) {
-        *ok = 0;
-        return 0.0;
-    }
-    double value;
-    memcpy(&value, g_mem + address, 8u);
-    return value;
-}
-
-static unsigned toolkit_guest_u8(uint32_t address, int *ok)
-{
-    if (!toolkit_guest_ok(address, 1u)) {
-        *ok = 0;
-        return 0u;
-    }
-    return g_mem[address];
-}
-
 /* Copy `text` for the overlay glyph set: upper-case letters, digits and dots
  * are drawable, an underscore becomes a space so names stay readable. */
 static void toolkit_glyph_text(char *out, size_t out_size, const char *text)
@@ -226,15 +189,17 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
     frame.native_calls_per_second = toolkit_take_native_rate(toolkit_now_ms());
     snprintf(frame.last_native, sizeof(frame.last_native), "%s", toolkit_last_native_name);
 
-    int ok = 1;
-    frame.task_count = (int)toolkit_guest_u32(TOOLKIT_TASK_COUNT_ADDRESS, &ok);
-    if (ok && toolkit_player_valid && toolkit_player_entity) {
-        double position_x = toolkit_guest_f64(toolkit_player_entity + TOOLKIT_HUMAN_POSITION_X, &ok);
-        double position_y = toolkit_guest_f64(toolkit_player_entity + TOOLKIT_HUMAN_POSITION_Y, &ok);
-        double position_z = toolkit_guest_f64(toolkit_player_entity + TOOLKIT_HUMAN_POSITION_Z, &ok);
-        uint32_t state = toolkit_guest_u32(toolkit_player_entity + TOOLKIT_HUMAN_STATE, &ok);
-        unsigned body = toolkit_guest_u8(toolkit_player_entity + TOOLKIT_HUMAN_BODY, &ok);
-        if (ok) {
+    frame.task_count = Task_GetCount();
+    if (toolkit_player_valid && toolkit_player_entity) {
+        double eye_position[4] = {0.0, 0.0, 0.0, 0.0};
+        if (toolkit_player_entity >= 0x10000u &&
+            toolkit_player_entity + sizeof(Human) <= g_guest_mem_size) {
+            Human_GetEyePos(eye_position, (Human *)(uintptr_t)toolkit_player_entity);
+            double position_x = eye_position[0];
+            double position_y = eye_position[1];
+            double position_z = eye_position[2];
+            uint32_t state = (uint32_t)Human_GetState((Human *)(uintptr_t)toolkit_player_entity);
+            uint8_t body = (uint8_t)Human_IsCrouching((Human *)(uintptr_t)toolkit_player_entity);
             frame.has_player = 1;
             frame.player_x = position_x * TOOLKIT_POSITION_SCALE;
             frame.player_y = position_y * TOOLKIT_POSITION_SCALE;

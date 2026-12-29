@@ -33,7 +33,24 @@ HARNESS_SOURCE = r"""
 
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
+
+int Human_GetState(Human *human)
+{
+    (void)human;
+    return 0;
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    (void)human;
+    return 0;
+}
 char g_game_dir[1024];
+
+Game *Game_Get(void)
+{
+    return NULL;
+}
 
 void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
 {
@@ -211,6 +228,7 @@ def test_recovered_native_gates_from_menu_rows(tmp_path: Path) -> None:
             "cc", "-std=c11", "-O1", "-o", str(binary), str(source),
             str(ROOT / "runtime" / "src" / "toolkit_menu.c"),
             str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
             f"-I{ROOT / 'src'}",
         ],

@@ -5,8 +5,6 @@
  *
  *   set <name> <value>              console variable (decimal or 0x hex)
  *   get <name>                      echo a console variable
- *   mem.read <address> [length]     hex dump of guest memory (default 16 bytes)
- *   mem.write <address> <value> [width]
  *                                   little-endian write, width 1, 2 or 4 (default 4)
  *   call <native> [arg ...]         call a registered C11 native (name or address)
  *   spawn ...                       stub for the cheats wave

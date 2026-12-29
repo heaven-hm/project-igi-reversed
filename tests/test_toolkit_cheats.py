@@ -29,6 +29,17 @@ HARNESS_SOURCE = r"""
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 
+#define TEST_HUMAN_DAMAGE_OFFSET 0x254u
+#define TEST_HUMAN_POSITION_OFFSET 0x20u
+#define TEST_HUMAN_STATE_OFFSET 0x2FCu
+#define TEST_HUMAN_DEAD_OFFSET 0x33Cu
+#define TEST_AMMO_FLAG_ADDRESS 0x0056E214u
+
+void *Game_Get(void)
+{
+    return NULL;
+}
+
 static char console_output[8192];
 static size_t console_output_used;
 
@@ -67,6 +78,16 @@ static Ctx fake_context;
 static uint32_t last_call_address;
 static int last_call_argument_count;
 static uint32_t last_call_arguments[8];
+
+int Human_GetState(void *human)
+{
+    return (int)RD32((uint32_t)(uintptr_t)human + TEST_HUMAN_STATE_OFFSET);
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    return (uint8_t)RD32((uint32_t)human + TEST_HUMAN_DEAD_OFFSET);
+}
 
 uint32_t scratch_strdup_permanent(const char *text)
 {
@@ -138,14 +159,16 @@ int main(void)
 
     /* God mode zeroes the accumulated damage the death check reads. */
     float damage = 12.5f;
-    memcpy(g_mem + human + TOOLKIT_CHEAT_DAMAGE_OFFSET, &damage, 4u);
+    memcpy(g_mem + human + TEST_HUMAN_DAMAGE_OFFSET, &damage, 4u);
+    uint32_t state = 3u;
+    memcpy(g_mem + human + TEST_HUMAN_STATE_OFFSET, &state, 4u);
     toolkit_cheats_note_player(human);
-    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 12.5f, "damage untouched while god mode is off");
+    check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f, "damage untouched while god mode is off");
     toolkit_cheat_god(1);
     toolkit_cheats_note_player(human);
-    check(read_float(human + TOOLKIT_CHEAT_DAMAGE_OFFSET) == 12.5f,
+    check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f,
           "the damage field is left to the HumanPlayer_CheckDeath branch");
-    check(strstr(console_output, "god mode sees 12.50 damage") != NULL, "the damage is reported");
+    check(strstr(console_output, "god mode sees state 3 dead 0") != NULL, "the player state is reported");
     toolkit_cheat_god(0);
 
     /* Unlimited ammo is a branch in the weapon state bodies, so the runtime
@@ -153,9 +176,9 @@ int main(void)
     check(!toolkit_cheat_ammo_enabled(), "unlimited ammo off by default");
     toolkit_cheat_ammo(1);
     check(toolkit_cheat_ammo_enabled(), "unlimited ammo flag is set");
-    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 0, "the game's ammo field is left to the bodies");
+    check(g_mem[TEST_AMMO_FLAG_ADDRESS] == 0, "the game's ammo field is left to the bodies");
     toolkit_cheat_ammo(0);
-    check(g_mem[TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS] == 0, "disabling clears the flag");
+    check(g_mem[TEST_AMMO_FLAG_ADDRESS] == 0, "disabling clears the flag");
 
     /* Teleport: the runtime arms a target and the write lives in the
      * HumanPlayer_Update body, so the runtime only hands the target over. */
@@ -171,9 +194,9 @@ int main(void)
     check(toolkit_cheat_teleport_take(&teleport_x, &teleport_y, &teleport_z) == 0,
           "no second take without arming");
     double sentinel = 7.0;
-    memcpy(g_mem + human + TOOLKIT_CHEAT_POSITION_OFFSET, &sentinel, 8u);
+    memcpy(g_mem + human + TEST_HUMAN_POSITION_OFFSET, &sentinel, 8u);
     toolkit_cheats_note_player(human);
-    check(read_double(human + TOOLKIT_CHEAT_POSITION_OFFSET) == 7.0,
+    check(read_double(human + TEST_HUMAN_POSITION_OFFSET) == 7.0,
           "the runtime leaves the position field to the body");
 
     /* Slow motion scales the GetTickCount clock. */
@@ -251,6 +274,7 @@ def test_toolkit_cheats_god_mode_and_console_command(tmp_path: Path) -> None:
             "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
             str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
             str(ROOT / "runtime" / "src" / "toolkit_console.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

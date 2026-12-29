@@ -6,6 +6,7 @@
  */
 #include "runtime.h"
 #include "../../src/win32_guest_remap.h"
+#include "../../src/toolkit_guest.h"
 
 #include <math.h>
 #include <stdint.h>
@@ -42,7 +43,9 @@ static uint32_t find_import_thunk(const char *name)
 {
     for (uint32_t i = 0; i < g_guest_import_count; i++) {
         if (strcmp(g_guest_imports[i].name, name) == 0) {
-            return RD32(g_guest_imports[i].slot);
+            uint32_t thunk = 0u;
+            Guest_MemoryReadU32(g_guest_imports[i].slot, &thunk);
+            return thunk;
         }
     }
     return 0u;
@@ -81,7 +84,7 @@ static uint32_t call_shim_import(const char *name, int nargs, const uintptr_t *r
             c->r[4] = (c->r[4] - BOUNCE_BYTES) & ~15u;
             bounce_addrs[i] = c->r[4];
             host_ptrs[i] = (void *)v;
-            memcpy(g_mem + bounce_addrs[i], host_ptrs[i], BOUNCE_BYTES);
+            Guest_MemoryWriteBytes(bounce_addrs[i], host_ptrs[i], BOUNCE_BYTES);
             guest_args[i] = bounce_addrs[i];
         } else {
             guest_args[i] = (uint32_t)v;
@@ -92,7 +95,7 @@ static uint32_t call_shim_import(const char *name, int nargs, const uintptr_t *r
 
     for (int i = 0; i < nargs && i < 16; i++) {
         if (host_ptrs[i]) {
-            memcpy(host_ptrs[i], g_mem + bounce_addrs[i], BOUNCE_BYTES);
+            Guest_MemoryReadBytes(bounce_addrs[i], host_ptrs[i], BOUNCE_BYTES);
         }
     }
     c->r[4] = saved_esp;

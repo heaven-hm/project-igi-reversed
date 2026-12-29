@@ -77,6 +77,62 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 static Ctx fake_context;
 static uint32_t scratch_next = 0x00400000u;
 
+int Task_GetCount(void)
+{
+    return (int)RD32(0x00567C58u);
+}
+
+int Human_GetState(void *human)
+{
+    (void)human;
+    return 0;
+}
+
+char Human_IsCrouching(void *human)
+{
+    (void)human;
+    return 0;
+}
+
+void Human_GetEyePos(double *out, void *human)
+{
+    (void)human;
+    out[0] = out[1] = out[2] = out[3] = 0.0;
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    (void)human;
+    return 0;
+}
+
+void *Game_Get(void)
+{
+    return (void *)(uintptr_t)RD32(0x0057BABCu);
+}
+
+char Game_IsPaused(void)
+{
+    return 0;
+}
+
+void MenuManager_Run(void *menu_manager)
+{
+    (void)menu_manager;
+}
+
+uint32_t Mem_Alloc(int32_t size, int32_t align)
+{
+    return scratch_alloc_permanent((uint32_t)size, (uint32_t)align);
+}
+
+void MenuScreen_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BC04u); }
+void MenuFrame_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BC10u); }
+void MenuText_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBF4u); }
+void ToggleBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBD0u); }
+void ListBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBDCu); }
+void InputBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBC4u); }
+
 Ctx *rt_current_ctx(void)
 {
     return &fake_context;
@@ -104,7 +160,24 @@ uint32_t scratch_strdup_permanent(const char *text)
 
 uint32_t src_symbol_address(const char *function_name)
 {
-    (void)function_name;
+    if (strcmp(function_name, "Task_NewHead") == 0)
+        return 0x004013B0u;
+    if (strcmp(function_name, "Script_RegisterFunction") == 0)
+        return 0x004B8890u;
+    if (strcmp(function_name, "Script_RegisterIntFunction") == 0)
+        return 0x004B88C0u;
+    if (strcmp(function_name, "Mem_Alloc") == 0)
+        return 0x004B0C60u;
+    if (strcmp(function_name, "VarString_Bind") == 0)
+        return 0x004F1400u;
+    if (strcmp(function_name, "InputBox_Activate") == 0)
+        return 0x0041DB30u;
+    if (strcmp(function_name, "MenuManager_Run") == 0)
+        return 0x00418080u;
+    if (strcmp(function_name, "Game_IsPaused") == 0)
+        return 0x00416D50u;
+    if (strcmp(function_name, "Game_SetPaused") == 0)
+        return 0x00416D60u;
     return 0;
 }
 
@@ -165,6 +238,8 @@ void *MenuManager_RequestScreen(void *out, void *manager, void *data)
     request_calls++;
     requested_manager_seen = (int)(uintptr_t)manager;
     requested_screen = (int)script_args_int_value((uint32_t)(uintptr_t)data, 0);
+    WR32(fake_manager + 0x20u, (uint32_t)requested_screen);
+    WR32(fake_manager + 0x28u, 1u);
     return NULL;
 }
 void *MenuManager_LeaveMenus(void *out, void *manager, void *data)
@@ -177,6 +252,7 @@ void *MenuManager_LeaveMenus(void *out, void *manager, void *data)
 }
 void Task_Broadcast(void *task, uint8_t event, void *data) { (void)task; (void)event; (void)data; }
 void ListBox_AddItem(const char *text, int id) { (void)text; (void)id; }
+void ListBox_Clear(void *list_box) { (void)list_box; }
 void ListBox_Layout(void *list_box) { (void)list_box; }
 uint32_t Script_RegisterFunction(uint32_t name, uint32_t callback, uint32_t data, uint32_t argc)
 { (void)name; (void)callback; (void)data; (void)argc; registered_functions++; return 0; }
@@ -229,6 +305,9 @@ void *Task_NewHead(void *parent, uint16_t type, void *arg)
     task_new_calls++;
     return (void *)(uintptr_t)0x00330000u;
 }
+
+uint16_t MenuWindow_GetType(void) { return 99u; }
+char TaskType_IsA(uint16_t task_type, uint16_t ancestor) { return task_type == ancestor; }
 
 void Level_SetTaskId(int task_id, void *task)
 {
@@ -380,12 +459,6 @@ int main(int argc, char **argv)
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
     char action_script[192];
-    char overlay_script[96];
-    char console_script[96];
-    snprintf(overlay_script, sizeof(overlay_script), "MenuManager_RequestScreen(%d, FALSE)",
-             toolkit_menu_overlay_screen_id());
-    snprintf(console_script, sizeof(console_script), "MenuManager_RequestScreen(%d, FALSE)",
-             toolkit_menu_console_screen_id());
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_TELEPORT, action_script,
                                      sizeof(action_script)) > 0 &&
               strcmp(action_script, "IGI_RM_Action(0)") == 0,
@@ -404,15 +477,15 @@ int main(int argc, char **argv)
           "Reset All calls the runtime action callback");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_OVERLAY, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, overlay_script) == 0,
+              strcmp(action_script, "IGI_RM_Action(2)") == 0,
           "the overlay row requests the Debug Overlay page");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_CONSOLE, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, console_script) == 0,
+              strcmp(action_script, "IGI_RM_Action(3)") == 0,
           "the console row requests the Console page");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, "IGI_RM_Action(4) - MenuManager_LeaveMenus(900, 9)") == 0,
+              strcmp(action_script, "IGI_RM_Action(4)") == 0,
           "the Close row leaves the retail in-game menu");
 
     /* 3. Toggle and action dispatch into the existing cheat gates. */
@@ -476,8 +549,8 @@ int main(int argc, char **argv)
     check(RD32(fake_manager + 0x20u) == (uint32_t)toolkit_menu_root_screen_id() &&
               RD32(fake_manager + 0x28u) == 1u,
           "the manager was pointed at the root page open state");
-    check(registered_functions + registered_int_functions == 7,
-          "seven script callbacks are registered");
+    check(registered_functions + registered_int_functions == 8,
+          "eight script callbacks are registered");
 
     /* 5. The registered script callbacks reach the same dispatch. */
     GuestFn set_toggle = find_thunk("IGI_RM_SetToggle");
@@ -510,7 +583,7 @@ int main(int argc, char **argv)
           "leave wrapper passes the in-game screen and idle reason to MenuManager_LeaveMenus");
 
     /* 7. Dynamic lists: overlay lines and console scrollback. */
-    WR32(TOOLKIT_TASK_COUNT_ADDRESS, 77u);
+    WR32(0x00567C58u, 77u);
     toolkit_menu_set_frame_rate(60.0);
     collected_count = 0;
     int overlay_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_OVERLAY, collect_line, NULL);
@@ -578,6 +651,7 @@ def test_toolkit_menu_model_and_bridge(tmp_path: Path) -> None:
             str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
             str(ROOT / "runtime" / "src" / "toolkit_console.c"),
             str(ROOT / "runtime" / "src" / "toolkit.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

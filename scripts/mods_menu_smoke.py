@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """Live smoke test for the Reversed Mods menu (hybrid mode, macOS).
 
-Drives a built ``igi1`` through the existing live harness
-(``scripts/igi_live_run_testing.py``) in hybrid mode, opens the Reversed Mods
-menu with the menu key (F8 by default), walks every root-menu row once, and
-then uses the ``~`` console command page.  The toolkit defers the open until
-the game's MenuManager is idle, so the plan presses Escape right after F8 to
-bring the manager out of its gameplay state; the pending screen 2000 opens on
-the next tick.  The run is headless-friendly (``--headless`` sets
-``IGI_HEADLESS=1``) and ignores host input (``IGI_NO_HOST_INPUT=1``) so
-only the scripted keys and clicks fire.
+Launches a built ``igi1`` directly with ``IGI_INPUT`` in hybrid mode (no
+debugger), opens the Reversed Mods menu with the menu key (F8 by default),
+walks every root-menu row through the game's own focus handling, and then uses
+the ``~`` console command page.  The toolkit defers the first open until the
+MenuManager leaves its gameplay state, so the plan presses Escape right after
+F8; the pending Reversed Mods screen opens on the next tick.  The run is
+headless-friendly (``--headless`` sets ``IGI_HEADLESS=1``) and ignores host
+input (``IGI_NO_HOST_INPUT=1``) so only the scripted keys fire.
 
 The walk, in order, with the log marker each step must leave behind:
 
@@ -21,12 +20,15 @@ The walk, in order, with the log marker each step must leave behind:
 * Weapon Spawn row       -> ``toolkit-cheat: weapon 1 (+100) armed``
 * Reset All row          -> confirmed by the console ``cheat`` state line
   ``toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0``
-* ``~`` console + ``cheat`` command -> ``toolkit-menu: screen 2002 requested``
-  and the console state line above
+* Debug Overlay row      -> ``toolkit-menu: screen <overlay> requested`` and
+  its Back row returns to the root screen
+* Console row + ``cheat`` -> ``toolkit-menu: screen <console> requested``
+* Resume row + F8 reopen -> the menu closes and reopens at the root screen
+* ``~`` console + ``cheat`` -> a second console state line
 
-Row clicks use the menu's own geometry (frame x=160, width=360, first row
-y=40, pitch 29) in game coordinates, with the scripted mouse starting at
-(0, 0) because host input is disabled.
+Row selection uses the menu's keyboard focus (title is focus item 0, row i is
+item i+1; Down/Up move focus, Return activates the focused row's On Click
+script from the recovered MenuManager input path).
 
     # full walk against the built game (level 4, 60 s)
     python3 scripts/mods_menu_smoke.py --binary build/igi1 --game-dir ~/Downloads/IGI
@@ -43,45 +45,27 @@ import argparse
 import configparser
 import importlib.util
 import json
+import os
 import re
 import subprocess
 import sys
+import time
+from datetime import datetime
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 HARNESS = REPO / "scripts" / "igi_live_run_testing.py"
 
-# Reversed Mods root menu rows: 12 rows at 25 px height + 4 px spacing inside
-# a 360 px wide frame at x=160, starting at y=40 (runtime/src/toolkit_menu.c).
-ROW_CLICK_X = 340
-ROW_FIRST_CLICK_Y = 52
-ROW_PITCH = 29
-ROW_GOD = 0
-ROW_AMMO = 1
-ROW_SLOW = 2
-ROW_TELEPORT = 3
-ROW_TELEPORT_X = 4
-ROW_TELEPORT_Y = 5
-ROW_TELEPORT_Z = 6
-ROW_WEAPON = 7
-ROW_RESET = 8
-ROW_CONSOLE_INPUT_Y = 52
-
+# Reversed Mods root menu rows: 12 rows; row i is focus item i+1 because the
+# title is item 0.  The overlay page has four rows (focus items 1..4) and the
+# console page one input row.
 TELEPORT_X_TEXT = "12.5"
 TELEPORT_Y_TEXT = "-3"
 TELEPORT_Z_TEXT = "7.25"
-CONSOLE_COMMAND = "cheat"
+CONSOLE_PAGE_COMMAND = "cheat"
+CONSOLE_KEY_COMMAND = "cheat"
 
-EXPECTED_EFFECTS = {
-    "menu_open": r"toolkit-menu: screen (?:2000|900) requested",
-    "god_mode_on": r"toolkit-cheat: god mode on",
-    "unlimited_ammo_on": r"toolkit-cheat: unlimited ammo on",
-    "slow_motion_75": r"toolkit-cheat: slow motion 75%",
-    "teleport_armed": r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed",
-    "weapon_armed": r"toolkit-cheat: weapon 1 \(\+100\) armed",
-    "reset_all_state": r"toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
-    "console_open": r"toolkit-menu: screen (?!2000\b)\d+ requested",
-}
+SCREEN_IDS_PATTERN = r"toolkit-menu: screen ids root (\d+) overlay (\d+) console (\d+)"
 
 
 def _load_harness():
@@ -110,19 +94,21 @@ def prepare_smoke_ini(source: Path, destination: Path, menu_key: str) -> None:
         parser.write(handle)
 
 
-def _click(plan: list[dict], row: int, wait: float = 0.35) -> None:
-    plan.append({"type": "move", "x": ROW_CLICK_X,
-                 "y": ROW_FIRST_CLICK_Y + row * ROW_PITCH})
-    plan.append({"type": "mouse", "button": "lmb", "clicks": 1})
+def _key(plan: list[dict], key: str, wait: float = 0.5, hold: float = 0.15) -> None:
+    plan.append({"type": "key", "key": key, "hold": hold})
     plan.append({"type": "wait", "seconds": wait})
 
 
-def _type_and_submit(plan: list[dict], row: int, text: str, toggle_key: str) -> None:
-    _click(plan, row, wait=0.25)
+def _focus_step(plan: list[dict], key: str, count: int) -> None:
+    for _ in range(count):
+        _key(plan, key, wait=0.45)
+
+
+def _submit_input(plan: list[dict], text: str, toggle_key: str) -> None:
+    _key(plan, "return", wait=0.6)
     plan.append({"type": "text", "value": text})
-    plan.append({"type": "wait", "seconds": 0.1})
-    plan.append({"type": "key", "key": toggle_key, "hold": 0.15})
-    plan.append({"type": "wait", "seconds": 0.35})
+    plan.append({"type": "wait", "seconds": 0.3})
+    _key(plan, toggle_key, wait=0.7)
 
 
 def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]:
@@ -131,43 +117,92 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
         {"type": "wait", "seconds": settle},
         {"type": "key", "key": menu_key, "hold": 0.15},
         {"type": "wait", "seconds": 0.3},
-        # The toolkit defers the open until the MenuManager leaves its
-        # non-idle gameplay state; one Escape press brings it to the idle
-        # state, and the pending Reversed Mods screen opens on the next tick.
+        # The toolkit defers the first open until the MenuManager leaves its
+        # non-idle gameplay state; one Escape press brings it to the state
+        # where the pending Reversed Mods screen opens on the next tick.
         {"type": "key", "key": "escape", "hold": 0.15},
         {"type": "wait", "seconds": 2.0},
     ]
-    _click(plan, ROW_GOD)
-    _click(plan, ROW_AMMO)
-    _click(plan, ROW_SLOW)
-    _type_and_submit(plan, ROW_TELEPORT_X, TELEPORT_X_TEXT, toggle_key)
-    _type_and_submit(plan, ROW_TELEPORT_Y, TELEPORT_Y_TEXT, toggle_key)
-    _type_and_submit(plan, ROW_TELEPORT_Z, TELEPORT_Z_TEXT, toggle_key)
-    _click(plan, ROW_TELEPORT)
-    _click(plan, ROW_WEAPON)
-    _click(plan, ROW_RESET)
-    plan += [
-        {"type": "key", "key": "escape", "hold": 0.15},
-        {"type": "wait", "seconds": 1.5},
-        {"type": "key", "key": "backquote", "hold": 0.15},
-        {"type": "wait", "seconds": 2.0},
-        {"type": "move", "x": ROW_CLICK_X, "y": ROW_CONSOLE_INPUT_Y},
-        {"type": "mouse", "button": "lmb", "clicks": 1},
-        {"type": "wait", "seconds": 0.25},
-        {"type": "text", "value": CONSOLE_COMMAND},
-        {"type": "wait", "seconds": 0.1},
-        {"type": "key", "key": toggle_key, "hold": 0.15},
-        {"type": "wait", "seconds": 0.5},
-        {"type": "key", "key": "escape", "hold": 0.15},
-        {"type": "wait", "seconds": 0.3},
-    ]
+
+    # Root focus starts on item 0 (the title); row i is focus item i+1.
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=0.35)                  # God Mode
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=0.35)                  # Unlimited Ammo
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=0.35)                  # Slow Motion
+    _focus_step(plan, "down", 1)                     # Teleport (skip for now)
+    _focus_step(plan, "down", 1)
+    _submit_input(plan, TELEPORT_X_TEXT, toggle_key)  # Teleport X
+    _focus_step(plan, "down", 1)
+    _submit_input(plan, TELEPORT_Y_TEXT, toggle_key)  # Teleport Y
+    _focus_step(plan, "down", 1)
+    _submit_input(plan, TELEPORT_Z_TEXT, toggle_key)  # Teleport Z
+    _focus_step(plan, "up", 3)
+    _key(plan, "return", wait=0.4)                   # Teleport (armed)
+    _focus_step(plan, "down", 4)
+    _key(plan, "return", wait=0.4)                   # Weapon Spawn
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=0.4)                   # Reset All
+
+    # Debug Overlay row opens the overlay page; Back returns to the root.
+    _focus_step(plan, "down", 1)
+    _key(plan, "return", wait=1.2)                   # Debug Overlay
+    _focus_step(plan, "down", 3)                     # title -> Overlay -> Console -> Back
+    _key(plan, "return", wait=1.2)                   # Back to root
+
+    # Console row opens the command page; type a command in its InputBox.
+    _focus_step(plan, "down", 11)
+    _key(plan, "return", wait=1.2)                   # Console page
+    plan.append({"type": "text", "value": CONSOLE_PAGE_COMMAND})
+    plan.append({"type": "wait", "seconds": 0.15})
+    _key(plan, toggle_key, wait=0.6)
+    _key(plan, "escape", wait=1.5)
+
+    # Reopen through F8 and leave the menu with the Resume row.
+    _key(plan, menu_key, wait=2.0)
+    _focus_step(plan, "down", 12)
+    _key(plan, "return", wait=1.5)
+
+    # `~` opens the console directly for a second console command.
+    _key(plan, "backquote", wait=2.0)
+    plan.append({"type": "text", "value": CONSOLE_KEY_COMMAND})
+    plan.append({"type": "wait", "seconds": 0.15})
+    _key(plan, toggle_key, wait=0.6)
+    _key(plan, "escape", wait=0.3)
     return plan
 
 
 def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> dict:
     """Check every expected effect, key delivery and marker sample in the log."""
-    checks = {name: re.search(pattern, log_text) is not None
-              for name, pattern in EXPECTED_EFFECTS.items()}
+    ids = re.search(SCREEN_IDS_PATTERN, log_text)
+    if ids:
+        root_id, overlay_id, console_id = (int(value) for value in ids.groups())
+    else:
+        root_id, overlay_id, console_id = 2000, 2001, 2002
+    console_requests = len(re.findall(
+        rf"toolkit-menu: screen {console_id} requested", log_text))
+    closed_count = len(re.findall(r"toolkit-menu: closed", log_text))
+    state_lines = len(re.findall(
+        r"toolkit-console: cheats god=0 ammo=0 slow=100% teleport=0 weapon=0", log_text))
+    checks = {
+        "screen_ids_logged": ids is not None,
+        "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
+        "god_mode_on": re.search(r"toolkit-cheat: god mode on", log_text) is not None,
+        "unlimited_ammo_on": re.search(r"toolkit-cheat: unlimited ammo on", log_text) is not None,
+        "slow_motion_75": re.search(r"toolkit-cheat: slow motion 75%", log_text) is not None,
+        "teleport_armed": re.search(
+            r"toolkit-cheat: teleport to 12\.50 -3\.00 7\.25 armed", log_text) is not None,
+        "weapon_armed": re.search(
+            r"toolkit-cheat: weapon 1 \(\+100\) armed", log_text) is not None,
+        "reset_all_state": state_lines >= 1,
+        "overlay_open": re.search(
+            rf"toolkit-menu: screen {overlay_id} requested", log_text) is not None,
+        "console_row_open": console_requests >= 1,
+        "console_key_command": state_lines >= 2,
+        "resume_closed": closed_count >= 2,
+        "console_opened_twice": console_requests >= 2,
+    }
     menu_key_sent = re.search(
         rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(menu_key_code)}\s*$",
         log_text) is not None
@@ -175,12 +210,13 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(console_key_code)}\s*$",
         log_text) is not None
     samples = {
-        "menu": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-menu:.*$", log_text)][:10],
+        "menu": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-menu:.*$", log_text)][:20],
         "cheat": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-cheat:.*$", log_text)][:12],
         "console": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-console:.*$", log_text)][:10],
     }
     return {
         "checks": checks,
+        "screen_ids": {"root": root_id, "overlay": overlay_id, "console": console_id},
         "menu_key_sent": menu_key_sent,
         "console_key_sent": console_key_sent,
         "samples": samples,
@@ -188,26 +224,49 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
     }
 
 
-def build_command(args: argparse.Namespace, ini: Path, plan_path: Path,
-                  out_dir: Path, report_json: Path, env: list[str]) -> list[str]:
-    command = [
-        sys.executable, str(HARNESS),
-        "--game-dir", str(args.game_dir),
-        "--binary", str(args.binary),
-        "--ini", str(ini),
-        "--levels", str(args.level),
-        "--modes", "hybrid",
-        "--seconds", str(args.seconds),
-        "--input-method", "sdl",
-        "--plan", str(plan_path),
-        "--out-dir", str(out_dir),
-        "--json", str(report_json),
-    ]
-    if args.lldb:
-        command += ["--lldb", args.lldb]
+def direct_env(args: argparse.Namespace, ini: Path, input_script: str,
+               env: list[str]) -> dict[str, str]:
+    environment = dict(os.environ)
+    for key in list(environment):
+        if key.startswith(("IGI_LOG_", "IGI_TOOLKIT", "IGI_CONFIG", "IGI_INPUT")):
+            environment.pop(key, None)
     for pair in env:
-        command += ["--env", pair]
-    return command
+        name, _, value = pair.partition("=")
+        environment[name] = value
+    environment["IGI_CONFIG"] = str(ini.resolve())
+    environment["IGI_INPUT"] = input_script
+    return environment
+
+
+def run_direct(args: argparse.Namespace, ini: Path, input_script: str,
+               env: list[str], done=None) -> tuple[str, int, bool]:
+    """Run igi1 straight from the shell with IGI_INPUT (no debugger)."""
+    log_path = args.out_dir / (
+        f"{datetime.now():%Y%m%d-%H%M%S}-direct-L{args.level}.log")
+    command = [str(args.binary), str(args.game_dir), f"Level{args.level}"]
+    scheduled_ms = [int(match.group(1)) for match in re.finditer(r"(?:^|,)(\d+):", input_script)]
+    duration = max(scheduled_ms, default=0) / 1000.0 + 3.0
+    timed_out = False
+    with log_path.open("w") as handle:
+        proc = subprocess.Popen(
+            command, stdout=handle, stderr=subprocess.STDOUT,
+            env=direct_env(args, ini, input_script, env), cwd=str(args.game_dir),
+            start_new_session=True)
+        deadline = time.time() + duration
+        while proc.poll() is None and time.time() < deadline:
+            if done is not None:
+                try:
+                    if done(log_path.read_text(errors="replace")):
+                        break
+                except OSError:
+                    pass
+            time.sleep(0.15)
+        if proc.poll() is None:
+            timed_out = time.time() >= deadline
+            proc.kill()
+            proc.wait(timeout=5)
+        returncode = proc.returncode
+    return str(log_path), returncode, timed_out
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -238,9 +297,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="directory for the ini copy, plan, logs and report")
     parser.add_argument("--json", type=Path, default=None,
                         help="report path (default: <out-dir>/mods-menu-smoke.json)")
-    parser.add_argument("--lldb", default=None, help="explicit lldb binary path")
     parser.add_argument("--dry-run", action="store_true",
-                        help="print the plan and harness command without running")
+                        help="print the plan and direct command without running")
     args = parser.parse_args(argv)
     args.binary = args.binary.expanduser()
     if not args.binary.is_absolute():
@@ -293,7 +351,7 @@ def main(argv: list[str] | None = None) -> int:
         env.append("IGI_NO_HOST_INPUT=1")
     if args.headless:
         env.append("IGI_HEADLESS=1")
-    command = build_command(args, smoke_ini, plan_path, args.out_dir, args.json, env)
+    command = [str(args.binary), str(args.game_dir), f"Level{args.level}"]
     if args.dry_run:
         print(f"binary={args.binary}\ngame_dir={args.game_dir}\nini={smoke_ini}")
         print(f"input={input_script}")
@@ -302,18 +360,13 @@ def main(argv: list[str] | None = None) -> int:
 
     print(f"mods-menu walk: level {args.level}, {args.seconds}s, menu key {args.menu_key}"
           f"{' (headless)' if args.headless else ''}", flush=True)
-    launch = subprocess.run(command)
-    log_path = None
-    if args.json.is_file():
-        try:
-            records = json.loads(args.json.read_text())
-            if records and records[0].get("log"):
-                log_path = Path(records[0]["log"])
-        except (OSError, json.JSONDecodeError, IndexError):
-            log_path = None
-    if not log_path or not log_path.is_file():
-        print(f"error: harness reported no log (harness exit {launch.returncode})",
-              file=sys.stderr)
+    log_name, returncode, timed_out = run_direct(
+        args, smoke_ini, input_script, env,
+        done=lambda text: analyze_smoke(
+            text, live.DIK[menu_key_token], live.DIK["backquote"])["all_effects"])
+    log_path = Path(log_name)
+    if not log_path.is_file():
+        print("error: direct run produced no log", file=sys.stderr)
         return 2
 
     log_text = log_path.read_text(errors="replace")
@@ -334,6 +387,7 @@ def main(argv: list[str] | None = None) -> int:
         "headless": args.headless,
         "input": input_script,
         "log": str(log_path),
+        "screen_ids": analysis["screen_ids"],
         "checks": analysis["checks"],
         "menu_key_sent": analysis["menu_key_sent"],
         "console_key_sent": analysis["console_key_sent"],
@@ -341,7 +395,8 @@ def main(argv: list[str] | None = None) -> int:
         "crashed": crashed,
         "stop_reason": info.get("stop_reason"),
         "runtime_errors": info.get("runtime_errors"),
-        "harness_rc": launch.returncode,
+        "returncode": returncode,
+        "timed_out": timed_out,
     }
     args.json.write_text(json.dumps(result, indent=2) + "\n")
 
