@@ -1992,11 +1992,6 @@ static void toolkit_menu_apply_layout(int screen_id)
     }
 }
 
-/* The Debug Overlay is a persistent HUD message owned by the game's own
- * StatusMessage natives: StatusMessageShow creates the task, the game's
- * StatusMessageScreen draws it, and the text-only mode is the recovered
- * plain-line flag (+0x1c6).  The message is refreshed before its timer runs
- * out and cleared when the overlay is toggled off. */
 static void toolkit_menu_overlay_remove(void)
 {
     uint32_t task = toolkit_menu_overlay_task;
