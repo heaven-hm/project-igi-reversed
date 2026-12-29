@@ -164,11 +164,4 @@ void toolkit_cheats_note_player(uint32_t human)
                        "toolkit-cheat: teleport target %.2f %.2f %.2f for entity %08X",
                        toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z, human);
     }
-    if (toolkit_weapon_armed) {
-        /* The grant itself is the weapon branch inside HumanPlayer_Update
-         * (src/human), which calls the recovered AmmoList_Add. */
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-cheat: weapon %d (+%d) armed for entity %08X", toolkit_weapon_id,
-                       toolkit_weapon_amount, human);
-    }
 }

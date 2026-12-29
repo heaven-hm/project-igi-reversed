@@ -25,8 +25,12 @@ void MenuManager_ArrangeWindow(MenuManager * menuManager, Task * task)
     uint32_t slotAddress = 0x00A96AE0u +
         (arrangeEvent * 0x180u + (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(window + 0x1c))) * 4u;
     GuestCodePointer handler = igi_guest_code_pointer(slotAddress);
-    uint32_t arguments[1] = { window };
-    (void)igi_call_guest(handler, 1u, arguments);
+    /* Reversed Mods: a menu task type with no arrange handler for the current
+     * event has a null slot.  Skip the notify instead of dispatching null. */
+    if (handler != 0u) {
+      uint32_t arguments[1] = { window };
+      (void)igi_call_guest(handler, 1u, arguments);
+    }
   }
   return;
 }

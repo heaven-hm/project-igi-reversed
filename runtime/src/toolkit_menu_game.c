@@ -43,6 +43,8 @@
 #define TOOLKIT_MENU_GUEST_BLOCK_SIZE 512u
 #define TOOLKIT_MENU_GUEST_STRING_SIZE 256u
 #define TOOLKIT_MENU_REFRESH_MS 250u
+#define TOOLKIT_MENU_WIDGET_ID_MIN 2100
+#define TOOLKIT_MENU_WIDGET_ID_MAX 2999
 
 static uint32_t toolkit_menu_guest_block;
 static uint32_t toolkit_menu_guest_string;
@@ -57,6 +59,8 @@ static uint32_t toolkit_menu_tick_since_refresh;
 static uint32_t toolkit_menu_refresh_countdown;
 static int toolkit_menu_driving;
 static uint32_t toolkit_menu_drive_at;
+static uint16_t toolkit_menu_list_box_type;
+static int toolkit_menu_pause_owned;
 
 extern uint32_t win32_tick_count(void);
 
@@ -211,6 +215,19 @@ int toolkit_menu_request(int screen_id)
     memcpy(g_mem + manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET, &open_state, 4u);
     toolkit_menu_refresh_widget = 0;
     return 1;
+}
+
+/* The pending request is set before the free screen ids are chosen, so a
+ * request for a default page id is remapped to the id we actually picked. */
+static int toolkit_menu_resolve_screen_id(int screen_id)
+{
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN)
+        return toolkit_menu_root_screen_id();
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 1)
+        return toolkit_menu_overlay_screen_id();
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 2)
+        return toolkit_menu_console_screen_id();
+    return screen_id;
 }
 
 static int toolkit_menu_switch_screen(int screen_id)
@@ -594,6 +611,8 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
     if (!name_address)
         return 0;
     uint16_t type = TaskType_Find((const char *)(uintptr_t)name_address);
+    if (strcmp(type_name, "ListBox") == 0)
+        toolkit_menu_list_box_type = type;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-menu: create %s type %u parent %08X id %d", type_name, type, parent,
                    task_id);
@@ -603,8 +622,15 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
     uint32_t task = guest_call(rt_current_ctx(), 0x004013B0u, 3, head_arguments);
     if (!task)
         return 0;
-    if (task_id >= 0 && !Task_FindById(task_id))
-        Level_SetTaskId(task_id, (void *)(uintptr_t)task);
+    if (task_id >= 0) {
+        if (!Task_FindById(task_id))
+            Level_SetTaskId(task_id, (void *)(uintptr_t)task);
+        uint32_t mapped = igi_guest_addr(Task_FindById(task_id));
+        if (mapped != task)
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                           "toolkit-menu: id %d is held by another task (%08X, wanted %08X)",
+                           task_id, mapped, task);
+    }
     if (task && toolkit_menu_build_manager &&
         toolkit_menu_guest_ok(task + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET, 4u))
         memcpy(g_mem + task + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET,
@@ -921,6 +947,30 @@ static void toolkit_menu_pick_screen_ids(void)
     }
 }
 
+/* Screen ids are chosen from a free range, but widgets need their own free
+ * ids too: a row id that collides with a retail task maps our script lookups
+ * to that other task. */
+static void toolkit_menu_pick_widget_ids(void)
+{
+    int next = TOOLKIT_MENU_WIDGET_ID_MIN;
+    int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
+                          toolkit_menu_console_screen_id() };
+    for (int screen_index = 0; screen_index < 3; screen_index++) {
+        ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[screen_index]);
+        if (!screen)
+            continue;
+        for (int row_index = 0; row_index < screen->row_count; row_index++) {
+            while (next <= TOOLKIT_MENU_WIDGET_ID_MAX && Task_FindById(next) != NULL)
+                next++;
+            if (next > TOOLKIT_MENU_WIDGET_ID_MAX) {
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-menu: no free widget id left");
+                return;
+            }
+            screen->rows[row_index].widget_id = next++;
+        }
+    }
+}
+
 static void toolkit_menu_dump_tree(uint32_t task, int depth, const char *tag)
 {
     if (!task || depth > 6 || !toolkit_menu_guest_ok(task, 0x130u))
@@ -952,6 +1002,7 @@ static void toolkit_menu_dump_tree(uint32_t task, int depth, const char *tag)
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
     toolkit_menu_pick_screen_ids();
+    toolkit_menu_pick_widget_ids();
     if (!manager)
         return 0;
     if (toolkit_menu_bound_manager == manager && toolkit_menu_script_ready)
@@ -999,8 +1050,12 @@ static void toolkit_menu_refresh_lists(int screen_id)
         if (screen->rows[index].kind != TOOLKIT_MENU_ROW_LIST)
             continue;
         uint32_t list_box = toolkit_menu_task_by_id(screen->rows[index].widget_id);
-        if (list_box)
-            ListBox_Layout((void *)(uintptr_t)list_box);
+        if (!list_box || !toolkit_menu_guest_ok(list_box, 0xc50u))
+            continue;
+        uint16_t task_type = (uint16_t)(toolkit_menu_guest_u32(list_box + 0x1cu) & 0xffffu);
+        if (!toolkit_menu_list_box_type || task_type != toolkit_menu_list_box_type)
+            continue;
+        ListBox_Layout((void *)(uintptr_t)list_box);
     }
 }
 
@@ -1030,6 +1085,7 @@ void toolkit_menu_init(void)
     toolkit_menu_last_screen = 0;
     toolkit_menu_driving = 0;
     toolkit_menu_drive_at = 0;
+    toolkit_menu_pause_owned = 0;
 }
 
 uint8_t toolkit_menu_key_dik(void)
@@ -1083,6 +1139,32 @@ static void toolkit_menu_update_frame_rate(void)
         toolkit_menu_set_frame_rate((double)fps);
 }
 
+/* The game keeps running behind our pages unless we set its own pause flag;
+ * match the retail pause menu while a Reversed Mods page is on screen. */
+static int toolkit_menu_game_paused(void)
+{
+    return guest_call(rt_current_ctx(), 0x00416D50u, 0, NULL) != 0u;
+}
+
+static void toolkit_menu_set_game_paused(int paused)
+{
+    if (paused) {
+        if (!toolkit_menu_game_paused()) {
+            uint32_t arguments[1] = { 1u };
+            guest_call(rt_current_ctx(), 0x00416D60u, 1, arguments);
+            toolkit_menu_pause_owned = 1;
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: game paused");
+        }
+    } else if (toolkit_menu_pause_owned) {
+        if (toolkit_menu_game_paused()) {
+            uint32_t arguments[1] = { 0u };
+            guest_call(rt_current_ctx(), 0x00416D60u, 1, arguments);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: game resumed");
+        }
+        toolkit_menu_pause_owned = 0;
+    }
+}
+
 void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !g_mem)
@@ -1103,12 +1185,12 @@ void toolkit_menu_tick(void)
              * state that does not tick, so keep the request pending. */
             if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ||
                 (manager_state == 2u && ours)) {
-                int screen_id = toolkit_menu_pending_screen;
+                if (!toolkit_menu_ensure_script(manager))
+                    return;
+                int screen_id = toolkit_menu_resolve_screen_id(toolkit_menu_pending_screen);
                 toolkit_menu_pending_screen = 0;
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: open screen %d",
                                screen_id);
-                if (!toolkit_menu_ensure_script(manager))
-                    return;
                 toolkit_menu_update_frame_rate();
                 int opened = manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE
                                  ? toolkit_menu_request(screen_id)
@@ -1116,6 +1198,7 @@ void toolkit_menu_tick(void)
                 if (opened) {
                     toolkit_menu_driving = 1;
                     toolkit_menu_drive_at = 0;
+                    toolkit_menu_set_game_paused(1);
                     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                                    "toolkit-menu: screen %d requested", screen_id);
                 } else {
@@ -1151,6 +1234,13 @@ void toolkit_menu_tick(void)
         return;
 
     int active = toolkit_menu_screen_of_manager(toolkit_menu_bound_manager);
+    int ours_active = active == toolkit_menu_root_screen_id() ||
+                      active == toolkit_menu_overlay_screen_id() ||
+                      active == toolkit_menu_console_screen_id();
+    if (ours_active)
+        toolkit_menu_set_game_paused(1);
+    else if (toolkit_menu_pause_owned)
+        toolkit_menu_set_game_paused(0);
     if (active == toolkit_menu_console_screen_id() && active != toolkit_menu_last_screen)
         toolkit_menu_focus_console_input();
     toolkit_menu_last_screen = active;
