@@ -1287,12 +1287,8 @@ static void toolkit_menu_cleanup(uint32_t manager)
         return;
     int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
                           toolkit_menu_console_screen_id() };
-    for (int index = 0; index < 3; index++) {
-        uint32_t task = toolkit_menu_screen_tasks[index];
-        if (task && toolkit_menu_task_by_id(screen_ids[index]) == task)
-            Task_Delete((Task *)(uintptr_t)task);
+    for (int index = 0; index < 3; index++)
         toolkit_menu_screen_tasks[index] = 0;
-    }
     memset(toolkit_menu_row_labels, 0, sizeof(toolkit_menu_row_labels));
     memset(toolkit_menu_row_frames, 0, sizeof(toolkit_menu_row_frames));
     memset(toolkit_menu_input_value_node, 0, sizeof(toolkit_menu_input_value_node));
