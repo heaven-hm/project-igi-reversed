@@ -168,6 +168,8 @@ void toolkit_menu_init(void);
 uint8_t toolkit_menu_key_dik(void);
 /* A toolkit key press: 1 when the menu consumed it. */
 int toolkit_menu_key(uint8_t dik, int down);
+void toolkit_menu_pointer_set(int32_t x, int32_t y);
+void toolkit_menu_pointer_button(int down);
 /* Frame boundary hook (PeekMessageA): services the pending open/close request
  * and refreshes the dynamic lists while a page is visible. */
 void toolkit_menu_tick(void);
