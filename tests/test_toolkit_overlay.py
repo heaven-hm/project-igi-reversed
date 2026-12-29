@@ -50,6 +50,15 @@ char Human_IsCrouching(void *human)
     return (char)g_mem[(uint32_t)(uintptr_t)human + TEST_HUMAN_BODY];
 }
 
+void Human_GetEyePos(double *out, void *human)
+{
+    uint32_t address = (uint32_t)(uintptr_t)human;
+    memcpy(&out[0], g_mem + address + TEST_HUMAN_POSITION_X, 8u);
+    memcpy(&out[1], g_mem + address + TEST_HUMAN_POSITION_Y, 8u);
+    memcpy(&out[2], g_mem + address + TEST_HUMAN_POSITION_Z, 8u);
+    out[3] = 0.0;
+}
+
 void *Game_Get(void)
 {
     return NULL;

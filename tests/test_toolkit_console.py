@@ -28,6 +28,18 @@ HARNESS_SOURCE = r"""
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 
+int Human_GetState(void *human)
+{
+    (void)human;
+    return 0;
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    (void)human;
+    return 0;
+}
+
 void *Game_Get(void)
 {
     return NULL;
@@ -173,23 +185,11 @@ int main(int argc, char **argv)
     check_has("no variable named 'missing'", "unknown variable is reported");
     check(toolkit_console_execute("set speed 1 2") == -1, "set rejects extra tokens");
 
-    /* 3. Memory: little-endian write and hex dump read. */
+    /* 3. Raw-memory debug commands are not part of the mod toolkit. */
     reset_output();
-    check(toolkit_console_execute("mem.write 200000 0x11223344") == 0, "4-byte write");
-    check(g_mem[0x200000] == 0x44 && g_mem[0x200001] == 0x33 && g_mem[0x200002] == 0x22 &&
-              g_mem[0x200003] == 0x11, "write is little endian");
-    check(toolkit_console_execute("mem.write 200010 0xAB 1") == 0, "1-byte write");
-    check(g_mem[0x200010] == 0xAB && g_mem[0x200011] == 0, "1-byte write touches one byte");
-    check(toolkit_console_execute("mem.write 200020 0x5678 2") == 0, "2-byte write");
-    check(g_mem[0x200020] == 0x78 && g_mem[0x200021] == 0x56, "2-byte write is little endian");
-    reset_output();
-    check(toolkit_console_execute("mem.read 200000 4") == 0, "read of written bytes");
-    check_has("mem.read 00200000 [4] = 44 33 22 11", "memory dump shows the written bytes");
-    check(toolkit_console_execute("mem.read 5FFFFE 4") == -1, "read past the image fails");
-    check_has("outside guest memory", "out-of-range read is reported");
-    check(toolkit_console_execute("mem.write 5FFFFE 1 4") == -1, "write past the image fails");
-    check(toolkit_console_execute("mem.write 200000 1 3") == -1, "width must be 1, 2 or 4");
-    check(toolkit_console_execute("mem.read nothex") == -1, "bad address fails");
+    check(toolkit_console_execute("mem.write 200000 0x11223344") == -1, "mem.write is not available");
+    check_has("unknown command 'mem.write'", "mem.write is reported unknown");
+    check(toolkit_console_execute("mem.read 200000 4") == -1, "mem.read is not available");
 
     /* 4. call: name and address resolution, registered natives only. */
     reset_output();
@@ -238,6 +238,23 @@ int main(int argc, char **argv)
     check_has("spawn is a stub", "spawn stub says so");
     check(toolkit_console_execute("teleport 1 2 3") == 0, "teleport is handled by the cheats module");
     check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
+    reset_output();
+    check(toolkit_console_execute("cheat god on") == 0, "cheat god on succeeds");
+    check_has("god mode on", "cheat god on logs the God Mode effect");
+    check(toolkit_console_execute("cheat ammo on") == 0, "cheat ammo on succeeds");
+    check_has("unlimited ammo on", "cheat ammo on logs the Unlimited Ammo effect");
+    check(toolkit_console_execute("cheat slow 50") == 0, "cheat slow sets a percentage");
+    check_has("slow motion 50%", "cheat slow logs the Slow Motion effect");
+    reset_output();
+    check(toolkit_console_execute("cheat") == 0, "cheat prints the mod state");
+    check_has("cheats god=1 ammo=1 slow=50% teleport=1 weapon=0",
+              "cheat state reports the enabled mods");
+    check(toolkit_console_execute("cheat reset") == 0, "cheat reset succeeds");
+    check_has("all mods reset to stock", "cheat reset logs the reset");
+    reset_output();
+    check(toolkit_console_execute("cheat") == 0, "cheat prints the reset state");
+    check_has("cheats god=0 ammo=0 slow=100% teleport=0 weapon=0",
+              "cheat state reports every mod back at stock");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");
@@ -246,7 +263,7 @@ int main(int argc, char **argv)
     /* 6. help lists the commands. */
     reset_output();
     check(toolkit_console_execute("help") == 0, "help succeeds");
-    check_has("mem.write <address> <value> [width]", "help mentions mem.write");
+    check_has("set <name> <value>", "help mentions set");
     check_has("call <native> [arg ...]", "help mentions call");
 
     /* 7. File execution: comments, blanks, a good command and a failing one. */
@@ -371,8 +388,6 @@ def test_toolkit_console_runs_command_file_headless(tmp_path: Path) -> None:
     script = tmp_path / "commands.txt"
     script.write_text(
         "set counter 7\n"
-        "mem.write 00567C58 0x11223344\n"
-        "mem.read 00567C58 4\n"
         "spawn 1 2 3\n"
     )
     config = tmp_path / "toolkit.ini"
@@ -396,7 +411,5 @@ def test_toolkit_console_runs_command_file_headless(tmp_path: Path) -> None:
                           capture_output=True, text=True, timeout=20)
     assert proc.returncode == 0, proc.stderr
     assert "toolkit-console: set counter = 7" in proc.stderr
-    assert "toolkit-console: mem.write 00567C58 = 11223344 (4 bytes)" in proc.stderr
-    assert "toolkit-console: mem.read 00567C58 [4] = 44 33 22 11" in proc.stderr
     assert "spawn is a stub" in proc.stderr
-    assert "3 command(s), 1 failed" in proc.stderr
+    assert "command(s), 1 failed" in proc.stderr

@@ -159,22 +159,7 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size)
 {
     if (!buffer || size == 0)
         return -1;
-    switch (action_id) {
-    case TOOLKIT_MENU_ACTION_OPEN_OVERLAY:
-        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        toolkit_menu_overlay_screen_id());
-    case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
-        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        toolkit_menu_console_screen_id());
-    case TOOLKIT_MENU_ACTION_BACK:
-        return snprintf(buffer, size, "MenuManager_RequestScreen(%d, FALSE)",
-                        toolkit_menu_root_screen_id());
-    case TOOLKIT_MENU_ACTION_RESUME:
-        return snprintf(buffer, size, "IGI_RM_Action(%d) - MenuManager_LeaveMenus(%d, 9)",
-                        action_id, TOOLKIT_MENU_IN_GAME_SCREEN_ID);
-    default:
-        return snprintf(buffer, size, "IGI_RM_Action(%d)", action_id);
-    }
+    return snprintf(buffer, size, "IGI_RM_Action(%d)", action_id);
 }
 
 /* ---- row behaviour ------------------------------------------------------- */

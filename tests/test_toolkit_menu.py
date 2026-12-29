@@ -85,6 +85,18 @@ char Human_IsCrouching(void *human)
     return 0;
 }
 
+void Human_GetEyePos(double *out, void *human)
+{
+    (void)human;
+    out[0] = out[1] = out[2] = out[3] = 0.0;
+}
+
+uint8_t Human_IsDead(int32_t human)
+{
+    (void)human;
+    return 0;
+}
+
 void *Game_Get(void)
 {
     return (void *)(uintptr_t)RD32(0x0057BABCu);
@@ -217,6 +229,8 @@ void *MenuManager_RequestScreen(void *out, void *manager, void *data)
     request_calls++;
     requested_manager_seen = (int)(uintptr_t)manager;
     requested_screen = (int)script_args_int_value((uint32_t)(uintptr_t)data, 0);
+    WR32(fake_manager + 0x20u, (uint32_t)requested_screen);
+    WR32(fake_manager + 0x28u, 1u);
     return NULL;
 }
 void *MenuManager_LeaveMenus(void *out, void *manager, void *data)
@@ -436,12 +450,6 @@ int main(int argc, char **argv)
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
     char action_script[192];
-    char overlay_script[96];
-    char console_script[96];
-    snprintf(overlay_script, sizeof(overlay_script), "MenuManager_RequestScreen(%d, FALSE)",
-             toolkit_menu_overlay_screen_id());
-    snprintf(console_script, sizeof(console_script), "MenuManager_RequestScreen(%d, FALSE)",
-             toolkit_menu_console_screen_id());
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_TELEPORT, action_script,
                                      sizeof(action_script)) > 0 &&
               strcmp(action_script, "IGI_RM_Action(0)") == 0,
@@ -460,15 +468,15 @@ int main(int argc, char **argv)
           "Reset All calls the runtime action callback");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_OVERLAY, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, overlay_script) == 0,
+              strcmp(action_script, "IGI_RM_Action(2)") == 0,
           "the overlay row requests the Debug Overlay page");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_OPEN_CONSOLE, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, console_script) == 0,
+              strcmp(action_script, "IGI_RM_Action(3)") == 0,
           "the console row requests the Console page");
     check(toolkit_menu_action_script(TOOLKIT_MENU_ACTION_RESUME, action_script,
                                      sizeof(action_script)) > 0 &&
-              strcmp(action_script, "IGI_RM_Action(4) - MenuManager_LeaveMenus(900, 9)") == 0,
+              strcmp(action_script, "IGI_RM_Action(4)") == 0,
           "the Close row leaves the retail in-game menu");
 
     /* 3. Toggle and action dispatch into the existing cheat gates. */
@@ -532,8 +540,8 @@ int main(int argc, char **argv)
     check(RD32(fake_manager + 0x20u) == (uint32_t)toolkit_menu_root_screen_id() &&
               RD32(fake_manager + 0x28u) == 1u,
           "the manager was pointed at the root page open state");
-    check(registered_functions + registered_int_functions == 7,
-          "seven script callbacks are registered");
+    check(registered_functions + registered_int_functions == 8,
+          "eight script callbacks are registered");
 
     /* 5. The registered script callbacks reach the same dispatch. */
     GuestFn set_toggle = find_thunk("IGI_RM_SetToggle");

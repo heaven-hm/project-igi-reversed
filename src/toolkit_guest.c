@@ -160,11 +160,6 @@ int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
            Guest_MemoryReadF64(human + 0x30u, z);
 }
 
-int Guest_HumanDamage(uint32_t human, float *damage)
-{
-    return Guest_MemoryReadF32(human + 0x254u, damage);
-}
-
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state)
 {
     return Guest_MemoryReadU32(manager + 0x20u, screen) &&
@@ -191,16 +186,6 @@ uint32_t Guest_GameRoot(void)
 const char *Guest_MenuFontName(int list_font)
 {
     return list_font ? string_font1_fnt_0053b574 : string_font3_fnt_0053b55c;
-}
-
-const char *Guest_ConfigScriptPath(void)
-{
-    return (const char *)string_LOCAL_config_qsc_005362f4;
-}
-
-uint32_t Guest_ConfigScriptAddress(void)
-{
-    return (uint32_t)((const uint8_t *)string_LOCAL_config_qsc_005362f4 - g_mem);
 }
 
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size)
