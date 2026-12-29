@@ -240,6 +240,16 @@ uint8_t Human_IsDead(int32_t humanAddress)
 
 ---
 
+## 🎮 Reversed Mods
+
+Writing the game as C11 natives like this unlocks inbuilt mods, new features and bug fixes — this is the future of the repository.
+
+![Reversed Mods page](docs/reversed-mods-page.png)
+
+Try it out on the [`reversed-mods` branch](https://github.com/heaven-hm/project-igi-reversed/tree/reversed-mods) or pick a build from the [mods releases page](https://github.com/heaven-hm/project-igi-reversed/releases).
+
+---
+
 ## ⚙️ How the Runtime Works
 
 | Step | What Happens                                                                                              |
