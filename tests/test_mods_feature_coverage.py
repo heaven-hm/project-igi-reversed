@@ -7,6 +7,7 @@ recovered C gate the game body reads:
 
 * God Mode        -> ``igi_god_mode()``
 * Unlimited Ammo  -> ``igi_unlimited_ammo()``
+* Anaconda Ammo   -> ``igi_anaconda_ammo_fix()``
 * Slow Motion     -> ``igi_slow_ms()``
 * Teleport X/Y/Z  -> per-axis input text and ``igi_teleport_take()``
 * Weapon Spawn    -> ``toolkit_cheat_weapon_pending()`` / ``toolkit_cheat_weapon_take()``
@@ -155,7 +156,7 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                        ToolkitMenuScreen *console_screen)
 {
     static const char *const root_labels[] = {
-        "Health", "Ammo", "Magz", "Slow Motion", "Teleport",
+        "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
@@ -163,8 +164,8 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 15, "root page has fifteen rows");
-    for (int index = 0; index < 15; index++) {
+    check(root->row_count == 16, "root page has sixteen rows");
+    for (int index = 0; index < 16; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);
@@ -210,6 +211,13 @@ static void check_ammo(ToolkitMenuScreen *root)
           "Magz row enables the igi_magz_unlimited gate");
     check(click_named(root, "Magz") == 1 && igi_magz_unlimited() == 0,
           "Magz row disables the igi_magz_unlimited gate");
+    check(igi_anaconda_ammo_fix() == 0, "the Anaconda ammo fix starts off");
+    check(click_named(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 1,
+          "Anaconda Ammo row enables the igi_anaconda_ammo_fix gate");
+    check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_ANACONDA) == 1,
+          "Anaconda Ammo toggle shows on");
+    check(click_named(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 0,
+          "Anaconda Ammo row disables the igi_anaconda_ammo_fix gate");
 }
 
 static void check_slow(ToolkitMenuScreen *root)
@@ -285,6 +293,7 @@ static void check_reset(ToolkitMenuScreen *root)
     double x = 0.0, y = 0.0, z = 0.0;
     check(click_named(root, "Health") == 1, "Health on before reset");
     check(click_named(root, "Ammo") == 1, "Ammo on before reset");
+    check(click_named(root, "Anaconda Ammo") == 1, "Anaconda Ammo on before reset");
     check(toolkit_menu_set_slow_percent(75) == 75, "Slow Motion 75% before reset");
     check(toolkit_menu_set_teleport_axis_text(0, "1") == 1 &&
               toolkit_menu_set_teleport_axis_text(1, "2") == 1 &&
@@ -294,13 +303,14 @@ static void check_reset(ToolkitMenuScreen *root)
     check(click_named(root, "Add Weapon") == 1, "Add Weapon armed before reset");
     check(click_named(root, "Reset All") == 1, "Reset All row runs");
     check(igi_god_mode() == 0 && igi_unlimited_ammo() == 0 &&
-              igi_slow_ms(1000u) == 1000u,
+              igi_anaconda_ammo_fix() == 0 && igi_slow_ms(1000u) == 1000u,
           "Reset All clears the toggles and slow motion");
     check(toolkit_cheat_weapon_pending() == 0, "Reset All clears the weapon grant");
     check(igi_teleport_take(&x, &y, &z) == 0, "Reset All clears the teleport request");
     check(click_named(root, "Teleport") == 0, "Reset All clears the teleport target");
     check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_GOD) == 0 &&
-              toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_AMMO) == 0,
+              toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_AMMO) == 0 &&
+              toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_ANACONDA) == 0,
           "Reset All clears the menu toggle widgets");
 }
 

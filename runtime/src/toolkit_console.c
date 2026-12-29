@@ -171,7 +171,7 @@ static void toolkit_console_help(void)
                    "toolkit-console: set <name> <value> | get <name>");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
-                   "magz on|off | slow <percent> | reset | status | "
+                   "magz on|off | anaconda on|off | slow <percent> | reset | status | "
                    "teleport <x> <y> <z> | weapon <id> [amount] | "
                    "warn <text> | error <text> | spawn (stub) | help");
 }
@@ -299,10 +299,12 @@ static int toolkit_console_toggle(const char *text)
 static int toolkit_console_state(void)
 {
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: status health=%d ammo=%d magz=%d slow=%d%% teleport=%d weapon=%d",
+                   "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
+                   "slow=%d%% teleport=%d weapon=%d",
                    toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
-                   toolkit_cheat_magz_enabled(), toolkit_cheat_slow_percent(),
-                   toolkit_cheat_teleport_pending(), toolkit_cheat_weapon_pending());
+                   toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
+                   toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
+                   toolkit_cheat_weapon_pending());
     return 0;
 }
 
@@ -437,6 +439,10 @@ int toolkit_console_execute(const char *line)
     if (toolkit_console_ieq(command, "magz"))
         return toolkit_console_toggle_mod(token_count, tokens, "magz", toolkit_cheat_magz,
                                           toolkit_cheat_magz_enabled);
+    if (toolkit_console_ieq(command, "anaconda"))
+        return toolkit_console_toggle_mod(token_count, tokens, "anaconda",
+                                          toolkit_cheat_anaconda,
+                                          toolkit_cheat_anaconda_enabled);
     if (toolkit_console_ieq(command, "slow"))
         return toolkit_console_slow(token_count, tokens);
     if (toolkit_console_ieq(command, "status"))

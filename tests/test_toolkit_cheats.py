@@ -238,6 +238,8 @@ int main(void)
     check(toolkit_console_execute("health on") == 0 && toolkit_cheat_god_enabled(), "health on");
     check(toolkit_console_execute("health off") == 0 && !toolkit_cheat_god_enabled(), "health off");
     check(toolkit_console_execute("ammo on") == 0 && toolkit_cheat_ammo_enabled(), "ammo on");
+    check(toolkit_console_execute("anaconda on") == 0 && toolkit_cheat_anaconda_enabled(),
+          "anaconda on");
     check(toolkit_console_execute("slow 25") == 0 && toolkit_cheat_slow_percent() == 25, "slow 25");
     check(toolkit_console_execute("slow off") == 0 && toolkit_cheat_slow_percent() == 100, "slow off");
     check(toolkit_console_execute("slow 0") == -1, "slow below range fails");
@@ -248,9 +250,12 @@ int main(void)
     check(toolkit_console_execute("slow 50") == 0 && toolkit_cheat_slow_percent() == 50,
           "slow motion set from the console");
     check(toolkit_console_execute("reset") == 0 && toolkit_cheat_slow_percent() == 100 &&
-              !toolkit_cheat_god_enabled() && !toolkit_cheat_ammo_enabled(),
+              !toolkit_cheat_god_enabled() && !toolkit_cheat_ammo_enabled() &&
+              !toolkit_cheat_anaconda_enabled(),
           "reset restores every mod to stock");
-    check(strstr(console_output, "status health=0 ammo=1 magz=0 slow=100% teleport=0 weapon=1") != NULL, "cheat status line");
+    check(strstr(console_output,
+                 "status health=0 ammo=1 magz=0 anaconda=1 slow=100% teleport=0 weapon=1") != NULL,
+          "cheat status line");
 
     free(g_mem);
     if (failures) {

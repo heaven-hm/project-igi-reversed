@@ -290,6 +290,14 @@ extern int toolkit_cheat_magz_enabled(void) IGI_GATE_WEAK;
 static inline int igi_magz_unlimited(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_magz_enabled) && toolkit_cheat_magz_enabled();
 }
+extern int toolkit_cheat_anaconda_enabled(void) IGI_GATE_WEAK;
+/* Colt Anaconda ammo-pool fix: 1 when the Anaconda should use the .44 magnum
+ * pool instead of the pool its retail weapon record shares with the Desert
+ * Eagle. */
+static inline int igi_anaconda_ammo_fix(void) {
+    return IGI_GATE_PRESENT(toolkit_cheat_anaconda_enabled) &&
+           toolkit_cheat_anaconda_enabled();
+}
 extern int toolkit_cheat_teleport_take(double *x, double *y, double *z) IGI_GATE_WEAK;
 static inline int igi_god_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_god_enabled) && toolkit_cheat_god_enabled();

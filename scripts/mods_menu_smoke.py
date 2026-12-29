@@ -14,13 +14,14 @@ The walk, in order, with the log marker each step must leave behind:
 
 * Health row            -> ``toolkit-cheat: health on``
 * Unlimited Ammo row     -> ``toolkit-cheat: ammo on``
+* Anaconda Ammo row      -> ``toolkit-cheat: anaconda on``
 * Slow Motion strip      -> ten Left presses step 100% down to 50%
   (``toolkit-cheat: slow motion 50%``)
 * Teleport X/Y/Z rows    -> ``toolkit-cheat: teleport to 12.50 -3.00 7.25 armed``
   (each axis is typed into its InputBox before the Teleport action row runs)
 * Add Weapon row       -> ``toolkit-cheat: weapon 1 (+100) armed``
 * Reset All row          -> confirmed by the console ``status`` line
-  ``toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0``
+  ``toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0``
 * Debug Overlay row      -> ``toolkit-menu: screen <overlay> requested`` and
   its Back row returns to the root screen
 * Console row + ``status`` and ``frobnicate`` -> one console frame per command
@@ -159,6 +160,8 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.35)                    # Magz
     _focus_step(plan, "down", 1)
+    _key(plan, "right", wait=0.35)                    # Anaconda Ammo
+    _focus_step(plan, "down", 1)
     for _ in range(10):
         _key(plan, "left", wait=0.2)                  # Slow Motion strip: 100% -> 50%
     _focus_step(plan, "down", 1)                      # Teleport (skip for now)
@@ -194,9 +197,9 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 14).
+    # Reopen through F8 and leave the menu with the Resume row (row 15).
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 15)
+    _focus_step(plan, "down", 16)
     _key(plan, "return", wait=1.5)
 
     # `~` opens the console directly for a second console command.
@@ -219,7 +222,8 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         rf"toolkit-menu: screen {console_id} requested", log_text))
     closed_count = len(re.findall(r"toolkit-menu: closed", log_text))
     state_lines = len(re.findall(
-        r"toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0", log_text))
+        r"toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
+        log_text))
     capture_writes = re.findall(r"toolkit-capture: wrote (\S+) \((\d+)x(\d+)\)", log_text)
     checks = {
         "screen_ids_logged": ids is not None,
@@ -230,6 +234,8 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "unlimited_ammo_on": re.search(r"toolkit-cheat: ammo on", log_text) is not None,
         "magz_row": re.search(r"toolkit-menu: Magz: ON", log_text) is not None,
         "magz_on": re.search(r"toolkit-cheat: magz on", log_text) is not None,
+        "anaconda_row": re.search(r"toolkit-menu: Anaconda Ammo: ON", log_text) is not None,
+        "anaconda_on": re.search(r"toolkit-cheat: anaconda on", log_text) is not None,
         "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
         "console_frame_ok": re.search(

@@ -193,6 +193,8 @@ int toolkit_menu_toggle_value(int toggle_id)
         return toolkit_cheat_slow_percent() < 100 ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_MAGZ:
         return toolkit_cheat_magz_enabled() ? 1 : 0;
+    case TOOLKIT_MENU_TOGGLE_ANACONDA:
+        return toolkit_cheat_anaconda_enabled() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         return toolkit_menu_overlay_active() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
@@ -213,6 +215,8 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
         return "Slow Motion";
     case TOOLKIT_MENU_TOGGLE_MAGZ:
         return "Magz";
+    case TOOLKIT_MENU_TOGGLE_ANACONDA:
+        return "Anaconda Ammo";
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         return "Debug Overlay";
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
@@ -236,6 +240,9 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled)
         break;
     case TOOLKIT_MENU_TOGGLE_MAGZ:
         toolkit_cheat_magz(enabled ? 1 : 0);
+        break;
+    case TOOLKIT_MENU_TOGGLE_ANACONDA:
+        toolkit_cheat_anaconda(enabled ? 1 : 0);
         break;
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         if (toolkit_menu_overlay_active() != (enabled ? 1 : 0))
@@ -512,6 +519,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Health", TOOLKIT_MENU_TOGGLE_HEALTH);
         toolkit_menu_add_toggle(root, "Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
         toolkit_menu_add_toggle(root, "Magz", TOOLKIT_MENU_TOGGLE_MAGZ);
+        toolkit_menu_add_toggle(root, "Anaconda Ammo", TOOLKIT_MENU_TOGGLE_ANACONDA);
         toolkit_menu_add_strip(root, "Slow Motion", TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);

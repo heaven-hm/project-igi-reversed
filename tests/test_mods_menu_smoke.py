@@ -25,6 +25,8 @@ FULL_LOG = """\
 [ 22.801] toolkit-menu: Ammo: ON
 [ 23.000] toolkit-menu: Magz: ON
 [ 23.001] toolkit-cheat: magz on
+[ 23.050] toolkit-menu: Anaconda Ammo: ON
+[ 23.051] toolkit-cheat: anaconda on
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
 [ 23.600] toolkit-menu: teleport X set
@@ -41,11 +43,11 @@ FULL_LOG = """\
 [ 25.401] toolkit-menu: Debug Overlay: ON
 [ 25.800] toolkit-menu: Console opened
 [ 25.900] toolkit-menu: screen 2000 requested
-[ 25.950] toolkit-menu: console frame 0 "> status OK health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0"
+[ 25.950] toolkit-menu: console frame 0 "> status OK health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0"
 [ 26.100] toolkit-menu: console frame 1 "> frobnicate FAILED unknown command '"
 [ 26.400] toolkit-capture: wrote captures/toolkit_000200.png (1280x720)
 [ 26.500] toolkit-menu: screen 2039 requested
-[ 26.900] toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0
+[ 26.900] toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0
 [ 27.200] toolkit-menu: Resume
 [ 27.201] toolkit-menu: closed
 [ 27.900] toolkit-menu: screen 2000 requested
@@ -53,7 +55,7 @@ FULL_LOG = """\
 [ 26.900] [input] t=26900 key+29
 [ 29.300] toolkit-menu: open screen 2039
 [ 29.300] toolkit-menu: screen 2039 requested
-[ 30.000] toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0
+[ 30.000] toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0
 [ 30.500] toolkit-menu: closed
 """
 
@@ -75,9 +77,9 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("health on" in line for line in good["samples"]["cheat"])
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
-    for marker in ("health on", "ammo on", "magz on", "slow motion 50%",
+    for marker in ("health on", "ammo on", "magz on", "anaconda on", "slow motion 50%",
                    "teleport to 12.50 -3.00 7.25 armed", "weapon 2 (+250) armed",
-                   "status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0",
+                   "status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
                    "> status OK ",
                    "> frobnicate FAILED",

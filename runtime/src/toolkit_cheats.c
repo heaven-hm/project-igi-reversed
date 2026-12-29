@@ -9,6 +9,7 @@
 static int toolkit_god_mode;
 static int toolkit_ammo_cheat;
 static int toolkit_magz_cheat;
+static int toolkit_anaconda_ammo_fix;
 
 static int toolkit_teleport_armed;
 static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
@@ -24,6 +25,7 @@ void toolkit_cheats_reset(void)
     toolkit_god_mode = 0;
     toolkit_ammo_cheat = 0;
     toolkit_magz_cheat = 0;
+    toolkit_anaconda_ammo_fix = 0;
     toolkit_teleport_armed = 0;
     toolkit_slow_percent = 100;
     toolkit_weapon_armed = 0;
@@ -71,6 +73,22 @@ int toolkit_cheat_magz(int enabled)
 int toolkit_cheat_magz_enabled(void)
 {
     return toolkit_magz_cheat;
+}
+
+int toolkit_cheat_anaconda(int enabled)
+{
+    /* The Anaconda pool selection lives in Gun_ParamChangedHandler (src/weapon):
+     * the Colt Anaconda resolves its ammo type by the .44 magnum calibre
+     * instead of the retail .357 record it shares with the Desert Eagle. */
+    toolkit_anaconda_ammo_fix = enabled != 0;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: anaconda %s",
+                   toolkit_anaconda_ammo_fix ? "on" : "off");
+    return toolkit_anaconda_ammo_fix;
+}
+
+int toolkit_cheat_anaconda_enabled(void)
+{
+    return toolkit_anaconda_ammo_fix;
 }
 
 int toolkit_cheat_teleport(double x, double y, double z)

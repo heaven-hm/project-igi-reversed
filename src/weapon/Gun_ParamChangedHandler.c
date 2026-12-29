@@ -34,6 +34,19 @@ void Gun_ParamChangedHandler(Gun * gun)
     return;
   }
   byCaliber = AmmoType_FindByCaliber((int)(*((uint32_t *)igi_ptr((uintptr_t)((find + 0x63c))))));
+  /* Reversed Mods: Anaconda Ammo.  The retail weapon record gives the Colt
+   * Anaconda the same calibre as the Desert Eagle (357), so both resolve to
+   * one ammo pool.  With the gate on, the Anaconda resolves its pool by the
+   * .44 magnum calibre (44) instead; with the gate off the retail lookup is
+   * unchanged. */
+  if (igi_anaconda_ammo_fix()) {
+    const char *weaponName = (const char *)igi_ptr((uintptr_t)(find + 0x110));
+    if (weaponName != NULL && strcmp(weaponName, "Colt Anaconda") == 0) {
+      AmmoType *magnumAmmo = AmmoType_FindByCaliber(44);
+      if (magnumAmmo != (AmmoType *)0)
+        byCaliber = (uint32_t)igi_guest_addr((const void *)magnumAmmo);
+    }
+  }
   *((uint32_t *)igi_ptr((uintptr_t)((group + 300)))) = byCaliber;
   find = VirModel_Find((const char *)(uintptr_t)(find + 0x61c));
   if (find != 0) {
