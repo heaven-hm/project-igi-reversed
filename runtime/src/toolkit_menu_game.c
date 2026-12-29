@@ -1052,6 +1052,36 @@ static void toolkit_menu_pick_widget_ids(void)
     }
 }
 
+typedef struct ToolkitMenuStringNode {
+    char key[0x40];
+    char text[0x44];
+    uint32_t next;
+} ToolkitMenuStringNode;
+
+static void toolkit_menu_register_string(uint32_t manager, const char *label)
+{
+    if (!manager || !label || !*label)
+        return;
+    uint32_t node_address = toolkit_menu_pool_alloc((uint32_t)sizeof(ToolkitMenuStringNode));
+    if (!node_address)
+        return;
+    ToolkitMenuStringNode *node = (ToolkitMenuStringNode *)igi_ptr((uintptr_t)node_address);
+    snprintf(node->key, sizeof node->key, "RM:%s", label);
+    snprintf(node->text, sizeof node->text, "%s", label);
+    ToolkitMenuManagerView *view = toolkit_menu_manager_view(manager);
+    node->next = view->string_list;
+    view->string_list = node_address;
+}
+
+static void toolkit_menu_register_strings(uint32_t manager, const ToolkitMenuScreen *screen)
+{
+    if (!screen)
+        return;
+    toolkit_menu_register_string(manager, screen->title);
+    for (int index = 0; index < screen->row_count; index++)
+        toolkit_menu_register_string(manager, screen->rows[index].label);
+}
+
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
     toolkit_menu_pick_screen_ids();
@@ -1083,6 +1113,11 @@ static int toolkit_menu_ensure_script(uint32_t manager)
                        "toolkit-menu: Task_New created no screen task for %d",
                        toolkit_menu_root_screen_id());
         return 0;
+    }
+    for (int index = 0; index < 3; index++) {
+        ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[index]);
+        if (screen)
+            toolkit_menu_register_strings(manager, screen);
     }
     toolkit_menu_bound_manager = manager;
     toolkit_menu_script_ready = 1;
@@ -1235,8 +1270,10 @@ void toolkit_menu_tick(void)
             /* Open from idle; switch from one of our own active pages through
              * the in-menu transition.  During a cutscene the manager sits in a
              * state that does not tick, so keep the request pending. */
+            if (manager_state == 2u && !ours)
+                toolkit_menu_leave(toolkit_menu_screen_of_manager(manager), 9);
             if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ||
-                (manager_state == 2u && ours)) {
+                (manager_state == 2u && ours) || manager_state == 2u) {
                 if (!toolkit_menu_ensure_script(manager))
                     return;
                 int screen_id = toolkit_menu_resolve_screen_id(toolkit_menu_pending_screen);
@@ -1248,6 +1285,7 @@ void toolkit_menu_tick(void)
                                  ? toolkit_menu_request(screen_id)
                                  : toolkit_menu_switch_screen(screen_id);
                 if (opened) {
+                    MenuManager_DisableInput((MenuManager *)(uintptr_t)manager);
                     toolkit_menu_driving = 1;
                     toolkit_menu_drive_at = 0;
                     toolkit_menu_set_game_paused(1);
@@ -1261,8 +1299,10 @@ void toolkit_menu_tick(void)
         }
         if (toolkit_menu_pending_close && manager) {
             toolkit_menu_pending_close = 0;
-            if (toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9))
+            if (toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9)) {
+                MenuManager_EnableInput((MenuManager *)(uintptr_t)manager);
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: closed");
+            }
         }
     }
     if (toolkit_menu_driving && toolkit_menu_bound_manager) {

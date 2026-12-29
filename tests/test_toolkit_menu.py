@@ -255,6 +255,8 @@ uint32_t Mem_Alloc(int32_t size, int32_t align)
 }
 char Game_IsPaused(void) { return 0; }
 void Game_SetPaused(char paused) { (void)paused; }
+void MenuManager_DisableInput(void *manager) { (void)manager; }
+void MenuManager_EnableInput(void *manager) { (void)manager; }
 
 static int failures;
 
