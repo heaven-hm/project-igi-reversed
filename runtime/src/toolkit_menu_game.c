@@ -950,6 +950,29 @@ static void toolkit_menu_dump_tree(uint32_t task, int depth, const char *tag)
     }
 }
 
+static void toolkit_menu_register_string(uint32_t manager, const char *label)
+{
+    if (!manager || !label || !*label)
+        return;
+    uint32_t node = toolkit_menu_pool_alloc(0x88u);
+    if (!node || !toolkit_menu_guest_ok(manager + 0x260u, 4u))
+        return;
+    snprintf((char *)(g_mem + node), 0x40u, "RM:%s", label);
+    snprintf((char *)(g_mem + node + 0x40u), 0x44u, "%s", label);
+    uint32_t previous = toolkit_menu_guest_u32(manager + 0x260u);
+    memcpy(g_mem + node + 0x84u, &previous, 4u);
+    memcpy(g_mem + manager + 0x260u, &node, 4u);
+}
+
+static void toolkit_menu_register_strings(uint32_t manager, const ToolkitMenuScreen *screen)
+{
+    if (!screen)
+        return;
+    toolkit_menu_register_string(manager, screen->title);
+    for (int index = 0; index < screen->row_count; index++)
+        toolkit_menu_register_string(manager, screen->rows[index].label);
+}
+
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
     toolkit_menu_pick_screen_ids();
@@ -980,6 +1003,11 @@ static int toolkit_menu_ensure_script(uint32_t manager)
                        "toolkit-menu: Task_New created no screen task for %d",
                        toolkit_menu_root_screen_id());
         return 0;
+    }
+    for (int index = 0; index < 3; index++) {
+        ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[index]);
+        if (screen)
+            toolkit_menu_register_strings(manager, screen);
     }
     toolkit_menu_bound_manager = manager;
     toolkit_menu_script_ready = 1;
@@ -1105,8 +1133,10 @@ void toolkit_menu_tick(void)
             /* Open from idle; switch from one of our own active pages through
              * the in-menu transition.  During a cutscene the manager sits in a
              * state that does not tick, so keep the request pending. */
+            if (manager_state == 2u && !ours)
+                toolkit_menu_leave(toolkit_menu_screen_of_manager(manager), 9);
             if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ||
-                (manager_state == 2u && ours)) {
+                (manager_state == 2u && ours) || manager_state == 2u) {
                 int screen_id = toolkit_menu_pending_screen;
                 toolkit_menu_pending_screen = 0;
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: open screen %d",
@@ -1118,6 +1148,8 @@ void toolkit_menu_tick(void)
                                  ? toolkit_menu_request(screen_id)
                                  : toolkit_menu_switch_screen(screen_id);
                 if (opened) {
+                    Game_SetPaused(1);
+                    MenuManager_DisableInput((MenuManager *)(uintptr_t)manager);
                     toolkit_menu_driving = 1;
                     toolkit_menu_drive_at = 0;
                     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
@@ -1132,8 +1164,11 @@ void toolkit_menu_tick(void)
         }
         if (toolkit_menu_pending_close && manager) {
             toolkit_menu_pending_close = 0;
-            if (toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9))
+            if (toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9)) {
+                Game_SetPaused(0);
+                MenuManager_EnableInput((MenuManager *)(uintptr_t)manager);
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: closed");
+            }
         }
     }
     if (toolkit_menu_driving && toolkit_menu_bound_manager) {
