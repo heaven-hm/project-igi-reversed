@@ -28,6 +28,33 @@ HARNESS_SOURCE = r"""
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 
+#define TEST_TASK_COUNT_ADDRESS 0x00567C58u
+#define TEST_HUMAN_POSITION_X 0x20u
+#define TEST_HUMAN_POSITION_Y 0x28u
+#define TEST_HUMAN_POSITION_Z 0x30u
+#define TEST_HUMAN_STATE 0x2FCu
+#define TEST_HUMAN_BODY 0x33Du
+
+int Task_GetCount(void)
+{
+    return (int)RD32(TEST_TASK_COUNT_ADDRESS);
+}
+
+int Human_GetState(void *human)
+{
+    return (int)RD32((uint32_t)(uintptr_t)human + TEST_HUMAN_STATE);
+}
+
+char Human_IsCrouching(void *human)
+{
+    return (char)g_mem[(uint32_t)(uintptr_t)human + TEST_HUMAN_BODY];
+}
+
+void *Game_Get(void)
+{
+    return NULL;
+}
+
 void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
 {
     (void)cat;
@@ -137,12 +164,12 @@ int main(void)
     uint32_t state = 0x30u;
     uint8_t body = 1u;
     uint32_t task_count = 77u;
-    memcpy(g_mem + entity + TOOLKIT_HUMAN_POSITION_X, &position[0], 8);
-    memcpy(g_mem + entity + TOOLKIT_HUMAN_POSITION_Y, &position[1], 8);
-    memcpy(g_mem + entity + TOOLKIT_HUMAN_POSITION_Z, &position[2], 8);
-    memcpy(g_mem + entity + TOOLKIT_HUMAN_STATE, &state, 4);
-    memcpy(g_mem + entity + TOOLKIT_HUMAN_BODY, &body, 1);
-    memcpy(g_mem + TOOLKIT_TASK_COUNT_ADDRESS, &task_count, 4);
+    memcpy(g_mem + entity + TEST_HUMAN_POSITION_X, &position[0], 8);
+    memcpy(g_mem + entity + TEST_HUMAN_POSITION_Y, &position[1], 8);
+    memcpy(g_mem + entity + TEST_HUMAN_POSITION_Z, &position[2], 8);
+    memcpy(g_mem + entity + TEST_HUMAN_STATE, &state, 4);
+    memcpy(g_mem + entity + TEST_HUMAN_BODY, &body, 1);
+    memcpy(g_mem + TEST_TASK_COUNT_ADDRESS, &task_count, 4);
 
     toolkit_init();
     toolkit_overlay_note_player(entity, "fall");
@@ -186,6 +213,7 @@ def test_toolkit_overlay_state_format_and_gather(tmp_path: Path) -> None:
         [
             "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
             str(ROOT / "runtime" / "src" / "toolkit.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

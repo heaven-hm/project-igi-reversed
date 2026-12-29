@@ -68,6 +68,50 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 static Ctx fake_context;
 static uint32_t scratch_next = 0x00400000u;
 
+int Task_GetCount(void)
+{
+    return (int)RD32(0x00567C58u);
+}
+
+int Human_GetState(void *human)
+{
+    (void)human;
+    return 0;
+}
+
+char Human_IsCrouching(void *human)
+{
+    (void)human;
+    return 0;
+}
+
+void *Game_Get(void)
+{
+    return (void *)(uintptr_t)RD32(0x0057BABCu);
+}
+
+char Game_IsPaused(void)
+{
+    return 0;
+}
+
+void MenuManager_Run(void *menu_manager)
+{
+    (void)menu_manager;
+}
+
+uint32_t Mem_Alloc(int32_t size, int32_t align)
+{
+    return scratch_alloc_permanent((uint32_t)size, (uint32_t)align);
+}
+
+void MenuScreen_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BC04u); }
+void MenuFrame_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BC10u); }
+void MenuText_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBF4u); }
+void ToggleBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBD0u); }
+void ListBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBDCu); }
+void InputBox_GetParams(void *data, void **out) { (void)data; *(uint32_t *)out = RD32(0x0057BBC4u); }
+
 Ctx *rt_current_ctx(void)
 {
     return &fake_context;
@@ -95,7 +139,24 @@ uint32_t scratch_strdup_permanent(const char *text)
 
 uint32_t src_symbol_address(const char *function_name)
 {
-    (void)function_name;
+    if (strcmp(function_name, "Task_NewHead") == 0)
+        return 0x004013B0u;
+    if (strcmp(function_name, "Script_RegisterFunction") == 0)
+        return 0x004B8890u;
+    if (strcmp(function_name, "Script_RegisterIntFunction") == 0)
+        return 0x004B88C0u;
+    if (strcmp(function_name, "Mem_Alloc") == 0)
+        return 0x004B0C60u;
+    if (strcmp(function_name, "VarString_Bind") == 0)
+        return 0x004F1400u;
+    if (strcmp(function_name, "InputBox_Activate") == 0)
+        return 0x0041DB30u;
+    if (strcmp(function_name, "MenuManager_Run") == 0)
+        return 0x00418080u;
+    if (strcmp(function_name, "Game_IsPaused") == 0)
+        return 0x00416D50u;
+    if (strcmp(function_name, "Game_SetPaused") == 0)
+        return 0x00416D60u;
     return 0;
 }
 
@@ -232,7 +293,6 @@ void Level_SetTaskId(int task_id, void *task)
 void VarString_Init(void *var_string) { (void)var_string; }
 void VarString_Bind(void *var_string, void *task) { (void)var_string; (void)task; }
 void InputBox_Activate(void *input_box) { (void)input_box; }
-void *Game_Get(void) { return (void *)(g_mem + 0x00270000u); }
 void Game_SetPaused(char paused) { (void)paused; }
 void MenuManager_DisableInput(void *manager) { (void)manager; }
 void MenuManager_EnableInput(void *manager) { (void)manager; }
@@ -504,7 +564,7 @@ int main(int argc, char **argv)
           "leave wrapper passes the in-game screen and idle reason to MenuManager_LeaveMenus");
 
     /* 7. Dynamic lists: overlay lines and console scrollback. */
-    WR32(TOOLKIT_TASK_COUNT_ADDRESS, 77u);
+    WR32(0x00567C58u, 77u);
     toolkit_menu_set_frame_rate(60.0);
     collected_count = 0;
     int overlay_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_OVERLAY, collect_line, NULL);
@@ -560,6 +620,7 @@ def test_toolkit_menu_model_and_bridge(tmp_path: Path) -> None:
             str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
             str(ROOT / "runtime" / "src" / "toolkit_console.c"),
             str(ROOT / "runtime" / "src" / "toolkit.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

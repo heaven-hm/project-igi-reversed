@@ -7,11 +7,9 @@
  *
  * The overlay shows values the runtime already observes, never new ones:
  *   - the frame rate the renderer already measures;
- *   - the HumanPlayer entity the player diagnostic hooks see (position at
- *     human + 0x20/0x28/0x30, state machine state at human + 0x2FC and body
- *     stance at human + 0x33D, the same fields runtime/src/diag.c reads);
- *   - the task count at 0x00567C58, the value the recovered Task_GetCount
- *     returns;
+ *   - the HumanPlayer entity the player diagnostic hooks see, read through the
+ *     recovered Human field accessors in src/;
+ *   - the task count the recovered Task_GetCount native returns;
  *   - the recovered-native call ticker kept by rt_native_method_enter.
  */
 #ifndef IGI_TOOLKIT_H
@@ -32,22 +30,15 @@ typedef struct ToolkitOverlayFrame {
     double player_x;                        /* world units (guest 1/4096 fixed point) */
     double player_y;
     double player_z;
-    uint32_t player_state;                  /* HumanPlayer state machine state (human + 0x2FC) */
-    unsigned player_body;                   /* body stance flag (human + 0x33D) */
+    uint32_t player_state;                  /* HumanPlayer state machine state */
+    unsigned player_body;                   /* body stance flag */
     char player_mode[16];                   /* last observed locomotion mode ("run", "fall", ...) */
-    int task_count;                         /* gTaskCount at 0x00567C58 */
+    int task_count;                         /* Task_GetCount result */
     uint64_t native_calls;                  /* recovered-native calls since start */
     unsigned native_calls_per_second;       /* calls in the last measured second */
     char last_native[32];                   /* most recently entered native */
 } ToolkitOverlayFrame;
 
-/* Runtime facts the overlay draws from. */
-#define TOOLKIT_TASK_COUNT_ADDRESS 0x00567C58u
-#define TOOLKIT_HUMAN_POSITION_X 0x20u
-#define TOOLKIT_HUMAN_POSITION_Y 0x28u
-#define TOOLKIT_HUMAN_POSITION_Z 0x30u
-#define TOOLKIT_HUMAN_STATE 0x2FCu
-#define TOOLKIT_HUMAN_BODY 0x33Du
 /* The guest stores world positions in 1/4096 units; Debug_printf prints them
  * scaled by this factor (HumanPlayer_Update @ 0x004109A0). */
 #define TOOLKIT_POSITION_SCALE (1.0 / 4096.0)
@@ -79,8 +70,8 @@ uint64_t toolkit_native_call_count(void);
  * the glyphs the renderer draws).  Returns the number of lines written. */
 int toolkit_overlay_format(const ToolkitOverlayFrame *frame,
                            char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS]);
-/* Gather the current runtime state (guest memory reads are bounds-checked) and
- * format it.  `fps` is the renderer's measured frame rate. */
+/* Gather the current runtime state through the recovered accessors in src/
+ * and format it.  `fps` is the renderer's measured frame rate. */
 int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS]);
 
 /* ---- screenshot capture -------------------------------------------------- *

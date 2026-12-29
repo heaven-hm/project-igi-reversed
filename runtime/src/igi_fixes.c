@@ -5,10 +5,25 @@
 #include "runtime.h"
 #include "tick_rate.h"
 #include "tick_test.h"
+#include "../../src/core/core.h"
+#include "../../src/config/config.h"
+#include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+
+static uint32_t fix_read_u32(uint32_t address)
+{
+    uint32_t value = 0u;
+    Guest_MemoryReadU32(address, &value);
+    return value;
+}
+
+static void fix_write_u32(uint32_t address, uint32_t value)
+{
+    Guest_MemoryWriteU32(address, value);
+}
 
 /* ---- cutscene window ------------------------------------------------------
  * During an in-engine cutscene (the mission 1/2 ANYA fly-over briefing and the
@@ -55,7 +70,7 @@ int igi_skip_cutscene_2d(void)
         return 0;
     if (flushing_state != cutscene_window + WINDOW_NODE_OFFSET + NODE_STATE_OFFSET)
         return 0;
-    return RD32(cutscene_window + 0x28u) == WINDOW_STATE_CUTSCENE;
+    return fix_read_u32(cutscene_window + 0x28u) == WINDOW_STATE_CUTSCENE;
 }
 
 void igi_end_frame(void)
@@ -79,9 +94,6 @@ uint32_t igi_ui_state(void)
 #define WINDOW_STATE_ACTIVE 2u
 uint32_t win32_tick_count(void);   /* shim/src/kernel32.c */
 
-#define GAME_SAVE_CONFIG 0x00405BD0u
-#define GAME_CONFIG_PATH 0x005362F4u   /* "LOCAL:config.qsc" */
-
 static void save_config(Ctx *c)
 {
     static uint32_t last_ms;
@@ -89,10 +101,14 @@ static void save_config(Ctx *c)
     if (last_ms && now - last_ms < 2000u)
         return;
     last_ms = now;
-    if (memcmp(g_mem + GAME_CONFIG_PATH, "LOCAL:config.qsc", 17) != 0)
+    const char *path = Guest_ConfigScriptPath();
+    if (!path || strcmp(path, "LOCAL:config.qsc") != 0)
         return;   /* not the expected executable */
-    const uint32_t arg = GAME_CONFIG_PATH;
-    guest_call(c, GAME_SAVE_CONFIG, 1, &arg);
+    uint32_t script_path = Guest_ConfigScriptAddress();
+    uint32_t function_address = src_symbol_address("Config_Write");
+    if (!script_path || !function_address)
+        return;
+    guest_call(c, function_address, 1, &script_path);
 }
 
 /* ---- idle time ------------------------------------------------------------
@@ -109,9 +125,10 @@ static void scheduler_idle(void)
     static uint64_t last_us;
     static uint32_t last_steps, last_renders, last_frame;
     uint64_t now = win32_perf_counter();
-    uint32_t g = RD32(0x00567C8Cu);
-    uint32_t steps = g ? RD32(g + 0x34u) : 0u;
-    uint32_t renders = g ? RD32(g + 0x38u) : 0u;
+    Flow *flow = Flow_Get();
+    uint32_t g = flow ? igi_guest_addr(flow) : 0u;
+    uint32_t steps = g ? fix_read_u32(g + 0x34u) : 0u;
+    uint32_t renders = g ? fix_read_u32(g + 0x38u) : 0u;
     if (last_us && steps == last_steps && g_frame_serial == last_frame)
         g_idle_us += now - last_us;
     else if (last_us && bench_enabled())
@@ -137,9 +154,9 @@ static void loading_screen(uint32_t func, uint32_t sp)
     if (func == 0x0048A440u) {
         start_us = last_us = now;
         done = 0;
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "loading screen: up, %u steps", RD32(sp + 4u));
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "loading screen: up, %u steps", fix_read_u32(sp + 4u));
     } else if (func == 0x0048A620u) {
-        done += RD32(sp + 8u);
+        done += fix_read_u32(sp + 8u);
         if (done > 0u)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "loading screen: step %u after %.2f s (+%.2f s)", done, (double)(now - start_us) / 1e6,
                    (double)(now - last_us) / 1e6);
@@ -171,16 +188,16 @@ static void bench_select_mission(uint32_t window)
     if (hi > 0x03000000u)
         hi = 0x03000000u;
     for (uint32_t a = lo & ~3u; a < hi; a += 4u) {
-        if (RD32(a + 0x44u) != window)
+        if (fix_read_u32(a + 0x44u) != window)
             continue;
-        int32_t x = (int32_t)RD32(a + 0x20u), w = (int32_t)RD32(a + 0x28u), h = (int32_t)RD32(a + 0x2Cu);
+        int32_t x = (int32_t)fix_read_u32(a + 0x20u), w = (int32_t)fix_read_u32(a + 0x28u), h = (int32_t)fix_read_u32(a + 0x2Cu);
         if (x >= 130 && x <= 150 && w >= 150 && w <= 200 && h >= 200) {
-            uint32_t count = RD32(a + 0x1254u);
+            uint32_t count = fix_read_u32(a + 0x1254u);
             if (count && (uint32_t)want <= count) {
                 uint32_t idx = (uint32_t)(want - 1);
-                uint32_t item = RD32(a + 0x54u + idx * 0x48u);
-                WR32(a + 0x129cu, idx);
-                WR32(a + 0x12a0u, item);
+                uint32_t item = fix_read_u32(a + 0x54u + idx * 0x48u);
+                fix_write_u32(a + 0x129cu, idx);
+                fix_write_u32(a + 0x12a0u, item);
                 static uint32_t logged;
                 if (logged != item) {
                     rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "bench: mission list box %08X count %u selected %u (item id %u)", a, count, idx, item);
@@ -207,17 +224,17 @@ static void mission_dump(uint32_t window)
     }
     if (frames++ % 60u != 0u)
         return;
-    uint32_t count = RD32(window + WINDOW_WIDGET_COUNT);
+    uint32_t count = fix_read_u32(window + WINDOW_WIDGET_COUNT);
     rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump] window %08X state %u widgetcount %u focus %u cursor %d,%d | g539560=%d g539564=%d",
-           window, RD32(window + 0x28u), count, RD32(window + WINDOW_FOCUS_INDEX),
-           (int32_t)RD32(window + 0x27CCu + 0xCu), (int32_t)RD32(window + 0x27CCu + 0x10u),
-           (int32_t)RD32(0x00539560u), (int32_t)RD32(0x00539564u));
+           window, fix_read_u32(window + 0x28u), count, fix_read_u32(window + WINDOW_FOCUS_INDEX),
+           (int32_t)fix_read_u32(window + 0x27CCu + 0xCu), (int32_t)fix_read_u32(window + 0x27CCu + 0x10u),
+           (int32_t)fix_read_u32(0x00539560u), (int32_t)fix_read_u32(0x00539564u));
     for (uint32_t i = 0; i < count && i < WIDGET_MAX; i++) {
-        uint32_t w = RD32(window + WINDOW_WIDGETS + i * 4u);
+        uint32_t w = fix_read_u32(window + WINDOW_WIDGETS + i * 4u);
         if (w)
-            rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]  widget[%u] %08X rect %d,%d %dx%d cmd %08X", i, w, (int32_t)RD32(w + WIDGET_X),
-                   (int32_t)RD32(w + WIDGET_Y), (int32_t)RD32(w + WIDGET_W), (int32_t)RD32(w + WIDGET_H),
-                   RD32(w + 0x50u));
+            rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]  widget[%u] %08X rect %d,%d %dx%d cmd %08X", i, w, (int32_t)fix_read_u32(w + WIDGET_X),
+                   (int32_t)fix_read_u32(w + WIDGET_Y), (int32_t)fix_read_u32(w + WIDGET_W), (int32_t)fix_read_u32(w + WIDGET_H),
+                   fix_read_u32(w + 0x50u));
     }
     /* window+0x30 is the screen's root container task (rect 0,0 640x480). Dump its
      * first 0x120 bytes as dwords so its child pointers (one being the
@@ -233,10 +250,10 @@ static void mission_dump(uint32_t window)
     if (hi > 0x03000000u)
         hi = 0x03000000u;
     for (uint32_t a = lo & ~3u; a < hi; a += 4u) {
-        if (RD32(a + 0x44u) != window)
+        if (fix_read_u32(a + 0x44u) != window)
             continue;
-        int32_t x = (int32_t)RD32(a + 0x20u), y = (int32_t)RD32(a + 0x24u);
-        int32_t w = (int32_t)RD32(a + 0x28u), h = (int32_t)RD32(a + 0x2Cu);
+        int32_t x = (int32_t)fix_read_u32(a + 0x20u), y = (int32_t)fix_read_u32(a + 0x24u);
+        int32_t w = (int32_t)fix_read_u32(a + 0x28u), h = (int32_t)fix_read_u32(a + 0x2Cu);
         if (w <= 0 || w >= 640 || h <= 0 || h >= 480)
             continue;
         /* The mission ScrollListBox: a tall list at x~140, h~230 with the vtable's
@@ -244,11 +261,11 @@ static void mission_dump(uint32_t window)
         if (x >= 130 && x <= 150 && w >= 150 && w <= 200 && h >= 200) {
             rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]  SCROLLBOX %08X rect %d,%d %dx%d full dump:", a, x, y, w, h);
             for (uint32_t off = 0u; off < 0x200u; off += 0x10u)
-                rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]   +%03X: %08X %08X %08X %08X", off, RD32(a + off), RD32(a + off + 4u),
-                       RD32(a + off + 8u), RD32(a + off + 0xCu));
-            uint32_t vt = RD32(a);
+                rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]   +%03X: %08X %08X %08X %08X", off, fix_read_u32(a + off), fix_read_u32(a + off + 4u),
+                       fix_read_u32(a + off + 8u), fix_read_u32(a + off + 0xCu));
+            uint32_t vt = fix_read_u32(a);
             for (uint32_t s = 0u; s < 0x40u; s += 4u)
-                rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]   vt+%02X: %08X", s, RD32(vt + s));
+                rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]   vt+%02X: %08X", s, fix_read_u32(vt + s));
             /* IGI_SB_SET=OFF:VAL writes VAL (decimal) to this object+OFF (hex) every
              * dumped frame, to find which field is nActiveID (the preview changes). */
             static int parsed;
@@ -268,7 +285,7 @@ static void mission_dump(uint32_t window)
                 }
             }
             if (set_on) {
-                WR32(a + set_off, (uint32_t)set_val);
+                fix_write_u32(a + set_off, (uint32_t)set_val);
                 rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "[mdump]  SET +%03X = %d", set_off, set_val);
             }
         }
@@ -280,8 +297,8 @@ void rt_probe(Ctx *c, uint32_t func)
     uint32_t sp = c->r[4];
     switch (func) {
     case 0x00418970u: {
-        uint32_t obj = RD32(sp + 4u);
-        uint32_t state = RD32(obj + 0x28u);
+        uint32_t obj = fix_read_u32(sp + 4u);
+        uint32_t state = fix_read_u32(obj + 0x28u);
         if (state == WINDOW_STATE_CUTSCENE)
             cutscene_window = obj;
         if (state == WINDOW_STATE_ACTIVE) {
@@ -305,8 +322,8 @@ void rt_probe(Ctx *c, uint32_t func)
          * at 60). igi.cfg game_hz=N / IGI_GAME_HZ=N replaces the 30 (see
          * runtime/src/tick_rate.c). Updates stay fixed-step, so a rate the CPU
          * can't sustain renders less often. */
-        WR32(sp + 4u, tick_set_rate(RD32(sp), RD32(sp + 4u)));
-        tick_test_set_rate(RD32(sp), RD32(sp + 4u));
+        fix_write_u32(sp + 4u, tick_set_rate(fix_read_u32(sp), fix_read_u32(sp + 4u)));
+        tick_test_set_rate(fix_read_u32(sp), fix_read_u32(sp + 4u));
         break;
     }
     case 0x00402260u:
@@ -318,7 +335,7 @@ void rt_probe(Ctx *c, uint32_t func)
         break;
     case 0x00497860u:
         /* Called from the queue flush (0x49773D) with the node state of each entry. */
-        flushing_state = RD32(sp) == 0x0049773Du ? RD32(sp + 4u) : flushing_state;
+        flushing_state = fix_read_u32(sp) == 0x0049773Du ? fix_read_u32(sp + 4u) : flushing_state;
         break;
     case 0x0048A440u:
     case 0x0048A620u:
@@ -332,6 +349,6 @@ void rt_probe(Ctx *c, uint32_t func)
     if (log_probes < 0)
         log_probes = getenv("IGI_PROBE_LOG") != NULL;
     if (log_probes)
-        rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "probe %08X from %08X args %08X %08X %08X %08X", func, RD32(sp), RD32(sp + 4u), RD32(sp + 8u),
-               RD32(sp + 12u), RD32(sp + 16u));
+        rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "probe %08X from %08X args %08X %08X %08X %08X", func, fix_read_u32(sp), fix_read_u32(sp + 4u), fix_read_u32(sp + 8u),
+               fix_read_u32(sp + 12u), fix_read_u32(sp + 16u));
 }

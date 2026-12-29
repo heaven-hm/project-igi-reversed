@@ -31,6 +31,28 @@ HARNESS_SOURCE = r"""
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 
+int Task_GetCount(void)
+{
+    return 0;
+}
+
+int Human_GetState(void *human)
+{
+    (void)human;
+    return 0;
+}
+
+char Human_IsCrouching(void *human)
+{
+    (void)human;
+    return 0;
+}
+
+void *Game_Get(void)
+{
+    return NULL;
+}
+
 void rt_log_cat(RtLogCat cat, RtLogSev sev, const char *fmt, ...)
 {
     (void)cat;
@@ -149,6 +171,7 @@ def test_toolkit_png_encoder_and_capture_state(tmp_path: Path) -> None:
             "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
             str(ROOT / "runtime" / "src" / "toolkit_png.c"),
             str(ROOT / "runtime" / "src" / "toolkit.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

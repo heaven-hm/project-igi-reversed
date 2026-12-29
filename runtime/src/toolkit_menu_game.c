@@ -20,22 +20,21 @@
 #include "../../src/script/script.h"
 #include "../../src/core/core.h"
 #include "../../src/varstring/varstring.h"
-#include "../../src/globals.h"
+#include "../../src/toolkit_guest.h"
 
 #include <ctype.h>
 #include <stdio.h>
 #include <string.h>
 
-#define TOOLKIT_MENU_MENU_MANAGER_SCREEN_OFFSET 0x20u
-#define TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET 0x28u
 #define TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE 9u
-#define TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET 0x44u
-#define TOOLKIT_MENU_TASK_NEW_ALLOWED 0x0054DD16u
+#define TOOLKIT_MENU_TASK_MANAGER_OFFSET 0x44u
 #define TOOLKIT_MENU_EXPRESSION_POOL 65536u
 #define TOOLKIT_MENU_EXPRESSION_BYTES 40u
 #define TOOLKIT_MENU_ROW_HEIGHT 25
 #define TOOLKIT_MENU_ROW_SPACING 4
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
+#define TOOLKIT_MENU_WIDGET_ID_MIN 2100
+#define TOOLKIT_MENU_WIDGET_ID_MAX 2999
 
 static int toolkit_menu_script_ready;
 static int toolkit_menu_callbacks_registered;
@@ -44,43 +43,35 @@ static int toolkit_menu_pending_screen;
 static int toolkit_menu_pending_close;
 static int toolkit_menu_refresh_widget;
 static int toolkit_menu_last_screen;
-static uint32_t toolkit_menu_tick_since_refresh;
-static uint32_t toolkit_menu_refresh_countdown;
 static int toolkit_menu_driving;
 static uint32_t toolkit_menu_drive_at;
+static uint16_t toolkit_menu_list_box_type;
+static int toolkit_menu_pause_owned;
 
 extern uint32_t win32_tick_count(void);
 
-static int toolkit_menu_guest_ok(uint32_t address, uint32_t length)
+static uint32_t toolkit_menu_guest_string_alloc(const char *text)
 {
-    return g_mem && address >= GUEST_NULL_GUARD && address <= g_guest_mem_size &&
-           length <= g_guest_mem_size - address;
+    const char *value = text ? text : "";
+    uint32_t length = (uint32_t)strlen(value) + 1u;
+    uint32_t address = scratch_alloc_permanent(length, 1);
+    if (!address || !Guest_MemoryWriteString(address, length, value))
+        return 0;
+    return address;
 }
 
-static uint32_t toolkit_menu_guest_u32(uint32_t address)
+static uint32_t toolkit_menu_read_u32(uint32_t address)
 {
-    if (!toolkit_menu_guest_ok(address, 4u))
-        return 0;
-    uint32_t value;
-    memcpy(&value, g_mem + address, sizeof value);
+    uint32_t value = 0u;
+    Guest_MemoryReadU32(address, &value);
     return value;
 }
 
-static uint32_t toolkit_menu_pool_alloc(uint32_t size);
-
-static uint32_t toolkit_menu_guest_block_alloc(void)
+static uint8_t toolkit_menu_read_u8(uint32_t address)
 {
-    return toolkit_menu_pool_alloc(256u);
-}
-
-static uint32_t toolkit_menu_guest_string_alloc(const char *text)
-{
-    size_t length = strlen(text ? text : "") + 1u;
-    uint32_t address = toolkit_menu_pool_alloc((uint32_t)length);
-    if (!address)
-        return 0;
-    snprintf((char *)(g_mem + address), length, "%s", text ? text : "");
-    return address;
+    uint8_t value = 0u;
+    Guest_MemoryReadU8(address, &value);
+    return value;
 }
 
 static int toolkit_menu_script_arg_int(uint32_t script_args, int index)
@@ -95,11 +86,11 @@ static int toolkit_menu_script_arg_string(uint32_t script_args, int index, char 
     out[0] = '\0';
     if (!script_args)
         return 0;
-    uint32_t buffer = toolkit_menu_guest_string_alloc("");
+    uint32_t buffer = scratch_alloc_permanent((uint32_t)size, 1);
     if (!buffer)
         return 0;
     Script_GetArgString((int32_t)script_args, index, buffer, (uint32_t)size);
-    snprintf(out, size, "%s", (const char *)(g_mem + buffer));
+    Guest_MemoryReadString(buffer, out, size);
     return 1;
 }
 
@@ -107,12 +98,7 @@ static int toolkit_menu_script_arg_string(uint32_t script_args, int index, char 
 
 static uint32_t toolkit_menu_live_manager(void)
 {
-    typedef struct ToolkitMenuGameView {
-        uint8_t prefix[0x44];
-        uint32_t root;
-    } ToolkitMenuGameView;
-    ToolkitMenuGameView *game = (ToolkitMenuGameView *)Game_Get();
-    uint32_t root = game ? game->root : 0;
+    uint32_t root = Guest_GameRoot();
     if (!root)
         return 0;
     uint16_t manager_type = MenuManager_GetType();
@@ -126,54 +112,62 @@ static uint32_t toolkit_menu_task_by_id(int task_id)
     return igi_guest_addr(Task_FindById(task_id));
 }
 
+static uint32_t toolkit_menu_call_symbol(const char *name, int argument_count,
+                                         const uint32_t *arguments)
+{
+    uint32_t address = src_symbol_address(name);
+    if (!address)
+        return 0u;
+    return guest_call(rt_current_ctx(), address, argument_count, arguments);
+}
+
 /* ---- synthetic ScriptArgs for the MenuManager command natives ------------ */
 
-static void toolkit_menu_write_int_expr(uint32_t expression, int value)
+static int toolkit_menu_write_int_expr(uint32_t expression, int value)
 {
-    if (!toolkit_menu_guest_ok(expression, 40u))
-        return;
-    memset(g_mem + expression, 0, 40u);
-    g_mem[expression] = 1;
-    g_mem[expression + 1] = 0;
-    memcpy(g_mem + expression + 8, &value, sizeof value);
+    if (!Guest_MemoryFill(expression, TOOLKIT_MENU_EXPRESSION_BYTES, 0))
+        return 0;
+    return Guest_MemoryWriteU8(expression, 1u) &&
+           Guest_MemoryWriteU8(expression + 1u, 0u) &&
+           Guest_MemoryWriteU32(expression + 8u, (uint32_t)value);
 }
 
 static uint32_t toolkit_menu_build_script_args(int first, int second)
 {
-    uint32_t block = toolkit_menu_guest_block_alloc();
+    uint32_t block = scratch_alloc_permanent(100u, 4);
     if (!block)
         return 0;
-    memset(g_mem + block, 0, 256u);
     uint32_t expression_zero = block;
-    uint32_t expression_one = block + 40u;
-    uint32_t script_args = block + 128u;
-    uint32_t argument_list = block + 160u;
-    toolkit_menu_write_int_expr(expression_zero, first);
-    toolkit_menu_write_int_expr(expression_one, second);
-    memcpy(g_mem + argument_list, &expression_zero, 4);
-    memcpy(g_mem + argument_list + 4, &expression_one, 4);
-    int count = 2;
-    int zero = 0;
-    memcpy(g_mem + script_args, &count, 4);
-    memcpy(g_mem + script_args + 4, &zero, 4);
-    memcpy(g_mem + script_args + 8, &argument_list, 4);
+    uint32_t expression_one = block + TOOLKIT_MENU_EXPRESSION_BYTES;
+    uint32_t script_args = block + 2u * TOOLKIT_MENU_EXPRESSION_BYTES;
+    uint32_t argument_list = script_args + 12u;
+    if (!toolkit_menu_write_int_expr(expression_zero, first) ||
+        !toolkit_menu_write_int_expr(expression_one, second) ||
+        !Guest_MemoryWriteU32(argument_list, expression_zero) ||
+        !Guest_MemoryWriteU32(argument_list + 4u, expression_one) ||
+        !Guest_MemoryWriteU32(script_args, 2u) ||
+        !Guest_MemoryWriteU32(script_args + 4u, 0u) ||
+        !Guest_MemoryWriteU32(script_args + 8u, argument_list))
+        return 0;
     return script_args;
 }
 
 static uint32_t toolkit_menu_script_value_out(void)
 {
-    uint32_t block = toolkit_menu_guest_block_alloc();
-    return block ? block + 192u : 0;
+    return scratch_alloc_permanent(24u, 4);
 }
 
 static int toolkit_menu_screen_of_manager(uint32_t manager)
 {
     if (!manager)
         return 0;
-    uint32_t state = toolkit_menu_guest_u32(manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET);
+    uint32_t screen = 0u;
+    uint32_t state = 0u;
+    if (!Guest_MenuManagerScreenState(manager, &screen, &state))
+        return 0;
     if (state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE)
         return 0;
-    return (int)toolkit_menu_guest_u32(manager + TOOLKIT_MENU_MENU_MANAGER_SCREEN_OFFSET);
+    return (int)screen;
 }
 
 int toolkit_menu_active_screen(void)
@@ -195,12 +189,23 @@ int toolkit_menu_request(int screen_id)
         return 0;
     /* Open directly from the idle state; RequestScreen is the in-menu
      * transition and has no fade context to advance from state 6. */
-    uint32_t screen_word = (uint32_t)screen_id;
-    uint32_t open_state = 1u;
-    memcpy(g_mem + manager + TOOLKIT_MENU_MENU_MANAGER_SCREEN_OFFSET, &screen_word, 4u);
-    memcpy(g_mem + manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET, &open_state, 4u);
+    if (!Guest_MenuManagerSetScreenState(manager, (uint32_t)screen_id, 1u))
+        return 0;
     toolkit_menu_refresh_widget = 0;
     return 1;
+}
+
+/* The pending request is set before the free screen ids are chosen, so a
+ * request for a default page id is remapped to the id we actually picked. */
+static int toolkit_menu_resolve_screen_id(int screen_id)
+{
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN)
+        return toolkit_menu_root_screen_id();
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 1)
+        return toolkit_menu_overlay_screen_id();
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 2)
+        return toolkit_menu_console_screen_id();
+    return screen_id;
 }
 
 static int toolkit_menu_switch_screen(int screen_id)
@@ -240,21 +245,25 @@ int toolkit_menu_leave(int return_screen_id, int reason)
 
 static void toolkit_menu_write_script_result(uint32_t out_address, int value)
 {
-    if (!toolkit_menu_guest_ok(out_address, 24u))
+    if (!Guest_MemoryFill(out_address, 24u, 0))
         return;
-    memset(g_mem + out_address, 0, 24u);
-    memcpy(g_mem + out_address, &value, 4);
     double real_value = (double)value;
-    memcpy(g_mem + out_address + 8, &real_value, 8);
     uint32_t empty_text = toolkit_menu_guest_string_alloc("");
-    memcpy(g_mem + out_address + 16, &empty_text, 4);
+    Guest_MemoryWriteU32(out_address, (uint32_t)value);
+    Guest_MemoryWriteBytes(out_address + 8u, &real_value, 8u);
+    Guest_MemoryWriteU32(out_address + 16u, empty_text);
 }
 
 static void toolkit_menu_prolog(Ctx *context, uint32_t *out, uint32_t *data, uint32_t *args)
 {
-    *out = toolkit_menu_guest_ok(context->r[4], 16u) ? RD32(context->r[4] + 4u) : 0;
-    *data = toolkit_menu_guest_ok(context->r[4], 16u) ? RD32(context->r[4] + 8u) : 0;
-    *args = toolkit_menu_guest_ok(context->r[4], 16u) ? RD32(context->r[4] + 12u) : 0;
+    *out = 0u;
+    *data = 0u;
+    *args = 0u;
+    if (!Guest_MemoryRangeValid(context->r[4], 16u))
+        return;
+    Guest_MemoryReadU32(context->r[4] + 4u, out);
+    Guest_MemoryReadU32(context->r[4] + 8u, data);
+    Guest_MemoryReadU32(context->r[4] + 12u, args);
 }
 
 static void toolkit_menu_epilog(Ctx *context, uint32_t out, int value)
@@ -348,17 +357,16 @@ static int toolkit_menu_input_text(int screen_id, int input_id, char *out, size_
         return 0;
     out[0] = '\0';
     uint32_t task = toolkit_menu_input_task(screen_id, input_id);
-    if (!task || !toolkit_menu_guest_ok(task + 0x54u, 1u))
+    if (!task)
         return 0;
-    snprintf(out, size, "%s", (const char *)(g_mem + task + 0x54u));
-    return 1;
+    return Guest_TaskNameRead(task, out, size);
 }
 
 static void toolkit_menu_input_clear(int screen_id, int input_id)
 {
     uint32_t task = toolkit_menu_input_task(screen_id, input_id);
-    if (task && toolkit_menu_guest_ok(task + 0x54u, 1u))
-        g_mem[task + 0x54u] = '\0';
+    if (task)
+        Guest_TaskNameClear(task);
 }
 
 /* The game's InputBox draws its blinking caret only after the row is
@@ -371,13 +379,33 @@ static void toolkit_menu_focus_console_input(void)
     if (!task)
         return;
     uint32_t activate_arguments[1] = { task };
-    guest_call(rt_current_ctx(), 0x0041DB30u, 1, activate_arguments);
-    if (toolkit_menu_guest_ok(task + 0x195u, 1u))
-        g_mem[task + 0x195u] = 1;
-    if (toolkit_menu_guest_ok(task + 0x1a0u, 4u) && toolkit_menu_guest_ok(task + 0x54u, 1u)) {
-        uint32_t cursor = (uint32_t)strlen((const char *)(g_mem + task + 0x54u));
-        memcpy(g_mem + task + 0x1a0u, &cursor, 4u);
+    toolkit_menu_call_symbol("InputBox_Activate", 1, activate_arguments);
+    Guest_MemoryWriteU8(task + 0x195u, 1u);
+    char text[TOOLKIT_CONSOLE_INPUT_CHARS];
+    if (Guest_TaskNameRead(task, text, sizeof(text)))
+        Guest_MemoryWriteU32(task + 0x1a0u, (uint32_t)strlen(text));
+    uint32_t manager = toolkit_menu_live_manager();
+    if (manager) {
+        uint32_t pause_arguments[1] = { manager };
+        toolkit_menu_call_symbol("MenuManager_Pause", 1, pause_arguments);
     }
+}
+
+static void toolkit_menu_submit_console_input(void)
+{
+    uint32_t task = toolkit_menu_input_task(toolkit_menu_console_screen_id(),
+                                            TOOLKIT_MENU_INPUT_CONSOLE);
+    if (!task)
+        return;
+    char line[TOOLKIT_CONSOLE_INPUT_CHARS];
+    if (!toolkit_menu_input_text(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE,
+                                 line, sizeof(line)) ||
+        !line[0])
+        return;
+    toolkit_console_submit_line(line);
+    Guest_TaskNameClear(task);
+    Guest_MemoryWriteU32(task + 0x1a0u, 0u);
+    toolkit_menu_focus_console_input();
 }
 
 static void toolkit_menu_script_submit_input(Ctx *context)
@@ -428,10 +456,13 @@ static int toolkit_menu_register_callbacks(void)
         uint32_t thunk = thunk_register(callbacks[index].handler, callbacks[index].name);
         if (!name_address || !thunk)
             return 0;
+        const char *register_name = callbacks[index].int_function ? "Script_RegisterIntFunction"
+                                                                 : "Script_RegisterFunction";
         uint32_t register_arguments[4] = { name_address, thunk, 0u,
                                            callbacks[index].argument_count };
-        guest_call(rt_current_ctx(), callbacks[index].int_function ? 0x004B88C0u : 0x004B8890u,
-                   4, register_arguments);
+        if (!src_symbol_address(register_name))
+            return 0;
+        toolkit_menu_call_symbol(register_name, 4, register_arguments);
     }
     toolkit_menu_callbacks_registered = 1;
     return 1;
@@ -457,16 +488,17 @@ static uint32_t toolkit_menu_pool_alloc(uint32_t size)
         return 0;
     uint32_t address = toolkit_menu_expression_pool + toolkit_menu_expression_used;
     toolkit_menu_expression_used += size;
-    memset(g_mem + address, 0, size);
+    Guest_MemoryFill(address, size, 0);
     return address;
 }
 
 static uint32_t toolkit_menu_pool_string(const char *text)
 {
-    uint32_t length = (uint32_t)strlen(text ? text : "") + 1u;
+    const char *value = text ? text : "";
+    uint32_t length = (uint32_t)strlen(value) + 1u;
     uint32_t address = toolkit_menu_pool_alloc(length);
     if (address)
-        snprintf((char *)(g_mem + address), length, "%s", text ? text : "");
+        Guest_MemoryWriteString(address, length, value);
     return address;
 }
 
@@ -478,8 +510,8 @@ static uint32_t toolkit_menu_expression_int(int value)
     uint32_t expression = toolkit_menu_pool_alloc(TOOLKIT_MENU_EXPRESSION_BYTES);
     if (!expression)
         return 0;
-    g_mem[expression] = 1;
-    memcpy(g_mem + expression + 8, &value, sizeof value);
+    Guest_MemoryWriteU8(expression, 1u);
+    Guest_MemoryWriteU32(expression + 8u, (uint32_t)value);
     return expression;
 }
 
@@ -491,22 +523,9 @@ static uint32_t toolkit_menu_expression_string(const char *text)
     uint32_t pointer = toolkit_menu_pool_string(text);
     if (!pointer)
         return 0;
-    g_mem[expression] = 2;
-    memcpy(g_mem + expression + 8, &pointer, sizeof pointer);
+    Guest_MemoryWriteU8(expression, 2u);
+    Guest_MemoryWriteU32(expression + 8u, pointer);
     return expression;
-}
-
-static uint32_t toolkit_menu_expressions_args(const uint32_t *expressions, int count)
-{
-    uint32_t array = toolkit_menu_pool_alloc((uint32_t)count * 4u);
-    uint32_t args = toolkit_menu_pool_alloc(16u);
-    if (!array || !args)
-        return 0;
-    memcpy(g_mem + array, expressions, (size_t)count * 4u);
-    int arg_count = count;
-    memcpy(g_mem + args, &arg_count, sizeof arg_count);
-    memcpy(g_mem + args + 8, &array, sizeof array);
-    return args;
 }
 
 /* Parameter slots of the retail menu widgets.  The offsets come from each
@@ -523,19 +542,20 @@ enum {
 
 static uint32_t toolkit_menu_param_table(const char *type_name)
 {
+    uint32_t table = 0u;
     if (strcmp(type_name, "MenuScreen") == 0)
-        return toolkit_menu_guest_u32(0x0057BC04u);
-    if (strcmp(type_name, "MenuFrame") == 0)
-        return toolkit_menu_guest_u32(0x0057BC10u);
-    if (strcmp(type_name, "MenuText") == 0)
-        return toolkit_menu_guest_u32(0x0057BBF4u);
-    if (strcmp(type_name, "ToggleBox") == 0)
-        return toolkit_menu_guest_u32(0x0057BBD0u);
-    if (strcmp(type_name, "ListBox") == 0)
-        return toolkit_menu_guest_u32(0x0057BBDCu);
-    if (strcmp(type_name, "InputBox") == 0)
-        return toolkit_menu_guest_u32(0x0057BBC4u);
-    return 0;
+        MenuScreen_GetParams(NULL, (void **)&table);
+    else if (strcmp(type_name, "MenuFrame") == 0)
+        MenuFrame_GetParams(NULL, (void **)&table);
+    else if (strcmp(type_name, "MenuText") == 0)
+        MenuText_GetParams(NULL, (void **)&table);
+    else if (strcmp(type_name, "ToggleBox") == 0)
+        ToggleBox_GetParams(NULL, (void **)&table);
+    else if (strcmp(type_name, "ListBox") == 0)
+        ListBox_GetParams(NULL, (void **)&table);
+    else if (strcmp(type_name, "InputBox") == 0)
+        InputBox_GetParams(NULL, (void **)&table);
+    return table;
 }
 
 static int toolkit_menu_param_kinds(const char *type_name, int *kinds, int max)
@@ -570,9 +590,10 @@ static int toolkit_menu_param_kinds(const char *type_name, int *kinds, int max)
 
 static uint32_t toolkit_menu_expression_guest_string(uint32_t expression)
 {
-    if (!expression || !toolkit_menu_guest_ok(expression, 12u))
-        return 0;
-    return toolkit_menu_guest_u32(expression + 8u);
+    uint32_t value = 0u;
+    if (!expression || !Guest_MemoryReadU32(expression + 8u, &value))
+        return 0u;
+    return value;
 }
 
 static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *type_name,
@@ -584,72 +605,78 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
     if (!name_address)
         return 0;
     uint16_t type = TaskType_Find((const char *)(uintptr_t)name_address);
+    if (strcmp(type_name, "ListBox") == 0)
+        toolkit_menu_list_box_type = type;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-menu: create %s type %u parent %08X id %d", type_name, type, parent,
                    task_id);
     if (!type)
         return 0;
     uint32_t head_arguments[3] = { parent, type, 0u };
-    uint32_t task = guest_call(rt_current_ctx(), 0x004013B0u, 3, head_arguments);
+    uint32_t task = toolkit_menu_call_symbol("Task_NewHead", 3, head_arguments);
     if (!task)
         return 0;
-    if (task_id >= 0 && !Task_FindById(task_id))
-        Level_SetTaskId(task_id, (void *)(uintptr_t)task);
-    if (task && toolkit_menu_build_manager &&
-        toolkit_menu_guest_ok(task + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET, 4u))
-        memcpy(g_mem + task + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET,
-               &toolkit_menu_build_manager, 4u);
+    if (task_id >= 0) {
+        if (!Task_FindById(task_id))
+            Level_SetTaskId(task_id, (void *)(uintptr_t)task);
+        uint32_t mapped = igi_guest_addr(Task_FindById(task_id));
+        if (mapped != task)
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                           "toolkit-menu: id %d is held by another task (%08X, wanted %08X)",
+                           task_id, mapped, task);
+    }
+    if (task && toolkit_menu_build_manager)
+        Guest_MemoryWriteU32(task + TOOLKIT_MENU_TASK_MANAGER_OFFSET, toolkit_menu_build_manager);
     uint32_t table = toolkit_menu_param_table(type_name);
     int kinds[16];
     int kind_count = toolkit_menu_param_kinds(type_name, kinds, 16);
+    uint32_t param_table_bytes[3];
     if (table && kind_count > 0 &&
-        toolkit_menu_guest_ok(table, 12u)) {
-        int entry_count = (int)toolkit_menu_guest_u32(table);
-        uint32_t entries = toolkit_menu_guest_u32(table + 8u);
+        Guest_MemoryReadBytes(table, param_table_bytes, 12u)) {
+        int entry_count = (int)param_table_bytes[0];
+        uint32_t entries = param_table_bytes[2];
         for (int index = 0; index < parameter_count && index < kind_count && index < entry_count;
              index++) {
-            if (!entries || !toolkit_menu_guest_ok(entries + (uint32_t)index * 16u, 16u))
+            uint32_t entry_offset = 0u;
+            if (!entries ||
+                !Guest_MemoryReadU32(entries + (uint32_t)index * 16u, &entry_offset))
                 continue;
-            uint32_t offset = toolkit_menu_guest_u32(entries + (uint32_t)index * 16u);
-            uint32_t field = task + offset;
+            uint32_t field = task + entry_offset;
             uint32_t expression = parameters[index];
-            if (!expression || !toolkit_menu_guest_ok(expression, 12u))
+            if (!expression || !Guest_MemoryRangeValid(expression, 12u))
+                continue;
+            uint32_t expression_value = 0u;
+            if (!Guest_MemoryReadU32(expression + 8u, &expression_value))
                 continue;
             switch (kinds[index]) {
             case TOOLKIT_MENU_PARAM_STRING32: {
                 uint32_t text = toolkit_menu_expression_guest_string(expression);
-                if (text && toolkit_menu_guest_ok(field, 32u))
-                    snprintf((char *)(g_mem + field), 32u, "%s", (const char *)(g_mem + text));
+                if (text)
+                    Guest_MemoryCopyString(field, 32u, text);
                 break;
             }
             case TOOLKIT_MENU_PARAM_INT:
-            case TOOLKIT_MENU_PARAM_INT16:
-            case TOOLKIT_MENU_PARAM_BOOL8: {
-                uint32_t value = toolkit_menu_guest_u32(expression + 8u);
-                if (!toolkit_menu_guest_ok(field, 4u))
-                    break;
-                if (kinds[index] == TOOLKIT_MENU_PARAM_INT)
-                    memcpy(g_mem + field, &value, 4u);
-                else if (kinds[index] == TOOLKIT_MENU_PARAM_INT16) {
-                    uint16_t short_value = (uint16_t)value;
-                    memcpy(g_mem + field, &short_value, 2u);
-                } else {
-                    g_mem[field] = (uint8_t)value;
-                }
+                Guest_MemoryWriteU32(field, expression_value);
                 break;
-            }
+            case TOOLKIT_MENU_PARAM_INT16:
+                Guest_MemoryWriteU16(field, (uint16_t)expression_value);
+                break;
+            case TOOLKIT_MENU_PARAM_BOOL8:
+                Guest_MemoryWriteU8(field, (uint8_t)expression_value);
+                break;
             case TOOLKIT_MENU_PARAM_VARSTRING: {
                 uint32_t text = toolkit_menu_expression_guest_string(expression);
-                if (!text || !toolkit_menu_guest_ok(field, 0x50u))
+                char text_buffer[256];
+                if (!text || !Guest_MemoryReadString(text, text_buffer, sizeof(text_buffer)))
                     break;
-                size_t length = strlen((const char *)(g_mem + text)) + 1u;
+                uint32_t length = (uint32_t)strlen(text_buffer) + 1u;
                 uint32_t mem_arguments[2] = { (uint32_t)length, 4u };
-                uint32_t allocated = guest_call(rt_current_ctx(), 0x004B0C60u, 2, mem_arguments);
+                uint32_t allocated = toolkit_menu_call_symbol("Mem_Alloc", 2, mem_arguments);
                 if (!allocated)
                     break;
-                memcpy(g_mem + allocated, g_mem + text, length);
+                Guest_MemoryWriteString(allocated, length, text_buffer);
                 VarString_Init((void *)(uintptr_t)field);
-                memcpy(g_mem + field, &allocated, 4u);
+                Guest_MemoryWriteU32(field, allocated);
                 if (toolkit_menu_varstring_count < 64)
                     toolkit_menu_varstrings[toolkit_menu_varstring_count++] = field;
                 break;
@@ -673,10 +700,11 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
         if (strcmp(type_name, sub_windows[index].type) != 0)
             continue;
         for (int child = 0; child < 2; child++) {
-            uint32_t window = toolkit_menu_guest_u32(task + sub_windows[index].child_offsets[child]);
-            if (window && toolkit_menu_guest_ok(window + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET, 4u))
-                memcpy(g_mem + window + TOOLKIT_MENU_MENU_WINDOW_MANAGER_OFFSET,
-                       &toolkit_menu_build_manager, 4u);
+            uint32_t window = 0u;
+            if (Guest_MemoryReadU32(task + sub_windows[index].child_offsets[child], &window) &&
+                window)
+                Guest_MemoryWriteU32(window + TOOLKIT_MENU_TASK_MANAGER_OFFSET,
+                                     toolkit_menu_build_manager);
         }
     }
     return task;
@@ -687,11 +715,11 @@ static void toolkit_menu_task_changed(uint32_t task)
     if (!task)
         return;
     uint8_t changed_event = Param_GetChangedEvent();
-    uint32_t block = toolkit_menu_guest_block_alloc();
-    if (block)
-        g_mem[block + 200] = 1;
+    uint32_t changed_flag = scratch_alloc_permanent(1u, 1);
+    if (changed_flag)
+        Guest_MemoryWriteU8(changed_flag, 1u);
     Task_Broadcast((void *)(uintptr_t)task, changed_event,
-                   block ? (void *)(uintptr_t)(block + 200u) : NULL);
+                   changed_flag ? (void *)(uintptr_t)changed_flag : NULL);
 }
 
 /* The resource manager prefixes resolved strings (and the placeholder it
@@ -709,7 +737,7 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
 {
     uint32_t parameters[5] = {
         toolkit_menu_expression_string(toolkit_menu_visible_label(label)),
-        toolkit_menu_expression_string(string_font3_fnt_0053b55c),
+        toolkit_menu_expression_string(Guest_MenuFontName(0)),
         toolkit_menu_expression_int(2),
         toolkit_menu_expression_string(click_script),
         toolkit_menu_expression_string(sound)
@@ -723,14 +751,13 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
          * (MenuText_Create initialises it at +0x11C); bind it here so the click
          * expression is live and MenuText_LoadParameters' HasExpr test passes. */
         uint32_t bind_arguments[2] = { text + 0x11cu, text };
-        guest_call(rt_current_ctx(), 0x004F1400u, 2, bind_arguments);
+        toolkit_menu_call_symbol("VarString_Bind", 2, bind_arguments);
         toolkit_menu_task_changed(text);
-        uint32_t frame_x = toolkit_menu_guest_u32(parent + 0x20u);
-        uint32_t frame_y = toolkit_menu_guest_u32(parent + 0x24u);
-        uint32_t text_x = frame_x + 4u;
-        uint32_t text_y = frame_y + 2u;
-        memcpy(g_mem + text + 0x20u, &text_x, 4u);
-        memcpy(g_mem + text + 0x24u, &text_y, 4u);
+        uint32_t frame_x = 0u, frame_y = 0u;
+        Guest_MemoryReadU32(parent + 0x20u, &frame_x);
+        Guest_MemoryReadU32(parent + 0x24u, &frame_y);
+        Guest_MemoryWriteU32(text + 0x20u, frame_x + 4u);
+        Guest_MemoryWriteU32(text + 0x24u, frame_y + 2u);
     }
     return text;
 }
@@ -819,7 +846,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
                  row->identifier);
         uint32_t list_parameters[7] = {
             toolkit_menu_expression_string("slide"),
-            toolkit_menu_expression_string(string_font1_fnt_0053b574),
+            toolkit_menu_expression_string(Guest_MenuFontName(1)),
             toolkit_menu_expression_int(140),
             toolkit_menu_expression_string(fill_script),
             toolkit_menu_expression_string(""),
@@ -845,6 +872,13 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         };
         uint32_t input_box = toolkit_menu_task_new(frame, row->widget_id, "InputBox", key,
                                                    input_parameters, 6);
+        if (input_box) {
+            uint32_t frame_x = 0u, frame_y = 0u;
+            Guest_MemoryReadU32(frame + 0x20u, &frame_x);
+            Guest_MemoryReadU32(frame + 0x24u, &frame_y);
+            Guest_MemoryWriteU32(input_box + 0x20u, frame_x + 110u);
+            Guest_MemoryWriteU32(input_box + 0x24u, frame_y + 2u);
+        }
         toolkit_menu_task_changed(input_box);
         toolkit_menu_place_widget(input_box, frame, screen->frame_x + 100, y + 3);
     }
@@ -927,18 +961,50 @@ static void toolkit_menu_pick_screen_ids(void)
     }
 }
 
+/* Screen ids are chosen from a free range, but widgets need their own free
+ * ids too: a row id that collides with a retail task maps our script lookups
+ * to that other task. */
+static void toolkit_menu_pick_widget_ids(void)
+{
+    static int chosen;
+    if (chosen)
+        return;
+    int next = TOOLKIT_MENU_WIDGET_ID_MIN;
+    int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
+                          toolkit_menu_console_screen_id() };
+    for (int screen_index = 0; screen_index < 3; screen_index++) {
+        ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[screen_index]);
+        if (!screen)
+            continue;
+        for (int row_index = 0; row_index < screen->row_count; row_index++) {
+            while (next <= TOOLKIT_MENU_WIDGET_ID_MAX && Task_FindById(next) != NULL)
+                next++;
+            if (next > TOOLKIT_MENU_WIDGET_ID_MAX) {
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-menu: no free widget id left");
+                return;
+            }
+            screen->rows[row_index].widget_id = next++;
+        }
+    }
+    chosen = 1;
+}
+
+
+
 static void toolkit_menu_register_string(uint32_t manager, const char *label)
 {
     if (!manager || !label || !*label)
         return;
     uint32_t node = toolkit_menu_pool_alloc(0x88u);
-    if (!node || !toolkit_menu_guest_ok(manager + 0x260u, 4u))
+    if (!node || !Guest_MemoryRangeValid(manager + 0x260u, 4u))
         return;
-    snprintf((char *)(g_mem + node), 0x40u, "RM:%s", label);
-    snprintf((char *)(g_mem + node + 0x40u), 0x44u, "%s", label);
-    uint32_t previous = toolkit_menu_guest_u32(manager + 0x260u);
-    memcpy(g_mem + node + 0x84u, &previous, 4u);
-    memcpy(g_mem + manager + 0x260u, &node, 4u);
+    char prefixed[64];
+    snprintf(prefixed, sizeof(prefixed), "RM:%s", label);
+    Guest_MemoryWriteString(node, 0x40u, prefixed);
+    Guest_MemoryWriteString(node + 0x40u, 0x44u, label);
+    uint32_t previous = toolkit_menu_read_u32(manager + 0x260u);
+    Guest_MemoryWriteU32(node + 0x84u, previous);
+    Guest_MemoryWriteU32(manager + 0x260u, node);
 }
 
 static void toolkit_menu_register_strings(uint32_t manager, const ToolkitMenuScreen *screen)
@@ -953,6 +1019,7 @@ static void toolkit_menu_register_strings(uint32_t manager, const ToolkitMenuScr
 static int toolkit_menu_ensure_script(uint32_t manager)
 {
     toolkit_menu_pick_screen_ids();
+    toolkit_menu_pick_widget_ids();
     if (!manager)
         return 0;
     if (toolkit_menu_bound_manager == manager && toolkit_menu_script_ready)
@@ -1003,10 +1070,12 @@ static void toolkit_menu_refresh_lists(int screen_id)
         if (screen->rows[index].kind != TOOLKIT_MENU_ROW_LIST)
             continue;
         uint32_t list_box = toolkit_menu_task_by_id(screen->rows[index].widget_id);
-        if (list_box && toolkit_menu_guest_ok(list_box, 0x30u) &&
-            (toolkit_menu_guest_u32(list_box + 0x1cu) & 0xffffu) == 268u &&
-            toolkit_menu_guest_u32(list_box + 0x44u) == toolkit_menu_build_manager)
-            ListBox_Layout((void *)(uintptr_t)list_box);
+        if (!list_box || !Guest_MemoryRangeValid(list_box, 0xc50u))
+            continue;
+        uint16_t task_type = (uint16_t)(toolkit_menu_read_u32(list_box + 0x1cu) & 0xffffu);
+        if (!toolkit_menu_list_box_type || task_type != toolkit_menu_list_box_type)
+            continue;
+        ListBox_Layout((void *)(uintptr_t)list_box);
     }
 }
 
@@ -1031,11 +1100,10 @@ void toolkit_menu_init(void)
     toolkit_menu_pending_screen = 0;
     toolkit_menu_pending_close = 0;
     toolkit_menu_refresh_widget = 0;
-    toolkit_menu_tick_since_refresh = 0;
-    toolkit_menu_refresh_countdown = 0;
     toolkit_menu_last_screen = 0;
     toolkit_menu_driving = 0;
     toolkit_menu_drive_at = 0;
+    toolkit_menu_pause_owned = 0;
 }
 
 uint8_t toolkit_menu_key_dik(void)
@@ -1050,6 +1118,14 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
     int active = toolkit_menu_active_screen();
     int ours = active == toolkit_menu_root_screen_id() || active == toolkit_menu_overlay_screen_id() ||
                active == toolkit_menu_console_screen_id();
+    if (dik == 0x01u && ours) {
+        toolkit_menu_pending_close = 1;
+        return 1;
+    }
+    if (dik == 0x1Cu && active == toolkit_menu_console_screen_id()) {
+        toolkit_menu_submit_console_input();
+        return 1;
+    }
     if (toolkit_menu_key_dik() && dik == toolkit_menu_key_dik()) {
         if (ours)
             toolkit_menu_pending_close = 1;
@@ -1089,19 +1165,46 @@ static void toolkit_menu_update_frame_rate(void)
         toolkit_menu_set_frame_rate((double)fps);
 }
 
+/* The game keeps running behind our pages unless we set its own pause flag;
+ * match the retail pause menu while a Reversed Mods page is on screen. */
+static int toolkit_menu_game_paused(void)
+{
+    return toolkit_menu_call_symbol("Game_IsPaused", 0, NULL) != 0u;
+}
+
+static void toolkit_menu_set_game_paused(int paused)
+{
+    if (paused) {
+        if (!toolkit_menu_game_paused()) {
+            uint32_t paused_word = 1u;
+            toolkit_menu_call_symbol("Game_SetPaused", 1, &paused_word);
+            toolkit_menu_pause_owned = 1;
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: game paused");
+        }
+    } else if (toolkit_menu_pause_owned) {
+        if (toolkit_menu_game_paused()) {
+            uint32_t paused_word = 0u;
+            toolkit_menu_call_symbol("Game_SetPaused", 1, &paused_word);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: game resumed");
+        }
+        toolkit_menu_pause_owned = 0;
+    }
+}
+
 void toolkit_menu_tick(void)
 {
-    if (!toolkit_enabled() || !g_mem)
+    if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
-    toolkit_menu_pick_screen_ids();
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {
         uint32_t manager = toolkit_menu_live_manager();
         if (manager && toolkit_menu_bound_manager && toolkit_menu_bound_manager != manager)
             toolkit_menu_script_ready = 0;
         if (toolkit_menu_pending_screen && manager) {
-            uint32_t manager_state =
-                toolkit_menu_guest_u32(manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET);
-            int active_screen = toolkit_menu_screen_of_manager(manager);
+            uint32_t manager_screen = 0u;
+            uint32_t manager_state = 0u;
+            Guest_MenuManagerScreenState(manager, &manager_screen, &manager_state);
+            int active_screen = manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE
+                                    ? 0 : (int)manager_screen;
             int ours = active_screen == toolkit_menu_root_screen_id() ||
                        active_screen == toolkit_menu_overlay_screen_id() ||
                        active_screen == toolkit_menu_console_screen_id();
@@ -1112,35 +1215,33 @@ void toolkit_menu_tick(void)
                 toolkit_menu_leave(toolkit_menu_screen_of_manager(manager), 9);
             if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ||
                 (manager_state == 2u && ours) || manager_state == 2u) {
-                int screen_id = toolkit_menu_pending_screen;
+                if (!toolkit_menu_ensure_script(manager))
+                    return;
+                int screen_id = toolkit_menu_resolve_screen_id(toolkit_menu_pending_screen);
                 toolkit_menu_pending_screen = 0;
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: open screen %d",
                                screen_id);
-                if (!toolkit_menu_ensure_script(manager))
-                    return;
                 toolkit_menu_update_frame_rate();
                 int opened = manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE
                                  ? toolkit_menu_request(screen_id)
                                  : toolkit_menu_switch_screen(screen_id);
                 if (opened) {
-                    Game_SetPaused(1);
                     MenuManager_DisableInput((MenuManager *)(uintptr_t)manager);
                     toolkit_menu_driving = 1;
                     toolkit_menu_drive_at = 0;
+                    toolkit_menu_set_game_paused(1);
                     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                                    "toolkit-menu: screen %d requested", screen_id);
                 } else {
                     rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                                    "toolkit-menu: screen %d could not be requested", screen_id);
                 }
-                toolkit_menu_refresh_countdown = 0;
                 toolkit_menu_refresh_widget = 0;
             }
         }
         if (toolkit_menu_pending_close && manager) {
             toolkit_menu_pending_close = 0;
             if (toolkit_menu_leave(TOOLKIT_MENU_IN_GAME_SCREEN_ID, 9)) {
-                Game_SetPaused(0);
                 MenuManager_EnableInput((MenuManager *)(uintptr_t)manager);
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: closed");
             }
@@ -1148,7 +1249,9 @@ void toolkit_menu_tick(void)
     }
     if (toolkit_menu_driving && toolkit_menu_bound_manager) {
         uint32_t manager = toolkit_menu_bound_manager;
-        uint32_t state = toolkit_menu_guest_u32(manager + TOOLKIT_MENU_MENU_MANAGER_STATE_OFFSET);
+        uint32_t manager_screen = 0u;
+        uint32_t state = 0u;
+        Guest_MenuManagerScreenState(manager, &manager_screen, &state);
         if (state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE && !toolkit_menu_pending_screen &&
             !toolkit_menu_pending_close) {
             toolkit_menu_driving = 0;
@@ -1157,35 +1260,36 @@ void toolkit_menu_tick(void)
             if (toolkit_menu_drive_at == 0 || now - toolkit_menu_drive_at >= 16u) {
                 toolkit_menu_drive_at = now;
                 uint32_t run_arguments[1] = { manager };
-                guest_call(rt_current_ctx(), 0x00418080u, 1, run_arguments);
+                toolkit_menu_call_symbol("MenuManager_Run", 1, run_arguments);
             }
         }
     }
     if (!toolkit_menu_script_ready || !toolkit_menu_bound_manager)
         return;
 
-    int active = toolkit_menu_screen_of_manager(toolkit_menu_bound_manager);
-    if (active == toolkit_menu_console_screen_id() && active != toolkit_menu_last_screen)
+    uint32_t active_screen_id = 0u;
+    uint32_t active_state = 0u;
+    Guest_MenuManagerScreenState(toolkit_menu_bound_manager, &active_screen_id, &active_state);
+    int active = active_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ? 0 : (int)active_screen_id;
+    int ours_active = active == toolkit_menu_root_screen_id() ||
+                      active == toolkit_menu_overlay_screen_id() ||
+                      active == toolkit_menu_console_screen_id();
+    if (ours_active)
+        toolkit_menu_set_game_paused(1);
+    else if (toolkit_menu_pause_owned)
+        toolkit_menu_set_game_paused(0);
+    if (active == toolkit_menu_console_screen_id() && active_state == 2u &&
+        active != toolkit_menu_last_screen)
         toolkit_menu_focus_console_input();
-    toolkit_menu_last_screen = active;
+    if (active_state == 2u)
+        toolkit_menu_last_screen = active;
     if ((active == toolkit_menu_root_screen_id() || active == toolkit_menu_overlay_screen_id() ||
          active == toolkit_menu_console_screen_id()) &&
         toolkit_menu_has_list(active)) {
-        if (toolkit_menu_refresh_widget == 0) {
-            toolkit_menu_update_frame_rate();
-            toolkit_menu_refresh_lists(active);
-            toolkit_menu_refresh_widget = 1;
-            toolkit_menu_refresh_countdown = 250u;
-        } else if (toolkit_menu_refresh_countdown > 0 &&
-                   --toolkit_menu_refresh_countdown == 0) {
-            toolkit_menu_update_frame_rate();
-            toolkit_menu_refresh_lists(active);
-            toolkit_menu_refresh_countdown = 250u;
-        }
-        toolkit_menu_tick_since_refresh++;
+        toolkit_menu_update_frame_rate();
+        toolkit_menu_refresh_lists(active);
+        toolkit_menu_refresh_widget = 1;
     } else {
-        toolkit_menu_tick_since_refresh = 0;
         toolkit_menu_refresh_widget = 0;
-        toolkit_menu_refresh_countdown = 0;
     }
 }
