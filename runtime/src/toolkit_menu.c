@@ -24,8 +24,6 @@
 #define TOOLKIT_MENU_FRAME_Y 40
 #define TOOLKIT_MENU_FRAME_WIDTH 360
 #define TOOLKIT_MENU_WIDGET_ID_BASE 2100
-#define TOOLKIT_MENU_FONT "font3.fnt"
-#define TOOLKIT_MENU_LIST_FONT "font1.fnt"
 #define TOOLKIT_MENU_SLOW_MOTION_PERCENT 50
 
 static ToolkitMenuScreen toolkit_menu_screens[TOOLKIT_MENU_MAX_SCREENS];

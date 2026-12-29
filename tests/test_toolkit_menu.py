@@ -95,7 +95,24 @@ uint32_t scratch_strdup_permanent(const char *text)
 
 uint32_t src_symbol_address(const char *function_name)
 {
-    (void)function_name;
+    if (strcmp(function_name, "Task_NewHead") == 0)
+        return 0x004013B0u;
+    if (strcmp(function_name, "Script_RegisterFunction") == 0)
+        return 0x004B8890u;
+    if (strcmp(function_name, "Script_RegisterIntFunction") == 0)
+        return 0x004B88C0u;
+    if (strcmp(function_name, "Mem_Alloc") == 0)
+        return 0x004B0C60u;
+    if (strcmp(function_name, "VarString_Bind") == 0)
+        return 0x004F1400u;
+    if (strcmp(function_name, "InputBox_Activate") == 0)
+        return 0x0041DB30u;
+    if (strcmp(function_name, "MenuManager_Run") == 0)
+        return 0x00418080u;
+    if (strcmp(function_name, "Game_IsPaused") == 0)
+        return 0x00416D50u;
+    if (strcmp(function_name, "Game_SetPaused") == 0)
+        return 0x00416D60u;
     return 0;
 }
 
@@ -230,6 +247,14 @@ void Level_SetTaskId(int task_id, void *task)
 void VarString_Init(void *var_string) { (void)var_string; }
 void VarString_Bind(void *var_string, void *task) { (void)var_string; (void)task; }
 void InputBox_Activate(void *input_box) { (void)input_box; }
+void MenuManager_Run(void *manager) { (void)manager; }
+uint32_t Mem_Alloc(int32_t size, int32_t align)
+{
+    (void)size; (void)align;
+    return scratch_alloc_permanent(64u, 4u);
+}
+char Game_IsPaused(void) { return 0; }
+void Game_SetPaused(char paused) { (void)paused; }
 
 static int failures;
 
