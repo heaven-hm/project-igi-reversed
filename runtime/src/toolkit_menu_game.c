@@ -842,21 +842,6 @@ static void toolkit_menu_row_key(const char *label, char *key, size_t size)
         key[used] = '\0';
 }
 
-static void toolkit_menu_bind_script_field(uint32_t field, uint32_t task, const char *text)
-{
-    VarString_Init((void *)(uintptr_t)field);
-    if (text && *text) {
-        uint32_t length = (uint32_t)strlen(text) + 1u;
-        uint32_t memory_arguments[2] = { length, 4u };
-        uint32_t allocated = toolkit_menu_call_symbol("Mem_Alloc", 2, memory_arguments);
-        if (allocated) {
-            Guest_MemoryWriteString(allocated, length, text);
-            Guest_MemoryWriteU32(field, allocated);
-        }
-    }
-    VarString_Bind((void *)(uintptr_t)field, (void *)(uintptr_t)task);
-}
-
 static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScreen *screen,
                                        const ToolkitMenuRow *row, int row_index)
 {
@@ -893,28 +878,17 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         toolkit_menu_task_changed(toggle);
         toolkit_menu_place_widget(toggle, screen->frame_x + screen->frame_width - 70, y + 4);
     } else if (row->kind == TOOLKIT_MENU_ROW_LIST) {
-        char fill_script[64];
-        char set_script[96];
-        snprintf(fill_script, sizeof(fill_script), "IGI_RM_FillList(%d)", row->identifier);
-        snprintf(set_script, sizeof(set_script), "IGI_RM_SetList(%d,this.nActiveID)",
-                 row->identifier);
         uint32_t list_parameters[7] = {
             toolkit_menu_expression_string("slide"),
             toolkit_menu_expression_string(Guest_MenuFontName(1)),
             toolkit_menu_expression_int(140),
-            toolkit_menu_expression_string(fill_script),
             toolkit_menu_expression_string(""),
-            toolkit_menu_expression_string(set_script),
-            toolkit_menu_expression_string(set_script)
+            toolkit_menu_expression_string(""),
+            toolkit_menu_expression_string(""),
+            toolkit_menu_expression_string("")
         };
         uint32_t list_box = toolkit_menu_task_new(frame, row->widget_id, "ListBox", key,
                                                   list_parameters, 7);
-        if (list_box) {
-            toolkit_menu_bind_script_field(list_box + 0xbf8u, list_box, fill_script);
-            toolkit_menu_bind_script_field(list_box + 0xc48u, list_box, "");
-            toolkit_menu_bind_script_field(list_box + 0xc98u, list_box, "");
-            toolkit_menu_bind_script_field(list_box + 0xce8u, list_box, "");
-        }
         toolkit_menu_task_changed(list_box);
         toolkit_menu_place_widget(list_box, screen->frame_x + screen->frame_width - 170, y + 4);
     } else if (row->kind == TOOLKIT_MENU_ROW_INPUT) {
