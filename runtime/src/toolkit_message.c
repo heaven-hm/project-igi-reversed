@@ -97,49 +97,64 @@ int toolkit_message_box_show(const char *text, const char *caption, uint32_t mes
     return 1;
 }
 
+static int toolkit_status_suppressed;
+
+void toolkit_status_message_suppress(int suppress)
+{
+    toolkit_status_suppressed = suppress ? 1 : 0;
+}
+
+void toolkit_status_message_clear(void)
+{
+    if (!g_rt_config.toolkit_enabled || !Guest_MemoryAvailable())
+        return;
+    Ctx *context = rt_current_ctx();
+    uint32_t screen_get = src_symbol_address("StatusScreen_Get");
+    if (!context || !screen_get)
+        return;
+    uint32_t status_screen = guest_call(context, screen_get, 0, NULL);
+    uint32_t status_messages = 0u;
+    if (status_screen)
+        Guest_MemoryReadU32(status_screen + 0x4e4u, &status_messages);
+    uint32_t clear = src_symbol_address("StatusMessageScreen_Clear");
+    if (status_messages && clear) {
+        uint32_t clear_arguments[1] = { status_messages };
+        guest_call(context, clear, 1, clear_arguments);
+    }
+}
+
+/* In-game feedback goes through the game's own HUD status message, the same
+ * native the retail mission uses for pickups; no host or OS dialog. */
 void toolkit_status_message(const char *text)
 {
-    if (!g_rt_config.toolkit_enabled)
+    if (!g_rt_config.toolkit_enabled || toolkit_status_suppressed)
         return;
     const char *message = text ? text : "";
     uint32_t address = src_symbol_address("StatusMessageShow");
     Ctx *context = rt_current_ctx();
-    if (!address || !context) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
-                       "toolkit-status: StatusMessageShow is not available");
+    if (!address || !context || !Guest_MemoryAvailable())
         return;
-    }
-    static uint32_t guest_text;
-    static uint32_t guest_empty;
-    if (!guest_text) {
-        guest_text = scratch_alloc_permanent(1024u, 1);
-        guest_empty = scratch_alloc_permanent(8u, 1);
-        if (guest_empty)
-            Guest_MemoryWriteU8(guest_empty, 0u);
-    }
-    if (!guest_text || !guest_empty ||
-        !Guest_MemoryWriteString(guest_text, 1024u, message)) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
-                       "toolkit-status: could not allocate the status text");
-        return;
-    }
-    uint32_t status_screen_get = src_symbol_address("StatusScreen_Get");
-    uint32_t status_screen = status_screen_get ? guest_call(context, status_screen_get, 0, NULL) : 0u;
-    uint32_t status_messages = 0u;
-    if (status_screen)
-        Guest_MemoryReadU32(status_screen + 0x4e4u, &status_messages);
-    uint32_t status_clear = src_symbol_address("StatusMessageScreen_Clear");
-    if (status_messages && status_clear) {
-        uint32_t clear_arguments[1] = { status_messages };
-        guest_call(context, status_clear, 1, clear_arguments);
-    }
     uint32_t owner = 0u;
-    uint32_t level_dynamic = src_symbol_address("Level_GetDynamic");
-    if (level_dynamic)
-        owner = guest_call(context, level_dynamic, 0, NULL);
+    uint32_t level_address = src_symbol_address("Level_GetDynamic");
+    if (level_address)
+        owner = guest_call(context, level_address, 0, NULL);
     if (!owner)
         owner = Guest_GameRoot();
-    uint32_t arguments[4] = { owner, guest_text, guest_empty, guest_empty };
+    if (!owner)
+        return;
+    static uint32_t text_buffer;
+    static uint32_t portrait;
+    static uint32_t sound;
+    if (!text_buffer) {
+        text_buffer = scratch_alloc_permanent(256u, 1);
+        portrait = scratch_strdup_permanent("");
+        sound = scratch_strdup_permanent("");
+    }
+    if (!text_buffer || !portrait || !sound ||
+        !Guest_MemoryWriteString(text_buffer, 256u, message))
+        return;
+    uint32_t arguments[4] = { owner, text_buffer, portrait, sound };
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-status: %s", message);
+    toolkit_status_message_clear();
     guest_call(context, address, 4, arguments);
 }

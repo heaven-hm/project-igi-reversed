@@ -96,6 +96,11 @@ int toolkit_message_box_show(const char *text, const char *caption, uint32_t mes
  * after a console command or a Reversed Mods menu action so the player gets
  * visible command feedback. */
 void toolkit_status_message(const char *text);
+/* Live menu pages show feedback on the HUD instead of a modal box; model
+ * feedback helpers skip the box while this is set. */
+void toolkit_status_message_suppress(int suppress);
+/* Clear the game's status-message queue before replacing a live HUD message. */
+void toolkit_status_message_clear(void);
 /* Frame-boundary tick: services the test trigger (IGI_MESSAGE_TEST). */
 void toolkit_message_tick(void);
 

@@ -140,8 +140,8 @@ void toolkit_cheats_note_player(uint32_t human)
         return;
     if (toolkit_god_mode) {
         /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human).
-         * Report the player's recovered state only when it changes, so the
-         * once-per-frame poll does not flood the log. */
+         * This note polls the player every frame, so report only the state
+         * when it changes instead of flooding the log. */
         static uint32_t reported_human;
         static int reported_state = -1;
         static int reported_dead = -1;
@@ -155,12 +155,5 @@ void toolkit_cheats_note_player(uint32_t human)
                            "toolkit-cheat: god mode sees state %d dead %d at entity %08X",
                            state, dead, human);
         }
-    }
-    if (toolkit_teleport_armed) {
-        /* The write itself is the teleport branch inside HumanPlayer_Update
-         * (src/human); this note only reports the armed target. */
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-cheat: teleport target %.2f %.2f %.2f for entity %08X",
-                       toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z, human);
     }
 }

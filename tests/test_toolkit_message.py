@@ -28,6 +28,7 @@ HARNESS_SOURCE = r"""
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 RuntimeConfig g_rt_config;
+int Guest_MemoryAvailable(void) { return 1; }
 
 static char log_output[4096];
 static size_t log_used;
@@ -86,7 +87,9 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
 uint32_t scratch_strdup_permanent(const char *text)
 {
     (void)text;
-    return 0x00100000u;
+    uint32_t address = guest_next_alloc;
+    guest_next_alloc += 0x1000u;
+    return address;
 }
 uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
 {
@@ -187,14 +190,14 @@ int main(void)
     memset(guest_text_buffer, 0, sizeof(guest_text_buffer));
     guest_next_alloc = 0x00100000u;
     toolkit_status_message("God Mode: ON");
-    if (call_count < 4 || call_addresses[0] != 0x00490010u ||
-        call_addresses[1] != 0x00490030u || call_addresses[2] != 0x00490000u ||
+    if (call_count < 4 || call_addresses[0] != 0x00490000u ||
+        call_addresses[1] != 0x00490010u || call_addresses[2] != 0x00490030u ||
         call_addresses[3] != 0x00490020u) {
         printf("FAIL: status feedback did not query and clear the status screen before showing\n");
         failures++;
     } else if (call_arguments[3] != 4 || call_argument0[3] != 0x00200000u ||
                call_argument1[3] != 0x00100000u || call_argument2[3] != 0x00101000u ||
-               call_argument3[3] != 0x00101000u ||
+               call_argument3[3] != 0x00102000u ||
                strcmp((const char *)guest_text_buffer, "God Mode: ON") != 0) {
         printf("FAIL: status feedback did not call StatusMessageShow with the live owner and text\n");
         failures++;
