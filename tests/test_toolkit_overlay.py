@@ -263,8 +263,11 @@ def _run_headless_config(tmp_path: Path, config_text: str, extra_env: dict[str, 
 def test_toolkit_overlay_lives_in_the_game_menu() -> None:
     """The overlay rows moved into the MenuManager page: no SDL overlay layer."""
     renderer = (ROOT / "shim" / "src" / "render_gl.c").read_text()
-    assert "toolkit_overlay_draw" in renderer
-    assert "toolkit_menu_overlay_active()" in renderer
+    assert "toolkit_overlay_draw" not in renderer
+    assert "toolkit_menu_overlay_active()" not in renderer
+    bridge = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
+    assert "StatusMessageShow" in bridge
+    assert "toolkit_menu_overlay_service" in bridge
     menu = (ROOT / "runtime" / "src" / "toolkit_menu.c").read_text()
     assert "toolkit_overlay_render" in menu
     assert "toolkit_menu_overlay_screen_id()" in menu
