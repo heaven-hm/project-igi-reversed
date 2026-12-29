@@ -12,9 +12,10 @@ input (``IGI_NO_HOST_INPUT=1``) so only the scripted keys fire.
 
 The walk, in order, with the log marker each step must leave behind:
 
-* God Mode row           -> ``toolkit-cheat: health on``
+* Health row            -> ``toolkit-cheat: health on``
 * Unlimited Ammo row     -> ``toolkit-cheat: ammo on``
-* Slow Motion row        -> ``toolkit-cheat: slow 50%``
+* Slow Motion strip      -> ten Left presses step 100% down to 50%
+  (``toolkit-cheat: slow motion 50%``)
 * Teleport X/Y/Z rows    -> ``toolkit-cheat: teleport to 12.50 -3.00 7.25 armed``
   (each axis is typed into its InputBox before the Teleport action row runs)
 * Add Weapon row       -> ``toolkit-cheat: weapon 1 (+100) armed``
@@ -22,7 +23,8 @@ The walk, in order, with the log marker each step must leave behind:
   ``toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0``
 * Debug Overlay row      -> ``toolkit-menu: screen <overlay> requested`` and
   its Back row returns to the root screen
-* Console row + ``status`` -> ``toolkit-menu: screen <console> requested``
+* Console row + ``status`` and ``frobnicate`` -> one console frame per command
+  (``toolkit-menu: console frame ... "> status OK ..."`` and a FAILED frame)
 * Resume row + F8 reopen -> the menu closes and reopens at the root screen
 * F12 capture          -> one PNG of the Reversed Mods page and one of the
   console page, checked for a PNG signature and non-zero size
@@ -66,6 +68,7 @@ TELEPORT_Y_TEXT = "-3"
 TELEPORT_Z_TEXT = "7.25"
 CONSOLE_PAGE_COMMAND = "status"
 CONSOLE_KEY_COMMAND = "status"
+FROBNICATE_COMMAND = "frobnicate"
 CAPTURE_KEY = "F12"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -154,9 +157,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.35)                    # Ammo (Right toggles)
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                    # Magz Unlimited
+    _key(plan, "right", wait=0.35)                    # Magz
     _focus_step(plan, "down", 1)
-    _submit_input(plan, "50", toggle_key)             # Slow Motion %
+    for _ in range(10):
+        _key(plan, "left", wait=0.2)                  # Slow Motion strip: 100% -> 50%
     _focus_step(plan, "down", 1)                      # Teleport (skip for now)
     _focus_step(plan, "down", 1)
     _submit_input(plan, TELEPORT_X_TEXT, toggle_key)   # Teleport X
@@ -182,6 +186,9 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "return", wait=1.2)                    # Console page
     plan.append({"type": "text", "value": CONSOLE_PAGE_COMMAND})
+    plan.append({"type": "wait", "seconds": 0.15})
+    _key(plan, toggle_key, wait=0.6)
+    plan.append({"type": "text", "value": FROBNICATE_COMMAND})
     plan.append({"type": "wait", "seconds": 0.15})
     _key(plan, toggle_key, wait=0.6)
     _capture(plan)                                   # Console page screenshot
@@ -221,10 +228,14 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "god_mode_on": re.search(r"toolkit-cheat: health on", log_text) is not None,
         "ammo_row_toggle": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
         "unlimited_ammo_on": re.search(r"toolkit-cheat: ammo on", log_text) is not None,
-        "magz_row": re.search(r"toolkit-menu: Magz Unlimited: ON", log_text) is not None,
+        "magz_row": re.search(r"toolkit-menu: Magz: ON", log_text) is not None,
         "magz_on": re.search(r"toolkit-cheat: magz on", log_text) is not None,
         "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
-        "slow_motion_50": re.search(r"toolkit-cheat: slow 50%", log_text) is not None,
+        "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
+        "console_frame_ok": re.search(
+            r'toolkit-menu: console frame \d+ "> status OK', log_text) is not None,
+        "console_frame_failed": re.search(
+            r'toolkit-menu: console frame \d+ "> frobnicate FAILED', log_text) is not None,
         "teleport_axes_input": (re.search(r"toolkit-menu: teleport X set", log_text) is not None and
                                 re.search(r"toolkit-menu: teleport Y set", log_text) is not None and
                                 re.search(r"toolkit-menu: teleport Z set", log_text) is not None),
@@ -257,7 +268,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(console_key_code)}\s*$",
         log_text) is not None
     samples = {
-        "menu": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-menu:.*$", log_text)][:20],
+        "menu": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-menu:.*$", log_text)][:30],
         "cheat": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-cheat:.*$", log_text)][:12],
         "console": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-console:.*$", log_text)][:10],
     }

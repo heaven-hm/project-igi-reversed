@@ -155,7 +155,7 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                        ToolkitMenuScreen *console_screen)
 {
     static const char *const root_labels[] = {
-        "Health", "Ammo", "Magz Unlimited", "Slow Motion %", "Teleport",
+        "Health", "Ammo", "Magz", "Slow Motion", "Teleport",
         "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
@@ -206,10 +206,10 @@ static void check_ammo(ToolkitMenuScreen *root)
     check(click_named(root, "Ammo") == 1 && igi_unlimited_ammo() == 0,
           "Ammo row disables the igi_unlimited_ammo gate");
     check(igi_magz_unlimited() == 0, "magz unlimited starts off");
-    check(click_named(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 1,
-          "Magz Unlimited row enables the igi_magz_unlimited gate");
-    check(click_named(root, "Magz Unlimited") == 1 && igi_magz_unlimited() == 0,
-          "Magz Unlimited row disables the igi_magz_unlimited gate");
+    check(click_named(root, "Magz") == 1 && igi_magz_unlimited() == 1,
+          "Magz row enables the igi_magz_unlimited gate");
+    check(click_named(root, "Magz") == 1 && igi_magz_unlimited() == 0,
+          "Magz row disables the igi_magz_unlimited gate");
 }
 
 static void check_slow(ToolkitMenuScreen *root)
@@ -223,6 +223,17 @@ static void check_slow(ToolkitMenuScreen *root)
           "Slow Motion row selects 25%");
     check(toolkit_menu_set_slow_percent(100) == 100 && igi_slow_ms(1000u) == 1000u,
           "Slow Motion row restores 100%");
+    check(toolkit_menu_step_slow_motion(-TOOLKIT_MENU_SLOW_STEP) == 95 &&
+              igi_slow_ms(1000u) == 950u,
+          "Slow Motion strip steps down by 5%");
+    for (int step = 0; step < 30; step++)
+        toolkit_menu_step_slow_motion(-TOOLKIT_MENU_SLOW_STEP);
+    check(toolkit_cheat_slow_percent() == 1 && igi_slow_ms(1000u) == 10u,
+          "Slow Motion strip clamps at 1%");
+    for (int step = 0; step < 30; step++)
+        toolkit_menu_step_slow_motion(TOOLKIT_MENU_SLOW_STEP);
+    check(toolkit_cheat_slow_percent() == 100 && igi_slow_ms(1000u) == 1000u,
+          "Slow Motion strip clamps at 100%");
 }
 
 static void check_teleport(ToolkitMenuScreen *root)

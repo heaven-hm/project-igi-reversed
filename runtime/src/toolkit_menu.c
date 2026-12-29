@@ -162,6 +162,11 @@ int toolkit_menu_add_label(ToolkitMenuScreen *screen, const char *label, int lin
     return toolkit_menu_add_row(screen, label, TOOLKIT_MENU_ROW_LABEL, line_id);
 }
 
+int toolkit_menu_add_strip(ToolkitMenuScreen *screen, const char *label, int strip_id)
+{
+    return toolkit_menu_add_row(screen, label, TOOLKIT_MENU_ROW_STRIP, strip_id);
+}
+
 /* ---- row scripts --------------------------------------------------------- */
 
 /* The expression string a MenuText click (or a list collect item) runs.  The
@@ -207,7 +212,7 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
     case TOOLKIT_MENU_TOGGLE_SLOW:
         return "Slow Motion";
     case TOOLKIT_MENU_TOGGLE_MAGZ:
-        return "Magz Unlimited";
+        return "Magz";
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         return "Debug Overlay";
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
@@ -350,6 +355,18 @@ int toolkit_menu_set_slow_percent(int percent)
     return result;
 }
 
+int toolkit_menu_step_slow_motion(int delta)
+{
+    int percent = toolkit_cheat_slow_percent() + delta;
+    if (percent < TOOLKIT_CHEAT_SLOW_MIN)
+        percent = TOOLKIT_CHEAT_SLOW_MIN;
+    if (percent > 100)
+        percent = 100;
+    if (percent == toolkit_cheat_slow_percent())
+        return percent;
+    return toolkit_menu_set_slow_percent(percent);
+}
+
 int toolkit_menu_selected_weapon_id(void)
 {
     return toolkit_menu_weapon_id;
@@ -382,6 +399,8 @@ static void toolkit_menu_report_action(int action_id, int result)
                  result ? "armed" : "not ready");
         break;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
+    case TOOLKIT_MENU_ACTION_SLOW_DOWN:
+    case TOOLKIT_MENU_ACTION_SLOW_UP:
         snprintf(feedback, sizeof(feedback), "Slow Motion: %d%%", toolkit_cheat_slow_percent());
         break;
     case TOOLKIT_MENU_ACTION_RESET:
@@ -429,6 +448,14 @@ int toolkit_menu_run_action(int action_id)
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
         toolkit_menu_cycle_slow_motion();
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
+    case TOOLKIT_MENU_ACTION_SLOW_DOWN:
+        toolkit_menu_step_slow_motion(-TOOLKIT_MENU_SLOW_STEP);
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
+    case TOOLKIT_MENU_ACTION_SLOW_UP:
+        toolkit_menu_step_slow_motion(TOOLKIT_MENU_SLOW_STEP);
         toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_RESET:
@@ -484,8 +511,8 @@ void toolkit_menu_define_default_pages(void)
     if (root) {
         toolkit_menu_add_toggle(root, "Health", TOOLKIT_MENU_TOGGLE_HEALTH);
         toolkit_menu_add_toggle(root, "Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
-        toolkit_menu_add_toggle(root, "Magz Unlimited", TOOLKIT_MENU_TOGGLE_MAGZ);
-        toolkit_menu_add_input(root, "Slow Motion %", TOOLKIT_MENU_INPUT_SLOW_PERCENT);
+        toolkit_menu_add_toggle(root, "Magz", TOOLKIT_MENU_TOGGLE_MAGZ);
+        toolkit_menu_add_strip(root, "Slow Motion", TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);
         toolkit_menu_add_input(root, "Teleport Y", TOOLKIT_MENU_INPUT_TELEPORT_Y);

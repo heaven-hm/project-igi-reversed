@@ -27,5 +27,20 @@ uint32_t Game_GetPlayer(int32_t player_index)
   if (player_slot != (uint32_t *)0x0) {
     player_handle = *player_slot;
   }
+  /* Reversed Mods: Magz Unlimited.  The player handle is where the weapon
+   * slots live (+0x4c4); keep the loaded magazine at the capacity carried by
+   * the weapon type (+0x648), because the guest fire handler still spends it. */
+  if (player_handle != 0 && igi_magz_unlimited()) {
+    uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(player_handle + 0x4c4)));
+    if (weapon != 0) {
+      int32_t type = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x128)));
+      if (type != 0) {
+        int32_t capacity = *((int32_t *)igi_ptr((uintptr_t)(type + 0x648)));
+        int32_t magazine = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144)));
+        if ((capacity > 0) && (magazine < capacity))
+          *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144))) = capacity;
+      }
+    }
+  }
   return player_handle;
 }

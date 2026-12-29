@@ -23,9 +23,9 @@ FULL_LOG = """\
 [ 22.401] toolkit-menu: Health: ON
 [ 22.800] toolkit-cheat: ammo on
 [ 22.801] toolkit-menu: Ammo: ON
-[ 23.000] toolkit-menu: Magz Unlimited: ON
+[ 23.000] toolkit-menu: Magz: ON
 [ 23.001] toolkit-cheat: magz on
-[ 23.200] toolkit-cheat: slow 50%
+[ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
@@ -41,6 +41,8 @@ FULL_LOG = """\
 [ 25.401] toolkit-menu: Debug Overlay: ON
 [ 25.800] toolkit-menu: Console opened
 [ 25.900] toolkit-menu: screen 2000 requested
+[ 25.950] toolkit-menu: console frame 0 "> status OK health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0"
+[ 26.100] toolkit-menu: console frame 1 "> frobnicate FAILED unknown command '"
 [ 26.400] toolkit-capture: wrote captures/toolkit_000200.png (1280x720)
 [ 26.500] toolkit-menu: screen 2039 requested
 [ 26.900] toolkit-console: status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0
@@ -73,10 +75,12 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("health on" in line for line in good["samples"]["cheat"])
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
-    for marker in ("health on", "ammo on", "magz on", "slow 50%",
+    for marker in ("health on", "ammo on", "magz on", "slow motion 50%",
                    "teleport to 12.50 -3.00 7.25 armed", "weapon 2 (+250) armed",
                    "status health=0 ammo=0 magz=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
+                   "> status OK ",
+                   "> frobnicate FAILED",
                    "screen 2039 requested"):
         missing = smoke.analyze_smoke(FULL_LOG.replace(marker, "MISSING"), "42", "29")
         assert missing["all_effects"] is False, marker
@@ -113,6 +117,8 @@ def test_walk_plan_navigates_rows_and_types_the_console_command() -> None:
     assert any(":text=-3" in token for token in tokens)
     assert any(":text=7.25" in token for token in tokens)
     assert sum(":text=status" in token for token in tokens) == 2
+    assert sum(":text=frobnicate" in token for token in tokens) == 1
+    assert sum(token.endswith(":key+CB") for token in tokens) >= 10  # Slow Motion strip Left
     assert script.startswith("20000:")
 
 
