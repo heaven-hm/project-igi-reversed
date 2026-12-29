@@ -156,6 +156,8 @@ void *MenuManager_RequestScreen(void *out, void *manager, void *data)
     request_calls++;
     requested_manager_seen = (int)(uintptr_t)manager;
     requested_screen = (int)script_args_int_value((uint32_t)(uintptr_t)data, 0);
+    WR32(fake_manager + 0x20u, (uint32_t)requested_screen);
+    WR32(fake_manager + 0x28u, 1u);
     return NULL;
 }
 void *MenuManager_LeaveMenus(void *out, void *manager, void *data)
