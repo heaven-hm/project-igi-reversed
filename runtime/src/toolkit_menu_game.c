@@ -406,6 +406,9 @@ static void toolkit_menu_focus_input_task(uint32_t task)
 
 static void toolkit_menu_focus_input(int screen_id, int input_id)
 {
+    if (screen_id == toolkit_menu_root_screen_id() &&
+        input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X && input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z)
+        toolkit_menu_input_clear(screen_id, input_id);
     toolkit_menu_focus_input_task(toolkit_menu_input_task(screen_id, input_id));
 }
 
@@ -1164,12 +1167,16 @@ static void toolkit_menu_set_input_text(int screen_id, int input_id, const char 
 static int toolkit_menu_teleport_input_focused(void)
 {
     uint32_t focused = toolkit_menu_read_u32(toolkit_menu_bound_manager + 0x38u);
-    if (!focused)
-        return 0;
     for (int input_id = TOOLKIT_MENU_INPUT_TELEPORT_X;
-         input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z; input_id++)
-        if (toolkit_menu_input_task(toolkit_menu_root_screen_id(), input_id) == focused)
+         input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z; input_id++) {
+        uint32_t task = toolkit_menu_input_task(toolkit_menu_root_screen_id(), input_id);
+        if (!task)
+            continue;
+        uint8_t editing = 0u;
+        if (task == focused ||
+            (Guest_MemoryReadU8(task + 0x195u, &editing) && editing != 0u))
             return 1;
+    }
     return 0;
 }
 
