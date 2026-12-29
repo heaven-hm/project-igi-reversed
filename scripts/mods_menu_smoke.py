@@ -125,10 +125,11 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     ]
 
     # Root focus starts on item 0 (the title); row i is focus item i+1.
+    # Toggle rows flip with Left/Right alone; Return must not toggle them.
     _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=0.35)                  # God Mode
+    _key(plan, "right", wait=0.35)                   # God Mode
     _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=0.35)                  # Unlimited Ammo
+    _key(plan, "right", wait=0.35)                   # Unlimited Ammo
     _focus_step(plan, "down", 1)
     _key(plan, "return", wait=0.35)                  # Slow Motion
     _focus_step(plan, "down", 1)                     # Teleport (skip for now)

@@ -32,6 +32,7 @@
 #define TOOLKIT_MENU_EXPRESSION_POOL 65536u
 #define TOOLKIT_MENU_EXPRESSION_BYTES 40u
 #define TOOLKIT_MENU_ROW_HEIGHT 25
+#define TOOLKIT_MENU_TITLE_HEIGHT 30
 #define TOOLKIT_MENU_ROW_SPACING 4
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
 #define TOOLKIT_MENU_WIDGET_ID_MIN 2100
@@ -53,9 +54,13 @@ static int toolkit_menu_prefill_screen;
 static int32_t toolkit_menu_pointer_x;
 static int32_t toolkit_menu_pointer_y;
 static uint32_t toolkit_menu_screen_tasks[3];
+static uint32_t toolkit_menu_row_labels[3][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_row_frames[3][TOOLKIT_MENU_MAX_ROWS];
 static uint32_t toolkit_menu_resource_nodes[64];
 static int toolkit_menu_resource_node_count;
 static int toolkit_menu_cleanup_pending;
+static int toolkit_menu_overlay_hud;
+static uint32_t toolkit_menu_overlay_published;
 
 extern uint32_t win32_tick_count(void);
 
@@ -823,8 +828,8 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
         uint32_t frame_x = 0u, frame_y = 0u;
         Guest_MemoryReadU32(parent + 0x20u, &frame_x);
         Guest_MemoryReadU32(parent + 0x24u, &frame_y);
-        Guest_MemoryWriteU32(text + 0x20u, frame_x + 4u);
-        Guest_MemoryWriteU32(text + 0x24u, frame_y + 2u);
+        Guest_MemoryWriteU32(text + 0x20u, frame_x + 12u);
+        Guest_MemoryWriteU32(text + 0x24u, frame_y + 3u);
         /* The first pass runs the UpdateText handler that creates the Text
          * object; its size is only measured by the second pass. */
         uint32_t update_arguments[1] = { text };
@@ -874,30 +879,48 @@ static void toolkit_menu_row_key(const char *label, char *key, size_t size)
         key[used] = '\0';
 }
 
+static int toolkit_menu_screen_index(int screen_id)
+{
+    if (screen_id == toolkit_menu_root_screen_id())
+        return 0;
+    if (screen_id == toolkit_menu_overlay_screen_id())
+        return 1;
+    if (screen_id == toolkit_menu_console_screen_id())
+        return 2;
+    return -1;
+}
+
 static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScreen *screen,
                                        const ToolkitMenuRow *row, int row_index)
 {
     int x = screen->frame_x;
-    int y = screen->frame_y + row_index * TOOLKIT_MENU_ROW_PITCH;
+    int y = screen->frame_y + TOOLKIT_MENU_TITLE_HEIGHT + row_index * TOOLKIT_MENU_ROW_PITCH;
     char script[192];
     char key[TOOLKIT_MENU_LABEL_CHARS + 16];
     toolkit_menu_row_key(row->label, key, sizeof(key));
     if (row->kind == TOOLKIT_MENU_ROW_ACTION)
         toolkit_menu_action_script(row->identifier, script, sizeof(script));
-    else if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
-        toolkit_menu_action_script(TOOLKIT_MENU_ACTION_TOGGLE_BASE + row->identifier, script,
-                                   sizeof(script));
-    else if (row->kind == TOOLKIT_MENU_ROW_INPUT)
+    else if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
+        /* Toggles flip with Left/Right through the ToggleBox itself; Return
+         * activates the row's click script, so it must stay empty here. */
+        script[0] = '\0';
+    } else if (row->kind == TOOLKIT_MENU_ROW_INPUT)
         snprintf(script, sizeof(script), "IGI_RM_FocusInput(%d)", row->identifier);
     else
         script[0] = '\0';
     int selectable = 1;
     uint32_t frame = toolkit_menu_build_frame(container, key, x, y, screen->frame_width,
-                                             TOOLKIT_MENU_ROW_HEIGHT, 8, selectable);
+                                             TOOLKIT_MENU_ROW_HEIGHT, 0, selectable);
     if (!frame)
         return 0;
-    if (!toolkit_menu_build_text(frame, key, row->label, script, ""))
+    uint32_t label_task = toolkit_menu_build_text(frame, key, row->label, script, "");
+    if (!label_task)
         return 0;
+    int screen_slot = toolkit_menu_screen_index(screen->screen_id);
+    if (screen_slot >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS) {
+        toolkit_menu_row_labels[screen_slot][row_index] = label_task;
+        toolkit_menu_row_frames[screen_slot][row_index] = frame;
+    }
     if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
         char get_script[64];
         char set_script[96];
@@ -960,7 +983,7 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
     int x0 = screen->frame_x;
     int y0 = screen->frame_y;
     int width = screen->frame_width;
-    int height = (screen->row_count + 2) * TOOLKIT_MENU_ROW_PITCH + 8;
+    int height = (screen->row_count + 1) * TOOLKIT_MENU_ROW_PITCH + TOOLKIT_MENU_TITLE_HEIGHT + 12;
     uint32_t parameters[8] = {
         toolkit_menu_expression_string(""),
         toolkit_menu_expression_int(x0),
@@ -981,13 +1004,15 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
         return 0;
     toolkit_menu_task_changed(screen_task);
     uint32_t container = toolkit_menu_build_frame(screen_task, "reversed container", x0, y0,
-                                                  width, height, 1, 0);
+                                                  width, height, 0, 0);
     if (!container)
         return 0;
     if (!toolkit_menu_build_rows(container, screen))
         return 0;
-    if (!toolkit_menu_build_text(container, "reversed title", screen->title, "", ""))
+    uint32_t title = toolkit_menu_build_text(container, "reversed title", screen->title, "", "");
+    if (!title)
         return 0;
+    toolkit_menu_place_widget(title, x0 + 8, y0 + 4);
     return screen_task;
 }
 
@@ -1106,6 +1131,8 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         if (screen)
             toolkit_menu_register_strings(manager, screen);
     }
+    memset(toolkit_menu_row_labels, 0, sizeof(toolkit_menu_row_labels));
+    memset(toolkit_menu_row_frames, 0, sizeof(toolkit_menu_row_frames));
     for (int index = 0; index < 3; index++) {
         toolkit_menu_screen_tasks[index] = 0;
         int screen_id = screen_ids[index];
@@ -1217,6 +1244,8 @@ static void toolkit_menu_cleanup(uint32_t manager)
             Task_Delete((Task *)(uintptr_t)task);
         toolkit_menu_screen_tasks[index] = 0;
     }
+    memset(toolkit_menu_row_labels, 0, sizeof(toolkit_menu_row_labels));
+    memset(toolkit_menu_row_frames, 0, sizeof(toolkit_menu_row_frames));
     if (toolkit_menu_resource_node_count > 0 &&
         Guest_MemoryRangeValid(manager + 0x260u, 4u)) {
         uint32_t previous = 0;
@@ -1417,6 +1446,8 @@ void toolkit_menu_init(void)
     toolkit_menu_pointer_y = 0;
     toolkit_menu_resource_node_count = 0;
     toolkit_menu_cleanup_pending = 0;
+    toolkit_menu_overlay_hud = 0;
+    toolkit_menu_overlay_published = 0;
     for (int index = 0; index < 3; index++)
         toolkit_menu_screen_tasks[index] = 0;
 }
@@ -1440,6 +1471,29 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
     if (dik == 0x1Cu && active == toolkit_menu_console_screen_id()) {
         toolkit_menu_submit_console_input();
         return 1;
+    }
+    if (ours && (dik == 0xCBu || dik == 0xCDu)) {
+        uint32_t manager = toolkit_menu_bound_manager;
+        uint32_t focused = manager ? toolkit_menu_read_u32(manager + 0x38u) : 0u;
+        int slot = toolkit_menu_screen_index(active);
+        ToolkitMenuScreen *page = toolkit_menu_find_screen(active);
+        if (slot >= 0 && page && focused) {
+            for (int index = 0; index < page->row_count; index++) {
+                if (page->rows[index].kind != TOOLKIT_MENU_ROW_TOGGLE)
+                    continue;
+                if (focused != toolkit_menu_row_labels[slot][index] &&
+                    focused != toolkit_menu_row_frames[slot][index])
+                    continue;
+                int toggle_id = page->rows[index].identifier;
+                int value = !toolkit_menu_toggle_value(toggle_id);
+                toolkit_status_message_suppress(1);
+                int changed = toolkit_menu_set_toggle(toggle_id, value);
+                toolkit_status_message_suppress(0);
+                if (changed)
+                    toolkit_menu_status_toggle(toggle_id, value);
+                return 1;
+            }
+        }
     }
     if (ours) {
         int menu_key = 0;
@@ -1528,10 +1582,38 @@ static void toolkit_menu_set_game_paused(int paused)
     }
 }
 
+/* The Debug Overlay page turns the HUD overlay on; publish the live values
+ * through the game's own status message so they stay readable while playing. */
+static void toolkit_menu_publish_overlay(void)
+{
+    if (!toolkit_menu_overlay_hud)
+        return;
+    uint32_t now = win32_tick_count();
+    if (toolkit_menu_overlay_published && now - toolkit_menu_overlay_published < 500u)
+        return;
+    toolkit_menu_overlay_published = now;
+    int fps = Flow_GetFps();
+    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
+    int count = toolkit_overlay_render(fps >= 0 ? (double)fps : 0.0, lines);
+    char message[256];
+    size_t used = 0;
+    for (int index = 0; index < count && used + 1u < sizeof(message); index++) {
+        int written = snprintf(message + used, sizeof(message) - used, "%s%s",
+                               index ? "  " : "", lines[index]);
+        if (written <= 0)
+            break;
+        used += (size_t)written;
+        if (used >= sizeof(message))
+            used = sizeof(message) - 1u;
+    }
+    toolkit_menu_show_status(message);
+}
+
 void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
+    toolkit_menu_publish_overlay();
     if (toolkit_menu_script_ready && toolkit_menu_bound_manager &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
         uint32_t stale_manager = toolkit_menu_bound_manager;
@@ -1628,6 +1710,11 @@ void toolkit_menu_tick(void)
     int ours_active = active == toolkit_menu_root_screen_id() ||
                       active == toolkit_menu_overlay_screen_id() ||
                       active == toolkit_menu_console_screen_id();
+    if (active == toolkit_menu_overlay_screen_id() && active_state == 2u &&
+        !toolkit_menu_overlay_hud) {
+        toolkit_menu_overlay_hud = 1;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: debug overlay HUD on");
+    }
     if (ours_active)
         toolkit_menu_set_game_paused(1);
     else if (toolkit_menu_pause_owned)
