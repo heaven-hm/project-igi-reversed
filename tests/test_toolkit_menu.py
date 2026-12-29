@@ -73,6 +73,12 @@ int Task_GetCount(void)
     return (int)RD32(0x00567C58u);
 }
 
+int Human_GetState(void *human)
+{
+    (void)human;
+    return 0;
+}
+
 void *Game_Get(void)
 {
     return (void *)(uintptr_t)RD32(0x0057BABCu);

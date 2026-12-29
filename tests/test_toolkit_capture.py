@@ -36,6 +36,12 @@ int Task_GetCount(void)
     return 0;
 }
 
+int Human_GetState(void *human)
+{
+    (void)human;
+    return 0;
+}
+
 void *Game_Get(void)
 {
     return NULL;

@@ -35,7 +35,6 @@ int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text);
 
 /* Player observation fields read by the overlay and the god-mode report. */
 int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z);
-int Guest_HumanState(uint32_t human, uint32_t *state);
 int Guest_HumanBody(uint32_t human, uint8_t *body);
 int Guest_HumanDamage(uint32_t human, float *damage);
 

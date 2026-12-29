@@ -159,11 +159,6 @@ int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
            Guest_MemoryReadF64(human + 0x30u, z);
 }
 
-int Guest_HumanState(uint32_t human, uint32_t *state)
-{
-    return Guest_MemoryReadU32(human + 0x2fcu, state);
-}
-
 int Guest_HumanBody(uint32_t human, uint8_t *body)
 {
     return Guest_MemoryReadU8(human + 0x33du, body);

@@ -2,6 +2,7 @@
 #include "toolkit.h"
 #include "runtime.h"
 #include "../../src/qtask/qtask.h"
+#include "../../src/human/human.h"
 #include "../../src/toolkit_guest.h"
 
 #include <ctype.h>
@@ -192,11 +193,10 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
     frame.task_count = Task_GetCount();
     if (toolkit_player_valid && toolkit_player_entity) {
         double position_x = 0.0, position_y = 0.0, position_z = 0.0;
-        uint32_t state = 0u;
         uint8_t body = 0u;
         if (Guest_HumanPosition(toolkit_player_entity, &position_x, &position_y, &position_z) &&
-            Guest_HumanState(toolkit_player_entity, &state) &&
             Guest_HumanBody(toolkit_player_entity, &body)) {
+            uint32_t state = (uint32_t)Human_GetState((Human *)(uintptr_t)toolkit_player_entity);
             frame.has_player = 1;
             frame.player_x = position_x * TOOLKIT_POSITION_SCALE;
             frame.player_y = position_y * TOOLKIT_POSITION_SCALE;

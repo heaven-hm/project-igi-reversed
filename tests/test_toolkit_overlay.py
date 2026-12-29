@@ -40,6 +40,11 @@ int Task_GetCount(void)
     return (int)RD32(TEST_TASK_COUNT_ADDRESS);
 }
 
+int Human_GetState(void *human)
+{
+    return (int)RD32((uint32_t)(uintptr_t)human + TEST_HUMAN_STATE);
+}
+
 void *Game_Get(void)
 {
     return NULL;
