@@ -785,14 +785,12 @@ static uint32_t toolkit_menu_build_frame(uint32_t parent, const char *debug_name
     return frame;
 }
 
-static void toolkit_menu_place_widget(uint32_t widget, uint32_t frame, int x, int y)
+static void toolkit_menu_place_widget(uint32_t widget, int x, int y)
 {
-    if (!widget || !frame || !toolkit_menu_guest_ok(widget + 0x20u, 8u) ||
-        !toolkit_menu_guest_ok(frame + 0x20u, 8u))
+    if (!widget || !Guest_MemoryRangeValid(widget + 0x20u, 8u))
         return;
-    uint32_t position[2] = { (uint32_t)x, (uint32_t)y };
-    memcpy(g_mem + widget + 0x20u, position, sizeof position);
-    memcpy(g_mem + frame + 0x20u, position, 0u);
+    Guest_MemoryWriteU32(widget + 0x20u, (uint32_t)x);
+    Guest_MemoryWriteU32(widget + 0x24u, (uint32_t)y);
 }
 
 static void toolkit_menu_row_key(const char *label, char *key, size_t size)
@@ -836,8 +834,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         uint32_t toggle = toolkit_menu_task_new(frame, row->widget_id, "ToggleBox", key,
                                                 toggle_parameters, 2);
         toolkit_menu_task_changed(toggle);
-        toolkit_menu_place_widget(toggle, frame, screen->frame_x + screen->frame_width - 70,
-                                  y + 4);
+        toolkit_menu_place_widget(toggle, screen->frame_x + screen->frame_width - 70, y + 4);
     } else if (row->kind == TOOLKIT_MENU_ROW_LIST) {
         char fill_script[64];
         char set_script[96];
@@ -856,8 +853,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         uint32_t list_box = toolkit_menu_task_new(frame, row->widget_id, "ListBox", key,
                                                   list_parameters, 7);
         toolkit_menu_task_changed(list_box);
-        toolkit_menu_place_widget(list_box, frame, screen->frame_x + screen->frame_width - 170,
-                                  y + 4);
+        toolkit_menu_place_widget(list_box, screen->frame_x + screen->frame_width - 170, y + 4);
     } else if (row->kind == TOOLKIT_MENU_ROW_INPUT) {
         char submit_script[96];
         snprintf(submit_script, sizeof(submit_script), "IGI_RM_SubmitInput(%d)",
@@ -880,7 +876,7 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
             Guest_MemoryWriteU32(input_box + 0x24u, frame_y + 2u);
         }
         toolkit_menu_task_changed(input_box);
-        toolkit_menu_place_widget(input_box, frame, screen->frame_x + 100, y + 3);
+        toolkit_menu_place_widget(input_box, screen->frame_x + 100, y + 3);
     }
     return 1;
 }
