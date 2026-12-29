@@ -197,6 +197,11 @@ const char *Guest_ConfigScriptPath(void)
     return (const char *)string_LOCAL_config_qsc_005362f4;
 }
 
+uint32_t Guest_ConfigScriptAddress(void)
+{
+    return (uint32_t)((const uint8_t *)string_LOCAL_config_qsc_005362f4 - g_mem);
+}
+
 int Guest_TaskNameRead(uint32_t task, char *out, size_t size)
 {
     return Guest_MemoryReadString(task + 0x54u, out, size);
