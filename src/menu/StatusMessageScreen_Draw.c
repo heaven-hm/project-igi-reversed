@@ -24,8 +24,6 @@ void StatusMessageScreen_Draw(StatusMessageScreen * statusMessageScreen)
   char * charPtr4;
   int32_t intValue5;
   float stackFloat_10;
-  int32_t screenWidth;
-  int32_t screenHeight;
 
   Game_Get();
   Game_Get();
@@ -34,8 +32,6 @@ void StatusMessageScreen_Draw(StatusMessageScreen * statusMessageScreen)
   mode2 = Display_GetMode();
   mode2 = *(int32_t *)(mode2 + 8);
   intValue5 = 0;
-  screenWidth = mode;
-  screenHeight = mode2;
   floatValue1 = (float)mode * 0.015625;
   charPtr4 = (char *)(text + 0x40);
   stackFloat_10 = (float)mode2 * 0.020833334;
@@ -46,15 +42,7 @@ void StatusMessageScreen_Draw(StatusMessageScreen * statusMessageScreen)
         StatusMessageScreen_DrawLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)(stackFloat_10));
       }
       else {
-        float plainX = (float)floatValue1;
-        float plainY = (float)((float)mode2 * 0.8645833);
-        /* Reversed Mods: a message flagged with +0x1c7 anchors its plain text
-         * block at the top-right of the screen. */
-        if (*(char *)(mode + 0x1c7) != '\0') {
-          plainX = (float)screenWidth * 0.55f;
-          plainY = (float)screenHeight * 0.035f;
-        }
-        StatusMessageScreen_DrawPlainLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(plainX), (float)(plainY));
+        StatusMessageScreen_DrawPlainLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)((float)mode2 * 0.8645833));
       }
       stackFloat_10 = stackFloat_10 + 42.0;
     }
