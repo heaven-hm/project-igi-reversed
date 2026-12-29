@@ -3,7 +3,6 @@
 #include "runtime.h"
 #include "../../src/qtask/qtask.h"
 #include "../../src/human/human.h"
-#include "../../src/toolkit_guest.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -192,8 +191,13 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
 
     frame.task_count = Task_GetCount();
     if (toolkit_player_valid && toolkit_player_entity) {
-        double position_x = 0.0, position_y = 0.0, position_z = 0.0;
-        if (Guest_HumanPosition(toolkit_player_entity, &position_x, &position_y, &position_z)) {
+        double eye_position[4] = {0.0, 0.0, 0.0, 0.0};
+        if (toolkit_player_entity >= 0x10000u &&
+            toolkit_player_entity + sizeof(Human) <= g_guest_mem_size) {
+            Human_GetEyePos(eye_position, (Human *)(uintptr_t)toolkit_player_entity);
+            double position_x = eye_position[0];
+            double position_y = eye_position[1];
+            double position_z = eye_position[2];
             uint32_t state = (uint32_t)Human_GetState((Human *)(uintptr_t)toolkit_player_entity);
             uint8_t body = (uint8_t)Human_IsCrouching((Human *)(uintptr_t)toolkit_player_entity);
             frame.has_player = 1;
