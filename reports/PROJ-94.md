@@ -168,3 +168,25 @@ existing diagnostic helpers and are listed here for follow-up:
   `HumanPlayer_Update`, `HumanPlayer_WeaponPlaceRun`,
   `HumanPlayer_WeaponReleaseRun`, and native-evidence gaps from prior
   reversed-mods commits), not raw-memory regressions from this work.
+
+## Full accessor-layer removal (follow-up)
+
+Converted in follow-up commits:
+
+- runtime/src/toolkit.c: overlay position now comes from Human_GetEyePos (recovered native; the first three output doubles are the human world position), while state/body use Human_GetState/Human_IsCrouching.
+- runtime/src/toolkit_cheats.c: god-mode reporting now uses Human_GetState/Human_IsDead instead of reading the damage float.
+- runtime/src/toolkit_console.c: removed the raw mem.read/mem.write commands and the accessor include.
+- runtime/src/igi_fixes.c: save_config() reads the recovered string_LOCAL_config_qsc_005362f4 symbol directly and passes its guest address to the recovered Config_Write symbol.
+- Removed the now-unused Guest_HumanPosition, Guest_HumanDamage, Guest_ConfigScriptPath and Guest_ConfigScriptAddress accessors from src/toolkit_guest.[ch].
+
+Verification after the batches:
+
+- python3 -m pytest tests/test_toolkit*.py -q -m 'not retail' -> 8 passed.
+- Rebuilt build/igi1 and ran a headless level start: no crash.
+
+Still needing recovered natives / ownership:
+
+- src/toolkit_guest.c cannot be deleted yet because runtime/src/toolkit_menu_game.c (owned by PROJ-84/88) still calls its Guest_Memory and menu-state accessors. The file will be removed once that lane converts its calls.
+- runtime/src/diag.c uses Guest_MemoryRead for diagnostic stack and object fields.
+- runtime/src/igi_fixes.c uses fix_read_u32/fix_write_u32 for hook state (cutscene window, clock object, mission dump, menu transition).
+- runtime/src/src_win32_bridge.c uses guest accessors for import-slot patching and bounce copies.
