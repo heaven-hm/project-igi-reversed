@@ -416,13 +416,10 @@ static int toolkit_menu_register_callbacks(void)
         uint32_t thunk = thunk_register(callbacks[index].handler, callbacks[index].name);
         if (!name_address || !thunk)
             return 0;
-        if (callbacks[index].int_function)
-            Script_RegisterIntFunction((const char *)(uintptr_t)name_address,
-                                       (void *)(uintptr_t)thunk, NULL,
-                                       (int)callbacks[index].argument_count);
-        else
-            Script_RegisterFunction(name_address, thunk, 0u,
-                                    callbacks[index].argument_count);
+        uint32_t register_arguments[4] = { name_address, thunk, 0u,
+                                           callbacks[index].argument_count };
+        guest_call(rt_current_ctx(), callbacks[index].int_function ? 0x004B88C0u : 0x004B8890u,
+                   4, register_arguments);
     }
     toolkit_menu_callbacks_registered = 1;
     return 1;
@@ -713,7 +710,8 @@ static uint32_t toolkit_menu_build_text(uint32_t parent, const char *debug_name,
         /* MenuText has no Changed handler to bind its On Click Script VarString
          * (MenuText_Create initialises it at +0x11C); bind it here so the click
          * expression is live and MenuText_LoadParameters' HasExpr test passes. */
-        VarString_Bind((VarString *)(uintptr_t)(text + 0x11cu), (Task *)(uintptr_t)text);
+        uint32_t bind_arguments[2] = { text + 0x11cu, text };
+        guest_call(rt_current_ctx(), 0x004F1400u, 2, bind_arguments);
         toolkit_menu_task_changed(text);
         uint32_t frame_x = toolkit_menu_guest_u32(parent + 0x20u);
         uint32_t frame_y = toolkit_menu_guest_u32(parent + 0x24u);
