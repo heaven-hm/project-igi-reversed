@@ -80,11 +80,6 @@ void toolkit_message_tick(void)
     toolkit_message_test_raise();
 }
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
-
 int toolkit_message_box_show(const char *text, const char *caption, uint32_t message_type)
 {
     (void)message_type;

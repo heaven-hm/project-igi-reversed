@@ -67,7 +67,6 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 
 static Ctx fake_context;
 static uint32_t scratch_next = 0x00400000u;
-static int fake_game_paused;
 
 int Task_GetCount(void)
 {
@@ -81,12 +80,7 @@ void *Game_Get(void)
 
 int Game_IsPaused(void)
 {
-    return fake_game_paused;
-}
-
-void Game_SetPaused(int paused)
-{
-    fake_game_paused = paused;
+    return 0;
 }
 
 void MenuManager_Run(void *menu_manager)
@@ -268,6 +262,9 @@ void Level_SetTaskId(int task_id, void *task)
 void VarString_Init(void *var_string) { (void)var_string; }
 void VarString_Bind(void *var_string, void *task) { (void)var_string; (void)task; }
 void InputBox_Activate(void *input_box) { (void)input_box; }
+void Game_SetPaused(char paused) { (void)paused; }
+void MenuManager_DisableInput(void *manager) { (void)manager; }
+void MenuManager_EnableInput(void *manager) { (void)manager; }
 
 static int failures;
 
