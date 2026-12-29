@@ -18,17 +18,34 @@ FULL_LOG = """\
 [ 20.004] toolkit-menu: open screen 2000
 [ 20.004] toolkit-menu: screen 2000 requested
 [ 20.150] [input] t=20150 key-42
+[ 20.600] toolkit-capture: wrote captures/toolkit_000100.png (1280x720)
 [ 22.400] toolkit-cheat: god mode on
+[ 22.401] toolkit-menu: Health: ON
 [ 22.800] toolkit-cheat: unlimited ammo on
-[ 23.000] toolkit-cheat: magz unlimited on
+[ 22.801] toolkit-menu: Ammo: ON
+[ 23.000] toolkit-menu: Magz Unlimited: ON
+[ 23.001] toolkit-cheat: magz unlimited on
 [ 23.200] toolkit-cheat: slow motion 50%
+[ 23.201] toolkit-menu: slow motion 50%
+[ 23.600] toolkit-menu: teleport X set
+[ 23.700] toolkit-menu: teleport Y set
+[ 23.800] toolkit-menu: teleport Z set
 [ 24.200] toolkit-cheat: teleport to 12.50 -3.00 7.25 armed
+[ 24.210] toolkit-menu: Teleport: target armed
+[ 24.300] toolkit-menu: weapon selected 2
+[ 24.400] toolkit-menu: weapon ammo 250
 [ 24.600] toolkit-cheat: weapon 2 (+250) armed
+[ 24.610] toolkit-menu: Weapon Spawn: armed
+[ 24.900] toolkit-menu: Reset All: every mod returned to stock
 [ 25.400] toolkit-overlay: shown
+[ 25.401] toolkit-menu: Debug Overlay: ON
+[ 25.800] toolkit-menu: Console opened
 [ 25.900] toolkit-menu: screen 2000 requested
-[ 26.400] toolkit-menu: screen 2039 requested
+[ 26.400] toolkit-capture: wrote captures/toolkit_000200.png (1280x720)
+[ 26.500] toolkit-menu: screen 2039 requested
 [ 26.900] toolkit-console: cheats god=0 ammo=0 mags=0 slow=100% teleport=0 weapon=0
-[ 27.200] toolkit-menu: closed
+[ 27.200] toolkit-menu: Resume
+[ 27.201] toolkit-menu: closed
 [ 27.900] toolkit-menu: screen 2000 requested
 [ 28.400] toolkit-menu: closed
 [ 26.900] [input] t=26900 key+29
@@ -110,6 +127,13 @@ def test_prepare_smoke_ini_pins_hybrid_and_toolkit_console(tmp_path: Path) -> No
     assert parser.get("toolkit", "menu_key") == "F8"
     assert parser.get("toolkit", "console") == "true"
     assert parser.get("toolkit", "console_file") == ""
+
+    shots = tmp_path / "shots"
+    smoke.prepare_smoke_ini(ROOT / "scripts" / "config.ini", destination, "F8", shots)
+    parser.read(destination)
+    assert parser.get("toolkit", "capture") == "true"
+    assert parser.get("toolkit", "capture_dir") == str(shots.resolve())
+    assert parser.get("toolkit", "capture_key") == "F12"
 
 
 def test_plan_supports_move_and_text_and_env_parsing() -> None:
