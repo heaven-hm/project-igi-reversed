@@ -2023,10 +2023,69 @@ static void toolkit_menu_apply_layout(int screen_id)
     }
 }
 
+/* Draw the Reversed Mods Debug Overlay through the game's own StatusMessage
+ * HUD native at centre-bottom.  The message is re-shown every two seconds with
+ * a short lifetime and allowed to expire on its own, so toggling off never
+ * calls the fragile status-list clear path. */
+static uint32_t toolkit_overlay_shown_at;
+static int toolkit_overlay_shown_on;
+
+static void toolkit_overlay_service(void)
+{
+    if (!toolkit_enabled() || !Guest_MemoryAvailable())
+        return;
+    if (!toolkit_menu_overlay_active()) {
+        toolkit_overlay_shown_on = 0;
+        return;
+    }
+    uint32_t now = win32_tick_count();
+    if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
+        now - toolkit_overlay_shown_at < 15000u)
+        return;
+    uint32_t address = src_symbol_address("StatusMessageShow");
+    Ctx *context = rt_current_ctx();
+    if (!address || !context)
+        return;
+    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
+    int count = toolkit_overlay_render((double)Flow_GetFps(), lines);
+    if (count <= 0)
+        return;
+    static uint32_t work;
+    static uint32_t empty;
+    if (!work) {
+        work = scratch_alloc_permanent(256u, 1);
+        empty = scratch_strdup_permanent("");
+    }
+    if (!work || !empty)
+        return;
+    uint32_t owner = src_symbol_address("Level_GetDynamic")
+                         ? guest_call(context, src_symbol_address("Level_GetDynamic"), 0, NULL)
+                         : 0u;
+    if (!owner)
+        owner = Guest_GameRoot();
+    if (!owner)
+        return;
+    for (int line = 0; line < count; line++) {
+        if (!lines[line][0])
+            continue;
+        if (!Guest_MemoryWriteString(work, 256u, lines[line]))
+            return;
+        uint32_t arguments[4] = { owner, work, empty, empty };
+        uint32_t task = guest_call(context, address, 4, arguments);
+        if (task) {
+            Guest_MemoryWriteU8(task + 0x1c6u, 0u);
+            Guest_MemoryWriteU32(task + 0x1d8u, 0x41600000u);
+        }
+    }
+    toolkit_overlay_shown_at = now;
+    toolkit_overlay_shown_on = 1;
+}
+
 void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
+    toolkit_overlay_service();
     if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
         uint32_t stale_manager = toolkit_menu_bound_manager;

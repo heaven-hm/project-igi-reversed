@@ -2525,24 +2525,6 @@ static void perf_overlay_draw(void)
     rq_exec(bk_overlay, &o, sizeof(o));
 }
 
-/* The Reversed Mods Debug Overlay is a persistent bottom-left HUD drawn with
- * the game's own overlay command, independent of the game's StatusMessage
- * HUD, so it stays visible until the menu toggle is switched off. */
-static void toolkit_overlay_draw(void)
-{
-    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
-    if (toolkit_overlay_render(perf.fps, lines) <= 0)
-        return;
-    OverlayCmd o;
-    memset(&o, 0, sizeof(o));
-    for (int line = 0; line < TOOLKIT_OVERLAY_LINES; line++)
-        snprintf(o.lines[line], OVERLAY_CHARS, "%s", lines[line]);
-    o.origin_row = 0;
-    o.background = toolkit_menu_overlay_mode() ? 2 : 0;
-    o.bottom = 1;
-    rq_exec(bk_overlay, &o, sizeof(o));
-}
-
 /* The debug pad combos (diagnostic modes, frame traces) only work with the overlay on. */
 int render_overlay_enabled(void)
 {
@@ -2633,8 +2615,6 @@ static void perf_frame_begin_swap(void)
     }
     if (perf.enabled)
         perf_overlay_draw();
-    if (toolkit_overlay_visible() || toolkit_menu_overlay_active())
-        toolkit_overlay_draw();
 }
 
 /* With the render thread: the time the game waited for the previous frame. */
