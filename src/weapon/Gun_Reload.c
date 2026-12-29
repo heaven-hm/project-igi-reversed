@@ -40,9 +40,16 @@ uint32_t Gun_Reload(int32_t param1, char * param2)
               (find,&param1);
   }
   find = AmmoList_Find((AmmoList *)(uintptr_t)(param1), (int)(*uintPtr1));
-  if ((find != 0) && (intValue2 = *(int32_t *)(find + 4), intValue2 != 0)) {
+  if (find != 0) {
     intValue6 = *(int32_t *)(intValue6 + 0x648) - *(int32_t *)(intValue3 + 0x144);
-    if (intValue6 != 0) {
+    /* Reversed Mods: Magz Unlimited refills the magazine to its full capacity
+     * without drawing reserve ammo, even when the reserve is empty. */
+    if (igi_magz_unlimited()) {
+      if (intValue6 != 0)
+        *(int32_t *)(intValue3 + 0x144) = *(int32_t *)(intValue3 + 0x144) + intValue6;
+      return 0;
+    }
+    if ((intValue2 = *(int32_t *)(find + 4), intValue2 != 0) && intValue6 != 0) {
       if (intValue6 <= intValue2) {
         *(int32_t *)(find + 4) = intValue2 - intValue6;
         *(int32_t *)(intValue3 + 0x144) = *(int32_t *)(intValue3 + 0x144) + intValue6;

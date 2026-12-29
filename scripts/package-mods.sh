@@ -145,7 +145,7 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 
 | Key | Action |
 | --- | --- |
-| F8 | Open/close the Reversed Mods menu: God Mode, Unlimited Ammo, Slow Motion, Teleport, Weapon, Debug Overlay, Console, Resume |
+| F8 | Open/close the Reversed Mods menu: Health, Ammo, Magz, Slow Motion, Teleport, Weapon, Debug Overlay, Console, Resume |
 | F9 | Toggle the debug overlay |
 | F10 | Re-run \`igi-mods-commands.txt\` |
 | F12 | Save a screenshot to \`screenshots/\` (the folder is created on demand) |
