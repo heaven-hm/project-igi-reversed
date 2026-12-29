@@ -66,6 +66,9 @@ static uint32_t toolkit_menu_screen_titles[3];
 static uint32_t toolkit_menu_resource_nodes[64];
 static int toolkit_menu_resource_node_count;
 static int toolkit_menu_cleanup_pending;
+static uint32_t toolkit_menu_overlay_task;
+static uint32_t toolkit_menu_overlay_shown_at;
+static int toolkit_menu_overlay_shown_mode = -1;
 static void toolkit_menu_cleanup(uint32_t manager);
 static int toolkit_menu_screen_ids_chosen;
 static int toolkit_menu_widget_ids_chosen;
@@ -1461,6 +1464,9 @@ static void toolkit_menu_cleanup(uint32_t manager)
         }
     }
     toolkit_menu_resource_node_count = 0;
+    toolkit_menu_overlay_task = 0;
+    toolkit_menu_overlay_shown_mode = -1;
+    toolkit_menu_overlay_shown_at = 0;
     toolkit_menu_script_ready = 0;
     toolkit_menu_bound_manager = 0;
     toolkit_menu_last_screen = 0;
@@ -1871,10 +1877,73 @@ static void toolkit_menu_apply_layout(int screen_id)
     }
 }
 
+/* The Debug Overlay is a persistent HUD message owned by the game's own
+ * StatusMessage natives: StatusMessageShow creates the task, the game's
+ * StatusMessageScreen draws it, and the text-only mode is the recovered
+ * plain-line flag (+0x1c6).  The message is refreshed before its timer runs
+ * out and cleared when the overlay is toggled off. */
+static void toolkit_menu_overlay_service(void)
+{
+    if (!toolkit_enabled() || !Guest_MemoryAvailable())
+        return;
+    if (!toolkit_menu_overlay_active()) {
+        if (toolkit_menu_overlay_task) {
+            toolkit_status_message_clear();
+            toolkit_menu_overlay_task = 0;
+            toolkit_menu_overlay_shown_mode = -1;
+            toolkit_menu_overlay_shown_at = 0;
+        }
+        return;
+    }
+    uint32_t now = win32_tick_count();
+    int mode = toolkit_menu_overlay_mode();
+    if (toolkit_menu_overlay_task && mode == toolkit_menu_overlay_shown_mode &&
+        now >= toolkit_menu_overlay_shown_at && now - toolkit_menu_overlay_shown_at < 2200u)
+        return;
+    uint32_t address = src_symbol_address("StatusMessageShow");
+    Ctx *context = rt_current_ctx();
+    if (!address || !context)
+        return;
+    int fps = Flow_GetFps();
+    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
+    toolkit_overlay_render(fps >= 0 ? (double)fps : 0.0, lines);
+    char text[384];
+    snprintf(text, sizeof(text), "%s  %s\n%s  %s\n%s  %s  %s", lines[0], lines[1], lines[2],
+             lines[3], lines[4], lines[5], lines[6]);
+    static uint32_t work;
+    static uint32_t empty;
+    if (!work) {
+        work = scratch_alloc_permanent(384u, 1);
+        empty = scratch_strdup_permanent("");
+    }
+    if (!work || !empty || !Guest_MemoryWriteString(work, 384u, text))
+        return;
+    uint32_t owner = src_symbol_address("Level_GetDynamic")
+                         ? guest_call(context, src_symbol_address("Level_GetDynamic"), 0, NULL)
+                         : 0u;
+    if (!owner)
+        owner = Guest_GameRoot();
+    if (!owner)
+        return;
+    toolkit_status_message_clear();
+    uint32_t arguments[4] = { owner, work, empty, empty };
+    uint32_t task = guest_call(context, address, 4, arguments);
+    if (task) {
+        /* Text-only HUD line (plain draw, no box); a longer lifetime keeps the
+         * overlay up between refreshes. */
+        Guest_MemoryWriteU8(task + 0x1c6u, mode ? 0u : 1u);
+        Guest_MemoryWriteU32(task + 0x1d8u, 0x41200000u);
+    }
+    toolkit_menu_overlay_task = task;
+    toolkit_menu_overlay_shown_mode = mode;
+    toolkit_menu_overlay_shown_at = now;
+}
+
 void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
+    toolkit_menu_overlay_service();
     if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
         uint32_t stale_manager = toolkit_menu_bound_manager;
