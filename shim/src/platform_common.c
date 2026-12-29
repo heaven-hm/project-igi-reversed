@@ -91,12 +91,14 @@ static void scripted_mouse_button(int button, int down)
     static const uint32_t up_msg[3] = { 0x0202u, 0x0205u, 0x0208u };
     uint32_t lparam = ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu);
     g_mouse.buttons[button] = down ? 0x80u : 0u;
+    toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
     user32_post_message(down ? down_msg[button] : up_msg[button], 0, lparam);
 }
 
 /* IGI_INPUT="ms:action,ms:action,...": scripted input for automated testing.
  * Actions: a DIK code in hex (tap), "mx+N"/"my+N" relative mouse motion,
- * "lmb"/"rmb"/"mmb" button tap, "key+K"/"key-K" hold/release DIK code K (hex). */
+ * "lmb"/"rmb"/"mmb" button tap, "key+K"/"key-K" hold/release DIK code K (hex),
+ * "text=..." SDL text input, "quit" window close (WM_CLOSE). */
 void platform_scripted_input(void)
 {
     static const char *script;
@@ -167,6 +169,11 @@ void platform_scripted_input(void)
             script = end ? end + 1 : NULL;
             continue;
         }
+        if (strcmp(buf, "quit") == 0) {
+            user32_post_message(0x0010, 0, 0);   /* WM_CLOSE, as window close */
+            script = end ? end + 1 : NULL;
+            continue;
+        }
         if (!strncmp(buf, "key", 3) && (buf[3] == '+' || buf[3] == '-')) {
             char *key_end = NULL;
             unsigned long v = strtoul(buf + 4, &key_end, 16);
@@ -198,6 +205,7 @@ void platform_scripted_input(void)
                 g_mouse.dy += v;
                 g_mouse.y += v;
             }
+            toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
             user32_post_message(0x0200, 0, ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu));
             script = end ? end + 1 : NULL;
             continue;

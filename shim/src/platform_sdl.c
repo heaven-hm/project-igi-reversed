@@ -3,6 +3,7 @@
 #include "bench.h"
 #include "gl_compat.h"
 #include "runtime.h"
+#include "toolkit_menu.h"
 
 #include <SDL.h>
 #include <stdatomic.h>
@@ -181,10 +182,13 @@ void platform_show_window(int show)
     if (!window || show == window_shown)
         return;
     window_shown = show;
-    if (show)
+    if (show) {
         SDL_ShowWindow(window);
-    else
+        SDL_StartTextInput();
+    } else {
+        SDL_StopTextInput();
         SDL_HideWindow(window);
+    }
 }
 
 void platform_set_title(const char *title)
@@ -394,6 +398,7 @@ static void handle_event(const SDL_Event *e)
         g_mouse.dx += e->motion.xrel;
         g_mouse.dy += e->motion.yrel;
         to_game(e->motion.x, e->motion.y, &g_mouse.x, &g_mouse.y);
+        toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
         user32_post_message(0x0200, 0, ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu));
         break;
     case SDL_MOUSEBUTTONDOWN:
@@ -403,6 +408,7 @@ static void handle_event(const SDL_Event *e)
                 e->button.button == SDL_BUTTON_MIDDLE ? 2 : 3;
         g_mouse.buttons[b] = down ? 0x80 : 0;
         to_game(e->button.x, e->button.y, &g_mouse.x, &g_mouse.y);
+        toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
         static const uint32_t msgs[3][2] = { { 0x0202, 0x0201 }, { 0x0205, 0x0204 }, { 0x0208, 0x0207 } };
         if (b < 3)
             user32_post_message(msgs[b][down], 0, ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu));

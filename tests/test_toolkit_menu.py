@@ -312,6 +312,8 @@ void InputBox_Activate(void *input_box) { (void)input_box; }
 void Game_SetPaused(char paused) { (void)paused; }
 void MenuManager_DisableInput(void *manager) { (void)manager; }
 void MenuManager_EnableInput(void *manager) { (void)manager; }
+void Task_Delete(void *task) { (void)task; }
+void Mem_Free(void *data) { (void)data; }
 
 static int failures;
 

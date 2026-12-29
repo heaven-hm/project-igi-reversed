@@ -74,5 +74,8 @@ int toolkit_console_scrollback_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int ma
 /* Run one command typed into the menu's command row: the line is echoed into
  * the scrollback and appended to the history, then executed. */
 int toolkit_console_submit_line(const char *line);
+/* The last line the console reported (without the "toolkit-console: " prefix),
+ * for showing the result as an in-game status message. */
+const char *toolkit_console_last_note(void);
 
 #endif
