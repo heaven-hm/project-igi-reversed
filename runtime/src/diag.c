@@ -215,7 +215,7 @@ static void diag_player_mode(RtLogCat cat, uint32_t entry, uint32_t human,
     uint64_t key = diag_key((uint32_t)cat, 0x10u, 0u, human);
     if (!diag_state_changed(key, mode))
         return;
-    uint32_t state = diag_u32(human + 0x2fcu);
+    uint32_t state = (uint32_t)Human_GetState((Human *)(uintptr_t)human);
     rt_log_cat_now(cat, RT_LOG_INFO, "%s: mode entity=%08X mode=%s state=%08X",
                rt_log_cat_name(cat), human, name, state);
 }
@@ -228,7 +228,7 @@ static void diag_player_stance(RtLogCat cat, uint32_t entry, uint32_t human,
     uint64_t key = diag_key((uint32_t)cat, 0x11u, 0u, human);
     if (!diag_state_changed(key, stance))
         return;
-    uint32_t body = diag_u8(human + 0x33du);
+    uint32_t body = (uint32_t)Human_IsCrouching((Human *)(uintptr_t)human);
     rt_log_cat_now(cat, RT_LOG_INFO, "%s: stance entity=%08X stance=%s body=%u",
                rt_log_cat_name(cat), human, name, body);
 }

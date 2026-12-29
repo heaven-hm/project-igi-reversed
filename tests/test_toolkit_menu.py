@@ -79,6 +79,12 @@ int Human_GetState(void *human)
     return 0;
 }
 
+char Human_IsCrouching(void *human)
+{
+    (void)human;
+    return 0;
+}
+
 void *Game_Get(void)
 {
     return (void *)(uintptr_t)RD32(0x0057BABCu);
