@@ -28,6 +28,11 @@ HARNESS_SOURCE = r"""
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
 
+void *Game_Get(void)
+{
+    return NULL;
+}
+
 static char console_output[16384];
 static size_t console_output_used;
 
@@ -343,6 +348,7 @@ def test_toolkit_console_commands_and_file(tmp_path: Path) -> None:
             "cc", "-std=c11", "-Wall", "-Wextra", "-O1", "-o", str(binary), str(source),
             str(ROOT / "runtime" / "src" / "toolkit_console.c"),
             str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
+            str(ROOT / "src" / "toolkit_guest.c"),
             str(ROOT / "runtime" / "src" / "config.c"),
             f"-I{ROOT / 'runtime' / 'include'}",
         ],

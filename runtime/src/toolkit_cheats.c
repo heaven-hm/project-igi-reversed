@@ -1,7 +1,7 @@
 /* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats. */
 #include "toolkit_cheats.h"
 #include "runtime.h"
-#include "../../src/igi.h"
+#include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -17,11 +17,6 @@ static int toolkit_slow_percent = 100;
 static int toolkit_weapon_armed;
 static int toolkit_weapon_id;
 static int toolkit_weapon_amount;
-
-typedef struct ToolkitCheatPlayerView {
-    uint8_t pad[TOOLKIT_CHEAT_DAMAGE_OFFSET];
-    float damage;
-} ToolkitCheatPlayerView;
 
 void toolkit_cheats_reset(void)
 {
@@ -147,11 +142,11 @@ void toolkit_cheats_note_player(uint32_t human)
         /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human): a
          * damage total at +0x254 that reaches the threshold +0x258 is cleared
          * there instead of killing the player.  This note only reports it. */
-        ToolkitCheatPlayerView *player = (ToolkitCheatPlayerView *)igi_ptr((uintptr_t)human);
-        if (player->damage != 0.0f)
+        float damage = 0.0f;
+        if (Guest_HumanDamage(human, &damage) && damage != 0.0f)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                           "toolkit-cheat: god mode sees %.2f damage at entity %08X",
-                           player->damage, human);
+                           "toolkit-cheat: god mode sees %.2f damage at entity %08X", damage,
+                           human);
     }
     if (toolkit_teleport_armed) {
         /* The write itself is the teleport branch inside HumanPlayer_Update

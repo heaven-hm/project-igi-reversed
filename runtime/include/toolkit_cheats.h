@@ -1,16 +1,11 @@
 /* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats.
  *
- * Every cheat writes a field the recovered game code already reads:
- *   - god mode clears the accumulated damage float at Human + 0x254 (the value
- *     HumanPlayer_CheckDeath compares against the threshold at Human + 0x258);
- *   - unlimited ammo sets 0x0056E214, the flag HumanPlayer_SetUnlimitedAmmo
- *     writes and the weapon state machines read;
- *   - teleport writes the player position vector (HumanPlayer.pos at +0x20, the
- *     three doubles HumanPlayer_Update prints, stored in 1/4096 world units);
- *   - slow motion scales the millisecond clock GetTickCount returns, which is
- *     Timer_GetMs and the scheduler's time base;
- *   - the weapon spawner calls the game's own AmmoList_Add (0x0047CE00) on the
- *     player's ammo list at HumanPlayer + 0x340.
+ * Every cheat's behaviour lives in the recovered C body that owns the state;
+ * the runtime only owns the flags:
+ *   - god mode is the branch in HumanPlayer_CheckDeath (src/human);
+ *   - unlimited ammo is the branch in HumanPlayer_WeaponPlaceRun/ReleaseRun;
+ *   - teleport and the weapon spawner are branches in HumanPlayer_Update;
+ *   - slow motion is the scaling in Timer_GetMs (src/qtask).
  *
  * The per-frame effects run from toolkit_cheats_note_player, called from the
  * HumanPlayer_Update diagnostic hook, so nothing happens while the individual
@@ -21,11 +16,6 @@
 
 #include <stdint.h>
 
-#define TOOLKIT_CHEAT_DAMAGE_OFFSET 0x254u
-#define TOOLKIT_CHEAT_AMMO_FLAG_ADDRESS 0x0056E214u
-#define TOOLKIT_CHEAT_POSITION_OFFSET 0x20u
-#define TOOLKIT_CHEAT_POSITION_SCALE 4096.0
-#define TOOLKIT_CHEAT_AMMO_LIST_OFFSET 0x340u
 /* Slow motion below 25% rounds the 1 ms tick away and freezes the game clock. */
 #define TOOLKIT_CHEAT_SLOW_MIN 25
 

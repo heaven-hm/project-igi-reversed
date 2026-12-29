@@ -19,6 +19,8 @@
 #include "runtime.h"
 #include "toolkit.h"
 #include "toolkit_cheats.h"
+#include "../../src/toolkit_guest.h"
+#include "../../src/human/human.h"
 
 #include <ctype.h>
 #include <stdio.h>
@@ -66,38 +68,32 @@ static uint32_t diag_now_ms(void)
 #endif
 }
 
-static int diag_mem_ok(uint32_t addr, uint32_t len)
-{
-    return addr >= GUEST_NULL_GUARD && addr <= g_guest_mem_size &&
-           len <= g_guest_mem_size - addr;
-}
-
 static uint32_t diag_u8(uint32_t addr)
 {
-    return diag_mem_ok(addr, 1u) ? (uint32_t)g_mem[addr] : 0u;
+    uint8_t value = 0u;
+    Guest_MemoryReadU8(addr, &value);
+    return (uint32_t)value;
 }
 
 static uint32_t diag_u32(uint32_t addr)
 {
-    return diag_mem_ok(addr, 4u) ? RD32(addr) : 0u;
+    uint32_t value = 0u;
+    Guest_MemoryReadU32(addr, &value);
+    return value;
 }
 
 static double diag_f32(uint32_t addr)
 {
-    if (!diag_mem_ok(addr, 4u))
-        return 0.0;
-    float v;
-    memcpy(&v, g_mem + addr, 4u);
-    return (double)v;
+    float value = 0.0f;
+    Guest_MemoryReadF32(addr, &value);
+    return (double)value;
 }
 
 static double diag_f64(uint32_t addr)
 {
-    if (!diag_mem_ok(addr, 8u))
-        return 0.0;
-    double v;
-    memcpy(&v, g_mem + addr, 8u);
-    return v;
+    double value = 0.0;
+    Guest_MemoryReadF64(addr, &value);
+    return value;
 }
 
 static int diag_token_ieq(const char *p, size_t len, const char *s)
@@ -339,11 +335,13 @@ void rt_diag_entry(Ctx *c, uint32_t entry, uint32_t esp)
     case 0x00413A80u: { /* HumanPlayer_GetMoveScale */
         if (!diag_allowed(RT_CAT_MOVEMENT, entry))
             break;
-        uint32_t bits = diag_u32(0x0056E1E8u);
+        float scale = (float)HumanPlayer_GetMoveScale();
+        uint32_t bits = 0u;
+        memcpy(&bits, &scale, sizeof(bits));
         uint64_t key = diag_key(RT_CAT_MOVEMENT, 0x02u, 0u, 0u);
         if (diag_state_changed(key, bits))
             rt_log_cat_now(RT_CAT_MOVEMENT, RT_LOG_INFO, "movement: scale value=%.4f",
-                       diag_f32(0x0056E1E8u));
+                       (double)scale);
         break;
     }
     case 0x0051FAA0u: { /* MoveRigidObj_Run */
