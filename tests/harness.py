@@ -337,7 +337,7 @@ class Harness:
 
     def check(self, name, args=(), *, mem=None, watch=None, fakes=None, check_eax=True,
               ptr_args=None, setup=None, ret_mask=None, import_stubs=None,
-              unrecorded_input_ok=False, normalise_heap_ptr=False):
+              unrecorded_input_ok=False, normalise_heap_ptr=False, call_src=False):
         """Compare one call, and keep a lost session to one case.
 
         The guard has to cover the whole case, not only the src call: the child dies
@@ -351,7 +351,7 @@ class Harness:
                                     check_eax=check_eax, ptr_args=ptr_args, setup=setup,
                                     ret_mask=ret_mask, import_stubs=import_stubs,
                                     unrecorded_input_ok=unrecorded_input_ok,
-                                    normalise_heap_ptr=normalise_heap_ptr)
+                                    normalise_heap_ptr=normalise_heap_ptr, call_src=call_src)
         except SessionLost as lost:
             self.session_losses.append({"native": str(name), "detail": str(lost)})
             self.emu.restart()
@@ -362,7 +362,7 @@ class Harness:
 
     def _check_case(self, name, args=(), *, mem=None, watch=None, fakes=None, check_eax=True,
                     ptr_args=None, setup=None, ret_mask=None, import_stubs=None,
-                    unrecorded_input_ok=False, normalise_heap_ptr=False):
+                    unrecorded_input_ok=False, normalise_heap_ptr=False, call_src=False):
         """Compare the C11 native with US retail for this call.
 
         Registered buffers are compared directly. Beyond them, the pages around
@@ -421,7 +421,9 @@ class Harness:
         mask = resolve_ret_mask(fn.name, fn.ret_mask, ret_mask)
         fakes = fakes or {}
         emu.unfake()
-        all_fakes_active = all(addr in emu._funcs_by_addr for addr in fakes)
+        # call_src reports the live x87 state (fcw, ST(0)) that the guest-diff reply
+        # does not carry; a body whose return is in ST(0) sets it.
+        all_fakes_active = (not call_src) and all(addr in emu._funcs_by_addr for addr in fakes)
         for addr, (nargs, pop, ret) in fakes.items():
             emu.fake(addr, nargs, pop, ret)
         regions: dict[int, bytes] = dict(self._bufs)
