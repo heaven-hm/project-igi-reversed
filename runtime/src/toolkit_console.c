@@ -5,6 +5,9 @@
 #include "toolkit_menu.h"
 #include "toolkit_state.h"
 #include "runtime.h"
+#if defined(IGI_MODS_ADVANCED)
+#include "toolkit_menu_weapons.h"
+#endif
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -198,10 +201,16 @@ static void toolkit_console_help(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
                    "magz on|off | anaconda on|off | weather off|rain|snow | slow <percent> | "
-                   "fps 30|60|120|240 | "
+                   "fps 30|60|120|240 | jump <value>|off | speed <value>|off | "
                    "debug on|off | reset | status | teleport <x> <y> <z> | "
                    "add weapon <name> [amount] | weapon <id|name> [amount] | "
                    "warn <text> | error <text> | spawn (stub) | help");
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_console_note(RT_LOG_INFO,
+                   "toolkit-console: player move|jump|height|air|damage|fence <value> | "
+                   "status | snap | collision on|off | resetdamage | reload | reset | "
+                   "save | read | weapons info|cycle|stopanim|drawanim|equipall|events");
+#endif
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -328,11 +337,12 @@ static int toolkit_console_state(void)
 {
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
-                   "slow=%d%% teleport=%d weapon=%d state=%d weather=%s",
+                   "slow=%d%% teleport=%d weapon=%d jump=%g speed=%g state=%d weather=%s",
                    toolkit_cheat_health_enabled(), toolkit_cheat_ammo_enabled(),
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
-                   toolkit_cheat_weapon_pending(), toolkit_state_enabled(),
+                   toolkit_cheat_weapon_pending(), toolkit_cheat_jump_value(),
+                   toolkit_cheat_speed_value(), toolkit_state_enabled(),
                    toolkit_cheat_weather_name());
     return 0;
 }
@@ -368,6 +378,35 @@ static int toolkit_console_slow(int token_count, char **tokens)
     toolkit_cheat_slow((int)percent);
     toolkit_console_note(RT_LOG_INFO, "toolkit-console: slow %d%%",
                    toolkit_cheat_slow_percent());
+    return 0;
+}
+
+static int toolkit_console_human_parameter(int token_count, char **tokens, const char *name,
+                                           int is_jump)
+{
+    if (token_count == 2 && toolkit_console_ieq(tokens[1], "off")) {
+        if (is_jump)
+            toolkit_cheat_jump_off();
+        else
+            toolkit_cheat_speed_off();
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s off", name);
+        return 0;
+    }
+    double value = 0.0;
+    char *end = NULL;
+    if (token_count != 2 || !tokens[1][0])
+        end = NULL;
+    else
+        value = strtod(tokens[1], &end);
+    if (token_count != 2 || !end || end == tokens[1] || *end) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s needs a number or off", name);
+        return -1;
+    }
+    if (is_jump)
+        toolkit_cheat_jump(value);
+    else
+        toolkit_cheat_speed(value);
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %g", name, value);
     return 0;
 }
 
@@ -427,6 +466,7 @@ static int toolkit_console_weapon_command(int argument_count, char **arguments)
     toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %d (+%d) armed",
                    weapon_id, (int)amount);
     return result;
+
 }
 
 int toolkit_console_execute(const char *line)
@@ -574,10 +614,17 @@ int toolkit_console_execute(const char *line)
                              toolkit_cheat_weather_name());
         return 0;
     }
+    if (toolkit_console_ieq(command, "jump"))
+        return toolkit_console_human_parameter(token_count, tokens, "jump", 1);
+    if (toolkit_console_ieq(command, "speed"))
+        return toolkit_console_human_parameter(token_count, tokens, "speed", 0);
     if (toolkit_console_ieq(command, "status"))
         return toolkit_console_state();
     if (toolkit_console_ieq(command, "reset")) {
         toolkit_cheats_reset();
+#if defined(IGI_MODS_ADVANCED)
+        toolkit_menu_weapons_reset();
+#endif
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
         return 0;
     }
@@ -612,6 +659,14 @@ int toolkit_console_execute(const char *line)
         }
         return toolkit_console_weapon_command(token_count - 2, tokens + 2);
     }
+#if defined(IGI_MODS_ADVANCED)
+    {
+        int handled = 0;
+        int result = toolkit_menu_weapons_console_command(command, token_count, tokens, &handled);
+        if (handled)
+            return result;
+    }
+#endif
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;
 }
@@ -693,24 +748,35 @@ void toolkit_console_prompt_type(const char *text)
 }
 
 /* Up (step -1) and Down (step +1) walk the submitted lines, newest first. */
+int toolkit_console_history_walk(int *index, int step, char *out, size_t size)
+{
+    if (out && size > 0)
+        out[0] = '\0';
+    if (!index || toolkit_console_history_count == 0)
+        return 0;
+    int current = *index;
+    if (current < 0)
+        current = toolkit_console_history_count;
+    current += step;
+    if (current < 0)
+        current = 0;
+    if (current >= toolkit_console_history_count) {
+        *index = -1;
+        return 1;
+    }
+    *index = current;
+    if (out && size > 0)
+        snprintf(out, size, "%s", toolkit_console_history[current]);
+    return 1;
+}
+
 static void toolkit_console_prompt_scroll_history(int step)
 {
-    if (toolkit_console_history_count == 0)
+    char recalled[TOOLKIT_CONSOLE_INPUT_CHARS];
+    if (!toolkit_console_history_walk(&toolkit_console_history_index, step, recalled,
+                                      sizeof(recalled)))
         return;
-    int index = toolkit_console_history_index;
-    if (index < 0)
-        index = toolkit_console_history_count;
-    index += step;
-    if (index < 0)
-        index = 0;
-    if (index >= toolkit_console_history_count) {
-        toolkit_console_history_index = -1;
-        toolkit_console_input[0] = '\0';
-        return;
-    }
-    toolkit_console_history_index = index;
-    snprintf(toolkit_console_input, sizeof(toolkit_console_input), "%s",
-             toolkit_console_history[index]);
+    snprintf(toolkit_console_input, sizeof(toolkit_console_input), "%s", recalled);
 }
 
 int toolkit_console_submit_line(const char *line)

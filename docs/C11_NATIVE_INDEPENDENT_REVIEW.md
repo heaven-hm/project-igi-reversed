@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1239 |
-| - oracle bucket | 1239 |
+| VERIFIED (total) | 1240 |
+| - oracle bucket | 1240 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1239 |
+| VERIFIED | 1240 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -14944,6 +14944,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: The three branches are covered but the type-parent chain is one level deep; the stack Vec3d is a scratch temporary and exempt from the comparison.
 - Notes: The 24-byte local Vec3d moved to guest scratch so the body passes the address through the same guest-memory path as retail's stack buffer.
 
+### `Weapon_GetAmmo` @ `0x004F23D0`
+
+- Source: `src/weapon/Weapon_GetAmmo.c`
+- Test: `tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler`
+- Oracle provenance: 004f23d0 mov eax, dword ptr [0xa76c10]; 004f23d5 xor edx, edx; 004f23d7 and eax, 0xff; 004f23dc lea ecx, [eax + eax*2]; 004f23df mov eax, dword ptr [esp + 4]; 004f23e3 shl ecx, 7; 004f23e6 mov dx, word ptr [eax + 0x1c]; 004f23ea add ecx, edx; 004f23ec mov edx, dword ptr [esp + 8]; 004f23f0 push edx; 004f23f1 push eax; 004f23f2 call dword ptr [ecx*4 + 0xa96ae0]; 004f23f9 add esp, 8; 004f23fc ret
+- Fixture provenance: tests/native/test_Weapon_GetAmmo.py seeds a task at 0x00B35400 with its 16-bit type at +0x1c, an output slot at 0x00B35500, the get-ammo event id at 0x00A76C10, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type pointing at AppContext_SethWnd. Two cases change the event id and the task type.
+- Observables compared: eax vs retail, handler table entry dispatched with (task, output) - AppContext_SethWnd records the task at 0x005C8BC4, watched recorder global 0x005C8BC4 equals the task on both sides
+- Side effects: calls the 0x00A96AE0 handler slot for the task type with (task, output)
+- Test result: 2 cases pass against the US retail Unicorn oracle at this head
+- Limitations: the handler's second argument (the output pointer) is not compared; the recorder observes only the task pointer
+- Notes: The body replaces the decompiler CodePointer table call with igi_guest_code_pointer() + igi_call_guest(); the dispatch index is (event & 0xff)*0x180 + word[task+0x1c] as retail computes it (sub eax,eax / lea ecx,[eax+eax*2] / shl ecx,7).
+
 ## Faulted functions
 
 Review status counts: {"BLOCKED": 186}
@@ -15046,7 +15058,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2631 retail-evidenced functions; only the entries
+1. Manually inspect the 2632 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.

@@ -1,6 +1,7 @@
 /* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats. */
 #include "toolkit_cheats.h"
 #include "runtime.h"
+#include "../../src/globals.h"
 #include "../../src/human/human.h"
 #include "../../src/toolkit_guest.h"
 
@@ -39,6 +40,53 @@ static int toolkit_weapon_armed;
 static int toolkit_weapon_id;
 static int toolkit_weapon_amount;
 
+/* The humanplayer script fills these through DefineHumanPlayerGeneral.  Speed
+ * is the movement scale (HumanPlayer_GetMoveScale); jump is the upward launch
+ * velocity used by HumanPlayer_JumpEnter.  Stock values are captured when
+ * HumanPlayer_LoadParameters has run, so off restores them exactly. */
+static int toolkit_human_parameters_captured;
+static int toolkit_speed_enabled;
+static int toolkit_jump_enabled;
+static float toolkit_speed_value;
+static float toolkit_jump_value;
+static float toolkit_speed_stock;
+static float toolkit_jump_stock;
+
+static float toolkit_read_human_float(uint32_t *slot)
+{
+    float value;
+    memcpy(&value, slot, sizeof(value));
+    return value;
+}
+
+static void toolkit_write_human_float(uint32_t *slot, float value)
+{
+    memcpy(slot, &value, sizeof(value));
+}
+
+static void toolkit_apply_human_parameters(void)
+{
+    if (!g_mem || !toolkit_human_parameters_captured)
+        return;
+    toolkit_write_human_float(&_globalData_0056e1e8,
+                              toolkit_speed_enabled ? toolkit_speed_value : toolkit_speed_stock);
+    toolkit_write_human_float(&_globalData_0056e1f0,
+                              toolkit_jump_enabled ? toolkit_jump_value : toolkit_jump_stock);
+}
+
+void toolkit_cheat_capture_human_parameters(void)
+{
+    if (!g_mem)
+        return;
+    toolkit_speed_stock = toolkit_read_human_float(&_globalData_0056e1e8);
+    toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0);
+    toolkit_human_parameters_captured = 1;
+    toolkit_apply_human_parameters();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: human parameters stock speed=%g jump=%g", toolkit_speed_stock,
+                   toolkit_jump_stock);
+}
+
 void toolkit_cheats_reset(void)
 {
     toolkit_health_mode = 0;
@@ -49,6 +97,9 @@ void toolkit_cheats_reset(void)
     toolkit_slow_percent = 100;
     toolkit_weapon_armed = 0;
     toolkit_weather_mode = TOOLKIT_WEATHER_OFF;
+    toolkit_speed_enabled = 0;
+    toolkit_jump_enabled = 0;
+    toolkit_apply_human_parameters();
 }
 
 int toolkit_cheat_health(int enabled)
@@ -165,6 +216,62 @@ int toolkit_cheat_slow(int percent)
 int toolkit_cheat_slow_percent(void)
 {
     return toolkit_slow_percent;
+}
+
+int toolkit_cheat_jump(double value)
+{
+    toolkit_jump_enabled = 1;
+    toolkit_jump_value = (float)value;
+    toolkit_apply_human_parameters();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: jump %g", toolkit_jump_value);
+    return 0;
+}
+
+void toolkit_cheat_jump_off(void)
+{
+    toolkit_jump_enabled = 0;
+    toolkit_apply_human_parameters();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: jump off (%g)", toolkit_jump_stock);
+}
+
+double toolkit_cheat_jump_value(void)
+{
+    if (!toolkit_jump_enabled)
+        return (double)toolkit_jump_stock;
+    return (double)toolkit_jump_value;
+}
+
+int toolkit_cheat_jump_enabled(void)
+{
+    return toolkit_jump_enabled;
+}
+
+int toolkit_cheat_speed(double value)
+{
+    toolkit_speed_enabled = 1;
+    toolkit_speed_value = (float)value;
+    toolkit_apply_human_parameters();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: speed %g", toolkit_speed_value);
+    return 0;
+}
+
+void toolkit_cheat_speed_off(void)
+{
+    toolkit_speed_enabled = 0;
+    toolkit_apply_human_parameters();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: speed off (%g)", toolkit_speed_stock);
+}
+
+double toolkit_cheat_speed_value(void)
+{
+    if (!toolkit_speed_enabled)
+        return (double)toolkit_speed_stock;
+    return (double)toolkit_speed_value;
+}
+
+int toolkit_cheat_speed_enabled(void)
+{
+    return toolkit_speed_enabled;
 }
 
 int toolkit_cheat_weapon(int weapon_id, int amount)

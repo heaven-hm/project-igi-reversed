@@ -59,6 +59,18 @@ void toolkit_cheat_note_teleport(double x, double y, double z);
 /* Percent of real time the game runs at: 100 = normal, 50 = half speed. */
 int toolkit_cheat_slow(int percent);
 int toolkit_cheat_slow_percent(void);
+/* Jump and speed write a literal value into the HumanPlayer parameter globals
+ * that HumanPlayer_LoadParameters fills (no scaling); off restores the stock
+ * value captured when the script loaded. */
+void toolkit_cheat_capture_human_parameters(void);
+int toolkit_cheat_jump(double value);
+void toolkit_cheat_jump_off(void);
+double toolkit_cheat_jump_value(void);
+int toolkit_cheat_jump_enabled(void);
+int toolkit_cheat_speed(double value);
+void toolkit_cheat_speed_off(void);
+double toolkit_cheat_speed_value(void);
+int toolkit_cheat_speed_enabled(void);
 /* Arms a weapon/ammo grant for the player; applied on the next observed frame. */
 int toolkit_cheat_weapon(int weapon_id, int amount);
 int toolkit_cheat_weapon_pending(void);

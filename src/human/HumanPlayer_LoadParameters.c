@@ -24,6 +24,9 @@ void HumanPlayer_LoadParameters(void)
   if (intValue1 != 0) {
     Script_Run(((Script *)igi_ptr((uintptr_t)((intValue1)))));
     Script_Free(((Script *)igi_ptr((uintptr_t)((intValue1)))));
+    /* Reversed Mods: the script just filled the HumanPlayer parameters, so
+     * capture their stock values and apply any Jump/Speed override. */
+    igi_note_human_parameters();
     return;
   }
   Error_Show(((const char *)igi_ptr((uintptr_t)((string_HumanPlayer_LoadParameters_Coul_00539150)))), string_LOCAL_humanplayer_humanplayer_qs_00539188);

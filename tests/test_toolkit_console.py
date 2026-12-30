@@ -403,6 +403,20 @@ int main(int argc, char **argv)
     check(strncmp(command_history[1], "> get prompt OK", 15) == 0 &&
               strstr(command_history[1], "prompt = 0") != NULL,
           "history frame carries the command output");
+    int history_walk_index = -1;
+    char walked[TOOLKIT_CONSOLE_INPUT_CHARS];
+    check(toolkit_console_history_walk(&history_walk_index, -1, walked, sizeof(walked)) == 1 &&
+              strcmp(walked, "get prompt") == 0,
+          "the history ring walks newest-first");
+    check(toolkit_console_history_walk(&history_walk_index, -1, walked, sizeof(walked)) == 1 &&
+              strcmp(walked, "set prompt 0") == 0,
+          "the second walk recalls the older command");
+    check(toolkit_console_history_walk(&history_walk_index, 1, walked, sizeof(walked)) == 1 &&
+              strcmp(walked, "get prompt") == 0,
+          "forward walk returns to the newer command");
+    check(toolkit_console_history_walk(&history_walk_index, 1, walked, sizeof(walked)) == 1 &&
+              walked[0] == '\0' && history_walk_index == -1,
+          "walking past the newest clears the line and resets the cursor");
     check(toolkit_console_prompt_key(0xC8, 1) == 1, "up is consumed");
     toolkit_console_prompt_lines(lines);
     check(strcmp(lines[6], "> get prompt_") == 0, "up recalls the last command");

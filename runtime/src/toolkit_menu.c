@@ -14,6 +14,9 @@
 #include "toolkit_console.h"
 #include "toolkit_state.h"
 #include "runtime.h"
+#if defined(IGI_MODS_ADVANCED)
+#include "toolkit_menu_weapons.h"
+#endif
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -59,11 +62,41 @@ static int toolkit_menu_root_id = TOOLKIT_MENU_SCREEN_ID_MIN;
 static int toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
 static int toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
 static int toolkit_menu_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
+#if defined(IGI_MODS_ADVANCED)
+static int toolkit_menu_weapons_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
+static int toolkit_menu_player_id = TOOLKIT_MENU_SCREEN_ID_MIN + 5;
+#endif
 
 int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
 int toolkit_menu_experimental_screen_id(void) { return toolkit_menu_experimental_id; }
+#if defined(IGI_MODS_ADVANCED)
+int toolkit_menu_weapons_screen_id(void) { return toolkit_menu_weapons_id; }
+int toolkit_menu_player_screen_id(void) { return toolkit_menu_player_id; }
+
+void toolkit_menu_set_advanced_screen_ids(int weapons, int player)
+{
+    if (weapons <= 0 || player <= 0 || weapons == player)
+        return;
+    if (weapons == toolkit_menu_root_id || weapons == toolkit_menu_overlay_id ||
+        weapons == toolkit_menu_console_id || weapons == toolkit_menu_experimental_id)
+        return;
+    if (player == toolkit_menu_root_id || player == toolkit_menu_overlay_id ||
+        player == toolkit_menu_console_id || player == toolkit_menu_experimental_id)
+        return;
+    ToolkitMenuScreen *weapons_screen = toolkit_menu_find_screen(toolkit_menu_weapons_id);
+    ToolkitMenuScreen *player_screen = toolkit_menu_find_screen(toolkit_menu_player_id);
+    if (!weapons_screen || !player_screen)
+        return;
+    weapons_screen->screen_id = -10;
+    player_screen->screen_id = -11;
+    weapons_screen->screen_id = weapons;
+    player_screen->screen_id = player;
+    toolkit_menu_weapons_id = weapons;
+    toolkit_menu_player_id = player;
+}
+#endif
 
 void toolkit_menu_set_experimental_screen_id(int screen_id)
 {
@@ -109,6 +142,10 @@ void toolkit_menu_reset(void)
     toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
     toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
     toolkit_menu_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_menu_weapons_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
+    toolkit_menu_player_id = TOOLKIT_MENU_SCREEN_ID_MIN + 5;
+#endif
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
     toolkit_menu_teleport_axis_valid[0] = 0;
@@ -377,6 +414,25 @@ int toolkit_menu_set_teleport_text(const char *text)
     return 1;
 }
 
+int toolkit_menu_input_screen(int input_id)
+{
+    for (int screen_index = 0; screen_index < toolkit_menu_screen_count; screen_index++) {
+        ToolkitMenuScreen *screen = &toolkit_menu_screens[screen_index];
+        for (int row_index = 0; row_index < screen->row_count; row_index++)
+            if (screen->rows[row_index].kind == TOOLKIT_MENU_ROW_INPUT &&
+                screen->rows[row_index].identifier == input_id)
+                return screen->screen_id;
+    }
+    return 0;
+}
+
+#if defined(IGI_MODS_ADVANCED)
+int toolkit_menu_set_player_param_text(int param, const char *text)
+{
+    return toolkit_menu_weapons_input_text(TOOLKIT_MENU_INPUT_MOVE_SPEED + param, text);
+}
+#endif
+
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount)
 {
     toolkit_menu_weapon_id = weapon_id;
@@ -546,6 +602,57 @@ int toolkit_menu_step_weather(int direction)
     return applied;
 }
 
+int toolkit_menu_set_mod_value_text(int input_id, const char *text)
+{
+    if (!text)
+        return 0;
+    while (*text == ' ' || *text == '\t')
+        text++;
+    if (!*text)
+        return 0;
+    int is_jump = input_id == TOOLKIT_MENU_INPUT_JUMP;
+    int is_speed = input_id == TOOLKIT_MENU_INPUT_SPEED;
+    if (!is_jump && !is_speed)
+        return 0;
+    if (strcasecmp(text, "off") == 0) {
+        if (is_jump)
+            toolkit_cheat_jump_off();
+        else
+            toolkit_cheat_speed_off();
+        return 1;
+    }
+    char *end = NULL;
+    double value = strtod(text, &end);
+    if (end == text)
+        return 0;
+    while (*end == ' ' || *end == '\t')
+        end++;
+    if (*end)
+        return 0;
+    if (is_jump)
+        toolkit_cheat_jump(value);
+    else
+        toolkit_cheat_speed(value);
+    return 1;
+}
+
+int toolkit_menu_step_mod_value(int input_id, int direction)
+{
+    int is_jump = input_id == TOOLKIT_MENU_INPUT_JUMP;
+    int is_speed = input_id == TOOLKIT_MENU_INPUT_SPEED;
+    if (!is_jump && !is_speed)
+        return 0;
+    double current = is_jump ? toolkit_cheat_jump_value() : toolkit_cheat_speed_value();
+    double next = current + (double)direction;
+    if (next < 0.0)
+        next = 0.0;
+    if (is_jump)
+        toolkit_cheat_jump(next);
+    else
+        toolkit_cheat_speed(next);
+    return 1;
+}
+
 int toolkit_menu_teleport_axis_entered(void)
 {
     return toolkit_menu_teleport_axis_valid[0] || toolkit_menu_teleport_axis_valid[1] ||
@@ -565,6 +672,9 @@ int toolkit_menu_selected_weapon_amount(void)
 void toolkit_menu_reset_mods(void)
 {
     toolkit_cheats_reset();
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_menu_weapons_reset();
+#endif
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
     toolkit_menu_teleport_axis_valid[0] = 0;
@@ -632,6 +742,14 @@ static void toolkit_menu_report_action(int action_id, int result)
     case TOOLKIT_MENU_ACTION_RESUME:
         snprintf(feedback, sizeof(feedback), "Resume");
         break;
+#if defined(IGI_MODS_ADVANCED)
+    case TOOLKIT_MENU_ACTION_OPEN_WEAPONS:
+        snprintf(feedback, sizeof(feedback), "Weapons opened");
+        break;
+    case TOOLKIT_MENU_ACTION_OPEN_PLAYER:
+        snprintf(feedback, sizeof(feedback), "Player Controls opened");
+        break;
+#endif
     default:
         snprintf(feedback, sizeof(feedback), "Action %d: %s", action_id,
                  result ? "OK" : "failed");
@@ -728,7 +846,23 @@ int toolkit_menu_run_action(int action_id)
             toolkit_menu_leave_handler();
         toolkit_menu_report_action(action_id, 1);
         return 1;
+#if defined(IGI_MODS_ADVANCED)
+    case TOOLKIT_MENU_ACTION_OPEN_WEAPONS:
+    case TOOLKIT_MENU_ACTION_OPEN_PLAYER: {
+        int target = action_id == TOOLKIT_MENU_ACTION_OPEN_WEAPONS
+                         ? toolkit_menu_weapons_screen_id()
+                         : toolkit_menu_player_screen_id();
+        if (toolkit_menu_request_handler)
+            toolkit_menu_request_handler(target);
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
+    }
+#endif
     default:
+#if defined(IGI_MODS_ADVANCED)
+        if (toolkit_menu_weapons_run_action(action_id))
+            return 1;
+#endif
         if (action_id >= TOOLKIT_MENU_ACTION_TOGGLE_BASE &&
             action_id < TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT) {
             int toggle_id = action_id - TOOLKIT_MENU_ACTION_TOGGLE_BASE;
@@ -763,6 +897,8 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_strip(root, "Slow Motion", TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_add_strip(root, "FPS Limit", TOOLKIT_MENU_STRIP_FPS);
         toolkit_menu_add_strip(root, "Weather", TOOLKIT_MENU_STRIP_WEATHER);
+        toolkit_menu_add_input(root, "Jump", TOOLKIT_MENU_INPUT_JUMP);
+        toolkit_menu_add_input(root, "Speed", TOOLKIT_MENU_INPUT_SPEED);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);
         toolkit_menu_add_input(root, "Teleport Y", TOOLKIT_MENU_INPUT_TELEPORT_Y);
@@ -778,7 +914,7 @@ void toolkit_menu_define_default_pages(void)
     }
 
     ToolkitMenuScreen *overlay = toolkit_menu_create_screen(toolkit_menu_overlay_screen_id(),
-                                                            "Debug Overlay");
+                                                            "Debug Overlay Settings");
     if (overlay) {
         toolkit_menu_add_toggle(overlay, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_toggle(overlay, "Green Box", TOOLKIT_MENU_TOGGLE_OVERLAY_BOX);
@@ -808,6 +944,10 @@ void toolkit_menu_define_default_pages(void)
         }
         toolkit_menu_add_input(console, "Command", TOOLKIT_MENU_INPUT_CONSOLE);
     }
+
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_menu_weapons_define_pages();
+#endif
 }
 
 void toolkit_menu_set_frame_rate(double fps)

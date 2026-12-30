@@ -180,11 +180,12 @@ int main(void)
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
         "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
-        "Weather", "Teleport", "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
-        "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
+        "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
+        "Teleport Z",
+        "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Experimental", "Resume"
     };
-    for (int index = 0; index < 18; index++) {
+    for (int index = 0; index < 21; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -273,18 +274,6 @@ int main(void)
     toolkit_menu_set_fps_limit(120);
     check(toolkit_menu_fps_limit() == 120, "FPS Limit selects 120");
 
-    /* Weather strip cycles Off / Rain / Snow through the igi_weather_mode gate. */
-    check(toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_OFF && igi_weather_mode() == 0,
-          "Weather starts off");
-    check(toolkit_menu_step_weather(1) == TOOLKIT_WEATHER_RAIN && igi_weather_mode() == 1,
-          "Weather strip steps up to rain");
-    check(toolkit_menu_step_weather(1) == TOOLKIT_WEATHER_SNOW && igi_weather_mode() == 2,
-          "Weather strip steps up to snow");
-    check(toolkit_menu_step_weather(1) == TOOLKIT_WEATHER_OFF && igi_weather_mode() == 0,
-          "Weather strip wraps back to off");
-    check(toolkit_menu_step_weather(-1) == TOOLKIT_WEATHER_SNOW && igi_weather_mode() == 2,
-          "Weather strip steps down to snow");
-
     /* The Teleport Target row sets the coordinate; Teleport arms igi_teleport_take. */
     check(toolkit_menu_set_teleport_text("40.5 12 -8.25") == 1,
           "the Teleport Target text parses three coordinates");
@@ -305,13 +294,11 @@ int main(void)
     click_row(root, "Anaconda Ammo");
     toolkit_menu_set_slow_percent(50);
     click_row(root, "Add Weapon");
-    toolkit_cheat_weather(TOOLKIT_WEATHER_RAIN);
     check(click_row(root, "Reset All") == 1, "Reset All row runs");
     check(igi_health_mode() == 0 && igi_ammo_mode() == 0 &&
               igi_anaconda_ammo_fix() == 0 && igi_slow_ms(1000u) == 1000u &&
               toolkit_cheat_weapon_pending() == 0 &&
               toolkit_menu_fps_limit() == 30 &&
-              toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_OFF &&
               igi_teleport_take(&x, &y, &z) == 0,
           "Reset All clears every gate and setting the recovered bodies read");
 

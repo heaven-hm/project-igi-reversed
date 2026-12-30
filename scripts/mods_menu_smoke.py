@@ -71,6 +71,9 @@ TELEPORT_Y_TEXT = "-3"
 TELEPORT_Z_TEXT = "7.25"
 CONSOLE_PAGE_COMMAND = "status"
 CONSOLE_KEY_COMMAND = "status"
+CONSOLE_HISTORY_COMMAND = "status"
+JUMP_COMMAND = "jump 70"
+SPEED_COMMAND = "speed 30"
 FROBNICATE_COMMAND = "frobnicate"
 FPS_COMMAND = "fps 60"
 DEBUG_ON_COMMAND = "debug on"
@@ -215,11 +218,15 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
         _key(plan, "left", wait=0.2)                  # Slow Motion strip: 100% -> 50%
     _focus_step(plan, "down", 1)                      # FPS Limit strip
     _key(plan, "right", wait=0.35)                    # FPS 30 -> 60
-    _focus_step(plan, "down", 1)                      # Weather strip
+    _focus_step(plan, "down", 1)                      # Weather strip (row 6)
     _key(plan, "right", wait=0.45)                    # Off -> Rain
     _key(plan, "right", wait=0.45)                    # Rain -> Snow
     _key(plan, "left", wait=0.45)                     # Snow -> Rain
-    _focus_step(plan, "down", 1)                      # Teleport (skip for now)
+    _focus_step(plan, "down", 1)                      # Jump row
+    _key(plan, "right", wait=0.35)                    # Jump step 1024 -> 1025
+    _focus_step(plan, "down", 1)                      # Speed row
+    _key(plan, "right", wait=0.35)                    # Speed step 1.75 -> 2.75
+    _focus_step(plan, "down", 1)                      # Teleport (skip)
     _focus_step(plan, "down", 1)
     _submit_input(plan, TELEPORT_X_TEXT, toggle_key)   # Teleport X
     _focus_step(plan, "down", 1)
@@ -236,33 +243,39 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "return", wait=0.4)                    # Add Weapon
 
     # Resume so the armed teleport and weapon grant are applied by the player
-    # bodies, then reopen at the root and reset every mod.  A capture while the
-    # weather mode is still Rain shows the precipitation in the world.
+    # bodies, then reopen at the root and click the fixed rows: Reset All,
+    # the Debug Overlay toggle and the Console row.  Weather owns root row 6,
+    # so every row below it moved down one.  A capture while the weather mode
+    # is still Rain shows the precipitation in the world.
     _key(plan, "escape", wait=4.0)
-    _capture(plan)                                    # gameplay with Rain
+    _capture(plan)                                   # gameplay with Rain
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 15)
-    _key(plan, "return", wait=0.4)                    # Reset All
-
-    # Debug Overlay toggles the persistent on-screen overlay on; the next row
-    # opens the console page.
-    _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=1.2)                     # Debug Overlay
-    _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=1.2)                    # Console page
+    x, y = row_click_point(16)
+    _click(plan, x, y)                                 # Reset All
+    x, y = row_click_point(17)
+    _click(plan, x, y)                                 # Debug Overlay ON
+    x, y = row_click_point(18)
+    _click(plan, x, y)                                 # Console page
     _console_command(plan, toggle_key, CONSOLE_PAGE_COMMAND)
+    _console_command(plan, toggle_key, JUMP_COMMAND)
+    _console_command(plan, toggle_key, SPEED_COMMAND)
     _console_command(plan, toggle_key, FPS_COMMAND)
     _console_command(plan, toggle_key, DEBUG_ON_COMMAND)
     _console_command(plan, toggle_key, DEBUG_OFF_COMMAND)
     _console_command(plan, toggle_key, FROBNICATE_COMMAND)
+    # Up/Down history: clear the box, Up recalls the last command, Enter re-runs it.
+    for _ in range(24):
+        _key(plan, "backspace", wait=0.05, hold=0.05)
+    _key(plan, "up", wait=0.4)
+    _key(plan, toggle_key, wait=0.7)
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 18); the
-    # Experimental page sits above it as row 17.
+    # Reopen through F8 and leave the menu with the Resume row (row 20);
+    # the Experimental page sits above it as row 19.
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 19)
-    _key(plan, "return", wait=1.5)
+    x, y = row_click_point(20)
+    _click(plan, x, y)                                 # Resume row
 
     # `~` opens the console directly for a second console command.
     _key(plan, "backquote", wait=2.0)
@@ -274,15 +287,14 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     # switch back to plain text and resume again.
     _key(plan, "F9", wait=2.0)
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.8)
-    _key(plan, "right", wait=0.8)
+    _key(plan, "right", wait=0.8)                    # Debug Overlay ON
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.5)
+    _key(plan, "right", wait=0.5)                    # Green Box ON
     _key(plan, "escape", wait=6.0)
     _capture(plan)                                   # gameplay with 4-line overlay
     _key(plan, "F9", wait=1.5)
     _focus_step(plan, "down", 2)
-    _key(plan, "right", wait=0.5)
+    _key(plan, "right", wait=0.5)                    # back to text only
     _key(plan, "escape", wait=4.0)
     return plan
 
@@ -343,6 +355,8 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "weather_snow_row": re.search(r"toolkit-menu: Weather: snow", log_text) is not None,
         "weather_mode_on": re.search(r"toolkit-cheat: weather rain", log_text) is not None,
         "weather_snow_on": re.search(r"toolkit-cheat: weather snow", log_text) is not None,
+        "jump_row_step": (re.search(r"toolkit-cheat: jump 1025$", log_text, re.M) is not None),
+        "speed_row_step": (re.search(r"toolkit-cheat: speed 2\.75$", log_text, re.M) is not None),
         "console_frame_ok": re.search(
             r'toolkit-menu: console frame \d+ "> status OK', log_text) is not None,
         "console_frame_failed": re.search(
@@ -363,6 +377,14 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "console_fps": re.search(r"toolkit-console: fps 60$", log_text, re.M) is not None,
         "console_debug_on": re.search(r"toolkit-console: debug on$", log_text, re.M) is not None,
         "console_debug_off": re.search(r"toolkit-console: debug off$", log_text, re.M) is not None,
+        "console_jump": (re.search(r"toolkit-console: jump 70$", log_text, re.M) is not None and
+                         re.search(r"toolkit-cheat: jump 70$", log_text, re.M) is not None),
+        "console_speed": (re.search(r"toolkit-console: speed 30$", log_text, re.M) is not None and
+                          re.search(r"toolkit-cheat: speed 30$", log_text, re.M) is not None),
+        "console_history_recall": re.search(
+            r'toolkit-menu: console history recall "frobnicate"', log_text) is not None,
+        "console_history_rerun": len(re.findall(
+            r"toolkit-console: unknown command 'frobnicate'", log_text)) >= 2,
         "reset_all_menu": re.search(
             r"toolkit-menu: Reset All: every mod returned to stock", log_text) is not None,
         "reset_all_state": state_lines >= 1,
@@ -372,6 +394,8 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "overlay_text_only": re.search(r"toolkit-overlay: mode text only", log_text) is not None,
         "overlay_f9_page": len(re.findall(rf"toolkit-menu: screen {overlay_id} requested", log_text)) >= 2,
         "debug_overlay_row": re.search(r"toolkit-menu: Debug Overlay: ON", log_text) is not None,
+        "overlay_published": re.search(
+            r"toolkit-overlay: published 4 lines", log_text) is not None,
         "overlay_live": (re.search(r"toolkit-overlay: shown", log_text) is not None and
                          re.search(r"toolkit-status: FPS", log_text) is None),
         "console_row_action": re.search(r"toolkit-menu: Console opened", log_text) is not None,

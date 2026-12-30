@@ -240,6 +240,28 @@ int main(void)
     check(toolkit_cheat_weapon_take(&weapon_id, &weapon_amount) == 0,
           "no second take without arming");
 
+    /* Jump and Speed write the literal value into the HumanPlayer parameter
+     * globals HumanPlayer_LoadParameters fills; off restores stock. */
+    float speed_stock = 1.75f;
+    float jump_stock = 17.5f;
+    memcpy(g_mem + 0x0056E1E8u, &speed_stock, 4u);
+    memcpy(g_mem + 0x0056E1F0u, &jump_stock, 4u);
+    toolkit_cheat_capture_human_parameters();
+    check(toolkit_cheat_speed_value() == 1.75 && toolkit_cheat_jump_value() == 17.5,
+          "capture records the stock parameters");
+    toolkit_cheat_speed(30.0);
+    toolkit_cheat_jump(70.0);
+    check(read_float(0x0056E1E8u) == 30.0f, "speed 30 is written literally");
+    check(read_float(0x0056E1F0u) == 70.0f, "jump 70 is written literally");
+    check(toolkit_cheat_speed_value() == 30.0 && toolkit_cheat_jump_value() == 70.0,
+          "the UI reads the literal values back");
+    toolkit_cheat_speed_off();
+    toolkit_cheat_jump_off();
+    check(read_float(0x0056E1E8u) == 1.75f && read_float(0x0056E1F0u) == 17.5f,
+          "off restores the captured stock values");
+    check(toolkit_cheat_jump_enabled() == 0 && toolkit_cheat_speed_enabled() == 0,
+          "off leaves both mods disabled");
+
     /* Console command drives the cheat. */
     toolkit_cheats_reset();
     toolkit_console_reset();
@@ -255,6 +277,19 @@ int main(void)
     check(toolkit_console_execute("slow 25") == 0 && toolkit_cheat_slow_percent() == 25, "slow 25");
     check(toolkit_console_execute("slow off") == 0 && toolkit_cheat_slow_percent() == 100, "slow off");
     check(toolkit_console_execute("slow 0") == -1, "slow below range fails");
+    check(toolkit_console_execute("jump 70") == 0 && toolkit_cheat_jump_value() == 70.0,
+          "jump 70 sets the literal jump value");
+    check(toolkit_console_execute("speed 30") == 0 && toolkit_cheat_speed_value() == 30.0,
+          "speed 30 sets the literal speed value");
+    check(toolkit_console_execute("jump off") == 0 && toolkit_cheat_jump_value() == 17.5,
+          "jump off restores the stock value");
+    check(toolkit_console_execute("speed off") == 0 && toolkit_cheat_speed_value() == 1.75,
+          "speed off restores the stock value");
+    check(toolkit_console_execute("jump") == -1, "jump needs a number or off");
+    check(toolkit_console_execute("speed fast") == -1, "speed rejects non-numbers");
+    check(strstr(console_output, "jump 70") != NULL &&
+              strstr(console_output, "speed 30") != NULL,
+          "the console echoes the accepted values");
     check(toolkit_console_execute("health maybe") == -1, "bad toggle fails");
     check(toolkit_console_execute("weather rain") == 0 &&
               toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_RAIN,

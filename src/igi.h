@@ -357,6 +357,14 @@ static inline void igi_note_weapon_applied(int weapon_id, int amount, int equipp
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon))
         toolkit_cheat_note_weapon(weapon_id, amount, equipped);
 }
+/* HumanPlayer_LoadParameters has just run the humanplayer script and filled
+ * the HumanPlayer parameter globals; capture their stock values and re-apply
+ * any Jump/Speed override the owner set. */
+extern void toolkit_cheat_capture_human_parameters(void) IGI_GATE_WEAK;
+static inline void igi_note_human_parameters(void) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_capture_human_parameters))
+        toolkit_cheat_capture_human_parameters();
+}
 /* Status message teardown cleanup: 1 when the toolkit is active and the
  * status screen line for a deleted HUD message must be removed before the
  * message task is freed (the HUD display lifetime can outlast the task's

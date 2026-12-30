@@ -103,5 +103,8 @@ void toolkit_status_message_suppress(int suppress);
 void toolkit_status_message_clear(void);
 /* Frame-boundary tick: services the test trigger (IGI_MESSAGE_TEST). */
 void toolkit_message_tick(void);
+/* 1 once the game's shutdown leak warning has appeared: the frame-boundary
+ * ticks skip guest calls because the game state is being torn down. */
+int toolkit_shutting_down(void);
 
 #endif

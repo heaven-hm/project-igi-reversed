@@ -1,12 +1,12 @@
-"""Reversed Mods - experimental save/load heuristic snapshot tests.
+"""Reversed Mods - experimental save/load snapshot tests.
 
-The snapshot stores the player position (read through the recovered Human
-position fields) and the active toolkit cheats, and restores the position by
-arming the recovered teleport branch that owns the player position write.  The
-harness compiles the state and cheat modules with the real config parser and
-seeds a fake player entity in guest memory, then checks the save file content,
-the restored teleport target and cheat gates, the default-off gate and the
-F5/F6 hotkey codes.
+The save file carries the player position, view angles, health accumulator,
+ammo pool, weapon slots, mission id, task map and vehicle/animcam state blocks.
+The harness compiles the state and cheat modules with the real config parser,
+seeds a fake player entity in guest memory behind the src accessors, and checks
+the save file content, the restored fields, the weapon restore queue that the
+active weapon-input body services, the mission-switch path, the StatusMessage
+confirmations and the F5/F6 hotkey codes.
 """
 from __future__ import annotations
 
@@ -53,6 +53,25 @@ Ctx *rt_current_ctx(void)
     return &fake_context;
 }
 
+static int player_available = 1;
+static int fake_mission_id = 9;
+static uint32_t fake_now = 1000u;
+static int flow_request = -1;
+static int task_deleted;
+static int parse_level_calls;
+
+uint32_t win32_tick_count(void)
+{
+    return fake_now;
+}
+
+static char last_status[128];
+
+void toolkit_status_message(const char *text)
+{
+    snprintf(last_status, sizeof(last_status), "%s", text ? text : "");
+}
+
 static const struct { const char *name; uint32_t address; } symbols[] = {
     { "Game_GetPlayer", 0x00416A70u },
     { "Task_FindById", 0x004F1030u },
@@ -61,6 +80,14 @@ static const struct { const char *name; uint32_t address; } symbols[] = {
     { "TaskType_IsA", 0x00401CF0u },
     { "Vehicle_SaveState", 0x004F46E0u },
     { "Vehicle_LoadState", 0x004F4780u },
+    { "AnimCam_SaveState", 0x0052A1D0u },
+    { "AnimCam_LoadState", 0x0052A1F0u },
+    { "WeaponType_Find", 0x00413BD0u },
+    { "Gun_New", 0x00477C50u },
+    { "Game_ParseLevelArg", 0x00415B10u },
+    { "Game_Get", 0x00416910u },
+    { "Task_Delete", 0x004F1100u },
+    { "Flow_SetRequest", 0x004028A0u },
 };
 
 uint32_t src_symbol_address(const char *name)
@@ -73,17 +100,22 @@ uint32_t src_symbol_address(const char *name)
 
 #define FAKE_PLAYER 0x00100000u
 #define FAKE_VEHICLE 0x00120000u
+#define FAKE_VIEW 0x00110000u
 #define FAKE_VEHICLE_TYPE 5u
 #define FAKE_VEHICLE_TASK_ID 7
+#define FAKE_GAME 0x00150000u
 
 static uint32_t heap_top = 0x00200000u;
 static int vehicle_load_calls;
 static uint8_t vehicle_load_state[0x78];
+static int status_messages;
 
 uint32_t scratch_strdup_permanent(const char *text)
 {
-    (void)text;
-    return 0x00180000u;
+    size_t length = strlen(text) + 1;
+    uint32_t address = heap_alloc((uint32_t)length);
+    memcpy(g_mem + address, text, length);
+    return address;
 }
 
 uint32_t heap_alloc(uint32_t size)
@@ -114,9 +146,19 @@ int Guest_MemoryWriteBytes(uint32_t address, const void *in, uint32_t length)
     return 1;
 }
 
+int Guest_MemoryReadU32(uint32_t address, uint32_t *out)
+{
+    return Guest_MemoryReadBytes(address, out, 4u);
+}
+
 int Guest_MemoryWriteU32(uint32_t address, uint32_t value)
 {
     return Guest_MemoryWriteBytes(address, &value, 4u);
+}
+
+int Guest_MemoryWriteU8(uint32_t address, uint8_t value)
+{
+    return Guest_MemoryWriteBytes(address, &value, 1u);
 }
 
 int Guest_MemoryFill(uint32_t address, uint32_t length, uint8_t value)
@@ -135,13 +177,131 @@ int Guest_TaskType(uint32_t task, uint16_t *type)
     return 1;
 }
 
+int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
+{
+    return Guest_MemoryReadBytes(human + 0x20u, x, 8u) &&
+           Guest_MemoryReadBytes(human + 0x28u, y, 8u) &&
+           Guest_MemoryReadBytes(human + 0x30u, z, 8u);
+}
+
+int Guest_HumanSetPosition(uint32_t human, double x, double y, double z)
+{
+    return Guest_MemoryWriteBytes(human + 0x20u, &x, 8u) &&
+           Guest_MemoryWriteBytes(human + 0x28u, &y, 8u) &&
+           Guest_MemoryWriteBytes(human + 0x30u, &z, 8u);
+}
+
+int Guest_HumanAngles(uint32_t human, float *pitch, float *yaw)
+{
+    uint32_t view = 0u;
+    if (!Guest_MemoryReadU32(human + 0x4ecu, &view) || !view)
+        return 0;
+    return Guest_MemoryReadBytes(view + 0x120u, pitch, 4u) &&
+           Guest_MemoryReadBytes(view + 0x12cu, yaw, 4u);
+}
+
+int Guest_HumanSetAngles(uint32_t human, float pitch, float yaw)
+{
+    uint32_t view = 0u;
+    float zero = 0.0f;
+    if (!Guest_MemoryReadU32(human + 0x4ecu, &view) || !view)
+        return 0;
+    return Guest_MemoryWriteBytes(view + 0x120u, &pitch, 4u) &&
+           Guest_MemoryWriteBytes(view + 0x124u, &pitch, 4u) &&
+           Guest_MemoryWriteBytes(view + 0x128u, &zero, 4u) &&
+           Guest_MemoryWriteBytes(view + 0x12cu, &yaw, 4u);
+}
+
+int Guest_HumanHealth(uint32_t human, float *damage, float *max_damage)
+{
+    return Guest_MemoryReadBytes(human + 0x254u, damage, 4u) &&
+           Guest_MemoryReadBytes(human + 0x258u, max_damage, 4u);
+}
+
+int Guest_HumanSetHealth(uint32_t human, float damage, float max_damage)
+{
+    if (!Guest_MemoryWriteBytes(human + 0x254u, &damage, 4u))
+        return 0;
+    if (max_damage > 0.0f)
+        return Guest_MemoryWriteBytes(human + 0x258u, &max_damage, 4u);
+    return 1;
+}
+
+int Guest_HumanAmmoList(uint32_t human, int32_t *triples, int max_entries, int *count)
+{
+    uint32_t entries = 0u;
+    if (!count || max_entries <= 0 || !Guest_MemoryReadU32(human + 0x340u, &entries))
+        return 0;
+    if (entries > (uint32_t)max_entries)
+        entries = (uint32_t)max_entries;
+    for (uint32_t index = 0; index < entries; index++) {
+        if (!Guest_MemoryReadBytes(human + 0x344u + index * 12u, triples + index * 3, 12u))
+            return 0;
+    }
+    *count = (int)entries;
+    return 1;
+}
+
+int Guest_HumanSetAmmoList(uint32_t human, const int32_t *triples, int count)
+{
+    if (count < 0 || count > 32 || !triples)
+        return 0;
+    for (int index = 0; index < count; index++) {
+        if (!Guest_MemoryWriteBytes(human + 0x344u + (uint32_t)index * 12u, triples + index * 3,
+                                    12u))
+            return 0;
+    }
+    return Guest_MemoryWriteU32(human + 0x340u, (uint32_t)count);
+}
+
+int Guest_HumanWeaponSlots(uint32_t human, int32_t *weapon_ids, int32_t *loaded, int max_slots)
+{
+    int count = 0;
+    for (int slot = 0; slot < max_slots && slot < 3; slot++) {
+        uint32_t weapon = 0u;
+        weapon_ids[slot] = 0;
+        loaded[slot] = 0;
+        if (!Guest_MemoryReadU32(human + 0x4c4u + (uint32_t)slot * 4u, &weapon) || !weapon)
+            continue;
+        uint32_t type = 0u;
+        int32_t weapon_id = 0;
+        int32_t magazine = 0;
+        if (Guest_MemoryReadU32(weapon + 0x128u, &type) && type &&
+            Guest_MemoryReadU32(type, (uint32_t *)&weapon_id) &&
+            Guest_MemoryReadU32(weapon + 0x144u, (uint32_t *)&magazine)) {
+            weapon_ids[slot] = weapon_id;
+            loaded[slot] = magazine;
+            count++;
+        }
+    }
+    return count;
+}
+
+int Guest_HumanInstallWeapon(uint32_t human, int slot, uint32_t weapon, int32_t loaded)
+{
+    if (slot < 0 || slot >= 3 || !weapon)
+        return 0;
+    if (loaded > 0) {
+        uint32_t magazine = (uint32_t)loaded;
+        memcpy(g_mem + weapon + 0x144u, &magazine, 4u);
+    }
+    return Guest_MemoryWriteU32(human + 0x4c4u + (uint32_t)slot * 4u, weapon);
+}
+
+int Guest_MissionId(void)
+{
+    return fake_mission_id;
+}
+
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
     (void)context;
     if (address == 0x00416A70u)
-        return FAKE_PLAYER;
-    if (address == 0x00401A70u)
-        return FAKE_VEHICLE_TYPE;
+        return player_available ? FAKE_PLAYER : 0u;
+    if (address == 0x00401A70u) {
+        const char *name = (const char *)(g_mem + arguments[0]);
+        return strcmp(name, "Vehicle") == 0 ? FAKE_VEHICLE_TYPE : 0u;
+    }
     if (address == 0x00401CF0u)
         return argument_count >= 2 && arguments[0] == FAKE_VEHICLE_TYPE &&
                        arguments[1] == FAKE_VEHICLE_TYPE
@@ -171,27 +331,33 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
         }
         return 0u;
     }
+    if (address == 0x0052A1D0u || address == 0x0052A1F0u)
+        return 0u;
+    if (address == 0x00413BD0u)
+        return arguments[0] > 0 ? 0x00141000u : 0u;
+    if (address == 0x00477C50u) {
+        uint32_t type_address = 0x00141000u;
+        uint32_t weapon_id = arguments[2];
+        memcpy(g_mem + 0x00160000u + 0x128u, &type_address, 4u);
+        memcpy(g_mem + type_address, &weapon_id, 4u);
+        return 0x00160000u;
+    }
+    if (address == 0x00415B10u) {
+        parse_level_calls++;
+        fake_mission_id = (int)strtol((const char *)(g_mem + arguments[0]), NULL, 10);
+        return 0u;
+    }
+    if (address == 0x00416910u)
+        return FAKE_GAME;
+    if (address == 0x004F1100u) {
+        task_deleted = 1;
+        return 0u;
+    }
+    if (address == 0x004028A0u) {
+        flow_request = (int)arguments[0];
+        return 0u;
+    }
     return 0u;
-}
-
-int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
-{
-    if (!human || human + 0x38u > g_guest_mem_size)
-        return 0;
-    memcpy(x, g_mem + human + 0x20u, 8u);
-    memcpy(y, g_mem + human + 0x28u, 8u);
-    memcpy(z, g_mem + human + 0x30u, 8u);
-    return 1;
-}
-
-int Guest_HumanSetPosition(uint32_t human, double x, double y, double z)
-{
-    if (!human || human + 0x38u > g_guest_mem_size)
-        return 0;
-    memcpy(g_mem + human + 0x20u, &x, 8u);
-    memcpy(g_mem + human + 0x28u, &y, 8u);
-    memcpy(g_mem + human + 0x30u, &z, 8u);
-    return 1;
 }
 
 uint32_t Human_GetState(void *human)
@@ -209,7 +375,7 @@ uint32_t Human_IsDead(void *human)
 uint32_t Human_IsCrouching(void *human)
 {
     (void)human;
-    return 0u;
+    return 1u;
 }
 
 static int failures;
@@ -224,9 +390,49 @@ static void check(int condition, const char *what)
 
 static void set_player_position(double x, double y, double z)
 {
-    memcpy(g_mem + 0x00100000u + 0x20u, &x, 8u);
-    memcpy(g_mem + 0x00100000u + 0x28u, &y, 8u);
-    memcpy(g_mem + 0x00100000u + 0x30u, &z, 8u);
+    memcpy(g_mem + FAKE_PLAYER + 0x20u, &x, 8u);
+    memcpy(g_mem + FAKE_PLAYER + 0x28u, &y, 8u);
+    memcpy(g_mem + FAKE_PLAYER + 0x30u, &z, 8u);
+}
+
+static void set_player_health(float damage, float max_damage)
+{
+    memcpy(g_mem + FAKE_PLAYER + 0x254u, &damage, 4u);
+    memcpy(g_mem + FAKE_PLAYER + 0x258u, &max_damage, 4u);
+}
+
+static void set_player_angles(float pitch, float yaw)
+{
+    memcpy(g_mem + FAKE_VIEW + 0x120u, &pitch, 4u);
+    memcpy(g_mem + FAKE_VIEW + 0x12cu, &yaw, 4u);
+}
+
+static void set_player_ammo(int count, int id, int amount, int limit)
+{
+    uint32_t list = FAKE_PLAYER + 0x340u;
+    uint32_t entry_count = (uint32_t)count;
+    memcpy(g_mem + list, &entry_count, 4u);
+    if (count > 0) {
+        int32_t triple[3] = { id, amount, limit };
+        memcpy(g_mem + list + 4u, triple, 12u);
+    }
+}
+
+static void set_player_weapon(int slot, int weapon_id, int loaded)
+{
+    uint32_t weapon = 0u;
+    if (weapon_id <= 0) {
+        memcpy(g_mem + FAKE_PLAYER + 0x4c4u + (uint32_t)slot * 4u, &weapon, 4u);
+        return;
+    }
+    uint32_t weapon_address = 0x00130000u + (uint32_t)slot * 0x100u;
+    uint32_t type_address = 0x00140000u;
+    uint32_t type_id = (uint32_t)weapon_id;
+    uint32_t magazine = (uint32_t)loaded;
+    memcpy(g_mem + type_address, &type_id, 4u);
+    memcpy(g_mem + weapon_address + 0x128u, &type_address, 4u);
+    memcpy(g_mem + weapon_address + 0x144u, &magazine, 4u);
+    memcpy(g_mem + FAKE_PLAYER + 0x4c4u + (uint32_t)slot * 4u, &weapon_address, 4u);
 }
 
 int main(int argc, char **argv)
@@ -238,6 +444,7 @@ int main(int argc, char **argv)
     if (!g_mem)
         return 2;
     snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", argv[1]);
+    memcpy(g_mem + FAKE_PLAYER + 0x4ecu, &(uint32_t){ FAKE_VIEW }, 4u);
 
     check(toolkit_state_enabled() == 0, "the experimental feature is off by default");
     set_player_position(0.0, 0.0, 0.0);
@@ -250,6 +457,11 @@ int main(int argc, char **argv)
 
     /* World units are 1/4096 of the stored fixed-point position. */
     set_player_position(12.5 * 4096.0, -3.0 * 4096.0, 7.25 * 4096.0);
+    set_player_health(0.25f, 1.0f);
+    set_player_angles(0.5f, 1.5f);
+    set_player_ammo(1, 11, 42, 200);
+    set_player_weapon(0, 3, 17);
+    fake_mission_id = 9;
     toolkit_cheat_health(1);
     toolkit_cheat_ammo(0);
     toolkit_cheat_magz(1);
@@ -260,10 +472,11 @@ int main(int argc, char **argv)
     check(toolkit_state_tick() == 1, "the frame boundary runs the save");
     check(toolkit_state_save_requested() == 0 && toolkit_state_saved() == 1,
           "the save request was consumed and the file marked saved");
+    check(strcmp(last_status, "State saved") == 0, "the save shows a StatusMessage confirmation");
 
     FILE *file = fopen(argv[1], "r");
     check(file != NULL, "the save file exists");
-    char text[2048];
+    char text[8192];
     size_t used = 0;
     if (file) {
         used = fread(text, 1, sizeof(text) - 1, file);
@@ -271,10 +484,21 @@ int main(int argc, char **argv)
         fclose(file);
     }
     check(strstr(text, "magic=IGISTAT1") != NULL, "the file carries the snapshot magic");
-    check(strstr(text, "version=1") != NULL, "the file carries the version");
+    check(strstr(text, "version=2") != NULL, "the file carries the snapshot version");
+    check(strstr(text, "mission_id=9") != NULL, "the mission id is written");
     check(strstr(text, "x=12.500000") != NULL && strstr(text, "y=-3.000000") != NULL &&
               strstr(text, "z=7.250000") != NULL,
           "the player world position is written");
+    check(strstr(text, "pitch=0.500000") != NULL && strstr(text, "yaw=1.500000") != NULL,
+          "the view angles are written");
+    check(strstr(text, "health_damage=0.250000") != NULL && strstr(text, "health_max=1.000000") != NULL,
+          "the health accumulator is written");
+    check(strstr(text, "ammo_count=1") != NULL && strstr(text, "ammo.0.id=11") != NULL &&
+              strstr(text, "ammo.0.count=42") != NULL && strstr(text, "ammo.0.limit=200") != NULL,
+          "the ammo pool is written");
+    check(strstr(text, "weapon_count=1") != NULL && strstr(text, "weapon.0.id=3") != NULL &&
+              strstr(text, "weapon.0.loaded=17") != NULL,
+          "the equipped weapon slot is written");
     check(strstr(text, "cheat_health=1") != NULL && strstr(text, "cheat_magz=1") != NULL &&
               strstr(text, "slow_percent=50") != NULL,
           "the active cheats are written");
@@ -282,20 +506,32 @@ int main(int argc, char **argv)
     check(strstr(text, "vehicle.0.id=7") != NULL, "the vehicle task id is recorded");
     check(strstr(text, "vehicle.0.state=5a5b") != NULL,
           "the vehicle SaveState block is hex-encoded in the file");
+    check(strstr(text, "task_count=1") != NULL && strstr(text, "task.0.id=7") != NULL,
+          "the task map records the live task id");
 
-    /* Change the live state, then load: the position arms the teleport branch
-     * and the cheats return to the saved gates. */
+    /* Change the live state, then load: fields return to the saved values. */
     toolkit_cheat_health(0);
     toolkit_cheat_magz(0);
     toolkit_cheat_slow(100);
     set_player_position(1.0, 2.0, 3.0);
+    set_player_health(0.9f, 1.0f);
+    set_player_angles(0.1f, 0.2f);
+    set_player_ammo(0, 0, 0, 0);
+    set_player_weapon(0, 0, 0);
     toolkit_state_request_load();
     check(toolkit_state_load_requested() == 1, "the load request is recorded");
     check(toolkit_state_tick() == 1, "the frame boundary runs the load");
     double x = 0.0, y = 0.0, z = 0.0;
-    check(Guest_HumanPosition(0x00100000u, &x, &y, &z) && x == 12.5 * 4096.0 &&
+    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 12.5 * 4096.0 &&
               y == -3.0 * 4096.0 && z == 7.25 * 4096.0,
           "the load restores the saved player position");
+    float damage = 0.0f, max_damage = 0.0f;
+    check(Guest_HumanHealth(FAKE_PLAYER, &damage, &max_damage) && damage == 0.25f &&
+              max_damage == 1.0f,
+          "the load restores the saved health accumulator");
+    float pitch = 0.0f, yaw = 0.0f;
+    check(Guest_HumanAngles(FAKE_PLAYER, &pitch, &yaw) && pitch == 0.5f && yaw == 1.5f,
+          "the load restores the saved view angles");
     check(toolkit_cheat_health_enabled() == 1 && toolkit_cheat_magz_enabled() == 1 &&
               toolkit_cheat_slow_percent() == 50,
           "the load restores the active cheats");
@@ -304,6 +540,38 @@ int main(int argc, char **argv)
               vehicle_load_state[0x77] == (uint8_t)(0x77 ^ 0x5A),
           "Vehicle_LoadState receives the unchanged saved block");
 
+    /* The load recreates the saved weapon through Gun_New and installs it. */
+    int32_t restored_ids[3] = { 0 }, restored_loaded[3] = { 0 };
+    check(Guest_HumanWeaponSlots(FAKE_PLAYER, restored_ids, restored_loaded, 3) == 1 &&
+              restored_ids[0] == 3 && restored_loaded[0] == 17,
+          "the load recreates and installs the saved weapon slot");
+    int32_t ammo_count = -1;
+    int32_t triples[3] = { 0 };
+    check(Guest_HumanAmmoList(FAKE_PLAYER, triples, 32, &ammo_count) &&
+              ammo_count == 1 && triples[0] == 11 && triples[1] == 42 && triples[2] == 200,
+          "the load restores the saved ammo pool");
+    check(strcmp(last_status, "State loaded") == 0,
+          "the load shows a StatusMessage confirmation");
+
+    /* A save from another mission is refused clearly instead of a partial
+     * restore: the retail mission-switch flow is not an active native. */
+    parse_level_calls = 0;
+    flow_request = -1;
+    task_deleted = 0;
+    fake_mission_id = 8;
+    set_player_position(1.0, 2.0, 3.0);
+    toolkit_state_request_load();
+    check(toolkit_state_tick() == 1, "the frame boundary refuses the other-level load");
+    check(parse_level_calls == 0 && flow_request == -1 && task_deleted == 0,
+          "the other-level load does not drive the unsafe mission-switch path");
+    check(strcmp(last_status, "State load failed: different level") == 0,
+          "the other-level load shows a StatusMessage error");
+    x = 0.0;
+    y = 0.0;
+    z = 0.0;
+    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 1.0,
+          "the other-level load leaves the current level untouched");
+
     check(toolkit_state_save_key_dik() == 0x3Fu, "F5 is the save hotkey");
     check(toolkit_state_load_key_dik() == 0x40u, "F6 is the load hotkey");
     snprintf(g_rt_config.toolkit_save_key, sizeof(g_rt_config.toolkit_save_key), "F7");
@@ -311,6 +579,7 @@ int main(int argc, char **argv)
     check(toolkit_state_save_key_dik() == 0x41u, "a configured save key is honoured");
     check(toolkit_state_load_key_dik() == 0x42u, "a configured load key is honoured");
 
+    (void)status_messages;
     free(g_mem);
     if (failures) {
         printf("%d check(s) failed\n", failures);
@@ -323,7 +592,7 @@ int main(int argc, char **argv)
 
 
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
-def test_toolkit_state_heuristic_save_round_trip(tmp_path: Path) -> None:
+def test_toolkit_state_save_round_trip(tmp_path: Path) -> None:
     source = tmp_path / "toolkit_state_harness.c"
     source.write_text(HARNESS_SOURCE)
     binary = tmp_path / "toolkit_state_harness"
