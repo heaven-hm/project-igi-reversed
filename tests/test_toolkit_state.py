@@ -548,34 +548,24 @@ int main(int argc, char **argv)
     check(strcmp(last_status, "State loaded") == 0,
           "the load shows a StatusMessage confirmation");
 
-    /* Loading a save made on another mission switches through the game's
-     * level-change path and applies the snapshot after the new player exists. */
+    /* A save from another mission is refused clearly instead of a partial
+     * restore: the retail mission-switch flow is not an active native. */
     parse_level_calls = 0;
     flow_request = -1;
     task_deleted = 0;
     fake_mission_id = 8;
-    player_available = 0;
-    toolkit_state_request_load();
-    check(toolkit_state_tick() == 1, "the frame boundary starts the level switch");
-    check(parse_level_calls == 1 && fake_mission_id == 9,
-          "the level switch sets the saved mission id through Game_ParseLevelArg");
-    check(task_deleted == 1 && flow_request == 4,
-          "the level switch deletes the game task and requests flow 4");
-    check(strcmp(last_status, "State loading other level") == 0,
-          "the level switch shows a StatusMessage");
-    fake_now += 2100u;
-    player_available = 1;
     set_player_position(1.0, 2.0, 3.0);
-    toolkit_state_tick();
-    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 12.5 * 4096.0 &&
-              y == -3.0 * 4096.0 && z == 7.25 * 4096.0,
-          "the snapshot applies once the new level's player exists");
-    int32_t switched_ids[3] = { 0 }, switched_loaded[3] = { 0 };
-    check(Guest_HumanWeaponSlots(FAKE_PLAYER, switched_ids, switched_loaded, 3) == 1 &&
-              switched_ids[0] == 3 && switched_loaded[0] == 17,
-          "the level-switched restore recreates the saved weapon slot");
-    check(strcmp(last_status, "State loaded") == 0,
-          "the level-switched restore confirms with a StatusMessage");
+    toolkit_state_request_load();
+    check(toolkit_state_tick() == 1, "the frame boundary refuses the other-level load");
+    check(parse_level_calls == 0 && flow_request == -1 && task_deleted == 0,
+          "the other-level load does not drive the unsafe mission-switch path");
+    check(strcmp(last_status, "State load failed: different level") == 0,
+          "the other-level load shows a StatusMessage error");
+    x = 0.0;
+    y = 0.0;
+    z = 0.0;
+    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 1.0,
+          "the other-level load leaves the current level untouched");
 
     check(toolkit_state_save_key_dik() == 0x3Fu, "F5 is the save hotkey");
     check(toolkit_state_load_key_dik() == 0x40u, "F6 is the load hotkey");

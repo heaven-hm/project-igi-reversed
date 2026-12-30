@@ -43,8 +43,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-extern uint32_t win32_tick_count(void);
-
 #define TOOLKIT_STATE_VERSION 2
 #define TOOLKIT_STATE_READABLE_VERSION 1
 #define TOOLKIT_STATE_MAGIC "IGISTAT1"
@@ -119,12 +117,6 @@ typedef struct ToolkitStateSnapshot {
     int task_count;
     ToolkitStateTask tasks[TOOLKIT_STATE_MAX_TASKS];
 } ToolkitStateSnapshot;
-
-/* Pending snapshot whose restore is waiting on the weapon queue or a level switch. */
-static ToolkitStateSnapshot *toolkit_state_pending;
-static int toolkit_state_pending_level_switch;
-static int toolkit_state_pending_no_player_seen;
-static uint32_t toolkit_state_pending_since;
 
 int toolkit_state_enabled(void)
 {
@@ -749,32 +741,6 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-state: restored %d weapon(s)", weapons);
     toolkit_state_finalize_restore(snapshot, player, restored);
     free(snapshot);
-    toolkit_state_pending = NULL;
-    toolkit_state_pending_level_switch = 0;
-}
-
-/* Switch the running game to the saved mission, then apply the snapshot once
- * the new level's player exists. */
-static int toolkit_state_switch_mission(ToolkitStateSnapshot *snapshot)
-{
-    char level_text[16];
-    snprintf(level_text, sizeof(level_text), "%d", snapshot->mission_id);
-    uint32_t text = scratch_strdup_permanent(level_text);
-    if (!text)
-        return 0;
-    uint32_t parse_arguments[1] = { text };
-    toolkit_state_call("Game_ParseLevelArg", 1, parse_arguments);
-    uint32_t game = toolkit_state_call("Game_Get", 0, NULL);
-    if (game) {
-        uint32_t delete_arguments[1] = { game };
-        toolkit_state_call("Task_Delete", 1, delete_arguments);
-    }
-    uint32_t request = 4u;
-    toolkit_state_call("Flow_SetRequest", 1, &request);
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "toolkit-state: switching to mission %d for the save", snapshot->mission_id);
-    toolkit_status_message("State loading other level");
-    return 1;
 }
 
 int toolkit_state_load_now(void)
@@ -819,16 +785,17 @@ int toolkit_state_load_now(void)
     }
     uint32_t player = toolkit_state_player();
     if (snapshot->mission_id > 0 && snapshot->mission_id != Guest_MissionId()) {
-        if (toolkit_state_pending && toolkit_state_pending != snapshot)
-            free(toolkit_state_pending);
-        toolkit_state_pending = snapshot;
-        toolkit_state_pending_level_switch = 1;
-        toolkit_state_pending_no_player_seen = 0;
-        toolkit_state_pending_since = win32_tick_count();
-        if (toolkit_state_switch_mission(snapshot))
-            return 1;
-        toolkit_state_pending = NULL;
-        toolkit_state_pending_level_switch = 0;
+        /* The retail mission-switch flow (Game_RunHandler) is not an active
+         * native; driving Flow_SetRequest/Task_Delete from the message pump
+         * crashes the engine (measured), so a save from another mission is
+         * refused with a clear message instead of a partial restore. */
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-state: save is from mission %d, current mission is %d; not "
+                       "switching levels",
+                       snapshot->mission_id, Guest_MissionId());
+        toolkit_status_message("State load failed: different level");
+        free(snapshot);
+        return 0;
     }
     toolkit_state_apply_snapshot(snapshot, player);
     return 1;
@@ -842,36 +809,11 @@ int toolkit_state_tick(void)
     toolkit_state_load_pending = 0;
     if (save) {
         toolkit_state_save_now();
-    } else if (load) {
-        toolkit_state_load_now();
-    }
-    if (!toolkit_state_pending)
-        return save || load;
-    uint32_t now = win32_tick_count();
-    if (toolkit_state_pending_level_switch) {
-        uint32_t player = toolkit_state_player();
-        if (!player)
-            toolkit_state_pending_no_player_seen = 1;
-        int elapsed = now >= toolkit_state_pending_since &&
-                      now - toolkit_state_pending_since >= 2000u;
-        int ready = player && Guest_MissionId() == toolkit_state_pending->mission_id &&
-                    (toolkit_state_pending_no_player_seen || elapsed);
-        if (ready || (now >= toolkit_state_pending_since &&
-                      now - toolkit_state_pending_since >= 30000u)) {
-            ToolkitStateSnapshot *snapshot = toolkit_state_pending;
-            toolkit_state_pending = NULL;
-            toolkit_state_pending_level_switch = 0;
-            if (player)
-                toolkit_state_apply_snapshot(snapshot, player);
-            else {
-                rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
-                               "toolkit-state: mission %d did not become ready",
-                               snapshot->mission_id);
-                toolkit_status_message("State load failed: level");
-                free(snapshot);
-            }
-        }
         return 1;
     }
-    return 1;
+    if (load) {
+        toolkit_state_load_now();
+        return 1;
+    }
+    return 0;
 }
