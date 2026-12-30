@@ -41,8 +41,8 @@
 /* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
  * from this range at menu build time so they never collide with retail menu
  * screens.  The in-game screen id is the retail 900 resume target. */
-#define TOOLKIT_MENU_SCREEN_ID_MIN 2000
-#define TOOLKIT_MENU_SCREEN_ID_MAX 2040
+#define TOOLKIT_MENU_SCREEN_ID_MIN 3000
+#define TOOLKIT_MENU_SCREEN_ID_MAX 4095
 #define TOOLKIT_MENU_IN_GAME_SCREEN_ID 900
 int toolkit_menu_root_screen_id(void);
 int toolkit_menu_overlay_screen_id(void);

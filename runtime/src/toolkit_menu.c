@@ -373,8 +373,6 @@ void toolkit_menu_overlay_toggle(void)
     toolkit_menu_overlay_live = !toolkit_menu_overlay_live;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: %s",
                    toolkit_menu_overlay_live ? "shown" : "hidden");
-    if (!toolkit_menu_overlay_live)
-        toolkit_status_message_clear();
 }
 
 int toolkit_menu_overlay_active(void)

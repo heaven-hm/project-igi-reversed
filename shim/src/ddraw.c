@@ -847,6 +847,8 @@ static void dd_SetCooperativeLevel(Ctx *c)
     stdcall_ret(c, DD_OK, 3);
 }
 
+static int video_mode_ready;
+
 static void set_mode(int w, int h, int bpp)
 {
     rt_log_cat(RT_CAT_RENDER, RT_LOG_INFO, "SetDisplayMode(%d, %d, %d)", w, h, bpp);
@@ -855,6 +857,13 @@ static void set_mode(int w, int h, int bpp)
     g_dd_bpp = bpp;
     platform_set_video_mode(w, h);
     render_init(w, h);
+    video_mode_ready = 1;
+}
+
+void dd_ensure_video_mode(int w, int h)
+{
+    if (!video_mode_ready)
+        set_mode(w, h, g_dd_bpp);
 }
 
 static void dd_SetDisplayMode1(Ctx *c)
