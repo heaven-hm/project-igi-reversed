@@ -38,9 +38,9 @@ void HumanPlayer_UpdateWeaponInput(HumanPlayerSM * humanPlayerStateMachine, Huma
       igi_note_weapon_applied(weapon_id, weapon_amount, weapon != 0);
     }
   }
-  /* Reversed Mods: Ammo and Magz keep the loaded magazine at capacity in the
-   * active per-frame player weapon body, so firing never runs the clip dry. */
-  if (igi_magz_mode() || igi_ammo_mode()) {
+  /* Reversed Mods: Magz keeps the loaded magazine at capacity in the active
+   * per-frame player weapon body, so firing never runs the clip dry. */
+  if (igi_magz_mode()) {
     uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(human + 0x4c4)));
     if (weapon != 0) {
       int32_t type = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x128)));
