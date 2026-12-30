@@ -1188,3 +1188,6 @@ Viewport_SetDrawWorld	0x004E8250	cdecl	c3 at 0x004E825F -- `ret` with no immedia
 Viewport_SetList	0x004E8220	cdecl	c3 at 0x004E8233 -- `ret` with no immediate, cdecl (uint32_t Viewport_SetList(int32_t vector, int32_t index, uint8_t enabled))
 Graph_ParamsChanged	0x004F9180	cdecl	c3 at 0x004F91F2 -- `ret` with no immediate, cdecl (uint32_t Graph_ParamsChanged(int32_t group))
 Weapon_GetAmmo	0x004F23D0	cdecl	c3 at 0x004F23FC -- `ret` with no immediate, cdecl (void Weapon_GetAmmo(Task * task, int * intPtr))
+AIFunction_GetCurrentEventType	0x0044DFA0	cdecl	c3 at 0x0044DFE2 -- `ret` with no immediate, cdecl (uint32_t AIFunction_GetCurrentEventType(int32_t * param1))
+AIFunction_GetAlarmControlStatus	0x0044E4F0	cdecl	c3 at 0x0044E5D3 -- `ret` with no immediate, cdecl (uint32_t AIFunction_GetAlarmControlStatus(int32_t * param1))
+AIFunction_GetGunnerStatus	0x0044E5E0	cdecl	c3 at 0x0044E6C3 -- `ret` with no immediate, cdecl (uint32_t AIFunction_GetGunnerStatus(int32_t * param1))

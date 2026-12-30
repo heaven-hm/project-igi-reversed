@@ -18,7 +18,7 @@ TASK = 0x00B02000
 def _memory(gunner_id: int, used_flag: int = 0, resolve: bool = True) -> dict:
     memory = {
         0x005BDA58: struct.pack("<I", AI_CONTEXT),
-        AI_CONTEXT + 0x3AC8: struct.pack("<i", gunner_id),
+        AI_CONTEXT + 0x3AC8: struct.pack("<I", gunner_id & 0xFFFFFFFF),
         OUTPUT: bytes(24),
     }
     if resolve and 0 <= gunner_id <= 0xFFF:

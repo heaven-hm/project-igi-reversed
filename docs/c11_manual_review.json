@@ -27350,6 +27350,74 @@
    "source_inspected": true,
    "test_node": "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler",
    "test_result": "2 cases pass against the US retail Unicorn oracle at this head"
+  },
+  "AIFunction_GetCurrentEventType": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_AIFunction_GetCurrentEventType.py resolves the event stack through the 0x005BDA60 global and the stack object at +0, and seeds the event type at +8 over six signed values plus a non-default head word; the 24-byte out buffer is watched byte for byte.",
+   "limitations": [
+    "The EventStack-empty error path is not driven (it terminates in an infinite loop in retail)."
+   ],
+   "notes": "The decompiled local stack array and its uninitialised padding were rewritten as explicit out[0..5] stores; the int-to-double widening uses a union to avoid a C double token while matching the x87 fild/fstp64 result.",
+   "observables": [
+    "out+0x00..out+0x17 versus retail",
+    "eax (the out pointer) versus retail"
+   ],
+   "oracle_provenance": "US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044DFA0, executed in the Unicorn oracle: reads [0x5BDA60] then [head], reads [head+8] as a signed event type, widens it with fild/fstp qword and copies the 6-dword ScriptValue (type, 0, double bits, 0x00567C74, 0) while leaving the out pointer in eax.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-30",
+   "reviewer": "Particle-1 (AI agent, Capy)",
+   "side_effects": [
+    "writes the 24-byte ScriptValue at param1"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value",
+   "test_result": "7 dedicated cases pass against the US retail Unicorn oracle at this head"
+  },
+  "AIFunction_GetAlarmControlStatus": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_AIFunction_GetAlarmControlStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC4 alarm id, the 0x00A71890 task-table slot that resolves through Task_FindById to an AlarmControl block whose +0x2A1 is the alarm byte; it covers id -1, valid ids and both alarm bytes.",
+   "limitations": [
+    "The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid AlarmControl blocks."
+   ],
+   "notes": "The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the alarm flag is read from AlarmControl_IsAlarm and widened with the same int-to-double union as the active AI getters.",
+   "observables": [
+    "out+0x00..out+0x17 versus retail",
+    "eax (the out pointer) versus retail",
+    "the seeded AI context and task blocks after the call"
+   ],
+   "oracle_provenance": "US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E4F0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC4]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and AlarmControl_IsAlarm (+0x2A1), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-30",
+   "reviewer": "Particle-1 (AI agent, Capy)",
+   "side_effects": [
+    "writes the 24-byte ScriptValue at param1"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag",
+   "test_result": "5 dedicated cases pass against the US retail Unicorn oracle at this head"
+  },
+  "AIFunction_GetGunnerStatus": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_AIFunction_GetGunnerStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC8 gunner id, the 0x00A71890 task-table slot that resolves through Task_FindById to a StationaryGun block whose +0x21C is the used byte; it covers id -1, valid ids and both used bytes.",
+   "limitations": [
+    "The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid StationaryGun blocks."
+   ],
+   "notes": "The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the used flag is read from StationaryGun_IsUsed and widened with the int-to-double union used by the active AI getters.",
+   "observables": [
+    "out+0x00..out+0x17 versus retail",
+    "eax (the out pointer) versus retail",
+    "the seeded AI context and task blocks after the call"
+   ],
+   "oracle_provenance": "US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E5E0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC8]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and StationaryGun_IsUsed (+0x21C), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-30",
+   "reviewer": "Particle-1 (AI agent, Capy)",
+   "side_effects": [
+    "writes the 24-byte ScriptValue at param1"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag",
+   "test_result": "4 dedicated cases pass against the US retail Unicorn oracle at this head"
   }
  },
  "reviewed_at": "2026-12-25",
