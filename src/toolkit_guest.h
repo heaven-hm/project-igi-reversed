@@ -37,6 +37,9 @@ int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z);
 /* Experimental save/load: the position fields Human_GetEyePos reads, written
  * back in the game's 1/4096 fixed-point units. */
 int Guest_HumanSetPosition(uint32_t human, double x, double y, double z);
+/* The task's type id (the low 16 bits of the word at task+0x1c the engine
+ * dispatches on). */
+int Guest_TaskType(uint32_t task, uint16_t *type);
 
 /* Menu manager state and screen fields the bridge switches between pages. */
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);
