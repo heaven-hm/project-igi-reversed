@@ -5,7 +5,7 @@ RainEffect task, created through the recovered Task_NewHead native and driven
 by the recovered RainEffect_Changed / RainEffect_Run handlers.  This harness
 replaces the guest dispatch with a recorder and asserts the exact sequence:
 task creation, the RainEffect parameter fields, the changed-event broadcast,
-the Rain_Enable call and the delete on Off.
+the Rain_Enable call and the falling flag the tick drives on and off.
 """
 from __future__ import annotations
 
@@ -94,7 +94,7 @@ enum {
     SYMBOL_PARAM_CHANGED = 4,
     SYMBOL_TASK_BROADCAST = 5,
     SYMBOL_RAIN_ENABLE = 6,
-    SYMBOL_TASK_DELETE = 7
+    SYMBOL_RAIN_SET_FALLING = 7
 };
 
 uint32_t src_symbol_address(const char *function_name)
@@ -111,8 +111,8 @@ uint32_t src_symbol_address(const char *function_name)
         return SYMBOL_TASK_BROADCAST;
     if (strcmp(function_name, "Rain_Enable") == 0)
         return SYMBOL_RAIN_ENABLE;
-    if (strcmp(function_name, "Task_Delete") == 0)
-        return SYMBOL_TASK_DELETE;
+    if (strcmp(function_name, "Rain_SetFalling") == 0)
+        return SYMBOL_RAIN_SET_FALLING;
     return 0;
 }
 
@@ -126,11 +126,12 @@ static int test_calls;
 static int test_type_find_count;
 static int test_task_new_count;
 static int test_broadcast_count;
-static int test_delete_count;
+static int test_falling_count;
+static uint32_t test_falling_last;
+static uint32_t test_falling_enabled;
 static uint32_t test_broadcast_task;
 static uint32_t test_broadcast_event;
 static uint32_t test_broadcast_flag;
-static uint32_t test_deleted_task;
 static int test_rain_enable_count;
 static uint32_t test_rain_enable_last;
 
@@ -155,6 +156,8 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
         test_task_created_type = (uint16_t)arguments[1];
         test_task_type = (uint16_t)arguments[1];
         memcpy(g_mem + task + 0x1cu, &test_task_type, 2u);
+        uint32_t rain = task + 0x100u;
+        memcpy(g_mem + task + 0x20u, &rain, 4u);
         return task;
     }
     case SYMBOL_PARAM_CHANGED:
@@ -169,10 +172,10 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
         test_rain_enable_count++;
         test_rain_enable_last = arguments[0];
         return 0;
-    case SYMBOL_TASK_DELETE:
-        test_delete_count++;
-        test_deleted_task = arguments[0];
-        memset(g_mem + arguments[0] + 0x1cu, 0, 2u);
+    case SYMBOL_RAIN_SET_FALLING:
+        test_falling_count++;
+        test_falling_last = arguments[0];
+        test_falling_enabled = arguments[1];
         return 0;
     default:
         return 0;
@@ -231,21 +234,26 @@ int main(void)
     check(u32_at(task + 0x2cu) == 0x41A00000u, "traceline end defaults to 20");
     check(u32_at(task + 0x30u) == 0x3EA00000u, "rain alpha defaults to 0.3125");
     check(u32_at(task + 0x34u) == 0x3EA00000u, "last alpha matches the rain alpha");
-    uint32_t expression = u32_at(task + 0x38u);
-    check(expression != 0 && strcmp((const char *)(g_mem + expression), "1") == 0,
-          "Is Active is the constant 1 expression");
+    check(u32_at(task + 0x38u) == 0u,
+          "the task's VarString stays the level's empty one");
     check(test_broadcast_count == 1 && test_broadcast_task == task &&
               test_broadcast_event == 7u && test_broadcast_flag != 0 &&
               u8_at(test_broadcast_flag) == 1u,
           "the Changed event builds the rain object");
     check(test_rain_enable_count == 1 && test_rain_enable_last == 1u,
           "the rain draw pass is enabled");
+    check(test_falling_count == 1 && test_falling_last == task + 0x100u &&
+              test_falling_enabled == 1u,
+          "the rain object is told to fall");
 
-    /* Same mode on the next frame: nothing is rebuilt. */
+    /* Same mode on the next frame: nothing is rebuilt, the falling flag is
+     * refreshed for the live rain object. */
     toolkit_cheats_note_player(human);
     check(test_task_new_count == 1 && test_broadcast_count == 1 &&
               test_rain_enable_count == 1,
           "rain stays applied across frames");
+    check(test_falling_count == 2 && test_falling_enabled == 1u,
+          "the falling flag is driven every frame");
 
     /* Snow: the same task is switched to snow through a Changed event. */
     toolkit_cheat_weather(TOOLKIT_WEATHER_SNOW);
@@ -253,17 +261,21 @@ int main(void)
     check(test_task_new_count == 1 && test_broadcast_count == 2 &&
               u8_at(task + 0x24u) == 0u,
           "switching to snow updates the same task");
-    check(test_deleted_task == 0 && test_delete_count == 0,
+    check(test_task_new_count == 1 && test_broadcast_count == 2,
           "switching snow keeps the task alive");
 
-    /* Off: the created task is deleted and the tick goes quiet. */
+    /* Off: the level's own task is stopped (falling down, draw off) and is
+     * never deleted by the weather module. */
+    test_rain_enable_last = 1u;
     toolkit_cheat_weather(TOOLKIT_WEATHER_OFF);
     toolkit_cheats_note_player(human);
-    check(test_delete_count == 1 && test_deleted_task == task,
-          "off deletes the created RainEffect task");
+    check(test_falling_enabled == 0u && test_falling_last == task + 0x100u,
+          "off lowers the falling flag on the created task");
+    check(test_rain_enable_last == 0u,
+          "off turns the rain draw pass back off");
     calls_before = test_calls;
     toolkit_cheats_note_player(human);
-    check(test_calls == calls_before, "off is stable after the delete");
+    check(test_calls == calls_before, "off is quiet after the task is stopped");
 
     /* A new level builds a fresh task when a weather mode is active. */
     toolkit_cheat_weather(TOOLKIT_WEATHER_RAIN);
