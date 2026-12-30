@@ -28,6 +28,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) int toolkit_shutting_down(void) { return 0; }
+#endif
+
 #define TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE 9u
 /* MenuManager state 2 is the live menu; state 3 is MenuManager_Pause, which an
  * activated InputBox sets while it reads typed keys, so both are active pages. */
@@ -471,7 +475,6 @@ static void toolkit_menu_focus_input_task(uint32_t task)
 
 static void toolkit_menu_focus_input(int screen_id, int input_id)
 {
-    toolkit_menu_input_clear(screen_id, input_id);
     toolkit_menu_focus_input_task(toolkit_menu_input_task(screen_id, input_id));
 }
 
@@ -484,6 +487,8 @@ static void toolkit_menu_focus_console_input(void)
         toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE));
 }
 
+static void toolkit_menu_console_history_reset(void);
+
 static void toolkit_menu_script_focus_input(Ctx *context)
 {
     uint32_t out, data, args;
@@ -493,6 +498,40 @@ static void toolkit_menu_script_focus_input(Ctx *context)
                                                            : toolkit_menu_root_screen_id();
     toolkit_menu_focus_input(screen_id, input_id);
     toolkit_menu_epilog(context, out, 1);
+}
+
+static int toolkit_menu_console_history_index = -1;
+static char toolkit_menu_console_history_recalled[TOOLKIT_CONSOLE_INPUT_CHARS];
+
+static void toolkit_menu_console_history_reset(void)
+{
+    toolkit_menu_console_history_index = -1;
+    toolkit_menu_console_history_recalled[0] = '\0';
+}
+
+/* Up/Down in the console InputBox recall submitted commands newest-first,
+ * replacing the box text and putting the caret at the end. */
+static void toolkit_menu_console_history_key(int direction)
+{
+    uint32_t task = toolkit_menu_input_task(toolkit_menu_console_screen_id(),
+                                            TOOLKIT_MENU_INPUT_CONSOLE);
+    if (!task)
+        return;
+    char current[TOOLKIT_CONSOLE_INPUT_CHARS];
+    current[0] = '\0';
+    Guest_TaskNameRead(task, current, sizeof(current));
+    if (strcmp(current, toolkit_menu_console_history_recalled) != 0)
+        toolkit_menu_console_history_index = -1;
+    char recalled[TOOLKIT_CONSOLE_INPUT_CHARS];
+    if (!toolkit_console_history_walk(&toolkit_menu_console_history_index, direction, recalled,
+                                      sizeof(recalled)))
+        return;
+    Guest_TaskNameWrite(task, recalled);
+    Guest_MemoryWriteU32(task + 0x1a0u, (uint32_t)strlen(recalled));
+    snprintf(toolkit_menu_console_history_recalled,
+             sizeof(toolkit_menu_console_history_recalled), "%s", recalled);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: console history recall \"%s\"",
+                   recalled);
 }
 
 static void toolkit_menu_submit_console_input(void)
@@ -507,6 +546,7 @@ static void toolkit_menu_submit_console_input(void)
         !line[0])
         return;
     toolkit_console_submit_line(line);
+    toolkit_menu_console_history_reset();
     toolkit_menu_focus_console_input();
 }
 
@@ -542,6 +582,17 @@ static void toolkit_menu_script_submit_input(Ctx *context)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: weapon ammo %d",
                            (int)amount);
             result = 1;
+        }
+    } else if (input_id == TOOLKIT_MENU_INPUT_JUMP || input_id == TOOLKIT_MENU_INPUT_SPEED) {
+        result = toolkit_menu_set_mod_value_text(input_id, line);
+        if (result) {
+            char display[32];
+            double value = input_id == TOOLKIT_MENU_INPUT_JUMP ? toolkit_cheat_jump_value()
+                                                               : toolkit_cheat_speed_value();
+            snprintf(display, sizeof(display), "%g", value);
+            toolkit_menu_set_input_text(screen_id, input_id, display);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: %s %s",
+                           input_id == TOOLKIT_MENU_INPUT_JUMP ? "jump" : "speed", display);
         }
     }
     toolkit_menu_epilog(context, out, result);
@@ -1337,8 +1388,23 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     }
     toolkit_menu_pick_screen_ids();
     toolkit_menu_pick_widget_ids();
-    if (toolkit_menu_bound_manager == manager && toolkit_menu_script_ready)
-        return 1;
+    if (toolkit_menu_bound_manager == manager && toolkit_menu_script_ready) {
+        int ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
+                       toolkit_menu_console_screen_id() };
+        int alive = 1;
+        for (int index = 0; index < 3; index++) {
+            if (ids[index] && !toolkit_menu_owns_screen(manager, ids[index])) {
+                alive = 0;
+                break;
+            }
+        }
+        if (alive)
+            return 1;
+        /* The new level's MenuManager reused the old manager's address while
+         * the old screens were already freed: rebuild our pages for it. */
+        toolkit_menu_cleanup(manager);
+        toolkit_menu_reset_ids();
+    }
     if (!toolkit_menu_register_callbacks())
         return 0;
     toolkit_menu_expression_used = 0;
@@ -1391,6 +1457,10 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     char seed[32];
     snprintf(seed, sizeof(seed), "%d", toolkit_menu_selected_weapon_amount());
     toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_WEAPON_AMMO, seed);
+    snprintf(seed, sizeof(seed), "%g", toolkit_cheat_jump_value());
+    toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_JUMP, seed);
+    snprintf(seed, sizeof(seed), "%g", toolkit_cheat_speed_value());
+    toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_SPEED, seed);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: menu screens built in the game MenuManager");
     return 1;
 }
@@ -1794,6 +1864,10 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
         toolkit_menu_submit_console_input();
         return 1;
     }
+    if (active == toolkit_menu_console_screen_id() && (dik == 0xC8u || dik == 0xD0u)) {
+        toolkit_menu_console_history_key(dik == 0xC8u ? -1 : 1);
+        return 1;
+    }
     if (ours && dik == 0x1Cu && !toolkit_menu_input_editing(active)) {
         int row_index = toolkit_menu_focused_row(active);
         ToolkitMenuScreen *page = toolkit_menu_find_screen(active);
@@ -1820,6 +1894,17 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
             else
                 toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
                                                            : TOOLKIT_MENU_SLOW_STEP);
+            return 1;
+        }
+    }
+    if (ours && (dik == 0xCBu || dik == 0xCDu) && !toolkit_menu_input_editing(active)) {
+        int row_index = toolkit_menu_focused_row(active);
+        ToolkitMenuScreen *page = toolkit_menu_find_screen(active);
+        if (row_index >= 0 && page && page->rows[row_index].kind == TOOLKIT_MENU_ROW_INPUT &&
+            (page->rows[row_index].identifier == TOOLKIT_MENU_INPUT_JUMP ||
+             page->rows[row_index].identifier == TOOLKIT_MENU_INPUT_SPEED)) {
+            toolkit_menu_step_mod_value(page->rows[row_index].identifier,
+                                        dik == 0xCBu ? -1 : 1);
             return 1;
         }
     }
@@ -1978,6 +2063,31 @@ static void toolkit_menu_sync_input_value(int screen_id, int input_id)
     toolkit_menu_task_changed(label);
 }
 
+/* Jump/Speed InputBoxes show the literal value in effect; the box is left
+ * alone while the player is typing into it. */
+static void toolkit_menu_sync_mod_value_inputs(int screen_id)
+{
+    static const int ids[2] = { TOOLKIT_MENU_INPUT_JUMP, TOOLKIT_MENU_INPUT_SPEED };
+    for (int index = 0; index < 2; index++) {
+        int input_id = ids[index];
+        uint32_t input = toolkit_menu_input_task(screen_id, input_id);
+        if (!input)
+            continue;
+        uint8_t editing = 0u;
+        if (Guest_MemoryReadU8(input + 0x195u, &editing) && editing != 0u)
+            continue;
+        char current[64];
+        current[0] = '\0';
+        Guest_TaskNameRead(input, current, sizeof(current));
+        char display[64];
+        double value = input_id == TOOLKIT_MENU_INPUT_JUMP ? toolkit_cheat_jump_value()
+                                                           : toolkit_cheat_speed_value();
+        snprintf(display, sizeof(display), "%g", value);
+        if (strcmp(current, display) != 0)
+            toolkit_menu_set_input_text(screen_id, input_id, display);
+    }
+}
+
 static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
 {
     if (strip_id < 0 || strip_id >= TOOLKIT_MENU_STRIP_COUNT)
@@ -2093,9 +2203,9 @@ static void toolkit_menu_apply_layout(int screen_id)
 }
 
 /* Draw the Reversed Mods Debug Overlay through the game's own StatusMessage
- * HUD native at centre-bottom.  The message is re-shown every two seconds with
- * a short lifetime and allowed to expire on its own, so toggling off never
- * calls the fragile status-list clear path. */
+ * HUD natives.  The task is kept alive only until its line is removed: the
+ * toolkit adds the line itself and disables the task's own Run handler, so the
+ * task cannot add a second copy or delete itself while the menu is open. */
 static uint32_t toolkit_overlay_shown_at;
 static int toolkit_overlay_shown_on;
 static uint32_t toolkit_overlay_tasks[TOOLKIT_OVERLAY_LINES];
@@ -2103,7 +2213,7 @@ static int toolkit_overlay_task_count;
 
 static void toolkit_overlay_release_tasks(void)
 {
-    if (toolkit_overlay_task_count <= 0)
+    if (!toolkit_overlay_shown_on)
         return;
     toolkit_status_message_clear();
     for (int index = 0; index < toolkit_overlay_task_count; index++) {
@@ -2113,6 +2223,7 @@ static void toolkit_overlay_release_tasks(void)
         toolkit_overlay_tasks[index] = 0u;
     }
     toolkit_overlay_task_count = 0;
+    toolkit_overlay_shown_on = 0;
 }
 
 static void toolkit_menu_dispatch_pointer_click(int screen_id)
@@ -2172,21 +2283,31 @@ static void toolkit_overlay_service(void)
         return;
     if (!toolkit_menu_overlay_active()) {
         toolkit_overlay_release_tasks();
-        toolkit_overlay_shown_on = 0;
         return;
     }
     /* Publish only while gameplay is running: the MenuManager pause frees its
-     * screens on close and a status task created during that window can be
-     * drawn after its owner is gone. */
+     * screens on close, and the level manager is not live yet while the game
+     * task is still being constructed. */
     if (toolkit_menu_game_paused())
         return;
     uint32_t now = win32_tick_count();
     if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
-        now - toolkit_overlay_shown_at < 15000u)
+        now - toolkit_overlay_shown_at < 5000u)
         return;
     uint32_t address = src_symbol_address("StatusMessageShow");
+    uint32_t level_get = src_symbol_address("Level_GetDynamic");
+    uint32_t screen_get = src_symbol_address("StatusScreen_Get");
+    uint32_t add_message = src_symbol_address("StatusMessageScreen_AddMessage");
     Ctx *context = rt_current_ctx();
-    if (!address || !context)
+    if (!address || !level_get || !screen_get || !add_message || !context)
+        return;
+    uint32_t owner = guest_call(context, level_get, 0, NULL);
+    if (!owner)
+        return;
+    uint32_t status_screen = guest_call(context, screen_get, 0, NULL);
+    uint32_t status_messages = 0u;
+    if (!status_screen || !Guest_MemoryReadU32(status_screen + 0x4e4u, &status_messages) ||
+        !status_messages)
         return;
     char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
     int count = toolkit_overlay_render((double)Flow_GetFps(), lines);
@@ -2201,13 +2322,6 @@ static void toolkit_overlay_service(void)
     }
     if (!work || !empty)
         return;
-    uint32_t owner = src_symbol_address("Level_GetDynamic")
-                         ? guest_call(context, src_symbol_address("Level_GetDynamic"), 0, NULL)
-                         : 0u;
-    if (!owner)
-        owner = Guest_GameRoot();
-    if (!owner)
-        return;
     for (int line = 0; line < count; line++) {
         if (!lines[line][0])
             continue;
@@ -2218,8 +2332,13 @@ static void toolkit_overlay_service(void)
         if (task) {
             uint8_t plain_text = toolkit_menu_overlay_mode() ? 0u : 1u;
             Guest_MemoryWriteU8(task + 0x1c6u, plain_text);
+            /* Keep the task out of its own Run handler: the line is added
+             * below through StatusMessageScreen_AddMessage, and the toolkit
+             * owns removal and deletion so lifecycle stays deterministic. */
             Guest_MemoryWriteU8(task + 0x1c5u, 0u);
-            Guest_MemoryWriteU32(task + 0x1d8u, 0x41600000u);
+            Guest_MemoryWriteU32(task + 0x1d8u, 0x40800000u);
+            uint32_t add_arguments[2] = { status_messages, task };
+            guest_call(context, add_message, 2, add_arguments);
             if (toolkit_overlay_task_count < TOOLKIT_OVERLAY_LINES)
                 toolkit_overlay_tasks[toolkit_overlay_task_count++] = task;
         }
@@ -2231,7 +2350,7 @@ static void toolkit_overlay_service(void)
 
 void toolkit_menu_tick(void)
 {
-    if (!toolkit_enabled() || !Guest_MemoryAvailable())
+    if (!toolkit_enabled() || !Guest_MemoryAvailable() || toolkit_shutting_down())
         return;
     if (!toolkit_menu_weapon_list_loaded)
         toolkit_menu_resolve_weapon_list();
@@ -2357,11 +2476,14 @@ void toolkit_menu_tick(void)
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_FPS);
         toolkit_menu_sync_weapon_choice(active);
+        toolkit_menu_sync_mod_value_inputs(active);
     }
     if (active == toolkit_menu_console_screen_id() &&
         TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state) &&
-        active != toolkit_menu_last_screen)
+        active != toolkit_menu_last_screen) {
+        toolkit_menu_console_history_reset();
         toolkit_menu_focus_console_input();
+    }
     if (active == toolkit_menu_console_screen_id() &&
         TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state))
         toolkit_menu_sync_input_value(active, TOOLKIT_MENU_INPUT_CONSOLE);

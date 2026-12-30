@@ -327,6 +327,14 @@ static inline void igi_note_weapon_applied(int weapon_id, int amount, int equipp
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon))
         toolkit_cheat_note_weapon(weapon_id, amount, equipped);
 }
+/* HumanPlayer_LoadParameters has just run the humanplayer script and filled
+ * the HumanPlayer parameter globals; capture their stock values and re-apply
+ * any Jump/Speed override the owner set. */
+extern void toolkit_cheat_capture_human_parameters(void) IGI_GATE_WEAK;
+static inline void igi_note_human_parameters(void) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_capture_human_parameters))
+        toolkit_cheat_capture_human_parameters();
+}
 /* Slow motion: the tick body scales the elapsed milliseconds through the
  * toolkit's clamp (at least 1 ms so the clock always advances). */
 extern uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds) IGI_GATE_WEAK;

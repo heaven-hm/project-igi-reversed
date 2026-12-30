@@ -443,7 +443,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 17, "root page has the seventeen mod rows");
+    check(root && root->row_count == 19, "root page has the nineteen mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -468,50 +468,60 @@ int main(int argc, char **argv)
               root->rows[5].kind == TOOLKIT_MENU_ROW_STRIP &&
               root->rows[5].identifier == TOOLKIT_MENU_STRIP_FPS,
           "row 5 is the FPS Limit option bar");
-    check(root && strcmp(root->rows[6].label, "Teleport") == 0 &&
-              root->rows[6].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[6].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
-          "row 6 teleports to the set coordinate");
-    check(root && strcmp(root->rows[7].label, "Teleport X") == 0 &&
+    check(root && strcmp(root->rows[6].label, "Jump") == 0 &&
+              root->rows[6].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[6].identifier == TOOLKIT_MENU_INPUT_JUMP,
+          "row 6 sets the literal jump value");
+    check(root && strcmp(root->rows[7].label, "Speed") == 0 &&
               root->rows[7].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[7].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
-          "row 7 sets the teleport X coordinate");
-    check(root && strcmp(root->rows[8].label, "Teleport Y") == 0 &&
-              root->rows[8].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[8].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
-          "row 8 sets the teleport Y coordinate");
-    check(root && strcmp(root->rows[9].label, "Teleport Z") == 0 &&
+              root->rows[7].identifier == TOOLKIT_MENU_INPUT_SPEED,
+          "row 7 sets the literal speed value");
+    check(root && strcmp(root->rows[8].label, "Teleport") == 0 &&
+              root->rows[8].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[8].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
+          "row 8 teleports to the set coordinate");
+    check(root && strcmp(root->rows[9].label, "Teleport X") == 0 &&
               root->rows[9].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[9].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
-          "row 9 sets the teleport Z coordinate");
-    check(root && strcmp(root->rows[10].label, "Weapon") == 0 &&
-              root->rows[10].kind == TOOLKIT_MENU_ROW_LIST &&
-              root->rows[10].identifier == TOOLKIT_MENU_LIST_WEAPONS,
-          "row 10 shows the weapon list");
-    check(root && strcmp(root->rows[11].label, "Ammo Amount") == 0 &&
+              root->rows[9].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
+          "row 9 sets the teleport X coordinate");
+    check(root && strcmp(root->rows[10].label, "Teleport Y") == 0 &&
+              root->rows[10].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[10].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
+          "row 10 sets the teleport Y coordinate");
+    check(root && strcmp(root->rows[11].label, "Teleport Z") == 0 &&
               root->rows[11].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[11].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
-          "row 11 sets the weapon ammo amount");
-    check(root && strcmp(root->rows[12].label, "Add Weapon") == 0 &&
-              root->rows[12].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[12].identifier == TOOLKIT_MENU_ACTION_WEAPON,
-          "row 12 grants the selected weapon");
-    check(root && strcmp(root->rows[13].label, "Reset All") == 0 &&
-              root->rows[13].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[13].identifier == TOOLKIT_MENU_ACTION_RESET,
-          "row 13 resets every mod");
-    check(root && strcmp(root->rows[14].label, "Debug Overlay") == 0 &&
-              root->rows[14].kind == TOOLKIT_MENU_ROW_TOGGLE &&
-              root->rows[14].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
-          "row 14 toggles the persistent Debug Overlay");
-    check(root && strcmp(root->rows[15].label, "Console") == 0 &&
-              root->rows[15].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
-          "row 15 opens the Console page");
-    check(root && strcmp(root->rows[16].label, "Resume") == 0 &&
-              root->rows[16].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 16 resumes the game");
-    check(toolkit_menu_find_screen(toolkit_menu_overlay_screen_id()) != NULL,
-          "Debug Overlay page exists");
+              root->rows[11].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
+          "row 11 sets the teleport Z coordinate");
+    check(root && strcmp(root->rows[12].label, "Weapon") == 0 &&
+              root->rows[12].kind == TOOLKIT_MENU_ROW_LIST &&
+              root->rows[12].identifier == TOOLKIT_MENU_LIST_WEAPONS,
+          "row 12 shows the weapon list");
+    check(root && strcmp(root->rows[13].label, "Ammo Amount") == 0 &&
+              root->rows[13].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[13].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
+          "row 13 sets the weapon ammo amount");
+    check(root && strcmp(root->rows[14].label, "Add Weapon") == 0 &&
+              root->rows[14].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[14].identifier == TOOLKIT_MENU_ACTION_WEAPON,
+          "row 14 grants the selected weapon");
+    check(root && strcmp(root->rows[15].label, "Reset All") == 0 &&
+              root->rows[15].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[15].identifier == TOOLKIT_MENU_ACTION_RESET,
+          "row 15 resets every mod");
+    check(root && strcmp(root->rows[16].label, "Debug Overlay") == 0 &&
+              root->rows[16].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[16].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
+          "row 16 toggles the persistent Debug Overlay");
+    check(root && strcmp(root->rows[17].label, "Console") == 0 &&
+              root->rows[17].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
+          "row 17 opens the Console page");
+    check(root && strcmp(root->rows[18].label, "Resume") == 0 &&
+              root->rows[18].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 18 resumes the game");
+    ToolkitMenuScreen *overlay_page = toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
+    check(overlay_page != NULL, "Debug Overlay page exists");
+    check(overlay_page && strcmp(overlay_page->title, "Debug Overlay Settings") == 0,
+          "the F9 page is titled Debug Overlay Settings");
     check(toolkit_menu_find_screen(toolkit_menu_console_screen_id()) != NULL,
           "Console page exists");
 
@@ -523,8 +533,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 17,
-          "screen id remap keeps the seventeen rows on the root page");
+    check(renamed_root && renamed_root->row_count == 19,
+          "screen id remap keeps the nineteen rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
@@ -813,6 +823,15 @@ def test_console_enter_keeps_input_text() -> None:
     focus = source[source.index("static void toolkit_menu_focus_console_input"):]
     focus = focus[:focus.index("\n}\n")]
     assert "toolkit_menu_input_clear" not in focus
+    assert "toolkit_menu_focus_input_task" in focus
+
+
+def test_focus_value_input_keeps_existing_text() -> None:
+    source = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
+    focus = source[source.index("static void toolkit_menu_focus_input("):]
+    focus = focus[:focus.index("\n}\n")]
+    assert "toolkit_menu_input_clear" not in focus
+    assert "Guest_TaskNameClear" not in focus
     assert "toolkit_menu_focus_input_task" in focus
 
 

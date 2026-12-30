@@ -517,6 +517,57 @@ int toolkit_menu_step_slow_motion(int delta)
     return toolkit_menu_set_slow_percent(percent);
 }
 
+int toolkit_menu_set_mod_value_text(int input_id, const char *text)
+{
+    if (!text)
+        return 0;
+    while (*text == ' ' || *text == '\t')
+        text++;
+    if (!*text)
+        return 0;
+    int is_jump = input_id == TOOLKIT_MENU_INPUT_JUMP;
+    int is_speed = input_id == TOOLKIT_MENU_INPUT_SPEED;
+    if (!is_jump && !is_speed)
+        return 0;
+    if (strcasecmp(text, "off") == 0) {
+        if (is_jump)
+            toolkit_cheat_jump_off();
+        else
+            toolkit_cheat_speed_off();
+        return 1;
+    }
+    char *end = NULL;
+    double value = strtod(text, &end);
+    if (end == text)
+        return 0;
+    while (*end == ' ' || *end == '\t')
+        end++;
+    if (*end)
+        return 0;
+    if (is_jump)
+        toolkit_cheat_jump(value);
+    else
+        toolkit_cheat_speed(value);
+    return 1;
+}
+
+int toolkit_menu_step_mod_value(int input_id, int direction)
+{
+    int is_jump = input_id == TOOLKIT_MENU_INPUT_JUMP;
+    int is_speed = input_id == TOOLKIT_MENU_INPUT_SPEED;
+    if (!is_jump && !is_speed)
+        return 0;
+    double current = is_jump ? toolkit_cheat_jump_value() : toolkit_cheat_speed_value();
+    double next = current + (double)direction;
+    if (next < 0.0)
+        next = 0.0;
+    if (is_jump)
+        toolkit_cheat_jump(next);
+    else
+        toolkit_cheat_speed(next);
+    return 1;
+}
+
 int toolkit_menu_teleport_axis_entered(void)
 {
     return toolkit_menu_teleport_axis_valid[0] || toolkit_menu_teleport_axis_valid[1] ||
@@ -698,6 +749,8 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Anaconda Ammo", TOOLKIT_MENU_TOGGLE_ANACONDA);
         toolkit_menu_add_strip(root, "Slow Motion", TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_add_strip(root, "FPS Limit", TOOLKIT_MENU_STRIP_FPS);
+        toolkit_menu_add_input(root, "Jump", TOOLKIT_MENU_INPUT_JUMP);
+        toolkit_menu_add_input(root, "Speed", TOOLKIT_MENU_INPUT_SPEED);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);
         toolkit_menu_add_input(root, "Teleport Y", TOOLKIT_MENU_INPUT_TELEPORT_Y);
@@ -712,7 +765,7 @@ void toolkit_menu_define_default_pages(void)
     }
 
     ToolkitMenuScreen *overlay = toolkit_menu_create_screen(toolkit_menu_overlay_screen_id(),
-                                                            "Debug Overlay");
+                                                            "Debug Overlay Settings");
     if (overlay) {
         toolkit_menu_add_toggle(overlay, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_toggle(overlay, "Green Box", TOOLKIT_MENU_TOGGLE_OVERLAY_BOX);

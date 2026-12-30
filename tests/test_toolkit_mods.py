@@ -158,11 +158,11 @@ int main(void)
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
         "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
-        "Teleport", "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
-        "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
+        "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y", "Teleport Z",
+        "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
     };
-    for (int index = 0; index < 17; index++) {
+    for (int index = 0; index < 19; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);

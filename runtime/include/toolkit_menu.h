@@ -90,7 +90,9 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_INPUT_TELEPORT_Y 2
 #define TOOLKIT_MENU_INPUT_TELEPORT_Z 3
 #define TOOLKIT_MENU_INPUT_WEAPON_AMMO 4
-#define TOOLKIT_MENU_INPUT_COUNT 5
+#define TOOLKIT_MENU_INPUT_JUMP 5
+#define TOOLKIT_MENU_INPUT_SPEED 6
+#define TOOLKIT_MENU_INPUT_COUNT 7
 
 /* Numeric strips: a label, a '<' and '>' button and the current value. */
 #define TOOLKIT_MENU_STRIP_SLOW 0
@@ -188,6 +190,10 @@ int toolkit_menu_cycle_slow_motion(void);
 int toolkit_menu_set_slow_percent(int percent);
 /* Move the Slow Motion strip by delta percent, clamped to 1..100. */
 int toolkit_menu_step_slow_motion(int delta);
+/* Jump / Speed InputBox rows (TOOLKIT_MENU_INPUT_JUMP / _SPEED): set a
+ * literal value or "off" to restore stock, and step the literal value. */
+int toolkit_menu_set_mod_value_text(int input_id, const char *text);
+int toolkit_menu_step_mod_value(int input_id, int direction);
 /* Current weapon choice used by the Add Weapon row. */
 int toolkit_menu_selected_weapon_id(void);
 int toolkit_menu_selected_weapon_amount(void);
