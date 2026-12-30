@@ -269,6 +269,86 @@ int Guest_HumanInstallWeapon(uint32_t human, int slot, uint32_t weapon, int32_t 
     return Guest_MemoryWriteU32(human + 0x4c4u + (uint32_t)slot * 4u, weapon);
 }
 
+int Guest_HumanStateRead(uint32_t human, GuestHumanState *out)
+{
+    uint8_t dead = 0, dead_state = 0, crouching = 0;
+    int32_t state = 0, team = 0;
+    if (!out || !Guest_HumanPosition(human, &out->x, &out->y, &out->z) ||
+        !Guest_HumanHealth(human, &out->damage, &out->max_damage) ||
+        !Guest_MemoryReadU32(human + 0x2fcu, (uint32_t *)&state) ||
+        !Guest_MemoryReadU8(human + 0xcf5u, &dead) ||
+        !Guest_MemoryReadU8(human + 0x33cu, &dead_state) ||
+        !Guest_MemoryReadU8(human + 0x33du, &crouching) ||
+        !Guest_MemoryReadU32(human + 0xfcu, (uint32_t *)&team))
+        return 0;
+    out->state = state;
+    out->dead = dead;
+    out->dead_state = dead_state;
+    out->crouching = crouching;
+    out->team = team;
+    return 1;
+}
+
+int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in)
+{
+    if (!in || !Guest_HumanSetPosition(human, in->x, in->y, in->z) ||
+        !Guest_HumanSetHealth(human, in->damage, in->max_damage))
+        return 0;
+    return Guest_MemoryWriteU32(human + 0x2fcu, (uint32_t)in->state) &&
+           Guest_MemoryWriteU8(human + 0xcf5u, (uint8_t)in->dead) &&
+           Guest_MemoryWriteU8(human + 0x33cu, (uint8_t)in->dead_state) &&
+           Guest_MemoryWriteU8(human + 0x33du, (uint8_t)in->crouching) &&
+           Guest_MemoryWriteU32(human + 0xfcu, (uint32_t)in->team);
+}
+
+int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out)
+{
+    if (!out)
+        return 0;
+    memset(out, 0, sizeof(*out));
+    if (slot < 0 || slot >= 3)
+        return 0;
+    uint32_t weapon = 0u;
+    if (!Guest_MemoryReadU32(human + 0x4c4u + (uint32_t)slot * 4u, &weapon) || !weapon)
+        return 0;
+    uint32_t type = 0u;
+    int32_t weapon_id = 0, ammo_type = 0, loaded = 0, fire_timer = 0, burst = 0, fire_flag = 0;
+    if (!Guest_MemoryReadU32(weapon + 0x128u, &type) || !type ||
+        !Guest_MemoryReadU32(type, (uint32_t *)&weapon_id) ||
+        !Guest_MemoryReadU32(weapon + 0x12cu, (uint32_t *)&ammo_type) ||
+        !Guest_MemoryReadU32(weapon + 0x144u, (uint32_t *)&loaded) ||
+        !Guest_MemoryReadU32(weapon + 0x13cu, (uint32_t *)&fire_timer) ||
+        !Guest_MemoryReadU32(weapon + 0x140u, (uint32_t *)&burst))
+        return 0;
+    uint8_t flag = 0;
+    if (!Guest_MemoryReadU8(weapon + 0x134u, &flag) ||
+        !Guest_MemoryReadF32(weapon + 0x148u, &out->fire_anim))
+        return 0;
+    fire_flag = flag;
+    out->present = 1;
+    out->weapon_id = weapon_id;
+    out->ammo_type = ammo_type;
+    out->loaded = loaded;
+    out->fire_timer = fire_timer;
+    out->burst_count = burst;
+    out->fire_flag = fire_flag;
+    return 1;
+}
+
+int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState *in)
+{
+    if (!in || slot < 0 || slot >= 3 || !in->present)
+        return 0;
+    uint32_t weapon = 0u;
+    if (!Guest_MemoryReadU32(human + 0x4c4u + (uint32_t)slot * 4u, &weapon) || !weapon)
+        return 0;
+    return Guest_MemoryWriteU32(weapon + 0x144u, (uint32_t)in->loaded) &&
+           Guest_MemoryWriteU32(weapon + 0x13cu, (uint32_t)in->fire_timer) &&
+           Guest_MemoryWriteU32(weapon + 0x140u, (uint32_t)in->burst_count) &&
+           Guest_MemoryWriteU8(weapon + 0x134u, (uint8_t)in->fire_flag) &&
+           Guest_MemoryWriteBytes(weapon + 0x148u, &in->fire_anim, 4u);
+}
+
 int Guest_MissionId(void)
 {
     return (int)globalData_00539560;

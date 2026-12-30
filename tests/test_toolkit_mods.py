@@ -313,10 +313,12 @@ int main(void)
 """
 
 
-def test_magz_gate_is_independent_of_ammo_mode() -> None:
-    """Magz OFF must stop unlimited magazines even when Ammo is ON."""
+def test_ammo_and_magz_gates_in_recovered_bodies() -> None:
+    """The active player lookup owns both top-ups; other active bodies keep Magz."""
+    active_body = (ROOT / "src/core/Game_GetPlayer.c").read_text()
+    assert "igi_magz_mode()" in active_body
+    assert "igi_ammo_mode()" in active_body
     for relative in (
-        "src/core/Game_GetPlayer.c",
         "src/human/HumanPlayer_UpdateWeaponInput.c",
         "src/weapon/Gun_FireHandler.c",
     ):
