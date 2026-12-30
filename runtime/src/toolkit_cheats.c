@@ -95,6 +95,14 @@ int toolkit_cheat_health_enabled(void)
     return toolkit_health_mode;
 }
 
+/* The toolkit's HUD overlay outlives the 210-tick lifetime of a sent
+ * StatusMessage task; StatusMessage_Delete asks this gate before detaching the
+ * screen line that still references the message. */
+int toolkit_status_message_cleanup(void)
+{
+    return 1;
+}
+
 int toolkit_cheat_ammo(int enabled)
 {
     /* The unlimited-ammo branch lives in the weapon state bodies
@@ -275,6 +283,12 @@ void toolkit_cheat_note_weapon(int weapon_id, int amount, int equipped)
 {
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: weapon %d (+%d) %s", weapon_id,
                    amount, equipped ? "equipped" : "added");
+}
+
+void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve)
+{
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: weapon %d loaded=%d reserve=%d", weapon_id, loaded, reserve);
 }
 
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)

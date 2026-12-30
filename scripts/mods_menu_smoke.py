@@ -264,9 +264,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 18).
+    # Reopen through F8 and leave the menu with the Resume row (row 19);
+    # the Experimental page sits above it as row 18.
     _key(plan, menu_key, wait=2.0)
-    x, y = row_click_point(18)
+    x, y = row_click_point(19)
     _click(plan, x, y)                                 # Resume row
 
     # `~` opens the console directly for a second console command.

@@ -12,6 +12,7 @@
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
+#include "toolkit_state.h"
 #include "runtime.h"
 
 #include <stdio.h>
@@ -57,10 +58,23 @@ static void (*toolkit_menu_reset_handler)(void);
 static int toolkit_menu_root_id = TOOLKIT_MENU_SCREEN_ID_MIN;
 static int toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
 static int toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
+static int toolkit_menu_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
 
 int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
+int toolkit_menu_experimental_screen_id(void) { return toolkit_menu_experimental_id; }
+
+void toolkit_menu_set_experimental_screen_id(int screen_id)
+{
+    if (screen_id <= 0 || screen_id == toolkit_menu_root_id ||
+        screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id)
+        return;
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(toolkit_menu_experimental_id);
+    if (screen)
+        screen->screen_id = screen_id;
+    toolkit_menu_experimental_id = screen_id;
+}
 
 void toolkit_menu_set_screen_ids(int root, int overlay, int console)
 {
@@ -94,6 +108,7 @@ void toolkit_menu_reset(void)
     toolkit_menu_root_id = TOOLKIT_MENU_SCREEN_ID_MIN;
     toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
     toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
+    toolkit_menu_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
     toolkit_menu_teleport_axis_valid[0] = 0;
@@ -633,6 +648,17 @@ static void toolkit_menu_report_action(int action_id, int result)
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
         snprintf(feedback, sizeof(feedback), "Console opened");
         break;
+    case TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL:
+        snprintf(feedback, sizeof(feedback), "Experimental opened");
+        break;
+    case TOOLKIT_MENU_ACTION_SAVE_STATE:
+        snprintf(feedback, sizeof(feedback), "Save State: %s",
+                 result ? "requested" : "disabled ([toolkit] state is off)");
+        break;
+    case TOOLKIT_MENU_ACTION_LOAD_STATE:
+        snprintf(feedback, sizeof(feedback), "Load State: %s",
+                 result ? "requested" : "disabled ([toolkit] state is off)");
+        break;
     case TOOLKIT_MENU_ACTION_BACK:
         snprintf(feedback, sizeof(feedback), "Back");
         break;
@@ -651,8 +677,10 @@ static void toolkit_menu_report_action(int action_id, int result)
  * empty default. */
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((weak)) void toolkit_menu_refresh_teleport_inputs(void) {}
+__attribute__((weak)) void toolkit_menu_refresh_weapon_ammo(void) {}
 #else
 void toolkit_menu_refresh_teleport_inputs(void) {}
+void toolkit_menu_refresh_weapon_ammo(void) {}
 #endif
 
 int toolkit_menu_run_action(int action_id)
@@ -671,8 +699,8 @@ int toolkit_menu_run_action(int action_id)
         return result;
     }
     case TOOLKIT_MENU_ACTION_WEAPON:
-        if (!toolkit_cheat_weapon_pending())
-            toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
+        toolkit_menu_refresh_weapon_ammo();
+        toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
         toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
@@ -701,15 +729,28 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
+    case TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL:
     case TOOLKIT_MENU_ACTION_BACK: {
         int target = toolkit_menu_root_screen_id();
         if (action_id == TOOLKIT_MENU_ACTION_OPEN_CONSOLE)
             target = toolkit_menu_console_screen_id();
+        else if (action_id == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL)
+            target = toolkit_menu_experimental_screen_id();
         if (toolkit_menu_request_handler)
             toolkit_menu_request_handler(target);
         toolkit_menu_report_action(action_id, 1);
         return 1;
     }
+    case TOOLKIT_MENU_ACTION_SAVE_STATE:
+        if (toolkit_state_enabled())
+            toolkit_state_request_save();
+        toolkit_menu_report_action(action_id, toolkit_state_enabled());
+        return 1;
+    case TOOLKIT_MENU_ACTION_LOAD_STATE:
+        if (toolkit_state_enabled())
+            toolkit_state_request_load();
+        toolkit_menu_report_action(action_id, toolkit_state_enabled());
+        return 1;
     case TOOLKIT_MENU_ACTION_RESUME:
         if (toolkit_menu_leave_handler)
             toolkit_menu_leave_handler();
@@ -761,6 +802,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
+        toolkit_menu_add_action(root, "Experimental", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
@@ -772,6 +814,16 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(overlay, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(overlay, "Back", TOOLKIT_MENU_ACTION_BACK);
         toolkit_menu_add_action(overlay, "Resume", TOOLKIT_MENU_ACTION_RESUME);
+    }
+
+    /* Experimental: heuristic player save/load (off unless [toolkit] state). */
+    ToolkitMenuScreen *experimental =
+        toolkit_menu_create_screen(toolkit_menu_experimental_screen_id(), "Experimental");
+    if (experimental) {
+        toolkit_menu_add_action(experimental, "Save State (F5)", TOOLKIT_MENU_ACTION_SAVE_STATE);
+        toolkit_menu_add_action(experimental, "Load State (F6)", TOOLKIT_MENU_ACTION_LOAD_STATE);
+        toolkit_menu_add_action(experimental, "Back", TOOLKIT_MENU_ACTION_BACK);
+        toolkit_menu_add_action(experimental, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
     /* The `~` command screen is a single MenuFrame with one InputBox row. */

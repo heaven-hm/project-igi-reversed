@@ -31,11 +31,27 @@ void HumanPlayer_UpdateWeaponInput(HumanPlayerSM * humanPlayerStateMachine, Huma
       uint32_t gun_arguments[5] = { (uint32_t)human, 0u, (uint32_t)weapon_id,
                                     (uint32_t)weapon_amount, 1u };
       uint32_t weapon = igi_call_guest(0x00477C50u, 5u, gun_arguments);
+      int loaded = 0, reserve = 0;
       if (weapon != 0) {
+        uint32_t ammo_type = *((uint32_t *)igi_ptr((uintptr_t)(weapon + 300)));
+        uint32_t ammo_arguments[3] = { (uint32_t)(human + 0x340), ammo_type,
+                                       (uint32_t)weapon_amount };
+        igi_call_guest(0x0047CE00u, 3u, ammo_arguments);
         uint32_t slot_arguments[3] = { (uint32_t)(human + 0x4c4), 0u, weapon };
         igi_call_guest(0x004F2070u, 3u, slot_arguments);
+        loaded = (int)*((uint32_t *)igi_ptr((uintptr_t)(weapon + 0x144)));
+        uint32_t ammo_list = (uint32_t)(human + 0x340);
+        uint32_t ammo_count = *((uint32_t *)igi_ptr((uintptr_t)ammo_list));
+        for (uint32_t index = 0; index < ammo_count; index++) {
+          uint32_t entry = ammo_list + 4u + index * 12u;
+          if (*((uint32_t *)igi_ptr((uintptr_t)entry)) == ammo_type) {
+            reserve = (int)*((uint32_t *)igi_ptr((uintptr_t)(entry + 4u)));
+            break;
+          }
+        }
       }
       igi_note_weapon_applied(weapon_id, weapon_amount, weapon != 0);
+      igi_note_weapon_ammo(weapon_id, loaded, reserve);
     }
   }
   /* Reversed Mods: Magz keeps the loaded magazine at capacity in the active

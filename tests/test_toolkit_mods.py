@@ -67,6 +67,16 @@ void toolkit_status_message(const char *text)
     (void)text;
 }
 
+/* The Experimental page rows only record requests in this fixture. */
+static int toolkit_state_save_requests;
+static int toolkit_state_load_requests;
+
+int toolkit_state_enabled(void) { return 1; }
+
+void toolkit_state_request_save(void) { toolkit_state_save_requests++; }
+
+void toolkit_state_request_load(void) { toolkit_state_load_requests++; }
+
 /* toolkit_menu.c links the list fillers; this fixture never calls them. */
 int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS])
 {
@@ -160,9 +170,9 @@ int main(void)
         "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
         "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y", "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Resume"
+        "Console", "Experimental", "Resume"
     };
-    for (int index = 0; index < 19; index++) {
+    for (int index = 0; index < 20; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -195,6 +205,21 @@ int main(void)
           "Anaconda Ammo row enables the igi_anaconda_ammo_fix gate");
     check(click_row(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 0,
           "Anaconda Ammo row disables the igi_anaconda_ammo_fix gate");
+
+    /* The Experimental page carries the save/load rows. */
+    ToolkitMenuScreen *experimental =
+        toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
+    check(experimental != NULL, "Experimental page exists");
+    check(experimental != NULL && row_for(experimental, "Save State (F5)") != NULL,
+          "Experimental page has a Save State row");
+    check(experimental != NULL && row_for(experimental, "Load State (F6)") != NULL,
+          "Experimental page has a Load State row");
+    check(experimental != NULL && click_row(experimental, "Save State (F5)") == 1 &&
+              toolkit_state_save_requests == 1,
+          "Save State row requests a save");
+    check(experimental != NULL && click_row(experimental, "Load State (F6)") == 1 &&
+              toolkit_state_load_requests == 1,
+          "Load State row requests a load");
 
     /* The Slow Motion % row accepts any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");

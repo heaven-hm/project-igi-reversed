@@ -160,6 +160,18 @@ int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z)
            Guest_MemoryReadF64(human + 0x30u, z);
 }
 
+int Guest_TaskType(uint32_t task, uint16_t *type)
+{
+    return Guest_MemoryReadU16(task + 0x1cu, type);
+}
+
+int Guest_HumanSetPosition(uint32_t human, double x, double y, double z)
+{
+    return Guest_MemoryWriteBytes(human + 0x20u, &x, 8u) &&
+           Guest_MemoryWriteBytes(human + 0x28u, &y, 8u) &&
+           Guest_MemoryWriteBytes(human + 0x30u, &z, 8u);
+}
+
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state)
 {
     return Guest_MemoryReadU32(manager + 0x20u, screen) &&

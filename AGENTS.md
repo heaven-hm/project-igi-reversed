@@ -5,7 +5,7 @@
 Every reversed-mods change lives in the recovered C source of the active natives
 (the 2,866 active natives under `src/`), behind a toolkit flag:
 
-- The cheat/mods behaviour belongs in the native that owns it: god mode in the
+- The cheat/mods behaviour belongs in the native that owns it: health mode in the
   damage/death bodies (`HumanPlayer_CheckDeath` and the damage handlers), unlimited
   ammo in the ammo-decrement body, teleport in the position-owning body, and so on.
 - The runtime (`runtime/`, `shim/`) owns only the flags, the console, the overlay and

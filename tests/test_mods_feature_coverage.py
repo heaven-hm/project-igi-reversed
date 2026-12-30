@@ -68,6 +68,11 @@ void toolkit_status_message(const char *text)
     (void)text;
 }
 
+/* The Experimental page rows only record requests in this fixture. */
+int toolkit_state_enabled(void) { return 1; }
+void toolkit_state_request_save(void) {}
+void toolkit_state_request_load(void) {}
+
 /* toolkit_menu.c links the list fillers and console submit; this fixture only
  * drives the menu model, the console module has its own harness. */
 int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS])
@@ -159,13 +164,13 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
         "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
         "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y", "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Resume"
+        "Console", "Experimental", "Resume"
     };
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 19, "root page has nineteen rows");
-    for (int index = 0; index < 19; index++) {
+    check(root->row_count == 20, "root page has twenty rows");
+    for (int index = 0; index < 20; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);
@@ -184,6 +189,18 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
               console_screen->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
               strcmp(console_screen->rows[8].label, "Command") == 0,
           "Console page holds eight history frames and the command input row");
+    ToolkitMenuScreen *experimental =
+        toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
+    check(experimental != NULL && experimental->row_count == 4,
+          "Experimental page has four rows");
+    static const char *const experimental_labels[] = {
+        "Save State (F5)", "Load State (F6)", "Back", "Resume"
+    };
+    for (int index = 0; index < 4 && experimental; index++) {
+        check(index < experimental->row_count &&
+                  strcmp(experimental->rows[index].label, experimental_labels[index]) == 0,
+              experimental_labels[index]);
+    }
 }
 
 static void check_health(ToolkitMenuScreen *root)
