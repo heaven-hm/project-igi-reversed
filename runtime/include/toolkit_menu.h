@@ -240,6 +240,10 @@ void toolkit_menu_set_overlay_mode(int mode);
 /* Frame boundary hook (PeekMessageA): services the pending open/close request
  * and refreshes the dynamic lists while a page is visible. */
 void toolkit_menu_tick(void);
+/* Exit teardown: delete the menu screens, the registered string nodes and the
+ * overlay's status-message tasks through the game's own delete natives, so the
+ * memory allocator does not report them as leaked at shutdown. */
+void toolkit_menu_shutdown(void);
 /* Open / close through the game's MenuManager natives. */
 int toolkit_menu_request(int screen_id);
 int toolkit_menu_leave(int return_screen_id, int reason);
