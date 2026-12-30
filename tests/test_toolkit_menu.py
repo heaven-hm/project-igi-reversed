@@ -644,6 +644,7 @@ int main(int argc, char **argv)
     /* 4. Live bridge: a seeded Game/MenuManager tree opens the page. */
     WR32(0x0057BABCu, fake_game);
     WR32(fake_game + 0x44u, fake_root);
+    WR32(fake_root + 8u, 0x00281000u);
     WR32(fake_manager + 0x28u, 9u);   /* manager idle: the page may open */
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();

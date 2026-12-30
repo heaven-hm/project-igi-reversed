@@ -33,6 +33,7 @@
 
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((weak)) int toolkit_shutting_down(void) { return 0; }
+__attribute__((weak)) void toolkit_console_level_tick(void) {}
 #endif
 
 #define TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE 9u
@@ -163,6 +164,9 @@ static uint32_t toolkit_menu_live_manager(void)
 {
     uint32_t root = Guest_GameRoot();
     if (!root)
+        return 0;
+    uint32_t children = 0u;
+    if (!Guest_MemoryReadU32(root + 8u, &children) || !children)
         return 0;
     uint16_t manager_type = MenuManager_GetType();
     if (!manager_type)
@@ -2508,20 +2512,26 @@ void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable() || toolkit_shutting_down())
         return;
+    toolkit_console_level_tick();
     if (!toolkit_menu_weapon_list_loaded)
         toolkit_menu_resolve_weapon_list();
 #if defined(IGI_MODS_ADVANCED)
     toolkit_menu_weapons_tick();
 #endif
     toolkit_overlay_service();
-    if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
-        toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
-        uint32_t stale_manager = toolkit_menu_bound_manager;
-        toolkit_menu_cleanup_pending = 0;
-        toolkit_menu_driving = 0;
-        toolkit_menu_pause_owned = 0;
-        toolkit_menu_cleanup(stale_manager);
-        toolkit_menu_reset_ids();
+    if (toolkit_menu_bound_manager) {
+        uint32_t live_manager = toolkit_menu_live_manager();
+        if (live_manager != toolkit_menu_bound_manager) {
+            /* The bound manager is gone or has been replaced (level start,
+             * restart or exit to the menu).  Stop driving the stale pointer
+             * before anything calls into a freed MenuManager. */
+            uint32_t stale_manager = toolkit_menu_bound_manager;
+            toolkit_menu_cleanup_pending = 0;
+            toolkit_menu_driving = 0;
+            toolkit_menu_pause_owned = 0;
+            toolkit_menu_cleanup(stale_manager);
+            toolkit_menu_reset_ids();
+        }
     }
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {
         uint32_t manager = toolkit_menu_live_manager();

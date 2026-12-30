@@ -5,6 +5,7 @@
 #include "toolkit_menu.h"
 #include "toolkit_state.h"
 #include "runtime.h"
+#include "../../src/toolkit_guest.h"
 #if defined(IGI_MODS_ADVANCED)
 #include "toolkit_menu_weapons.h"
 #endif
@@ -205,7 +206,8 @@ static void toolkit_console_help(void)
                    "jump <value>|off | speed <value>|off");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status | reset | teleport <x> <y> <z> | "
-                   "weapon <id|name> [amount] | add weapon <name> [amount]");
+                   "weapon <id|name> [amount] | add weapon <name> [amount] | "
+                   "level start <n> | level exit | restart");
 #if defined(IGI_MODS_ADVANCED)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: advanced: player move|jump|height|air|damage|fence <value> | "
@@ -338,13 +340,14 @@ static int toolkit_console_state(void)
 {
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
-                   "slow=%d%% teleport=%d weapon=%d jump=%g speed=%g state=%d weather=%s",
+                   "slow=%d%% teleport=%d weapon=%d jump=%g speed=%g state=%d weather=%s "
+                   "mission=%d",
                    toolkit_cheat_health_enabled(), toolkit_cheat_ammo_enabled(),
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
                    toolkit_cheat_weapon_pending(), toolkit_cheat_jump_value(),
                    toolkit_cheat_speed_value(), toolkit_state_enabled(),
-                   toolkit_cheat_weather_name());
+                   toolkit_cheat_weather_name(), Guest_MissionId());
     return 0;
 }
 
@@ -409,6 +412,140 @@ static int toolkit_console_human_parameter(int token_count, char **tokens, const
         toolkit_cheat_speed(value);
     toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %g", name, value);
     return 0;
+}
+
+/* ---- level commands ------------------------------------------------------ */
+
+/* A console request that runs through the game's own flow: 0 none, 1 a level
+ * start or restart that waits for the loading screen to come up and go down,
+ * 2 a level exit that waits for the flow handler to consume the request. */
+static int toolkit_console_level_pending;
+static int toolkit_console_level_target;
+static unsigned toolkit_console_level_loading_serial;
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) unsigned rt_loading_screen_serial(void) { return 0; }
+#endif
+
+static uint32_t toolkit_console_native_call(const char *name, int argument_count,
+                                            const uint32_t *arguments)
+{
+    uint32_t address = src_symbol_address(name);
+    Ctx *context = rt_current_ctx();
+    if (!address || !context)
+        return 0u;
+    return guest_call(context, address, argument_count, arguments);
+}
+
+static int toolkit_console_level_available(const char *name)
+{
+    if (!src_symbol_address(name) || !rt_current_ctx()) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s is not available", name);
+        return 0;
+    }
+    return 1;
+}
+
+static int toolkit_console_level_start(int mission)
+{
+    if (!toolkit_console_level_available("Mission_Find") ||
+        !toolkit_console_level_available("Game_ParseLevelArg") ||
+        !toolkit_console_level_available("Flow_SetRequest"))
+        return -1;
+    uint32_t mission_argument = (uint32_t)mission;
+    if (!toolkit_console_native_call("Mission_Find", 1, &mission_argument)) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: level %d does not exist", mission);
+        return -1;
+    }
+    char mission_text[16];
+    snprintf(mission_text, sizeof(mission_text), "%d", mission);
+    uint32_t text = scratch_strdup_permanent(mission_text);
+    if (!text) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: level start could not allocate text");
+        return -1;
+    }
+    int previous_mission = Guest_MissionId();
+    uint32_t old_game = toolkit_console_native_call("Game_Get", 0, NULL);
+    toolkit_console_native_call("Game_ParseLevelArg", 1, &text);
+    uint32_t request = 4u;
+    toolkit_console_native_call("Flow_SetRequest", 1, &request);
+    if (old_game) {
+        uint32_t delete_argument = old_game;
+        toolkit_console_native_call("Task_Delete", 1, &delete_argument);
+    }
+    toolkit_console_level_pending = 1;
+    toolkit_console_level_target = mission;
+    toolkit_console_level_loading_serial = rt_loading_screen_serial();
+    toolkit_console_note(RT_LOG_INFO,
+                         "toolkit-console: level start %d requested (mission %d -> %d)",
+                         mission, previous_mission, mission);
+    return 0;
+}
+
+static int toolkit_console_level_restart(void)
+{
+    if (!toolkit_console_level_available("Flow_SetRequest"))
+        return -1;
+    int mission = Guest_MissionId();
+    uint32_t request = 5u;
+    toolkit_console_native_call("Flow_SetRequest", 1, &request);
+    toolkit_console_level_pending = 1;
+    toolkit_console_level_target = mission;
+    toolkit_console_level_loading_serial = rt_loading_screen_serial();
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: restart requested (mission %d)", mission);
+    return 0;
+}
+
+static int toolkit_console_level_exit(void)
+{
+    if (!toolkit_console_level_available("Flow_SetRequest"))
+        return -1;
+    uint32_t request = 6u;
+    toolkit_console_native_call("Flow_SetRequest", 1, &request);
+    toolkit_console_level_pending = 2;
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: exit level requested (mission %d)",
+                         Guest_MissionId());
+    return 0;
+}
+
+static int toolkit_console_level_command(int token_count, char **tokens)
+{
+    int64_t mission = 0;
+    if (token_count == 2 && toolkit_console_ieq(tokens[1], "exit"))
+        return toolkit_console_level_exit();
+    if (token_count == 2 && toolkit_parse_value(tokens[1], &mission) &&
+        mission > 0 && mission <= 100000)
+        return toolkit_console_level_start((int)mission);
+    if (token_count != 3 || !toolkit_console_ieq(tokens[1], "start") ||
+        !toolkit_parse_value(tokens[2], &mission) || mission <= 0 || mission > 100000) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: level needs 'level start <n>', "
+                                          "'level <n>' or 'level exit'");
+        return -1;
+    }
+    return toolkit_console_level_start((int)mission);
+}
+
+void toolkit_console_level_tick(void)
+{
+    if (!toolkit_console_level_pending)
+        return;
+    if (toolkit_console_level_pending == 2) {
+        uint32_t flow = toolkit_console_native_call("Flow_Get", 0, NULL);
+        uint32_t request = 1u;
+        if (flow && Guest_MemoryReadU32(flow + 0x2cu, &request) && request != 0u)
+            return;
+        toolkit_console_level_pending = 0;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-console: level exit complete (mission %d, returned to menu)",
+                       Guest_MissionId());
+        return;
+    }
+    if (rt_loading_screen_serial() == toolkit_console_level_loading_serial)
+        return;
+    toolkit_console_level_pending = 0;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-console: level loaded (mission %d, target %d)",
+                   Guest_MissionId(), toolkit_console_level_target);
 }
 
 static int toolkit_console_weapon_command(int argument_count, char **arguments)
@@ -630,6 +767,12 @@ int toolkit_console_execute(const char *line)
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
         return 0;
     }
+    if (toolkit_console_ieq(command, "level"))
+        return toolkit_console_level_command(token_count, tokens);
+    if (toolkit_console_ieq(command, "restart"))
+        return toolkit_console_level_restart();
+    if (toolkit_console_ieq(command, "exit"))
+        return toolkit_console_level_exit();
     if (toolkit_console_ieq(command, "teleport")) {
         if (token_count != 4) {
             toolkit_console_note(RT_LOG_WARN,
