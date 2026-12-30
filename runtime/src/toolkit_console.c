@@ -6,7 +6,7 @@
 #include "toolkit_state.h"
 #include "runtime.h"
 #if defined(IGI_MODS_ADVANCED)
-#include "toolkit_advanced.h"
+#include "toolkit_menu_weapons.h"
 #endif
 
 #include <ctype.h>
@@ -206,9 +206,9 @@ static void toolkit_console_help(void)
                    "warn <text> | error <text> | spawn (stub) | help");
 #if defined(IGI_MODS_ADVANCED)
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: player speed|jump|height|air|damage|fence <value> | "
-                   "player reload | player reset | "
-                   "weapons cycle|stopanim|drawanim|category");
+                   "toolkit-console: player move|jump|height|air|damage|fence <value> | "
+                   "status | snap | collision on|off | resetdamage | reload | reset | "
+                   "save | read | weapons info|cycle|stopanim|drawanim|equipall|events");
 #endif
 }
 
@@ -436,84 +436,6 @@ static int toolkit_console_weapon_command(int argument_count, char **arguments)
     return result;
 }
 
-#if defined(IGI_MODS_ADVANCED)
-/* Advanced edition console commands: the Player Controls page's six
- * HumanPlayer parameters and the Weapons page actions. */
-static const char *const toolkit_console_player_params[TOOLKIT_ADVANCED_PARAM_COUNT] = {
-    "speed", "jump", "height", "air", "damage", "fence"
-};
-
-static int toolkit_console_player_command(int token_count, char **tokens)
-{
-    if (token_count < 2) {
-        toolkit_console_note(RT_LOG_INFO,
-                       "toolkit-console: player speed|jump|height|air|damage|fence <value> | "
-                       "reload | reset");
-        return -1;
-    }
-    if (toolkit_console_ieq(tokens[1], "reload")) {
-        int result = toolkit_advanced_player_reload();
-        toolkit_console_note(result ? RT_LOG_INFO : RT_LOG_WARN, "toolkit-console: player reload %s",
-                       result ? "done" : "failed");
-        return result ? 0 : -1;
-    }
-    if (toolkit_console_ieq(tokens[1], "reset")) {
-        toolkit_advanced_player_reset();
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: player controls reset");
-        return 0;
-    }
-    for (int param = 0; param < TOOLKIT_ADVANCED_PARAM_COUNT; param++) {
-        if (!toolkit_console_ieq(tokens[1], toolkit_console_player_params[param]))
-            continue;
-        if (token_count != 3) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: player %s needs a value",
-                           tokens[1]);
-            return -1;
-        }
-        char *end = NULL;
-        double value = strtod(tokens[2], &end);
-        if (end == tokens[2] || (end && *end)) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: player %s: bad value '%s'",
-                           tokens[1], tokens[2]);
-            return -1;
-        }
-        if (!toolkit_advanced_player_set(param, value)) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: player %s rejected", tokens[1]);
-            return -1;
-        }
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: player %s = %.1f", tokens[1], value);
-        return 0;
-    }
-    toolkit_console_note(RT_LOG_WARN,
-                   "toolkit-console: player needs speed|jump|height|air|damage|fence <value> | "
-                   "reload | reset");
-    return -1;
-}
-
-static int toolkit_console_weapons_command(int token_count, char **tokens)
-{
-    const char *name = token_count >= 2 ? tokens[1] : "";
-    int action = 0;
-    if (toolkit_console_ieq(name, "cycle"))
-        action = TOOLKIT_MENU_ACTION_WEAPON_CYCLE;
-    else if (toolkit_console_ieq(name, "stopanim"))
-        action = TOOLKIT_MENU_ACTION_WEAPON_STOP_ANIM;
-    else if (toolkit_console_ieq(name, "drawanim"))
-        action = TOOLKIT_MENU_ACTION_WEAPON_DRAW_ANIM;
-    else if (toolkit_console_ieq(name, "category"))
-        action = TOOLKIT_MENU_ACTION_WEAPON_CATEGORY;
-    if (!action) {
-        toolkit_console_note(RT_LOG_WARN,
-                       "toolkit-console: weapons needs cycle|stopanim|drawanim|category");
-        return -1;
-    }
-    int result = toolkit_advanced_weapon_action(action);
-    toolkit_console_note(result ? RT_LOG_INFO : RT_LOG_WARN, "toolkit-console: weapons %s %s", name,
-                   result ? "done" : "failed");
-    return result ? 0 : -1;
-}
-#endif
-
 int toolkit_console_execute(const char *line)
 {
     char buffer[512];
@@ -645,7 +567,7 @@ int toolkit_console_execute(const char *line)
     if (toolkit_console_ieq(command, "reset")) {
         toolkit_cheats_reset();
 #if defined(IGI_MODS_ADVANCED)
-        toolkit_advanced_reset();
+        toolkit_menu_weapons_reset();
 #endif
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
         return 0;
@@ -682,10 +604,12 @@ int toolkit_console_execute(const char *line)
         return toolkit_console_weapon_command(token_count - 2, tokens + 2);
     }
 #if defined(IGI_MODS_ADVANCED)
-    if (toolkit_console_ieq(command, "player"))
-        return toolkit_console_player_command(token_count, tokens);
-    if (toolkit_console_ieq(command, "weapons"))
-        return toolkit_console_weapons_command(token_count, tokens);
+    {
+        int handled = 0;
+        int result = toolkit_menu_weapons_console_command(command, token_count, tokens, &handled);
+        if (handled)
+            return result;
+    }
 #endif
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;

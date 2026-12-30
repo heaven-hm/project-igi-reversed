@@ -15,7 +15,7 @@
 #include "toolkit_state.h"
 #include "runtime.h"
 #if defined(IGI_MODS_ADVANCED)
-#include "toolkit_advanced.h"
+#include "toolkit_menu_weapons.h"
 #endif
 
 #include <stdio.h>
@@ -429,18 +429,7 @@ int toolkit_menu_input_screen(int input_id)
 #if defined(IGI_MODS_ADVANCED)
 int toolkit_menu_set_player_param_text(int param, const char *text)
 {
-    if (!text || !*text)
-        return 0;
-    char *end = NULL;
-    double value = strtod(text, &end);
-    while (end && (*end == ' ' || *end == '\t'))
-        end++;
-    if (end == text || (end && *end))
-        return 0;
-    if (!toolkit_advanced_player_set(param, value))
-        return 0;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: player control %d set", param);
-    return 1;
+    return toolkit_menu_weapons_input_text(TOOLKIT_MENU_INPUT_MOVE_SPEED + param, text);
 }
 #endif
 
@@ -619,7 +608,7 @@ void toolkit_menu_reset_mods(void)
 {
     toolkit_cheats_reset();
 #if defined(IGI_MODS_ADVANCED)
-    toolkit_advanced_reset();
+    toolkit_menu_weapons_reset();
 #endif
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
@@ -690,33 +679,6 @@ static void toolkit_menu_report_action(int action_id, int result)
         break;
     case TOOLKIT_MENU_ACTION_OPEN_PLAYER:
         snprintf(feedback, sizeof(feedback), "Player Controls opened");
-        break;
-    case TOOLKIT_MENU_ACTION_WEAPON_STOP_ANIM:
-        snprintf(feedback, sizeof(feedback), "Weapon animation: %s",
-                 result ? "reset" : "no live player");
-        break;
-    case TOOLKIT_MENU_ACTION_WEAPON_CYCLE:
-        snprintf(feedback, sizeof(feedback), "Cycle Weapon: %s",
-                 result ? "done" : "no live player");
-        break;
-    case TOOLKIT_MENU_ACTION_WEAPON_DRAW_ANIM:
-        snprintf(feedback, sizeof(feedback), "Draw Weapon Animation: %s",
-                 result ? "requested" : "no live player");
-        break;
-    case TOOLKIT_MENU_ACTION_WEAPON_CATEGORY:
-        snprintf(feedback, sizeof(feedback), "Weapon Category: %s",
-                 result ? "selected" : "no live player");
-        break;
-    case TOOLKIT_MENU_ACTION_PLAYER_APPLY:
-        snprintf(feedback, sizeof(feedback), "Player Controls: %s",
-                 result ? "applied" : "not ready");
-        break;
-    case TOOLKIT_MENU_ACTION_PLAYER_RELOAD:
-        snprintf(feedback, sizeof(feedback), "Read Humanplayer: %s",
-                 result ? "reloaded" : "not ready");
-        break;
-    case TOOLKIT_MENU_ACTION_PLAYER_RESET:
-        snprintf(feedback, sizeof(feedback), "Player Controls: stock values");
         break;
 #endif
     default:
@@ -821,30 +783,12 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_report_action(action_id, 1);
         return 1;
     }
-    case TOOLKIT_MENU_ACTION_WEAPON_STOP_ANIM:
-    case TOOLKIT_MENU_ACTION_WEAPON_CYCLE:
-    case TOOLKIT_MENU_ACTION_WEAPON_DRAW_ANIM:
-    case TOOLKIT_MENU_ACTION_WEAPON_CATEGORY: {
-        int result = toolkit_advanced_weapon_action(action_id);
-        toolkit_menu_report_action(action_id, result);
-        return result;
-    }
-    case TOOLKIT_MENU_ACTION_PLAYER_APPLY: {
-        int result = toolkit_advanced_player_apply();
-        toolkit_menu_report_action(action_id, result);
-        return result;
-    }
-    case TOOLKIT_MENU_ACTION_PLAYER_RELOAD: {
-        int result = toolkit_advanced_player_reload();
-        toolkit_menu_report_action(action_id, result);
-        return result;
-    }
-    case TOOLKIT_MENU_ACTION_PLAYER_RESET:
-        toolkit_advanced_player_reset();
-        toolkit_menu_report_action(action_id, 1);
-        return 1;
 #endif
     default:
+#if defined(IGI_MODS_ADVANCED)
+        if (toolkit_menu_weapons_run_action(action_id))
+            return 1;
+#endif
         if (action_id >= TOOLKIT_MENU_ACTION_TOGGLE_BASE &&
             action_id < TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT) {
             int toggle_id = action_id - TOOLKIT_MENU_ACTION_TOGGLE_BASE;
@@ -866,59 +810,6 @@ void toolkit_menu_set_leave_handler(void (*handler)(void))
 }
 
 /* ---- standard pages ------------------------------------------------------ */
-
-#if defined(IGI_MODS_ADVANCED)
-/* Advanced edition only (IGI_MODS_ADVANCED): the Weapons and Player Controls
- * pages ported from project-igi-mod-base.  The basic edition keeps the page
- * set above and never registers these screens, rows or actions. */
-static void toolkit_menu_define_advanced_pages(void)
-{
-    ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
-    if (root && root->row_count > 0 &&
-        strcmp(root->rows[root->row_count - 1].label, "Resume") == 0) {
-        /* Keep Resume as the last row: move it past the two new pages. */
-        ToolkitMenuRow resume = root->rows[root->row_count - 1];
-        root->row_count--;
-        toolkit_menu_add_action(root, "Weapons", TOOLKIT_MENU_ACTION_OPEN_WEAPONS);
-        toolkit_menu_add_action(root, "Player Controls", TOOLKIT_MENU_ACTION_OPEN_PLAYER);
-        if (root->row_count < TOOLKIT_MENU_MAX_ROWS)
-            root->rows[root->row_count++] = resume;
-    }
-
-    ToolkitMenuScreen *weapons =
-        toolkit_menu_create_screen(toolkit_menu_weapons_screen_id(), "Weapons");
-    if (weapons) {
-        toolkit_menu_add_toggle(weapons, "Unlimited Ammo", TOOLKIT_MENU_TOGGLE_AMMO);
-        toolkit_menu_add_list(weapons, "Weapon", TOOLKIT_MENU_LIST_WEAPONS);
-        toolkit_menu_add_input(weapons, "Ammo Amount", TOOLKIT_MENU_INPUT_WEAPONS_AMMO);
-        toolkit_menu_add_action(weapons, "Add Weapon", TOOLKIT_MENU_ACTION_WEAPON);
-        toolkit_menu_add_action(weapons, "Reset Weapon Animation",
-                                TOOLKIT_MENU_ACTION_WEAPON_STOP_ANIM);
-        toolkit_menu_add_action(weapons, "Cycle Weapon", TOOLKIT_MENU_ACTION_WEAPON_CYCLE);
-        toolkit_menu_add_action(weapons, "Draw Weapon Animation",
-                                TOOLKIT_MENU_ACTION_WEAPON_DRAW_ANIM);
-        toolkit_menu_add_action(weapons, "Weapon Category", TOOLKIT_MENU_ACTION_WEAPON_CATEGORY);
-        toolkit_menu_add_action(weapons, "Back", TOOLKIT_MENU_ACTION_BACK);
-        toolkit_menu_add_action(weapons, "Resume", TOOLKIT_MENU_ACTION_RESUME);
-    }
-
-    ToolkitMenuScreen *player =
-        toolkit_menu_create_screen(toolkit_menu_player_screen_id(), "Player Controls");
-    if (player) {
-        toolkit_menu_add_input(player, "Move Speed (x100)", TOOLKIT_MENU_INPUT_MOVE_SPEED);
-        toolkit_menu_add_input(player, "Jump Speed (km/h x10)", TOOLKIT_MENU_INPUT_JUMP_SPEED);
-        toolkit_menu_add_input(player, "Jump Height (km/h x10)", TOOLKIT_MENU_INPUT_JUMP_HEIGHT);
-        toolkit_menu_add_input(player, "Air Speed (km/h x10)", TOOLKIT_MENU_INPUT_AIR_SPEED);
-        toolkit_menu_add_input(player, "Damage Scale (x100)", TOOLKIT_MENU_INPUT_DAMAGE_SCALE);
-        toolkit_menu_add_input(player, "Fence Damage (x100)", TOOLKIT_MENU_INPUT_FENCE_DAMAGE);
-        toolkit_menu_add_action(player, "Apply Player Controls", TOOLKIT_MENU_ACTION_PLAYER_APPLY);
-        toolkit_menu_add_action(player, "Read Humanplayer", TOOLKIT_MENU_ACTION_PLAYER_RELOAD);
-        toolkit_menu_add_action(player, "Reset Player Controls", TOOLKIT_MENU_ACTION_PLAYER_RESET);
-        toolkit_menu_add_action(player, "Back", TOOLKIT_MENU_ACTION_BACK);
-        toolkit_menu_add_action(player, "Resume", TOOLKIT_MENU_ACTION_RESUME);
-    }
-}
-#endif
 
 void toolkit_menu_define_default_pages(void)
 {
@@ -978,7 +869,7 @@ void toolkit_menu_define_default_pages(void)
     }
 
 #if defined(IGI_MODS_ADVANCED)
-    toolkit_menu_define_advanced_pages();
+    toolkit_menu_weapons_define_pages();
 #endif
 }
 

@@ -2,10 +2,11 @@
 
 The basic build ships the current Reversed Mods page set; the advanced build
 adds the Weapons and Player Controls pages and their console commands behind
--DIGI_MODS_ADVANCED=1.  This harness compiles the menu model, console and
-advanced module twice (without and with the macro) and asserts that the basic
-edition has neither page nor command while the advanced edition registers all
-of them and drives the player parameter globals and weapon natives.
+-DIGI_MODS_ADVANCED=1.  This harness compiles the menu model, console and the
+weapons/player page module twice (without and with the macro) and asserts that
+the basic edition has neither page nor command while the advanced edition
+registers all of them and drives the player parameter globals and weapon
+native calls.
 """
 from __future__ import annotations
 
@@ -30,7 +31,7 @@ HARNESS_SOURCE = r"""
 #include "toolkit_console.h"
 #include "toolkit_menu.h"
 #if defined(IGI_MODS_ADVANCED)
-#include "toolkit_advanced.h"
+#include "toolkit_menu_weapons.h"
 #endif
 
 uint8_t *g_mem;
@@ -89,7 +90,24 @@ uint32_t src_symbol_address(const char *name)
         { "Human_StopWeaponAnim", 0x00489F00u },
         { "HumanPlayer_CycleWeapon", 0x0040F760u },
         { "HumanPlayer_RequestWeaponAnim", 0x00413A60u },
-        { "HumanPlayer_SelectWeaponCategory", 0x00411000u }
+        { "Human_ResetDamage", 0x00489E30u },
+        { "Human_SnapToGround", 0x00463260u },
+        { "Human_EnableCollision", 0x0048A100u },
+        { "Human_DisableCollision", 0x0048A200u },
+        { "Human_GetTeam", 0x0048A300u },
+        { "Human_GetState", 0x0048A400u },
+        { "Human_GetIndex", 0x0048A500u },
+        { "Human_IsDead", 0x0048A600u },
+        { "Human_IsCrouching", 0x0048A700u },
+        { "WeaponSlots_Get", 0x004F2100u },
+        { "Task_GetId", 0x00401010u },
+        { "Weapon_GetFireEvent", 0x004B0010u },
+        { "Weapon_GetTypeEvent", 0x004B0020u },
+        { "Weapon_GetTriggerEvent", 0x004B0030u },
+        { "Weapon_GetStateEvent", 0x004B0040u },
+        { "Weapon_GetMoveEvent", 0x004B0050u },
+        { "WeaponType_GetCount", 0x004B0060u },
+        { "WeaponType_Get", 0x004B0070u }
     };
     for (size_t index = 0; index < sizeof(symbols) / sizeof(symbols[0]); index++)
         if (name && strcmp(name, symbols[index].name) == 0)
@@ -194,6 +212,8 @@ int main(int argc, char **argv)
     if (argc < 2)
         return 2;
     const char *mode = argv[1];
+    if (argc >= 3)
+        snprintf(g_game_dir, sizeof(g_game_dir), "%s", argv[2]);
     g_guest_mem_size = 0x600000u;
     g_mem = calloc(1, g_guest_mem_size);
     if (!g_mem)
@@ -221,21 +241,31 @@ int main(int argc, char **argv)
         ToolkitMenuScreen *weapons =
             toolkit_menu_find_screen(toolkit_menu_weapons_screen_id());
         ToolkitMenuScreen *player = toolkit_menu_find_screen(toolkit_menu_player_screen_id());
-        check(weapons != NULL && weapons->row_count == 10 && weapons->title[0] != '\0',
-              "Weapons page exists with ten rows");
-        check(player != NULL && player->row_count == 11, "Player Controls page exists with eleven rows");
+        check(weapons != NULL && weapons->row_count == 12 && weapons->title[0] != '\0',
+              "Weapons page exists with twelve rows");
+        check(player != NULL && player->row_count == 17,
+              "Player Controls page exists with seventeen rows");
         const ToolkitMenuRow *move_row = row_named(player, "Move Speed (x100)");
         check(move_row != NULL && move_row->kind == TOOLKIT_MENU_ROW_INPUT &&
                   move_row->identifier == TOOLKIT_MENU_INPUT_MOVE_SPEED,
               "Player Controls has the Move Speed input");
         check(row_named(player, "Apply Player Controls") != NULL &&
+                  row_named(player, "Save Player Physics") != NULL &&
                   row_named(player, "Read Humanplayer") != NULL &&
                   row_named(player, "Reset Player Controls") != NULL,
-              "Player Controls has the apply / read / reset rows");
-        check(row_named(weapons, "Reset Weapon Animation") != NULL &&
+              "Player Controls has the apply / save / read / reset rows");
+        check(row_named(player, "Reset Player Damage") != NULL &&
+                  row_named(player, "Snap Player To Ground") != NULL &&
+                  row_named(player, "Player Status") != NULL &&
+                  row_named(player, "Player Collision On") != NULL &&
+                  row_named(player, "Player Collision Off") != NULL,
+              "Player Controls has the player action rows");
+        check(row_named(weapons, "Selected Weapon Info") != NULL &&
+                  row_named(weapons, "Reset Weapon Animation") != NULL &&
                   row_named(weapons, "Cycle Weapon") != NULL &&
                   row_named(weapons, "Draw Weapon Animation") != NULL &&
-                  row_named(weapons, "Weapon Category") != NULL,
+                  row_named(weapons, "Equip All Weapons") != NULL &&
+                  row_named(weapons, "Weapon Events") != NULL,
               "Weapons page has the weapon action rows");
 
         toolkit_menu_set_request_handler(capture_request);
@@ -247,23 +277,23 @@ int main(int argc, char **argv)
         check(requested_screen == toolkit_menu_player_screen_id(),
               "Player Controls row requests the Player Controls page");
 
-        check(toolkit_menu_set_player_param_text(TOOLKIT_ADVANCED_PARAM_MOVE_SCALE, "150") == 1,
+        check(toolkit_menu_set_player_param_text(TOOLKIT_WEAPONS_PARAM_MOVE_SCALE, "150") == 1,
               "Move Speed accepts a typed value");
         check(raw_float(0x0056E1E8u) > 1.49f && raw_float(0x0056E1E8u) < 1.51f,
               "Move Speed writes gMoveScale (150 -> 1.5)");
-        check(toolkit_advanced_player_entered() == 1,
+        check(toolkit_menu_weapons_player_entered() == 1,
               "an entered player control is remembered");
-        check(toolkit_menu_set_player_param_text(TOOLKIT_ADVANCED_PARAM_JUMP_SPEED, "175") == 1,
+        check(toolkit_menu_set_player_param_text(TOOLKIT_WEAPONS_PARAM_JUMP_SPEED, "175") == 1,
               "Jump Speed accepts a typed value");
         check(raw_float(0x0056E1ECu) > 17.49f && raw_float(0x0056E1ECu) < 17.51f,
               "Jump Speed writes gJumpSpeed (175 -> 17.5 km/h)");
-        check(toolkit_menu_set_player_param_text(TOOLKIT_ADVANCED_PARAM_MOVE_SCALE, "x") == 0,
+        check(toolkit_menu_set_player_param_text(TOOLKIT_WEAPONS_PARAM_MOVE_SCALE, "x") == 0,
               "a non-numeric player control is rejected");
         toolkit_menu_run_action(TOOLKIT_MENU_ACTION_PLAYER_RESET);
         check(raw_float(0x0056E1E8u) > 0.99f && raw_float(0x0056E1E8u) < 1.01f &&
                   raw_float(0x0056E1ECu) > 6.49f && raw_float(0x0056E1ECu) < 6.51f,
               "Reset Player Controls restores the stock globals");
-        check(toolkit_advanced_player_entered() == 0,
+        check(toolkit_menu_weapons_player_entered() == 0,
               "Reset Player Controls clears the entered flags");
 
         last_call_address = 0;
@@ -279,14 +309,29 @@ int main(int argc, char **argv)
         check(last_call_address == 0x00413A60u,
               "Draw Weapon Animation calls HumanPlayer_RequestWeaponAnim");
         last_call_address = 0;
-        toolkit_menu_run_action(TOOLKIT_MENU_ACTION_WEAPON_CATEGORY);
-        check(last_call_address == 0x00411000u,
-              "Weapon Category calls HumanPlayer_SelectWeaponCategory");
-
+        toolkit_menu_run_action(TOOLKIT_MENU_ACTION_PLAYER_RESET_DAMAGE);
+        check(last_call_address == 0x00489E30u,
+              "Reset Player Damage calls Human_ResetDamage(player)");
         last_call_address = 0;
-        toolkit_console_execute("player speed 150");
+        toolkit_menu_run_action(TOOLKIT_MENU_ACTION_PLAYER_SNAP_GROUND);
+        check(last_call_address == 0x00463260u,
+              "Snap Player To Ground calls Human_SnapToGround(player)");
+        last_call_address = 0;
+        toolkit_menu_run_action(TOOLKIT_MENU_ACTION_PLAYER_COLLISION_OFF);
+        check(last_call_address == 0x0048A200u,
+              "Player Collision Off calls Human_DisableCollision(player)");
+        last_call_address = 0;
+        toolkit_menu_run_action(TOOLKIT_MENU_ACTION_PLAYER_COLLISION_ON);
+        check(last_call_address == 0x0048A100u,
+              "Player Collision On calls Human_EnableCollision(player)");
+        last_call_address = 0;
+        toolkit_menu_run_action(TOOLKIT_MENU_ACTION_PLAYER_STATUS);
+        check(last_call_address == 0x0048A700u,
+              "Player Status reads the recovered human getters");
+
+        toolkit_console_execute("player move 150");
         check(raw_float(0x0056E1E8u) > 1.49f && raw_float(0x0056E1E8u) < 1.51f,
-              "console 'player speed 150' writes the Move Speed global");
+              "console 'player move 150' writes the Move Speed global");
         toolkit_console_execute("player reset");
         check(raw_float(0x0056E1E8u) > 0.99f && raw_float(0x0056E1E8u) < 1.01f,
               "console 'player reset' restores the stock globals");
@@ -298,6 +343,17 @@ int main(int argc, char **argv)
         toolkit_console_execute("player reload");
         check(last_call_address == 0x004137A0u,
               "console 'player reload' runs HumanPlayer_LoadParameters");
+
+        if (g_game_dir[0]) {
+            int save_ok = toolkit_menu_weapons_save_physics();
+            check(save_ok == 1, "Save Player Physics writes player-physics.ini");
+            check(raw_float(0x0056E1E8u) > 0.99f, "stock move scale before read");
+            toolkit_menu_set_player_param_text(TOOLKIT_WEAPONS_PARAM_MOVE_SCALE, "250");
+            check(toolkit_menu_weapons_read_physics() == 1,
+                  "Read Humanplayer reads the saved physics file");
+            check(raw_float(0x0056E1E8u) > 0.99f && raw_float(0x0056E1E8u) < 1.01f,
+                  "the saved physics file restores the saved Move Speed");
+        }
 #else
         check(root != NULL && root->row_count == 18, "basic root keeps its eighteen rows");
         check(row_named(root, "Weapons") == NULL &&
@@ -307,7 +363,7 @@ int main(int argc, char **argv)
                   toolkit_menu_find_screen(TOOLKIT_MENU_SCREEN_ID_MIN + 5) == NULL,
               "basic build registers only the four standard pages");
         log_used = 0;
-        toolkit_console_execute("player speed 150");
+        toolkit_console_execute("player move 150");
         check(strstr(log_output, "unknown command") != NULL,
               "basic console has no player command");
         log_used = 0;
@@ -343,7 +399,7 @@ def _build(tmp_path: Path, advanced: bool) -> Path:
         str(ROOT / "runtime" / "src" / "toolkit_menu.c"),
         str(ROOT / "runtime" / "src" / "toolkit_cheats.c"),
         str(ROOT / "runtime" / "src" / "toolkit_console.c"),
-        str(ROOT / "runtime" / "src" / "toolkit_advanced.c"),
+        str(ROOT / "runtime" / "src" / "toolkit_menu_weapons.c"),
         str(ROOT / "src" / "toolkit_guest.c"),
         str(ROOT / "runtime" / "src" / "config.c"),
         f"-I{ROOT / 'runtime' / 'include'}",
@@ -366,6 +422,9 @@ def test_basic_edition(tmp_path: Path) -> None:
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
 def test_advanced_edition(tmp_path: Path) -> None:
     binary = _build(tmp_path, advanced=True)
-    proc = subprocess.run([str(binary), "basic"], capture_output=True, text=True)
+    game_dir = tmp_path / "game"
+    game_dir.mkdir()
+    proc = subprocess.run([str(binary), "basic", str(game_dir)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert "mods edition 'basic' checks passed" in proc.stdout
+    assert (game_dir / "player-physics.ini").exists()

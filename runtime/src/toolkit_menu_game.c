@@ -16,7 +16,7 @@
 #include "toolkit_console.h"
 #include "runtime.h"
 #if defined(IGI_MODS_ADVANCED)
-#include "toolkit_advanced.h"
+#include "toolkit_menu_weapons.h"
 #endif
 #include "../../src/menu/menu.h"
 #include "../../src/qtask/qtask.h"
@@ -1542,12 +1542,10 @@ void toolkit_menu_refresh_weapon_ammo(void)
  * owner's numbers, so re-opening never overwrites them. */
 static void toolkit_menu_prefill_player_inputs(void)
 {
-    if (toolkit_advanced_player_entered())
-        return;
-    toolkit_advanced_player_capture();
-    for (int param = 0; param < TOOLKIT_ADVANCED_PARAM_COUNT; param++) {
+    toolkit_menu_weapons_capture();
+    for (int param = 0; param < TOOLKIT_WEAPONS_PARAM_COUNT; param++) {
         char text[32];
-        snprintf(text, sizeof(text), "%.0f", toolkit_advanced_player_display(param));
+        snprintf(text, sizeof(text), "%.0f", toolkit_menu_weapons_player_display(param));
         toolkit_menu_set_input_text(toolkit_menu_player_screen_id(),
                                     TOOLKIT_MENU_INPUT_MOVE_SPEED + param, text);
     }
@@ -2340,6 +2338,9 @@ void toolkit_menu_tick(void)
         return;
     if (!toolkit_menu_weapon_list_loaded)
         toolkit_menu_resolve_weapon_list();
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_menu_weapons_tick();
+#endif
     toolkit_overlay_service();
     if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
