@@ -340,6 +340,7 @@ static int toolkit_weapons_animation(const char *symbol, uint32_t animation)
         return toolkit_weapons_report("Weapon: player is not live");
     uint32_t arguments[2] = { player, animation };
     toolkit_weapons_call(symbol, 2, arguments);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-weapons: %s(%u)", symbol, animation);
     return 1;
 }
 
@@ -400,6 +401,7 @@ static int toolkit_weapons_player_call(const char *symbol)
         return toolkit_weapons_report("Player: not in a mission");
     uint32_t arguments[1] = { player };
     toolkit_weapons_call(symbol, 1, arguments);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-weapons: %s(player)", symbol);
     return 1;
 }
 
