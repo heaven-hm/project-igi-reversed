@@ -509,6 +509,23 @@ static void toolkit_menu_submit_console_input(void)
     toolkit_menu_focus_console_input();
 }
 
+static int toolkit_menu_parse_ammo_amount(const char *text)
+{
+    if (!text)
+        return 0;
+    while (*text == ' ' || *text == '\t')
+        text++;
+    char *end = NULL;
+    long amount = strtol(text, &end, 10);
+    if (end == text)
+        return 0;
+    while (*end == ' ' || *end == '\t')
+        end++;
+    if (*end || amount <= 0 || amount > 9999)
+        return 0;
+    return (int)amount;
+}
+
 static void toolkit_menu_script_submit_input(Ctx *context)
 {
     uint32_t out, data, args;
@@ -535,12 +552,10 @@ static void toolkit_menu_script_submit_input(Ctx *context)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: teleport %c set",
                            "XYZ"[input_id - TOOLKIT_MENU_INPUT_TELEPORT_X]);
     } else if (input_id == TOOLKIT_MENU_INPUT_WEAPON_AMMO) {
-        char *end = NULL;
-        long amount = strtol(line, &end, 10);
-        if (end != line && amount > 0 && amount <= 9999) {
-            toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), (int)amount);
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: weapon ammo %d",
-                           (int)amount);
+        int amount = toolkit_menu_parse_ammo_amount(line);
+        if (amount > 0) {
+            toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), amount);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: weapon ammo %d", amount);
             result = 1;
         }
     }
@@ -1453,6 +1468,18 @@ void toolkit_menu_refresh_teleport_inputs(void)
             text[0])
             toolkit_menu_set_teleport_axis_text(input_id - TOOLKIT_MENU_INPUT_TELEPORT_X, text);
     }
+}
+
+void toolkit_menu_refresh_weapon_ammo(void)
+{
+    char text[64];
+    if (!toolkit_menu_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_WEAPON_AMMO,
+                                 text, sizeof(text)) ||
+        !text[0])
+        return;
+    int amount = toolkit_menu_parse_ammo_amount(text);
+    if (amount > 0)
+        toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), amount);
 }
 
 

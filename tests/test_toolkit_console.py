@@ -23,6 +23,7 @@ HARNESS_SOURCE = r"""
 #include <string.h>
 
 #include "runtime.h"
+#include "toolkit_cheats.h"
 #include "toolkit_console.h"
 
 uint8_t *g_mem;
@@ -268,6 +269,33 @@ int main(int argc, char **argv)
     check(toolkit_console_execute("status") == 0, "cheat prints the reset state");
     check_has("status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
               "cheat state reports every mod back at stock");
+    /* 5c. weapon and add weapon use the same armed grant path. */
+    reset_output();
+    int granted_weapon = 0, granted_amount = 0;
+    check(toolkit_console_execute("weapon 3 999") == 0, "weapon 3 999 succeeds");
+    check_has("weapon 3 (+999) armed", "weapon command logs the resolved id and amount");
+    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
+              granted_weapon == 3 && granted_amount == 999,
+          "weapon 3 999 arms the grant the menu path applies");
+    check(toolkit_console_execute("add weapon 3 999") == 0, "add weapon 3 999 succeeds");
+    check_has("weapon 3 (+999) armed", "add weapon logs the same armed result");
+    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
+              granted_weapon == 3 && granted_amount == 999,
+          "add weapon uses the same grant path");
+    check(toolkit_console_execute("add weapon 12") == 0, "add weapon without an amount succeeds");
+    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
+              granted_weapon == 12 && granted_amount == 100,
+          "add weapon without an amount uses the default ammo amount");
+    check(toolkit_console_execute("weapon 12 99") == 0, "weapon id and amount still succeed");
+    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
+              granted_weapon == 12 && granted_amount == 99,
+          "weapon keeps its own amount handling");
+    check(toolkit_console_execute("add weapon") == -1, "add weapon needs a weapon name");
+    check(toolkit_console_execute("add ammo") == -1, "add only supports weapon");
+    check(toolkit_console_execute("add weapon 3 0") == -1, "add weapon rejects a zero amount");
+    check(toolkit_console_execute("weapon nope") == -1, "weapon rejects an unknown name");
+    check(toolkit_cheat_weapon_pending() == 0,
+          "rejected weapon commands do not arm a grant");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");

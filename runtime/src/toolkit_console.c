@@ -188,8 +188,9 @@ static void toolkit_console_help(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
                    "magz on|off | anaconda on|off | slow <percent> | reset | status | "
-                   "teleport <x> <y> <z> | weapon <id|name> [amount] | "
-                   "warn <text> | error <text> | spawn (stub) | help");
+                   "teleport <x> <y> <z> | add weapon <name> [amount] | "
+                   "weapon <id|name> [amount] | warn <text> | error <text> | "
+                   "spawn (stub) | help");
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -358,6 +359,64 @@ static int toolkit_console_slow(int token_count, char **tokens)
     return 0;
 }
 
+static int toolkit_console_weapon_command(int argument_count, char **arguments)
+{
+    if (argument_count < 1) {
+        toolkit_console_note(RT_LOG_WARN,
+                       "toolkit-console: weapon needs an id or name and an optional amount");
+        return -1;
+    }
+    int64_t amount = 100;
+    int weapon_id = 0;
+    int64_t numeric = 0;
+    int first_is_numeric = toolkit_parse_value(arguments[0], &numeric) && numeric >= 0 &&
+                           numeric <= 0xFFFF;
+    if (first_is_numeric) {
+        if (argument_count > 2) {
+            toolkit_console_note(RT_LOG_WARN,
+                           "toolkit-console: weapon needs an id or name and an optional amount");
+            return -1;
+        }
+        weapon_id = (int)numeric;
+        if (argument_count == 2 &&
+            (!toolkit_parse_value(arguments[1], &amount) || amount <= 0 || amount > 100000)) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'",
+                           arguments[1]);
+            return -1;
+        }
+    } else {
+        size_t name_length = 0;
+        char name[128] = { 0 };
+        int name_end = argument_count;
+        int64_t trailing_amount = 0;
+        if (argument_count > 1 &&
+            toolkit_parse_value(arguments[argument_count - 1], &trailing_amount) &&
+            trailing_amount > 0 && trailing_amount <= 100000) {
+            amount = trailing_amount;
+            name_end = argument_count - 1;
+        }
+        for (int index = 0; index < name_end; index++) {
+            size_t token_length = strlen(arguments[index]);
+            if (name_length + token_length + 2 >= sizeof(name))
+                break;
+            if (name_length > 0)
+                name[name_length++] = ' ';
+            memcpy(name + name_length, arguments[index], token_length);
+            name_length += token_length;
+            name[name_length] = '\0';
+        }
+        weapon_id = toolkit_menu_find_weapon_id(name);
+        if (weapon_id <= 0) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: unknown '%s'", name);
+            return -1;
+        }
+    }
+    int result = toolkit_cheat_weapon(weapon_id, (int)amount);
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %d (+%d) armed",
+                   weapon_id, (int)amount);
+    return result;
+}
+
 int toolkit_console_execute(const char *line)
 {
     char buffer[512];
@@ -489,60 +548,15 @@ int toolkit_console_execute(const char *line)
                        coordinates[0], coordinates[1], coordinates[2]);
         return result;
     }
-    if (toolkit_console_ieq(command, "weapon")) {
-        if (token_count < 2) {
+    if (toolkit_console_ieq(command, "weapon"))
+        return toolkit_console_weapon_command(token_count - 1, tokens + 1);
+    if (toolkit_console_ieq(command, "add")) {
+        if (token_count < 2 || !toolkit_console_ieq(tokens[1], "weapon")) {
             toolkit_console_note(RT_LOG_WARN,
-                           "toolkit-console: weapon needs an id or name and an optional amount");
+                           "toolkit-console: add only supports: add weapon <name> [amount]");
             return -1;
         }
-        int64_t amount = 1;
-        int weapon_id = 0;
-        int64_t numeric = 0;
-        int first_is_numeric = toolkit_parse_value(tokens[1], &numeric) && numeric >= 0 &&
-                               numeric <= 0xFFFF;
-        if (first_is_numeric) {
-            if (token_count > 3) {
-                toolkit_console_note(RT_LOG_WARN,
-                               "toolkit-console: weapon needs an id or name and an optional amount");
-                return -1;
-            }
-            weapon_id = (int)numeric;
-            if (token_count == 3 &&
-                (!toolkit_parse_value(tokens[2], &amount) || amount <= 0 || amount > 100000)) {
-                toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'",
-                               tokens[2]);
-                return -1;
-            }
-        } else {
-            size_t name_length = 0;
-            char name[128] = { 0 };
-            int name_end = token_count;
-            int64_t trailing_amount = 0;
-            if (token_count > 2 && toolkit_parse_value(tokens[token_count - 1], &trailing_amount) &&
-                trailing_amount > 0 && trailing_amount <= 100000) {
-                amount = trailing_amount;
-                name_end = token_count - 1;
-            }
-            for (int index = 1; index < name_end; index++) {
-                size_t token_length = strlen(tokens[index]);
-                if (name_length + token_length + 2 >= sizeof(name))
-                    break;
-                if (name_length > 0)
-                    name[name_length++] = ' ';
-                memcpy(name + name_length, tokens[index], token_length);
-                name_length += token_length;
-                name[name_length] = '\0';
-            }
-            weapon_id = toolkit_menu_find_weapon_id(name);
-            if (weapon_id <= 0) {
-                toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: unknown '%s'", name);
-                return -1;
-            }
-        }
-        int result = toolkit_cheat_weapon(weapon_id, (int)amount);
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %d (+%d) armed",
-                       weapon_id, (int)amount);
-        return result;
+        return toolkit_console_weapon_command(token_count - 2, tokens + 2);
     }
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;

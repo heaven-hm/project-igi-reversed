@@ -600,8 +600,10 @@ static void toolkit_menu_report_action(int action_id, int result)
  * empty default. */
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((weak)) void toolkit_menu_refresh_teleport_inputs(void) {}
+__attribute__((weak)) void toolkit_menu_refresh_weapon_ammo(void) {}
 #else
 void toolkit_menu_refresh_teleport_inputs(void) {}
+void toolkit_menu_refresh_weapon_ammo(void) {}
 #endif
 
 int toolkit_menu_run_action(int action_id)
@@ -620,8 +622,8 @@ int toolkit_menu_run_action(int action_id)
         return result;
     }
     case TOOLKIT_MENU_ACTION_WEAPON:
-        if (!toolkit_cheat_weapon_pending())
-            toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
+        toolkit_menu_refresh_weapon_ammo();
+        toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
         toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:

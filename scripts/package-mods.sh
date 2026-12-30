@@ -163,7 +163,7 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 | \`status\` | Show the current mod state |
 | \`reset\` | Reset every mod to stock |
 | \`teleport <x> <y> <z>\` | Teleport the player to world coordinates |
-| \`weapon <id> [amount]\` | Grant a weapon/ammo id to the player |
+| \`add weapon <name> [amount]\` / \`weapon <id\|name> [amount]\` | Grant a real weapon by name (case-insensitive) or numeric id |
 | \`warn <text>\` | Show a warning message box through the game's \`Warning_Show\` |
 | \`error <text>\` | Show an error message box through the game's \`Error_Show\` |
 | \`set <name> <value>\` / \`get <name>\` | Console variables |
