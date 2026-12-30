@@ -70,6 +70,9 @@ TELEPORT_Z_TEXT = "7.25"
 CONSOLE_PAGE_COMMAND = "status"
 CONSOLE_KEY_COMMAND = "status"
 FROBNICATE_COMMAND = "frobnicate"
+FPS_COMMAND = "fps 60"
+DEBUG_ON_COMMAND = "debug on"
+DEBUG_OFF_COMMAND = "debug off"
 CAPTURE_KEY = "F12"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -134,8 +137,18 @@ def _submit_input(plan: list[dict], text: str, toggle_key: str) -> None:
     for _ in range(20):
         _key(plan, "backspace", wait=0.05, hold=0.05)
     plan.append({"type": "text", "value": text})
-    plan.append({"type": "wait", "seconds": 0.3})
+    plan.append({"type": "wait", "seconds": 0.6})
     _key(plan, toggle_key, wait=0.7)
+
+
+def _console_command(plan: list[dict], toggle_key: str, command: str) -> None:
+    # The console keeps the previous command after Enter so it can be edited;
+    # clear it before typing the next one.
+    for _ in range(24):
+        _key(plan, "backspace", wait=0.05, hold=0.05)
+    plan.append({"type": "text", "value": command})
+    plan.append({"type": "wait", "seconds": 0.3})
+    _key(plan, toggle_key, wait=0.6)
 
 
 def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]:
@@ -183,7 +196,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 4)
     _key(plan, "right", wait=0.4)                     # Weapon list selection
     _focus_step(plan, "down", 1)
-    _submit_input(plan, "250", toggle_key)            # Ammo Amount
+    _submit_input(plan, "99", toggle_key)             # Ammo Amount
     _focus_step(plan, "down", 1)
     _key(plan, "return", wait=0.4)                    # Add Weapon
 
@@ -200,12 +213,11 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "right", wait=1.2)                     # Debug Overlay
     _focus_step(plan, "down", 1)
     _key(plan, "return", wait=1.2)                    # Console page
-    plan.append({"type": "text", "value": CONSOLE_PAGE_COMMAND})
-    plan.append({"type": "wait", "seconds": 0.15})
-    _key(plan, toggle_key, wait=0.6)
-    plan.append({"type": "text", "value": FROBNICATE_COMMAND})
-    plan.append({"type": "wait", "seconds": 0.15})
-    _key(plan, toggle_key, wait=0.6)
+    _console_command(plan, toggle_key, CONSOLE_PAGE_COMMAND)
+    _console_command(plan, toggle_key, FPS_COMMAND)
+    _console_command(plan, toggle_key, DEBUG_ON_COMMAND)
+    _console_command(plan, toggle_key, DEBUG_OFF_COMMAND)
+    _console_command(plan, toggle_key, FROBNICATE_COMMAND)
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
@@ -216,9 +228,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
 
     # `~` opens the console directly for a second console command.
     _key(plan, "backquote", wait=2.0)
-    plan.append({"type": "text", "value": CONSOLE_KEY_COMMAND})
-    plan.append({"type": "wait", "seconds": 0.15})
-    _key(plan, toggle_key, wait=0.6)
+    _console_command(plan, toggle_key, CONSOLE_KEY_COMMAND)
     _key(plan, "escape", wait=0.3)
 
     # F9 opens the Debug Overlay settings page; toggle the overlay off/on,
@@ -231,6 +241,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.5)
     _key(plan, "escape", wait=6.0)
+    _capture(plan)                                   # gameplay with 4-line overlay
     _key(plan, "F9", wait=1.5)
     _focus_step(plan, "down", 2)
     _key(plan, "right", wait=0.5)
@@ -278,11 +289,14 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "teleport_applied": re.search(
             r"toolkit-cheat: teleport applied at 12\.50 -3\.00 7\.25", log_text) is not None,
         "weapon_list_selected": re.search(r"toolkit-menu: weapon selected \d+", log_text) is not None,
-        "ammo_amount_input": re.search(r"toolkit-menu: weapon ammo 250", log_text) is not None,
+        "ammo_amount_input": re.search(r"toolkit-menu: weapon ammo 99$", log_text, re.M) is not None,
         "weapon_armed": re.search(
-            r"toolkit-cheat: weapon \d+ \(\+250\) armed", log_text) is not None,
+            r"toolkit-cheat: weapon \d+ \(\+99\) armed", log_text) is not None,
         "weapon_row_action": re.search(r"toolkit-menu: Add Weapon: armed", log_text) is not None,
-        "weapon_equipped": re.search(r"toolkit-cheat: weapon \d+ \(\+250\) equipped", log_text) is not None,
+        "weapon_equipped": re.search(r"toolkit-cheat: weapon \d+ \(\+99\) equipped", log_text) is not None,
+        "console_fps": re.search(r"toolkit-console: fps 60$", log_text, re.M) is not None,
+        "console_debug_on": re.search(r"toolkit-console: debug on$", log_text, re.M) is not None,
+        "console_debug_off": re.search(r"toolkit-console: debug off$", log_text, re.M) is not None,
         "reset_all_menu": re.search(
             r"toolkit-menu: Reset All: every mod returned to stock", log_text) is not None,
         "reset_all_state": state_lines >= 1,

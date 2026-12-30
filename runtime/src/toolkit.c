@@ -139,7 +139,8 @@ int toolkit_overlay_format(const ToolkitOverlayFrame *frame,
 {
     memset(lines, 0, (size_t)TOOLKIT_OVERLAY_LINES * TOOLKIT_OVERLAY_CHARS);
     int used = 0;
-    snprintf(lines[used++], TOOLKIT_OVERLAY_CHARS, "FPS %.1f", frame->fps);
+    snprintf(lines[used++], TOOLKIT_OVERLAY_CHARS, "FPS %.1f TASKS %d", frame->fps,
+             frame->task_count);
     if (frame->has_player) {
         snprintf(lines[used++], TOOLKIT_OVERLAY_CHARS, "POS %.1f %.1f %.1f", frame->player_x,
                  frame->player_y, frame->player_z);
@@ -151,7 +152,6 @@ int toolkit_overlay_format(const ToolkitOverlayFrame *frame,
         snprintf(lines[used++], TOOLKIT_OVERLAY_CHARS, "POS -");
         snprintf(lines[used++], TOOLKIT_OVERLAY_CHARS, "STATE -");
     }
-    snprintf(lines[used++], TOOLKIT_OVERLAY_CHARS, "TASKS %d", frame->task_count);
     char native_name[32];
     toolkit_glyph_text(native_name, sizeof(native_name), frame->last_native);
     if (native_name[0])

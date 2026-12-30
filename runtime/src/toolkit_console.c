@@ -12,6 +12,14 @@
 #include <string.h>
 
 
+/* Live runtime supplies the menu-owned FPS/overlay state; console tests that
+ * link without the menu model keep these harmless defaults. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) void toolkit_menu_set_fps_limit(int fps) { (void)fps; }
+__attribute__((weak)) int toolkit_menu_overlay_active(void) { return 0; }
+__attribute__((weak)) void toolkit_menu_overlay_toggle(void) {}
+#endif
+
 /* The live runtime supplies the resolved weapon-name table; console harnesses
  * that link without the menu model still accept numeric ids. */
 #if defined(__GNUC__) || defined(__clang__)
@@ -187,8 +195,9 @@ static void toolkit_console_help(void)
                    "toolkit-console: set <name> <value> | get <name>");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
-                   "magz on|off | anaconda on|off | slow <percent> | reset | status | "
-                   "teleport <x> <y> <z> | weapon <id|name> [amount] | "
+                   "magz on|off | anaconda on|off | slow <percent> | fps 30|60|120|240 | "
+                   "debug on|off | reset | status | teleport <x> <y> <z> | "
+                   "weapon <id|name> [amount] | "
                    "warn <text> | error <text> | spawn (stub) | help");
 }
 
@@ -445,6 +454,29 @@ int toolkit_console_execute(const char *line)
         toolkit_console_note(RT_LOG_WARN,
                        "toolkit-console: spawn is a stub in this wave; it lands with the cheats wave");
         return -1;
+    }
+    if (toolkit_console_ieq(command, "fps")) {
+        int64_t fps = 0;
+        if (token_count != 2 || !toolkit_parse_value(tokens[1], &fps) ||
+            (fps != 30 && fps != 60 && fps != 120 && fps != 240)) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: fps needs 30, 60, 120 or 240");
+            return -1;
+        }
+        toolkit_menu_set_fps_limit((int)fps);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: fps %d", (int)fps);
+        return 0;
+    }
+    if (toolkit_console_ieq(command, "debug")) {
+        int toggle = token_count == 2 ? toolkit_console_toggle(tokens[1]) : -1;
+        if (toggle < 0) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: debug needs on or off");
+            return -1;
+        }
+        if (toolkit_menu_overlay_active() != toggle)
+            toolkit_menu_overlay_toggle();
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: debug %s",
+                             toolkit_menu_overlay_active() ? "on" : "off");
+        return 0;
     }
     if (toolkit_console_ieq(command, "health"))
         return toolkit_console_toggle_mod(token_count, tokens, "health", toolkit_cheat_health,

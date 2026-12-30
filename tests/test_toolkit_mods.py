@@ -275,6 +275,20 @@ int main(void)
 """
 
 
+def test_magz_gate_is_independent_of_ammo_mode() -> None:
+    """Magz OFF must stop unlimited magazines even when Ammo is ON."""
+    for relative in (
+        "src/core/Game_GetPlayer.c",
+        "src/human/HumanPlayer_UpdateWeaponInput.c",
+        "src/weapon/Gun_FireHandler.c",
+    ):
+        body = (ROOT / relative).read_text()
+        assert "igi_magz_mode()" in body, relative
+        assert "igi_ammo_mode()" not in body, relative
+    reload_body = (ROOT / "src/weapon/Gun_Reload.c").read_text()
+    assert "igi_magz_mode()" in reload_body and "igi_ammo_mode()" in reload_body
+
+
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
 def test_recovered_native_gates_from_menu_rows(tmp_path: Path) -> None:
     source = tmp_path / "toolkit_mods_harness.c"

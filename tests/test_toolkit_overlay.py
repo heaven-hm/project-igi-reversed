@@ -143,12 +143,11 @@ int main(void)
     frame.native_calls_per_second = 321u;
     char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
     int count = toolkit_overlay_format(&frame, lines);
-    check(count == 5, "five lines without a player");
-    check_line(lines, 0, "FPS 30.0");
+    check(count == 4, "four lines without a player");
+    check_line(lines, 0, "FPS 30.0 TASKS 1234");
     check_line(lines, 1, "POS -");
     check_line(lines, 2, "STATE -");
-    check_line(lines, 3, "TASKS 1234");
-    check_line(lines, 4, "NATIVE 987654 321/S");
+    check_line(lines, 3, "NATIVE 987654 321/S");
 
     /* 5. Formatting with a player: lower-case mode and underscores are glyph-safe. */
     frame.has_player = 1;
@@ -160,12 +159,11 @@ int main(void)
     snprintf(frame.player_mode, sizeof(frame.player_mode), "run");
     snprintf(frame.last_native, sizeof(frame.last_native), "HumanPlayer_Update");
     count = toolkit_overlay_format(&frame, lines);
-    check(count == 5, "five lines with a player");
-    check_line(lines, 0, "FPS 30.0");
+    check(count == 4, "four lines with a player");
+    check_line(lines, 0, "FPS 30.0 TASKS 1234");
     check_line(lines, 1, "POS 12.3 -5.6 789.0");
     check_line(lines, 2, "STATE 00000030 BODY 2 MODE RUN");
-    check_line(lines, 3, "TASKS 1234");
-    check_line(lines, 4, "NATIVE 987654 321/S HUMANPLAYER UPDATE");
+    check_line(lines, 3, "NATIVE 987654 321/S HUMANPLAYER UPDATE");
 
     /* 6. Gather: the overlay reads the seeded guest fields. */
     uint32_t entity = 0x00200000u;
@@ -187,13 +185,12 @@ int main(void)
     toolkit_overlay_note_native(0x004109A0u, "HumanPlayer_Update");
     check(toolkit_native_call_count() == 2u, "native ticker counts every call");
     count = toolkit_overlay_render(29.5, lines);
-    check(count == 5, "gather writes five lines");
-    check_line(lines, 0, "FPS 29.5");
+    check(count == 4, "gather writes four lines");
+    check_line(lines, 0, "FPS 29.5 TASKS 77");
     check_line(lines, 1, "POS 1.0 -2.0 3.0");
     check_line(lines, 2, "STATE 00000030 BODY 1 MODE FALL");
-    check_line(lines, 3, "TASKS 77");
-    check(strncmp(lines[4], "NATIVE 2 ", 9) == 0, "ticker total is shown");
-    check(strstr(lines[4], "HUMANPLAYER UPDATE") != NULL, "last native name is shown");
+    check(strncmp(lines[3], "NATIVE 2 ", 9) == 0, "ticker total is shown");
+    check(strstr(lines[3], "HUMANPLAYER UPDATE") != NULL, "last native name is shown");
 
     /* 7. A stale entity outside the image is not read: the player lines blank out. */
     toolkit_init();
