@@ -86,6 +86,7 @@ static uint32_t toolkit_menu_resource_nodes[64];
 static int toolkit_menu_resource_node_count;
 static int toolkit_menu_cleanup_pending;
 static void toolkit_menu_cleanup(uint32_t manager);
+static void toolkit_menu_delete_task(uint32_t task);
 static void toolkit_menu_discard_build(uint32_t manager);
 static int toolkit_menu_screen_ids_chosen;
 static int toolkit_menu_widget_ids_chosen;
@@ -866,7 +867,7 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                            "toolkit-menu: id %d is held by another task (%08X, wanted %08X)",
                            task_id, mapped, task);
-            Task_Delete((Task *)(uintptr_t)task);
+            toolkit_menu_delete_task(task);
             return 0;
         }
     }
@@ -1665,6 +1666,18 @@ static void toolkit_menu_refresh_toggle_widgets(int screen_id)
     }
 }
 
+/* Delete one of our own tasks through the game's recovered Task_Delete entry
+ * point.  Calling the catalog C implementation directly dereferences its
+ * guest-memory child list as host pointers and faults as soon as the task has
+ * children (CRASH on menu close/exit teardown). */
+static void toolkit_menu_delete_task(uint32_t task)
+{
+    if (!task || !src_symbol_address("Task_Delete"))
+        return;
+    uint32_t arguments[1] = { task };
+    toolkit_menu_call_symbol("Task_Delete", 1, arguments);
+}
+
 /* A failed build still owns the screens it created; the id table may not have
  * bound them (the id was taken), so the by-id check in toolkit_menu_cleanup
  * would leave them behind.  Delete them by the pointer this build created and
@@ -1674,7 +1687,7 @@ static void toolkit_menu_discard_build(uint32_t manager)
     for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         uint32_t task = toolkit_menu_screen_tasks[index];
         if (task)
-            Task_Delete((Task *)(uintptr_t)task);
+            toolkit_menu_delete_task(task);
         toolkit_menu_screen_tasks[index] = 0;
     }
     toolkit_menu_cleanup(manager);
@@ -1705,7 +1718,7 @@ static void toolkit_menu_cleanup(uint32_t manager)
             Guest_MemoryWriteU32(manager + 0x38u, 0u);
         }
         if (toolkit_menu_task_by_id(screen_ids[index]) == task)
-            Task_Delete((Task *)(uintptr_t)task);
+            toolkit_menu_delete_task(task);
         toolkit_menu_screen_tasks[index] = 0;
     }
     memset(toolkit_menu_row_labels, 0, sizeof(toolkit_menu_row_labels));
@@ -2701,6 +2714,7 @@ void toolkit_release_level_tasks(void)
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
     toolkit_overlay_release_tasks();
+    toolkit_weather_level_reset();
 }
 
 void toolkit_shutdown(void)
@@ -2719,7 +2733,7 @@ void toolkit_shutdown(void)
     for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         uint32_t task = toolkit_menu_screen_tasks[index];
         if (task && toolkit_menu_task_by_id(screen_ids[index]) == task)
-            Task_Delete((Task *)(uintptr_t)task);
+            toolkit_menu_delete_task(task);
         toolkit_menu_screen_tasks[index] = 0;
     }
     toolkit_menu_pending_screen = 0;
