@@ -92,6 +92,8 @@ static void scripted_mouse_button(int button, int down)
     uint32_t lparam = ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu);
     g_mouse.buttons[button] = down ? 0x80u : 0u;
     toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
+    if (button == 0)
+        toolkit_menu_pointer_button_set(down ? 1 : 0);
     user32_post_message(down ? down_msg[button] : up_msg[button], 0, lparam);
 }
 

@@ -21,9 +21,9 @@ void HumanPlayer_CheckDeath(HumanPlayer * humanPlayer)
   int32_t param = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
   char charValue1;
 
-  /* Reversed Mods - Code below here updated to add mods to original game god mode: the damage accumulator (+0x254) is cleared and
+  /* Reversed Mods - Code below here updated to add mods to original game health mode: the damage accumulator (+0x254) is cleared and
    * the death check returns before PlayerXPHit / the death flags run. */
-  if (igi_god_mode()) {
+  if (igi_health_mode()) {
     *((uint32_t *)igi_ptr((uintptr_t)((param + 0x254)))) = 0;
     return;
   }

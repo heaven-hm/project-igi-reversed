@@ -2,7 +2,7 @@
  *
  * Every cheat's behaviour lives in the recovered C body that owns the state;
  * the runtime only owns the flags:
- *   - god mode is the branch in HumanPlayer_CheckDeath (src/human);
+ *   - health mode is the branch in HumanPlayer_CheckDeath (src/human);
  *   - unlimited ammo is the branch in HumanPlayer_WeaponPlaceRun/ReleaseRun;
  *   - the Anaconda ammo pool fix is the branch in Gun_ParamChangedHandler
  *     (src/weapon);
@@ -26,8 +26,8 @@ void toolkit_cheats_reset(void);
 /* Per-frame effect application for the observed player entity. */
 void toolkit_cheats_note_player(uint32_t human);
 
-int toolkit_cheat_god(int enabled);
-int toolkit_cheat_god_enabled(void);
+int toolkit_cheat_health(int enabled);
+int toolkit_cheat_health_enabled(void);
 int toolkit_cheat_ammo(int enabled);
 int toolkit_cheat_ammo_enabled(void);
 int toolkit_cheat_magz(int enabled);
