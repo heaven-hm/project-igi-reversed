@@ -125,6 +125,9 @@ void toolkit_menu_reset(void)
     toolkit_menu_leave_handler = NULL;
     toolkit_menu_fps_handler = NULL;
     toolkit_menu_reset_handler = NULL;
+#ifdef IGI_MODS_ADVANCED
+    toolkit_menu_world_reset_state();
+#endif
 }
 
 ToolkitMenuScreen *toolkit_menu_find_screen(int screen_id)
@@ -214,6 +217,11 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size)
 
 int toolkit_menu_toggle_value(int toggle_id)
 {
+#ifdef IGI_MODS_ADVANCED
+    int world_value = toolkit_menu_world_toggle_value(toggle_id);
+    if (world_value >= 0)
+        return world_value;
+#endif
     switch (toggle_id) {
     case TOOLKIT_MENU_TOGGLE_HEALTH:
         return toolkit_cheat_health_enabled() ? 1 : 0;
@@ -258,6 +266,10 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
 
 int toolkit_menu_set_toggle(int toggle_id, int enabled)
 {
+#ifdef IGI_MODS_ADVANCED
+    if (toolkit_menu_world_set_toggle(toggle_id, enabled))
+        return 1;
+#endif
     switch (toggle_id) {
     case TOOLKIT_MENU_TOGGLE_HEALTH:
         toolkit_cheat_health(enabled ? 1 : 0);
@@ -551,6 +563,9 @@ int toolkit_menu_selected_weapon_amount(void)
 void toolkit_menu_reset_mods(void)
 {
     toolkit_cheats_reset();
+#ifdef IGI_MODS_ADVANCED
+    toolkit_menu_world_reset_state();
+#endif
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
     toolkit_menu_teleport_axis_valid[0] = 0;
@@ -634,6 +649,10 @@ void toolkit_menu_refresh_weapon_ammo(void) {}
 
 int toolkit_menu_run_action(int action_id)
 {
+#ifdef IGI_MODS_ADVANCED
+    if (toolkit_menu_world_handles_action(action_id))
+        return toolkit_menu_world_run_action(action_id);
+#endif
     switch (action_id) {
     case TOOLKIT_MENU_ACTION_TELEPORT: {
         int result = 0;
@@ -726,6 +745,38 @@ void toolkit_menu_set_leave_handler(void (*handler)(void))
     toolkit_menu_leave_handler = handler;
 }
 
+int toolkit_menu_open_page(int screen_id)
+{
+    if (screen_id <= 0 || !toolkit_menu_request_handler)
+        return 0;
+    toolkit_menu_request_handler(screen_id);
+    return 1;
+}
+
+int toolkit_menu_close_menu(void)
+{
+    if (!toolkit_menu_leave_handler)
+        return 0;
+    toolkit_menu_leave_handler();
+    return 1;
+}
+
+int toolkit_menu_all_screen_ids(int *ids)
+{
+    if (!ids)
+        return 0;
+    int count = 0;
+    ids[count++] = toolkit_menu_root_screen_id();
+    ids[count++] = toolkit_menu_overlay_screen_id();
+    ids[count++] = toolkit_menu_console_screen_id();
+    ids[count++] = toolkit_menu_experimental_screen_id();
+#ifdef IGI_MODS_ADVANCED
+    ids[count++] = toolkit_menu_world_screen_id();
+    ids[count++] = toolkit_menu_system_screen_id();
+#endif
+    return count;
+}
+
 /* ---- standard pages ------------------------------------------------------ */
 
 void toolkit_menu_define_default_pages(void)
@@ -750,6 +801,10 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(root, "Experimental", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
+#ifdef IGI_MODS_ADVANCED
+        toolkit_menu_add_action(root, "World", TOOLKIT_MENU_ACTION_OPEN_WORLD);
+        toolkit_menu_add_action(root, "System", TOOLKIT_MENU_ACTION_OPEN_SYSTEM);
+#endif
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
@@ -772,6 +827,10 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(experimental, "Back", TOOLKIT_MENU_ACTION_BACK);
         toolkit_menu_add_action(experimental, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
+
+#ifdef IGI_MODS_ADVANCED
+    toolkit_menu_world_define_pages();
+#endif
 
     /* The `~` command screen is a single MenuFrame with one InputBox row. */
     ToolkitMenuScreen *console = toolkit_menu_create_screen(toolkit_menu_console_screen_id(),

@@ -386,4 +386,34 @@ static inline int igi_message_box_show(const char *text, const char *caption,
     return IGI_GATE_PRESENT(toolkit_message_box_show) &&
            toolkit_message_box_show(text, caption, message_type);
 }
+/* Reversed Mods (advanced edition): LevelFlow mission clock and world hour.
+ * The LevelFlow task is globalData_00bc2360: nTick +0x68, startHour +0x6C,
+ * timeLimit +0x74.  The toolkit arms a change and this helper applies it
+ * inside an active per-frame body (HumanPlayer_UpdateFenceTimer), so the
+ * recovered game code owns the write; the active body never spells a float or
+ * double.  The basic binary has no toolkit_menu_world_clock_step symbol, so
+ * the gate is absent and the helper does nothing. */
+extern void toolkit_menu_world_clock_step(int32_t n_tick, uint32_t start_hour_bits,
+                                          uint32_t time_limit_bits, int32_t *out_n_tick,
+                                          uint32_t *out_start_hour_bits,
+                                          uint32_t *out_time_limit_bits) IGI_GATE_WEAK;
+static inline void igi_world_clock_tick(void) {
+    uint32_t level_flow = globalData_00bc2360;
+    if (!IGI_GATE_PRESENT(toolkit_menu_world_clock_step) || level_flow == 0u)
+        return;
+    int32_t n_tick = *(int32_t *)igi_ptr((uintptr_t)(level_flow + 0x68u));
+    uint32_t start_hour = *(uint32_t *)igi_ptr((uintptr_t)(level_flow + 0x6cu));
+    uint32_t time_limit = *(uint32_t *)igi_ptr((uintptr_t)(level_flow + 0x74u));
+    int32_t new_n_tick = n_tick;
+    uint32_t new_start_hour = start_hour;
+    uint32_t new_time_limit = time_limit;
+    toolkit_menu_world_clock_step(n_tick, start_hour, time_limit, &new_n_tick,
+                                  &new_start_hour, &new_time_limit);
+    if (new_n_tick != n_tick)
+        *(int32_t *)igi_ptr((uintptr_t)(level_flow + 0x68u)) = new_n_tick;
+    if (new_start_hour != start_hour)
+        *(uint32_t *)igi_ptr((uintptr_t)(level_flow + 0x6cu)) = new_start_hour;
+    if (new_time_limit != time_limit)
+        *(uint32_t *)igi_ptr((uintptr_t)(level_flow + 0x74u)) = new_time_limit;
+}
 #endif

@@ -27,8 +27,13 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#ifdef IGI_MODS_ADVANCED
+#define TOOLKIT_MENU_MAX_SCREENS 6
+#define TOOLKIT_MENU_SCREEN_SLOTS 6
+#else
 #define TOOLKIT_MENU_MAX_SCREENS 4
 #define TOOLKIT_MENU_SCREEN_SLOTS 4
+#endif
 #define TOOLKIT_MENU_MAX_ROWS 20
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
@@ -54,7 +59,13 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 #define TOOLKIT_MENU_TOGGLE_OVERLAY 4
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
 #define TOOLKIT_MENU_TOGGLE_ANACONDA 6
+#ifdef IGI_MODS_ADVANCED
+#define TOOLKIT_MENU_TOGGLE_PAUSE 7
+#define TOOLKIT_MENU_TOGGLE_MISSION_PAUSE 8
+#define TOOLKIT_MENU_TOGGLE_COUNT 9
+#else
 #define TOOLKIT_MENU_TOGGLE_COUNT 7
+#endif
 
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */
@@ -98,7 +109,16 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 #define TOOLKIT_MENU_INPUT_TELEPORT_Y 2
 #define TOOLKIT_MENU_INPUT_TELEPORT_Z 3
 #define TOOLKIT_MENU_INPUT_WEAPON_AMMO 4
+#ifdef IGI_MODS_ADVANCED
+#define TOOLKIT_MENU_INPUT_MISSION 5
+#define TOOLKIT_MENU_INPUT_WORLD_CLOCK 6
+#define TOOLKIT_MENU_INPUT_WORLD_HOUR 7
+#define TOOLKIT_MENU_INPUT_MISSION_TIME 8
+#define TOOLKIT_MENU_INPUT_TIME_LIMIT 9
+#define TOOLKIT_MENU_INPUT_COUNT 10
+#else
 #define TOOLKIT_MENU_INPUT_COUNT 5
+#endif
 
 /* Numeric strips: a label, a '<' and '>' button and the current value. */
 #define TOOLKIT_MENU_STRIP_SLOW 0
@@ -209,6 +229,17 @@ int toolkit_menu_run_action(int action_id);
  * test can install its own to see the requested page. */
 void toolkit_menu_set_request_handler(void (*handler)(int screen_id));
 void toolkit_menu_set_leave_handler(void (*handler)(void));
+/* Open a page through the installed request handler; close the menu through
+ * the leave handler. */
+int toolkit_menu_open_page(int screen_id);
+int toolkit_menu_close_menu(void);
+/* Every screen id of the model (root, overlay, console, experimental and, in
+ * the advanced edition, the World/System pages). Returns the count written. */
+int toolkit_menu_all_screen_ids(int *ids);
+/* Live InputBox text of one screen row; implemented by the live bridge, with
+ * harmless defaults for pure model harnesses. */
+int toolkit_menu_screen_input_text(int screen_id, int input_id, char *out, size_t size);
+void toolkit_menu_screen_input_set(int screen_id, int input_id, const char *text);
 
 /* Fill a dynamic list (overlay lines / console scrollback) by calling
  * add_item for each row. Returns the number of rows offered. */
@@ -251,5 +282,9 @@ int toolkit_menu_bind_script_field(uint32_t field, uint32_t task, const char *te
 
 /* Make the live manager open its current page (used by the key handler). */
 int toolkit_menu_handle_key(uint8_t dik, int down);
+
+#ifdef IGI_MODS_ADVANCED
+#include "toolkit_menu_world.h"
+#endif
 
 #endif

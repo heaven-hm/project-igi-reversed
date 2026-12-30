@@ -3,6 +3,9 @@
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "toolkit_menu.h"
+#ifdef IGI_MODS_ADVANCED
+#include "toolkit_menu_world.h"
+#endif
 #include "toolkit_state.h"
 #include "runtime.h"
 
@@ -201,6 +204,12 @@ static void toolkit_console_help(void)
                    "debug on|off | reset | status | teleport <x> <y> <z> | "
                    "add weapon <name> [amount] | weapon <id|name> [amount] | "
                    "warn <text> | error <text> | spawn (stub) | help");
+#ifdef IGI_MODS_ADVANCED
+    toolkit_console_note(RT_LOG_INFO,
+                   "toolkit-console: mission <1-14> | worldtime [0-24] | missiontime "
+                   "<seconds>|pause|resume|reset | timelimit <seconds> | restart | "
+                   "pause on|off | refresh | quit");
+#endif
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -332,6 +341,11 @@ static int toolkit_console_state(void)
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
                    toolkit_cheat_weapon_pending(), toolkit_state_enabled());
+#ifdef IGI_MODS_ADVANCED
+    char world[192];
+    toolkit_menu_world_status(world, sizeof(world));
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: world %s", world);
+#endif
     return 0;
 }
 
@@ -591,6 +605,13 @@ int toolkit_console_execute(const char *line)
         }
         return toolkit_console_weapon_command(token_count - 2, tokens + 2);
     }
+#ifdef IGI_MODS_ADVANCED
+    {
+        int world_result = 0;
+        if (toolkit_menu_world_console(token_count, tokens, &world_result))
+            return world_result;
+    }
+#endif
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;
 }

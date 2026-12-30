@@ -142,6 +142,11 @@ if(IGI_X87_CHECK)
 endif()
 
 file(GLOB RUNTIME_SOURCES CONFIGURE_DEPENDS runtime/src/*.c)
+
+# Reversed Mods packaging editions: the default build is the basic page set
+# (igi1-mods); -DIGI_MODS_ADVANCED=ON compiles the World and System pages and
+# their console commands in for the advanced binary (igi1-mods-advanced).
+option(IGI_MODS_ADVANCED "Build the advanced Reversed Mods edition (World + System pages)" OFF)
 file(GLOB SHIM_SOURCES CONFIGURE_DEPENDS shim/src/*.c)
 
 # ---- the igi1 executable (igi1.exe on Windows, igi1.app on macOS) --------
@@ -149,6 +154,9 @@ add_executable(igi1 ${RUNTIME_SOURCES} ${SHIM_SOURCES} "${CMAKE_SOURCE_DIR}/src/
 target_include_directories(igi1 PRIVATE runtime/include shim/include "${GEN_DIR}")
 target_compile_options(igi1 PRIVATE -Wall -Wextra ${IGI_COMMON_FLAGS})
 target_compile_definitions(igi1 PRIVATE IGI_PORT_VERSION="${IGI_PORT_VERSION}")
+if(IGI_MODS_ADVANCED)
+    target_compile_definitions(igi1 PRIVATE IGI_MODS_ADVANCED=1)
+endif()
 
 option(IGI_PROFILE "Build with the sampling profiler" OFF)
 if(IGI_PROFILE)

@@ -37,6 +37,9 @@ void HumanPlayer_UpdateFenceTimer(HumanPlayer * human)
     *(uint64_t *)igi_ptr((uintptr_t)(human_address + 0x30)) = teleport_z;
     igi_note_teleport_scaled_bits(teleport_x, teleport_y, teleport_z);
   }
+  /* Reversed Mods (advanced edition): apply any armed LevelFlow mission
+   * clock / world hour change.  The helper is a no-op in the basic build. */
+  igi_world_clock_tick();
   return;
 
 }
