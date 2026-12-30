@@ -27,8 +27,14 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#if defined(IGI_MODS_ADVANCED)
+/* Advanced edition: the Weapons and Player Controls pages add two screens. */
+#define TOOLKIT_MENU_MAX_SCREENS 6
+#define TOOLKIT_MENU_SCREEN_SLOTS 6
+#else
 #define TOOLKIT_MENU_MAX_SCREENS 4
 #define TOOLKIT_MENU_SCREEN_SLOTS 4
+#endif
 #define TOOLKIT_MENU_MAX_ROWS 20
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
@@ -44,6 +50,12 @@ int toolkit_menu_console_screen_id(void);
 int toolkit_menu_experimental_screen_id(void);
 void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 void toolkit_menu_set_experimental_screen_id(int screen_id);
+
+#if defined(IGI_MODS_ADVANCED)
+int toolkit_menu_weapons_screen_id(void);
+int toolkit_menu_player_screen_id(void);
+void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
+#endif
 
 /* Toggle identifiers are shared between the model, the script callbacks and
  * the cheat setters in runtime/src/toolkit_cheats.c. */
@@ -80,6 +92,20 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 #define TOOLKIT_MENU_ACTION_SAVE_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 1)
 #define TOOLKIT_MENU_ACTION_LOAD_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 2)
 
+#if defined(IGI_MODS_ADVANCED)
+/* Advanced edition pages: open Weapons / Player Controls and run the
+ * recovered weapon and player natives from their rows. */
+#define TOOLKIT_MENU_ACTION_OPEN_WEAPONS (TOOLKIT_MENU_ACTION_LOAD_STATE + 1)
+#define TOOLKIT_MENU_ACTION_OPEN_PLAYER (TOOLKIT_MENU_ACTION_OPEN_WEAPONS + 1)
+#define TOOLKIT_MENU_ACTION_WEAPON_STOP_ANIM (TOOLKIT_MENU_ACTION_OPEN_PLAYER + 1)
+#define TOOLKIT_MENU_ACTION_WEAPON_CYCLE (TOOLKIT_MENU_ACTION_WEAPON_STOP_ANIM + 1)
+#define TOOLKIT_MENU_ACTION_WEAPON_DRAW_ANIM (TOOLKIT_MENU_ACTION_WEAPON_CYCLE + 1)
+#define TOOLKIT_MENU_ACTION_WEAPON_CATEGORY (TOOLKIT_MENU_ACTION_WEAPON_DRAW_ANIM + 1)
+#define TOOLKIT_MENU_ACTION_PLAYER_APPLY (TOOLKIT_MENU_ACTION_WEAPON_CATEGORY + 1)
+#define TOOLKIT_MENU_ACTION_PLAYER_RELOAD (TOOLKIT_MENU_ACTION_PLAYER_APPLY + 1)
+#define TOOLKIT_MENU_ACTION_PLAYER_RESET (TOOLKIT_MENU_ACTION_PLAYER_RELOAD + 1)
+#endif
+
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25
 /* One click of the Slow Motion strip's arrow buttons. */
@@ -98,7 +124,21 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 #define TOOLKIT_MENU_INPUT_TELEPORT_Y 2
 #define TOOLKIT_MENU_INPUT_TELEPORT_Z 3
 #define TOOLKIT_MENU_INPUT_WEAPON_AMMO 4
+#if defined(IGI_MODS_ADVANCED)
+/* Player Controls page: the six DefineHumanPlayerGeneral parameters from
+ * project-igi-mod-base, plus the Weapons page's Ammo Amount box (its own id
+ * so the input mirror belongs to one row). */
+#define TOOLKIT_MENU_INPUT_MOVE_SPEED 5
+#define TOOLKIT_MENU_INPUT_JUMP_SPEED 6
+#define TOOLKIT_MENU_INPUT_JUMP_HEIGHT 7
+#define TOOLKIT_MENU_INPUT_AIR_SPEED 8
+#define TOOLKIT_MENU_INPUT_DAMAGE_SCALE 9
+#define TOOLKIT_MENU_INPUT_FENCE_DAMAGE 10
+#define TOOLKIT_MENU_INPUT_WEAPONS_AMMO 11
+#define TOOLKIT_MENU_INPUT_COUNT 12
+#else
 #define TOOLKIT_MENU_INPUT_COUNT 5
+#endif
 
 /* Numeric strips: a label, a '<' and '>' button and the current value. */
 #define TOOLKIT_MENU_STRIP_SLOW 0
@@ -172,6 +212,12 @@ int toolkit_menu_set_teleport_axis_text(int axis, const char *text);
 void toolkit_menu_refresh_teleport_inputs(void);
 /* Read the live Ammo Amount InputBox into the weapon grant. */
 void toolkit_menu_refresh_weapon_ammo(void);
+/* Screen whose model owns an InputBox row, or 0 when no page has it. */
+int toolkit_menu_input_screen(int input_id);
+#if defined(IGI_MODS_ADVANCED)
+/* Apply one typed Player Controls value (param is a TOOLKIT_ADVANCED_PARAM_*). */
+int toolkit_menu_set_player_param_text(int param, const char *text);
+#endif
 /* True once the player entered any teleport axis; suppresses re-prefill. */
 int toolkit_menu_teleport_axis_entered(void);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
