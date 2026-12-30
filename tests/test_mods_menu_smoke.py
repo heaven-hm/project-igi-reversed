@@ -42,7 +42,7 @@ FULL_LOG = """\
 [ 23.401] toolkit-menu: Weather: rain
 [ 23.450] toolkit-cheat: jump 1025
 [ 23.320] toolkit-cheat: speed 2.75
-[ 25.350] toolkit-overlay: published 4 lines
+[ 25.350] toolkit-overlay: published 3 lines
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
@@ -123,7 +123,7 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
                    "toolkit-menu: Weather: rain",
                    "toolkit-menu: Weather: snow",
                    "toolkit-cheat: jump 1025", "toolkit-cheat: speed 2.75",
-                   "toolkit-overlay: published 4 lines",
+                   "toolkit-overlay: published 3 lines",
                    "toolkit-console: jump 70", "toolkit-console: speed 30",
                    'console history recall "frobnicate"',
                    "unknown command 'frobnicate'",

@@ -2336,40 +2336,203 @@ static void toolkit_menu_apply_layout(int screen_id)
     }
 }
 
-/* Draw the Reversed Mods Debug Overlay through the game's own StatusMessage
- * HUD natives.  The task is kept alive only until its line is removed: the
- * toolkit adds the line itself and disables the task's own Run handler, so the
- * task cannot add a second copy or delete itself while the menu is open. */
-static uint32_t toolkit_overlay_shown_at;
-static int toolkit_overlay_shown_on;
-static uint32_t toolkit_overlay_tasks[TOOLKIT_OVERLAY_LINES];
-static int toolkit_overlay_task_count;
-static uint32_t toolkit_overlay_owner;
+/* Draw the Reversed Mods Debug Overlay as ONE persistent multi-line box through
+ * the game's own StatusMessage HUD.
+ *
+ * A StatusMessage screen entry draws three text lines (one green box around
+ * them, or the three plain lines).  The overlay creates its StatusMessage task
+ * once, then fills those three entry text lines in place whenever the live
+ * figures change; nothing is deleted or recreated while the overlay is on, so
+ * the box stays on screen until the toggle turns off or the level ends. */
+#define TOOLKIT_OVERLAY_TEXT_CHARS 256u
+#define TOOLKIT_OVERLAY_ENTRY_COUNT 0x18
+#define TOOLKIT_OVERLAY_ENTRY_STRIDE 0x102cu
+#define TOOLKIT_OVERLAY_ENTRY_LINES 3
+#define TOOLKIT_OVERLAY_ENTRY_BUFFER_CHARS 0x1000u
+#define TOOLKIT_OVERLAY_REFRESH_MS 200u
+#define TOOLKIT_OVERLAY_LIFETIME_BITS 0x47C35000u         /* 100000.0f seconds: lifetime timer never fires */
+#define TOOLKIT_OVERLAY_BOX_HEIGHT_SCALE_BITS 0x3f800000u /* 1.0f: stock one-line box height */
 
-static void toolkit_overlay_release_tasks(void)
+static uint32_t toolkit_overlay_task;
+static int toolkit_overlay_entry = -1;
+static int toolkit_overlay_boxed = -1;
+static uint32_t toolkit_overlay_owner;
+static uint32_t toolkit_overlay_refreshed_at;
+static int toolkit_overlay_shown;
+
+static void toolkit_overlay_reset(void)
 {
-    if (!toolkit_overlay_shown_on)
+    toolkit_overlay_task = 0u;
+    toolkit_overlay_entry = -1;
+    toolkit_overlay_boxed = -1;
+    toolkit_overlay_owner = 0u;
+    toolkit_overlay_refreshed_at = 0u;
+    toolkit_overlay_shown = 0;
+}
+
+static int toolkit_overlay_find_entry(uint32_t status_messages, uint32_t task)
+{
+    for (int index = 0; index < TOOLKIT_OVERLAY_ENTRY_COUNT; index++) {
+        uint32_t entry = status_messages + (uint32_t)index * TOOLKIT_OVERLAY_ENTRY_STRIDE;
+        uint8_t active = 0u;
+        uint32_t task_ref = 0u;
+        uint32_t task_owner = 0u;
+        if (!Guest_MemoryReadU8(entry + 0x40u, &active) || !active)
+            continue;
+        if (!Guest_MemoryReadU32(entry + 0x20u, &task_ref) || !task_ref)
+            continue;
+        if (!Guest_MemoryReadU32(task_ref, &task_owner))
+            continue;
+        if (task_owner == task)
+            return index;
+    }
+    return -1;
+}
+
+/* Remove the overlay's own message entry and delete its task.  A level reload
+ * frees every task in the old level, including this HUD task, so only remove
+ * and delete while the level that created it is still the owner. */
+static void toolkit_overlay_release(void)
+{
+    if (!toolkit_overlay_shown)
         return;
-    /* A level reload frees every task in the old level, including these HUD
-     * tasks. Their addresses are stale after that, so only remove and delete
-     * them while the level owner is still the one that created them. */
-    uint32_t owner = 0;
     uint32_t level_get = src_symbol_address("Level_GetDynamic");
+    uint32_t screen_get = src_symbol_address("StatusScreen_Get");
+    uint32_t remove_line = src_symbol_address("StatusMessageScreen_RemoveLine");
     Ctx *context = rt_current_ctx();
+    uint32_t owner = 0u;
     if (level_get && context)
         owner = guest_call(context, level_get, 0, NULL);
     if (toolkit_overlay_owner && owner == toolkit_overlay_owner) {
-        toolkit_status_message_clear();
-        for (int index = 0; index < toolkit_overlay_task_count; index++) {
-            uint32_t task = toolkit_overlay_tasks[index];
-            if (task)
-                toolkit_menu_call_symbol("Task_Delete", 1, &task);
-            toolkit_overlay_tasks[index] = 0u;
+        if (screen_get && remove_line && context && toolkit_overlay_entry >= 0) {
+            uint32_t status_screen = guest_call(context, screen_get, 0, NULL);
+            uint32_t status_messages = 0u;
+            if (status_screen &&
+                Guest_MemoryReadU32(status_screen + 0x4e4u, &status_messages) &&
+                status_messages) {
+                uint32_t remove_arguments[2] = { status_messages,
+                                                 (uint32_t)toolkit_overlay_entry };
+                guest_call(context, remove_line, 2, remove_arguments);
+            }
         }
+        uint32_t task = toolkit_overlay_task;
+        if (task)
+            toolkit_menu_call_symbol("Task_Delete", 1, &task);
     }
-    toolkit_overlay_task_count = 0;
-    toolkit_overlay_shown_on = 0;
-    toolkit_overlay_owner = 0;
+    toolkit_overlay_reset();
+}
+
+/* Gather the rendered lines and join them into the message the task carries. */
+static int toolkit_overlay_collect_lines(char *text, size_t size,
+                                         char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS],
+                                         int *line_count)
+{
+    memset(lines, 0, (size_t)TOOLKIT_OVERLAY_LINES * TOOLKIT_OVERLAY_CHARS);
+    int count = toolkit_overlay_render((double)Flow_GetFps(), lines);
+    size_t used = 0;
+    int lines_used = 0;
+    for (int index = 0; index < count; index++) {
+        if (!lines[index][0])
+            continue;
+        int written = snprintf(text + used, size - used, "%s%s", used ? "\n" : "",
+                               lines[index]);
+        if (written <= 0 || (size_t)written >= size - used)
+            break;
+        used += (size_t)written;
+        lines_used++;
+    }
+    if (line_count)
+        *line_count = lines_used;
+    return (int)used;
+}
+
+static void toolkit_overlay_create(uint32_t owner, uint32_t status_messages, const char *message,
+                                   int boxed)
+{
+    uint32_t show = src_symbol_address("StatusMessageShow");
+    uint32_t add_message = src_symbol_address("StatusMessageScreen_AddMessage");
+    Ctx *context = rt_current_ctx();
+    if (!show || !add_message || !context)
+        return;
+    static uint32_t text_buffer;
+    static uint32_t empty_text;
+    if (!text_buffer) {
+        text_buffer = scratch_alloc_permanent(TOOLKIT_OVERLAY_TEXT_CHARS, 1);
+        empty_text = scratch_strdup_permanent("");
+    }
+    if (!text_buffer || !empty_text ||
+        !Guest_MemoryWriteString(text_buffer, TOOLKIT_OVERLAY_TEXT_CHARS, message))
+        return;
+    uint32_t arguments[4] = { owner, text_buffer, empty_text, empty_text };
+    uint32_t task = guest_call(context, show, 4, arguments);
+    if (!task)
+        return;
+    Guest_MemoryWriteU8(task + 0x1c6u, boxed ? 0u : 1u);
+    /* Keep the task out of its own Run handler: the toolkit adds the line
+     * itself through StatusMessageScreen_AddMessage and owns its removal and
+     * deletion, so the task cannot add a second copy or delete itself. */
+    Guest_MemoryWriteU8(task + 0x1c5u, 0u);
+    Guest_MemoryWriteU32(task + 0x1d8u, TOOLKIT_OVERLAY_LIFETIME_BITS);
+    uint32_t add_arguments[2] = { status_messages, task };
+    guest_call(context, add_message, 2, add_arguments);
+    int entry = toolkit_overlay_find_entry(status_messages, task);
+    if (entry < 0) {
+        toolkit_menu_call_symbol("Task_Delete", 1, &task);
+        return;
+    }
+    toolkit_overlay_task = task;
+    toolkit_overlay_entry = entry;
+    toolkit_overlay_boxed = boxed;
+    toolkit_overlay_owner = owner;
+    toolkit_overlay_refreshed_at = 0u;
+    toolkit_overlay_shown = 1;
+}
+
+/* Fill the entry's three text lines directly through Text_SetString.  The
+ * recovered wrap pass (StatusMessageScreen_WrapText) only breaks on width and
+ * mishandles an embedded newline's tail word, so the overlay lays its three
+ * lines into the entry's own three Text objects: that is the multi-line path
+ * the boxed and plain status draws both read.  The entry text pointer is
+ * parked at the terminator so the HUD neither retypes the boxed text nor
+ * restarts its fade, and the display timer is reset so the line cannot expire
+ * while the overlay is on. */
+static void toolkit_overlay_layout(uint32_t status_messages, int boxed,
+                                   char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS],
+                                   int line_count)
+{
+    Ctx *context = rt_current_ctx();
+    uint32_t set_string = src_symbol_address("Text_SetString");
+    if (!context || !set_string || toolkit_overlay_entry < 0)
+        return;
+    uint32_t entry = status_messages +
+                     (uint32_t)toolkit_overlay_entry * TOOLKIT_OVERLAY_ENTRY_STRIDE;
+    static uint32_t line_buffers;
+    if (!line_buffers)
+        line_buffers = scratch_alloc_permanent(TOOLKIT_OVERLAY_ENTRY_LINES *
+                                                   TOOLKIT_OVERLAY_CHARS,
+                                               1);
+    if (!line_buffers)
+        return;
+    for (int index = 0; index < (int)TOOLKIT_OVERLAY_ENTRY_LINES; index++) {
+        const char *line = index < line_count ? lines[index] : "";
+        uint32_t line_address = line_buffers + (uint32_t)index * TOOLKIT_OVERLAY_CHARS;
+        if (!Guest_MemoryWriteString(line_address, TOOLKIT_OVERLAY_CHARS, line))
+            return;
+        uint32_t text_object = 0u;
+        if (!Guest_MemoryReadU32(entry + 0x30u + (uint32_t)index * 4u, &text_object) ||
+            !text_object)
+            continue;
+        uint32_t set_arguments[2] = { text_object, line_address };
+        guest_call(context, set_string, 2, set_arguments);
+    }
+    if (boxed) {
+        Guest_MemoryWriteU32(entry + 0x24u, 9u);
+        Guest_MemoryWriteU32(entry + 0x44u, 0x3f800000u);
+        Guest_MemoryWriteU32(entry + 0x48u, TOOLKIT_OVERLAY_BOX_HEIGHT_SCALE_BITS);
+        Guest_MemoryWriteU32(entry + 0x28u, 0u);
+    } else {
+        Guest_MemoryWriteU32(entry + 0x28u, 1u);
+    }
 }
 
 static void toolkit_menu_dispatch_pointer_click(int screen_id)
@@ -2435,7 +2598,7 @@ static void toolkit_overlay_service(void)
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
     if (!toolkit_menu_overlay_active()) {
-        toolkit_overlay_release_tasks();
+        toolkit_overlay_release();
         return;
     }
     /* Publish only while gameplay is running: the MenuManager pause frees its
@@ -2445,63 +2608,66 @@ static void toolkit_overlay_service(void)
      * tick the toolkit after the game has released its root. */
     if (!Guest_GameRoot() || toolkit_menu_game_paused())
         return;
-    uint32_t now = win32_tick_count();
-    if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
-        now - toolkit_overlay_shown_at < 2000u)
-        return;
-    uint32_t address = src_symbol_address("StatusMessageShow");
     uint32_t level_get = src_symbol_address("Level_GetDynamic");
     uint32_t screen_get = src_symbol_address("StatusScreen_Get");
     uint32_t add_message = src_symbol_address("StatusMessageScreen_AddMessage");
     Ctx *context = rt_current_ctx();
-    if (!address || !level_get || !screen_get || !add_message || !context)
+    if (!level_get || !screen_get || !add_message || !context)
         return;
     uint32_t owner = guest_call(context, level_get, 0, NULL);
     if (!owner)
         return;
+    if (toolkit_overlay_shown && owner != toolkit_overlay_owner)
+        toolkit_overlay_reset();
     uint32_t status_screen = guest_call(context, screen_get, 0, NULL);
     uint32_t status_messages = 0u;
     if (!status_screen || !Guest_MemoryReadU32(status_screen + 0x4e4u, &status_messages) ||
         !status_messages)
         return;
+    char message[TOOLKIT_OVERLAY_TEXT_CHARS];
     char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS];
-    int count = toolkit_overlay_render((double)Flow_GetFps(), lines);
-    if (count <= 0)
+    int line_count = 0;
+    int length = toolkit_overlay_collect_lines(message, sizeof(message), lines, &line_count);
+    if (length <= 0 || line_count <= 0)
         return;
-    toolkit_overlay_release_tasks();
-    static uint32_t work;
-    static uint32_t empty;
-    if (!work) {
-        work = scratch_alloc_permanent(512u, 1);
-        empty = scratch_strdup_permanent("");
-    }
-    if (!work || !empty)
-        return;
-    for (int line = 0; line < count; line++) {
-        if (!lines[line][0])
-            continue;
-        if (!Guest_MemoryWriteString(work, 512u, lines[line]))
+    int boxed = toolkit_menu_overlay_mode() ? 1 : 0;
+    if (toolkit_overlay_shown && boxed != toolkit_overlay_boxed)
+        toolkit_overlay_release();
+    int rebuilt = 0;
+    if (!toolkit_overlay_shown) {
+        toolkit_overlay_create(owner, status_messages, message, boxed);
+        if (!toolkit_overlay_shown)
             return;
-        uint32_t arguments[4] = { owner, work, empty, empty };
-        uint32_t task = guest_call(context, address, 4, arguments);
-        if (task) {
-            uint8_t plain_text = toolkit_menu_overlay_mode() ? 0u : 1u;
-            Guest_MemoryWriteU8(task + 0x1c6u, plain_text);
-            /* Keep the task out of its own Run handler: the line is added
-             * below through StatusMessageScreen_AddMessage, and the toolkit
-             * owns removal and deletion so lifecycle stays deterministic. */
-            Guest_MemoryWriteU8(task + 0x1c5u, 0u);
-            Guest_MemoryWriteU32(task + 0x1d8u, 0x42F00000u);
-            uint32_t add_arguments[2] = { status_messages, task };
-            guest_call(context, add_message, 2, add_arguments);
-            if (toolkit_overlay_task_count < TOOLKIT_OVERLAY_LINES)
-                toolkit_overlay_tasks[toolkit_overlay_task_count++] = task;
-        }
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: published %d lines",
+                       line_count);
+        rebuilt = 1;
     }
-    toolkit_overlay_shown_at = now;
-    toolkit_overlay_shown_on = 1;
-    toolkit_overlay_owner = owner;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: published %d lines", count);
+    int entry = toolkit_overlay_find_entry(status_messages, toolkit_overlay_task);
+    if (entry < 0) {
+        /* The game cleared the HUD (level start, mission message); attach the
+         * same task to a fresh entry instead of creating a second task. */
+        uint32_t add_arguments[2] = { status_messages, toolkit_overlay_task };
+        guest_call(context, add_message, 2, add_arguments);
+        entry = toolkit_overlay_find_entry(status_messages, toolkit_overlay_task);
+        if (entry < 0)
+            return;
+    }
+    if (entry != toolkit_overlay_entry) {
+        toolkit_overlay_entry = entry;
+        rebuilt = 1;
+    }
+    uint32_t now = win32_tick_count();
+    if (!rebuilt && toolkit_overlay_refreshed_at && now >= toolkit_overlay_refreshed_at &&
+        now - toolkit_overlay_refreshed_at < TOOLKIT_OVERLAY_REFRESH_MS)
+        return;
+    toolkit_overlay_refreshed_at = now ? now : 1u;
+    uint32_t entry_address = status_messages +
+                             (uint32_t)toolkit_overlay_entry * TOOLKIT_OVERLAY_ENTRY_STRIDE;
+    uint32_t text_buffer = entry_address + 0x4cu;
+    if (!Guest_MemoryWriteString(text_buffer, TOOLKIT_OVERLAY_ENTRY_BUFFER_CHARS, message))
+        return;
+    Guest_MemoryWriteU32(entry_address + 0x2cu, text_buffer + (uint32_t)length);
+    toolkit_overlay_layout(status_messages, boxed, lines, line_count);
 }
 
 void toolkit_menu_tick(void)
@@ -2693,15 +2859,13 @@ void toolkit_shutdown(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit: exit teardown (%d overlay tasks)",
-                   toolkit_overlay_task_count);
-    for (int index = 0; index < toolkit_overlay_task_count; index++) {
-        uint32_t task = toolkit_overlay_tasks[index];
-        if (task)
-            toolkit_menu_call_symbol("Task_Delete", 1, &task);
-        toolkit_overlay_tasks[index] = 0u;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit: exit teardown (%d overlay message)",
+                   toolkit_overlay_shown ? 1 : 0);
+    if (toolkit_overlay_task) {
+        uint32_t task = toolkit_overlay_task;
+        toolkit_menu_call_symbol("Task_Delete", 1, &task);
     }
-    toolkit_overlay_task_count = 0;
+    toolkit_overlay_reset();
     uint32_t manager = toolkit_menu_bound_manager ? toolkit_menu_bound_manager
                                                   : toolkit_menu_live_manager();
     if (manager)

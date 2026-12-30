@@ -291,7 +291,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.5)                    # Green Box ON
     _key(plan, "escape", wait=6.0)
-    _capture(plan)                                   # gameplay with 4-line overlay
+    _capture(plan)                                   # gameplay with 3-line overlay
     _key(plan, "F9", wait=1.5)
     _focus_step(plan, "down", 2)
     _key(plan, "right", wait=0.5)                    # back to text only
@@ -395,7 +395,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "overlay_f9_page": len(re.findall(rf"toolkit-menu: screen {overlay_id} requested", log_text)) >= 2,
         "debug_overlay_row": re.search(r"toolkit-menu: Debug Overlay: ON", log_text) is not None,
         "overlay_published": re.search(
-            r"toolkit-overlay: published 4 lines", log_text) is not None,
+            r"toolkit-overlay: published 3 lines", log_text) is not None,
         "overlay_live": (re.search(r"toolkit-overlay: shown", log_text) is not None and
                          re.search(r"toolkit-status: FPS", log_text) is None),
         "console_row_action": re.search(r"toolkit-menu: Console opened", log_text) is not None,

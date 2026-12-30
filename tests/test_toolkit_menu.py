@@ -734,7 +734,7 @@ int main(int argc, char **argv)
     toolkit_menu_set_frame_rate(60.0);
     collected_count = 0;
     int overlay_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_OVERLAY, collect_line, NULL);
-    check(overlay_rows >= 4, "the overlay list offers its lines");
+    check(overlay_rows >= 3, "the overlay list offers its lines");
     int found_tasks = 0;
     for (int index = 0; index < collected_count; index++)
         if (strstr(collected_lines[index], "TASKS 77") != NULL)
