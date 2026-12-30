@@ -183,9 +183,9 @@ int main(void)
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Experimental", "Resume"
+        "Console", "Experimental", "Cheats", "Resume"
     };
-    for (int index = 0; index < 21; index++) {
+    for (int index = 0; index < 22; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -314,10 +314,12 @@ int main(void)
 
 
 def test_ammo_and_magz_gates_in_recovered_bodies() -> None:
-    """The active player lookup owns both top-ups; other active bodies keep Magz."""
+    """Ammo drives the retail unlimited-ammo native; Magz tops up only the magazine."""
     active_body = (ROOT / "src/core/Game_GetPlayer.c").read_text()
     assert "igi_magz_mode()" in active_body
     assert "igi_ammo_mode()" in active_body
+    assert "0x00410360u" in active_body
+    assert "globalData_0056e214" in active_body
     for relative in (
         "src/human/HumanPlayer_UpdateWeaponInput.c",
         "src/weapon/Gun_FireHandler.c",

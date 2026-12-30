@@ -28,6 +28,7 @@ HARNESS_SOURCE = r"""
 #include "toolkit_state.h"
 #include "toolkit_cheats.h"
 #include "toolkit_guest.h"
+#include "human_weapon_state.h"
 
 uint8_t *g_mem;
 uint32_t g_guest_mem_size;
@@ -89,6 +90,9 @@ static const struct { const char *name; uint32_t address; } symbols[] = {
     { "Game_Get", 0x00416910u },
     { "Task_Delete", 0x004F1100u },
     { "Flow_SetRequest", 0x004028A0u },
+    { "Human_SetYaw", 0x00463220u },
+    { "Vehicle_GetSaveEvent", 0x004F4120u },
+    { "Vehicle_GetLoadEvent", 0x004F4130u },
 };
 
 uint32_t src_symbol_address(const char *name)
@@ -115,6 +119,7 @@ static uint32_t heap_top = 0x00200000u;
 static int vehicle_load_calls;
 static uint8_t vehicle_load_state[0x78];
 static int status_messages;
+static int yaw_set_calls;
 
 uint32_t scratch_strdup_permanent(const char *text)
 {
@@ -136,6 +141,26 @@ void heap_free(uint32_t pointer)
     (void)pointer;
 }
 
+int Guest_MemoryAvailable(void)
+{
+    return 1;
+}
+
+int Guest_MemoryReadString(uint32_t address, char *out, size_t size)
+{
+    if (!out || size == 0u || address >= g_guest_mem_size)
+        return 0;
+    size_t used = 0;
+    while (used + 1u < size && address + used < g_guest_mem_size) {
+        out[used] = (char)g_mem[address + used];
+        if (out[used] == '\0')
+            break;
+        used++;
+    }
+    out[used] = '\0';
+    return 1;
+}
+
 int Guest_MemoryReadBytes(uint32_t address, void *out, uint32_t length)
 {
     if (!out || address + length > g_guest_mem_size)
@@ -152,9 +177,19 @@ int Guest_MemoryWriteBytes(uint32_t address, const void *in, uint32_t length)
     return 1;
 }
 
+int Guest_MemoryReadU16(uint32_t address, uint16_t *out)
+{
+    return Guest_MemoryReadBytes(address, out, 2u);
+}
+
 int Guest_MemoryReadU32(uint32_t address, uint32_t *out)
 {
     return Guest_MemoryReadBytes(address, out, 4u);
+}
+
+int Guest_MemoryReadF64(uint32_t address, double *out)
+{
+    return Guest_MemoryReadBytes(address, out, 8u);
 }
 
 int Guest_MemoryWriteU32(uint32_t address, uint32_t value)
@@ -309,7 +344,8 @@ int Guest_HumanStateRead(uint32_t human, GuestHumanState *out)
         !Guest_MemoryReadBytes(human + 0xcf5u, &dead, 1u) ||
         !Guest_MemoryReadBytes(human + 0x33cu, &dead_state, 1u) ||
         !Guest_MemoryReadBytes(human + 0x33du, &crouching, 1u) ||
-        !Guest_MemoryReadU32(human + 0xfcu, (uint32_t *)&team))
+        !Guest_MemoryReadU32(human + 0xfcu, (uint32_t *)&team) ||
+        !Guest_MemoryReadBytes(human + 0x50cu, &out->yaw, 4u))
         return 0;
     out->state = state;
     out->dead = dead;
@@ -471,6 +507,17 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
         flow_request = (int)arguments[0];
         return 0u;
     }
+    if (address == 0x00463220u) {
+        uint32_t yaw_bits = arguments[1];
+        memcpy(g_mem + arguments[0] + 0x50cu, &yaw_bits, 4u);
+        memcpy(g_mem + arguments[0] + 0x508u, &yaw_bits, 4u);
+        yaw_set_calls++;
+        return 0u;
+    }
+    if (address == 0x004F4120u)
+        return 7u;
+    if (address == 0x004F4130u)
+        return 8u;
     return 0u;
 }
 
@@ -490,6 +537,107 @@ uint32_t Human_IsCrouching(void *human)
 {
     (void)human;
     return 1u;
+}
+
+static uint32_t weapon_machine_word(int offset)
+{
+    uint32_t value = 0u;
+    memcpy(&value, g_mem + FAKE_PLAYER + (uint32_t)offset, 4u);
+    return value;
+}
+
+static void set_weapon_machine_word(int offset, uint32_t value)
+{
+    memcpy(g_mem + FAKE_PLAYER + (uint32_t)offset, &value, 4u);
+}
+
+int Human_GetWeaponState(const HumanPlayer *humanPlayer)
+{
+    (void)humanPlayer;
+    return (int)weapon_machine_word(0xD08);
+}
+
+int Human_SetWeaponState(HumanPlayer *humanPlayer, int state)
+{
+    (void)humanPlayer;
+    if (state < 0 || state >= 13)
+        return 0;
+    set_weapon_machine_word(0xD04, weapon_machine_word(0xD08));
+    set_weapon_machine_word(0xD08, (uint32_t)state);
+    return 1;
+}
+
+uint32_t Human_GetWeaponInput(const HumanPlayer *humanPlayer)
+{
+    (void)humanPlayer;
+    return weapon_machine_word(0xD00);
+}
+
+int Human_SetWeaponInput(HumanPlayer *humanPlayer, uint32_t input)
+{
+    (void)humanPlayer;
+    set_weapon_machine_word(0xD00, input);
+    return 1;
+}
+
+int Human_GetWeaponTimer(const HumanPlayer *humanPlayer)
+{
+    (void)humanPlayer;
+    return (int)weapon_machine_word(0xD60);
+}
+
+int Human_SetWeaponTimer(HumanPlayer *humanPlayer, int frames)
+{
+    (void)humanPlayer;
+    if (frames < 0)
+        return 0;
+    set_weapon_machine_word(0xD60, (uint32_t)frames);
+    return 1;
+}
+
+int Human_GetWeaponTimerFrame(const HumanPlayer *humanPlayer)
+{
+    (void)humanPlayer;
+    return (int)weapon_machine_word(0xD64);
+}
+
+int Human_SetWeaponTimerFrame(HumanPlayer *humanPlayer, int frame)
+{
+    (void)humanPlayer;
+    if (frame < 0)
+        return 0;
+    set_weapon_machine_word(0xD64, (uint32_t)frame);
+    return 1;
+}
+
+int Human_GetWeaponAnimFrame(const HumanPlayer *humanPlayer)
+{
+    (void)humanPlayer;
+    return (int)weapon_machine_word(0xD58);
+}
+
+int Human_SetWeaponAnimFrame(HumanPlayer *humanPlayer, int frame)
+{
+    (void)humanPlayer;
+    if (frame < 0)
+        return 0;
+    set_weapon_machine_word(0xD58, (uint32_t)frame);
+    return 1;
+}
+
+int Human_GetWeaponAnimRequest(const HumanPlayer *humanPlayer)
+{
+    (void)humanPlayer;
+    return (int)weapon_machine_word(0xD5C);
+}
+
+int Human_SetWeaponAnimRequest(HumanPlayer *humanPlayer, int request)
+{
+    (void)humanPlayer;
+    if (request < 0)
+        return 0;
+    set_weapon_machine_word(0xD5C, (uint32_t)request);
+    return 1;
 }
 
 static int failures;
@@ -532,10 +680,44 @@ static void set_player_ammo(int count, int id, int amount, int limit)
     }
 }
 
+static void set_enemy_weapon(int slot, int weapon_id, int loaded, int fire_timer)
+{
+    uint32_t weapon_address = 0x00190000u + (uint32_t)slot * 0x100u;
+    uint32_t type_address = 0x00191000u;
+    uint32_t type_id = (uint32_t)weapon_id;
+    uint32_t magazine = (uint32_t)loaded;
+    int32_t ammo_type = 7;
+    int32_t timer = fire_timer;
+    int32_t burst = 1;
+    uint8_t fire_flag = 1;
+    float fire_anim = 0.25f;
+    memcpy(g_mem + type_address, &type_id, 4u);
+    memcpy(g_mem + weapon_address + 0x128u, &type_address, 4u);
+    memcpy(g_mem + weapon_address + 0x144u, &magazine, 4u);
+    memcpy(g_mem + weapon_address + 0x12cu, &ammo_type, 4u);
+    memcpy(g_mem + weapon_address + 0x13cu, &timer, 4u);
+    memcpy(g_mem + weapon_address + 0x140u, &burst, 4u);
+    memcpy(g_mem + weapon_address + 0x134u, &fire_flag, 1u);
+    memcpy(g_mem + weapon_address + 0x148u, &fire_anim, 4u);
+    memcpy(g_mem + FAKE_ENEMY + 0x4c4u + (uint32_t)slot * 4u, &weapon_address, 4u);
+}
+
+static void set_enemy_ammo(int count, int id, int amount, int limit)
+{
+    uint32_t list = FAKE_ENEMY + 0x340u;
+    uint32_t entry_count = (uint32_t)count;
+    memcpy(g_mem + list, &entry_count, 4u);
+    if (count > 0) {
+        int32_t triple[3] = { id, amount, limit };
+        memcpy(g_mem + list + 4u, triple, 12u);
+    }
+}
+
 static void set_enemy_state(void)
 {
     double x = 100.0, y = 200.0, z = 300.0;
     float damage = 0.75f, max_damage = 1.0f;
+    float facing = 1.25f;
     int32_t state = 3, team = 2;
     uint8_t dead = 0, dead_state = 1, crouching = 0;
     memcpy(g_mem + FAKE_ENEMY + 0x20u, &x, 8u);
@@ -548,12 +730,16 @@ static void set_enemy_state(void)
     memcpy(g_mem + FAKE_ENEMY + 0xcf5u, &dead, 1u);
     memcpy(g_mem + FAKE_ENEMY + 0x33cu, &dead_state, 1u);
     memcpy(g_mem + FAKE_ENEMY + 0x33du, &crouching, 1u);
+    memcpy(g_mem + FAKE_ENEMY + 0x50cu, &facing, 4u);
+    set_enemy_ammo(1, 2, 30, 90);
+    set_enemy_weapon(0, 6, 24, 9);
 }
 
 static void set_enemy_changed(void)
 {
     double x = 1.0, y = 2.0, z = 3.0;
     float damage = 0.0f, max_damage = 1.0f;
+    float facing = 2.5f;
     int32_t state = 9, team = 5;
     uint8_t dead = 1, dead_state = 0, crouching = 1;
     memcpy(g_mem + FAKE_ENEMY + 0x20u, &x, 8u);
@@ -566,6 +752,20 @@ static void set_enemy_changed(void)
     memcpy(g_mem + FAKE_ENEMY + 0xcf5u, &dead, 1u);
     memcpy(g_mem + FAKE_ENEMY + 0x33cu, &dead_state, 1u);
     memcpy(g_mem + FAKE_ENEMY + 0x33du, &crouching, 1u);
+    memcpy(g_mem + FAKE_ENEMY + 0x50cu, &facing, 4u);
+    set_enemy_ammo(1, 2, 5, 90);
+    set_enemy_weapon(0, 6, 3, 0);
+}
+
+static void set_player_weapon_machine(int state, uint32_t input, int timer, int timer_frame,
+                                      int anim_frame, int anim_request)
+{
+    set_weapon_machine_word(0xD00, input);
+    set_weapon_machine_word(0xD08, (uint32_t)state);
+    set_weapon_machine_word(0xD58, (uint32_t)anim_frame);
+    set_weapon_machine_word(0xD5C, (uint32_t)anim_request);
+    set_weapon_machine_word(0xD60, (uint32_t)timer);
+    set_weapon_machine_word(0xD64, (uint32_t)timer_frame);
 }
 
 static void set_player_weapon(int slot, int weapon_id, int loaded)
@@ -597,12 +797,18 @@ int main(int argc, char **argv)
 {
     if (argc < 2)
         return 2;
-    g_guest_mem_size = 0x400000u;
+    g_guest_mem_size = 0x01000000u;
     g_mem = calloc(1, g_guest_mem_size);
     if (!g_mem)
         return 2;
     snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", argv[1]);
     memcpy(g_mem + FAKE_PLAYER + 0x4ecu, &(uint32_t){ FAKE_VIEW }, 4u);
+    uint32_t vehicle_save_handler = 0x004F46E0u;
+    uint32_t vehicle_load_handler = 0x004F4780u;
+    memcpy(g_mem + 0x00A96AE0u + (7u * 0x180u + FAKE_VEHICLE_TYPE) * 4u,
+           &vehicle_save_handler, 4u);
+    memcpy(g_mem + 0x00A96AE0u + (8u * 0x180u + FAKE_VEHICLE_TYPE) * 4u,
+           &vehicle_load_handler, 4u);
 
     check(toolkit_state_enabled() == 0, "the experimental feature is off by default");
     set_player_position(0.0, 0.0, 0.0);
@@ -619,6 +825,7 @@ int main(int argc, char **argv)
     set_player_angles(0.5f, 1.5f);
     set_player_ammo(1, 11, 42, 200);
     set_player_weapon(0, 3, 17);
+    set_player_weapon_machine(4, 0x21u, 12, 5, 6, 2);
     set_enemy_state();
     fake_mission_id = 9;
     toolkit_cheat_health(1);
@@ -643,7 +850,7 @@ int main(int argc, char **argv)
         fclose(file);
     }
     check(strstr(text, "magic=IGISTAT1") != NULL, "the file carries the snapshot magic");
-    check(strstr(text, "version=3") != NULL, "the file carries the snapshot version");
+    check(strstr(text, "version=5") != NULL, "the file carries the snapshot version");
     check(strstr(text, "mission_id=9") != NULL, "the mission id is written");
     check(strstr(text, "x=12.500000") != NULL && strstr(text, "y=-3.000000") != NULL &&
               strstr(text, "z=7.250000") != NULL,
@@ -660,15 +867,29 @@ int main(int argc, char **argv)
               strstr(text, "weapon.0.ammo_type=7") != NULL &&
               strstr(text, "weapon.0.fire_anim=0.500000") != NULL,
           "the equipped weapon slot and its state are written");
+    check(strstr(text, "weapon_machine.state=4") != NULL &&
+              strstr(text, "weapon_machine.input=33") != NULL &&
+              strstr(text, "weapon_machine.timer=12") != NULL &&
+              strstr(text, "weapon_machine.timer_frame=5") != NULL &&
+              strstr(text, "weapon_machine.anim_frame=6") != NULL &&
+              strstr(text, "weapon_machine.anim_request=2") != NULL,
+          "the player weapon state machine is written");
     check(strstr(text, "enemy_count=1") != NULL && strstr(text, "enemy.0.id=8") != NULL &&
               strstr(text, "enemy.0.damage=0.750000") != NULL &&
-              strstr(text, "enemy.0.team=2") != NULL && strstr(text, "enemy.0.dead_state=1") != NULL,
-          "the enemy task state is written");
+              strstr(text, "enemy.0.team=2") != NULL && strstr(text, "enemy.0.dead_state=1") != NULL &&
+              strstr(text, "enemy.0.yaw=1.250000") != NULL &&
+              strstr(text, "enemy.0.ammo_count=1") != NULL &&
+              strstr(text, "enemy.0.ammo.0.count=30") != NULL &&
+              strstr(text, "enemy.0.weapon_count=1") != NULL &&
+              strstr(text, "enemy.0.weapon.0.id=6") != NULL &&
+              strstr(text, "enemy.0.weapon.0.loaded=24") != NULL,
+          "the enemy task state and AI weapon state are written");
     check(strstr(text, "cheat_health=1") != NULL && strstr(text, "cheat_magz=1") != NULL &&
               strstr(text, "slow_percent=50") != NULL,
           "the active cheats are written");
     check(strstr(text, "vehicle_count=1") != NULL, "one vehicle task is captured");
-    check(strstr(text, "vehicle.0.id=7") != NULL, "the vehicle task id is recorded");
+    check(strstr(text, "vehicle.0.id=7") != NULL && strstr(text, "vehicle.0.type=5") != NULL,
+          "the vehicle task id and subtype type are recorded");
     check(strstr(text, "vehicle.0.state=5a5b") != NULL,
           "the vehicle SaveState block is hex-encoded in the file");
     check(strstr(text, "task_count=2") != NULL && strstr(text, "task.0.id=7") != NULL &&
@@ -684,6 +905,7 @@ int main(int argc, char **argv)
     set_player_angles(0.1f, 0.2f);
     set_player_ammo(0, 0, 0, 0);
     set_player_weapon(0, 0, 0);
+    set_player_weapon_machine(1, 0u, 0, 0, 0, 0);
     set_enemy_changed();
     toolkit_state_request_load();
     check(toolkit_state_load_requested() == 1, "the load request is recorded");
@@ -702,10 +924,8 @@ int main(int argc, char **argv)
     check(toolkit_cheat_health_enabled() == 1 && toolkit_cheat_magz_enabled() == 1 &&
               toolkit_cheat_slow_percent() == 50,
           "the load restores the active cheats");
-    check(vehicle_load_calls == 1, "the load calls Vehicle_LoadState for the captured vehicle");
-    check(vehicle_load_state[0] == (uint8_t)(0x00 ^ 0x5A) &&
-              vehicle_load_state[0x77] == (uint8_t)(0x77 ^ 0x5A),
-          "Vehicle_LoadState receives the unchanged saved block");
+    check(vehicle_load_calls == 0,
+          "the load leaves the live vehicle tasks untouched instead of writing a state block");
 
     /* The load recreates the saved weapon through Gun_New and installs it. */
     int32_t restored_ids[3] = { 0 }, restored_loaded[3] = { 0 };
@@ -746,12 +966,33 @@ int main(int argc, char **argv)
               restored_weapon.burst_count == 2 && restored_weapon.fire_flag == 1 &&
               restored_weapon.fire_anim == 0.5f,
           "the load restores the weapon state/animation fields");
+    check(Human_GetWeaponState((const HumanPlayer *)(uintptr_t)FAKE_PLAYER) == 4 &&
+              Human_GetWeaponInput((const HumanPlayer *)(uintptr_t)FAKE_PLAYER) == 0x21u &&
+              Human_GetWeaponTimer((const HumanPlayer *)(uintptr_t)FAKE_PLAYER) == 12 &&
+              Human_GetWeaponTimerFrame((const HumanPlayer *)(uintptr_t)FAKE_PLAYER) == 5 &&
+              Human_GetWeaponAnimFrame((const HumanPlayer *)(uintptr_t)FAKE_PLAYER) == 6 &&
+              Human_GetWeaponAnimRequest((const HumanPlayer *)(uintptr_t)FAKE_PLAYER) == 2,
+          "the load restores the player weapon state machine");
     GuestHumanState enemy_state;
     check(Guest_HumanStateRead(FAKE_ENEMY, &enemy_state) && enemy_state.x == 100.0 &&
               enemy_state.y == 200.0 && enemy_state.z == 300.0 &&
               enemy_state.damage == 0.75f && enemy_state.state == 3 &&
-              enemy_state.team == 2 && enemy_state.dead_state == 1,
-          "the load restores the enemy position, health, state, team and flags");
+              enemy_state.team == 2 && enemy_state.dead_state == 1 &&
+              enemy_state.yaw == 1.25f,
+          "the load restores the enemy position, health, state, team, facing and flags");
+    check(yaw_set_calls == 1, "the enemy facing is restored through the recovered Human_SetYaw");
+    int32_t enemy_ammo_count = -1;
+    int32_t enemy_triples[3] = { 0 };
+    check(Guest_HumanAmmoList(FAKE_ENEMY, enemy_triples, 32, &enemy_ammo_count) &&
+              enemy_ammo_count == 1 && enemy_triples[0] == 2 && enemy_triples[1] == 30 &&
+              enemy_triples[2] == 90,
+          "the load restores the enemy AI ammo pool");
+    GuestWeaponState enemy_weapon;
+    check(Guest_HumanWeaponStateRead(FAKE_ENEMY, 0, &enemy_weapon) &&
+              enemy_weapon.weapon_id == 6 && enemy_weapon.loaded == 24 &&
+              enemy_weapon.fire_timer == 9 && enemy_weapon.burst_count == 1 &&
+              enemy_weapon.fire_flag == 1 && enemy_weapon.fire_anim == 0.25f,
+          "the load restores the enemy gun state");
 
     check(toolkit_state_save_key_dik() == 0x3Fu, "F5 is the save hotkey");
     check(toolkit_state_load_key_dik() == 0x40u, "F6 is the load hotkey");

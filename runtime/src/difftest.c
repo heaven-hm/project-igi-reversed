@@ -796,8 +796,17 @@ static int stdio_loop(Ctx *c)
                 printf("DIFFERENT eax=%08X callee_saved_clobbered\n", eax_src);
                 continue;
             }
-            printf("OK eax=%08X esp=%08X fcw=%04X fsw=%04X ftop=%u\n", eax_src, esp_src,
-                   c_src.fcw, c_src.fsw, c_src.ftop);
+            if (c_src.ftop != c_entry.ftop) {
+                uint64_t st0bits;
+                double st0 = c_src.st[c_src.ftop];
+                memcpy(&st0bits, &st0, sizeof st0bits);
+                printf("OK eax=%08X esp=%08X fcw=%04X fsw=%04X ftop=%u st0=%016llX\n",
+                       eax_src, esp_src, c_src.fcw, c_src.fsw, c_src.ftop,
+                       (unsigned long long)st0bits);
+            } else {
+                printf("OK eax=%08X esp=%08X fcw=%04X fsw=%04X ftop=%u\n", eax_src, esp_src,
+                       c_src.fcw, c_src.fsw, c_src.ftop);
+            }
             continue;
         }
         if (strncmp(line, "DIFF ", 5) == 0) {

@@ -223,7 +223,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "right", wait=0.45)                    # Rain -> Snow
     _key(plan, "left", wait=0.45)                     # Snow -> Rain
     _focus_step(plan, "down", 1)                      # Jump row
-    _key(plan, "right", wait=0.35)                    # Jump step 1024 -> 1025
+    _key(plan, "right", wait=0.35)                    # Jump step 27 -> 28
     _focus_step(plan, "down", 1)                      # Speed row
     _key(plan, "right", wait=0.35)                    # Speed step 1.75 -> 2.75
     _focus_step(plan, "down", 1)                      # Teleport (skip)
@@ -271,10 +271,22 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 20);
-    # the Experimental page sits above it as row 19.
+    # Reopen through F8; the Cheats page sits at row 20 above Resume (row 21).
     _key(plan, menu_key, wait=2.0)
     x, y = row_click_point(20)
+    _click(plan, x, y)                                 # Cheats page
+    _focus_step(plan, "down", 1)                       # Country strip
+    _key(plan, "right", wait=0.45)                     # Stock -> Germany
+    _key(plan, "right", wait=0.45)                     # Germany -> USA
+    _focus_step(plan, "down", 1)                       # Hardcore toggle
+    _key(plan, "right", wait=0.45)                     # Hardcore ON
+    _focus_step(plan, "down", 1)                       # Win Input toggle
+    _key(plan, "right", wait=0.45)                     # Win Input ON
+    _focus_step(plan, "down", 1)                       # Back
+    _key(plan, "return", wait=1.0)                     # back to the root page
+    x, y = row_click_point(16)
+    _click(plan, x, y)                                 # Reset All restores stock cheats
+    x, y = row_click_point(21)
     _click(plan, x, y)                                 # Resume row
 
     # `~` opens the console directly for a second console command.
@@ -291,10 +303,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.5)                    # Green Box ON
     _key(plan, "escape", wait=6.0)
-    _capture(plan)                                   # gameplay with 4-line overlay
+    _capture(plan)                                   # gameplay with 3-line overlay
     _key(plan, "F9", wait=1.5)
-    _focus_step(plan, "down", 2)
-    _key(plan, "right", wait=0.5)                    # back to text only
+    x, y = row_click_point(1)
+    _click(plan, x, y)                               # back to text only
     _key(plan, "escape", wait=4.0)
     return plan
 
@@ -355,7 +367,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "weather_snow_row": re.search(r"toolkit-menu: Weather: snow", log_text) is not None,
         "weather_mode_on": re.search(r"toolkit-cheat: weather rain", log_text) is not None,
         "weather_snow_on": re.search(r"toolkit-cheat: weather snow", log_text) is not None,
-        "jump_row_step": (re.search(r"toolkit-cheat: jump 1025$", log_text, re.M) is not None),
+        "jump_row_step": (re.search(r"toolkit-cheat: jump 28$", log_text, re.M) is not None),
         "speed_row_step": (re.search(r"toolkit-cheat: speed 2\.75$", log_text, re.M) is not None),
         "console_frame_ok": re.search(
             r'toolkit-menu: console frame \d+ "> status OK', log_text) is not None,
@@ -395,10 +407,31 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "overlay_f9_page": len(re.findall(rf"toolkit-menu: screen {overlay_id} requested", log_text)) >= 2,
         "debug_overlay_row": re.search(r"toolkit-menu: Debug Overlay: ON", log_text) is not None,
         "overlay_published": re.search(
-            r"toolkit-overlay: published 4 lines", log_text) is not None,
+            r"toolkit-overlay: published 3 lines", log_text) is not None,
         "overlay_live": (re.search(r"toolkit-overlay: shown", log_text) is not None and
                          re.search(r"toolkit-status: FPS", log_text) is None),
         "console_row_action": re.search(r"toolkit-menu: Console opened", log_text) is not None,
+        "cheats_page_row": re.search(r"toolkit-menu: Cheats opened", log_text) is not None,
+        "cheats_country_germany": re.search(
+            r"toolkit-cheat: country germany via Main_ParseGermanyCB \(country='Germany' german=1\)",
+            log_text) is not None,
+        "cheats_country_usa": re.search(
+            r"toolkit-cheat: country usa via Main_ParseUSACB \(country='USA' german=1\)",
+            log_text) is not None,
+        "cheats_country_strip": re.search(r"toolkit-menu: Country: usa", log_text) is not None,
+        "cheats_hardcore": re.search(
+            r"toolkit-cheat: hardcore on via Main_ParseHardcoreGermanCB \(german=0\)",
+            log_text) is not None,
+        "cheats_hardcore_row": re.search(r"toolkit-menu: Hardcore: ON", log_text) is not None,
+        "cheats_wininput": re.search(
+            r"toolkit-cheat: wininput on via Main_ParseWinInputCB \(win_input=1\)",
+            log_text) is not None,
+        "cheats_wininput_row": re.search(r"toolkit-menu: Win Input: ON", log_text) is not None,
+        "cheats_reset_stock": re.search(
+            r"toolkit-cheat: country stock via AppContext_SetCountry", log_text) is not None,
+        "cheats_reset_wininput": re.search(
+            r"toolkit-cheat: wininput off via AppContext_SetWinInput \(win_input=0\)",
+            log_text) is not None,
         "console_row_open": console_requests >= 1,
         "console_key_command": state_lines >= 2,
         "resume_row_action": re.search(r"toolkit-menu: Resume", log_text) is not None,

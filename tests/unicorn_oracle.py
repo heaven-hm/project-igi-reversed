@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import struct
 from pathlib import Path
 from typing import Callable
 
@@ -14,7 +15,8 @@ from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_HOOK_MEM_READ,
                      UC_MEM_FETCH_UNMAPPED, UC_MODE_32, Uc, UcError)
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX,
                                UC_X86_REG_EDI, UC_X86_REG_EDX, UC_X86_REG_EIP, UC_X86_REG_ESI,
-                               UC_X86_REG_ESP, UC_X86_REG_FPCW, UC_X86_REG_FPSW)
+                               UC_X86_REG_ESP, UC_X86_REG_FPCW, UC_X86_REG_FPSW,
+                               UC_X86_REG_ST0)
 
 PAGE = 0x1000
 STACK_TOP = 0x7F000000
@@ -188,6 +190,7 @@ class OracleResult:
     detail: str = ""
     calls: list = dataclasses.field(default_factory=list)   # (addr, [args]) of faked callees
     fcw: int | None = None   # live x87 control word after execution
+    st0: int | None = None   # x87 ST(0) after execution, as double bits (only when the call pushed one)
     stub_calls: list = dataclasses.field(default_factory=list)      # (name, slot, [args]) that fired
     missing_imports: list = dataclasses.field(default_factory=list)  # called with no stub
 
@@ -474,12 +477,24 @@ class UnicornOracle:
         if uc.reg_read(UC_X86_REG_EIP) != RET_MAGIC:
             return OracleResult("FAULT", detail=named("did not return (instruction limit)"),
                                 stub_calls=stub_calls, missing_imports=missing_imports), {}
+        st0_bits = None
+        if ((uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7) != 0:
+            # The register read hands back the 80-bit significand only, so the value
+            # is captured by executing `fstp qword [slot]` in the stopped session.
+            try:
+                slot = scratch.alloc(0x20)
+                scratch.allocations.pop()
+                uc.mem_write(slot, b"\xdd\x1d" + struct.pack("<I", slot + 0x10))
+                uc.emu_start(slot, slot + 6)
+                st0_bits = struct.unpack("<Q", bytes(uc.mem_read(slot + 0x10, 8)))[0]
+            except UcError:
+                st0_bits = None
         res = OracleResult(
             "OK", eax=uc.reg_read(UC_X86_REG_EAX) & ret_mask,
             ebx=uc.reg_read(UC_X86_REG_EBX), ebp=uc.reg_read(UC_X86_REG_EBP),
             esi=uc.reg_read(UC_X86_REG_ESI), edi=uc.reg_read(UC_X86_REG_EDI),
             esp=uc.reg_read(UC_X86_REG_ESP), fcw=uc.reg_read(UC_X86_REG_FPCW), calls=calls,
-            stub_calls=stub_calls, missing_imports=missing_imports)
+            stub_calls=stub_calls, missing_imports=missing_imports, st0=st0_bits)
         out = {a: bytes(uc.mem_read(a, len(d))) for a, d in buffers.items()}
         if pages_out is not None:
             # Only pages this run actually mapped: a page the retail code never

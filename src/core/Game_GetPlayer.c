@@ -20,6 +20,22 @@ uint32_t Game_GetPlayer(int32_t player_index)
   rt_native_method_enter(0x00416A70u, "Game_GetPlayer", 1u, (uint64_t)(uint32_t)(player_index));
   uint32_t * player_slot;
   uint32_t player_handle;
+  static int toolkit_ammo_applied = 0;
+
+  /* Reversed Mods: Ammo uses the retail unlimited-ammo cheat flag
+   * (globalData_0056e214) rather than refilling the magazine.  The recovered
+   * HumanPlayer_SetUnlimitedAmmo native sets it; turning the toggle off
+   * clears only the flag this body applied. */
+  if (igi_ammo_mode()) {
+    if (globalData_0056e214 == 0) {
+      uint32_t no_arguments[1] = { 0u };
+      igi_call_guest(0x00410360u, 0u, no_arguments);
+      toolkit_ammo_applied = 1;
+    }
+  } else if (toolkit_ammo_applied) {
+    globalData_0056e214 = 0;
+    toolkit_ammo_applied = 0;
+  }
 
   /* The player table lives at globalData_0057babc + 0xc0, four bytes per slot; a null slot reads as 0. */
   player_slot = (uint32_t *)igi_ptr((uintptr_t)(*((uint32_t *)igi_ptr((uintptr_t)((globalData_0057babc + 0xc0 + player_index * 4))))));
@@ -39,29 +55,6 @@ uint32_t Game_GetPlayer(int32_t player_index)
         if ((capacity > 0) && (magazine < capacity))
           *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144))) = capacity;
       }
-    }
-  }
-  /* Reversed Mods: Ammo.  The active per-frame player lookup keeps the equipped
-   * weapon's magazine at capacity and every ammo pool entry at its limit. */
-  if (player_handle != 0 && igi_ammo_mode()) {
-    uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(player_handle + 0x4c4)));
-    if (weapon != 0) {
-      int32_t type = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x128)));
-      if (type != 0) {
-        int32_t capacity = *((int32_t *)igi_ptr((uintptr_t)(type + 0x648)));
-        if (capacity > 0)
-          *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144))) = capacity;
-      }
-    }
-    uint32_t ammo_list = (uint32_t)(player_handle + 0x340);
-    uint32_t ammo_count = *((uint32_t *)igi_ptr((uintptr_t)ammo_list));
-    for (uint32_t index = 0; index < ammo_count; index++) {
-      uint32_t entry = ammo_list + 4u + index * 12u;
-      int32_t limit = *((int32_t *)igi_ptr((uintptr_t)(entry + 8u)));
-      if (limit > 0)
-        *((int32_t *)igi_ptr((uintptr_t)(entry + 4u))) = limit;
-      else if (limit == -1)
-        *((int32_t *)igi_ptr((uintptr_t)(entry + 4u))) = 9999;
     }
   }
   if (player_handle != 0) {

@@ -332066,6 +332066,623 @@
     "accepted": true
    },
    "status": "VERIFIED"
+  },
+  {
+   "symbol": "AIFunction_GetCurrentEventType",
+   "address": "0x0044DFA0",
+   "module": "ai",
+   "source": "src/ai/AIFunction_GetCurrentEventType.c",
+   "signature": "uint32_t AIFunction_GetCurrentEventType(int32_t * param1)",
+   "return_type": "uint32_t",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value",
+    "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_reads_a_nondefault_head_word"
+   ],
+   "test_files": [
+    "tests/native/test_AIFunction_GetCurrentEventType.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value": "handwritten",
+    "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_reads_a_nondefault_head_word": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_AIFunction_GetCurrentEventType.py"
+    ],
+    "watch": [
+     "tests/native/test_AIFunction_GetCurrentEventType.py"
+    ],
+    "direct_check": [
+     "tests/native/test_AIFunction_GetCurrentEventType.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_AIFunction_GetCurrentEventType.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 7,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 7,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 7
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 0044DFA0: AIFunction_GetCurrentEventType"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/ai/AIFunction_GetCurrentEventType.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "2 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 7"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 7"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy)",
+    "review_commit": "a7b55781a",
+    "reviewed_at": "2026-12-30",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044DFA0, executed in the Unicorn oracle: reads [0x5BDA60] then [head], reads [head+8] as a signed event type, widens it with fild/fstp qword and copies the 6-dword ScriptValue (type, 0, double bits, 0x00567C74, 0) while leaving the out pointer in eax.",
+    "fixture_provenance": "tests/native/test_AIFunction_GetCurrentEventType.py resolves the event stack through the 0x005BDA60 global and the stack object at +0, and seeds the event type at +8 over six signed values plus a non-default head word; the 24-byte out buffer is watched byte for byte.",
+    "observables": [
+     "out+0x00..out+0x17 versus retail",
+     "eax (the out pointer) versus retail"
+    ],
+    "side_effects": [
+     "writes the 24-byte ScriptValue at param1"
+    ],
+    "test_result": "7 dedicated cases pass against the US retail Unicorn oracle at this head",
+    "limitations": [
+     "The EventStack-empty error path is not driven (it terminates in an infinite loop in retail)."
+    ],
+    "notes": "The decompiled local stack array and its uninitialised padding were rewritten as explicit out[0..5] stores; the int-to-double widening uses a union to avoid a C double token while matching the x87 fild/fstp64 result.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
+  },
+  {
+   "symbol": "AIFunction_GetAlarmControlStatus",
+   "address": "0x0044E4F0",
+   "module": "ai",
+   "source": "src/ai/AIFunction_GetAlarmControlStatus.c",
+   "signature": "uint32_t AIFunction_GetAlarmControlStatus(int32_t * param1)",
+   "return_type": "uint32_t",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_missing_id_returns_zero",
+    "tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag"
+   ],
+   "test_files": [
+    "tests/native/test_AIFunction_GetAlarmControlStatus.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_missing_id_returns_zero": "handwritten",
+    "tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_AIFunction_GetAlarmControlStatus.py"
+    ],
+    "watch": [
+     "tests/native/test_AIFunction_GetAlarmControlStatus.py"
+    ],
+    "direct_check": [
+     "tests/native/test_AIFunction_GetAlarmControlStatus.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_AIFunction_GetAlarmControlStatus.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 5,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 5,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 5
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 0044E4F0: AIFunction_GetAlarmControlStatus"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/ai/AIFunction_GetAlarmControlStatus.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "2 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 5"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 5"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy)",
+    "review_commit": "a7b55781a",
+    "reviewed_at": "2026-12-30",
+    "test_node": "tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E4F0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC4]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and AlarmControl_IsAlarm (+0x2A1), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.",
+    "fixture_provenance": "tests/native/test_AIFunction_GetAlarmControlStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC4 alarm id, the 0x00A71890 task-table slot that resolves through Task_FindById to an AlarmControl block whose +0x2A1 is the alarm byte; it covers id -1, valid ids and both alarm bytes.",
+    "observables": [
+     "out+0x00..out+0x17 versus retail",
+     "eax (the out pointer) versus retail",
+     "the seeded AI context and task blocks after the call"
+    ],
+    "side_effects": [
+     "writes the 24-byte ScriptValue at param1"
+    ],
+    "test_result": "5 dedicated cases pass against the US retail Unicorn oracle at this head",
+    "limitations": [
+     "The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid AlarmControl blocks."
+    ],
+    "notes": "The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the alarm flag is read from AlarmControl_IsAlarm and widened with the same int-to-double union as the active AI getters.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
+  },
+  {
+   "symbol": "AIFunction_GetGunnerStatus",
+   "address": "0x0044E5E0",
+   "module": "ai",
+   "source": "src/ai/AIFunction_GetGunnerStatus.c",
+   "signature": "uint32_t AIFunction_GetGunnerStatus(int32_t * param1)",
+   "return_type": "uint32_t",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_missing_id_returns_zero",
+    "tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag"
+   ],
+   "test_files": [
+    "tests/native/test_AIFunction_GetGunnerStatus.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_missing_id_returns_zero": "handwritten",
+    "tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_AIFunction_GetGunnerStatus.py"
+    ],
+    "watch": [
+     "tests/native/test_AIFunction_GetGunnerStatus.py"
+    ],
+    "direct_check": [
+     "tests/native/test_AIFunction_GetGunnerStatus.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_AIFunction_GetGunnerStatus.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 4,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 4,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 4
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 0044E5E0: AIFunction_GetGunnerStatus"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/ai/AIFunction_GetGunnerStatus.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "2 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 4"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 4"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy)",
+    "review_commit": "a7b55781a",
+    "reviewed_at": "2026-12-30",
+    "test_node": "tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E5E0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC8]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and StationaryGun_IsUsed (+0x21C), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.",
+    "fixture_provenance": "tests/native/test_AIFunction_GetGunnerStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC8 gunner id, the 0x00A71890 task-table slot that resolves through Task_FindById to a StationaryGun block whose +0x21C is the used byte; it covers id -1, valid ids and both used bytes.",
+    "observables": [
+     "out+0x00..out+0x17 versus retail",
+     "eax (the out pointer) versus retail",
+     "the seeded AI context and task blocks after the call"
+    ],
+    "side_effects": [
+     "writes the 24-byte ScriptValue at param1"
+    ],
+    "test_result": "4 dedicated cases pass against the US retail Unicorn oracle at this head",
+    "limitations": [
+     "The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid StationaryGun blocks."
+    ],
+    "notes": "The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the used flag is read from StationaryGun_IsUsed and widened with the int-to-double union used by the active AI getters.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
+  },
+  {
+   "symbol": "HumanPlayer_WeaponRaiseRun",
+   "address": "0x0040F300",
+   "module": "human",
+   "source": "src/human/HumanPlayer_WeaponRaiseRun.c",
+   "signature": "void HumanPlayer_WeaponRaiseRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)",
+   "return_type": "void",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_dispatches_a_queued_switch",
+    "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_returns_to_idle_when_at_target",
+    "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_waits_when_not_at_target"
+   ],
+   "test_files": [
+    "tests/native/test_HumanPlayer_WeaponRaiseRun.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_dispatches_a_queued_switch": "handwritten",
+    "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_returns_to_idle_when_at_target": "handwritten",
+    "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_waits_when_not_at_target": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_HumanPlayer_WeaponRaiseRun.py"
+    ],
+    "watch": [
+     "tests/native/test_HumanPlayer_WeaponRaiseRun.py"
+    ],
+    "direct_check": [
+     "tests/native/test_HumanPlayer_WeaponRaiseRun.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_HumanPlayer_WeaponRaiseRun.py"
+    ],
+    "setup": [
+     "tests/native/test_HumanPlayer_WeaponRaiseRun.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 3,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 3,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 3
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": false,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": false,
+    "edx_high_return": false,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 0040F300: HumanPlayer_WeaponRaiseRun"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/human/HumanPlayer_WeaponRaiseRun.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "3 nodes in 1 files"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 3"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 3"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy)",
+    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "reviewed_at": "2026-12-30",
+    "test_node": "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_dispatches_a_queued_switch",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "0040f300 push esi; 0040f301 mov esi,dword ptr [esp+0xc]; 0040f305 cmp dword ptr [esi+0xd4c],-1; 0040f30c je 0x40f331; 0040f30e mov eax,dword ptr [esp+8]; 0040f312 push esi; 0040f313 push eax; 0040f314 mov ecx,dword ptr [eax+0x10]; 0040f317 mov edx,dword ptr [eax+4]; 0040f31a mov dword ptr [eax+0xc],ecx; 0040f31d mov dword ptr [eax+0x10],4; 0040f324 mov ecx,dword ptr [edx+0x10]; 0040f327 mov dword ptr [eax+0x14],ecx; 0040f32a call ecx; 0040f32c add esp,8; 0040f32f pop esi; 0040f330 ret; 0040f331 mov eax,dword ptr [esi+0x4ec]; 0040f337 push eax; 0040f338 call 0x4647d0; 0040f33d add esp,4; 0040f340 test al,al; 0040f342 je 0x40f36c; 0040f344 mov eax,dword ptr [esp+8]; 0040f348 mov ecx,1; 0040f34d mov byte ptr [esi+0x4d0],cl; 0040f353 push esi; 0040f354 mov edx,dword ptr [eax+0x10]; 0040f357 mov dword ptr [eax+0x10],ecx; 0040f35a mov ecx,dword ptr [eax+4]; 0040f35d mov dword ptr [eax+0xc],edx; 0040f360 push eax; 0040f361 mov ecx,dword ptr [ecx+4]; 0040f364 mov dword ptr [eax+0x14],ecx; 0040f367 call ecx; 0040f369 add esp,8; 0040f36c pop esi; 0040f36d ret",
+    "fixture_provenance": "tests/native/test_HumanPlayer_WeaponRaiseRun.py seeds the state machine (+4 = a 13-entry handler table whose slot 1 is AppContext_SetActiveCallback and slot 4 is AppContext_SetActive, +0x10 a previous state 0x55, +0x14 a sentinel), the human (+0x4ec a HumanView whose 0x1cc/0x1d0 and 0x1d8/0x1dc pairs are equal only in the at-target cases, +0xd4c -1 or a queued weapon id) and the recorder globals; three cases cover a queued switch, at-target and away-from-target.",
+    "observables": [
+     "state +0xc/+0x10/+0x14 and the human +0x4d0 byte compared byte for byte against the US retail x86 in the Unicorn oracle",
+     "the switch handler (slot 4) dispatched with (state machine, human): AppContext_SetActive records the state machine's sign-extended low byte at 0x005C8BFC",
+     "the idle handler (slot 1) dispatched with (state machine, human): AppContext_SetActiveCallback records the pair at 0x005C8C18/0x005C8C1C",
+     "no handler and no store when the view is not at target (human+0xd4c == -1, HumanView_WeaponAtTarget false)"
+    ],
+    "side_effects": [
+     "when human+0xd4c != -1: rotates the state machine to state 4, reads the handler at *(state+4)+0x10, stores it at +0x14 and calls it cdecl with (state machine, human); returns without testing the weapon target",
+     "when human+0xd4c == -1 and HumanView_WeaponAtTarget(human+0x4ec) is non-zero: sets the human +0x4d0 ready byte, rotates to state 1, reads the handler at *(state+4)+4, stores it at +0x14 and calls it cdecl with (state machine, human)",
+     "otherwise nothing changes and no handler is called"
+    ],
+    "test_result": "3 differential cases passing at the build of this head against US retail IGI.EXE in the Unicorn oracle; two mutations of the body (state constant, handler slot offset, ready byte, branch predicate) each redden the fixture with a concrete DiffResult.",
+    "limitations": [
+     "The dispatched handlers are real guest code seeded by the fixture (AppContext_SetActive at slot 4, AppContext_SetActiveCallback at slot 1); their own bodies are covered by their dedicated tests, not by this fixture."
+    ],
+    "notes": "The body replaces both decompiler CodePointer handler calls with igi_guest_code_pointer() + igi_call_guest(), and reads and writes guest memory through igi_ptr(); the state-handler slots are table+0x10 (state 4, switch) and table+4 (state 1, idle), as retail loads them.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
+  },
+  {
+   "symbol": "VirModel_GetRadius",
+   "address": "0x004D0950",
+   "module": "virmodel",
+   "source": "src/virmodel/VirModel_GetRadius.c",
+   "signature": "long double VirModel_GetRadius(int32_t * virtualMachine)",
+   "return_type": "long double",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_owner_returns_the_unit_radius",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_virtual_machine_returns_the_unit_radius",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0"
+   ],
+   "test_files": [
+    "tests/native/test_VirModel_GetRadius.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_owner_returns_the_unit_radius": "handwritten",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_virtual_machine_returns_the_unit_radius": "handwritten",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_VirModel_GetRadius.py"
+    ],
+    "direct_check": [
+     "tests/native/test_VirModel_GetRadius.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 3,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 3,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 3
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": false,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 004D0950: VirModel_GetRadius"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/virmodel/VirModel_GetRadius.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "3 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 3"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 3"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy)",
+    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "reviewed_at": "2026-12-30",
+    "test_node": "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "004d0950 mov eax, dword ptr [esp + 4]; 004d0954 test eax, eax; 004d0956 je 0x4d0968; 004d0958 mov eax, dword ptr [eax]; 004d095a test eax, eax; 004d095c je 0x4d0968; 004d095e mov eax, dword ptr [eax + 0xc]; 004d0961 mov ecx, dword ptr [eax + 0xc]; 004d0964 fld dword ptr [ecx + 0x78]; 004d0967 ret; 004d0968 fld dword ptr [0x5333e0]; 004d096e ret",
+    "fixture_provenance": "tests/native/test_VirModel_GetRadius.py seeds a four-level chain (virtualMachine 0x00B36000 -> owner -> virmodel -> mesh, float radius at mesh+0x78), plus the two null paths (virtualMachine 0 and owner 0) that load the constant at 0x005333E0.",
+    "observables": [
+     "x87 ST(0) vs retail (double bits)",
+     "fcw vs retail"
+    ],
+    "side_effects": [
+     "reads the model chain; no writes"
+    ],
+    "test_result": "3 cases pass against the US retail Unicorn oracle at this head",
+    "limitations": [
+     "the radius is returned in x87 ST(0); the comparison reads ST(0) from both sides (the difftest CALL_SRC reply and the Unicorn fstp capture), eax is not the return of this function"
+    ],
+    "notes": "ST(0) return model: the bridge pushes a long-double-returning body's value on the guest x87 stack (fpush) instead of eax and masks the eax comparison to zero; the difftest reply reports st0 as double bits and the oracle captures ST(0) with an fstp qword stub.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
   }
  ],
  "harness": [
@@ -334346,8 +334963,8 @@
  },
  "headline": {
   "ENTRY_POINT_BLOCKED": 1,
-  "VERIFIED_total": 1243,
-  "VERIFIED_oracle_bucket": 1243,
+  "VERIFIED_total": 1248,
+  "VERIFIED_oracle_bucket": 1248,
   "VERIFIED_fault_bucket": 0,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE_total": 1458,
@@ -334355,7 +334972,7 @@
   "INSUFFICIENT_EVIDENCE_harness_bucket": 67,
   "BLOCKED": 186,
   "NOT_REVIEWED": 0,
-  "total_records": 2888
+  "total_records": 2893
  },
  "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
  "review_base_commit": "9ac71a599",
@@ -334369,7 +334986,7 @@
   "oracle_verified": 1441
  },
  "summary": {
-  "VERIFIED": 1243,
+  "VERIFIED": 1248,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE": 1391,
   "BLOCKED": 0,

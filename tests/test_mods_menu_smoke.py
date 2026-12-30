@@ -40,9 +40,9 @@ FULL_LOG = """\
 [ 23.351] toolkit-menu: Weather: snow
 [ 23.400] toolkit-cheat: weather rain
 [ 23.401] toolkit-menu: Weather: rain
-[ 23.450] toolkit-cheat: jump 1025
+[ 23.450] toolkit-cheat: jump 28
 [ 23.320] toolkit-cheat: speed 2.75
-[ 25.350] toolkit-overlay: published 4 lines
+[ 25.350] toolkit-overlay: published 3 lines
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
@@ -97,6 +97,18 @@ FULL_LOG = """\
 [ 31.701] toolkit-menu: Magz: ON
 [ 32.000] toolkit-cheat: anaconda on
 [ 32.001] toolkit-menu: Anaconda Ammo: ON
+[ 33.000] toolkit-menu: Cheats opened
+[ 33.100] toolkit-cheat: country germany via Main_ParseGermanyCB (country='Germany' german=1)
+[ 33.101] toolkit-menu: Country: germany
+[ 33.200] toolkit-cheat: country usa via Main_ParseUSACB (country='USA' german=1)
+[ 33.201] toolkit-menu: Country: usa
+[ 33.300] toolkit-cheat: hardcore on via Main_ParseHardcoreGermanCB (german=0)
+[ 33.301] toolkit-menu: Hardcore: ON
+[ 33.400] toolkit-cheat: wininput on via Main_ParseWinInputCB (win_input=1)
+[ 33.401] toolkit-menu: Win Input: ON
+[ 33.500] toolkit-cheat: country stock via AppContext_SetCountry (country='US' german=0)
+[ 33.501] toolkit-cheat: hardcore off via AppContext_SetGerman (german=0)
+[ 33.502] toolkit-cheat: wininput off via AppContext_SetWinInput (win_input=0)
 """
 
 
@@ -122,14 +134,24 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
                    "toolkit-cheat: weather rain",
                    "toolkit-menu: Weather: rain",
                    "toolkit-menu: Weather: snow",
-                   "toolkit-cheat: jump 1025", "toolkit-cheat: speed 2.75",
-                   "toolkit-overlay: published 4 lines",
+                   "toolkit-cheat: jump 28", "toolkit-cheat: speed 2.75",
+                   "toolkit-overlay: published 3 lines",
                    "toolkit-console: jump 70", "toolkit-console: speed 30",
                    'console history recall "frobnicate"',
                    "unknown command 'frobnicate'",
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
                    "weapon 2 (+99) armed", "weapon 2 (+99) equipped",
+                   "toolkit-menu: Cheats opened",
+                   "country germany via Main_ParseGermanyCB (country='Germany' german=1)",
+                   "country usa via Main_ParseUSACB (country='USA' german=1)",
+                   "toolkit-menu: Country: usa",
+                   "hardcore on via Main_ParseHardcoreGermanCB (german=0)",
+                   "toolkit-menu: Hardcore: ON",
+                   "wininput on via Main_ParseWinInputCB (win_input=1)",
+                   "toolkit-menu: Win Input: ON",
+                   "country stock via AppContext_SetCountry",
+                   "wininput off via AppContext_SetWinInput (win_input=0)",
                    "status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
                    "toolkit-overlay: hidden",

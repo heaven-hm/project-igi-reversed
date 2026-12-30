@@ -153,6 +153,18 @@ static uint32_t sdl_to_vk(SDL_Scancode s)
 
 /* ---- window ------------------------------------------------------------- */
 
+/* Fullscreen flag written by the recovered AppContext_SetFullscreen native:
+ * AppMain_WinMain sets 1, and the retail "window" token reaches
+ * Main_ParseWindowCB, which clears it, before the host window is created. */
+#define APP_CONTEXT_FULLSCREEN 0x005C8C00u
+
+static int host_fullscreen(void)
+{
+    if (g_rt_config.toolkit_windowed)
+        return 0;
+    return (int32_t)RD32(APP_CONTEXT_FULLSCREEN) != 0;
+}
+
 void platform_init(void)
 {
     Uint32 flags = igi_is_headless() ? (SDL_INIT_EVENTS | SDL_INIT_TIMER)
@@ -175,6 +187,34 @@ void platform_create_window(int w, int h, const char *title)
                               SDL_WINDOW_OPENGL | SDL_WINDOW_HIDDEN | SDL_WINDOW_ALLOW_HIGHDPI | SDL_WINDOW_RESIZABLE);
     if (!window)
         rt_fatal(NULL, "SDL_CreateWindow: %s", SDL_GetError());
+}
+
+/* Borderless fullscreen follows the recovered AppContext_IsFullscreen state;
+ * switching the SDL window keeps the game's logical w x h target and the
+ * window-to-game mouse mapping intact. */
+static void apply_window_mode(void)
+{
+    static int logged;
+    if (!window || igi_is_headless())
+        return;
+    int fullscreen = host_fullscreen();
+    Uint32 flags = SDL_GetWindowFlags(window);
+    int is_fullscreen = (flags & SDL_WINDOW_FULLSCREEN_DESKTOP) == SDL_WINDOW_FULLSCREEN_DESKTOP;
+    if (fullscreen != is_fullscreen && SDL_SetWindowFullscreen(window, fullscreen ? SDL_WINDOW_FULLSCREEN_DESKTOP : 0) != 0) {
+        rt_log("host window: fullscreen switch failed: %s", SDL_GetError());
+        return;
+    }
+    if (!logged) {
+        int window_width = 0, window_height = 0;
+        SDL_DisplayMode display_mode;
+        SDL_zero(display_mode);
+        SDL_GetWindowSize(window, &window_width, &window_height);
+        SDL_GetCurrentDisplayMode(SDL_GetWindowDisplayIndex(window), &display_mode);
+        logged = 1;
+        rt_log("host window: %s %dx%d, display %dx%d, flags %08X",
+               fullscreen ? "fullscreen (desktop)" : "windowed", window_width, window_height,
+               display_mode.w, display_mode.h, (unsigned)SDL_GetWindowFlags(window));
+    }
 }
 
 void platform_show_window(int show)
@@ -209,8 +249,10 @@ void platform_set_video_mode(int w, int h)
     if (w != mode_w || h != mode_h) {
         mode_w = w;
         mode_h = h;
-        SDL_SetWindowSize(window, w * 2, h * 2);
-        SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        if (!host_fullscreen()) {
+            SDL_SetWindowSize(window, w * 2, h * 2);
+            SDL_SetWindowPosition(window, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+        }
     }
     if (!gl) {
         gl = SDL_GL_CreateContext(window);
@@ -221,6 +263,7 @@ void platform_set_video_mode(int w, int h)
         SDL_GL_SetSwapInterval(vs && vs[0] == '0' ? 0 : 1);
     }
     platform_show_window(1);
+    apply_window_mode();
 }
 
 void platform_get_video_mode(int *w, int *h)
