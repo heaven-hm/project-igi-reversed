@@ -22,6 +22,7 @@
 __attribute__((weak)) void toolkit_menu_set_fps_limit(int fps) { (void)fps; }
 __attribute__((weak)) int toolkit_menu_overlay_active(void) { return 0; }
 __attribute__((weak)) void toolkit_menu_overlay_toggle(void) {}
+__attribute__((weak)) void toolkit_menu_set_overlay_mode(int mode) { (void)mode; }
 __attribute__((weak)) int toolkit_state_enabled(void) { return 0; }
 #endif
 
@@ -202,7 +203,7 @@ static void toolkit_console_help(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: health on|off | ammo on|off | magz on|off | anaconda on|off | "
                    "weather off|rain|snow | slow <percent> | fps 30|60|120|240 | debug on|off | "
-                   "jump <value>|off | speed <value>|off");
+                   "overlay status|dialogue | jump <value>|off | speed <value>|off");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status | reset | teleport <x> <y> <z> | "
                    "weapon <id|name> [amount] | add weapon <name> [amount]");
@@ -569,6 +570,20 @@ int toolkit_console_execute(const char *line)
         toolkit_menu_set_fps_limit((int)fps);
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: fps %d", (int)fps);
         return 0;
+    }
+    if (toolkit_console_ieq(command, "overlay")) {
+        if (token_count == 2 && toolkit_console_ieq(tokens[1], "status")) {
+            toolkit_menu_set_overlay_mode(1);
+            toolkit_console_note(RT_LOG_INFO, "toolkit-console: overlay status");
+            return 0;
+        }
+        if (token_count == 2 && toolkit_console_ieq(tokens[1], "dialogue")) {
+            toolkit_menu_set_overlay_mode(0);
+            toolkit_console_note(RT_LOG_INFO, "toolkit-console: overlay dialogue");
+            return 0;
+        }
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: overlay needs status or dialogue");
+        return -1;
     }
     if (toolkit_console_ieq(command, "debug")) {
         int toggle = token_count == 2 ? toolkit_console_toggle(tokens[1]) : -1;

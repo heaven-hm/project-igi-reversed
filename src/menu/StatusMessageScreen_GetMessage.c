@@ -20,6 +20,11 @@ StatusMessage * StatusMessageScreen_GetMessage(StatusMessageScreen * statusMessa
   rt_native_method_enter(0x00485D00u, "StatusMessageScreen_GetMessage", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(statusMessageScreen)), (uint64_t)(uint32_t)(slot_index));
   int32_t text = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessageScreen)))));
   uint32_t slot = *((uint32_t *)igi_ptr((uintptr_t)((text + 0x20 + slot_index * 0x102c))));
+  /* Reversed Mods: the status screen's Draw calls GetMessage for every live
+   * entry, which is the one per-frame spot inside the HUD draw pass where the
+   * debug overlay's Dialogue style can paint its own white lines at the
+   * status anchor. The gate does nothing unless that style is showing. */
+  igi_overlay_draw_dialogue();
   /* Reversed Mods - Code below here updated to add mods to original game:
    * Task_Delete clears a deleted StatusMessage's task pointer in its TaskRef
    * slot while the screen entry can still be flagged live (the HUD overlay's

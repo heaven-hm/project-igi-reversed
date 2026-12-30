@@ -353,7 +353,16 @@ void toolkit_menu_set_overlay_mode(int mode)
 {
     toolkit_menu_overlay_mode_value = mode ? 1 : 0;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: mode %s",
-                   toolkit_menu_overlay_mode_value ? "green box" : "text only");
+                   toolkit_menu_overlay_mode_value ? "status" : "dialogue");
+}
+
+int toolkit_menu_step_overlay_mode(int direction)
+{
+    (void)direction;
+    toolkit_menu_set_overlay_mode(toolkit_menu_overlay_mode_value ? 0 : 1);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: Overlay Style: %s",
+                   toolkit_menu_overlay_mode_value ? "Status" : "Dialogue");
+    return toolkit_menu_overlay_mode_value;
 }
 
 void toolkit_menu_set_teleport_target(double x, double y, double z)
@@ -808,6 +817,10 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_step_weather(action_id == TOOLKIT_MENU_ACTION_WEATHER_DOWN ? -1 : 1);
         toolkit_menu_report_action(action_id, 1);
         return 1;
+    case TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN:
+    case TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP:
+        toolkit_menu_step_overlay_mode(action_id == TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN ? -1 : 1);
+        return 1;
     case TOOLKIT_MENU_ACTION_RESET:
         toolkit_menu_reset_mods();
         toolkit_menu_report_action(action_id, 1);
@@ -915,7 +928,7 @@ void toolkit_menu_define_default_pages(void)
                                                             "Debug Overlay Settings");
     if (overlay) {
         toolkit_menu_add_toggle(overlay, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
-        toolkit_menu_add_toggle(overlay, "Green Box", TOOLKIT_MENU_TOGGLE_OVERLAY_BOX);
+        toolkit_menu_add_strip(overlay, "Style", TOOLKIT_MENU_STRIP_OVERLAY_MODE);
         toolkit_menu_add_action(overlay, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(overlay, "Back", TOOLKIT_MENU_ACTION_BACK);
         toolkit_menu_add_action(overlay, "Resume", TOOLKIT_MENU_ACTION_RESUME);
