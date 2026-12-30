@@ -178,6 +178,12 @@ void toolkit_cheat_note_weapon(int weapon_id, int amount, int equipped)
                    amount, equipped ? "equipped" : "added");
 }
 
+void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve)
+{
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: weapon %d loaded=%d reserve=%d", weapon_id, loaded, reserve);
+}
+
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 {
     if (toolkit_slow_percent >= 100 || milliseconds == 0u)

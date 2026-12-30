@@ -163,6 +163,8 @@ int toolkit_menu_set_teleport_text(const char *text);
 int toolkit_menu_set_teleport_axis_text(int axis, const char *text);
 /* Read the live Teleport X/Y/Z InputBoxes into the armed target. */
 void toolkit_menu_refresh_teleport_inputs(void);
+/* Read the live Ammo Amount InputBox into the weapon grant. */
+void toolkit_menu_refresh_weapon_ammo(void);
 /* True once the player entered any teleport axis; suppresses re-prefill. */
 int toolkit_menu_teleport_axis_entered(void);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);

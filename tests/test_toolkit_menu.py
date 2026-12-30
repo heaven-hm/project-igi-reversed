@@ -728,6 +728,18 @@ int main(int argc, char **argv)
     toolkit_menu_set_weapon_grant(5, 42);
     check(toolkit_menu_selected_weapon_id() == 5 && toolkit_menu_selected_weapon_amount() == 42,
           "the weapon selection and ammo amount are retained by the model");
+    static const int model_ids[] = { 1, 2, 7, 21 };
+    static const char *const model_names[] = { "Knife", "Glock 17", "AK47", "Colt Anaconda" };
+    toolkit_menu_set_weapon_list(model_ids, model_names, 4);
+    check(toolkit_menu_weapon_count() == 4, "the menu stores the resolved weapon list");
+    check(toolkit_menu_find_weapon_id("ak47") == 7,
+          "the weapon name resolves case-insensitively to its id");
+    check(toolkit_menu_find_weapon_id("colt anaconda") == 21,
+          "the full weapon name resolves to its id");
+    check(toolkit_menu_find_weapon_id("21") == 21,
+          "the numeric weapon id fallback resolves");
+    check(toolkit_menu_find_weapon_id("nope") == 0,
+          "an unknown weapon name is rejected");
 
     toolkit_console_reset();
     check(toolkit_console_submit_line("set menu_probe 9") == 0, "console command line runs");
