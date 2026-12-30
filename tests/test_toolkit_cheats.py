@@ -244,7 +244,7 @@ int main(void)
      * into the parameter globals; Jump uses DefineHumanPlayerGeneral's script
      * units, whose stock parameter 27 is stored as 27 * 4.096e6 * 9.259259e-6. */
     float speed_stock = 1.75f;
-    float forward_stock = 17.5f;
+    float forward_stock = 663.70368512f;
     float jump_stock = 1024.0f;
     memcpy(g_mem + 0x0056E1E8u, &speed_stock, 4u);
     memcpy(g_mem + 0x0056E1ECu, &forward_stock, 4u);
@@ -261,7 +261,7 @@ int main(void)
     check(speed_out == 30.0f, "speed 30 is provided literally");
     check(jump_out > 2654.81f && jump_out < 2654.82f,
           "jump 70 is scaled to DefineHumanPlayerGeneral's stored parameter");
-    check(forward_out > 45.36f && forward_out < 45.38f,
+    check(forward_out > 1720.70f && forward_out < 1720.73f,
           "the forward impulse scales with the jump ratio");
     memcpy(g_mem + 0x0056E1E8u, &speed_out, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_out, 4u);
@@ -274,7 +274,7 @@ int main(void)
     check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out, &forward_out) == 1,
           "off supplies the captured stock values once");
     check(speed_out == 1.75f && jump_out > 1023.9f && jump_out < 1024.1f &&
-              forward_out == 17.5f,
+              forward_out > 663.69f && forward_out < 663.72f,
           "off restores the captured stock values");
     memcpy(g_mem + 0x0056E1E8u, &speed_out, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_out, 4u);

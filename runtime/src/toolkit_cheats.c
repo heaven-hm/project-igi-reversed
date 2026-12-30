@@ -83,10 +83,10 @@ int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forwa
         double value = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
         *jump = (float)(value * TOOLKIT_JUMP_SCALE);
         double ratio = toolkit_jump_stock > 0.0f ? value / (double)toolkit_jump_stock : 1.0;
-        *forward = (float)((double)toolkit_forward_stock * ratio);
+        *forward = (float)((double)toolkit_forward_stock * ratio * IGI_JUMP_UNIT);
     } else {
         *jump = (float)((double)toolkit_jump_stock * TOOLKIT_JUMP_SCALE);
-        *forward = toolkit_forward_stock;
+        *forward = (float)((double)toolkit_forward_stock * IGI_JUMP_UNIT);
     }
     toolkit_human_parameters_restore = 0;
     return 1;
@@ -97,7 +97,8 @@ void toolkit_cheat_capture_human_parameters(void)
     if (!g_mem)
         return;
     toolkit_speed_stock = toolkit_read_human_float(&_globalData_0056e1e8);
-    toolkit_forward_stock = toolkit_read_human_float(&_globalData_0056e1ec);
+    toolkit_forward_stock =
+        toolkit_read_human_float(&_globalData_0056e1ec) / (float)IGI_JUMP_UNIT;
     toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0) / (float)TOOLKIT_JUMP_SCALE;
     toolkit_human_parameters_captured = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
