@@ -34,7 +34,13 @@ FULL_LOG = """\
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
 [ 23.300] toolkit-menu: fps limit 60
-[ 23.310] toolkit-cheat: jump 1025
+[ 23.310] toolkit-cheat: weather rain
+[ 23.311] toolkit-menu: Weather: rain
+[ 23.350] toolkit-cheat: weather snow
+[ 23.351] toolkit-menu: Weather: snow
+[ 23.400] toolkit-cheat: weather rain
+[ 23.401] toolkit-menu: Weather: rain
+[ 23.450] toolkit-cheat: jump 1025
 [ 23.320] toolkit-cheat: speed 2.75
 [ 25.350] toolkit-overlay: published 4 lines
 [ 23.600] toolkit-menu: teleport X set
@@ -112,7 +118,11 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
     for marker in ("health on", "ammo on", "ammo off", "magz on", "anaconda on", "slow motion 50%",
-                   "fps limit 60", "toolkit-cheat: jump 1025", "toolkit-cheat: speed 2.75",
+                   "fps limit 60",
+                   "toolkit-cheat: weather rain",
+                   "toolkit-menu: Weather: rain",
+                   "toolkit-menu: Weather: snow",
+                   "toolkit-cheat: jump 1025", "toolkit-cheat: speed 2.75",
                    "toolkit-overlay: published 4 lines",
                    "toolkit-console: jump 70", "toolkit-console: speed 30",
                    'console history recall "frobnicate"',

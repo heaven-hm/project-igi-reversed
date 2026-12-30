@@ -60,6 +60,9 @@ uint8_t toolkit_capture_key_dik(void);
 
 /* Reset the runtime-facing state; called once after the config is loaded. */
 void toolkit_init(void);
+/* Exit teardown of every game object the toolkit created; called from the
+ * recovered shutdown native before the memory allocator walks its blocks. */
+void toolkit_shutdown(void);
 
 /* Observation hooks.  Both are cheap no-ops while the overlay is disabled. */
 void toolkit_overlay_note_player(uint32_t entity, const char *mode);

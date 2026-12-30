@@ -218,6 +218,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
         _key(plan, "left", wait=0.2)                  # Slow Motion strip: 100% -> 50%
     _focus_step(plan, "down", 1)                      # FPS Limit strip
     _key(plan, "right", wait=0.35)                    # FPS 30 -> 60
+    _focus_step(plan, "down", 1)                      # Weather strip (row 6)
+    _key(plan, "right", wait=0.45)                    # Off -> Rain
+    _key(plan, "right", wait=0.45)                    # Rain -> Snow
+    _key(plan, "left", wait=0.45)                     # Snow -> Rain
     _focus_step(plan, "down", 1)                      # Jump row
     _key(plan, "right", wait=0.35)                    # Jump step 1024 -> 1025
     _focus_step(plan, "down", 1)                      # Speed row
@@ -240,14 +244,17 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
 
     # Resume so the armed teleport and weapon grant are applied by the player
     # bodies, then reopen at the root and click the fixed rows: Reset All,
-    # the Debug Overlay toggle and the Console row.
-    _key(plan, "escape", wait=2.5)
+    # the Debug Overlay toggle and the Console row.  Weather owns root row 6,
+    # so every row below it moved down one.  A capture while the weather mode
+    # is still Rain shows the precipitation in the world.
+    _key(plan, "escape", wait=4.0)
+    _capture(plan)                                   # gameplay with Rain
     _key(plan, menu_key, wait=2.0)
-    x, y = row_click_point(15)
-    _click(plan, x, y)                                 # Reset All
     x, y = row_click_point(16)
-    _click(plan, x, y)                                 # Debug Overlay ON
+    _click(plan, x, y)                                 # Reset All
     x, y = row_click_point(17)
+    _click(plan, x, y)                                 # Debug Overlay ON
+    x, y = row_click_point(18)
     _click(plan, x, y)                                 # Console page
     _console_command(plan, toggle_key, CONSOLE_PAGE_COMMAND)
     _console_command(plan, toggle_key, JUMP_COMMAND)
@@ -264,10 +271,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 19);
-    # the Experimental page sits above it as row 18.
+    # Reopen through F8 and leave the menu with the Resume row (row 20);
+    # the Experimental page sits above it as row 19.
     _key(plan, menu_key, wait=2.0)
-    x, y = row_click_point(19)
+    x, y = row_click_point(20)
     _click(plan, x, y)                                 # Resume row
 
     # `~` opens the console directly for a second console command.
@@ -344,6 +351,10 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
         "fps_row": re.search(r"toolkit-menu: fps limit 60", log_text) is not None,
+        "weather_row": re.search(r"toolkit-menu: Weather: rain", log_text) is not None,
+        "weather_snow_row": re.search(r"toolkit-menu: Weather: snow", log_text) is not None,
+        "weather_mode_on": re.search(r"toolkit-cheat: weather rain", log_text) is not None,
+        "weather_snow_on": re.search(r"toolkit-cheat: weather snow", log_text) is not None,
         "jump_row_step": (re.search(r"toolkit-cheat: jump 1025$", log_text, re.M) is not None),
         "speed_row_step": (re.search(r"toolkit-cheat: speed 2\.75$", log_text, re.M) is not None),
         "console_frame_ok": re.search(

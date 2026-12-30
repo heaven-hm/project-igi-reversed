@@ -214,6 +214,18 @@ int main(void)
     check(toolkit_cheat_scale_ms(0u) == 0u, "zero stays zero");
     toolkit_cheat_slow(100);
 
+    /* Weather: the runtime owns the mode, the recovered rain bodies read it
+     * through igi_weather_mode(). */
+    check(toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_OFF, "weather off by default");
+    check(toolkit_cheat_weather(TOOLKIT_WEATHER_RAIN) == TOOLKIT_WEATHER_RAIN,
+          "weather selects rain");
+    check(strcmp(toolkit_cheat_weather_name(), "rain") == 0, "weather name is rain");
+    check(toolkit_cheat_weather(TOOLKIT_WEATHER_SNOW) == TOOLKIT_WEATHER_SNOW,
+          "weather selects snow");
+    check(strcmp(toolkit_cheat_weather_name(), "snow") == 0, "weather name is snow");
+    check(toolkit_cheat_weather(9) == TOOLKIT_WEATHER_OFF, "weather clamps to off");
+    check(strcmp(toolkit_cheat_weather_name(), "off") == 0, "weather name is off");
+
     /* Weapon grant is armed by the runtime and added by the HumanPlayer_Update
      * body through the recovered AmmoList_Add. */
     toolkit_cheat_weapon(3, 90);
@@ -295,17 +307,32 @@ int main(void)
               strstr(console_output, "speed 30") != NULL,
           "the console echoes the accepted values");
     check(toolkit_console_execute("health maybe") == -1, "bad toggle fails");
+    check(toolkit_console_execute("weather rain") == 0 &&
+              toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_RAIN,
+          "weather rain from the console");
+    check(toolkit_console_execute("weather snow") == 0 &&
+              toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_SNOW,
+          "weather snow from the console");
+    check(toolkit_console_execute("weather off") == 0 &&
+              toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_OFF,
+          "weather off from the console");
+    check(toolkit_console_execute("weather maybe") == -1, "bad weather fails");
     check(toolkit_console_execute("weapon 5 10") == 0 && toolkit_cheat_weapon_pending(), "weapon command arms");
     check(toolkit_console_execute("weapon x") == -1, "weapon needs a numeric id");
     check(toolkit_console_execute("status") == 0, "cheat status prints");
     check(toolkit_console_execute("slow 50") == 0 && toolkit_cheat_slow_percent() == 50,
           "slow motion set from the console");
+    check(toolkit_console_execute("weather rain") == 0 &&
+              toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_RAIN,
+          "weather armed before reset");
     check(toolkit_console_execute("reset") == 0 && toolkit_cheat_slow_percent() == 100 &&
               !toolkit_cheat_health_enabled() && !toolkit_cheat_ammo_enabled() &&
-              !toolkit_cheat_anaconda_enabled(),
+              !toolkit_cheat_anaconda_enabled() &&
+              toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_OFF,
           "reset restores every mod to stock");
     check(strstr(console_output,
-                 "status health=0 ammo=1 magz=0 anaconda=1 slow=100% teleport=0 weapon=1") != NULL,
+                 "status health=0 ammo=1 magz=0 anaconda=1 slow=100% teleport=0 weapon=1") != NULL &&
+              strstr(console_output, "weather=off") != NULL,
           "cheat status line");
 
     free(g_mem);

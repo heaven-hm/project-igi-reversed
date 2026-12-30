@@ -85,6 +85,7 @@ static uint32_t toolkit_menu_resource_nodes[64];
 static int toolkit_menu_resource_node_count;
 static int toolkit_menu_cleanup_pending;
 static void toolkit_menu_cleanup(uint32_t manager);
+static void toolkit_menu_discard_build(uint32_t manager);
 static int toolkit_menu_screen_ids_chosen;
 static int toolkit_menu_widget_ids_chosen;
 static int toolkit_menu_has_list(int screen_id);
@@ -856,10 +857,17 @@ static uint32_t toolkit_menu_task_new(uint32_t parent, int task_id, const char *
         if (!Task_FindById(task_id))
             Level_SetTaskId(task_id, (void *)(uintptr_t)task);
         uint32_t mapped = igi_guest_addr(Task_FindById(task_id));
-        if (mapped != task)
+        if (mapped != task) {
+            /* The level task id table is shared with the mission's own tasks.
+             * A widget whose id was taken is unreachable and would be orphaned
+             * by the next rebuild, so the build fails and the caller picks
+             * fresh ids instead of leaking a new screen set every frame. */
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                            "toolkit-menu: id %d is held by another task (%08X, wanted %08X)",
                            task_id, mapped, task);
+            Task_Delete((Task *)(uintptr_t)task);
+            return 0;
+        }
     }
     if (task && toolkit_menu_build_manager)
         Guest_MemoryWriteU32(task + TOOLKIT_MENU_TASK_MANAGER_OFFSET, toolkit_menu_build_manager);
@@ -1192,10 +1200,14 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         char up_script[64];
         int down_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
                               ? TOOLKIT_MENU_ACTION_FPS_DOWN
-                              : TOOLKIT_MENU_ACTION_SLOW_DOWN;
+                              : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
+                                    ? TOOLKIT_MENU_ACTION_WEATHER_DOWN
+                                    : TOOLKIT_MENU_ACTION_SLOW_DOWN;
         int up_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
                             ? TOOLKIT_MENU_ACTION_FPS_UP
-                            : TOOLKIT_MENU_ACTION_SLOW_UP;
+                            : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
+                                  ? TOOLKIT_MENU_ACTION_WEATHER_UP
+                                  : TOOLKIT_MENU_ACTION_SLOW_UP;
         snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)", down_action);
         snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)", up_action);
         uint32_t down = toolkit_menu_build_text(frame, "strip down", "rm strip left",
@@ -1238,8 +1250,8 @@ static int toolkit_menu_build_rows(uint32_t container, const ToolkitMenuScreen *
     return 1;
 }
 
-static void toolkit_menu_pick_screen_ids(void);
-static void toolkit_menu_pick_widget_ids(void);
+static int toolkit_menu_pick_screen_ids(void);
+static int toolkit_menu_pick_widget_ids(void);
 
 static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
 {
@@ -1284,10 +1296,10 @@ static uint32_t toolkit_menu_build_screen(const ToolkitMenuScreen *screen)
     return screen_task;
 }
 
-static void toolkit_menu_pick_screen_ids(void)
+static int toolkit_menu_pick_screen_ids(void)
 {
     if (toolkit_menu_screen_ids_chosen)
-        return;
+        return 1;
     int chosen[TOOLKIT_MENU_SCREEN_SLOTS] = { 0 };
     for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !chosen[0]; id++)
         if (!Task_FindById(id))
@@ -1309,16 +1321,21 @@ static void toolkit_menu_pick_screen_ids(void)
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                        "toolkit-menu: screen ids root %d overlay %d console %d experimental %d",
                        chosen[0], chosen[1], chosen[2], chosen[3]);
+        return 1;
     }
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                   "toolkit-menu: no free screen id left in %d..%d", TOOLKIT_MENU_SCREEN_ID_MIN,
+                   TOOLKIT_MENU_SCREEN_ID_MAX);
+    return 0;
 }
 
 /* Screen ids are chosen from a free range, but widgets need their own free
  * ids too: a row id that collides with a retail task maps our script lookups
  * to that other task. */
-static void toolkit_menu_pick_widget_ids(void)
+static int toolkit_menu_pick_widget_ids(void)
 {
     if (toolkit_menu_widget_ids_chosen)
-        return;
+        return 1;
     int next = TOOLKIT_MENU_WIDGET_ID_MIN;
     int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS];
     toolkit_menu_page_ids(screen_ids);
@@ -1331,12 +1348,13 @@ static void toolkit_menu_pick_widget_ids(void)
                 next++;
             if (next > TOOLKIT_MENU_WIDGET_ID_MAX) {
                 rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-menu: no free widget id left");
-                return;
+                return 0;
             }
             screen->rows[row_index].widget_id = next++;
         }
     }
     toolkit_menu_widget_ids_chosen = 1;
+    return 1;
 }
 
 static uint32_t toolkit_menu_register_string(uint32_t manager, const char *label)
@@ -1452,8 +1470,8 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         toolkit_menu_cleanup(stale_manager);
         toolkit_menu_reset_ids();
     }
-    toolkit_menu_pick_screen_ids();
-    toolkit_menu_pick_widget_ids();
+    if (!toolkit_menu_pick_screen_ids() || !toolkit_menu_pick_widget_ids())
+        return 0;
     if (toolkit_menu_bound_manager == manager && toolkit_menu_script_ready) {
         int ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
                        toolkit_menu_console_screen_id() };
@@ -1501,6 +1519,7 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         if (!built) {
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                            "toolkit-menu: screen %d could not be built", screen_id);
+            toolkit_menu_discard_build(manager);
             return 0;
         }
         toolkit_menu_screen_tasks[index] = built;
@@ -1509,8 +1528,7 @@ static int toolkit_menu_ensure_script(uint32_t manager)
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                        "toolkit-menu: screen task %d is not ours on manager %08X",
                        toolkit_menu_root_screen_id(), manager);
-        toolkit_menu_cleanup(manager);
-        toolkit_menu_reset_ids();
+        toolkit_menu_discard_build(manager);
         return 0;
     }
     toolkit_menu_bound_manager = manager;
@@ -1644,6 +1662,22 @@ static void toolkit_menu_refresh_toggle_widgets(int screen_id)
         uint32_t arguments[1] = { toggle };
         toolkit_menu_call_symbol("ToggleBox_Layout", 1, arguments);
     }
+}
+
+/* A failed build still owns the screens it created; the id table may not have
+ * bound them (the id was taken), so the by-id check in toolkit_menu_cleanup
+ * would leave them behind.  Delete them by the pointer this build created and
+ * release the manager's registered string nodes with the same close path. */
+static void toolkit_menu_discard_build(uint32_t manager)
+{
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
+        uint32_t task = toolkit_menu_screen_tasks[index];
+        if (task)
+            Task_Delete((Task *)(uintptr_t)task);
+        toolkit_menu_screen_tasks[index] = 0;
+    }
+    toolkit_menu_cleanup(manager);
+    toolkit_menu_reset_ids();
 }
 
 static void toolkit_menu_cleanup(uint32_t manager)
@@ -1984,6 +2018,8 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
         if (row_index >= 0 && page && page->rows[row_index].kind == TOOLKIT_MENU_ROW_STRIP) {
             if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_FPS)
                 toolkit_menu_step_fps(dik == 0xCBu ? -1 : 1);
+            else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_WEATHER)
+                toolkit_menu_step_weather(dik == 0xCBu ? -1 : 1);
             else
                 toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
                                                            : TOOLKIT_MENU_SLOW_STEP);
@@ -2203,6 +2239,11 @@ static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
     char display[TOOLKIT_MENU_STRIP_VALUE_CHARS];
     if (strip_id == TOOLKIT_MENU_STRIP_FPS)
         snprintf(display, sizeof(display), "%d", toolkit_menu_fps_limit());
+    else if (strip_id == TOOLKIT_MENU_STRIP_WEATHER)
+        snprintf(display, sizeof(display), "%s",
+                 toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_RAIN
+                     ? "Rain"
+                     : toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_SNOW ? "Snow" : "Off");
     else
         snprintf(display, sizeof(display), "%d%%", toolkit_cheat_slow_percent());
     if (strcmp(display, toolkit_menu_strip_shown[strip_id]) == 0)
@@ -2355,6 +2396,8 @@ static void toolkit_menu_dispatch_pointer_click(int screen_id)
         } else if (row->kind == TOOLKIT_MENU_ROW_STRIP) {
             if (row->identifier == TOOLKIT_MENU_STRIP_FPS)
                 toolkit_menu_step_fps(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
+            else if (row->identifier == TOOLKIT_MENU_STRIP_WEATHER)
+                toolkit_menu_step_weather(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
             else
                 toolkit_menu_step_slow_motion(x < screen->frame_x + screen->frame_width / 2
                                                   ? -TOOLKIT_MENU_SLOW_STEP
@@ -2501,8 +2544,12 @@ void toolkit_menu_tick(void)
                 toolkit_menu_leave(toolkit_menu_screen_of_manager(manager), 9);
             if (manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ||
                 (manager_state == 2u && ours) || manager_state == 2u) {
-                if (!toolkit_menu_ensure_script(manager))
+                if (!toolkit_menu_ensure_script(manager)) {
+                    toolkit_menu_pending_screen = 0;
+                    rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                                   "toolkit-menu: screen build failed; request dropped");
                     return;
+                }
                 int screen_id = toolkit_menu_resolve_screen_id(toolkit_menu_pending_screen);
                 toolkit_menu_pending_screen = 0;
                 ToolkitMenuScreen *opening = toolkit_menu_find_screen(screen_id);
@@ -2588,6 +2635,7 @@ void toolkit_menu_tick(void)
             toolkit_menu_sync_input_value(active, input_id);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_FPS);
+        toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_WEATHER);
         toolkit_menu_sync_weapon_choice(active);
     }
 #if defined(IGI_MODS_ADVANCED)
@@ -2639,4 +2687,34 @@ void toolkit_menu_tick(void)
     } else {
         toolkit_menu_refresh_widget = 0;
     }
+}
+
+void toolkit_shutdown(void)
+{
+    if (!toolkit_enabled() || !Guest_MemoryAvailable())
+        return;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit: exit teardown (%d overlay tasks)",
+                   toolkit_overlay_task_count);
+    for (int index = 0; index < toolkit_overlay_task_count; index++) {
+        uint32_t task = toolkit_overlay_tasks[index];
+        if (task)
+            toolkit_menu_call_symbol("Task_Delete", 1, &task);
+        toolkit_overlay_tasks[index] = 0u;
+    }
+    toolkit_overlay_task_count = 0;
+    uint32_t manager = toolkit_menu_bound_manager ? toolkit_menu_bound_manager
+                                                  : toolkit_menu_live_manager();
+    if (manager)
+        toolkit_menu_cleanup(manager);
+    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS];
+    toolkit_menu_page_ids(screen_ids);
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
+        uint32_t task = toolkit_menu_screen_tasks[index];
+        if (task && toolkit_menu_task_by_id(screen_ids[index]) == task)
+            Task_Delete((Task *)(uintptr_t)task);
+        toolkit_menu_screen_tasks[index] = 0;
+    }
+    toolkit_menu_pending_screen = 0;
+    toolkit_menu_pending_close = 0;
+    toolkit_menu_reset_ids();
 }

@@ -109,6 +109,18 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
     return 0;
 }
 
+uint32_t scratch_strdup_permanent(const char *text)
+{
+    (void)text;
+    return 0;
+}
+
+uint32_t src_symbol_address(const char *function_name)
+{
+    (void)function_name;
+    return 0;
+}
+
 void AmmoList_Add(AmmoList *ammo_list, int weapon_id, int amount)
 {
     (void)ammo_list; (void)weapon_id; (void)amount;
@@ -168,11 +180,12 @@ int main(void)
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
         "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
-        "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y", "Teleport Z",
+        "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
+        "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Experimental", "Resume"
     };
-    for (int index = 0; index < 20; index++) {
+    for (int index = 0; index < 21; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);

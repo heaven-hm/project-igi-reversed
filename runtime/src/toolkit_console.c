@@ -201,8 +201,8 @@ static void toolkit_console_help(void)
                    "warn <text> | error <text> | spawn (stub) | help (h ?)");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: health on|off | ammo on|off | magz on|off | anaconda on|off | "
-                   "slow <percent> | fps 30|60|120|240 | debug on|off | jump <value>|off | "
-                   "speed <value>|off");
+                   "weather off|rain|snow | slow <percent> | fps 30|60|120|240 | debug on|off | "
+                   "jump <value>|off | speed <value>|off");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status | reset | teleport <x> <y> <z> | "
                    "weapon <id|name> [amount] | add weapon <name> [amount]");
@@ -338,12 +338,13 @@ static int toolkit_console_state(void)
 {
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
-                   "slow=%d%% teleport=%d weapon=%d jump=%g speed=%g state=%d",
+                   "slow=%d%% teleport=%d weapon=%d jump=%g speed=%g state=%d weather=%s",
                    toolkit_cheat_health_enabled(), toolkit_cheat_ammo_enabled(),
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
                    toolkit_cheat_weapon_pending(), toolkit_cheat_jump_value(),
-                   toolkit_cheat_speed_value(), toolkit_state_enabled());
+                   toolkit_cheat_speed_value(), toolkit_state_enabled(),
+                   toolkit_cheat_weather_name());
     return 0;
 }
 
@@ -596,6 +597,25 @@ int toolkit_console_execute(const char *line)
                                           toolkit_cheat_anaconda_enabled);
     if (toolkit_console_ieq(command, "slow"))
         return toolkit_console_slow(token_count, tokens);
+    if (toolkit_console_ieq(command, "weather")) {
+        int mode = -1;
+        if (token_count == 2) {
+            if (toolkit_console_ieq(tokens[1], "off"))
+                mode = TOOLKIT_WEATHER_OFF;
+            else if (toolkit_console_ieq(tokens[1], "rain"))
+                mode = TOOLKIT_WEATHER_RAIN;
+            else if (toolkit_console_ieq(tokens[1], "snow"))
+                mode = TOOLKIT_WEATHER_SNOW;
+        }
+        if (mode < 0) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weather needs off, rain or snow");
+            return -1;
+        }
+        toolkit_cheat_weather(mode);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: weather %s",
+                             toolkit_cheat_weather_name());
+        return 0;
+    }
     if (toolkit_console_ieq(command, "jump"))
         return toolkit_console_human_parameter(token_count, tokens, "jump", 1);
     if (toolkit_console_ieq(command, "speed"))

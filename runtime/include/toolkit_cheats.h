@@ -21,6 +21,13 @@
 /* Slow motion below 25% rounds the 1 ms tick away and freezes the game clock. */
 #define TOOLKIT_CHEAT_SLOW_MIN 1
 
+/* Weather selection: the default leaves the recovered rain path unchanged, and
+ * the two active modes drive the recovered RainEffect natives through the
+ * igi_weather_mode() gate in src/igi.h. */
+#define TOOLKIT_WEATHER_OFF 0
+#define TOOLKIT_WEATHER_RAIN 1
+#define TOOLKIT_WEATHER_SNOW 2
+
 /* Forget every cheat state (console reset). */
 void toolkit_cheats_reset(void);
 /* Per-frame effect application for the observed player entity. */
@@ -37,6 +44,14 @@ int toolkit_cheat_anaconda_enabled(void);
 /* Arms a teleport; applied to the player on the next observed frame. */
 int toolkit_cheat_teleport(double x, double y, double z);
 int toolkit_cheat_teleport_pending(void);
+/* Weather mode (TOOLKIT_WEATHER_*).  The runtime owns the RainEffect task
+ * lifecycle; the falling flag, the effect defaults and the draw enable stay in
+ * the recovered bodies through igi_weather_mode(). */
+int toolkit_cheat_weather(int mode);
+int toolkit_cheat_weather_mode(void);
+const char *toolkit_cheat_weather_name(void);
+/* Per-frame: keep the level's RainEffect task in step with the weather mode. */
+void toolkit_weather_tick(void);
 /* Consume an armed target (world units); 1 when one was pending. */
 int toolkit_cheat_teleport_take(double *x, double *y, double *z);
 /* Report a teleport the player body applied (world units). */

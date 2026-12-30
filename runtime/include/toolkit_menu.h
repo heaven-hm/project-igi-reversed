@@ -35,7 +35,7 @@
 #define TOOLKIT_MENU_MAX_SCREENS 4
 #define TOOLKIT_MENU_SCREEN_SLOTS 4
 #endif
-#define TOOLKIT_MENU_MAX_ROWS 20
+#define TOOLKIT_MENU_MAX_ROWS 24
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
 /* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
@@ -115,6 +115,15 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_ACTION_PLAYER_COLLISION_OFF (TOOLKIT_MENU_ACTION_PLAYER_COLLISION_ON + 1)
 #endif
 
+/* Weather strip arrows: cycle Off -> Rain -> Snow.  The action sits above the
+ * edition-only actions so it keeps one value in both editions. */
+#if defined(IGI_MODS_ADVANCED)
+#define TOOLKIT_MENU_ACTION_WEATHER_DOWN (TOOLKIT_MENU_ACTION_PLAYER_COLLISION_OFF + 1)
+#else
+#define TOOLKIT_MENU_ACTION_WEATHER_DOWN (TOOLKIT_MENU_ACTION_LOAD_STATE + 1)
+#endif
+#define TOOLKIT_MENU_ACTION_WEATHER_UP (TOOLKIT_MENU_ACTION_WEATHER_DOWN + 1)
+
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25
 /* One click of the Slow Motion strip's arrow buttons. */
@@ -154,7 +163,8 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 /* Numeric strips: a label, a '<' and '>' button and the current value. */
 #define TOOLKIT_MENU_STRIP_SLOW 0
 #define TOOLKIT_MENU_STRIP_FPS 1
-#define TOOLKIT_MENU_STRIP_COUNT 2
+#define TOOLKIT_MENU_STRIP_WEATHER 2
+#define TOOLKIT_MENU_STRIP_COUNT 3
 #define TOOLKIT_MENU_FPS_DEFAULT 30
 
 typedef enum ToolkitMenuRowKind {
@@ -255,6 +265,8 @@ int toolkit_menu_cycle_slow_motion(void);
 int toolkit_menu_set_slow_percent(int percent);
 /* Move the Slow Motion strip by delta percent, clamped to 1..100. */
 int toolkit_menu_step_slow_motion(int delta);
+/* Cycle the Weather strip (Off -> Rain -> Snow) one step in `direction`. */
+int toolkit_menu_step_weather(int direction);
 /* Jump / Speed InputBox rows (TOOLKIT_MENU_INPUT_JUMP / _SPEED): set a
  * literal value or "off" to restore stock, and step the literal value. */
 int toolkit_menu_set_mod_value_text(int input_id, const char *text);
@@ -301,6 +313,10 @@ void toolkit_menu_set_overlay_mode(int mode);
 /* Frame boundary hook (PeekMessageA): services the pending open/close request
  * and refreshes the dynamic lists while a page is visible. */
 void toolkit_menu_tick(void);
+/* Exit teardown: delete the menu screens, the registered string nodes and the
+ * overlay's status-message tasks through the game's own delete natives, so the
+ * memory allocator does not report them as leaked at shutdown. */
+void toolkit_menu_shutdown(void);
 /* Open / close through the game's MenuManager natives. */
 int toolkit_menu_request(int screen_id);
 int toolkit_menu_leave(int return_screen_id, int reason);
