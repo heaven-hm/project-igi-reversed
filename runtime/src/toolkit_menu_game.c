@@ -15,6 +15,9 @@
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
 #include "runtime.h"
+#if defined(IGI_MODS_ADVANCED)
+#include "toolkit_menu_weapons.h"
+#endif
 #include "../../src/menu/menu.h"
 #include "../../src/qtask/qtask.h"
 #include "../../src/script/script.h"
@@ -89,6 +92,20 @@ static void toolkit_menu_refresh_lists(int screen_id, int include_static);
 static void toolkit_menu_set_input_text(int screen_id, int input_id, const char *text);
 
 extern uint32_t win32_tick_count(void);
+
+/* Every Reversed Mods page id, in the slot order toolkit_menu_screen_index
+ * uses.  The advanced edition adds the Weapons and Player Controls pages. */
+static void toolkit_menu_page_ids(int *ids)
+{
+    ids[0] = toolkit_menu_root_screen_id();
+    ids[1] = toolkit_menu_overlay_screen_id();
+    ids[2] = toolkit_menu_console_screen_id();
+    ids[3] = toolkit_menu_experimental_screen_id();
+#if defined(IGI_MODS_ADVANCED)
+    ids[4] = toolkit_menu_weapons_screen_id();
+    ids[5] = toolkit_menu_player_screen_id();
+#endif
+}
 
 
 static uint32_t toolkit_menu_guest_string_alloc(const char *text)
@@ -274,11 +291,14 @@ int toolkit_menu_request(int screen_id)
 /* 1 when the screen is one of the Reversed Mods pages, not a retail screen. */
 static int toolkit_menu_is_our_screen(int screen_id)
 {
-    return screen_id > 0 &&
-           (screen_id == toolkit_menu_root_screen_id() ||
-            screen_id == toolkit_menu_overlay_screen_id() ||
-            screen_id == toolkit_menu_console_screen_id() ||
-            screen_id == toolkit_menu_experimental_screen_id());
+    if (screen_id <= 0)
+        return 0;
+    int page_ids[TOOLKIT_MENU_SCREEN_SLOTS];
+    toolkit_menu_page_ids(page_ids);
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++)
+        if (page_ids[index] == screen_id)
+            return 1;
+    return 0;
 }
 
 /* The pending request is set before the free screen ids are chosen, so a
@@ -287,14 +307,11 @@ static int toolkit_menu_resolve_screen_id(int screen_id)
 {
     if (toolkit_menu_is_our_screen(screen_id))
         return screen_id;
-    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN)
-        return toolkit_menu_root_screen_id();
-    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 1)
-        return toolkit_menu_overlay_screen_id();
-    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 2)
-        return toolkit_menu_console_screen_id();
-    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 3)
-        return toolkit_menu_experimental_screen_id();
+    int page_ids[TOOLKIT_MENU_SCREEN_SLOTS];
+    toolkit_menu_page_ids(page_ids);
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++)
+        if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + index)
+            return page_ids[index];
     return screen_id;
 }
 
@@ -504,8 +521,9 @@ static void toolkit_menu_script_focus_input(Ctx *context)
     uint32_t out, data, args;
     toolkit_menu_prolog(context, &out, &data, &args);
     int input_id = toolkit_menu_script_arg_int(args, 0);
-    int screen_id = input_id == TOOLKIT_MENU_INPUT_CONSOLE ? toolkit_menu_console_screen_id()
-                                                           : toolkit_menu_root_screen_id();
+    int screen_id = toolkit_menu_input_screen(input_id);
+    if (!screen_id)
+        screen_id = toolkit_menu_root_screen_id();
     toolkit_menu_focus_input(screen_id, input_id);
     toolkit_menu_epilog(context, out, 1);
 }
@@ -584,8 +602,9 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     int input_id = toolkit_menu_script_arg_int(args, 0);
     char line[TOOLKIT_CONSOLE_INPUT_CHARS];
     toolkit_menu_script_arg_string(args, 1, line, sizeof(line));
-    int screen_id = input_id == TOOLKIT_MENU_INPUT_CONSOLE ? toolkit_menu_console_screen_id()
-                                                           : toolkit_menu_root_screen_id();
+    int screen_id = toolkit_menu_input_screen(input_id);
+    if (!screen_id)
+        screen_id = toolkit_menu_root_screen_id();
     char row_text[TOOLKIT_CONSOLE_INPUT_CHARS] = { 0 };
     if (toolkit_menu_input_text(screen_id, input_id, row_text, sizeof(row_text)) && row_text[0])
         snprintf(line, sizeof(line), "%s", row_text);
@@ -619,6 +638,19 @@ static void toolkit_menu_script_submit_input(Ctx *context)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: %s %s",
                            input_id == TOOLKIT_MENU_INPUT_JUMP ? "jump" : "speed", display);
         }
+#if defined(IGI_MODS_ADVANCED)
+    } else if (input_id == TOOLKIT_MENU_INPUT_WEAPONS_AMMO) {
+        int amount = toolkit_menu_parse_ammo_amount(line);
+        if (amount > 0) {
+            toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), amount);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: weapons ammo %d", amount);
+            result = 1;
+        }
+    } else if (input_id >= TOOLKIT_MENU_INPUT_MOVE_SPEED &&
+               input_id <= TOOLKIT_MENU_INPUT_FENCE_DAMAGE) {
+        result = toolkit_menu_set_player_param_text(input_id - TOOLKIT_MENU_INPUT_MOVE_SPEED,
+                                                    line);
+#endif
     }
     toolkit_menu_epilog(context, out, result);
 }
@@ -1041,6 +1073,12 @@ static int toolkit_menu_screen_index(int screen_id)
         return 2;
     if (screen_id == toolkit_menu_experimental_screen_id())
         return 3;
+#if defined(IGI_MODS_ADVANCED)
+    if (screen_id == toolkit_menu_weapons_screen_id())
+        return 4;
+    if (screen_id == toolkit_menu_player_screen_id())
+        return 5;
+#endif
     return -1;
 }
 
@@ -1250,29 +1288,27 @@ static void toolkit_menu_pick_screen_ids(void)
 {
     if (toolkit_menu_screen_ids_chosen)
         return;
-    int root = 0, overlay = 0, console = 0, experimental = 0;
-    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !root; id++)
+    int chosen[TOOLKIT_MENU_SCREEN_SLOTS] = { 0 };
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !chosen[0]; id++)
         if (!Task_FindById(id))
-            root = id;
-    for (int id = TOOLKIT_MENU_SCREEN_ID_MAX; id >= TOOLKIT_MENU_SCREEN_ID_MIN; id--) {
-        if (id == root || Task_FindById(id))
+            chosen[0] = id;
+    int filled = 1;
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MAX;
+         id >= TOOLKIT_MENU_SCREEN_ID_MIN && filled < TOOLKIT_MENU_SCREEN_SLOTS; id--) {
+        if (id == chosen[0] || Task_FindById(id))
             continue;
-        if (!overlay)
-            overlay = id;
-        else if (!console)
-            console = id;
-        else {
-            experimental = id;
-            break;
-        }
+        chosen[filled++] = id;
     }
-    if (root && overlay && console && experimental) {
-        toolkit_menu_set_screen_ids(root, overlay, console);
-        toolkit_menu_set_experimental_screen_id(experimental);
+    if (chosen[0] && filled == TOOLKIT_MENU_SCREEN_SLOTS) {
+        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
+        toolkit_menu_set_experimental_screen_id(chosen[3]);
+#if defined(IGI_MODS_ADVANCED)
+        toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
+#endif
         toolkit_menu_screen_ids_chosen = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                        "toolkit-menu: screen ids root %d overlay %d console %d experimental %d",
-                       root, overlay, console, experimental);
+                       chosen[0], chosen[1], chosen[2], chosen[3]);
     }
 }
 
@@ -1284,10 +1320,8 @@ static void toolkit_menu_pick_widget_ids(void)
     if (toolkit_menu_widget_ids_chosen)
         return;
     int next = TOOLKIT_MENU_WIDGET_ID_MIN;
-    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
-        toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
-    };
+    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS];
+    toolkit_menu_page_ids(screen_ids);
     for (int screen_index = 0; screen_index < TOOLKIT_MENU_SCREEN_SLOTS; screen_index++) {
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[screen_index]);
         if (!screen)
@@ -1442,10 +1476,8 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     toolkit_menu_expression_used = 0;
     toolkit_menu_build_manager = manager;
     toolkit_menu_resource_node_count = 0;
-    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
-        toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
-    };
+    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS];
+    toolkit_menu_page_ids(screen_ids);
     for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[index]);
         if (screen)
@@ -1574,6 +1606,22 @@ void toolkit_menu_refresh_weapon_ammo(void)
         toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), amount);
 }
 
+#if defined(IGI_MODS_ADVANCED)
+/* Fill the Player Controls boxes from the live HumanPlayer parameters the
+ * first time the page opens; once the owner typed a value the boxes hold the
+ * owner's numbers, so re-opening never overwrites them. */
+static void toolkit_menu_prefill_player_inputs(void)
+{
+    toolkit_menu_weapons_capture();
+    for (int param = 0; param < TOOLKIT_WEAPONS_PARAM_COUNT; param++) {
+        char text[32];
+        snprintf(text, sizeof(text), "%.0f", toolkit_menu_weapons_player_display(param));
+        toolkit_menu_set_input_text(toolkit_menu_player_screen_id(),
+                                    TOOLKIT_MENU_INPUT_MOVE_SPEED + param, text);
+    }
+}
+#endif
+
 
 static void toolkit_menu_refresh_toggle_widgets(int screen_id)
 {
@@ -1604,10 +1652,8 @@ static void toolkit_menu_cleanup(uint32_t manager)
         return;
     uint32_t live_manager = toolkit_menu_live_manager();
     int manager_live = live_manager && live_manager == manager;
-    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
-        toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
-    };
+    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS];
+    toolkit_menu_page_ids(screen_ids);
     /* Delete our own screen tasks only after the manager is idle.  The old
      * copies kept their widget ids forever, so a reopen collided with the
      * stale tasks and a level change could draw a freed screen. */
@@ -2317,7 +2363,12 @@ static void toolkit_menu_service_pointer_click(int active, uint32_t active_state
         return;
     if (active != toolkit_menu_root_screen_id() &&
         active != toolkit_menu_overlay_screen_id() &&
-        active != toolkit_menu_console_screen_id())
+        active != toolkit_menu_console_screen_id()
+#if defined(IGI_MODS_ADVANCED)
+        && active != toolkit_menu_weapons_screen_id() &&
+        active != toolkit_menu_player_screen_id()
+#endif
+    )
         return;
     if (toolkit_menu_input_editing(active))
         return;
@@ -2403,6 +2454,9 @@ void toolkit_menu_tick(void)
         return;
     if (!toolkit_menu_weapon_list_loaded)
         toolkit_menu_resolve_weapon_list();
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_menu_weapons_tick();
+#endif
     toolkit_overlay_service();
     if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
@@ -2523,6 +2577,23 @@ void toolkit_menu_tick(void)
         toolkit_menu_sync_weapon_choice(active);
         toolkit_menu_sync_mod_value_inputs(active);
     }
+#if defined(IGI_MODS_ADVANCED)
+    if (active == toolkit_menu_weapons_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
+        toolkit_menu_sync_input_value(active, TOOLKIT_MENU_INPUT_WEAPONS_AMMO);
+        toolkit_menu_sync_weapon_choice(active);
+    }
+    if (active == toolkit_menu_player_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
+        if (active != toolkit_menu_prefill_screen) {
+            toolkit_menu_prefill_player_inputs();
+            toolkit_menu_prefill_screen = active;
+        }
+        for (int input_id = TOOLKIT_MENU_INPUT_MOVE_SPEED;
+             input_id <= TOOLKIT_MENU_INPUT_FENCE_DAMAGE; input_id++)
+            toolkit_menu_sync_input_value(active, input_id);
+    }
+#endif
     if (active == toolkit_menu_console_screen_id() &&
         TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state) &&
         active != toolkit_menu_last_screen) {
@@ -2539,7 +2610,11 @@ void toolkit_menu_tick(void)
         toolkit_menu_last_screen = active;
     if (ours_active && TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
         toolkit_menu_apply_layout(active);
-        if (active == toolkit_menu_root_screen_id())
+        int toggle_page = active == toolkit_menu_root_screen_id();
+#if defined(IGI_MODS_ADVANCED)
+        toggle_page = toggle_page || active == toolkit_menu_weapons_screen_id();
+#endif
+        if (toggle_page)
             toolkit_menu_refresh_toggle_widgets(active);
         if (toolkit_menu_has_list(active)) {
             toolkit_menu_update_frame_rate();

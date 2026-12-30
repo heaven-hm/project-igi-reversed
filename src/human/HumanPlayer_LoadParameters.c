@@ -20,9 +20,9 @@ void HumanPlayer_LoadParameters(void)
   rt_native_method_enter(0x004137A0u, "HumanPlayer_LoadParameters", 0u);
   int32_t intValue1;
 
-  intValue1 = Script_Load((uintptr_t)(((const char *)igi_ptr((uintptr_t)((string_LOCAL_humanplayer_humanplayer_qs_00539188))))));
+  intValue1 = Script_Load(((const char *)igi_ptr((uintptr_t)((string_LOCAL_humanplayer_humanplayer_qs_00539188)))));
   if (intValue1 != 0) {
-    Script_Run((uintptr_t)(((Script *)igi_ptr((uintptr_t)((intValue1))))));
+    Script_Run(((Script *)igi_ptr((uintptr_t)((intValue1)))));
     Script_Free(((Script *)igi_ptr((uintptr_t)((intValue1)))));
     /* Reversed Mods: the script just filled the HumanPlayer parameters, so
      * capture their stock values and apply any Jump/Speed override. */

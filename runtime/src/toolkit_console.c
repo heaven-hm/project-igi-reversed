@@ -5,6 +5,9 @@
 #include "toolkit_menu.h"
 #include "toolkit_state.h"
 #include "runtime.h"
+#if defined(IGI_MODS_ADVANCED)
+#include "toolkit_menu_weapons.h"
+#endif
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -202,6 +205,12 @@ static void toolkit_console_help(void)
                    "debug on|off | reset | status | teleport <x> <y> <z> | "
                    "add weapon <name> [amount] | weapon <id|name> [amount] | "
                    "warn <text> | error <text> | spawn (stub) | help");
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_console_note(RT_LOG_INFO,
+                   "toolkit-console: player move|jump|height|air|damage|fence <value> | "
+                   "status | snap | collision on|off | resetdamage | reload | reset | "
+                   "save | read | weapons info|cycle|stopanim|drawanim|equipall|events");
+#endif
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -593,6 +602,9 @@ int toolkit_console_execute(const char *line)
         return toolkit_console_state();
     if (toolkit_console_ieq(command, "reset")) {
         toolkit_cheats_reset();
+#if defined(IGI_MODS_ADVANCED)
+        toolkit_menu_weapons_reset();
+#endif
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: all mods reset to stock");
         return 0;
     }
@@ -627,6 +639,14 @@ int toolkit_console_execute(const char *line)
         }
         return toolkit_console_weapon_command(token_count - 2, tokens + 2);
     }
+#if defined(IGI_MODS_ADVANCED)
+    {
+        int handled = 0;
+        int result = toolkit_menu_weapons_console_command(command, token_count, tokens, &handled);
+        if (handled)
+            return result;
+    }
+#endif
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;
 }

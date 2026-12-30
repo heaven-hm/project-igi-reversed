@@ -150,6 +150,19 @@ target_include_directories(igi1 PRIVATE runtime/include shim/include "${GEN_DIR}
 target_compile_options(igi1 PRIVATE -Wall -Wextra ${IGI_COMMON_FLAGS})
 target_compile_definitions(igi1 PRIVATE IGI_PORT_VERSION="${IGI_PORT_VERSION}")
 
+# Reversed Mods editions: the basic build (default) ships the current page set
+# and is packaged as igi1-mods; -DIGI_MODS_ADVANCED=1 defines
+# IGI_MODS_ADVANCED and compiles in the Weapons and Player Controls pages and
+# their console commands for the igi1-mods-advanced package.
+option(IGI_MODS_ADVANCED
+    "Build the Reversed Mods advanced edition (Weapons + Player Controls pages)" OFF)
+if(IGI_MODS_ADVANCED)
+    target_compile_definitions(igi1 PRIVATE IGI_MODS_ADVANCED=1)
+    message(STATUS "Reversed Mods edition: advanced (Weapons + Player Controls pages included)")
+else()
+    message(STATUS "Reversed Mods edition: basic")
+endif()
+
 option(IGI_PROFILE "Build with the sampling profiler" OFF)
 if(IGI_PROFILE)
     target_compile_definitions(igi_recomp PUBLIC IGI_PROFILE)

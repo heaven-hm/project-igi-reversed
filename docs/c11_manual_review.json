@@ -27327,6 +27327,29 @@
    "source_inspected": true,
    "test_node": "tests/native/test_Graph_ParamsChanged.py::test_Graph_ParamsChanged_clears_world_pos_when_type_is_not_the_base",
    "test_result": "dedicated differential cases against the US retail oracle at this head"
+  },
+  "Weapon_GetAmmo": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_Weapon_GetAmmo.py seeds a task at 0x00B35400 with its 16-bit type at +0x1c, an output slot at 0x00B35500, the get-ammo event id at 0x00A76C10, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type pointing at AppContext_SethWnd. Two cases change the event id and the task type.",
+   "limitations": [
+    "the handler's second argument (the output pointer) is not compared; the recorder observes only the task pointer"
+   ],
+   "notes": "The body replaces the decompiler CodePointer table call with igi_guest_code_pointer() + igi_call_guest(); the dispatch index is (event & 0xff)*0x180 + word[task+0x1c] as retail computes it (sub eax,eax / lea ecx,[eax+eax*2] / shl ecx,7).",
+   "observables": [
+    "eax vs retail",
+    "handler table entry dispatched with (task, output) - AppContext_SethWnd records the task at 0x005C8BC4",
+    "watched recorder global 0x005C8BC4 equals the task on both sides"
+   ],
+   "oracle_provenance": "004f23d0 mov eax, dword ptr [0xa76c10]; 004f23d5 xor edx, edx; 004f23d7 and eax, 0xff; 004f23dc lea ecx, [eax + eax*2]; 004f23df mov eax, dword ptr [esp + 4]; 004f23e3 shl ecx, 7; 004f23e6 mov dx, word ptr [eax + 0x1c]; 004f23ea add ecx, edx; 004f23ec mov edx, dword ptr [esp + 8]; 004f23f0 push edx; 004f23f1 push eax; 004f23f2 call dword ptr [ecx*4 + 0xa96ae0]; 004f23f9 add esp, 8; 004f23fc ret",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-30",
+   "reviewer": "Particle-1 (AI agent, Capy)",
+   "side_effects": [
+    "calls the 0x00A96AE0 handler slot for the task type with (task, output)"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler",
+   "test_result": "2 cases pass against the US retail Unicorn oracle at this head"
   }
  },
  "reviewed_at": "2026-12-25",
