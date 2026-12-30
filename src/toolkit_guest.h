@@ -59,6 +59,31 @@ int Guest_HumanWeaponSlots(uint32_t human, int32_t *weapon_ids, int32_t *loaded,
 int Guest_HumanInstallWeapon(uint32_t human, int slot, uint32_t weapon, int32_t loaded);
 int Guest_MissionId(void);
 
+/* Per-human state block for enemies (the same Human fields the player uses):
+ * position +0x20..+0x30, damage/max +0x254/+0x258, state +0x2fc, dead state
+ * +0x33c, crouch +0x33d, team +0xfc and the dead flag +0xcf5. */
+typedef struct GuestHumanState {
+    double x, y, z;
+    float damage, max_damage;
+    int32_t state, dead, dead_state, crouching, team;
+} GuestHumanState;
+
+typedef struct GuestWeaponState {
+    int32_t present;
+    int32_t weapon_id;
+    int32_t ammo_type;
+    int32_t loaded;
+    int32_t fire_timer;
+    int32_t burst_count;
+    int32_t fire_flag;
+    float fire_anim;
+} GuestWeaponState;
+
+int Guest_HumanStateRead(uint32_t human, GuestHumanState *out);
+int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in);
+int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out);
+int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState *in);
+
 /* Menu manager state and screen fields the bridge switches between pages. */
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);
 int Guest_MenuManagerSetScreenState(uint32_t manager, uint32_t screen, uint32_t state);
