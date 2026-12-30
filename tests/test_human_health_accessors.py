@@ -65,8 +65,9 @@ int main(void)
               damage == 123.5f && max_damage == 1.0f,
           "getter returns the damage accumulator and the maximum");
 
+    float stored_maximum = 1.0f;
     check(Human_SetHealth(human, 0.25f, 0.0f), "setter accepts a zero maximum");
-    check(memcmp(g_mem + human_address + 0x258u, &max_damage, 4u) != 0,
+    check(memcmp(g_mem + human_address + 0x258u, &stored_maximum, 4u) == 0,
           "the previous maximum is still stored after a zero maximum write");
     damage = 0.0f;
     max_damage = 0.0f;

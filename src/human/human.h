@@ -698,22 +698,22 @@ void Soldier_UseEnter(HumanSM * humanStateMachine, Human * human2);
  * they are not recovered retail natives and carry no retail address. */
 static inline int Human_GetHealth(Human * human, float * damage, float * max_damage)
 {
-  uint32_t address = igi_guest_addr((const void *)igi_ptr((uintptr_t)human));
-  if (address == 0u || damage == NULL || max_damage == NULL)
+  uint8_t * base = (uint8_t *)igi_ptr((uintptr_t)human);
+  if (base == NULL || damage == NULL || max_damage == NULL)
     return 0;
-  *damage = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(address + 0x254u))));
-  *max_damage = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(address + 0x258u))));
+  *damage = igi_bits_float(*(uint32_t *)(base + 0x254u));
+  *max_damage = igi_bits_float(*(uint32_t *)(base + 0x258u));
   return 1;
 }
 
 static inline int Human_SetHealth(Human * human, float damage, float max_damage)
 {
-  uint32_t address = igi_guest_addr((const void *)igi_ptr((uintptr_t)human));
-  if (address == 0u)
+  uint8_t * base = (uint8_t *)igi_ptr((uintptr_t)human);
+  if (base == NULL)
     return 0;
-  *((uint32_t *)igi_ptr((uintptr_t)(address + 0x254u))) = igi_float_bits(damage);
+  *(uint32_t *)(base + 0x254u) = igi_float_bits(damage);
   if (max_damage > 0.0f)
-    *((uint32_t *)igi_ptr((uintptr_t)(address + 0x258u))) = igi_float_bits(max_damage);
+    *(uint32_t *)(base + 0x258u) = igi_float_bits(max_damage);
   return 1;
 }
 
