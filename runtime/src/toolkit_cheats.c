@@ -23,19 +23,22 @@ static int toolkit_slow_percent = 100;
  * recovered RainEffect_Init registers and RainEffect_Run ticks.  The task is
  * built through the recovered Task_NewHead native (the same way the menu bridge
  * builds its screens), its parameter fields follow RainEffect_Create, and the
- * Changed event builds the Rain object through RainEffect_Changed. */
+ * Changed event builds the Rain object through RainEffect_Changed.  The task
+ * and its embedded VarString stay owned by the level: the weather only drives
+ * the falling flag and the draw enable, never deletes the task or writes the
+ * VarString, so the engine's own RainEffect_Delete tears down a clean object. */
 static int toolkit_weather_mode;
 static uint32_t toolkit_weather_task;
 static uint32_t toolkit_weather_level;
 static int toolkit_weather_applied_rain = -1;
+static int toolkit_weather_running;
 
 #define TOOLKIT_WEATHER_FIELD_IS_RAIN 0x24u
 #define TOOLKIT_WEATHER_FIELD_START 0x28u
 #define TOOLKIT_WEATHER_FIELD_END 0x2Cu
 #define TOOLKIT_WEATHER_FIELD_ALPHA 0x30u
 #define TOOLKIT_WEATHER_FIELD_ALPHA_LAST 0x34u
-#define TOOLKIT_WEATHER_FIELD_ACTIVE 0x38u
-#define TOOLKIT_WEATHER_TASK_TYPE_OFFSET 0x1Cu
+#define TOOLKIT_WEATHER_FIELD_RAIN 0x20u
 
 static int toolkit_weapon_armed;
 static int toolkit_weapon_id;
@@ -399,19 +402,33 @@ static uint32_t toolkit_weather_create(uint16_t type, uint32_t level)
     if (!task)
         return 0u;
     /* The defaults RainEffect_Create hands a new effect: traceline start 50 and
-     * end 20 (world units), rain alpha 0.3125.  The Is Active VarString is a
-     * constant 1 so RainEffect_Run keeps the falling flag requested; the mode
-     * itself is enforced by the igi_weather_mode() gate in Rain_SetFalling. */
+     * end 20 (world units), rain alpha 0.3125.  Its Is Active VarString is left
+     * exactly as RainEffect_Create initialised it (an empty VarString the level
+     * owns); the falling flag comes from the weather tick through
+     * Rain_SetFalling instead of an expression, and the mode is enforced by the
+     * igi_weather_mode() gate in Rain_SetFalling. */
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_START, 0x42480000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_END, 0x41A00000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA, 0x3EA00000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA_LAST, 0x3EA00000u);
-    uint32_t expression = scratch_strdup_permanent("1");
-    if (expression)
-        Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ACTIVE, expression);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-weather: RainEffect task %08X created", task);
     return task;
+}
+
+static void toolkit_weather_set_falling(uint32_t task, int falling)
+{
+    uint32_t rain = 0u;
+    if (!Guest_MemoryReadU32(task + TOOLKIT_WEATHER_FIELD_RAIN, &rain) || !rain)
+        return;
+    uint32_t arguments[2] = { rain, (uint32_t)(falling ? 1u : 0u) };
+    toolkit_weather_call("Rain_SetFalling", 2, arguments);
+}
+
+static void toolkit_weather_set_enabled(int enabled)
+{
+    uint32_t arguments[1] = { (uint32_t)(enabled ? 1u : 0u) };
+    toolkit_weather_call("Rain_Enable", 1, arguments);
 }
 
 static void toolkit_weather_broadcast(uint32_t task)
@@ -427,7 +444,7 @@ static void toolkit_weather_broadcast(uint32_t task)
 
 void toolkit_weather_tick(void)
 {
-    if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_task)
+    if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_running)
         return;
     uint32_t level = toolkit_weather_call("Level_Get", 0, NULL);
     if (!level)
@@ -436,14 +453,23 @@ void toolkit_weather_tick(void)
         toolkit_weather_level = level;
         toolkit_weather_task = 0u;
         toolkit_weather_applied_rain = -1;
+        toolkit_weather_running = 0;
     }
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF) {
-        uint32_t arguments[1] = { toolkit_weather_task };
-        toolkit_weather_call("Task_Delete", 1, arguments);
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-weather: RainEffect task %08X removed", toolkit_weather_task);
+        /* Off stops the effect through the task the level owns: the falling
+         * flag goes down so the drops fade out and the draw pass is turned off
+         * again.  The task itself is never deleted here; the engine frees it
+         * with the level. */
+        if (toolkit_weather_task) {
+            toolkit_weather_set_falling(toolkit_weather_task, 0);
+            toolkit_weather_set_enabled(0);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-weather: RainEffect task %08X stopped",
+                           toolkit_weather_task);
+        }
         toolkit_weather_task = 0u;
         toolkit_weather_applied_rain = -1;
+        toolkit_weather_running = 0;
         return;
     }
     uint16_t type = toolkit_weather_type();
@@ -471,14 +497,17 @@ void toolkit_weather_tick(void)
                             (uint8_t)desired_rain);
         toolkit_weather_broadcast(toolkit_weather_task);
         toolkit_weather_applied_rain = desired_rain;
-        uint32_t enable_arguments[1] = { 1u };
-        toolkit_weather_call("Rain_Enable", 1, enable_arguments);
+        toolkit_weather_set_enabled(1);
         uint32_t rain_object = 0u;
-        Guest_MemoryReadU32(toolkit_weather_task + 0x20u, &rain_object);
+        Guest_MemoryReadU32(toolkit_weather_task + TOOLKIT_WEATHER_FIELD_RAIN, &rain_object);
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                        "toolkit-weather: RainEffect task %08X switched to %s (rain %08X)",
                        toolkit_weather_task, toolkit_cheat_weather_name(), rain_object);
     }
+    /* The task's Is Active VarString is the level's empty one, so the falling
+     * flag is driven here every frame instead of through a script expression. */
+    toolkit_weather_set_falling(toolkit_weather_task, 1);
+    toolkit_weather_running = 1;
 }
 
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
