@@ -249,7 +249,7 @@ int main(int argc, char **argv)
     check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
     reset_output();
     check(toolkit_console_execute("health on") == 0, "health on succeeds");
-    check_has("health on", "health on logs the God Mode effect");
+    check_has("health on", "health on logs the Health Mode effect");
     check(toolkit_console_execute("ammo on") == 0, "ammo on succeeds");
     check_has("ammo on", "ammo on logs the Unlimited Ammo effect");
     check(toolkit_console_execute("anaconda on") == 0, "anaconda on succeeds");

@@ -44,7 +44,7 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 
 /* Toggle identifiers are shared between the model, the script callbacks and
  * the cheat setters in runtime/src/toolkit_cheats.c. */
-#define TOOLKIT_MENU_TOGGLE_GOD 0
+#define TOOLKIT_MENU_TOGGLE_HEALTH 0
 #define TOOLKIT_MENU_TOGGLE_AMMO 1
 #define TOOLKIT_MENU_TOGGLE_SLOW 2
 #define TOOLKIT_MENU_TOGGLE_MAGZ 3
@@ -52,9 +52,6 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
 #define TOOLKIT_MENU_TOGGLE_ANACONDA 6
 #define TOOLKIT_MENU_TOGGLE_COUNT 7
-/* The row is shown as Health; the flag stays the original god-mode gate. */
-#define TOOLKIT_MENU_TOGGLE_HEALTH TOOLKIT_MENU_TOGGLE_GOD
-
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */
 #define TOOLKIT_MENU_ACTION_TELEPORT 0
@@ -70,8 +67,10 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 /* Slow Motion strip arrows: decrement / increment by TOOLKIT_MENU_SLOW_STEP. */
 #define TOOLKIT_MENU_ACTION_SLOW_DOWN 8
 #define TOOLKIT_MENU_ACTION_SLOW_UP 9
+#define TOOLKIT_MENU_ACTION_FPS_DOWN 10
+#define TOOLKIT_MENU_ACTION_FPS_UP 11
 /* Toggle rows run IGI_RM_Action(TOOLKIT_MENU_ACTION_TOGGLE_BASE + toggle id). */
-#define TOOLKIT_MENU_ACTION_TOGGLE_BASE 10
+#define TOOLKIT_MENU_ACTION_TOGGLE_BASE 12
 
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25
@@ -95,7 +94,9 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 
 /* Numeric strips: a label, a '<' and '>' button and the current value. */
 #define TOOLKIT_MENU_STRIP_SLOW 0
-#define TOOLKIT_MENU_STRIP_COUNT 1
+#define TOOLKIT_MENU_STRIP_FPS 1
+#define TOOLKIT_MENU_STRIP_COUNT 2
+#define TOOLKIT_MENU_FPS_DEFAULT 30
 
 typedef enum ToolkitMenuRowKind {
     TOOLKIT_MENU_ROW_ACTION = 0,
@@ -148,7 +149,7 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size);
 
 /* Toggle value as the toggle box shows it (1 on, 0 off). */
 int toolkit_menu_toggle_value(int toggle_id);
-/* Apply a toggle to the toolkit flags: god mode / unlimited ammo clear the
+/* Apply a toggle to the toolkit flags: health/ammo/magz modes clear the
  * same gates the recovered bodies read (src/igi.h), slow motion sets the
  * Toolkit percentage (100 = off, 50 = half speed). */
 int toolkit_menu_set_toggle(int toggle_id, int enabled);
@@ -159,9 +160,27 @@ void toolkit_menu_set_teleport_target(double x, double y, double z);
 int toolkit_menu_set_teleport_text(const char *text);
 /* One teleport axis (0 = X, 1 = Y, 2 = Z) from its InputBox row. */
 int toolkit_menu_set_teleport_axis_text(int axis, const char *text);
+/* Read the live Teleport X/Y/Z InputBoxes into the armed target. */
+void toolkit_menu_refresh_teleport_inputs(void);
+/* True once the player entered any teleport axis; suppresses re-prefill. */
+int toolkit_menu_teleport_axis_entered(void);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
 /* Replace the weapon list ids with the game's resolved WEAPON_ID constants. */
 void toolkit_menu_set_weapon_ids(const int *ids, int count);
+/* Replace the weapon list with the game's full WeaponType entry names and ids. */
+void toolkit_menu_set_weapon_list(const int *ids, const char *const *names, int count);
+/* Frame-rate cap option (30/60/120/240); applied through the game's FramesSet native. */
+int toolkit_menu_fps_limit(void);
+void toolkit_menu_set_fps_limit(int fps);
+int toolkit_menu_step_fps(int direction);
+void toolkit_menu_set_fps_handler(void (*handler)(int fps));
+void toolkit_menu_set_reset_handler(void (*handler)(void));
+/* Resolve a numeric id or a full weapon name to the script weapon id. */
+int toolkit_menu_find_weapon_id(const char *query);
+/* Number of weapon entries currently stored in the menu model. */
+int toolkit_menu_weapon_count(void);
+/* Enumerate the game's WeaponType table into the menu weapon list. */
+void toolkit_menu_resolve_weapon_list(void);
 /* Step the Slow Motion row through 100 -> 75 -> 50 -> 25 -> 100. Returns the
  * percentage now stored in the toolkit gate (read by igi_slow_ms). */
 int toolkit_menu_cycle_slow_motion(void);
@@ -202,6 +221,7 @@ uint8_t toolkit_menu_key_dik(void);
 int toolkit_menu_key(uint8_t dik, int down);
 /* Latest pointer position in game coordinates (from the platform layer). */
 void toolkit_menu_pointer_set(int32_t x, int32_t y);
+void toolkit_menu_pointer_button_set(int down);
 void toolkit_menu_overlay_toggle(void);
 int toolkit_menu_overlay_active(void);
 /* Persistent overlay background: 0 = text only (default), 1 = green box. */

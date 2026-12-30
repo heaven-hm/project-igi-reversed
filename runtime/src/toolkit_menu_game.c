@@ -36,8 +36,8 @@
 #define TOOLKIT_MENU_EXPRESSION_POOL 65536u
 #define TOOLKIT_MENU_EXPRESSION_BYTES 40u
 #define TOOLKIT_MENU_ROW_HEIGHT 25
-#define TOOLKIT_MENU_TITLE_HEIGHT 30
-#define TOOLKIT_MENU_ROW_SPACING 2
+#define TOOLKIT_MENU_TITLE_HEIGHT 20
+#define TOOLKIT_MENU_ROW_SPACING 1
 #define TOOLKIT_MENU_ROW_PITCH (TOOLKIT_MENU_ROW_HEIGHT + TOOLKIT_MENU_ROW_SPACING)
 #define TOOLKIT_MENU_INPUT_VALUE_CHARS 80
 #define TOOLKIT_MENU_STRIP_VALUE_CHARS 32
@@ -57,9 +57,12 @@ static uint32_t toolkit_menu_drive_at;
 static uint16_t toolkit_menu_list_box_type;
 static uint16_t toolkit_menu_toggle_box_type;
 static int toolkit_menu_pause_owned;
+static void toolkit_menu_apply_fps_limit(int fps);
+static void toolkit_menu_reset_live_fields(void);
 static int toolkit_menu_prefill_screen;
 static int32_t toolkit_menu_pointer_x;
 static int32_t toolkit_menu_pointer_y;
+static int toolkit_menu_pointer_click_pending;
 static uint32_t toolkit_menu_screen_tasks[3];
 static uint32_t toolkit_menu_row_labels[3][TOOLKIT_MENU_MAX_ROWS];
 static uint32_t toolkit_menu_row_frames[3][TOOLKIT_MENU_MAX_ROWS];
@@ -454,11 +457,11 @@ static void toolkit_menu_focus_input_task(uint32_t task)
         return;
     uint32_t activate_arguments[1] = { task };
     toolkit_menu_call_symbol("InputBox_Activate", 1, activate_arguments);
-    /* Editing starts from an empty line: the prefilled text would otherwise
-     * stay in front of whatever the player types. */
-    Guest_TaskNameClear(task);
+    char current[TOOLKIT_CONSOLE_INPUT_CHARS];
+    current[0] = '\0';
+    Guest_TaskNameRead(task, current, sizeof(current));
     Guest_MemoryWriteU8(task + 0x195u, 1u);
-    Guest_MemoryWriteU32(task + 0x1a0u, 0u);
+    Guest_MemoryWriteU32(task + 0x1a0u, (uint32_t)strlen(current));
     uint32_t manager = toolkit_menu_live_manager();
     if (manager) {
         uint32_t pause_arguments[1] = { manager };
@@ -468,9 +471,7 @@ static void toolkit_menu_focus_input_task(uint32_t task)
 
 static void toolkit_menu_focus_input(int screen_id, int input_id)
 {
-    if (screen_id == toolkit_menu_root_screen_id() &&
-        input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X && input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z)
-        toolkit_menu_input_clear(screen_id, input_id);
+    toolkit_menu_input_clear(screen_id, input_id);
     toolkit_menu_focus_input_task(toolkit_menu_input_task(screen_id, input_id));
 }
 
@@ -479,6 +480,7 @@ static void toolkit_menu_focus_input(int screen_id, int input_id)
  * place the caret at the end of the text. */
 static void toolkit_menu_focus_console_input(void)
 {
+    toolkit_menu_input_clear(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
     toolkit_menu_focus_input(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
 }
 
@@ -987,11 +989,10 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
     toolkit_menu_row_key(row->label, key, sizeof(key));
     if (row->kind == TOOLKIT_MENU_ROW_ACTION)
         toolkit_menu_action_script(row->identifier, script, sizeof(script));
-    else if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
-        /* Toggles flip with Left/Right through the ToggleBox itself; Return
-         * activates the row's click script, so it must stay empty here. */
-        script[0] = '\0';
-    } else if (row->kind == TOOLKIT_MENU_ROW_INPUT)
+    else if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
+        toolkit_menu_action_script(TOOLKIT_MENU_ACTION_TOGGLE_BASE + row->identifier, script,
+                                   sizeof(script));
+    else if (row->kind == TOOLKIT_MENU_ROW_INPUT)
         snprintf(script, sizeof(script), "IGI_RM_FocusInput(%d)", row->identifier);
     else
         script[0] = '\0';
@@ -1076,10 +1077,14 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
     } else if (row->kind == TOOLKIT_MENU_ROW_STRIP) {
         char down_script[64];
         char up_script[64];
-        snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)",
-                 TOOLKIT_MENU_ACTION_SLOW_DOWN);
-        snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)",
-                 TOOLKIT_MENU_ACTION_SLOW_UP);
+        int down_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
+                              ? TOOLKIT_MENU_ACTION_FPS_DOWN
+                              : TOOLKIT_MENU_ACTION_SLOW_DOWN;
+        int up_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
+                            ? TOOLKIT_MENU_ACTION_FPS_UP
+                            : TOOLKIT_MENU_ACTION_SLOW_UP;
+        snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)", down_action);
+        snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)", up_action);
         uint32_t down = toolkit_menu_build_text(frame, "strip down", "rm strip left",
                                                 down_script, "");
         char value_key[32];
@@ -1420,6 +1425,8 @@ static int toolkit_menu_teleport_input_focused(void)
 
 static void toolkit_menu_prefill_teleport_inputs(void)
 {
+    if (toolkit_menu_teleport_axis_entered())
+        return;
     uint32_t player_index = 0u;
     uint32_t player = toolkit_menu_call_symbol("Game_GetPlayer", 1, &player_index);
     if (!player) {
@@ -1442,6 +1449,18 @@ static void toolkit_menu_prefill_teleport_inputs(void)
     snprintf(text, sizeof(text), "%.3f", z);
     toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_TELEPORT_Z, text);
 }
+
+void toolkit_menu_refresh_teleport_inputs(void)
+{
+    for (int input_id = TOOLKIT_MENU_INPUT_TELEPORT_X;
+         input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z; input_id++) {
+        char text[64];
+        if (toolkit_menu_input_text(toolkit_menu_root_screen_id(), input_id, text, sizeof(text)) &&
+            text[0])
+            toolkit_menu_set_teleport_axis_text(input_id - TOOLKIT_MENU_INPUT_TELEPORT_X, text);
+    }
+}
+
 
 static void toolkit_menu_refresh_toggle_widgets(int screen_id)
 {
@@ -1541,6 +1560,12 @@ void toolkit_menu_pointer_set(int32_t x, int32_t y)
     toolkit_menu_pointer_y = y;
 }
 
+void toolkit_menu_pointer_button_set(int down)
+{
+    if (down)
+        toolkit_menu_pointer_click_pending = 1;
+}
+
 /* The game cursor only moves when its own input loop runs, which is paused
  * behind our page.  Feed the current platform pointer to the recovered
  * Cursor_WinProc the same way a WM_MOUSEMOVE does, so the hover and click
@@ -1574,39 +1599,56 @@ static int toolkit_menu_valid_list_box(uint32_t list_box)
     return 1;
 }
 
-static void toolkit_menu_resolve_weapon_ids(void)
+#define TOOLKIT_MENU_WEAPON_LIST_MAX 64
+#define TOOLKIT_MENU_WEAPON_NAME_OFFSET 0x110u
+
+static int toolkit_menu_weapon_list_loaded;
+
+void toolkit_menu_resolve_weapon_list(void)
 {
-    static const char *const names[12] = {
-        "WEAPON_ID_KNIFE", "WEAPON_ID_GLOCK", "WEAPON_ID_MP5SD", "WEAPON_ID_M16A2",
-        "WEAPON_ID_DRAGUNOV", "WEAPON_ID_SPAS12", "WEAPON_ID_RPG18", "WEAPON_ID_GRENADE",
-        "WEAPON_ID_FLASHBANG", "WEAPON_ID_PROXIMITYMINE", "WEAPON_ID_MEDIPACK",
-        "WEAPON_ID_BINOCULARS"
-    };
-    static int logged;
-    if (!src_symbol_address("Script_EvalConst"))
+    if (!src_symbol_address("WeaponType_GetCount") ||
+        !src_symbol_address("WeaponType_Get"))
         return;
-    int ids[12];
+    int count = (int)toolkit_menu_call_symbol("WeaponType_GetCount", 0, NULL);
+    if (count <= 0)
+        return;
+    if (count > TOOLKIT_MENU_WEAPON_LIST_MAX)
+        count = TOOLKIT_MENU_WEAPON_LIST_MAX;
+    int ids[TOOLKIT_MENU_WEAPON_LIST_MAX];
+    char names[TOOLKIT_MENU_WEAPON_LIST_MAX][TOOLKIT_MENU_LABEL_CHARS];
+    const char *name_pointers[TOOLKIT_MENU_WEAPON_LIST_MAX];
     int resolved = 0;
-    for (int index = 0; index < 12; index++) {
-        uint32_t text = scratch_strdup_permanent(names[index]);
-        uint32_t arguments[1] = { text };
-        ids[index] = (int)toolkit_menu_call_symbol("Script_EvalConst", 1, arguments);
-        if (ids[index] > 0)
-            resolved++;
-        else
-            ids[index] = 0;
+    for (int index = 0; index < count; index++) {
+        uint32_t argument = (uint32_t)index;
+        uint32_t entry = toolkit_menu_call_symbol("WeaponType_Get", 1, &argument);
+        if (!entry)
+            continue;
+        uint32_t id = 0u;
+        if (!Guest_MemoryReadU32(entry, &id) || id == 0u)
+            continue;
+        names[resolved][0] = '\0';
+        if (!Guest_MemoryReadString(entry + TOOLKIT_MENU_WEAPON_NAME_OFFSET, names[resolved],
+                                    sizeof(names[resolved])) || !names[resolved][0])
+            snprintf(names[resolved], sizeof(names[resolved]), "Weapon %u", id);
+        ids[resolved] = (int)id;
+        name_pointers[resolved] = names[resolved];
+        resolved++;
     }
     if (resolved > 0) {
-        toolkit_menu_set_weapon_ids(ids, 12);
+        toolkit_menu_set_weapon_list(ids, name_pointers, resolved);
+        toolkit_menu_weapon_list_loaded = 1;
         if (!toolkit_menu_selected_weapon_id() || toolkit_menu_selected_weapon_id() == 1)
             toolkit_menu_set_weapon_grant(ids[0], toolkit_menu_selected_weapon_amount());
-    }
-    if (!logged && resolved > 0) {
-        logged = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-menu: weapon ids resolved %d knife=%d glock=%d m16=%d",
-                       resolved, ids[0], ids[1], ids[3]);
+                       "toolkit-menu: weapon list resolved %d (%d %s, %d %s)", resolved, ids[0],
+                       names[0], ids[resolved > 1 ? 1 : 0], names[resolved > 1 ? 1 : 0]);
     }
+}
+
+static void toolkit_menu_resolve_weapon_ids(void)
+{
+    if (!toolkit_menu_weapon_list_loaded)
+        toolkit_menu_resolve_weapon_list();
 }
 
 static void toolkit_menu_refresh_lists(int screen_id, int include_static)
@@ -1681,6 +1723,8 @@ void toolkit_menu_init(void)
     toolkit_menu_define_default_pages();
     toolkit_menu_set_request_handler(toolkit_menu_request_page);
     toolkit_menu_set_leave_handler(toolkit_menu_request_leave);
+    toolkit_menu_set_fps_handler(toolkit_menu_apply_fps_limit);
+    toolkit_menu_set_reset_handler(toolkit_menu_reset_live_fields);
     toolkit_menu_script_ready = 0;
     toolkit_menu_callbacks_registered = 0;
     toolkit_menu_bound_manager = 0;
@@ -1774,8 +1818,11 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
         int row_index = toolkit_menu_focused_row(active);
         ToolkitMenuScreen *page = toolkit_menu_find_screen(active);
         if (row_index >= 0 && page && page->rows[row_index].kind == TOOLKIT_MENU_ROW_STRIP) {
-            toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
-                                                       : TOOLKIT_MENU_SLOW_STEP);
+            if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_FPS)
+                toolkit_menu_step_fps(dik == 0xCBu ? -1 : 1);
+            else
+                toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
+                                                           : TOOLKIT_MENU_SLOW_STEP);
             return 1;
         }
     }
@@ -1838,8 +1885,8 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
                        toolkit_menu_console_screen_id());
         return 1;
     }
-    if (toolkit_overlay_enabled() && dik == toolkit_overlay_key_dik()) {
-        if (!ours)
+    if (toolkit_enabled() && dik == toolkit_overlay_key_dik()) {
+        if (!ours || active != toolkit_menu_overlay_screen_id())
             toolkit_menu_pending_screen = toolkit_menu_overlay_screen_id();
         return 1;
     }
@@ -1854,6 +1901,22 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
 int toolkit_menu_key(uint8_t dik, int down)
 {
     return toolkit_menu_handle_key(dik, down);
+}
+
+static void toolkit_menu_apply_fps_limit(int fps)
+{
+    if (!src_symbol_address("FramesSet"))
+        return;
+    uint32_t value = (uint32_t)(fps > 0 ? fps : TOOLKIT_MENU_FPS_DEFAULT);
+    toolkit_menu_call_symbol("FramesSet", 1, &value);
+}
+
+static void toolkit_menu_reset_live_fields(void)
+{
+    for (int input_id = TOOLKIT_MENU_INPUT_TELEPORT_X;
+         input_id <= TOOLKIT_MENU_INPUT_TELEPORT_Z; input_id++)
+        toolkit_menu_input_clear(toolkit_menu_root_screen_id(), input_id);
+    toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_WEAPON_AMMO, "100");
 }
 
 static void toolkit_menu_update_frame_rate(void)
@@ -1938,7 +2001,10 @@ static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
     if (!node || !label)
         return;
     char display[TOOLKIT_MENU_STRIP_VALUE_CHARS];
-    snprintf(display, sizeof(display), "%d%%", toolkit_cheat_slow_percent());
+    if (strip_id == TOOLKIT_MENU_STRIP_FPS)
+        snprintf(display, sizeof(display), "%d", toolkit_menu_fps_limit());
+    else
+        snprintf(display, sizeof(display), "%d%%", toolkit_cheat_slow_percent());
     if (strcmp(display, toolkit_menu_strip_shown[strip_id]) == 0)
         return;
     snprintf(toolkit_menu_strip_shown[strip_id], sizeof(toolkit_menu_strip_shown[strip_id]),
@@ -2036,6 +2102,57 @@ static void toolkit_menu_apply_layout(int screen_id)
 static uint32_t toolkit_overlay_shown_at;
 static int toolkit_overlay_shown_on;
 
+static void toolkit_menu_dispatch_pointer_click(int screen_id)
+{
+    int slot = toolkit_menu_screen_index(screen_id);
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
+    if (slot < 0 || !screen)
+        return;
+    int x = toolkit_menu_pointer_x;
+    int y = toolkit_menu_pointer_y;
+    if (x < screen->frame_x || x > screen->frame_x + screen->frame_width)
+        return;
+    for (int index = 0; index < screen->row_count && index < TOOLKIT_MENU_MAX_ROWS; index++) {
+        int row_y = screen->frame_y + TOOLKIT_MENU_TITLE_HEIGHT +
+                    index * TOOLKIT_MENU_ROW_PITCH;
+        if (y < row_y || y >= row_y + TOOLKIT_MENU_ROW_HEIGHT)
+            continue;
+        const ToolkitMenuRow *row = &screen->rows[index];
+        if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
+            toolkit_menu_set_toggle(row->identifier,
+                                    !toolkit_menu_toggle_value(row->identifier));
+        } else if (row->kind == TOOLKIT_MENU_ROW_ACTION) {
+            toolkit_menu_run_action(row->identifier);
+        } else if (row->kind == TOOLKIT_MENU_ROW_STRIP) {
+            if (row->identifier == TOOLKIT_MENU_STRIP_FPS)
+                toolkit_menu_step_fps(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
+            else
+                toolkit_menu_step_slow_motion(x < screen->frame_x + screen->frame_width / 2
+                                                  ? -TOOLKIT_MENU_SLOW_STEP
+                                                  : TOOLKIT_MENU_SLOW_STEP);
+        } else if (row->kind == TOOLKIT_MENU_ROW_INPUT) {
+            toolkit_menu_focus_input(screen_id, row->identifier);
+        }
+        return;
+    }
+}
+
+static void toolkit_menu_service_pointer_click(int active, uint32_t active_state)
+{
+    if (!toolkit_menu_pointer_click_pending)
+        return;
+    toolkit_menu_pointer_click_pending = 0;
+    if (active_state != 2u)
+        return;
+    if (active != toolkit_menu_root_screen_id() &&
+        active != toolkit_menu_overlay_screen_id() &&
+        active != toolkit_menu_console_screen_id())
+        return;
+    if (toolkit_menu_input_editing(active))
+        return;
+    toolkit_menu_dispatch_pointer_click(active);
+}
+
 static void toolkit_overlay_service(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
@@ -2044,6 +2161,11 @@ static void toolkit_overlay_service(void)
         toolkit_overlay_shown_on = 0;
         return;
     }
+    /* Publish only while gameplay is running: the MenuManager pause frees its
+     * screens on close and a status task created during that window can be
+     * drawn after its owner is gone. */
+    if (toolkit_menu_game_paused())
+        return;
     uint32_t now = win32_tick_count();
     if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
         now - toolkit_overlay_shown_at < 15000u)
@@ -2056,6 +2178,7 @@ static void toolkit_overlay_service(void)
     int count = toolkit_overlay_render((double)Flow_GetFps(), lines);
     if (count <= 0)
         return;
+    toolkit_status_message_clear();
     static uint32_t work;
     static uint32_t empty;
     if (!work) {
@@ -2079,7 +2202,8 @@ static void toolkit_overlay_service(void)
         uint32_t arguments[4] = { owner, work, empty, empty };
         uint32_t task = guest_call(context, address, 4, arguments);
         if (task) {
-            Guest_MemoryWriteU8(task + 0x1c6u, 0u);
+            uint8_t plain_text = toolkit_menu_overlay_mode() ? 0u : 1u;
+            Guest_MemoryWriteU8(task + 0x1c6u, plain_text);
             Guest_MemoryWriteU32(task + 0x1d8u, 0x41600000u);
         }
     }
@@ -2091,6 +2215,8 @@ void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
+    if (!toolkit_menu_weapon_list_loaded)
+        toolkit_menu_resolve_weapon_list();
     toolkit_overlay_service();
     if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
         toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
@@ -2189,6 +2315,7 @@ void toolkit_menu_tick(void)
     uint32_t active_state = 0u;
     Guest_MenuManagerScreenState(toolkit_menu_bound_manager, &active_screen_id, &active_state);
     int active = active_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ? 0 : (int)active_screen_id;
+    toolkit_menu_service_pointer_click(active, active_state);
     int ours_active = active == toolkit_menu_root_screen_id() ||
                       active == toolkit_menu_overlay_screen_id() ||
                       active == toolkit_menu_console_screen_id();
@@ -2210,6 +2337,7 @@ void toolkit_menu_tick(void)
              input_id <= TOOLKIT_MENU_INPUT_WEAPON_AMMO; input_id++)
             toolkit_menu_sync_input_value(active, input_id);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_SLOW);
+        toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_FPS);
         toolkit_menu_sync_weapon_choice(active);
     }
     if (active == toolkit_menu_console_screen_id() &&
