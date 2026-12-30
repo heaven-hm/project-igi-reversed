@@ -331556,6 +331556,129 @@
     "accepted": true
    },
    "status": "VERIFIED"
+  },
+  {
+   "symbol": "Weapon_GetAmmo",
+   "address": "0x004F23D0",
+   "module": "weapon",
+   "source": "src/weapon/Weapon_GetAmmo.c",
+   "signature": "void Weapon_GetAmmo(Task * task, int * intPtr)",
+   "return_type": "void",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler",
+    "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_uses_the_event_byte_and_the_task_type"
+   ],
+   "test_files": [
+    "tests/native/test_Weapon_GetAmmo.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler": "handwritten",
+    "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_uses_the_event_byte_and_the_task_type": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_Weapon_GetAmmo.py"
+    ],
+    "watch": [
+     "tests/native/test_Weapon_GetAmmo.py"
+    ],
+    "direct_check": [
+     "tests/native/test_Weapon_GetAmmo.py"
+    ],
+    "memory_assert": [
+     "tests/native/test_Weapon_GetAmmo.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 2,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 2,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 2
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": true,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 004F23D0: Weapon_GetAmmo"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/weapon/Weapon_GetAmmo.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "2 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 2"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 2"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy)",
+    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "reviewed_at": "2026-12-30",
+    "test_node": "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "004f23d0 mov eax, dword ptr [0xa76c10]; 004f23d5 xor edx, edx; 004f23d7 and eax, 0xff; 004f23dc lea ecx, [eax + eax*2]; 004f23df mov eax, dword ptr [esp + 4]; 004f23e3 shl ecx, 7; 004f23e6 mov dx, word ptr [eax + 0x1c]; 004f23ea add ecx, edx; 004f23ec mov edx, dword ptr [esp + 8]; 004f23f0 push edx; 004f23f1 push eax; 004f23f2 call dword ptr [ecx*4 + 0xa96ae0]; 004f23f9 add esp, 8; 004f23fc ret",
+    "fixture_provenance": "tests/native/test_Weapon_GetAmmo.py seeds a task at 0x00B35400 with its 16-bit type at +0x1c, an output slot at 0x00B35500, the get-ammo event id at 0x00A76C10, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type pointing at AppContext_SethWnd. Two cases change the event id and the task type.",
+    "observables": [
+     "eax vs retail",
+     "handler table entry dispatched with (task, output) - AppContext_SethWnd records the task at 0x005C8BC4",
+     "watched recorder global 0x005C8BC4 equals the task on both sides"
+    ],
+    "side_effects": [
+     "calls the 0x00A96AE0 handler slot for the task type with (task, output)"
+    ],
+    "test_result": "2 cases pass against the US retail Unicorn oracle at this head",
+    "limitations": [
+     "the handler's second argument (the output pointer) is not compared; the recorder observes only the task pointer"
+    ],
+    "notes": "The body replaces the decompiler CodePointer table call with igi_guest_code_pointer() + igi_call_guest(); the dispatch index is (event & 0xff)*0x180 + word[task+0x1c] as retail computes it (sub eax,eax / lea ecx,[eax+eax*2] / shl ecx,7).",
+    "accepted": true
+   },
+   "status": "VERIFIED"
   }
  ],
  "harness": [
@@ -333836,8 +333959,8 @@
  },
  "headline": {
   "ENTRY_POINT_BLOCKED": 1,
-  "VERIFIED_total": 1239,
-  "VERIFIED_oracle_bucket": 1239,
+  "VERIFIED_total": 1240,
+  "VERIFIED_oracle_bucket": 1240,
   "VERIFIED_fault_bucket": 0,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE_total": 1458,
@@ -333845,7 +333968,7 @@
   "INSUFFICIENT_EVIDENCE_harness_bucket": 67,
   "BLOCKED": 186,
   "NOT_REVIEWED": 0,
-  "total_records": 2884
+  "total_records": 2885
  },
  "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
  "review_base_commit": "9ac71a599",
@@ -333859,7 +333982,7 @@
   "oracle_verified": 1441
  },
  "summary": {
-  "VERIFIED": 1239,
+  "VERIFIED": 1240,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE": 1391,
   "BLOCKED": 0,
