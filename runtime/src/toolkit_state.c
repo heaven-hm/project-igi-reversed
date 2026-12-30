@@ -497,7 +497,7 @@ int toolkit_state_save_now(void)
     snapshot->player_crouching = (uint32_t)Human_IsCrouching((Human *)(uintptr_t)player);
     snapshot->mission_id = Guest_MissionId();
     Guest_HumanAngles(player, &snapshot->pitch, &snapshot->yaw);
-    Guest_HumanHealth(player, &snapshot->health_damage, &snapshot->health_max);
+    Human_GetHealth((Human *)(uintptr_t)player, &snapshot->health_damage, &snapshot->health_max);
     int32_t ammo[TOOLKIT_STATE_MAX_AMMO * 3];
     int ammo_count = 0;
     if (Guest_HumanAmmoList(player, ammo, TOOLKIT_STATE_MAX_AMMO, &ammo_count)) {
@@ -712,7 +712,7 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
     toolkit_cheat_slow(snapshot->slow_percent);
     int restored = 0;
     if (player) {
-        Guest_HumanSetHealth(player, snapshot->health_damage, snapshot->health_max);
+        Human_SetHealth((Human *)(uintptr_t)player, snapshot->health_damage, snapshot->health_max);
         Guest_HumanSetAngles(player, snapshot->pitch, snapshot->yaw);
         restored = Guest_HumanSetPosition(player, snapshot->x * 4096.0, snapshot->y * 4096.0,
                                           snapshot->z * 4096.0);

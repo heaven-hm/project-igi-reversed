@@ -21,6 +21,7 @@
 #include "toolkit_cheats.h"
 #include "runtime.h"
 #include "../../src/typed_globals.h"
+#include "../../src/human/human.h"
 #include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
@@ -416,9 +417,17 @@ static int toolkit_weapons_player_status(void)
     int index = (int32_t)toolkit_weapons_call("Human_GetIndex", 1, arguments);
     uint8_t dead = (uint8_t)toolkit_weapons_call("Human_IsDead", 1, arguments);
     uint8_t crouching = (uint8_t)toolkit_weapons_call("Human_IsCrouching", 1, arguments);
+    float damage = 0.0f, max_damage = 0.0f;
+    int have_health = Human_GetHealth((Human *)(uintptr_t)player, &damage, &max_damage);
     char message[192];
-    snprintf(message, sizeof(message), "Player: team %d state %d index %d %s %s", team, state,
-             index, dead ? "dead" : "alive", crouching ? "crouched" : "standing");
+    if (have_health)
+        snprintf(message, sizeof(message),
+                 "Player: team %d state %d index %d %s %s damage %.3f/%.3f", team, state,
+                 index, dead ? "dead" : "alive", crouching ? "crouched" : "standing",
+                 (double)damage, (double)max_damage);
+    else
+        snprintf(message, sizeof(message), "Player: team %d state %d index %d %s %s", team,
+                 state, index, dead ? "dead" : "alive", crouching ? "crouched" : "standing");
     return toolkit_weapons_report(message);
 }
 
