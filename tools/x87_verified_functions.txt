@@ -245,6 +245,3 @@
 0x005042B0 AreaActivate_Contains src/world/AreaActivate_Contains.c  # x87: fld m64, fsub m64, fmul m32, faddp, fcomp m32
 # --- x87 batch 23: ST(0) return model (2026-12-30) ---
 0x004D0950 VirModel_GetRadius src/virmodel/VirModel_GetRadius.c  # x87: fld m32, fld m32 (returns in st(0))
-0x0042FA60 Car_LoadState src/vehicle/Car_LoadState.c  # x87: fld m32, fcompp, fnstsw, fcomp st(1), fstp st(0), fstp m32, fmul m32
-0x00434CD0 Plane_LoadState src/vehicle/Plane_LoadState.c  # x87: fld m32, fcompp, fnstsw, fcomp st(1), fstp st(0), fstp m32, fmul m32
-0x0052AC50 AnimObj_LoadState src/anim/AnimObj_LoadState.c  # x87: fld m32, fcompp, fnstsw, fcomp st(1), fstp st(0), fstp m32, fmul m32
