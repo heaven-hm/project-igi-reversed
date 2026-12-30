@@ -72,6 +72,7 @@ typedef struct RuntimeConfig {
     /* Reversed Mods - Code below here updated to add mods to original game: developer debug overlay (runtime/src/toolkit.c).  Every
        switch is off by default, so a default run behaves exactly as before. */
     int toolkit_enabled;                /* master switch: [toolkit] enabled / IGI_TOOLKIT */
+    int toolkit_windowed;               /* start windowed instead of fullscreen ([toolkit] windowed / IGI_WINDOWED) */
     int toolkit_overlay;                /* debug overlay available ([toolkit] overlay) */
     char toolkit_menu_key[32];          /* key that opens the Reversed Mods menu ([toolkit] menu_key; "" = F8) */
     char toolkit_overlay_key[32];       /* toggle key name ([toolkit] overlay_key; "" = F9) */
