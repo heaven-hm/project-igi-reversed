@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1244 |
-| - oracle bucket | 1244 |
+| VERIFIED (total) | 1247 |
+| - oracle bucket | 1247 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1244 |
+| VERIFIED | 1247 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -14992,6 +14992,42 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: The non-empty script constant path and the anim branch (human+0x1c8 == 0) are not exercised; both are outside the damage coefficient and clamp logic under review.
 - Notes: 
 
+### `AIFunction_GetCurrentEventType` @ `0x0044DFA0`
+
+- Source: `src/ai/AIFunction_GetCurrentEventType.c`
+- Test: `tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044DFA0, executed in the Unicorn oracle: reads [0x5BDA60] then [head], reads [head+8] as a signed event type, widens it with fild/fstp qword and copies the 6-dword ScriptValue (type, 0, double bits, 0x00567C74, 0) while leaving the out pointer in eax.
+- Fixture provenance: tests/native/test_AIFunction_GetCurrentEventType.py resolves the event stack through the 0x005BDA60 global and the stack object at +0, and seeds the event type at +8 over six signed values plus a non-default head word; the 24-byte out buffer is watched byte for byte.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 7 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The EventStack-empty error path is not driven (it terminates in an infinite loop in retail).
+- Notes: The decompiled local stack array and its uninitialised padding were rewritten as explicit out[0..5] stores; the int-to-double widening uses a union to avoid a C double token while matching the x87 fild/fstp64 result.
+
+### `AIFunction_GetAlarmControlStatus` @ `0x0044E4F0`
+
+- Source: `src/ai/AIFunction_GetAlarmControlStatus.c`
+- Test: `tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E4F0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC4]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and AlarmControl_IsAlarm (+0x2A1), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.
+- Fixture provenance: tests/native/test_AIFunction_GetAlarmControlStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC4 alarm id, the 0x00A71890 task-table slot that resolves through Task_FindById to an AlarmControl block whose +0x2A1 is the alarm byte; it covers id -1, valid ids and both alarm bytes.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail, the seeded AI context and task blocks after the call
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 5 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid AlarmControl blocks.
+- Notes: The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the alarm flag is read from AlarmControl_IsAlarm and widened with the same int-to-double union as the active AI getters.
+
+### `AIFunction_GetGunnerStatus` @ `0x0044E5E0`
+
+- Source: `src/ai/AIFunction_GetGunnerStatus.c`
+- Test: `tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E5E0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC8]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and StationaryGun_IsUsed (+0x21C), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.
+- Fixture provenance: tests/native/test_AIFunction_GetGunnerStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC8 gunner id, the 0x00A71890 task-table slot that resolves through Task_FindById to a StationaryGun block whose +0x21C is the used byte; it covers id -1, valid ids and both used bytes.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail, the seeded AI context and task blocks after the call
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 4 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid StationaryGun blocks.
+- Notes: The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the used flag is read from StationaryGun_IsUsed and widened with the int-to-double union used by the active AI getters.
+
 ### `HumanPlayer_WeaponRaiseRun` @ `0x0040F300`
 
 - Source: `src/human/HumanPlayer_WeaponRaiseRun.c`
@@ -15106,7 +15142,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2636 retail-evidenced functions; only the entries
+1. Manually inspect the 2639 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.
