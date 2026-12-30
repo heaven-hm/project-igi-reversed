@@ -23,6 +23,10 @@ FULL_LOG = """\
 [ 22.401] toolkit-menu: Health: ON
 [ 22.800] toolkit-cheat: ammo on
 [ 22.801] toolkit-menu: Ammo: ON
+[ 22.850] toolkit-cheat: ammo off
+[ 22.851] toolkit-menu: Ammo: OFF
+[ 22.900] toolkit-cheat: ammo on
+[ 22.901] toolkit-menu: Ammo: ON
 [ 23.000] toolkit-menu: Magz: ON
 [ 23.001] toolkit-cheat: magz on
 [ 23.050] toolkit-menu: Anaconda Ammo: ON
@@ -69,6 +73,14 @@ FULL_LOG = """\
 [ 29.300] toolkit-menu: screen 2039 requested
 [ 30.000] toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0
 [ 30.500] toolkit-menu: closed
+[ 31.000] toolkit-cheat: health on
+[ 31.001] toolkit-menu: Health: ON
+[ 31.400] toolkit-cheat: ammo on
+[ 31.401] toolkit-menu: Ammo: ON
+[ 31.700] toolkit-cheat: magz on
+[ 31.701] toolkit-menu: Magz: ON
+[ 32.000] toolkit-cheat: anaconda on
+[ 32.001] toolkit-menu: Anaconda Ammo: ON
 """
 
 
@@ -89,7 +101,7 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("health on" in line for line in good["samples"]["cheat"])
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
-    for marker in ("health on", "ammo on", "magz on", "anaconda on", "slow motion 50%",
+    for marker in ("health on", "ammo on", "ammo off", "magz on", "anaconda on", "slow motion 50%",
                    "fps limit 60",
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
@@ -143,7 +155,61 @@ def test_walk_plan_navigates_rows_and_types_the_console_command() -> None:
     assert sum(":text=debug off" in token for token in tokens) == 1
     assert sum(":text=99" in token for token in tokens) == 1
     assert sum(token.endswith(":key+CB") for token in tokens) >= 10  # Slow Motion strip Left
+    assert sum(token.endswith(":key+CD") for token in tokens) >= 4  # Right/Left on toggles
     assert script.startswith("20000:")
+
+
+def test_mouse_plan_clicks_toggle_rows_through_cursor_mapping() -> None:
+    smoke = _load(SMOKE, "mods_menu_smoke")
+    live = _load(HARNESS, "igi_live_run_testing")
+    plan = smoke.build_mouse_plan(20.0, "f8")
+    script = live.plan_to_input(plan)
+    tokens = script.split(",")
+    assert smoke.row_click_point(0) == (300, 42)
+    assert smoke.row_click_point(1) == (300, 68)
+    assert smoke.row_click_point(3) == (300, 120)
+    assert sum(token.endswith(":lmb") for token in tokens) == 4
+    assert any(token.endswith(":mx+300") for token in tokens)
+    assert any(token.endswith(":my+42") for token in tokens)
+    assert any(token.endswith(":key+42") for token in tokens)
+    assert script.startswith("20000:")
+
+
+MOUSE_LOG = """\
+[ 20.000] [input] t=20000 key+42
+[ 20.004] toolkit-menu: screen ids root 2000 overlay 2040 console 2039
+[ 20.004] toolkit-menu: screen 2000 requested
+[ 20.150] [input] t=20150 key-42
+[ 22.600] [input] t=22600 mx+809
+[ 22.601] [input] t=22600 my+292
+[ 22.800] [input] t=22800 lmb
+[ 23.000] toolkit-cheat: health on
+[ 23.001] toolkit-menu: Health: ON
+[ 23.550] [input] t=23550 lmb
+[ 23.750] toolkit-cheat: ammo on
+[ 23.751] toolkit-menu: Ammo: ON
+[ 24.440] [input] t=24440 lmb
+[ 24.640] toolkit-cheat: magz on
+[ 24.641] toolkit-menu: Magz: ON
+[ 25.330] [input] t=25330 lmb
+[ 25.530] toolkit-cheat: anaconda on
+[ 25.531] toolkit-menu: Anaconda Ammo: ON
+"""
+
+
+def test_analyze_mouse_path_requires_clicks_and_toggle_effects() -> None:
+    smoke = _load(SMOKE, "mods_menu_smoke")
+    good = smoke.analyze_smoke(MOUSE_LOG, "42", "29", "mouse")
+    assert good["all_effects"] is True
+    assert good["checks"]["mouse_lmb_sent"] is True
+    assert smoke.analyze_smoke(MOUSE_LOG, "42", "29", "keys")["all_effects"] is False
+    for marker in ("health on", "ammo on", "magz on", "anaconda on",
+                   "toolkit-menu: Health: ON", "toolkit-menu: Ammo: ON"):
+        missing = smoke.analyze_smoke(MOUSE_LOG.replace(marker, "MISSING"), "42", "29", "mouse")
+        assert missing["all_effects"] is False, marker
+    no_click = smoke.analyze_smoke(MOUSE_LOG.replace(" lmb", " key+1C"), "42", "29", "mouse")
+    assert no_click["checks"]["mouse_lmb_sent"] is False
+    assert no_click["all_effects"] is False
 
 
 def test_prepare_smoke_ini_pins_hybrid_and_toolkit_console(tmp_path: Path) -> None:

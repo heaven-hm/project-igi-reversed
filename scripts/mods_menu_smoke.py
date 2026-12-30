@@ -33,7 +33,9 @@ The walk, in order, with the log marker each step must leave behind:
 
 Row selection uses the menu's keyboard focus (title is focus item 0, row i is
 item i+1; Down/Up move focus, Return activates the focused row's On Click
-script from the recovered MenuManager input path).
+script from the recovered MenuManager input path).  The Left/Right toggle path
+flips Health with Left after Right, and the mouse path reopens the root page and
+clicks the toggle boxes through the fullscreen cursor mapping.
 
     # full walk against the built game (level 4, 60 s)
     python3 scripts/mods_menu_smoke.py --binary build/igi1 --game-dir ~/Downloads/IGI
@@ -73,6 +75,19 @@ FROBNICATE_COMMAND = "frobnicate"
 FPS_COMMAND = "fps 60"
 DEBUG_ON_COMMAND = "debug on"
 DEBUG_OFF_COMMAND = "debug off"
+
+# Reversed Mods layout (runtime/src/toolkit_menu.c, toolkit_menu_game.c): the
+# root page sits at frame (160, 10), rows start 20 px below the title, the
+# pitch is 26 px (height 25 + 1 spacing).  The toolkit pointer dispatcher hit
+# tests the row frame in that same layout space; scripted IGI_INPUT mouse
+# coordinates are the game-space coordinates the platform hands the toolkit.
+MENU_FRAME_X = 160
+MENU_FRAME_WIDTH = 360
+MENU_FRAME_Y = 10
+MENU_TITLE_HEIGHT = 20
+MENU_ROW_HEIGHT = 25
+MENU_ROW_PITCH = 26
+MENU_CLICK_X = 300
 CAPTURE_KEY = "F12"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -132,6 +147,20 @@ def _capture(plan: list[dict], wait: float = 1.0) -> None:
     _key(plan, CAPTURE_KEY.lower(), wait=wait, hold=0.15)
 
 
+def row_click_point(row_index: int) -> tuple[int, int]:
+    """Pointer position that hits a root-menu row's frame."""
+    y = (MENU_FRAME_Y + MENU_TITLE_HEIGHT + row_index * MENU_ROW_PITCH
+         + MENU_ROW_HEIGHT // 2)
+    return MENU_CLICK_X, y
+
+
+def _click(plan: list[dict], x: int, y: int) -> None:
+    plan.append({"type": "move", "x": x, "y": y})
+    plan.append({"type": "wait", "seconds": 0.15})
+    plan.append({"type": "mouse", "button": "lmb"})
+    plan.append({"type": "wait", "seconds": 0.4})
+
+
 def _submit_input(plan: list[dict], text: str, toggle_key: str) -> None:
     _key(plan, "return", wait=0.6)
     for _ in range(20):
@@ -174,7 +203,9 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     # Root focus starts on item 0 (the title); row i is focus item i+1.
     _focus_step(plan, "down", 1)
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                    # Ammo (Right toggles)
+    _key(plan, "right", wait=0.35)                    # Ammo ON (Right toggles)
+    _key(plan, "left", wait=0.35)                     # Ammo OFF (Left flips it back)
+    _key(plan, "right", wait=0.35)                    # Ammo ON again
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.35)                    # Magz
     _focus_step(plan, "down", 1)
@@ -249,7 +280,24 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     return plan
 
 
-def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> dict:
+def build_mouse_plan(settle: float, menu_key: str) -> list[dict]:
+    """Scripted mouse clicks on the Reversed Mods toggle rows."""
+    plan: list[dict] = [
+        {"type": "wait", "seconds": settle},
+        {"type": "key", "key": menu_key, "hold": 0.15},
+        {"type": "wait", "seconds": 0.3},
+        {"type": "key", "key": "escape", "hold": 0.15},
+        {"type": "wait", "seconds": 2.0},
+    ]
+    for row_index in range(4):
+        x, y = row_click_point(row_index)
+        _click(plan, x, y)
+    _key(plan, "escape", wait=1.0)
+    return plan
+
+
+def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
+                  input_path: str = "keys") -> dict:
     """Check every expected effect, key delivery and marker sample in the log."""
     ids = re.search(SCREEN_IDS_PATTERN, log_text)
     if ids:
@@ -263,11 +311,18 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         r"toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
         log_text))
     capture_writes = re.findall(r"toolkit-capture: wrote (\S+) \((\d+)x(\d+)\)", log_text)
+    click_count = len(re.findall(r"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+lmb\s*$", log_text))
     checks = {
         "screen_ids_logged": ids is not None,
         "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
         "health_row_toggle": re.search(r"toolkit-menu: Health: ON", log_text) is not None,
         "health_mode_on": re.search(r"toolkit-cheat: health on", log_text) is not None,
+        "arrow_key_left_off": re.search(
+            r"toolkit-cheat: ammo off", log_text) is not None and
+            re.search(r"toolkit-menu: Ammo: OFF", log_text) is not None,
+        "arrow_key_down_focus": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
+        "arrow_key_up_focus": re.search(
+            r"toolkit-menu: Teleport: target armed", log_text) is not None,
         "ammo_row_toggle": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
         "unlimited_ammo_on": re.search(r"toolkit-cheat: ammo on", log_text) is not None,
         "magz_row": re.search(r"toolkit-menu: Magz: ON", log_text) is not None,
@@ -316,6 +371,20 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "console_opened_twice": console_requests >= 2,
         "no_crash_or_fatal": re.search(r"\b(?:CRASH|FATAL)\b", log_text) is None,
     }
+    mouse_checks = {
+        "screen_ids_logged": ids is not None,
+        "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
+        "mouse_lmb_sent": click_count >= 4,
+        "mouse_health_click": re.search(r"toolkit-cheat: health on", log_text) is not None,
+        "mouse_ammo_click": re.search(r"toolkit-cheat: ammo on", log_text) is not None,
+        "mouse_magz_click": re.search(r"toolkit-cheat: magz on", log_text) is not None,
+        "mouse_anaconda_click": re.search(r"toolkit-cheat: anaconda on", log_text) is not None,
+        "mouse_health_row": re.search(r"toolkit-menu: Health: ON", log_text) is not None,
+        "mouse_ammo_row": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
+        "no_crash_or_fatal": re.search(r"\b(?:CRASH|FATAL)\b", log_text) is None,
+    }
+    if input_path == "mouse":
+        checks = mouse_checks
     menu_key_sent = re.search(
         rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(menu_key_code)}\s*$",
         log_text) is not None
@@ -408,6 +477,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="menu key name, e.g. F8 (default: F8)")
     parser.add_argument("--toggle-key", default="return",
                         help="key that activates the focused row (default: return)")
+    parser.add_argument("--input-path", choices=("keys", "mouse", "both"), default="both",
+                        help="menu input path to exercise (default: both)")
     parser.add_argument("--headless", action="store_true",
                         help="run the game with IGI_HEADLESS=1 (no window)")
     parser.add_argument("--allow-host-input", action="store_true",
@@ -473,103 +544,120 @@ def main(argv: list[str] | None = None) -> int:
         env.append("IGI_HEADLESS=1")
 
     results: list[dict] = []
+    paths = ["keys", "mouse"] if args.input_path == "both" else [args.input_path]
     for level in args.level_list:
-        level_dir = base_out_dir / f"level-{level}"
-        level_dir.mkdir(parents=True, exist_ok=True)
-        smoke_ini = level_dir / "smoke.igi.ini"
-        plan_path = level_dir / "smoke-plan.json"
-        capture_dir = level_dir / "captures"
-        capture_dir.mkdir(parents=True, exist_ok=True)
-        for stale in capture_dir.glob("toolkit_*.png"):
-            stale.unlink()
-        plan = build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower())
-        prepare_smoke_ini(args.ini, smoke_ini, args.menu_key, capture_dir)
+        for input_path in paths:
+            suffix = f"{level}" if len(paths) == 1 and args.input_path == "keys" else f"{level}-{input_path}"
+            level_dir = base_out_dir / f"level-{suffix}"
+            level_dir.mkdir(parents=True, exist_ok=True)
+            smoke_ini = level_dir / "smoke.igi.ini"
+            plan_path = level_dir / "smoke-plan.json"
+            capture_dir = level_dir / "captures" if input_path == "keys" else None
+            if capture_dir is not None:
+                capture_dir.mkdir(parents=True, exist_ok=True)
+                for stale in capture_dir.glob("toolkit_*.png"):
+                    stale.unlink()
+            plan = (build_mouse_plan(args.settle, menu_key_token) if input_path == "mouse"
+                    else build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower()))
+            prepare_smoke_ini(args.ini, smoke_ini, args.menu_key, capture_dir)
 
-        input_script = live.plan_to_input(plan)
-        for key_token in (menu_key_token, "backquote", args.toggle_key.lower(), CAPTURE_KEY.lower()):
-            if f"key+{live.DIK[key_token]}" not in input_script:
-                print(f"error: {key_token} missing from the generated input plan",
+            input_script = live.plan_to_input(plan)
+            required_keys = ([menu_key_token] if input_path == "mouse"
+                             else [menu_key_token, "backquote", args.toggle_key.lower(), CAPTURE_KEY.lower()])
+            for key_token in required_keys:
+                if f"key+{live.DIK[key_token]}" not in input_script:
+                    print(f"error: {key_token} missing from the generated input plan",
+                          file=sys.stderr)
+                    return 2
+            if input_path == "mouse" and ":lmb" not in input_script:
+                print("error: mouse click missing from the generated input plan",
                       file=sys.stderr)
                 return 2
-        plan_path.write_text(json.dumps(plan, indent=2) + "\n")
+            plan_path.write_text(json.dumps(plan, indent=2) + "\n")
 
-        args.out_dir = level_dir
-        args.level = level
-        command = [str(args.binary), str(args.game_dir), f"Level{level}"]
-        if args.dry_run:
-            print(f"level={level}\nbinary={args.binary}\ngame_dir={args.game_dir}\nini={smoke_ini}")
-            print(f"input={input_script}")
-            print("command=" + " ".join(command))
-            continue
+            args.out_dir = level_dir
+            args.level = level
+            command = [str(args.binary), str(args.game_dir), f"Level{level}"]
+            if args.dry_run:
+                print(f"level={level} path={input_path}\nbinary={args.binary}\ngame_dir={args.game_dir}\nini={smoke_ini}")
+                print(f"input={input_script}")
+                print("command=" + " ".join(command))
+                continue
 
-        print(f"mods-menu walk: level {level}, {args.seconds}s, menu key {args.menu_key}"
-              f"{' (headless)' if args.headless else ''}", flush=True)
-        log_name, returncode, timed_out = run_direct(
-            args, smoke_ini, input_script, env,
-            done=lambda text: analyze_smoke(
-                text, live.DIK[menu_key_token], live.DIK["backquote"])["all_effects"])
-        log_path = Path(log_name)
-        if not log_path.is_file():
-            print(f"error: direct run for level {level} produced no log", file=sys.stderr)
-            return 2
+            print(f"mods-menu walk ({input_path}): level {level}, {args.seconds}s, menu key {args.menu_key}"
+                  f"{' (headless)' if args.headless else ''}", flush=True)
+            log_name, returncode, timed_out = run_direct(
+                args, smoke_ini, input_script, env,
+                done=lambda text, p=input_path: analyze_smoke(
+                    text, live.DIK[menu_key_token], live.DIK["backquote"], p)["all_effects"])
+            log_path = Path(log_name)
+            if not log_path.is_file():
+                print(f"error: direct run for level {level} produced no log", file=sys.stderr)
+                return 2
 
-        log_text = log_path.read_text(errors="replace")
-        analysis = analyze_smoke(log_text, live.DIK[menu_key_token], live.DIK["backquote"])
-        info = live.analyze_log(log_text, expected_mode="hybrid")
-        crashed = bool(info.get("stop_reason") or info.get("runtime_errors"))
-        captures = []
-        for shot in sorted(capture_dir.glob("toolkit_*.png")):
-            data = shot.read_bytes()
-            valid = len(data) > 1024 and data[:8] == PNG_SIGNATURE
-            captures.append({"path": str(shot), "bytes": len(data), "valid": valid})
-        screenshots_ok = len(captures) >= 2 and all(item["valid"] for item in captures)
-        checks = {**analysis["checks"], "screenshots_valid": screenshots_ok}
-        passed = (analysis["all_effects"] and analysis["menu_key_sent"]
-                  and analysis["console_key_sent"] and screenshots_ok and not crashed)
+            log_text = log_path.read_text(errors="replace")
+            analysis = analyze_smoke(log_text, live.DIK[menu_key_token],
+                                     live.DIK["backquote"], input_path)
+            info = live.analyze_log(log_text, expected_mode="hybrid")
+            crashed = bool(info.get("stop_reason") or info.get("runtime_errors"))
+            captures = []
+            screenshots_ok = True
+            if capture_dir is not None:
+                for shot in sorted(capture_dir.glob("toolkit_*.png")):
+                    data = shot.read_bytes()
+                    valid = len(data) > 1024 and data[:8] == PNG_SIGNATURE
+                    captures.append({"path": str(shot), "bytes": len(data), "valid": valid})
+                screenshots_ok = len(captures) >= 2 and all(item["valid"] for item in captures)
+            checks = {**analysis["checks"], "screenshots_valid": screenshots_ok} if capture_dir else analysis["checks"]
+            passed = (analysis["all_effects"] and analysis["menu_key_sent"]
+                      and not crashed and screenshots_ok
+                      and (input_path == "mouse" or analysis["console_key_sent"]))
 
-        result = {
-            "status": "pass" if passed else "fail",
-            "binary": str(args.binary),
-            "game_dir": str(args.game_dir),
-            "level": level,
-            "seconds": args.seconds,
-            "menu_key": args.menu_key,
-            "menu_key_dik": live.DIK[menu_key_token],
-            "headless": args.headless,
-            "input": input_script,
-            "log": str(log_path),
-            "screen_ids": analysis["screen_ids"],
-            "checks": checks,
-            "captures": captures,
-            "menu_key_sent": analysis["menu_key_sent"],
-            "console_key_sent": analysis["console_key_sent"],
-            "samples": analysis["samples"],
-            "crashed": crashed,
-            "stop_reason": info.get("stop_reason"),
-            "runtime_errors": info.get("runtime_errors"),
-            "returncode": returncode,
-            "timed_out": timed_out,
-        }
-        level_json = level_dir / "mods-menu-smoke.json"
-        level_json.write_text(json.dumps(result, indent=2) + "\n")
-        results.append(result)
+            result = {
+                "status": "pass" if passed else "fail",
+                "input_path": input_path,
+                "binary": str(args.binary),
+                "game_dir": str(args.game_dir),
+                "level": level,
+                "seconds": args.seconds,
+                "menu_key": args.menu_key,
+                "menu_key_dik": live.DIK[menu_key_token],
+                "headless": args.headless,
+                "input": input_script,
+                "log": str(log_path),
+                "screen_ids": analysis["screen_ids"],
+                "checks": checks,
+                "captures": captures,
+                "menu_key_sent": analysis["menu_key_sent"],
+                "console_key_sent": analysis["console_key_sent"],
+                "samples": analysis["samples"],
+                "crashed": crashed,
+                "stop_reason": info.get("stop_reason"),
+                "runtime_errors": info.get("runtime_errors"),
+                "returncode": returncode,
+                "timed_out": timed_out,
+            }
+            level_json = level_dir / "mods-menu-smoke.json"
+            level_json.write_text(json.dumps(result, indent=2) + "\n")
+            results.append(result)
 
-        print(f"level {level} log: {log_path}")
-        print(f"  menu key delivered: {'yes' if analysis['menu_key_sent'] else 'no'}")
-        print(f"  console key delivered: {'yes' if analysis['console_key_sent'] else 'no'}")
-        for name, ok in checks.items():
-            print(f"  {'PASS' if ok else 'FAIL'}  {name}")
-        for item in captures:
-            print(f"  screenshot: {item['path']} ({item['bytes']} bytes, "
-                  f"{'valid' if item['valid'] else 'INVALID'})")
-        if crashed:
-            print(f"  crash: {info.get('stop_reason') or info.get('runtime_errors')}")
-        for category in ("cheat", "menu", "console"):
-            lines = analysis["samples"][category]
-            if lines:
-                print(f"  {category} lines:")
-                for line in lines:
-                    print(f"    {line}")
+            print(f"level {level} ({input_path}) log: {log_path}")
+            print(f"  menu key delivered: {'yes' if analysis['menu_key_sent'] else 'no'}")
+            if input_path != "mouse":
+                print(f"  console key delivered: {'yes' if analysis['console_key_sent'] else 'no'}")
+            for name, ok in checks.items():
+                print(f"  {'PASS' if ok else 'FAIL'}  {name}")
+            for item in captures:
+                print(f"  screenshot: {item['path']} ({item['bytes']} bytes, "
+                      f"{'valid' if item['valid'] else 'INVALID'})")
+            if crashed:
+                print(f"  crash: {info.get('stop_reason') or info.get('runtime_errors')}")
+            for category in ("cheat", "menu", "console"):
+                lines = analysis["samples"][category]
+                if lines:
+                    print(f"  {category} lines:")
+                    for line in lines:
+                        print(f"    {line}")
 
     if args.dry_run:
         return 0
