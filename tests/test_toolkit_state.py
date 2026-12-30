@@ -136,6 +136,26 @@ void heap_free(uint32_t pointer)
     (void)pointer;
 }
 
+int Guest_MemoryAvailable(void)
+{
+    return 1;
+}
+
+int Guest_MemoryReadString(uint32_t address, char *out, size_t size)
+{
+    if (!out || size == 0u || address >= g_guest_mem_size)
+        return 0;
+    size_t used = 0;
+    while (used + 1u < size && address + used < g_guest_mem_size) {
+        out[used] = (char)g_mem[address + used];
+        if (out[used] == '\0')
+            break;
+        used++;
+    }
+    out[used] = '\0';
+    return 1;
+}
+
 int Guest_MemoryReadBytes(uint32_t address, void *out, uint32_t length)
 {
     if (!out || address + length > g_guest_mem_size)
