@@ -1008,8 +1008,8 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
     if (player) {
         Human_SetHealth((Human *)(uintptr_t)player, snapshot->health_damage, snapshot->health_max);
         Guest_HumanSetAngles(player, snapshot->pitch, snapshot->yaw);
-        restored = Guest_HumanSetPosition(player, snapshot->x * 4096.0, snapshot->y * 4096.0,
-                                          snapshot->z * 4096.0);
+        restored = Guest_HumanSetPosition(player, snapshot->x * IGI_WORLD_METRES, snapshot->y * IGI_WORLD_METRES,
+                                          snapshot->z * IGI_WORLD_METRES);
     }
     int vehicles = toolkit_state_restore_vehicles(snapshot);
     int animcams = toolkit_state_restore_animcams(snapshot);

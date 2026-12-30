@@ -22,6 +22,13 @@
 #include "win32.h"
 #include "recovered_types.h"
 
+/* Engine fixed-point scale for world positions: DefineHumanPlayerGeneral and
+ * Debug_printf store/print positions in 1/4096 world units. */
+#define IGI_WORLD_METRES 4096.0
+/* DefineHumanPlayerGeneral @ 0x00410070 stores human jump and forward
+ * parameters as arg * 4.096e6 * 9.259259e-6 (4096.0 / 108.0). */
+#define IGI_JUMP_UNIT (4.096e6 * 9.259259e-6)
+
 /* Address of an indirect call target in the retail image. */
 typedef uint32_t (*CodePointer)();
 
@@ -323,9 +330,9 @@ static inline int igi_teleport_take_scaled_bits(uint64_t *x, uint64_t *y, uint64
     if (!(IGI_GATE_PRESENT(toolkit_cheat_teleport_take) &&
           toolkit_cheat_teleport_take(&teleport_x, &teleport_y, &teleport_z)))
         return 0;
-    teleport_x *= 4096.0;
-    teleport_y *= 4096.0;
-    teleport_z *= 4096.0;
+    teleport_x *= IGI_WORLD_METRES;
+    teleport_y *= IGI_WORLD_METRES;
+    teleport_z *= IGI_WORLD_METRES;
     memcpy(x, &teleport_x, sizeof(teleport_x));
     memcpy(y, &teleport_y, sizeof(teleport_y));
     memcpy(z, &teleport_z, sizeof(teleport_z));
@@ -342,8 +349,8 @@ static inline void igi_note_teleport_scaled_bits(uint64_t x, uint64_t y, uint64_
     memcpy(&teleport_x, &x, sizeof(teleport_x));
     memcpy(&teleport_y, &y, sizeof(teleport_y));
     memcpy(&teleport_z, &z, sizeof(teleport_z));
-    igi_note_teleport_applied(teleport_x / 4096.0, teleport_y / 4096.0,
-                              teleport_z / 4096.0);
+    igi_note_teleport_applied(teleport_x / IGI_WORLD_METRES, teleport_y / IGI_WORLD_METRES,
+                              teleport_z / IGI_WORLD_METRES);
 }
 
 /* Weapon grant: 1 when a weapon/ammo grant is armed; writes the id and amount. */
