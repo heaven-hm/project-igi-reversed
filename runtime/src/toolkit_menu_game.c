@@ -29,6 +29,9 @@
 #include <string.h>
 
 #define TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE 9u
+/* MenuManager state 2 is the live menu; state 3 is MenuManager_Pause, which an
+ * activated InputBox sets while it reads typed keys, so both are active pages. */
+#define TOOLKIT_MENU_PAGE_ACTIVE_STATE(state) ((state) == 2u || (state) == 3u)
 #define TOOLKIT_MENU_TASK_MANAGER_OFFSET 0x44u
 #define TOOLKIT_MENU_EXPRESSION_POOL 65536u
 #define TOOLKIT_MENU_EXPRESSION_BYTES 40u
@@ -1042,14 +1045,6 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         char submit_script[96];
         snprintf(submit_script, sizeof(submit_script), "IGI_RM_SubmitInput(%d)",
                  row->identifier);
-        uint32_t value_text = 0u;
-        if (row->identifier >= 0 && row->identifier < TOOLKIT_MENU_INPUT_COUNT) {
-            char value_key[32];
-            toolkit_menu_input_value_key(row->identifier, value_key, sizeof(value_key));
-            value_text = toolkit_menu_build_text(frame, "value", value_key, "", "");
-            if (value_text)
-                toolkit_menu_place_widget(value_text, screen->frame_x + 142, y + 5);
-        }
         uint32_t input_parameters[6] = {
             toolkit_menu_expression_int(200),
             toolkit_menu_expression_int(64),
@@ -1065,8 +1060,19 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         toolkit_menu_place_widget(input_box, screen->frame_x + 140, y + 3);
         if (screen_slot >= 0 && row_index < TOOLKIT_MENU_MAX_ROWS)
             toolkit_menu_row_widgets[screen_slot][row_index] = input_box;
-        if (value_text && row->identifier >= 0 && row->identifier < TOOLKIT_MENU_INPUT_COUNT)
-            toolkit_menu_input_value_text[row->identifier] = value_text;
+        /* MenuWindow_Draw draws a parent's children in creation order, and the
+         * InputBox paints its own box background; the mirror is created after
+         * the InputBox so the live text and caret draw on top of the box. */
+        uint32_t value_text = 0u;
+        if (row->identifier >= 0 && row->identifier < TOOLKIT_MENU_INPUT_COUNT) {
+            char value_key[32];
+            toolkit_menu_input_value_key(row->identifier, value_key, sizeof(value_key));
+            value_text = toolkit_menu_build_text(frame, "value", value_key, "", "");
+            if (value_text) {
+                toolkit_menu_place_widget(value_text, screen->frame_x + 142, y + 5);
+                toolkit_menu_input_value_text[row->identifier] = value_text;
+            }
+        }
     } else if (row->kind == TOOLKIT_MENU_ROW_STRIP) {
         char down_script[64];
         char up_script[64];
@@ -2190,30 +2196,35 @@ void toolkit_menu_tick(void)
         toolkit_menu_set_game_paused(1);
     else if (toolkit_menu_pause_owned)
         toolkit_menu_set_game_paused(0);
-    if (active == toolkit_menu_root_screen_id() && active_state == 2u &&
+    if (active == toolkit_menu_root_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state) &&
         active != toolkit_menu_prefill_screen)
         toolkit_menu_prefill_screen = active;
-    if (active == toolkit_menu_root_screen_id() && active_state == 2u &&
+    if (active == toolkit_menu_root_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state) &&
         !toolkit_menu_teleport_input_focused())
         toolkit_menu_prefill_teleport_inputs();
-    if (active == toolkit_menu_root_screen_id() && active_state == 2u) {
+    if (active == toolkit_menu_root_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
         for (int input_id = TOOLKIT_MENU_INPUT_TELEPORT_X;
              input_id <= TOOLKIT_MENU_INPUT_WEAPON_AMMO; input_id++)
             toolkit_menu_sync_input_value(active, input_id);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_sync_weapon_choice(active);
     }
-    if (active == toolkit_menu_console_screen_id() && active_state == 2u &&
+    if (active == toolkit_menu_console_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state) &&
         active != toolkit_menu_last_screen)
         toolkit_menu_focus_console_input();
-    if (active == toolkit_menu_console_screen_id() && active_state == 2u)
+    if (active == toolkit_menu_console_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state))
         toolkit_menu_sync_input_value(active, TOOLKIT_MENU_INPUT_CONSOLE);
     toolkit_menu_update_console_history();
     if (!ours_active)
         toolkit_menu_last_screen = 0;
-    else if (active_state == 2u)
+    else if (TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state))
         toolkit_menu_last_screen = active;
-    if (ours_active && active_state == 2u) {
+    if (ours_active && TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
         toolkit_menu_apply_layout(active);
         if (active == toolkit_menu_root_screen_id())
             toolkit_menu_refresh_toggle_widgets(active);
