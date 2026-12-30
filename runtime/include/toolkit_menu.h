@@ -149,7 +149,7 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size);
 
 /* Toggle value as the toggle box shows it (1 on, 0 off). */
 int toolkit_menu_toggle_value(int toggle_id);
-/* Apply a toggle to the toolkit flags: health mode / ammo mode clear the
+/* Apply a toggle to the toolkit flags: health/ammo/magz modes clear the
  * same gates the recovered bodies read (src/igi.h), slow motion sets the
  * Toolkit percentage (100 = off, 50 = half speed). */
 int toolkit_menu_set_toggle(int toggle_id, int enabled);
