@@ -2179,8 +2179,11 @@ static void toolkit_overlay_service(void)
     }
     /* Publish only while gameplay is running: the MenuManager pause frees its
      * screens on close and a status task created during that window can be
-     * drawn after its owner is gone. */
-    if (toolkit_menu_game_paused())
+     * drawn after its owner is gone. The game root is checked first because
+     * Game_IsPaused dereferences it and the teardown message pump can still
+     * tick the toolkit after the game has released its root (CRASH in
+     * Game_IsPaused while closing the level). */
+    if (!Guest_GameRoot() || toolkit_menu_game_paused())
         return;
     uint32_t now = win32_tick_count();
     if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
