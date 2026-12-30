@@ -52,6 +52,7 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
 #define TOOLKIT_MENU_TOGGLE_ANACONDA 6
 #define TOOLKIT_MENU_TOGGLE_COUNT 7
+
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */
 #define TOOLKIT_MENU_ACTION_TELEPORT 0
@@ -162,6 +163,8 @@ int toolkit_menu_set_teleport_text(const char *text);
 int toolkit_menu_set_teleport_axis_text(int axis, const char *text);
 /* Read the live Teleport X/Y/Z InputBoxes into the armed target. */
 void toolkit_menu_refresh_teleport_inputs(void);
+/* Read the live Ammo Amount InputBox into the weapon grant. */
+void toolkit_menu_refresh_weapon_ammo(void);
 /* True once the player entered any teleport axis; suppresses re-prefill. */
 int toolkit_menu_teleport_axis_entered(void);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);

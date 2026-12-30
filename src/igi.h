@@ -352,6 +352,21 @@ static inline void igi_note_weapon_applied(int weapon_id, int amount, int equipp
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon))
         toolkit_cheat_note_weapon(weapon_id, amount, equipped);
 }
+/* Status message teardown cleanup: 1 when the toolkit is active and the
+ * status screen line for a deleted HUD message must be removed before the
+ * message task is freed (the HUD display lifetime can outlast the task's
+ * 210-tick send lifetime). A harness without the runtime sees the gate off
+ * and keeps the retail path unchanged. */
+extern int toolkit_status_message_cleanup(void) IGI_GATE_WEAK;
+static inline int igi_status_message_cleanup(void) {
+    return IGI_GATE_PRESENT(toolkit_status_message_cleanup) &&
+           toolkit_status_message_cleanup();
+}
+extern void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve) IGI_GATE_WEAK;
+static inline void igi_note_weapon_ammo(int weapon_id, int loaded, int reserve) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon_ammo))
+        toolkit_cheat_note_weapon_ammo(weapon_id, loaded, reserve);
+}
 /* Slow motion: the tick body scales the elapsed milliseconds through the
  * toolkit's clamp (at least 1 ms so the clock always advances). */
 extern uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds) IGI_GATE_WEAK;

@@ -20,5 +20,17 @@ StatusMessage * StatusMessageScreen_GetMessage(StatusMessageScreen * statusMessa
   rt_native_method_enter(0x00485D00u, "StatusMessageScreen_GetMessage", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(statusMessageScreen)), (uint64_t)(uint32_t)(slot_index));
   int32_t text = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessageScreen)))));
   uint32_t slot = *((uint32_t *)igi_ptr((uintptr_t)((text + 0x20 + slot_index * 0x102c))));
-  return ((StatusMessage *)igi_ptr((uintptr_t)(igi_guest_ptr(*((uint32_t *)igi_ptr((uintptr_t)(slot)))))));
+  /* Reversed Mods - Code below here updated to add mods to original game:
+   * Task_Delete clears a deleted StatusMessage's task pointer in its TaskRef
+   * slot while the screen entry can still be flagged live (the HUD overlay's
+   * messages self-delete after 210 ticks). Retail dereferenced that null task
+   * pointer; report no message instead of faulting. */
+  if (slot == 0) {
+    return ((StatusMessage *)igi_ptr((uintptr_t)0));
+  }
+  uint32_t message = *((uint32_t *)igi_ptr((uintptr_t)(slot)));
+  if (message == 0) {
+    return ((StatusMessage *)igi_ptr((uintptr_t)0));
+  }
+  return ((StatusMessage *)igi_ptr((uintptr_t)(igi_guest_ptr(message))));
 }

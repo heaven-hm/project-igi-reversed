@@ -21,6 +21,34 @@ void StatusMessage_Delete(StatusMessage * statusMessage)
   int32_t matrix = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessage)))));
   int32_t deactivateEvent;
 
+  /* Reversed Mods - Code below here updated to add mods to original game:
+   * a HUD message whose task is deleted still has its StatusMessageScreen
+   * entry flagged, leaving a dead TaskRef slot the draw body dereferences
+   * (CRASH in StatusMessageScreen_Draw). Detach the matching screen line
+   * before the task is freed. Only flagged entries are inspected; unused
+   * slots hold arbitrary data. */
+  if (igi_status_message_cleanup()) {
+    uint32_t status_screen = (uint32_t)igi_guest_addr((const void *)StatusScreen_Get());
+    if (status_screen != 0) {
+      uint32_t message_screen = *((uint32_t *)igi_ptr((uintptr_t)(status_screen + 0x4e4)));
+      if (message_screen != 0) {
+        int32_t slot_index = 0;
+        while (slot_index < 0x18) {
+          uint32_t entry_flag = (uint32_t)*((uint8_t *)igi_ptr((uintptr_t)(message_screen + 0x40 + slot_index * 0x102c)));
+          if (entry_flag != 0) {
+            uint32_t task_ref = *((uint32_t *)igi_ptr((uintptr_t)(message_screen + 0x20 + slot_index * 0x102c)));
+            if (task_ref != 0 &&
+                *((uint32_t *)igi_ptr((uintptr_t)(task_ref))) == (uint32_t)matrix) {
+              StatusMessageScreen_RemoveLine((StatusMessageScreen *)(uintptr_t)message_screen, slot_index);
+              break;
+            }
+          }
+          slot_index = slot_index + 1;
+        }
+      }
+    }
+  }
+
   deactivateEvent = Task_GetId(((Task *)igi_ptr((uintptr_t)((matrix)))));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();

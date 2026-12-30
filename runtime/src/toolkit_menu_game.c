@@ -510,6 +510,23 @@ static void toolkit_menu_submit_console_input(void)
     toolkit_menu_focus_console_input();
 }
 
+static int toolkit_menu_parse_ammo_amount(const char *text)
+{
+    if (!text)
+        return 0;
+    while (*text == ' ' || *text == '\t')
+        text++;
+    char *end = NULL;
+    long amount = strtol(text, &end, 10);
+    if (end == text)
+        return 0;
+    while (*end == ' ' || *end == '\t')
+        end++;
+    if (*end || amount <= 0 || amount > 9999)
+        return 0;
+    return (int)amount;
+}
+
 static void toolkit_menu_script_submit_input(Ctx *context)
 {
     uint32_t out, data, args;
@@ -535,12 +552,10 @@ static void toolkit_menu_script_submit_input(Ctx *context)
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: teleport %c set",
                            "XYZ"[input_id - TOOLKIT_MENU_INPUT_TELEPORT_X]);
     } else if (input_id == TOOLKIT_MENU_INPUT_WEAPON_AMMO) {
-        char *end = NULL;
-        long amount = strtol(line, &end, 10);
-        if (end != line && amount > 0 && amount <= 9999) {
-            toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), (int)amount);
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: weapon ammo %d",
-                           (int)amount);
+        int amount = toolkit_menu_parse_ammo_amount(line);
+        if (amount > 0) {
+            toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), amount);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: weapon ammo %d", amount);
             result = 1;
         }
     }
@@ -1458,6 +1473,18 @@ void toolkit_menu_refresh_teleport_inputs(void)
     }
 }
 
+void toolkit_menu_refresh_weapon_ammo(void)
+{
+    char text[64];
+    if (!toolkit_menu_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_WEAPON_AMMO,
+                                 text, sizeof(text)) ||
+        !text[0])
+        return;
+    int amount = toolkit_menu_parse_ammo_amount(text);
+    if (amount > 0)
+        toolkit_menu_set_weapon_grant(toolkit_menu_selected_weapon_id(), amount);
+}
+
 
 static void toolkit_menu_refresh_toggle_widgets(int screen_id)
 {
@@ -2093,9 +2120,11 @@ static void toolkit_menu_apply_layout(int screen_id)
 }
 
 /* Draw the Reversed Mods Debug Overlay through the game's own StatusMessage
- * HUD native at centre-bottom.  The message is re-shown every two seconds with
- * a short lifetime and allowed to expire on its own, so toggling off never
- * calls the fragile status-list clear path. */
+ * HUD native at centre-bottom.  The message is re-shown every four seconds
+ * with a five-second display lifetime -- deliberately shorter than the 210
+ * ticks (~7 s at 30 Hz) after which a sent StatusMessage deletes its own task
+ * -- so the screen never keeps an entry whose message task is gone. Toggling
+ * off never calls the fragile status-list clear path. */
 static uint32_t toolkit_overlay_shown_at;
 static int toolkit_overlay_shown_on;
 static uint32_t toolkit_overlay_tasks[TOOLKIT_OVERLAY_LINES];
@@ -2177,12 +2206,15 @@ static void toolkit_overlay_service(void)
     }
     /* Publish only while gameplay is running: the MenuManager pause frees its
      * screens on close and a status task created during that window can be
-     * drawn after its owner is gone. */
-    if (toolkit_menu_game_paused())
+     * drawn after its owner is gone. The game root is checked first because
+     * Game_IsPaused dereferences it and the teardown message pump can still
+     * tick the toolkit after the game has released its root (CRASH in
+     * Game_IsPaused while closing the level). */
+    if (!Guest_GameRoot() || toolkit_menu_game_paused())
         return;
     uint32_t now = win32_tick_count();
     if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
-        now - toolkit_overlay_shown_at < 15000u)
+        now - toolkit_overlay_shown_at < 4000u)
         return;
     uint32_t address = src_symbol_address("StatusMessageShow");
     Ctx *context = rt_current_ctx();

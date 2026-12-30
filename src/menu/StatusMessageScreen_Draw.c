@@ -38,13 +38,22 @@ void StatusMessageScreen_Draw(StatusMessageScreen * statusMessageScreen)
   do {
     if (*charPtr4 != '\0') {
       mode = StatusMessageScreen_GetMessage((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5));
-      if (*(char *)(mode + 0x1c6) == '\0') {
-        StatusMessageScreen_DrawLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)(stackFloat_10));
+      /* Reversed Mods - Code below here updated to add mods to original game:
+       * a HUD message whose task was deleted still has its screen entry
+       * flagged live; drop that stale line through the game's own removal path
+       * instead of dereferencing a null StatusMessage. */
+      if (mode == 0) {
+        StatusMessageScreen_RemoveLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5));
       }
       else {
-        StatusMessageScreen_DrawPlainLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)((float)mode2 * 0.8645833));
+        if (*(char *)(mode + 0x1c6) == '\0') {
+          StatusMessageScreen_DrawLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)(stackFloat_10));
+        }
+        else {
+          StatusMessageScreen_DrawPlainLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)((float)mode2 * 0.8645833));
+        }
+        stackFloat_10 = stackFloat_10 + 42.0;
       }
-      stackFloat_10 = stackFloat_10 + 42.0;
     }
     intValue5 = intValue5 + 1;
     charPtr4 = charPtr4 + 0x102c;
