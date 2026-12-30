@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1243 |
-| - oracle bucket | 1243 |
+| VERIFIED (total) | 1244 |
+| - oracle bucket | 1244 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1243 |
+| VERIFIED | 1244 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -14980,6 +14980,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: the flag byte value itself is not observed by an active handler: the retail consumer Gun_Reload is not in the active set, so the test proves the dispatch, the task argument, and that the flag pointer is a valid writable guest address
 - Notes: The body reads the event id through the active Weapon_GetEvent3 native, masks it to 8 bits as retail does (mov al,[0xa76c01]), indexes the 0x00A96AE0 table by event*0x180 + word[task+0x1c] and calls the slot with (task, &flag) through igi_guest_code_pointer() + igi_call_guest(); the normalized flag byte lives in a 4-byte guest scratch slot. Retail's second parameter is a byte-normalized stack argument (mov al,[esp+8]; mov [esp+8],al), so the declared parameter is char and the bytes are recorded in tools/narrow_param_verified.txt.
 
+### `HumanPlayer_WeaponMedipackRun` @ `0x0040FBE0`
+
+- Source: `src/human/HumanPlayer_WeaponMedipackRun.c`
+- Test: `tests/native/test_HumanPlayer_WeaponMedipackRun.py::test_HumanPlayer_WeaponMedipackRun_heals_with_clamped_damage`
+- Oracle provenance: US retail 0040FBE0: flds [esi+0x1c8]; fcomps [0x5333ec] selects the wait-anim branch; if dword [esi+0xd6c]==0 it calls Script_EvalConst then AmmoList_Find on human+0x340, tests [entry+4] and flds/fcomps [esi+0x254] against zero before using type+0x6e4: flds [esi+0x258]; fmuls [eax]; fsubrs [esi+0x254]; fcoms [0x5333ec]; fsts [esi+0x254]; branch to zero store on status bit 0; max clamp flds/fxch/fcompp and store [esi+0x258]; cooldown fildl [edi+0x644]; fdivrl [0x533490]; fmull [0x533488]; fistpll [esp+0xc]; mov [esi+0xd6c], eax.
+- Fixture provenance: tests/native/test_HumanPlayer_WeaponMedipackRun.py builds a 0xE00-byte human at 0x00B20000 with slots pointer at +0x4c4 and ammo list at +0x340 (one entry id 0, count parameter), weapon at 0x00B30000 (type id 0x11 at +0x1c), weapon type at 0x00B40000 (anim 7 at +0x68c, heal pointer at +0x6e4 -> 0x00B50000, rate at +0x644), the 0x00A96AE0 + 0x11*4 type handler pointing at 0x0045F880 with 0x005BDC18 = weapon type, and an empty AMMO_ID_MEDIPACK string at 0x00538E2C. Cases cover heal (0.75 - 1.0*0.5), zero clamp (0.1), max clamp (2.0 -> 1.0), and cooldown countdown (5 -> 4).
+- Observables compared: eax vs retail, human+0x254 damage accumulator vs retail, human+0x258 max damage vs retail, human+0x348 medipack count vs retail, human+0xd6c cooldown vs retail, weapon/type and state-machine bytes vs retail
+- Side effects: stores human+0x254, stores human+0x258, decrements ammo entry+4, stores human+0xd6c
+- Test result: 4 passed (tests/native/test_HumanPlayer_WeaponMedipackRun.py)
+- Limitations: The non-empty script constant path and the anim branch (human+0x1c8 == 0) are not exercised; both are outside the damage coefficient and clamp logic under review.
+- Notes: 
+
 ### `HumanPlayer_WeaponRaiseRun` @ `0x0040F300`
 
 - Source: `src/human/HumanPlayer_WeaponRaiseRun.c`
@@ -15094,7 +15106,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2635 retail-evidenced functions; only the entries
+1. Manually inspect the 2636 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.

@@ -243,3 +243,4 @@
 0x004B3EF0 Matrix_SetAxisAngle src/core/Matrix_SetAxisAngle.c  # x87: fld m32, fmul m32, fsin, fcos, fstp m32
 # --- x87 batch 19 proj30 (2026-12-26) ---
 0x005042B0 AreaActivate_Contains src/world/AreaActivate_Contains.c  # x87: fld m64, fsub m64, fmul m32, faddp, fcomp m32
+0x0040FBE0 HumanPlayer_WeaponMedipackRun src/human/HumanPlayer_WeaponMedipackRun.c  # x87: fld m32, fcomp m32, fnstsw, fmul m32, fsubr m32, fcom m32, fst m32, fstp st, fxch st, fcompp, fild m32, fdivr m64, fmul m64, fistp m64, fstp m32
