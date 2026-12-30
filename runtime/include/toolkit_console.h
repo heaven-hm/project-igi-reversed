@@ -18,6 +18,7 @@
 #ifndef IGI_TOOLKIT_CONSOLE_H
 #define IGI_TOOLKIT_CONSOLE_H
 
+#include <stddef.h>
 #include <stdint.h>
 
 #define TOOLKIT_CONSOLE_VARIABLES 32
@@ -73,6 +74,10 @@ int toolkit_console_prompt_lines(char lines[TOOLKIT_CONSOLE_LINES][TOOLKIT_CONSO
 int toolkit_console_scrollback_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int max_lines);
 /* One line per submitted command ("> command OK [output]"), oldest first. */
 int toolkit_console_history_lines(char lines[][TOOLKIT_CONSOLE_CHARS], int max_lines);
+/* Walk the submitted-command ring through a caller-owned cursor (initialised
+ * to -1): step -1 recalls older commands, +1 newer, and walking past the newest
+ * clears the output and resets the cursor.  Returns 1 when the cursor moved. */
+int toolkit_console_history_walk(int *index, int step, char *out, size_t size);
 /* Run one command typed into the menu's command row: the line is echoed into
  * the scrollback and appended to the history, then executed. */
 int toolkit_console_submit_line(const char *line);

@@ -172,6 +172,108 @@ int Guest_HumanSetPosition(uint32_t human, double x, double y, double z)
            Guest_MemoryWriteBytes(human + 0x30u, &z, 8u);
 }
 
+int Guest_HumanAngles(uint32_t human, float *pitch, float *yaw)
+{
+    uint32_t view = 0u;
+    if (!Guest_MemoryReadU32(human + 0x4ecu, &view) || !view)
+        return 0;
+    return Guest_MemoryReadF32(view + 0x120u, pitch) &&
+           Guest_MemoryReadF32(view + 0x12cu, yaw);
+}
+
+int Guest_HumanSetAngles(uint32_t human, float pitch, float yaw)
+{
+    uint32_t view = 0u;
+    if (!Guest_MemoryReadU32(human + 0x4ecu, &view) || !view)
+        return 0;
+    /* The view update recomputes +0x120 from the pitch input at +0x124, so the
+     * input carries the restored pitch; yaw is stored at +0x12c. */
+    float zero = 0.0f;
+    return Guest_MemoryWriteBytes(view + 0x120u, &pitch, 4u) &&
+           Guest_MemoryWriteBytes(view + 0x124u, &pitch, 4u) &&
+           Guest_MemoryWriteBytes(view + 0x128u, &zero, 4u) &&
+           Guest_MemoryWriteBytes(view + 0x12cu, &yaw, 4u);
+}
+
+int Guest_HumanHealth(uint32_t human, float *damage, float *max_damage)
+{
+    return Guest_MemoryReadF32(human + 0x254u, damage) &&
+           Guest_MemoryReadF32(human + 0x258u, max_damage);
+}
+
+int Guest_HumanSetHealth(uint32_t human, float damage, float max_damage)
+{
+    if (!Guest_MemoryWriteBytes(human + 0x254u, &damage, 4u))
+        return 0;
+    if (max_damage > 0.0f)
+        return Guest_MemoryWriteBytes(human + 0x258u, &max_damage, 4u);
+    return 1;
+}
+
+int Guest_HumanAmmoList(uint32_t human, int32_t *triples, int max_entries, int *count)
+{
+    uint32_t entries = 0u;
+    if (!count || max_entries <= 0 || !Guest_MemoryReadU32(human + 0x340u, &entries))
+        return 0;
+    if (entries > (uint32_t)max_entries)
+        entries = (uint32_t)max_entries;
+    for (uint32_t index = 0; index < entries; index++) {
+        if (!Guest_MemoryReadBytes(human + 0x344u + index * 12u, triples + index * 3, 12u))
+            return 0;
+    }
+    *count = (int)entries;
+    return 1;
+}
+
+int Guest_HumanSetAmmoList(uint32_t human, const int32_t *triples, int count)
+{
+    if (count < 0 || count > 32 || !triples)
+        return 0;
+    for (int index = 0; index < count; index++) {
+        if (!Guest_MemoryWriteBytes(human + 0x344u + (uint32_t)index * 12u, triples + index * 3,
+                                    12u))
+            return 0;
+    }
+    return Guest_MemoryWriteU32(human + 0x340u, (uint32_t)count);
+}
+
+int Guest_HumanWeaponSlots(uint32_t human, int32_t *weapon_ids, int32_t *loaded, int max_slots)
+{
+    int count = 0;
+    for (int slot = 0; slot < max_slots && slot < 3; slot++) {
+        uint32_t weapon = 0u;
+        weapon_ids[slot] = 0;
+        loaded[slot] = 0;
+        if (!Guest_MemoryReadU32(human + 0x4c4u + (uint32_t)slot * 4u, &weapon) || !weapon)
+            continue;
+        uint32_t type = 0u;
+        int32_t weapon_id = 0;
+        int32_t magazine = 0;
+        if (Guest_MemoryReadU32(weapon + 0x128u, &type) && type &&
+            Guest_MemoryReadU32(type, (uint32_t *)&weapon_id) &&
+            Guest_MemoryReadU32(weapon + 0x144u, (uint32_t *)&magazine)) {
+            weapon_ids[slot] = weapon_id;
+            loaded[slot] = magazine;
+            count++;
+        }
+    }
+    return count;
+}
+
+int Guest_HumanInstallWeapon(uint32_t human, int slot, uint32_t weapon, int32_t loaded)
+{
+    if (slot < 0 || slot >= 3 || !weapon)
+        return 0;
+    if (loaded > 0 && !Guest_MemoryWriteU32(weapon + 0x144u, (uint32_t)loaded))
+        return 0;
+    return Guest_MemoryWriteU32(human + 0x4c4u + (uint32_t)slot * 4u, weapon);
+}
+
+int Guest_MissionId(void)
+{
+    return (int)globalData_00539560;
+}
+
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state)
 {
     return Guest_MemoryReadU32(manager + 0x20u, screen) &&

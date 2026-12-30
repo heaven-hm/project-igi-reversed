@@ -133,20 +133,22 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_INPUT_TELEPORT_Y 2
 #define TOOLKIT_MENU_INPUT_TELEPORT_Z 3
 #define TOOLKIT_MENU_INPUT_WEAPON_AMMO 4
+#define TOOLKIT_MENU_INPUT_JUMP 5
+#define TOOLKIT_MENU_INPUT_SPEED 6
 #if defined(IGI_MODS_ADVANCED)
 /* Player Controls page: the six DefineHumanPlayerGeneral parameters from
  * project-igi-mod-base, plus the Weapons page's Ammo Amount box (its own id
  * so the input mirror belongs to one row). */
-#define TOOLKIT_MENU_INPUT_MOVE_SPEED 5
-#define TOOLKIT_MENU_INPUT_JUMP_SPEED 6
-#define TOOLKIT_MENU_INPUT_JUMP_HEIGHT 7
-#define TOOLKIT_MENU_INPUT_AIR_SPEED 8
-#define TOOLKIT_MENU_INPUT_DAMAGE_SCALE 9
-#define TOOLKIT_MENU_INPUT_FENCE_DAMAGE 10
-#define TOOLKIT_MENU_INPUT_WEAPONS_AMMO 11
-#define TOOLKIT_MENU_INPUT_COUNT 12
+#define TOOLKIT_MENU_INPUT_MOVE_SPEED 7
+#define TOOLKIT_MENU_INPUT_JUMP_SPEED 8
+#define TOOLKIT_MENU_INPUT_JUMP_HEIGHT 9
+#define TOOLKIT_MENU_INPUT_AIR_SPEED 10
+#define TOOLKIT_MENU_INPUT_DAMAGE_SCALE 11
+#define TOOLKIT_MENU_INPUT_FENCE_DAMAGE 12
+#define TOOLKIT_MENU_INPUT_WEAPONS_AMMO 13
+#define TOOLKIT_MENU_INPUT_COUNT 14
 #else
-#define TOOLKIT_MENU_INPUT_COUNT 5
+#define TOOLKIT_MENU_INPUT_COUNT 7
 #endif
 
 /* Numeric strips: a label, a '<' and '>' button and the current value. */
@@ -253,6 +255,10 @@ int toolkit_menu_cycle_slow_motion(void);
 int toolkit_menu_set_slow_percent(int percent);
 /* Move the Slow Motion strip by delta percent, clamped to 1..100. */
 int toolkit_menu_step_slow_motion(int delta);
+/* Jump / Speed InputBox rows (TOOLKIT_MENU_INPUT_JUMP / _SPEED): set a
+ * literal value or "off" to restore stock, and step the literal value. */
+int toolkit_menu_set_mod_value_text(int input_id, const char *text);
+int toolkit_menu_step_mod_value(int input_id, int direction);
 /* Current weapon choice used by the Add Weapon row. */
 int toolkit_menu_selected_weapon_id(void);
 int toolkit_menu_selected_weapon_amount(void);

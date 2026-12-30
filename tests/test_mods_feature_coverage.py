@@ -162,15 +162,15 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
 {
     static const char *const root_labels[] = {
         "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
-        "Teleport", "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
-        "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
+        "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y", "Teleport Z",
+        "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Experimental", "Resume"
     };
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 17, "root page has seventeen rows");
-    for (int index = 0; index < 17; index++) {
+    check(root->row_count == 20, "root page has twenty rows");
+    for (int index = 0; index < 20; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);

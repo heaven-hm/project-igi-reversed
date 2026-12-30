@@ -28,6 +28,8 @@
 static int toolkit_message_test_started;
 static int toolkit_message_test_raised;
 static uint64_t toolkit_message_test_started_ms;
+static int toolkit_status_suppressed;
+static int toolkit_shutting_down_flag;
 
 static uint64_t toolkit_message_test_now_ms(void)
 {
@@ -89,6 +91,8 @@ int toolkit_message_box_show(const char *text, const char *caption, uint32_t mes
     const char *message = text ? text : "";
     const char *title = caption && caption[0] ? caption : "Project IGI";
     int warning = strncmp(message, "Warning:", 8) == 0;
+    if (strstr(message, "not been deallocated"))
+        toolkit_shutting_down_flag = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-message: %s box \"%s\"",
                    warning ? "warning" : "error", message);
     if (!platform_message_box(title, message, warning))
@@ -97,7 +101,10 @@ int toolkit_message_box_show(const char *text, const char *caption, uint32_t mes
     return 1;
 }
 
-static int toolkit_status_suppressed;
+int toolkit_shutting_down(void)
+{
+    return toolkit_shutting_down_flag;
+}
 
 void toolkit_status_message_suppress(int suppress)
 {

@@ -34,6 +34,9 @@ FULL_LOG = """\
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
 [ 23.300] toolkit-menu: fps limit 60
+[ 23.310] toolkit-cheat: jump 1025
+[ 23.320] toolkit-cheat: speed 2.75
+[ 25.350] toolkit-overlay: published 4 lines
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
@@ -61,9 +64,16 @@ FULL_LOG = """\
 [ 26.400] toolkit-capture: wrote captures/toolkit_000200.png (1280x720)
 [ 26.500] toolkit-menu: screen 2039 requested
 [ 26.900] toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0
+[ 26.910] toolkit-console: jump 70
+[ 26.911] toolkit-cheat: jump 70
+[ 26.920] toolkit-console: speed 30
+[ 26.921] toolkit-cheat: speed 30
 [ 26.950] toolkit-console: fps 60
 [ 27.000] toolkit-console: debug on
 [ 27.050] toolkit-console: debug off
+[ 27.100] toolkit-console: unknown command 'frobnicate'
+[ 27.150] toolkit-menu: console history recall "frobnicate"
+[ 27.200] toolkit-console: unknown command 'frobnicate'
 [ 27.200] toolkit-menu: Resume
 [ 27.201] toolkit-menu: closed
 [ 27.900] toolkit-menu: screen 2000 requested
@@ -102,7 +112,11 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
     for marker in ("health on", "ammo on", "ammo off", "magz on", "anaconda on", "slow motion 50%",
-                   "fps limit 60",
+                   "fps limit 60", "toolkit-cheat: jump 1025", "toolkit-cheat: speed 2.75",
+                   "toolkit-overlay: published 4 lines",
+                   "toolkit-console: jump 70", "toolkit-console: speed 30",
+                   'console history recall "frobnicate"',
+                   "unknown command 'frobnicate'",
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
                    "weapon 2 (+99) armed", "weapon 2 (+99) equipped",
@@ -149,6 +163,8 @@ def test_walk_plan_navigates_rows_and_types_the_console_command() -> None:
     assert any(":text=-3" in token for token in tokens)
     assert any(":text=7.25" in token for token in tokens)
     assert sum(":text=status" in token for token in tokens) == 2
+    assert sum(":text=jump 70" in token for token in tokens) == 1
+    assert sum(":text=speed 30" in token for token in tokens) == 1
     assert sum(":text=frobnicate" in token for token in tokens) == 1
     assert sum(":text=fps 60" in token for token in tokens) == 1
     assert sum(":text=debug on" in token for token in tokens) == 1
