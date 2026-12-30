@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static int toolkit_god_mode;
+static int toolkit_health_mode;
 static int toolkit_ammo_cheat;
 static int toolkit_magz_cheat;
 static int toolkit_anaconda_ammo_fix;
@@ -22,7 +22,7 @@ static int toolkit_weapon_amount;
 
 void toolkit_cheats_reset(void)
 {
-    toolkit_god_mode = 0;
+    toolkit_health_mode = 0;
     toolkit_ammo_cheat = 0;
     toolkit_magz_cheat = 0;
     toolkit_anaconda_ammo_fix = 0;
@@ -31,17 +31,25 @@ void toolkit_cheats_reset(void)
     toolkit_weapon_armed = 0;
 }
 
-int toolkit_cheat_god(int enabled)
+int toolkit_cheat_health(int enabled)
 {
-    toolkit_god_mode = enabled != 0;
+    toolkit_health_mode = enabled != 0;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: health %s",
-                   toolkit_god_mode ? "on" : "off");
-    return toolkit_god_mode;
+                   toolkit_health_mode ? "on" : "off");
+    return toolkit_health_mode;
 }
 
-int toolkit_cheat_god_enabled(void)
+int toolkit_cheat_health_enabled(void)
 {
-    return toolkit_god_mode;
+    return toolkit_health_mode;
+}
+
+/* The toolkit's HUD overlay outlives the 210-tick lifetime of a sent
+ * StatusMessage task; StatusMessage_Delete asks this gate before detaching the
+ * screen line that still references the message. */
+int toolkit_status_message_cleanup(void)
+{
+    return 1;
 }
 
 int toolkit_cheat_ammo(int enabled)
@@ -183,7 +191,7 @@ uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 
 void toolkit_cheats_note_player(uint32_t human)
 {
-    /* The god-mode branch lives in HumanPlayer_CheckDeath (src/human). */
+    /* The health-mode branch lives in HumanPlayer_CheckDeath (src/human). */
     (void)human;
 }
 

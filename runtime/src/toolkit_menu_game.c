@@ -2024,9 +2024,11 @@ static void toolkit_menu_apply_layout(int screen_id)
 }
 
 /* Draw the Reversed Mods Debug Overlay through the game's own StatusMessage
- * HUD native at centre-bottom.  The message is re-shown every two seconds with
- * a short lifetime and allowed to expire on its own, so toggling off never
- * calls the fragile status-list clear path. */
+ * HUD native at centre-bottom.  The message is re-shown every four seconds
+ * with a five-second display lifetime -- deliberately shorter than the 210
+ * ticks (~7 s at 30 Hz) after which a sent StatusMessage deletes its own task
+ * -- so the screen never keeps an entry whose message task is gone. Toggling
+ * off never calls the fragile status-list clear path. */
 static uint32_t toolkit_overlay_shown_at;
 static int toolkit_overlay_shown_on;
 
@@ -2040,7 +2042,7 @@ static void toolkit_overlay_service(void)
     }
     uint32_t now = win32_tick_count();
     if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
-        now - toolkit_overlay_shown_at < 15000u)
+        now - toolkit_overlay_shown_at < 4000u)
         return;
     uint32_t address = src_symbol_address("StatusMessageShow");
     Ctx *context = rt_current_ctx();
@@ -2074,7 +2076,7 @@ static void toolkit_overlay_service(void)
         uint32_t task = guest_call(context, address, 4, arguments);
         if (task) {
             Guest_MemoryWriteU8(task + 0x1c6u, 0u);
-            Guest_MemoryWriteU32(task + 0x1d8u, 0x41600000u);
+            Guest_MemoryWriteU32(task + 0x1d8u, 0x40a00000u); /* 5.0 s */
         }
     }
     toolkit_overlay_shown_at = now;

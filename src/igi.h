@@ -284,10 +284,10 @@ static inline void igi_assign_bytes(void *target, size_t targetSize,
 #define IGI_GATE_WEAK
 #define IGI_GATE_PRESENT(gate) ((gate) != NULL)
 #endif
-extern int toolkit_cheat_god_enabled(void) IGI_GATE_WEAK;
+extern int toolkit_cheat_health_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_ammo_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_magz_enabled(void) IGI_GATE_WEAK;
-static inline int igi_magz_unlimited(void) {
+static inline int igi_magz_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_magz_enabled) && toolkit_cheat_magz_enabled();
 }
 extern int toolkit_cheat_anaconda_enabled(void) IGI_GATE_WEAK;
@@ -299,10 +299,10 @@ static inline int igi_anaconda_ammo_fix(void) {
            toolkit_cheat_anaconda_enabled();
 }
 extern int toolkit_cheat_teleport_take(double *x, double *y, double *z) IGI_GATE_WEAK;
-static inline int igi_god_mode(void) {
-    return IGI_GATE_PRESENT(toolkit_cheat_god_enabled) && toolkit_cheat_god_enabled();
+static inline int igi_health_mode(void) {
+    return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }
-static inline int igi_unlimited_ammo(void) {
+static inline int igi_ammo_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_ammo_enabled) && toolkit_cheat_ammo_enabled();
 }
 /* 1 when a teleport target is armed; writes the target in world units. */
@@ -326,6 +326,16 @@ extern void toolkit_cheat_note_weapon(int weapon_id, int amount, int equipped) I
 static inline void igi_note_weapon_applied(int weapon_id, int amount, int equipped) {
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon))
         toolkit_cheat_note_weapon(weapon_id, amount, equipped);
+}
+/* Status message teardown cleanup: 1 when the toolkit is active and the
+ * status screen line for a deleted HUD message must be removed before the
+ * message task is freed (the HUD display lifetime can outlast the task's
+ * 210-tick send lifetime). A harness without the runtime sees the gate off
+ * and keeps the retail path unchanged. */
+extern int toolkit_status_message_cleanup(void) IGI_GATE_WEAK;
+static inline int igi_status_message_cleanup(void) {
+    return IGI_GATE_PRESENT(toolkit_status_message_cleanup) &&
+           toolkit_status_message_cleanup();
 }
 /* Slow motion: the tick body scales the elapsed milliseconds through the
  * toolkit's clamp (at least 1 ms so the clock always advances). */

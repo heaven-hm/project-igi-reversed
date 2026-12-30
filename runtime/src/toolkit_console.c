@@ -301,7 +301,7 @@ static int toolkit_console_state(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
                    "slow=%d%% teleport=%d weapon=%d",
-                   toolkit_cheat_god_enabled(), toolkit_cheat_ammo_enabled(),
+                   toolkit_cheat_health_enabled(), toolkit_cheat_ammo_enabled(),
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
                    toolkit_cheat_weapon_pending());
@@ -431,8 +431,8 @@ int toolkit_console_execute(const char *line)
         return -1;
     }
     if (toolkit_console_ieq(command, "health"))
-        return toolkit_console_toggle_mod(token_count, tokens, "health", toolkit_cheat_god,
-                                          toolkit_cheat_god_enabled);
+        return toolkit_console_toggle_mod(token_count, tokens, "health", toolkit_cheat_health,
+                                          toolkit_cheat_health_enabled);
     if (toolkit_console_ieq(command, "ammo"))
         return toolkit_console_toggle_mod(token_count, tokens, "ammo", toolkit_cheat_ammo,
                                           toolkit_cheat_ammo_enabled);

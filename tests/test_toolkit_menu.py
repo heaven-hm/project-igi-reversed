@@ -560,10 +560,10 @@ int main(int argc, char **argv)
           "the Close row leaves the retail in-game menu");
 
     /* 3. Toggle and action dispatch into the existing cheat gates. */
-    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1) == 1, "God Mode toggle accepted");
-    check(toolkit_cheat_god_enabled() == 1 && toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_GOD) == 1,
-          "God Mode toggle flips the gate the death body reads");
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
+    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 1) == 1, "Health Mode toggle accepted");
+    check(toolkit_cheat_health_enabled() == 1 && toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_HEALTH) == 1,
+          "Health Mode toggle flips the gate the death body reads");
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 0);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_AMMO, 1);
     check(toolkit_cheat_ammo_enabled() == 1, "Unlimited Ammo toggle flips the ammo gate");
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_AMMO, 0);
@@ -597,7 +597,7 @@ int main(int argc, char **argv)
     check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_WEAPON) == 1, "Weapon action runs");
     check(toolkit_cheat_weapon_pending() == 1, "Weapon action armed the grant");
 
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 1);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_AMMO, 1);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_ANACONDA, 1);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_SLOW, 1);
@@ -605,7 +605,7 @@ int main(int argc, char **argv)
     toolkit_menu_run_action(TOOLKIT_MENU_ACTION_TELEPORT);
     toolkit_menu_run_action(TOOLKIT_MENU_ACTION_WEAPON);
     check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_RESET) == 1, "Reset All action runs");
-    check(toolkit_cheat_god_enabled() == 0 && toolkit_cheat_ammo_enabled() == 0 &&
+    check(toolkit_cheat_health_enabled() == 0 && toolkit_cheat_ammo_enabled() == 0 &&
               toolkit_cheat_anaconda_enabled() == 0 &&
               toolkit_cheat_slow_percent() == 100 && toolkit_cheat_teleport_pending() == 0 &&
               toolkit_cheat_weapon_pending() == 0,
@@ -636,15 +636,15 @@ int main(int argc, char **argv)
     GuestFn action_toggle = find_thunk("IGI_RM_Action");
     check(set_toggle && get_toggle && action_toggle, "the menu callbacks registered thunks");
     if (set_toggle && get_toggle && action_toggle) {
-        int set_args[2] = { TOOLKIT_MENU_TOGGLE_GOD, 1 };
+        int set_args[2] = { TOOLKIT_MENU_TOGGLE_HEALTH, 1 };
         uint32_t call_args = build_call_args(set_args, 2);
         uint32_t out = invoke_script_fn(set_toggle, call_args);
         check(RD32(out) == 1, "IGI_RM_SetToggle reports success");
-        check(toolkit_cheat_god_enabled() == 1, "IGI_RM_SetToggle(0,1) enables God Mode");
-        int get_args[1] = { TOOLKIT_MENU_TOGGLE_GOD };
+        check(toolkit_cheat_health_enabled() == 1, "IGI_RM_SetToggle(0,1) enables Health Mode");
+        int get_args[1] = { TOOLKIT_MENU_TOGGLE_HEALTH };
         out = invoke_script_fn(get_toggle, build_call_args(get_args, 1));
         check(RD32(out) == 1, "IGI_RM_GetToggle(0) reads the live gate");
-        toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
+        toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 0);
         toolkit_menu_set_teleport_target(1.0, 2.0, 3.0);
         int action_args[1] = { TOOLKIT_MENU_ACTION_TELEPORT };
         out = invoke_script_fn(action_toggle, build_call_args(action_args, 1));
@@ -723,10 +723,10 @@ int main(int argc, char **argv)
 
     status_calls = 0;
     last_status[0] = '\0';
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 1);
     check(status_calls == 0 && strstr(log_output, "Health: ON") != NULL,
           "a menu toggle logs feedback instead of publishing a status box");
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 0);
     status_calls = 0;
     last_status[0] = '\0';
     toolkit_menu_run_action(TOOLKIT_MENU_ACTION_SLOW_CYCLE);

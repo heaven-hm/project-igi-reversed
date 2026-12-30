@@ -2,7 +2,7 @@
 
 Each cheat writes a field the recovered game code already reads, so the
 portable test compiles the cheat module with the host compiler and checks the
-exact guest-memory effect against a seeded image: god mode clears the damage
+exact guest-memory effect against a seeded image: health mode clears the damage
 float at Human + 0x254 that HumanPlayer_CheckDeath compares against its death
 threshold.  The console command that drives it is checked in the same harness.
 """
@@ -155,20 +155,20 @@ int main(void)
     uint32_t human = 0x00200000u;
 
     /* Defaults: nothing armed. */
-    check(!toolkit_cheat_god_enabled(), "god mode off by default");
+    check(!toolkit_cheat_health_enabled(), "health mode off by default");
 
-    /* God mode zeroes the accumulated damage the death check reads. */
+    /* Health mode zeroes the accumulated damage the death check reads. */
     float damage = 12.5f;
     memcpy(g_mem + human + TEST_HUMAN_DAMAGE_OFFSET, &damage, 4u);
     uint32_t state = 3u;
     memcpy(g_mem + human + TEST_HUMAN_STATE_OFFSET, &state, 4u);
     toolkit_cheats_note_player(human);
-    check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f, "damage untouched while god mode is off");
-    toolkit_cheat_god(1);
+    check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f, "damage untouched while health mode is off");
+    toolkit_cheat_health(1);
     toolkit_cheats_note_player(human);
     check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f,
           "the damage field is left to the HumanPlayer_CheckDeath branch");
-    toolkit_cheat_god(0);
+    toolkit_cheat_health(0);
 
     /* Unlimited ammo is a branch in the weapon state bodies, so the runtime
      * only owns the flag and leaves the game's own 0x0056E214 field alone. */
@@ -235,8 +235,8 @@ int main(void)
     g_rt_config.toolkit_console = 1;
     console_output_used = 0;
     console_output[0] = '\0';
-    check(toolkit_console_execute("health on") == 0 && toolkit_cheat_god_enabled(), "health on");
-    check(toolkit_console_execute("health off") == 0 && !toolkit_cheat_god_enabled(), "health off");
+    check(toolkit_console_execute("health on") == 0 && toolkit_cheat_health_enabled(), "health on");
+    check(toolkit_console_execute("health off") == 0 && !toolkit_cheat_health_enabled(), "health off");
     check(toolkit_console_execute("ammo on") == 0 && toolkit_cheat_ammo_enabled(), "ammo on");
     check(toolkit_console_execute("anaconda on") == 0 && toolkit_cheat_anaconda_enabled(),
           "anaconda on");
@@ -250,7 +250,7 @@ int main(void)
     check(toolkit_console_execute("slow 50") == 0 && toolkit_cheat_slow_percent() == 50,
           "slow motion set from the console");
     check(toolkit_console_execute("reset") == 0 && toolkit_cheat_slow_percent() == 100 &&
-              !toolkit_cheat_god_enabled() && !toolkit_cheat_ammo_enabled() &&
+              !toolkit_cheat_health_enabled() && !toolkit_cheat_ammo_enabled() &&
               !toolkit_cheat_anaconda_enabled(),
           "reset restores every mod to stock");
     check(strstr(console_output,
@@ -269,7 +269,7 @@ int main(void)
 
 
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
-def test_toolkit_cheats_god_mode_and_console_command(tmp_path: Path) -> None:
+def test_toolkit_cheats_health_mode_and_console_command(tmp_path: Path) -> None:
     source = tmp_path / "toolkit_cheats_harness.c"
     source.write_text(HARNESS_SOURCE)
     binary = tmp_path / "toolkit_cheats_harness"

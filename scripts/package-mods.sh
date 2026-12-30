@@ -156,7 +156,7 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 | Command | Effect |
 | --- | --- |
 | \`help\` | List the commands |
-| \`health on\|off\` | Health (god mode) |
+| \`health on\|off\` | Health (health mode) |
 | \`ammo on\|off\` | Unlimited ammo |
 | \`magz on\|off\` | Unlimited magazines |
 | \`slow <1..100>\|off\` | Slow motion percentage (off = 100%) |

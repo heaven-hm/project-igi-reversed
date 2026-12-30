@@ -186,8 +186,8 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size)
 int toolkit_menu_toggle_value(int toggle_id)
 {
     switch (toggle_id) {
-    case TOOLKIT_MENU_TOGGLE_GOD:
-        return toolkit_cheat_god_enabled() ? 1 : 0;
+    case TOOLKIT_MENU_TOGGLE_HEALTH:
+        return toolkit_cheat_health_enabled() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_AMMO:
         return toolkit_cheat_ammo_enabled() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_SLOW:
@@ -208,7 +208,7 @@ int toolkit_menu_toggle_value(int toggle_id)
 static const char *toolkit_menu_toggle_label(int toggle_id)
 {
     switch (toggle_id) {
-    case TOOLKIT_MENU_TOGGLE_GOD:
+    case TOOLKIT_MENU_TOGGLE_HEALTH:
         return "Health";
     case TOOLKIT_MENU_TOGGLE_AMMO:
         return "Ammo";
@@ -230,8 +230,8 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
 int toolkit_menu_set_toggle(int toggle_id, int enabled)
 {
     switch (toggle_id) {
-    case TOOLKIT_MENU_TOGGLE_GOD:
-        toolkit_cheat_god(enabled ? 1 : 0);
+    case TOOLKIT_MENU_TOGGLE_HEALTH:
+        toolkit_cheat_health(enabled ? 1 : 0);
         break;
     case TOOLKIT_MENU_TOGGLE_AMMO:
         toolkit_cheat_ammo(enabled ? 1 : 0);
