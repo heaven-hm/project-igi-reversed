@@ -128,8 +128,10 @@ static void d3d_CreateDevice(Ctx *c)
     guid_read(ARG(1), &g);
     Surface *rt = surface_from_obj(ARG(2));
     rt_log_cat(RT_CAT_RENDER, RT_LOG_INFO, "IDirect3D7::CreateDevice(%s, %ux%u)", guid_str(&g), rt ? rt->w : 0u, rt ? rt->h : 0u);
-    if (rt)
+    if (rt) {
         g_backbuffer = rt;
+        dd_ensure_video_mode((int)rt->w, (int)rt->h);
+    }
     if (!device_obj)
         device_obj = com_new(device_vtbl, NULL);
     WR32(ARG(3), device_obj);
