@@ -234,7 +234,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str) -> d
         "screen_ids_logged": ids is not None,
         "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
         "health_row_toggle": re.search(r"toolkit-menu: Health: ON", log_text) is not None,
-        "god_mode_on": re.search(r"toolkit-cheat: health on", log_text) is not None,
+        "health_mode_on": re.search(r"toolkit-cheat: health on", log_text) is not None,
         "ammo_row_toggle": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
         "unlimited_ammo_on": re.search(r"toolkit-cheat: ammo on", log_text) is not None,
         "magz_row": re.search(r"toolkit-menu: Magz: ON", log_text) is not None,

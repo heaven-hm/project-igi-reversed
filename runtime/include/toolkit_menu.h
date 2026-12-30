@@ -44,7 +44,7 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 
 /* Toggle identifiers are shared between the model, the script callbacks and
  * the cheat setters in runtime/src/toolkit_cheats.c. */
-#define TOOLKIT_MENU_TOGGLE_GOD 0
+#define TOOLKIT_MENU_TOGGLE_HEALTH 0
 #define TOOLKIT_MENU_TOGGLE_AMMO 1
 #define TOOLKIT_MENU_TOGGLE_SLOW 2
 #define TOOLKIT_MENU_TOGGLE_MAGZ 3
@@ -52,9 +52,6 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
 #define TOOLKIT_MENU_TOGGLE_ANACONDA 6
 #define TOOLKIT_MENU_TOGGLE_COUNT 7
-/* The row is shown as Health; the flag stays the original god-mode gate. */
-#define TOOLKIT_MENU_TOGGLE_HEALTH TOOLKIT_MENU_TOGGLE_GOD
-
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */
 #define TOOLKIT_MENU_ACTION_TELEPORT 0
@@ -148,7 +145,7 @@ int toolkit_menu_action_script(int action_id, char *buffer, size_t size);
 
 /* Toggle value as the toggle box shows it (1 on, 0 off). */
 int toolkit_menu_toggle_value(int toggle_id);
-/* Apply a toggle to the toolkit flags: god mode / unlimited ammo clear the
+/* Apply a toggle to the toolkit flags: health mode / unlimited ammo clear the
  * same gates the recovered bodies read (src/igi.h), slow motion sets the
  * Toolkit percentage (100 = off, 50 = half speed). */
 int toolkit_menu_set_toggle(int toggle_id, int enabled);
