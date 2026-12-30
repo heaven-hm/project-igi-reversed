@@ -70,6 +70,17 @@ static int toolkit_menu_cheats_id = TOOLKIT_MENU_SCREEN_ID_MIN + 6;
 static int toolkit_menu_cheats_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
 #endif
 
+/* Find a page by its fixed title: the id chosen for one page can collide with
+ * another page's default id while the ids are being reassigned, and a lookup
+ * by id would then rename the wrong screen. */
+static ToolkitMenuScreen *toolkit_menu_role_screen(const char *title, int current_id)
+{
+    for (int index = 0; index < toolkit_menu_screen_count; index++)
+        if (strcmp(toolkit_menu_screens[index].title, title) == 0)
+            return &toolkit_menu_screens[index];
+    return toolkit_menu_find_screen(current_id);
+}
+
 int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
@@ -91,8 +102,10 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player)
         player == toolkit_menu_console_id || player == toolkit_menu_experimental_id ||
         player == toolkit_menu_cheats_id)
         return;
-    ToolkitMenuScreen *weapons_screen = toolkit_menu_find_screen(toolkit_menu_weapons_id);
-    ToolkitMenuScreen *player_screen = toolkit_menu_find_screen(toolkit_menu_player_id);
+    ToolkitMenuScreen *weapons_screen =
+        toolkit_menu_role_screen("Weapons", toolkit_menu_weapons_id);
+    ToolkitMenuScreen *player_screen =
+        toolkit_menu_role_screen("Player Controls", toolkit_menu_player_id);
     if (!weapons_screen || !player_screen)
         return;
     weapons_screen->screen_id = -10;
@@ -110,7 +123,8 @@ void toolkit_menu_set_experimental_screen_id(int screen_id)
         screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id ||
         screen_id == toolkit_menu_cheats_id)
         return;
-    ToolkitMenuScreen *screen = toolkit_menu_find_screen(toolkit_menu_experimental_id);
+    ToolkitMenuScreen *screen =
+        toolkit_menu_role_screen("Experimental", toolkit_menu_experimental_id);
     if (screen)
         screen->screen_id = screen_id;
     toolkit_menu_experimental_id = screen_id;
@@ -122,7 +136,7 @@ void toolkit_menu_set_cheats_screen_id(int screen_id)
         screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id ||
         screen_id == toolkit_menu_experimental_id)
         return;
-    ToolkitMenuScreen *screen = toolkit_menu_find_screen(toolkit_menu_cheats_id);
+    ToolkitMenuScreen *screen = toolkit_menu_role_screen("Cheats", toolkit_menu_cheats_id);
     if (screen)
         screen->screen_id = screen_id;
     toolkit_menu_cheats_id = screen_id;
@@ -135,9 +149,9 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console)
     if (root == overlay || root == console || overlay == console)
         return;
     ToolkitMenuScreen *screens[3] = {
-        toolkit_menu_find_screen(toolkit_menu_root_id),
-        toolkit_menu_find_screen(toolkit_menu_overlay_id),
-        toolkit_menu_find_screen(toolkit_menu_console_id)
+        toolkit_menu_role_screen("Reversed Mods", toolkit_menu_root_id),
+        toolkit_menu_role_screen("Debug Overlay Settings", toolkit_menu_overlay_id),
+        toolkit_menu_role_screen("Console", toolkit_menu_console_id)
     };
     if (!screens[0] || !screens[1] || !screens[2])
         return;
