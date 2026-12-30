@@ -45,16 +45,17 @@ static int toolkit_weapon_amount;
 
 /* The humanplayer script fills these through DefineHumanPlayerGeneral.  Speed
  * is the movement scale (HumanPlayer_GetMoveScale); jump is the third script
- * parameter, stored by DefineHumanPlayerGeneral as parameter * 4.096e6 *
- * 9.259259e-6. The toolkit exposes it in the script's own units (stock 27)
- * and converts back on apply. Stock values are captured when
- * HumanPlayer_LoadParameters has run, so off restores them exactly. */
+ * parameter, stored by DefineHumanPlayerGeneral in IGI_JUMP_UNIT units. The
+ * toolkit exposes it in the script's own units (stock 27) and converts back
+ * on apply. Stock values are captured when HumanPlayer_LoadParameters has run,
+ * so off restores them exactly. */
 static int toolkit_human_parameters_captured;
 static int toolkit_speed_enabled;
 static int toolkit_jump_enabled;
 static float toolkit_speed_value;
 static float toolkit_jump_value;
 static float toolkit_speed_stock;
+static float toolkit_forward_stock;
 static float toolkit_jump_stock;
 
 static float toolkit_read_human_float(uint32_t *slot)
@@ -64,12 +65,12 @@ static float toolkit_read_human_float(uint32_t *slot)
     return value;
 }
 
-#define TOOLKIT_JUMP_SCALE (4.096e6 * 9.259259e-6)
+#define TOOLKIT_JUMP_SCALE IGI_JUMP_UNIT
 static int toolkit_human_parameters_restore;
 
-int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
+int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forward)
 {
-    if (!toolkit_human_parameters_captured || !speed || !jump)
+    if (!toolkit_human_parameters_captured || !speed || !jump || !forward)
         return 0;
     if (!toolkit_speed_enabled && !toolkit_jump_enabled && !toolkit_human_parameters_restore)
         return 0;
@@ -81,8 +82,11 @@ int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
     if (toolkit_jump_enabled) {
         double value = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
         *jump = (float)(value * TOOLKIT_JUMP_SCALE);
+        double ratio = toolkit_jump_stock > 0.0f ? value / (double)toolkit_jump_stock : 1.0;
+        *forward = (float)((double)toolkit_forward_stock * ratio * IGI_JUMP_UNIT);
     } else {
         *jump = (float)((double)toolkit_jump_stock * TOOLKIT_JUMP_SCALE);
+        *forward = (float)((double)toolkit_forward_stock * IGI_JUMP_UNIT);
     }
     toolkit_human_parameters_restore = 0;
     return 1;
@@ -93,11 +97,13 @@ void toolkit_cheat_capture_human_parameters(void)
     if (!g_mem)
         return;
     toolkit_speed_stock = toolkit_read_human_float(&_globalData_0056e1e8);
+    toolkit_forward_stock =
+        toolkit_read_human_float(&_globalData_0056e1ec) / (float)IGI_JUMP_UNIT;
     toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0) / (float)TOOLKIT_JUMP_SCALE;
     toolkit_human_parameters_captured = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "toolkit-cheat: human parameters stock speed=%g jump=%g", toolkit_speed_stock,
-                   toolkit_jump_stock);
+                   "toolkit-cheat: human parameters stock speed=%g forward=%g jump=%g",
+                   toolkit_speed_stock, toolkit_forward_stock, toolkit_jump_stock);
 }
 
 static void toolkit_cheats_builtin_reset(void);

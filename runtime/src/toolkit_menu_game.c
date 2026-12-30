@@ -570,6 +570,16 @@ static void toolkit_menu_console_history_key(int direction)
                    recalled);
 }
 
+static void toolkit_menu_clear_console_input(void)
+{
+    uint32_t task = toolkit_menu_input_task(toolkit_menu_console_screen_id(),
+                                            TOOLKIT_MENU_INPUT_CONSOLE);
+    if (!task)
+        return;
+    Guest_TaskNameWrite(task, "");
+    Guest_MemoryWriteU32(task + 0x1a0u, 0u);
+}
+
 static void toolkit_menu_submit_console_input(void)
 {
     uint32_t task = toolkit_menu_input_task(toolkit_menu_console_screen_id(),
@@ -582,6 +592,7 @@ static void toolkit_menu_submit_console_input(void)
         !line[0])
         return;
     toolkit_console_submit_line(line);
+    toolkit_menu_clear_console_input();
     toolkit_menu_console_history_reset();
     toolkit_menu_focus_console_input();
 }
@@ -619,6 +630,7 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     int result = 0;
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
+        toolkit_menu_clear_console_input();
         toolkit_menu_focus_console_input();
         toolkit_menu_refresh_widget = 0;
     } else if (input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X &&
