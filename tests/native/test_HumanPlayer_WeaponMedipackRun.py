@@ -40,7 +40,7 @@ def _memory(damage: float, maximum: float, heal: float, count: int, cooldown: in
     struct.pack_into("<f", human, 0x254, damage)
     struct.pack_into("<f", human, 0x258, maximum)
     struct.pack_into("<I", human, 0x340, 1)
-    struct.pack_into("<I", human, 0x344, 42)
+    struct.pack_into("<I", human, 0x344, 0)
     struct.pack_into("<I", human, 0x348, count)
     struct.pack_into("<I", human, 0x34C, 99)
     weapon = bytearray(0x40)
@@ -59,7 +59,7 @@ def _memory(damage: float, maximum: float, heal: float, count: int, cooldown: in
         TYPE_HANDLER_OUT: struct.pack("<I", WEAPON_TYPE),
         TYPE_BYTE: b"\x00",
         slot: struct.pack("<I", TYPE_HANDLER),
-        AMMO_NAME_GLOBAL: b"42\x00" + b"\x00" * 30,
+        AMMO_NAME_GLOBAL: b"\x00" * 64,
     }
 
 
