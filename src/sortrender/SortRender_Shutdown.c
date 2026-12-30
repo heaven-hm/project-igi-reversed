@@ -18,6 +18,10 @@
 void SortRender_Shutdown(void)
 {
   rt_native_method_enter(0x004B73E0u, "SortRender_Shutdown", 0u);
+  /* Reversed Mods: release the menu screens and HUD message tasks the toolkit
+   * created through the game's delete natives, before the shutdown path reaches
+   * Mem_Shutdown and reports every block still allocated. */
+  igi_toolkit_shutdown();
   Primitive_Unregister((int)(globalData_00943e48));
   return;
 
