@@ -279,7 +279,8 @@ int Guest_HumanStateRead(uint32_t human, GuestHumanState *out)
         !Guest_MemoryReadU8(human + 0xcf5u, &dead) ||
         !Guest_MemoryReadU8(human + 0x33cu, &dead_state) ||
         !Guest_MemoryReadU8(human + 0x33du, &crouching) ||
-        !Guest_MemoryReadU32(human + 0xfcu, (uint32_t *)&team))
+        !Guest_MemoryReadU32(human + 0xfcu, (uint32_t *)&team) ||
+        !Guest_MemoryReadF32(human + 0x50cu, &out->yaw))
         return 0;
     out->state = state;
     out->dead = dead;
