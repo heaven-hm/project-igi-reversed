@@ -223,7 +223,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "right", wait=0.45)                    # Rain -> Snow
     _key(plan, "left", wait=0.45)                     # Snow -> Rain
     _focus_step(plan, "down", 1)                      # Jump row
-    _key(plan, "right", wait=0.35)                    # Jump step 1024 -> 1025
+    _key(plan, "right", wait=0.35)                    # Jump step 27 -> 28
     _focus_step(plan, "down", 1)                      # Speed row
     _key(plan, "right", wait=0.35)                    # Speed step 1.75 -> 2.75
     _focus_step(plan, "down", 1)                      # Teleport (skip)
@@ -293,8 +293,8 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "escape", wait=6.0)
     _capture(plan)                                   # gameplay with 4-line overlay
     _key(plan, "F9", wait=1.5)
-    _focus_step(plan, "down", 2)
-    _key(plan, "right", wait=0.5)                    # back to text only
+    x, y = row_click_point(1)
+    _click(plan, x, y)                               # back to text only
     _key(plan, "escape", wait=4.0)
     return plan
 
@@ -355,7 +355,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "weather_snow_row": re.search(r"toolkit-menu: Weather: snow", log_text) is not None,
         "weather_mode_on": re.search(r"toolkit-cheat: weather rain", log_text) is not None,
         "weather_snow_on": re.search(r"toolkit-cheat: weather snow", log_text) is not None,
-        "jump_row_step": (re.search(r"toolkit-cheat: jump 1025$", log_text, re.M) is not None),
+        "jump_row_step": (re.search(r"toolkit-cheat: jump 28$", log_text, re.M) is not None),
         "speed_row_step": (re.search(r"toolkit-cheat: speed 2\.75$", log_text, re.M) is not None),
         "console_frame_ok": re.search(
             r'toolkit-menu: console frame \d+ "> status OK', log_text) is not None,

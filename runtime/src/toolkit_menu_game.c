@@ -2425,8 +2425,6 @@ static void toolkit_menu_service_pointer_click(int active, uint32_t active_state
 #endif
     )
         return;
-    if (toolkit_menu_input_editing(active))
-        return;
     toolkit_menu_dispatch_pointer_click(active);
 }
 
