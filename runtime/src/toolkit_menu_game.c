@@ -2908,10 +2908,8 @@ void toolkit_shutdown(void)
         return;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit: exit teardown (%d overlay message)",
                    toolkit_overlay_shown ? 1 : 0);
-    if (toolkit_overlay_task) {
-        uint32_t task = toolkit_overlay_task;
-        toolkit_menu_call_symbol("Task_Delete", 1, &task);
-    }
+    /* The HUD message task is deleted by the game's own task teardown; deleting
+     * it here faults in Task_Unlink once its owner has gone out of scope. */
     toolkit_overlay_reset();
     uint32_t manager = toolkit_menu_bound_manager ? toolkit_menu_bound_manager
                                                   : toolkit_menu_live_manager();
