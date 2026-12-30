@@ -41,5 +41,46 @@ uint32_t Game_GetPlayer(int32_t player_index)
       }
     }
   }
+  /* Reversed Mods: Ammo.  The active per-frame player lookup keeps the equipped
+   * weapon's magazine at capacity and every ammo pool entry at its limit. */
+  if (player_handle != 0 && igi_ammo_mode()) {
+    uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(player_handle + 0x4c4)));
+    if (weapon != 0) {
+      int32_t type = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x128)));
+      if (type != 0) {
+        int32_t capacity = *((int32_t *)igi_ptr((uintptr_t)(type + 0x648)));
+        if (capacity > 0)
+          *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144))) = capacity;
+      }
+    }
+    uint32_t ammo_list = (uint32_t)(player_handle + 0x340);
+    uint32_t ammo_count = *((uint32_t *)igi_ptr((uintptr_t)ammo_list));
+    for (uint32_t index = 0; index < ammo_count; index++) {
+      uint32_t entry = ammo_list + 4u + index * 12u;
+      int32_t limit = *((int32_t *)igi_ptr((uintptr_t)(entry + 8u)));
+      if (limit > 0)
+        *((int32_t *)igi_ptr((uintptr_t)(entry + 4u))) = limit;
+      else if (limit == -1)
+        *((int32_t *)igi_ptr((uintptr_t)(entry + 4u))) = 9999;
+    }
+  }
+  if (player_handle != 0) {
+    uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(player_handle + 0x4c4)));
+    if (weapon != 0) {
+      int32_t loaded = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144)));
+      int32_t reserve = 0;
+      uint32_t ammo_type = *((uint32_t *)igi_ptr((uintptr_t)(weapon + 300)));
+      uint32_t ammo_list = (uint32_t)(player_handle + 0x340);
+      uint32_t ammo_count = *((uint32_t *)igi_ptr((uintptr_t)ammo_list));
+      for (uint32_t index = 0; index < ammo_count; index++) {
+        uint32_t entry = ammo_list + 4u + index * 12u;
+        if (*((uint32_t *)igi_ptr((uintptr_t)entry)) == ammo_type) {
+          reserve = *((int32_t *)igi_ptr((uintptr_t)(entry + 4u)));
+          break;
+        }
+      }
+      igi_note_ammo_state(loaded, reserve);
+    }
+  }
   return player_handle;
 }

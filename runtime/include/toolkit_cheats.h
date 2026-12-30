@@ -63,6 +63,7 @@ int toolkit_cheat_slow_percent(void);
  * that HumanPlayer_LoadParameters fills (no scaling); off restores the stock
  * value captured when the script loaded. */
 void toolkit_cheat_capture_human_parameters(void);
+int toolkit_cheat_human_parameters_apply(float *speed, float *jump);
 int toolkit_cheat_jump(double value);
 void toolkit_cheat_jump_off(void);
 double toolkit_cheat_jump_value(void);
@@ -80,6 +81,8 @@ int toolkit_cheat_weapon_take(int *weapon_id, int *amount);
 void toolkit_cheat_note_weapon(int weapon_id, int amount, int equipped);
 /* Report the live magazine and reserve values read back after a weapon grant. */
 void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve);
+/* Log the active player's loaded/reserve ammo whenever it changes. */
+void toolkit_cheat_note_ammo_state(int loaded, int reserve);
 
 /* Scale a game millisecond value by the slow-motion percentage (identity at
  * 100).  Used by the GetTickCount shim. */
