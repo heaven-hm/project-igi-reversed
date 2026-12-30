@@ -352,6 +352,20 @@ static inline void igi_note_weapon_applied(int weapon_id, int amount, int equipp
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon))
         toolkit_cheat_note_weapon(weapon_id, amount, equipped);
 }
+/* Experimental save/load: 1 when a saved weapon slot is queued for the active
+ * weapon-input body to recreate through the Gun_New path; writes the slot,
+ * weapon id and loaded magazine.  The body reports the result back so the
+ * driver knows when the last queued weapon has been processed. */
+extern int toolkit_state_weapon_restore_take(int *slot, int *weapon_id, int *loaded) IGI_GATE_WEAK;
+static inline int igi_state_weapon_restore_take(int *slot, int *weapon_id, int *loaded) {
+    return IGI_GATE_PRESENT(toolkit_state_weapon_restore_take) &&
+           toolkit_state_weapon_restore_take(slot, weapon_id, loaded);
+}
+extern void toolkit_state_note_weapon_restored(int slot, int weapon_id, int equipped) IGI_GATE_WEAK;
+static inline void igi_note_state_weapon_restored(int slot, int weapon_id, int equipped) {
+    if (IGI_GATE_PRESENT(toolkit_state_note_weapon_restored))
+        toolkit_state_note_weapon_restored(slot, weapon_id, equipped);
+}
 /* Status message teardown cleanup: 1 when the toolkit is active and the
  * status screen line for a deleted HUD message must be removed before the
  * message task is freed (the HUD display lifetime can outlast the task's

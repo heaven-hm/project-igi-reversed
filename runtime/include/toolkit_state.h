@@ -46,4 +46,10 @@ int toolkit_state_load_now(void);
 /* 1 once a save completed in this run. */
 int toolkit_state_saved(void);
 
+/* Weapon restore queue between the driver and the active weapon-input body:
+ * the body pulls one saved slot per frame through the src gate and reports
+ * each result so the driver finishes the restore when the queue drains. */
+int toolkit_state_weapon_restore_take(int *slot, int *weapon_id, int *loaded);
+void toolkit_state_note_weapon_restored(int slot, int weapon_id, int equipped);
+
 #endif

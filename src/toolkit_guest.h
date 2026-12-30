@@ -41,6 +41,23 @@ int Guest_HumanSetPosition(uint32_t human, double x, double y, double z);
  * dispatches on). */
 int Guest_TaskType(uint32_t task, uint16_t *type);
 
+/* Experimental save/load: the Human view angles (human+0x4ec is the HumanView;
+ * pitch at +0x120 and yaw at +0x12c, with the pitch input at +0x124 the view
+ * update recomputes pitch from), the damage accumulator (+0x254) and its
+ * scale (+0x258) that HumanPlayer_CheckDeath and Human_RenderHandler read, the
+ * AmmoList at human+0x340 (count then 12-byte {id, count, limit} triples), the
+ * three weapon handler slots at human+0x4c4 (weapon task -> +0x128 type, +
+ * 0x144 loaded magazine), and the current mission id (global 0x00539560 that
+ * Game_ParseLevelArg sets and LevelStart looks up). */
+int Guest_HumanAngles(uint32_t human, float *pitch, float *yaw);
+int Guest_HumanSetAngles(uint32_t human, float pitch, float yaw);
+int Guest_HumanHealth(uint32_t human, float *damage, float *max_damage);
+int Guest_HumanSetHealth(uint32_t human, float damage, float max_damage);
+int Guest_HumanAmmoList(uint32_t human, int32_t *triples, int max_entries, int *count);
+int Guest_HumanSetAmmoList(uint32_t human, const int32_t *triples, int count);
+int Guest_HumanWeaponSlots(uint32_t human, int32_t *weapon_ids, int32_t *loaded, int max_slots);
+int Guest_MissionId(void);
+
 /* Menu manager state and screen fields the bridge switches between pages. */
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);
 int Guest_MenuManagerSetScreenState(uint32_t manager, uint32_t screen, uint32_t state);
