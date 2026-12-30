@@ -27400,6 +27400,28 @@
    "source_inspected": true,
    "test_node": "tests/native/test_Weapon_UseAmmo.py::test_Weapon_UseAmmo_dispatches_the_use_ammo_handler",
    "test_result": "3 cases pass against the US retail Unicorn oracle at this head"
+  },
+  "VirModel_GetRadius": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_VirModel_GetRadius.py seeds a four-level chain (virtualMachine 0x00B36000 -> owner -> virmodel -> mesh, float radius at mesh+0x78), plus the two null paths (virtualMachine 0 and owner 0) that load the constant at 0x005333E0.",
+   "limitations": [
+    "the radius is returned in x87 ST(0); the comparison reads ST(0) from both sides (the difftest CALL_SRC reply and the Unicorn fstp capture), eax is not the return of this function"
+   ],
+   "notes": "ST(0) return model: the bridge pushes a long-double-returning body's value on the guest x87 stack (fpush) instead of eax and masks the eax comparison to zero; the difftest reply reports st0 as double bits and the oracle captures ST(0) with an fstp qword stub.",
+   "observables": [
+    "x87 ST(0) vs retail (double bits)",
+    "fcw vs retail"
+   ],
+   "oracle_provenance": "004d0950 mov eax, dword ptr [esp + 4]; 004d0954 test eax, eax; 004d0956 je 0x4d0968; 004d0958 mov eax, dword ptr [eax]; 004d095a test eax, eax; 004d095c je 0x4d0968; 004d095e mov eax, dword ptr [eax + 0xc]; 004d0961 mov ecx, dword ptr [eax + 0xc]; 004d0964 fld dword ptr [ecx + 0x78]; 004d0967 ret; 004d0968 fld dword ptr [0x5333e0]; 004d096e ret",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-30",
+   "reviewer": "Particle-1 (AI agent, Capy)",
+   "side_effects": [
+    "reads the model chain; no writes"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0",
+   "test_result": "3 cases pass against the US retail Unicorn oracle at this head"
   }
  },
  "reviewed_at": "2026-12-30",

@@ -17,6 +17,7 @@
 
 long double VirModel_GetRadius(int32_t * virtualMachine)
 {
+  rt_native_method_enter(0x004D0950u, "VirModel_GetRadius", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(virtualMachine)));
   if ((virtualMachine == (int32_t *)0x0) || (*virtualMachine == 0)) {
     return (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)0x005333e0u));
   }
