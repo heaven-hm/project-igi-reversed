@@ -246,6 +246,20 @@ Writing the game as C11 natives like this unlocks inbuilt mods, new features and
 
 ![Reversed Mods page](docs/reversed-mods-page.png)
 
+![Reversed Mods console](docs/reversed-mods-console.png)
+
+- Health
+- Ammo
+- Magz
+- Slow Motion
+- Teleport
+- Add Weapon
+- Anaconda Ammo fix
+- FPS limit
+- Debug Overlay
+- Console
+- Experimental Save/Load (F5/F6)
+
 Try it out on the [`reversed-mods` branch](https://github.com/heaven-hm/project-igi-reversed/tree/reversed-mods) or pick a build from the [mods releases page](https://github.com/heaven-hm/project-igi-reversed/releases).
 
 ---
