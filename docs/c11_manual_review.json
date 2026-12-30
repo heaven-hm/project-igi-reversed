@@ -11801,6 +11801,32 @@
    "test_node": "tests/native/test_HumanPlayer_WeaponPlaceEnter.py::test_HumanPlayer_WeaponPlaceEnter",
    "test_result": "1 differential case(s) passing at the build of this head; the handler addresses are the 32-bit retail VAs resolved from symbols/symbols.tsv."
   },
+  "HumanPlayer_WeaponRaiseRun": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_HumanPlayer_WeaponRaiseRun.py seeds the state machine (+4 = a 13-entry handler table whose slot 1 is AppContext_SetActiveCallback and slot 4 is AppContext_SetActive, +0x10 a previous state 0x55, +0x14 a sentinel), the human (+0x4ec a HumanView whose 0x1cc/0x1d0 and 0x1d8/0x1dc pairs are equal only in the at-target cases, +0xd4c -1 or a queued weapon id) and the recorder globals; three cases cover a queued switch, at-target and away-from-target.",
+   "limitations": [
+    "The dispatched handlers are real guest code seeded by the fixture (AppContext_SetActive at slot 4, AppContext_SetActiveCallback at slot 1); their own bodies are covered by their dedicated tests, not by this fixture."
+   ],
+   "notes": "The body replaces both decompiler CodePointer handler calls with igi_guest_code_pointer() + igi_call_guest(), and reads and writes guest memory through igi_ptr(); the state-handler slots are table+0x10 (state 4, switch) and table+4 (state 1, idle), as retail loads them.",
+   "observables": [
+    "state +0xc/+0x10/+0x14 and the human +0x4d0 byte compared byte for byte against the US retail x86 in the Unicorn oracle",
+    "the switch handler (slot 4) dispatched with (state machine, human): AppContext_SetActive records the state machine's sign-extended low byte at 0x005C8BFC",
+    "the idle handler (slot 1) dispatched with (state machine, human): AppContext_SetActiveCallback records the pair at 0x005C8C18/0x005C8C1C",
+    "no handler and no store when the view is not at target (human+0xd4c == -1, HumanView_WeaponAtTarget false)"
+   ],
+   "oracle_provenance": "0040f300 push esi; 0040f301 mov esi,dword ptr [esp+0xc]; 0040f305 cmp dword ptr [esi+0xd4c],-1; 0040f30c je 0x40f331; 0040f30e mov eax,dword ptr [esp+8]; 0040f312 push esi; 0040f313 push eax; 0040f314 mov ecx,dword ptr [eax+0x10]; 0040f317 mov edx,dword ptr [eax+4]; 0040f31a mov dword ptr [eax+0xc],ecx; 0040f31d mov dword ptr [eax+0x10],4; 0040f324 mov ecx,dword ptr [edx+0x10]; 0040f327 mov dword ptr [eax+0x14],ecx; 0040f32a call ecx; 0040f32c add esp,8; 0040f32f pop esi; 0040f330 ret; 0040f331 mov eax,dword ptr [esi+0x4ec]; 0040f337 push eax; 0040f338 call 0x4647d0; 0040f33d add esp,4; 0040f340 test al,al; 0040f342 je 0x40f36c; 0040f344 mov eax,dword ptr [esp+8]; 0040f348 mov ecx,1; 0040f34d mov byte ptr [esi+0x4d0],cl; 0040f353 push esi; 0040f354 mov edx,dword ptr [eax+0x10]; 0040f357 mov dword ptr [eax+0x10],ecx; 0040f35a mov ecx,dword ptr [eax+4]; 0040f35d mov dword ptr [eax+0xc],edx; 0040f360 push eax; 0040f361 mov ecx,dword ptr [ecx+4]; 0040f364 mov dword ptr [eax+0x14],ecx; 0040f367 call ecx; 0040f369 add esp,8; 0040f36c pop esi; 0040f36d ret",
+   "retail_disassembly_inspected": true,
+   "reviewed_at": "2026-12-30",
+   "reviewer": "Particle-1 (AI agent, Capy)",
+   "side_effects": [
+    "when human+0xd4c != -1: rotates the state machine to state 4, reads the handler at *(state+4)+0x10, stores it at +0x14 and calls it cdecl with (state machine, human); returns without testing the weapon target",
+    "when human+0xd4c == -1 and HumanView_WeaponAtTarget(human+0x4ec) is non-zero: sets the human +0x4d0 ready byte, rotates to state 1, reads the handler at *(state+4)+4, stores it at +0x14 and calls it cdecl with (state machine, human)",
+    "otherwise nothing changes and no handler is called"
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_dispatches_a_queued_switch",
+   "test_result": "3 differential cases passing at the build of this head against US retail IGI.EXE in the Unicorn oracle; two mutations of the body (state constant, handler slot offset, ready byte, branch predicate) each redden the fixture with a concrete DiffResult."
+  },
   "HumanPlayer_WeaponReloadEnter": {
    "accepted": true,
    "fixture_provenance": "Allocates sentinel-filled object buffers, seeds any pool pointer the body dereferences, and calls HumanPlayer_WeaponReloadEnter through the harness; the differential compares the buffer bytes byte for byte against the retail oracle, and the test additionally asserts state+0x14 = 0x0040F180.",
