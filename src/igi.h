@@ -375,6 +375,15 @@ static inline uint32_t igi_slow_ms(uint32_t milliseconds) {
         return milliseconds;
     return toolkit_cheat_scale_ms(milliseconds);
 }
+/* Exit teardown: free the menu screens and HUD message tasks the toolkit
+ * created through the game's own delete natives before the memory allocator
+ * reports leftover blocks.  A harness without the runtime sees the gate
+ * absent and runs the retail shutdown unchanged. */
+extern void toolkit_shutdown(void) IGI_GATE_WEAK;
+static inline void igi_toolkit_shutdown(void) {
+    if (IGI_GATE_PRESENT(toolkit_shutdown))
+        toolkit_shutdown();
+}
 /* Message box shown by App_MessageBox on the host: the runtime owns the UI
  * (capable of blocking once for a fatal error) and returns 1 when it showed
  * the formatted text; a harness without the runtime sees 0 and takes the
