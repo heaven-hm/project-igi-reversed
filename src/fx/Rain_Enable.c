@@ -19,6 +19,10 @@ void Rain_Enable(int intValue)
 {
   rt_native_method_enter(0x00499FD0u, "Rain_Enable", 1u, (uint64_t)(uint32_t)(intValue));
   uint32_t enabled = (uint32_t)(intValue);
+  /* Reversed Mods: Weather toggle.  While a weather mode is selected the rain
+   * draw pass stays enabled even when the performance profile turns it off. */
+  if (igi_weather_mode() != 0)
+    enabled = 1u;
   globalData_00543c58 = enabled;
   return;
 

@@ -215,6 +215,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
         _key(plan, "left", wait=0.2)                  # Slow Motion strip: 100% -> 50%
     _focus_step(plan, "down", 1)                      # FPS Limit strip
     _key(plan, "right", wait=0.35)                    # FPS 30 -> 60
+    _focus_step(plan, "down", 1)                      # Weather strip
+    _key(plan, "right", wait=0.45)                    # Off -> Rain
+    _key(plan, "right", wait=0.45)                    # Rain -> Snow
+    _key(plan, "left", wait=0.45)                     # Snow -> Rain
     _focus_step(plan, "down", 1)                      # Teleport (skip for now)
     _focus_step(plan, "down", 1)
     _submit_input(plan, TELEPORT_X_TEXT, toggle_key)   # Teleport X
@@ -232,10 +236,12 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "return", wait=0.4)                    # Add Weapon
 
     # Resume so the armed teleport and weapon grant are applied by the player
-    # bodies, then reopen at the root and reset every mod.
-    _key(plan, "escape", wait=2.5)
+    # bodies, then reopen at the root and reset every mod.  A capture while the
+    # weather mode is still Rain shows the precipitation in the world.
+    _key(plan, "escape", wait=4.0)
+    _capture(plan)                                    # gameplay with Rain
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 14)
+    _focus_step(plan, "down", 15)
     _key(plan, "return", wait=0.4)                    # Reset All
 
     # Debug Overlay toggles the persistent on-screen overlay on; the next row
@@ -252,10 +258,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 17); the
-    # Experimental page sits above it as row 16.
+    # Reopen through F8 and leave the menu with the Resume row (row 18); the
+    # Experimental page sits above it as row 17.
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 18)
+    _focus_step(plan, "down", 19)
     _key(plan, "return", wait=1.5)
 
     # `~` opens the console directly for a second console command.
@@ -333,6 +339,10 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
         "fps_row": re.search(r"toolkit-menu: fps limit 60", log_text) is not None,
+        "weather_row": re.search(r"toolkit-menu: Weather: rain", log_text) is not None,
+        "weather_snow_row": re.search(r"toolkit-menu: Weather: snow", log_text) is not None,
+        "weather_mode_on": re.search(r"toolkit-cheat: weather rain", log_text) is not None,
+        "weather_snow_on": re.search(r"toolkit-cheat: weather snow", log_text) is not None,
         "console_frame_ok": re.search(
             r'toolkit-menu: console frame \d+ "> status OK', log_text) is not None,
         "console_frame_failed": re.search(

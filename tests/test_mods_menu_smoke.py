@@ -34,6 +34,12 @@ FULL_LOG = """\
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
 [ 23.300] toolkit-menu: fps limit 60
+[ 23.350] toolkit-cheat: weather rain
+[ 23.351] toolkit-menu: Weather: rain
+[ 23.450] toolkit-cheat: weather snow
+[ 23.451] toolkit-menu: Weather: snow
+[ 23.550] toolkit-cheat: weather rain
+[ 23.551] toolkit-menu: Weather: rain
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
@@ -103,6 +109,9 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
 
     for marker in ("health on", "ammo on", "ammo off", "magz on", "anaconda on", "slow motion 50%",
                    "fps limit 60",
+                   "toolkit-cheat: weather rain",
+                   "toolkit-menu: Weather: rain",
+                   "toolkit-menu: Weather: snow",
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
                    "weapon 2 (+99) armed", "weapon 2 (+99) equipped",

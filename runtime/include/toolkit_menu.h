@@ -79,6 +79,9 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 #define TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL (TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT)
 #define TOOLKIT_MENU_ACTION_SAVE_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 1)
 #define TOOLKIT_MENU_ACTION_LOAD_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 2)
+/* Weather strip arrows: cycle Off -> Rain -> Snow. */
+#define TOOLKIT_MENU_ACTION_WEATHER_DOWN (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 3)
+#define TOOLKIT_MENU_ACTION_WEATHER_UP (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 4)
 
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25
@@ -103,7 +106,8 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 /* Numeric strips: a label, a '<' and '>' button and the current value. */
 #define TOOLKIT_MENU_STRIP_SLOW 0
 #define TOOLKIT_MENU_STRIP_FPS 1
-#define TOOLKIT_MENU_STRIP_COUNT 2
+#define TOOLKIT_MENU_STRIP_WEATHER 2
+#define TOOLKIT_MENU_STRIP_COUNT 3
 #define TOOLKIT_MENU_FPS_DEFAULT 30
 
 typedef enum ToolkitMenuRowKind {
@@ -198,6 +202,8 @@ int toolkit_menu_cycle_slow_motion(void);
 int toolkit_menu_set_slow_percent(int percent);
 /* Move the Slow Motion strip by delta percent, clamped to 1..100. */
 int toolkit_menu_step_slow_motion(int delta);
+/* Cycle the Weather strip (Off -> Rain -> Snow) one step in `direction`. */
+int toolkit_menu_step_weather(int direction);
 /* Current weapon choice used by the Add Weapon row. */
 int toolkit_menu_selected_weapon_id(void);
 int toolkit_menu_selected_weapon_amount(void);

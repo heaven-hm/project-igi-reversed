@@ -532,6 +532,20 @@ int toolkit_menu_step_slow_motion(int delta)
     return toolkit_menu_set_slow_percent(percent);
 }
 
+int toolkit_menu_step_weather(int direction)
+{
+    int mode = toolkit_cheat_weather_mode();
+    mode += direction < 0 ? TOOLKIT_WEATHER_SNOW : 1;
+    if (mode > TOOLKIT_WEATHER_SNOW)
+        mode = TOOLKIT_WEATHER_OFF;
+    if (mode < TOOLKIT_WEATHER_OFF)
+        mode = TOOLKIT_WEATHER_SNOW;
+    int applied = toolkit_cheat_weather(mode);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: Weather: %s",
+                   toolkit_cheat_weather_name());
+    return applied;
+}
+
 int toolkit_menu_teleport_axis_entered(void)
 {
     return toolkit_menu_teleport_axis_valid[0] || toolkit_menu_teleport_axis_valid[1] ||
@@ -585,6 +599,10 @@ static void toolkit_menu_report_action(int action_id, int result)
     case TOOLKIT_MENU_ACTION_FPS_DOWN:
     case TOOLKIT_MENU_ACTION_FPS_UP:
         snprintf(feedback, sizeof(feedback), "FPS Limit: %d", toolkit_menu_fps_limit_value);
+        break;
+    case TOOLKIT_MENU_ACTION_WEATHER_DOWN:
+    case TOOLKIT_MENU_ACTION_WEATHER_UP:
+        snprintf(feedback, sizeof(feedback), "Weather: %s", toolkit_cheat_weather_name());
         break;
     case TOOLKIT_MENU_ACTION_RESET:
         snprintf(feedback, sizeof(feedback), "Reset All: %s",
@@ -669,6 +687,11 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_step_fps(action_id == TOOLKIT_MENU_ACTION_FPS_DOWN ? -1 : 1);
         toolkit_menu_report_action(action_id, 1);
         return 1;
+    case TOOLKIT_MENU_ACTION_WEATHER_DOWN:
+    case TOOLKIT_MENU_ACTION_WEATHER_UP:
+        toolkit_menu_step_weather(action_id == TOOLKIT_MENU_ACTION_WEATHER_DOWN ? -1 : 1);
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
     case TOOLKIT_MENU_ACTION_RESET:
         toolkit_menu_reset_mods();
         toolkit_menu_report_action(action_id, 1);
@@ -739,6 +762,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Anaconda Ammo", TOOLKIT_MENU_TOGGLE_ANACONDA);
         toolkit_menu_add_strip(root, "Slow Motion", TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_add_strip(root, "FPS Limit", TOOLKIT_MENU_STRIP_FPS);
+        toolkit_menu_add_strip(root, "Weather", TOOLKIT_MENU_STRIP_WEATHER);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);
         toolkit_menu_add_input(root, "Teleport Y", TOOLKIT_MENU_INPUT_TELEPORT_Y);

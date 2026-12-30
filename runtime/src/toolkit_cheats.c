@@ -2,6 +2,7 @@
 #include "toolkit_cheats.h"
 #include "runtime.h"
 #include "../../src/human/human.h"
+#include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -16,6 +17,24 @@ static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
 
 static int toolkit_slow_percent = 100;
 
+/* Weather: the mode is the flag; the RainEffect task is the level object the
+ * recovered RainEffect_Init registers and RainEffect_Run ticks.  The task is
+ * built through the recovered Task_NewHead native (the same way the menu bridge
+ * builds its screens), its parameter fields follow RainEffect_Create, and the
+ * Changed event builds the Rain object through RainEffect_Changed. */
+static int toolkit_weather_mode;
+static uint32_t toolkit_weather_task;
+static uint32_t toolkit_weather_level;
+static int toolkit_weather_applied_rain = -1;
+
+#define TOOLKIT_WEATHER_FIELD_IS_RAIN 0x24u
+#define TOOLKIT_WEATHER_FIELD_START 0x28u
+#define TOOLKIT_WEATHER_FIELD_END 0x2Cu
+#define TOOLKIT_WEATHER_FIELD_ALPHA 0x30u
+#define TOOLKIT_WEATHER_FIELD_ALPHA_LAST 0x34u
+#define TOOLKIT_WEATHER_FIELD_ACTIVE 0x38u
+#define TOOLKIT_WEATHER_TASK_TYPE_OFFSET 0x1Cu
+
 static int toolkit_weapon_armed;
 static int toolkit_weapon_id;
 static int toolkit_weapon_amount;
@@ -29,6 +48,7 @@ void toolkit_cheats_reset(void)
     toolkit_teleport_armed = 0;
     toolkit_slow_percent = 100;
     toolkit_weapon_armed = 0;
+    toolkit_weather_mode = TOOLKIT_WEATHER_OFF;
 }
 
 int toolkit_cheat_health(int enabled)
@@ -184,6 +204,149 @@ void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve)
                    "toolkit-cheat: weapon %d loaded=%d reserve=%d", weapon_id, loaded, reserve);
 }
 
+/* ---- weather ------------------------------------------------------------- */
+
+const char *toolkit_cheat_weather_name(void)
+{
+    switch (toolkit_weather_mode) {
+    case TOOLKIT_WEATHER_RAIN:
+        return "rain";
+    case TOOLKIT_WEATHER_SNOW:
+        return "snow";
+    default:
+        return "off";
+    }
+}
+
+int toolkit_cheat_weather_mode(void)
+{
+    return toolkit_weather_mode;
+}
+
+int toolkit_cheat_weather(int mode)
+{
+    if (mode < TOOLKIT_WEATHER_OFF || mode > TOOLKIT_WEATHER_SNOW)
+        mode = TOOLKIT_WEATHER_OFF;
+    toolkit_weather_mode = mode;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: weather %s",
+                   toolkit_cheat_weather_name());
+    return toolkit_weather_mode;
+}
+
+static uint32_t toolkit_weather_call(const char *name, int argument_count,
+                                     const uint32_t *arguments)
+{
+    uint32_t address = src_symbol_address(name);
+    Ctx *context = rt_current_ctx();
+    if (!address || !context)
+        return 0u;
+    return guest_call(context, address, argument_count, arguments);
+}
+
+static uint16_t toolkit_weather_type(void)
+{
+    static uint32_t name_address;
+    static uint16_t type;
+    if (type)
+        return type;
+    if (!name_address)
+        name_address = scratch_strdup_permanent("RainEffect");
+    if (!name_address)
+        return 0u;
+    uint32_t arguments[1] = { name_address };
+    type = (uint16_t)toolkit_weather_call("TaskType_Find", 1, arguments);
+    return type;
+}
+
+static uint32_t toolkit_weather_create(uint16_t type, uint32_t level)
+{
+    uint32_t arguments[3] = { level, (uint32_t)type, 0u };
+    uint32_t task = toolkit_weather_call("Task_NewHead", 3, arguments);
+    if (!task)
+        return 0u;
+    /* The defaults RainEffect_Create hands a new effect: traceline start 50 and
+     * end 20 (world units), rain alpha 0.3125.  The Is Active VarString is a
+     * constant 1 so RainEffect_Run keeps the falling flag requested; the mode
+     * itself is enforced by the igi_weather_mode() gate in Rain_SetFalling. */
+    Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_START, 0x42480000u);
+    Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_END, 0x41A00000u);
+    Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA, 0x3EA00000u);
+    Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA_LAST, 0x3EA00000u);
+    uint32_t expression = scratch_strdup_permanent("1");
+    if (expression)
+        Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ACTIVE, expression);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-weather: RainEffect task %08X created", task);
+    return task;
+}
+
+static void toolkit_weather_broadcast(uint32_t task)
+{
+    uint32_t flag = scratch_strdup_permanent("1");
+    if (!flag)
+        return;
+    Guest_MemoryWriteU8(flag, 1u);
+    uint32_t event = toolkit_weather_call("Param_GetChangedEvent", 0, NULL) & 0xFFu;
+    uint32_t arguments[3] = { task, event, flag };
+    toolkit_weather_call("Task_Broadcast", 3, arguments);
+}
+
+void toolkit_weather_tick(void)
+{
+    if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_task)
+        return;
+    uint32_t level = toolkit_weather_call("Level_Get", 0, NULL);
+    if (!level)
+        return;
+    if (level != toolkit_weather_level) {
+        toolkit_weather_level = level;
+        toolkit_weather_task = 0u;
+        toolkit_weather_applied_rain = -1;
+    }
+    if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF) {
+        uint32_t arguments[1] = { toolkit_weather_task };
+        toolkit_weather_call("Task_Delete", 1, arguments);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-weather: RainEffect task %08X removed", toolkit_weather_task);
+        toolkit_weather_task = 0u;
+        toolkit_weather_applied_rain = -1;
+        return;
+    }
+    uint16_t type = toolkit_weather_type();
+    if (!type) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-weather: the RainEffect task type is not registered");
+        return;
+    }
+    if (toolkit_weather_task) {
+        uint16_t task_type = 0u;
+        if (!Guest_TaskType(toolkit_weather_task, &task_type) || task_type != type) {
+            toolkit_weather_task = 0u;
+            toolkit_weather_applied_rain = -1;
+        }
+    }
+    if (!toolkit_weather_task) {
+        toolkit_weather_task = toolkit_weather_create(type, level);
+        if (!toolkit_weather_task)
+            return;
+        toolkit_weather_applied_rain = -1;
+    }
+    int desired_rain = toolkit_weather_mode == TOOLKIT_WEATHER_RAIN ? 1 : 0;
+    if (toolkit_weather_applied_rain != desired_rain) {
+        Guest_MemoryWriteU8(toolkit_weather_task + TOOLKIT_WEATHER_FIELD_IS_RAIN,
+                            (uint8_t)desired_rain);
+        toolkit_weather_broadcast(toolkit_weather_task);
+        toolkit_weather_applied_rain = desired_rain;
+        uint32_t enable_arguments[1] = { 1u };
+        toolkit_weather_call("Rain_Enable", 1, enable_arguments);
+        uint32_t rain_object = 0u;
+        Guest_MemoryReadU32(toolkit_weather_task + 0x20u, &rain_object);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-weather: RainEffect task %08X switched to %s (rain %08X)",
+                       toolkit_weather_task, toolkit_cheat_weather_name(), rain_object);
+    }
+}
+
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 {
     if (toolkit_slow_percent >= 100 || milliseconds == 0u)
@@ -199,5 +362,6 @@ void toolkit_cheats_note_player(uint32_t human)
 {
     /* The health-mode branch lives in HumanPlayer_CheckDeath (src/human). */
     (void)human;
+    toolkit_weather_tick();
 }
 

@@ -299,6 +299,11 @@ static inline int igi_anaconda_ammo_fix(void) {
            toolkit_cheat_anaconda_enabled();
 }
 extern int toolkit_cheat_teleport_take(double *x, double *y, double *z) IGI_GATE_WEAK;
+/* Weather selection: 0 off (retail path), 1 rain, 2 snow. */
+extern int toolkit_cheat_weather_mode(void) IGI_GATE_WEAK;
+static inline int igi_weather_mode(void) {
+    return IGI_GATE_PRESENT(toolkit_cheat_weather_mode) ? toolkit_cheat_weather_mode() : 0;
+}
 static inline int igi_health_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }

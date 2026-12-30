@@ -1103,10 +1103,14 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
         char up_script[64];
         int down_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
                               ? TOOLKIT_MENU_ACTION_FPS_DOWN
-                              : TOOLKIT_MENU_ACTION_SLOW_DOWN;
+                              : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
+                                    ? TOOLKIT_MENU_ACTION_WEATHER_DOWN
+                                    : TOOLKIT_MENU_ACTION_SLOW_DOWN;
         int up_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
                             ? TOOLKIT_MENU_ACTION_FPS_UP
-                            : TOOLKIT_MENU_ACTION_SLOW_UP;
+                            : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
+                                  ? TOOLKIT_MENU_ACTION_WEATHER_UP
+                                  : TOOLKIT_MENU_ACTION_SLOW_UP;
         snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)", down_action);
         snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)", up_action);
         uint32_t down = toolkit_menu_build_text(frame, "strip down", "rm strip left",
@@ -1864,6 +1868,8 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
         if (row_index >= 0 && page && page->rows[row_index].kind == TOOLKIT_MENU_ROW_STRIP) {
             if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_FPS)
                 toolkit_menu_step_fps(dik == 0xCBu ? -1 : 1);
+            else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_WEATHER)
+                toolkit_menu_step_weather(dik == 0xCBu ? -1 : 1);
             else
                 toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
                                                            : TOOLKIT_MENU_SLOW_STEP);
@@ -2047,6 +2053,11 @@ static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
     char display[TOOLKIT_MENU_STRIP_VALUE_CHARS];
     if (strip_id == TOOLKIT_MENU_STRIP_FPS)
         snprintf(display, sizeof(display), "%d", toolkit_menu_fps_limit());
+    else if (strip_id == TOOLKIT_MENU_STRIP_WEATHER)
+        snprintf(display, sizeof(display), "%s",
+                 toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_RAIN
+                     ? "Rain"
+                     : toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_SNOW ? "Snow" : "Off");
     else
         snprintf(display, sizeof(display), "%d%%", toolkit_cheat_slow_percent());
     if (strcmp(display, toolkit_menu_strip_shown[strip_id]) == 0)
@@ -2188,6 +2199,8 @@ static void toolkit_menu_dispatch_pointer_click(int screen_id)
         } else if (row->kind == TOOLKIT_MENU_ROW_STRIP) {
             if (row->identifier == TOOLKIT_MENU_STRIP_FPS)
                 toolkit_menu_step_fps(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
+            else if (row->identifier == TOOLKIT_MENU_STRIP_WEATHER)
+                toolkit_menu_step_weather(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
             else
                 toolkit_menu_step_slow_motion(x < screen->frame_x + screen->frame_width / 2
                                                   ? -TOOLKIT_MENU_SLOW_STEP
@@ -2404,6 +2417,7 @@ void toolkit_menu_tick(void)
             toolkit_menu_sync_input_value(active, input_id);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_FPS);
+        toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_WEATHER);
         toolkit_menu_sync_weapon_choice(active);
     }
     if (active == toolkit_menu_console_screen_id() &&
