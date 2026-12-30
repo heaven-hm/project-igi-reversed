@@ -56,6 +56,7 @@ int Guest_HumanSetHealth(uint32_t human, float damage, float max_damage);
 int Guest_HumanAmmoList(uint32_t human, int32_t *triples, int max_entries, int *count);
 int Guest_HumanSetAmmoList(uint32_t human, const int32_t *triples, int count);
 int Guest_HumanWeaponSlots(uint32_t human, int32_t *weapon_ids, int32_t *loaded, int max_slots);
+int Guest_HumanInstallWeapon(uint32_t human, int slot, uint32_t weapon, int32_t loaded);
 int Guest_MissionId(void);
 
 /* Menu manager state and screen fields the bridge switches between pages. */

@@ -82,6 +82,8 @@ static const struct { const char *name; uint32_t address; } symbols[] = {
     { "Vehicle_LoadState", 0x004F4780u },
     { "AnimCam_SaveState", 0x0052A1D0u },
     { "AnimCam_LoadState", 0x0052A1F0u },
+    { "WeaponType_Find", 0x00413BD0u },
+    { "Gun_New", 0x00477C50u },
     { "Game_ParseLevelArg", 0x00415B10u },
     { "Game_Get", 0x00416910u },
     { "Task_Delete", 0x004F1100u },
@@ -270,6 +272,17 @@ int Guest_HumanWeaponSlots(uint32_t human, int32_t *weapon_ids, int32_t *loaded,
     return count;
 }
 
+int Guest_HumanInstallWeapon(uint32_t human, int slot, uint32_t weapon, int32_t loaded)
+{
+    if (slot < 0 || slot >= 3 || !weapon)
+        return 0;
+    if (loaded > 0) {
+        uint32_t magazine = (uint32_t)loaded;
+        memcpy(g_mem + weapon + 0x144u, &magazine, 4u);
+    }
+    return Guest_MemoryWriteU32(human + 0x4c4u + (uint32_t)slot * 4u, weapon);
+}
+
 int Guest_MissionId(void)
 {
     return fake_mission_id;
@@ -315,6 +328,15 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
     }
     if (address == 0x0052A1D0u || address == 0x0052A1F0u)
         return 0u;
+    if (address == 0x00413BD0u)
+        return arguments[0] > 0 ? 0x00141000u : 0u;
+    if (address == 0x00477C50u) {
+        uint32_t type_address = 0x00141000u;
+        uint32_t weapon_id = arguments[2];
+        memcpy(g_mem + 0x00160000u + 0x128u, &type_address, 4u);
+        memcpy(g_mem + type_address, &weapon_id, 4u);
+        return 0x00160000u;
+    }
     if (address == 0x00415B10u) {
         parse_level_calls++;
         fake_mission_id = (int)strtol((const char *)(g_mem + arguments[0]), NULL, 10);
@@ -513,19 +535,16 @@ int main(int argc, char **argv)
               vehicle_load_state[0x77] == (uint8_t)(0x77 ^ 0x5A),
           "Vehicle_LoadState receives the unchanged saved block");
 
-    /* The active weapon-input body pulls and recreates the queued weapon. */
-    int restore_slot = -1, restore_id = 0, restore_loaded = 0;
-    check(toolkit_state_weapon_restore_take(&restore_slot, &restore_id, &restore_loaded) == 1 &&
-              restore_slot == 0 && restore_id == 3 && restore_loaded == 17,
-          "the weapon restore queue hands the saved slot to the active body");
-    toolkit_state_note_weapon_restored(restore_slot, restore_id, 1);
-    fake_now += 10u;
-    toolkit_state_tick();
+    /* The load recreates the saved weapon through Gun_New and installs it. */
+    int32_t restored_ids[3] = { 0 }, restored_loaded[3] = { 0 };
+    check(Guest_HumanWeaponSlots(FAKE_PLAYER, restored_ids, restored_loaded, 3) == 1 &&
+              restored_ids[0] == 3 && restored_loaded[0] == 17,
+          "the load recreates and installs the saved weapon slot");
     int32_t ammo_count = -1;
     int32_t triples[3] = { 0 };
     check(Guest_HumanAmmoList(FAKE_PLAYER, triples, 32, &ammo_count) &&
               ammo_count == 1 && triples[0] == 11 && triples[1] == 42 && triples[2] == 200,
-          "the load restores the saved ammo pool once the weapon queue drains");
+          "the load restores the saved ammo pool");
     check(strcmp(last_status, "State loaded") == 0,
           "the load shows a StatusMessage confirmation");
 
@@ -551,12 +570,10 @@ int main(int argc, char **argv)
     check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 12.5 * 4096.0 &&
               y == -3.0 * 4096.0 && z == 7.25 * 4096.0,
           "the snapshot applies once the new level's player exists");
-    int queued_slot = -1, queued_id = 0, queued_loaded = 0;
-    check(toolkit_state_weapon_restore_take(&queued_slot, &queued_id, &queued_loaded) == 1,
-          "the level-switched restore queues the saved weapon again");
-    toolkit_state_note_weapon_restored(queued_slot, queued_id, 1);
-    fake_now += 10u;
-    toolkit_state_tick();
+    int32_t switched_ids[3] = { 0 }, switched_loaded[3] = { 0 };
+    check(Guest_HumanWeaponSlots(FAKE_PLAYER, switched_ids, switched_loaded, 3) == 1 &&
+              switched_ids[0] == 3 && switched_loaded[0] == 17,
+          "the level-switched restore recreates the saved weapon slot");
     check(strcmp(last_status, "State loaded") == 0,
           "the level-switched restore confirms with a StatusMessage");
 

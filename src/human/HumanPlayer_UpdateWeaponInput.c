@@ -54,30 +54,6 @@ void HumanPlayer_UpdateWeaponInput(HumanPlayerSM * humanPlayerStateMachine, Huma
       igi_note_weapon_ammo(weapon_id, loaded, reserve);
     }
   }
-  /* Reversed Mods: save/load restore.  A queued slot creates the saved weapon
-   * through the same Gun_New path and installs it in its slot with the saved
-   * loaded magazine; the toolkit writes the ammo pool once the queue drains. */
-  {
-    int restore_slot = 0, restore_weapon_id = 0, restore_loaded = 0;
-    if (igi_state_weapon_restore_take(&restore_slot, &restore_weapon_id, &restore_loaded)) {
-      uint32_t restored = 0u;
-      if (WeaponType_Find(restore_weapon_id) != 0) {
-        uint32_t gun_arguments[5] = { (uint32_t)human, 0u, (uint32_t)restore_weapon_id,
-                                      (uint32_t)(restore_loaded > 0 ? restore_loaded : 1), 1u };
-        restored = igi_call_guest(0x00477C50u, 5u, gun_arguments);
-        if (restored != 0) {
-          if (restore_loaded > 0)
-            *((uint32_t *)igi_ptr((uintptr_t)(restored + 0x144))) = (uint32_t)restore_loaded;
-          if (restore_slot >= 0 && restore_slot < 3) {
-            uint32_t slot_arguments[3] = { (uint32_t)(human + 0x4c4), (uint32_t)restore_slot,
-                                           restored };
-            igi_call_guest(0x004F2070u, 3u, slot_arguments);
-          }
-        }
-      }
-      igi_note_state_weapon_restored(restore_slot, restore_weapon_id, restored != 0);
-    }
-  }
   /* Reversed Mods: Magz keeps the loaded magazine at capacity in the active
    * per-frame player weapon body, so firing never runs the clip dry. */
   if (igi_magz_mode()) {

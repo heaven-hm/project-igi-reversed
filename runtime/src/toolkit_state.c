@@ -68,14 +68,6 @@ static int toolkit_state_save_pending;
 static int toolkit_state_load_pending;
 static int toolkit_state_written;
 
-/* --- weapon restore queue serviced by HumanPlayer_UpdateWeaponInput --- */
-static int toolkit_state_weapon_slot[TOOLKIT_STATE_MAX_WEAPONS];
-static int toolkit_state_weapon_id[TOOLKIT_STATE_MAX_WEAPONS];
-static int toolkit_state_weapon_loaded[TOOLKIT_STATE_MAX_WEAPONS];
-static int toolkit_state_weapon_queue_count;
-static int toolkit_state_weapon_queue_next;
-static int toolkit_state_weapon_queue_done;
-
 typedef struct ToolkitStateVehicle {
     int task_id;
     uint8_t state[TOOLKIT_STATE_VEHICLE_BYTES];
@@ -696,31 +688,6 @@ static void toolkit_state_finalize_restore(ToolkitStateSnapshot *snapshot, uint3
                                            int restored);
 static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_t player);
 
-/* The active HumanPlayer_UpdateWeaponInput body pulls one queued slot per
- * frame; the driver finishes the restore when the queue is drained or after a
- * short timeout if the gameplay body is not running (menu/pause). */
-int toolkit_state_weapon_restore_take(int *slot, int *weapon_id, int *loaded)
-{
-    if (toolkit_state_weapon_queue_next >= toolkit_state_weapon_queue_count)
-        return 0;
-    int index = toolkit_state_weapon_queue_next++;
-    if (slot)
-        *slot = toolkit_state_weapon_slot[index];
-    if (weapon_id)
-        *weapon_id = toolkit_state_weapon_id[index];
-    if (loaded)
-        *loaded = toolkit_state_weapon_loaded[index];
-    return 1;
-}
-
-void toolkit_state_note_weapon_restored(int slot, int weapon_id, int equipped)
-{
-    toolkit_state_weapon_queue_done++;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "toolkit-state: restore slot %d weapon %d %s", slot, weapon_id,
-                   equipped ? "equipped" : "failed");
-}
-
 static void toolkit_state_finalize_restore(ToolkitStateSnapshot *snapshot, uint32_t player,
                                            int restored)
 {
@@ -763,27 +730,27 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-state: restored mission %d position %d vehicle(s) %d animcam(s) %d",
                    snapshot->mission_id, restored, vehicles, animcams);
-    toolkit_state_weapon_queue_count = 0;
-    toolkit_state_weapon_queue_next = 0;
-    toolkit_state_weapon_queue_done = 0;
-    for (int index = 0; index < snapshot->weapon_count; index++) {
+    int weapons = 0;
+    for (int index = 0; player && index < snapshot->weapon_count; index++) {
         int slot = snapshot->weapons[index].slot;
-        if (slot < 0 || slot >= TOOLKIT_STATE_MAX_WEAPONS || snapshot->weapons[index].weapon_id <= 0)
+        int weapon_id = snapshot->weapons[index].weapon_id;
+        int loaded = snapshot->weapons[index].loaded;
+        if (slot < 0 || slot >= TOOLKIT_STATE_MAX_WEAPONS || weapon_id <= 0)
             continue;
-        int queue_index = toolkit_state_weapon_queue_count++;
-        toolkit_state_weapon_slot[queue_index] = slot;
-        toolkit_state_weapon_id[queue_index] = snapshot->weapons[index].weapon_id;
-        toolkit_state_weapon_loaded[queue_index] = snapshot->weapons[index].loaded;
+        uint32_t type_argument = (uint32_t)weapon_id;
+        if (!toolkit_state_call("WeaponType_Find", 1, &type_argument))
+            continue;
+        uint32_t gun_arguments[5] = { player, 0u, (uint32_t)weapon_id,
+                                      (uint32_t)(loaded > 0 ? loaded : 1), 1u };
+        uint32_t weapon = toolkit_state_call("Gun_New", 5, gun_arguments);
+        if (weapon && Guest_HumanInstallWeapon(player, slot, weapon, loaded))
+            weapons++;
     }
-    if (toolkit_state_weapon_queue_count == 0) {
-        toolkit_state_finalize_restore(snapshot, player, restored);
-        free(snapshot);
-        toolkit_state_pending = NULL;
-        return;
-    }
-    toolkit_state_pending = snapshot;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-state: restored %d weapon(s)", weapons);
+    toolkit_state_finalize_restore(snapshot, player, restored);
+    free(snapshot);
+    toolkit_state_pending = NULL;
     toolkit_state_pending_level_switch = 0;
-    toolkit_state_pending_since = win32_tick_count();
 }
 
 /* Switch the running game to the saved mission, then apply the snapshot once
@@ -904,17 +871,6 @@ int toolkit_state_tick(void)
                 free(snapshot);
             }
         }
-        return 1;
-    }
-    int drained = toolkit_state_weapon_queue_done >= toolkit_state_weapon_queue_count;
-    int timed_out = now >= toolkit_state_pending_since &&
-                    now - toolkit_state_pending_since >= 5000u;
-    if (drained || timed_out) {
-        ToolkitStateSnapshot *snapshot = toolkit_state_pending;
-        toolkit_state_pending = NULL;
-        uint32_t player = toolkit_state_player();
-        toolkit_state_finalize_restore(snapshot, player, player != 0u);
-        free(snapshot);
         return 1;
     }
     return 1;

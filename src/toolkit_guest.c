@@ -260,6 +260,15 @@ int Guest_HumanWeaponSlots(uint32_t human, int32_t *weapon_ids, int32_t *loaded,
     return count;
 }
 
+int Guest_HumanInstallWeapon(uint32_t human, int slot, uint32_t weapon, int32_t loaded)
+{
+    if (slot < 0 || slot >= 3 || !weapon)
+        return 0;
+    if (loaded > 0 && !Guest_MemoryWriteU32(weapon + 0x144u, (uint32_t)loaded))
+        return 0;
+    return Guest_MemoryWriteU32(human + 0x4c4u + (uint32_t)slot * 4u, weapon);
+}
+
 int Guest_MissionId(void)
 {
     return (int)globalData_00539560;
