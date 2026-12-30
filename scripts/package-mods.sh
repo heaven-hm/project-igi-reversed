@@ -101,6 +101,8 @@ log_delay = 0.1
 
 [toolkit]
 enabled = true
+; Start in a window instead of borderless fullscreen (also IGI_WINDOWED=1).
+windowed = false
 menu_key = F8
 overlay = true
 overlay_key = F9
@@ -136,8 +138,10 @@ a debug overlay, a command console and screenshot capture.
 Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 
 - macOS arm64: double-click \`igi1-mods.app\`, or run
-  \`igi1-mods.app/Contents/MacOS/igi1 [Level|number] [game folder]\`.
-  \`igi-mods.ini\` and \`igi-mods-commands.txt\` sit next to the app.
+  \`igi1-mods.app/Contents/MacOS/igi1 [window] [level<N>] [game folder]\`.
+  Starts fullscreen by default; \`window\` starts windowed and \`level5\` selects
+  level 5, exactly like the retail command line.  \`igi-mods.ini\` and
+  \`igi-mods-commands.txt\` sit next to the app.
 - Windows x86_64: run \`igi1-mods.bat\` (sets \`IGI_CONFIG\` to \`igi-mods.ini\`).
   Keep \`SDL2.dll\` and \`libwinpthread-1.dll\` next to \`igi1.exe\`.
 
@@ -210,25 +214,25 @@ cat > "$MAC_STAGE/igi1-mods.app/Contents/MacOS/igi1" <<'EOF'
 #!/bin/bash
 # Launcher for the reversed-mods build: ignores LaunchServices -psn args,
 # finds the game folder, runs the runtime in hybrid mode with the mods ini.
+# Every other argument (the retail "window" and "level<N>" tokens) is passed
+# through unchanged for the game's own command-line parser.
 HERE="$(cd "$(dirname "$0")/../../.." && pwd)"
 GAME_DIR="${IGI_GAME_PATH:-$HERE}"
-LEVEL=""
+TOKENS=()
 for arg in "$@"; do
   case "$arg" in
     -psn_*) ;;
-    [Ll][Ee][Vv][Ee][Ll]*) LEVEL="Level${arg:5}" ;;
-    [0-9]|[0-9][0-9]) LEVEL="Level$arg" ;;
-    /*) [ -d "$arg" ] && GAME_DIR="$arg" ;;
+    *) if [ -d "$arg" ]; then GAME_DIR="$arg"; else TOKENS+=("$arg"); fi ;;
   esac
 done
 export IGI_CONFIG="$GAME_DIR/igi-mods.ini"
 LOG="$GAME_DIR/igi1-mods.log"
 cd "$GAME_DIR" || exit 1
-echo "=== $(date) launching $GAME_DIR $LEVEL" >> "$LOG"
+echo "=== $(date) launching $GAME_DIR ${TOKENS[*]}" >> "$LOG"
 if [ -t 1 ]; then
-  if [ -n "$LEVEL" ]; then exec "$(dirname "$0")/igi1-bin" "$GAME_DIR" "$LEVEL" 2>&1 | tee -a "$LOG"; else exec "$(dirname "$0")/igi1-bin" "$GAME_DIR" 2>&1 | tee -a "$LOG"; fi
+  exec "$(dirname "$0")/igi1-bin" "$GAME_DIR" "${TOKENS[@]}" 2>&1 | tee -a "$LOG"
 else
-  if [ -n "$LEVEL" ]; then exec "$(dirname "$0")/igi1-bin" "$GAME_DIR" "$LEVEL" >> "$LOG" 2>&1; else exec "$(dirname "$0")/igi1-bin" "$GAME_DIR" >> "$LOG" 2>&1; fi
+  exec "$(dirname "$0")/igi1-bin" "$GAME_DIR" "${TOKENS[@]}" >> "$LOG" 2>&1
 fi
 EOF
 chmod 755 "$MAC_STAGE/igi1-mods.app/Contents/MacOS/igi1"
