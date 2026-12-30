@@ -2,7 +2,8 @@
  *
  * Every cheat's behaviour lives in the recovered C body that owns the state;
  * the runtime only owns the flags:
- *   - health mode is the branch in HumanPlayer_CheckDeath (src/human);
+ *   - health mode sets the engine invulnerability byte at Game+0xe1 read by
+ *     PlayerXPHit (src/human/PlayerXPHit.c) in every damage handler;
  *   - unlimited ammo is the branch in HumanPlayer_WeaponPlaceRun/ReleaseRun;
  *   - the Anaconda ammo pool fix is the branch in Gun_ParamChangedHandler
  *     (src/weapon);

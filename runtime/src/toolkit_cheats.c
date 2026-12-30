@@ -104,6 +104,7 @@ void toolkit_cheat_capture_human_parameters(void)
 void toolkit_cheats_reset(void)
 {
     toolkit_health_mode = 0;
+    Human_SetInvulnerable(0);
     toolkit_ammo_cheat = 0;
     toolkit_magz_cheat = 0;
     toolkit_anaconda_ammo_fix = 0;
@@ -120,6 +121,7 @@ void toolkit_cheats_reset(void)
 int toolkit_cheat_health(int enabled)
 {
     toolkit_health_mode = enabled != 0;
+    Human_SetInvulnerable(toolkit_health_mode);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: health %s",
                    toolkit_health_mode ? "on" : "off");
     return toolkit_health_mode;
@@ -494,7 +496,10 @@ uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 
 void toolkit_cheats_note_player(uint32_t human)
 {
-    /* The health-mode branch lives in HumanPlayer_CheckDeath (src/human). */
+    /* Reassert the engine invulnerability flag on the current Game object
+     * while Health is on, so a level reset cannot silently drop it. */
+    if (toolkit_health_mode)
+        Human_SetInvulnerable(1);
     (void)human;
     toolkit_weather_tick();
 }

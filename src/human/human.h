@@ -717,6 +717,27 @@ static inline int Human_SetHealth(Human * human, float damage, float max_damage)
   return 1;
 }
 
+/* Reversed Mods - engine invulnerability flag read by PlayerXPHit.  The
+ * game's own cheat key toggles the same byte at Game+0xe1 in Game_UpdateCheats;
+ * the toolkit Health toggle sets it here so every damage handler that asks
+ * PlayerXPHit (bullets, blasts, fences, vehicles) skips the damage. */
+static inline int Human_SetInvulnerable(int enabled)
+{
+  uint32_t game = globalData_0057babc;
+  if (game == 0u)
+    return 0;
+  *((uint8_t *)igi_ptr((uintptr_t)(game + 0xe1u))) = (uint8_t)(enabled ? 1 : 0);
+  return 1;
+}
+
+static inline int Human_IsInvulnerable(void)
+{
+  uint32_t game = globalData_0057babc;
+  if (game == 0u)
+    return 0;
+  return (*((uint8_t *)igi_ptr((uintptr_t)(game + 0xe1u))) != 0) ? 1 : 0;
+}
+
 #ifdef __cplusplus
 }
 #endif

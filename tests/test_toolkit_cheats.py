@@ -2,9 +2,9 @@
 
 Each cheat writes a field the recovered game code already reads, so the
 portable test compiles the cheat module with the host compiler and checks the
-exact guest-memory effect against a seeded image: health mode clears the damage
-float at Human + 0x254 that HumanPlayer_CheckDeath compares against its death
-threshold.  The console command that drives it is checked in the same harness.
+exact guest-memory effect against a seeded image: health mode sets the engine's
+invulnerability byte at Game+0xe1 that PlayerXPHit reads in every damage
+handler.  The console command that drives it is checked in the same harness.
 """
 from __future__ import annotations
 
@@ -157,18 +157,25 @@ int main(void)
     /* Defaults: nothing armed. */
     check(!toolkit_cheat_health_enabled(), "health mode off by default");
 
-    /* Health mode zeroes the accumulated damage the death check reads. */
+    /* Health mode sets the engine invulnerability byte at Game+0xe1 that
+     * PlayerXPHit reads in every damage handler (PlayerXPHit returns it). */
+    const uint32_t game = 0x00300000u;
+    memcpy(g_mem + 0x0057BABCu, &game, 4u);
     float damage = 12.5f;
     memcpy(g_mem + human + TEST_HUMAN_DAMAGE_OFFSET, &damage, 4u);
     uint32_t state = 3u;
     memcpy(g_mem + human + TEST_HUMAN_STATE_OFFSET, &state, 4u);
     toolkit_cheats_note_player(human);
-    check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f, "damage untouched while health mode is off");
+    check(g_mem[game + 0xE1u] == 0u, "engine invulnerability flag untouched while health mode is off");
     toolkit_cheat_health(1);
-    toolkit_cheats_note_player(human);
+    check(g_mem[game + 0xE1u] == 1u, "health mode sets the engine invulnerability flag PlayerXPHit reads");
     check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f,
-          "the damage field is left to the HumanPlayer_CheckDeath branch");
+          "the runtime leaves the damage accumulator to the damage handlers");
+    g_mem[game + 0xE1u] = 0u; /* a level reset clears the Game byte */
+    toolkit_cheats_note_player(human);
+    check(g_mem[game + 0xE1u] == 1u, "health mode reasserts the engine flag each observed frame");
     toolkit_cheat_health(0);
+    check(g_mem[game + 0xE1u] == 0u, "disabling health clears the engine invulnerability flag");
 
     /* Unlimited ammo is a branch in the weapon state bodies, so the runtime
      * only owns the flag and leaves the game's own 0x0056E214 field alone. */
