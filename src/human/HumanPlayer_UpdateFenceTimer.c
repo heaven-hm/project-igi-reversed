@@ -29,12 +29,13 @@ void HumanPlayer_UpdateFenceTimer(HumanPlayer * human)
    * The jump/fall state (0x2fc == 0x1c) leaves the target armed until grounded. */
   uint32_t human_address = (uint32_t)igi_guest_addr(igi_ptr((uintptr_t)human));
   int32_t player_state = *(int32_t *)igi_ptr((uintptr_t)(human_address + 0x2fc));
-  double teleport_x, teleport_y, teleport_z;
-  if (player_state != 0x1c && igi_teleport_take(&teleport_x, &teleport_y, &teleport_z)) {
-    *(double *)igi_ptr((uintptr_t)(human_address + 0x20)) = teleport_x * 4096.0;
-    *(double *)igi_ptr((uintptr_t)(human_address + 0x28)) = teleport_y * 4096.0;
-    *(double *)igi_ptr((uintptr_t)(human_address + 0x30)) = teleport_z * 4096.0;
-    igi_note_teleport_applied(teleport_x, teleport_y, teleport_z);
+  uint64_t teleport_x, teleport_y, teleport_z;
+  if (player_state != 0x1c &&
+      igi_teleport_take_scaled_bits(&teleport_x, &teleport_y, &teleport_z)) {
+    *(uint64_t *)igi_ptr((uintptr_t)(human_address + 0x20)) = teleport_x;
+    *(uint64_t *)igi_ptr((uintptr_t)(human_address + 0x28)) = teleport_y;
+    *(uint64_t *)igi_ptr((uintptr_t)(human_address + 0x30)) = teleport_z;
+    igi_note_teleport_scaled_bits(teleport_x, teleport_y, teleport_z);
   }
   return;
 

@@ -310,12 +310,37 @@ static inline int igi_teleport_take(double *x, double *y, double *z) {
     return IGI_GATE_PRESENT(toolkit_cheat_teleport_take) &&
            toolkit_cheat_teleport_take(x, y, z);
 }
+/* The active native bodies cannot spell a float or double (bridge safety
+ * rule), so the position vector's 1/4096 double scaling happens here beside
+ * the gate.  The bits are stored as uint64_t by the active body. */
+static inline int igi_teleport_take_scaled_bits(uint64_t *x, uint64_t *y, uint64_t *z) {
+    double teleport_x, teleport_y, teleport_z;
+    if (!(IGI_GATE_PRESENT(toolkit_cheat_teleport_take) &&
+          toolkit_cheat_teleport_take(&teleport_x, &teleport_y, &teleport_z)))
+        return 0;
+    teleport_x *= 4096.0;
+    teleport_y *= 4096.0;
+    teleport_z *= 4096.0;
+    memcpy(x, &teleport_x, sizeof(teleport_x));
+    memcpy(y, &teleport_y, sizeof(teleport_y));
+    memcpy(z, &teleport_z, sizeof(teleport_z));
+    return 1;
+}
 /* Report a teleport the recovered body applied, so the runtime can log it. */
 extern void toolkit_cheat_note_teleport(double x, double y, double z) IGI_GATE_WEAK;
 static inline void igi_note_teleport_applied(double x, double y, double z) {
     if (IGI_GATE_PRESENT(toolkit_cheat_note_teleport))
         toolkit_cheat_note_teleport(x, y, z);
 }
+static inline void igi_note_teleport_scaled_bits(uint64_t x, uint64_t y, uint64_t z) {
+    double teleport_x, teleport_y, teleport_z;
+    memcpy(&teleport_x, &x, sizeof(teleport_x));
+    memcpy(&teleport_y, &y, sizeof(teleport_y));
+    memcpy(&teleport_z, &z, sizeof(teleport_z));
+    igi_note_teleport_applied(teleport_x / 4096.0, teleport_y / 4096.0,
+                              teleport_z / 4096.0);
+}
+
 /* Weapon grant: 1 when a weapon/ammo grant is armed; writes the id and amount. */
 extern int toolkit_cheat_weapon_take(int *weapon_id, int *amount) IGI_GATE_WEAK;
 static inline int igi_weapon_take(int *weapon_id, int *amount) {
