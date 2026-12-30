@@ -13,10 +13,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #if defined(__APPLE__) || defined(__linux__)
 #include <execinfo.h>
 #include <signal.h>
 #include <unistd.h>
+#endif
+#if defined(_WIN32)
+#define rt_stat _stat
+#else
+#define rt_stat stat
 #endif
 
 #ifndef IGI_PORT_VERSION
@@ -955,11 +961,20 @@ static void terrain_setting(void)
     rt_log("terrain renderer: %s", g_terrain_exact ? "bit-exact (double precision)" : "fast (single precision)");
 }
 
+static int is_directory(const char *path)
+{
+    struct stat info;
+    return rt_stat(path, &info) == 0 && (info.st_mode & S_IFMT) == S_IFDIR;
+}
+
 int main(int argc, char **argv)
 {
-    /* Game folder: first positional argument, else $IGI_PATH, else legacy
-     * $IGI_DIR, else ".".  Optional --trace-native[=FILTER] enables per-call
-     * tracing; --trace-filter=FILTER is an alias that also enables tracing. */
+    /* Game folder: the first positional argument naming a directory, else
+     * $IGI_PATH, else legacy $IGI_DIR, else ".".  Every other positional
+     * argument is passed through to the game's GetCommandLineA unchanged so the
+     * recovered AppMain_ParseCmdLineArgs sees the retail "window" and "level<N>"
+     * tokens exactly as IGI.EXE does.  Optional --trace-native[=FILTER] enables
+     * per-call tracing; --trace-filter=FILTER is an alias that also enables it. */
     const char *dir = getenv("IGI_PATH");
     if (!dir || !*dir)
         dir = getenv("IGI_DIR");
@@ -991,7 +1006,7 @@ int main(int argc, char **argv)
             config_path = a + 9;
             continue;
         }
-        if (!have_dir_arg) {
+        if (!have_dir_arg && is_directory(a)) {
             dir = a;
             have_dir_arg = 1;
         } else {

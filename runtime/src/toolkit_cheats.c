@@ -6,7 +6,6 @@
 #include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
-#include <math.h>
 #include <string.h>
 
 static int toolkit_health_mode;
@@ -45,8 +44,10 @@ static int toolkit_weapon_id;
 static int toolkit_weapon_amount;
 
 /* The humanplayer script fills these through DefineHumanPlayerGeneral.  Speed
- * is the movement scale (HumanPlayer_GetMoveScale); jump is the upward launch
- * velocity used by HumanPlayer_JumpEnter.  Stock values are captured when
+ * is the movement scale (HumanPlayer_GetMoveScale); jump is the third script
+ * parameter, stored by DefineHumanPlayerGeneral as parameter * 4.096e6 *
+ * 9.259259e-6. The toolkit exposes it in the script's own units (stock 27)
+ * and converts back on apply. Stock values are captured when
  * HumanPlayer_LoadParameters has run, so off restores them exactly. */
 static int toolkit_human_parameters_captured;
 static int toolkit_speed_enabled;
@@ -63,12 +64,7 @@ static float toolkit_read_human_float(uint32_t *slot)
     return value;
 }
 
-/* Jump is expressed as the rise in world units. Retail's fall update removes
- * 84.74169 units of vertical speed each tick, so the launch speed that peaks
- * at the requested rise is sqrt(2 * gravity * rise). The active
- * HumanPlayer_UpdateBodyInput native consumes these values through
- * igi_apply_human_parameters(), keeping the stores inside the recovered C. */
-#define TOOLKIT_JUMP_GRAVITY 84.74169
+#define TOOLKIT_JUMP_SCALE (4.096e6 * 9.259259e-6)
 static int toolkit_human_parameters_restore;
 
 int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
@@ -83,10 +79,10 @@ int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
         *speed = toolkit_speed_stock;
     }
     if (toolkit_jump_enabled) {
-        double rise = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
-        *jump = (float)sqrt(2.0 * TOOLKIT_JUMP_GRAVITY * rise);
+        double value = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
+        *jump = (float)(value * TOOLKIT_JUMP_SCALE);
     } else {
-        *jump = toolkit_jump_stock;
+        *jump = (float)((double)toolkit_jump_stock * TOOLKIT_JUMP_SCALE);
     }
     toolkit_human_parameters_restore = 0;
     return 1;
@@ -97,7 +93,7 @@ void toolkit_cheat_capture_human_parameters(void)
     if (!g_mem)
         return;
     toolkit_speed_stock = toolkit_read_human_float(&_globalData_0056e1e8);
-    toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0);
+    toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0) / (float)TOOLKIT_JUMP_SCALE;
     toolkit_human_parameters_captured = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-cheat: human parameters stock speed=%g jump=%g", toolkit_speed_stock,

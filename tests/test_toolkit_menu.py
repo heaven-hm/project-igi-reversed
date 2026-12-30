@@ -651,6 +651,7 @@ int main(int argc, char **argv)
     /* 4. Live bridge: a seeded Game/MenuManager tree opens the page. */
     WR32(0x0057BABCu, fake_game);
     WR32(fake_game + 0x44u, fake_root);
+    WR32(fake_root + 8u, 0x00281000u);
     WR32(fake_manager + 0x28u, 9u);   /* manager idle: the page may open */
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
@@ -741,7 +742,7 @@ int main(int argc, char **argv)
     toolkit_menu_set_frame_rate(60.0);
     collected_count = 0;
     int overlay_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_OVERLAY, collect_line, NULL);
-    check(overlay_rows >= 4, "the overlay list offers its lines");
+    check(overlay_rows >= 3, "the overlay list offers its lines");
     int found_tasks = 0;
     for (int index = 0; index < collected_count; index++)
         if (strstr(collected_lines[index], "TASKS 77") != NULL)

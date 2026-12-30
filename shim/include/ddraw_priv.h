@@ -101,6 +101,9 @@ static inline void surface_set_dirty(Surface *s)
 extern int g_dd_width, g_dd_height, g_dd_bpp;
 extern Surface *g_primary;     /* front buffer */
 extern Surface *g_backbuffer;  /* 3D render target */
+/* Create the host GL surface and renderer on first use when the guest never
+ * calls IDirectDraw::SetDisplayMode (windowed mode). */
+void dd_ensure_video_mode(int w, int h);
 
 uint32_t surface_obj(Surface *s, int version);
 Surface *surface_from_obj(uint32_t obj);

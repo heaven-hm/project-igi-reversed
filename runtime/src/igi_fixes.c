@@ -147,6 +147,8 @@ static void scheduler_idle(void)
  * progress bar by n steps and 0x48A5D0(screen) takes it down. Only logged here
  * (load times); the pictures reach the screen through the front buffer Blts
  * (shim/src/ddraw.c). */
+static unsigned loading_screen_serial;
+
 static void loading_screen(uint32_t func, uint32_t sp)
 {
     static uint64_t start_us, last_us;
@@ -169,7 +171,13 @@ static void loading_screen(uint32_t func, uint32_t sp)
     } else if (start_us) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "loading screen: down after %.2f s", (double)(now - start_us) / 1e6);
         start_us = 0;
+        loading_screen_serial++;
     }
+}
+
+unsigned rt_loading_screen_serial(void)
+{
+    return loading_screen_serial;
 }
 
 /* TEMP DIAGNOSTIC: dump the mission-select window so the ScrollListBox object,
