@@ -66,6 +66,8 @@ void toolkit_menu_world_clock_step(int32_t n_tick, uint32_t start_hour_bits,
                                    uint32_t time_limit_bits, int32_t *out_n_tick,
                                    uint32_t *out_start_hour_bits,
                                    uint32_t *out_time_limit_bits);
+/* Live mission id reported by the same active-native gate. */
+void toolkit_menu_world_note_mission(int mission_id);
 
 /* Live values for the World page InputBox prefill and console status. */
 int toolkit_menu_world_prefill_text(int input_id, char *out, size_t size);

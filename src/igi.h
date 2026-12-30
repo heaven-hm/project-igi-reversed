@@ -397,10 +397,13 @@ extern void toolkit_menu_world_clock_step(int32_t n_tick, uint32_t start_hour_bi
                                           uint32_t time_limit_bits, int32_t *out_n_tick,
                                           uint32_t *out_start_hour_bits,
                                           uint32_t *out_time_limit_bits) IGI_GATE_WEAK;
+extern void toolkit_menu_world_note_mission(int mission_id) IGI_GATE_WEAK;
 static inline void igi_world_clock_tick(void) {
     uint32_t level_flow = globalData_00bc2360;
     if (!IGI_GATE_PRESENT(toolkit_menu_world_clock_step) || level_flow == 0u)
         return;
+    if (IGI_GATE_PRESENT(toolkit_menu_world_note_mission))
+        toolkit_menu_world_note_mission((int)globalData_00539560);
     int32_t n_tick = *(int32_t *)igi_ptr((uintptr_t)(level_flow + 0x68u));
     uint32_t start_hour = *(uint32_t *)igi_ptr((uintptr_t)(level_flow + 0x6cu));
     uint32_t time_limit = *(uint32_t *)igi_ptr((uintptr_t)(level_flow + 0x74u));

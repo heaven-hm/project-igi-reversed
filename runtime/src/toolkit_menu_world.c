@@ -220,7 +220,7 @@ static uint32_t world_build_mission_args(int mission_id)
 {
     static uint32_t block;
     if (!block)
-        block = scratch_alloc_permanent(WORLD_EXPRESSION_BYTES + 12u, 4);
+        block = scratch_alloc_permanent(WORLD_EXPRESSION_BYTES + 16u, 4);
     if (!block)
         return 0;
     uint32_t expression = block;
@@ -302,6 +302,14 @@ static uint32_t world_float_to_bits(float value)
 
 /* ---- the active-native clock gate ---------------------------------------- */
 
+void toolkit_menu_world_note_mission(int mission_id)
+{
+    if (mission_id == world_live_mission)
+        return;
+    world_live_mission = mission_id;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-world: mission id %d", mission_id);
+}
+
 void toolkit_menu_world_clock_step(int32_t n_tick, uint32_t start_hour_bits,
                                    uint32_t time_limit_bits, int32_t *out_n_tick,
                                    uint32_t *out_start_hour_bits,
@@ -324,17 +332,25 @@ void toolkit_menu_world_clock_step(int32_t n_tick, uint32_t start_hour_bits,
     int clock_changed = 0;
     if (world_pending_seconds >= 0) {
         new_n_tick = (int32_t)((int64_t)world_pending_seconds * fps);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-world: mission time set to %d s (%d ticks)",
+                       world_pending_seconds, (int)new_n_tick);
         world_pending_seconds = -1;
         clock_changed = 1;
     }
     if (world_reset_pending) {
         new_n_tick = 0;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-world: mission time reset");
         world_reset_pending = 0;
         clock_changed = 1;
     }
     if (world_clock_paused) {
-        if (world_paused_n_tick < 0)
+        if (world_paused_n_tick < 0) {
             world_paused_n_tick = new_n_tick;
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-world: mission time paused at %d ticks",
+                           world_paused_n_tick);
+        }
         new_n_tick = world_paused_n_tick;
         clock_changed = 1;
     }
@@ -347,10 +363,16 @@ void toolkit_menu_world_clock_step(int32_t n_tick, uint32_t start_hour_bits,
         double target_hour = (double)world_pending_hour_hundredths / 100.0;
         double new_elapsed = (double)new_n_tick / ((double)fps * 3600.0);
         new_start_hour = (float)(target_hour - new_elapsed);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-world: world hour set to %.2f (start hour %.4f)",
+                       target_hour, (double)new_start_hour);
         world_pending_hour_hundredths = -1;
     }
     if (world_pending_limit_seconds >= 0) {
         new_time_limit = (float)world_pending_limit_seconds;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-world: mission time limit set to %d s",
+                       world_pending_limit_seconds);
         world_pending_limit_seconds = -1;
     }
 
