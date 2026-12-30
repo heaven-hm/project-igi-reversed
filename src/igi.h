@@ -327,6 +327,11 @@ static inline void igi_note_weapon_applied(int weapon_id, int amount, int equipp
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon))
         toolkit_cheat_note_weapon(weapon_id, amount, equipped);
 }
+extern void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve) IGI_GATE_WEAK;
+static inline void igi_note_weapon_ammo(int weapon_id, int loaded, int reserve) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon_ammo))
+        toolkit_cheat_note_weapon_ammo(weapon_id, loaded, reserve);
+}
 /* Slow motion: the tick body scales the elapsed milliseconds through the
  * toolkit's clamp (at least 1 ms so the clock always advances). */
 extern uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds) IGI_GATE_WEAK;
