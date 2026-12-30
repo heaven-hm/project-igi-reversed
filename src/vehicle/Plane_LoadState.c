@@ -19,10 +19,12 @@ void Plane_LoadState(Plane * plane, void ** msg)
 {
   int32_t param = (int32_t)igi_guest_addr((const void *)(plane));
   int32_t * message = (int32_t *)igi_ptr((uintptr_t)(msg));
-  float floatValue1;
+  __typeof__(1.0) firstExtent;
+  __typeof__(1.0) extent;
+  __typeof__(1.0) radius;
   int32_t intValue2;
+  uint32_t scaledRadius;
   uint32_t world;
-  long double radius;
 
   intValue2 = *message;
   Vehicle_LoadState((Vehicle *)(uintptr_t)(param), (void **)(uintptr_t)(message));
@@ -31,26 +33,27 @@ void Plane_LoadState(Plane * plane, void ** msg)
   *(uint8_t *)(param + 0x744) = *(uint8_t *)(intValue2 + 0x72);
   *(uint8_t *)(param + 0x82e) = *(uint8_t *)(intValue2 + 0x73);
   *(uint8_t *)(param + 0x82f) = *(uint8_t *)(intValue2 + 0x74);
-  if (*(float *)(param + 0x9c) <= *(float *)(param + 0xa0)) {
-    floatValue1 = *(float *)(param + 0xa0);
+  firstExtent = igi_bits_float(*(uint32_t *)(param + 0x9c));
+  if (firstExtent <= igi_bits_float(*(uint32_t *)(param + 0xa0))) {
+    extent = igi_bits_float(*(uint32_t *)(param + 0xa0));
   }
   else {
-    floatValue1 = *(float *)(param + 0x9c);
+    extent = firstExtent;
   }
-  if (*(float *)(param + 0x98) <= floatValue1) {
-    if (*(float *)(param + 0x9c) <= *(float *)(param + 0xa0)) {
-      floatValue1 = *(float *)(param + 0xa0);
+  if (igi_bits_float(*(uint32_t *)(param + 0x98)) <= extent) {
+    if (firstExtent <= igi_bits_float(*(uint32_t *)(param + 0xa0))) {
+      extent = igi_bits_float(*(uint32_t *)(param + 0xa0));
     }
     else {
-      floatValue1 = *(float *)(param + 0x9c);
+      extent = firstExtent;
     }
   }
   else {
-    floatValue1 = *(float *)(param + 0x98);
+    extent = igi_bits_float(*(uint32_t *)(param + 0x98));
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(param + 0x6c));
-  world = Game_GetWorld(param,intValue2 + 0x10,(float)(radius * (long double)floatValue1));
+  radius = (__typeof__(1.0))VirModel_GetRadius(*(uint32_t *)(param + 0x6c));
+  scaledRadius = igi_float_bits(radius * extent);
+  world = Game_GetWorld(param, intValue2 + 0x10, scaledRadius);
   DynCube_Move(world);
   return;
-
 }

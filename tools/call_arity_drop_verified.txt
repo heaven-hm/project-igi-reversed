@@ -12,3 +12,5 @@
 0x004E67B0 Sound_LoadResourceEntry src/sound/Sound_LoadResourceEntry.c  # Sound_Load declares one parameter; the second pushed word is never read
 0x004E7370 Screen_Init src/screen/Screen_Init.c  # TaskType_New's fifth parameter is reserved and unused; the caller omits it and the call passes 0
 0x004EBC60 SoundSysMicrophone_Init src/sound/SoundSysMicrophone_Init.c  # TaskType_New's fifth parameter is reserved and unused; the caller omits it and the call passes 0
+0x0042FA60 Car_LoadState src/vehicle/Car_LoadState.c  # Game_GetWorld is declared (void) and reads no stack slot; the pushed words are never read
+0x00434CD0 Plane_LoadState src/vehicle/Plane_LoadState.c  # Game_GetWorld is declared (void) and reads no stack slot; the pushed words are never read

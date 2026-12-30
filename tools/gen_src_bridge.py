@@ -191,6 +191,8 @@ def canonical_abi_ctype(ctype: str) -> str:
         return "uintptr_t"
     if t in ("float", "double"):
         return t
+    if t == "long double":
+        return "long double"
     return canonical_scalar_ctype(t) or "uint32_t"
 
 
@@ -762,6 +764,8 @@ def return_mask_for(ctype: str, fn_mask: str, is_inferred_void: bool = False) ->
     c = canonical_abi_ctype(ctype)
     if c == "void":
         return 0
+    if c == "long double":
+        return 0   # returned in x87 ST(0), not eax
     if c in ("_Bool", "uint8_t", "int8_t") or fn_mask == " & 0xFFu":
         return 0xFF
     if c in ("uint16_t", "int16_t") or fn_mask == " & 0xFFFFu":
@@ -1349,7 +1353,8 @@ def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], bo
         return fail("weak-verification", f"verification={row['verification']}")
     if len(params) > 6:
         return fail("too-many-params", f"params={len(params)}")
-    if not is_safe_scalar_or_ptr_ctype(ret_type, allow_void=True):
+    if not is_safe_scalar_or_ptr_ctype(ret_type, allow_void=True) and \
+            canonical_abi_ctype(ret_type) != "long double":
         return fail("unsafe-ret-type", ret_type)
     for ptype, _ in params:
         if not is_safe_param_ctype(ptype):
@@ -2787,6 +2792,13 @@ void src_stats_write_report(const char *path)
             lines.append(f"    uint32_t rv = (uint32_t)(uint8_t){call_str};")
         elif c_ret in ("uint16_t", "int16_t"):
             lines.append(f"    uint32_t rv = (uint32_t)(uint16_t){call_str};")
+        elif c_ret == "long double":
+            # The recovered function returns its result in x87 ST(0): the retail
+            # caller reads ST(0), not eax, so push the value on the guest x87 stack
+            # and leave eax as retail leaves it (the comparison does not read eax).
+            lines.append(f"    long double x87_result = {call_str};")
+            lines.append("    fpush(c, (x87_t)(double)x87_result);")
+            lines.append("    uint32_t rv = eax;")
         else:
             lines.append(f"    uint32_t rv = (uint32_t){call_str};")
         lines.append("    scratch_release(scratch_mark);")

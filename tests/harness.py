@@ -486,6 +486,8 @@ class Harness:
                 )
         if res.fcw is not None and ref.fcw is not None:
             assert res.fcw == ref.fcw, f"fpcw src={res.fcw:04X} x86={ref.fcw:04X}"
+        if res.st0 is not None and ref.st0 is not None:
+            assert res.st0 == ref.st0, f"st0 src={res.st0:016X} x86={ref.st0:016X}"
         for a in regions:
             assert src_mem[a] == ref_mem[a], f"memory @{a:08X} differs\\n src={src_mem[a].hex()}\\n x86={ref_mem[a].hex()}"
         assert src_calls == ref.calls, f"faked-call log differs\\n src={src_calls}\\n x86={ref.calls}"

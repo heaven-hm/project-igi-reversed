@@ -18,7 +18,7 @@
 long double VirModel_GetRadius(int32_t * virtualMachine)
 {
   if ((virtualMachine == (int32_t *)0x0) || (*virtualMachine == 0)) {
-    return (long double)1.0;
+    return (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)0x005333e0u));
   }
-  return (long double)*(float *)(*(int32_t *)(*(int32_t *)(*virtualMachine + 0xc) + 0xc) + 0x78);
+  return (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(*(int32_t *)igi_ptr((uintptr_t)(*(int32_t *)igi_ptr((uintptr_t)(*virtualMachine + 0xc)) + 0xc)) + 0x78)));
 }
