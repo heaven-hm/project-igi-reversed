@@ -836,16 +836,17 @@ int main(int argc, char **argv)
 """
 
 
-def test_console_enter_keeps_input_text() -> None:
+def test_console_enter_clears_input_text() -> None:
     source = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
     submit = source[source.index("static void toolkit_menu_submit_console_input"):]
     submit = submit[:submit.index("\n}\n")]
-    assert "Guest_TaskNameClear" not in submit
-    assert "toolkit_menu_input_clear" not in submit
+    assert "toolkit_menu_clear_console_input" in submit
     focus = source[source.index("static void toolkit_menu_focus_console_input"):]
     focus = focus[:focus.index("\n}\n")]
-    assert "toolkit_menu_input_clear" not in focus
     assert "toolkit_menu_focus_input_task" in focus
+    clear = source[source.index("static void toolkit_menu_clear_console_input"):]
+    clear = clear[:clear.index("\n}\n")]
+    assert 'Guest_TaskNameWrite(task, "")' in clear
 
 
 def test_focus_value_input_keeps_existing_text() -> None:
