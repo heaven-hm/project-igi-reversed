@@ -326,6 +326,18 @@ void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve)
                    "toolkit-cheat: weapon %d loaded=%d reserve=%d", weapon_id, loaded, reserve);
 }
 
+void toolkit_cheat_note_ammo_state(int loaded, int reserve)
+{
+    static int last_loaded = -1;
+    static int last_reserve = -1;
+    if (loaded == last_loaded && reserve == last_reserve)
+        return;
+    last_loaded = loaded;
+    last_reserve = reserve;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: ammo state loaded=%d reserve=%d", loaded, reserve);
+}
+
 /* ---- weather ------------------------------------------------------------- */
 
 const char *toolkit_cheat_weather_name(void)
