@@ -208,6 +208,9 @@ static void toolkit_console_help(void)
                    "toolkit-console: status | reset | teleport <x> <y> <z> | "
                    "weapon <id|name> [amount] | add weapon <name> [amount] | "
                    "level start <n> | level exit | restart");
+    toolkit_console_note(RT_LOG_INFO,
+                   "toolkit-console: built-in cheats: country stock|germany|usa | "
+                   "hardcore on|off | wininput on|off");
 #if defined(IGI_MODS_ADVANCED)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: advanced: player move|jump|height|air|damage|fence <value> | "
@@ -341,13 +344,15 @@ static int toolkit_console_state(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
                    "slow=%d%% teleport=%d weapon=%d jump=%g speed=%g state=%d weather=%s "
-                   "mission=%d",
+                   "mission=%d country=%s hardcore=%d wininput=%d",
                    toolkit_cheat_health_enabled(), toolkit_cheat_ammo_enabled(),
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
                    toolkit_cheat_weapon_pending(), toolkit_cheat_jump_value(),
                    toolkit_cheat_speed_value(), toolkit_state_enabled(),
-                   toolkit_cheat_weather_name(), Guest_MissionId());
+                   toolkit_cheat_weather_name(), Guest_MissionId(),
+                   toolkit_cheat_country_name(), toolkit_cheat_hardcore_enabled(),
+                   toolkit_cheat_win_input_enabled());
     return 0;
 }
 
@@ -757,6 +762,51 @@ int toolkit_console_execute(const char *line)
         return toolkit_console_human_parameter(token_count, tokens, "jump", 1);
     if (toolkit_console_ieq(command, "speed"))
         return toolkit_console_human_parameter(token_count, tokens, "speed", 0);
+    if (toolkit_console_ieq(command, "country")) {
+        int mode = -1;
+        if (token_count == 2) {
+            if (toolkit_console_ieq(tokens[1], "stock"))
+                mode = TOOLKIT_CHEAT_COUNTRY_STOCK;
+            else if (toolkit_console_ieq(tokens[1], "germany"))
+                mode = TOOLKIT_CHEAT_COUNTRY_GERMANY;
+            else if (toolkit_console_ieq(tokens[1], "usa"))
+                mode = TOOLKIT_CHEAT_COUNTRY_USA;
+        }
+        if (mode < 0) {
+            toolkit_console_note(RT_LOG_WARN,
+                                 "toolkit-console: country needs stock, germany or usa");
+            return -1;
+        }
+        toolkit_cheat_country(mode);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: country %s (country='%s' german=%d)",
+                             toolkit_cheat_country_name(), toolkit_cheat_country_value(),
+                             toolkit_cheat_country_german());
+        return 0;
+    }
+    if (toolkit_console_ieq(command, "hardcore")) {
+        int toggle = token_count == 2 ? toolkit_console_toggle(tokens[1]) : -1;
+        if (toggle < 0) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: hardcore needs on or off");
+            return -1;
+        }
+        toolkit_cheat_hardcore(toggle);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: hardcore %s (german=%d)",
+                             toolkit_cheat_hardcore_enabled() ? "on" : "off",
+                             toolkit_cheat_country_german());
+        return 0;
+    }
+    if (toolkit_console_ieq(command, "wininput")) {
+        int toggle = token_count == 2 ? toolkit_console_toggle(tokens[1]) : -1;
+        if (toggle < 0) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: wininput needs on or off");
+            return -1;
+        }
+        toolkit_cheat_win_input(toggle);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: wininput %s (win_input=%d)",
+                             toolkit_cheat_win_input_enabled() ? "on" : "off",
+                             toolkit_cheat_win_input_value());
+        return 0;
+    }
     if (toolkit_console_ieq(command, "status"))
         return toolkit_console_state();
     if (toolkit_console_ieq(command, "reset")) {

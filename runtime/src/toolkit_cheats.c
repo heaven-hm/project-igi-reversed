@@ -45,16 +45,17 @@ static int toolkit_weapon_amount;
 
 /* The humanplayer script fills these through DefineHumanPlayerGeneral.  Speed
  * is the movement scale (HumanPlayer_GetMoveScale); jump is the third script
- * parameter, stored by DefineHumanPlayerGeneral as parameter * 4.096e6 *
- * 9.259259e-6. The toolkit exposes it in the script's own units (stock 27)
- * and converts back on apply. Stock values are captured when
- * HumanPlayer_LoadParameters has run, so off restores them exactly. */
+ * parameter, stored by DefineHumanPlayerGeneral in IGI_JUMP_UNIT units. The
+ * toolkit exposes it in the script's own units (stock 27) and converts back
+ * on apply. Stock values are captured when HumanPlayer_LoadParameters has run,
+ * so off restores them exactly. */
 static int toolkit_human_parameters_captured;
 static int toolkit_speed_enabled;
 static int toolkit_jump_enabled;
 static float toolkit_speed_value;
 static float toolkit_jump_value;
 static float toolkit_speed_stock;
+static float toolkit_forward_stock;
 static float toolkit_jump_stock;
 
 static float toolkit_read_human_float(uint32_t *slot)
@@ -64,12 +65,12 @@ static float toolkit_read_human_float(uint32_t *slot)
     return value;
 }
 
-#define TOOLKIT_JUMP_SCALE (4.096e6 * 9.259259e-6)
+#define TOOLKIT_JUMP_SCALE IGI_JUMP_UNIT
 static int toolkit_human_parameters_restore;
 
-int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
+int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forward)
 {
-    if (!toolkit_human_parameters_captured || !speed || !jump)
+    if (!toolkit_human_parameters_captured || !speed || !jump || !forward)
         return 0;
     if (!toolkit_speed_enabled && !toolkit_jump_enabled && !toolkit_human_parameters_restore)
         return 0;
@@ -81,8 +82,11 @@ int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
     if (toolkit_jump_enabled) {
         double value = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
         *jump = (float)(value * TOOLKIT_JUMP_SCALE);
+        double ratio = toolkit_jump_stock > 0.0f ? value / (double)toolkit_jump_stock : 1.0;
+        *forward = (float)((double)toolkit_forward_stock * ratio * IGI_JUMP_UNIT);
     } else {
         *jump = (float)((double)toolkit_jump_stock * TOOLKIT_JUMP_SCALE);
+        *forward = (float)((double)toolkit_forward_stock * IGI_JUMP_UNIT);
     }
     toolkit_human_parameters_restore = 0;
     return 1;
@@ -93,12 +97,16 @@ void toolkit_cheat_capture_human_parameters(void)
     if (!g_mem)
         return;
     toolkit_speed_stock = toolkit_read_human_float(&_globalData_0056e1e8);
+    toolkit_forward_stock =
+        toolkit_read_human_float(&_globalData_0056e1ec) / (float)IGI_JUMP_UNIT;
     toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0) / (float)TOOLKIT_JUMP_SCALE;
     toolkit_human_parameters_captured = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "toolkit-cheat: human parameters stock speed=%g jump=%g", toolkit_speed_stock,
-                   toolkit_jump_stock);
+                   "toolkit-cheat: human parameters stock speed=%g forward=%g jump=%g",
+                   toolkit_speed_stock, toolkit_forward_stock, toolkit_jump_stock);
 }
+
+static void toolkit_cheats_builtin_reset(void);
 
 void toolkit_cheats_reset(void)
 {
@@ -114,6 +122,7 @@ void toolkit_cheats_reset(void)
     toolkit_weather_mode = TOOLKIT_WEATHER_OFF;
     toolkit_speed_enabled = 0;
     toolkit_jump_enabled = 0;
+    toolkit_cheats_builtin_reset();
 }
 
 int toolkit_cheat_health(int enabled)
@@ -182,6 +191,199 @@ int toolkit_cheat_anaconda(int enabled)
 int toolkit_cheat_anaconda_enabled(void)
 {
     return toolkit_anaconda_ammo_fix;
+}
+
+/* ---- built-in game cheats (recovered C11 natives) ------------------------ */
+
+#define TOOLKIT_CHEAT_COUNTRY_CHARS 64
+
+static int toolkit_builtin_captured;
+static char toolkit_country_stock[TOOLKIT_CHEAT_COUNTRY_CHARS];
+static int toolkit_german_stock;
+static int toolkit_win_input_stock;
+static int toolkit_country_mode;
+static int toolkit_hardcore_mode;
+static int toolkit_win_input_mode;
+static int toolkit_win_input_readback;
+static char toolkit_country_readback[TOOLKIT_CHEAT_COUNTRY_CHARS];
+static int toolkit_german_readback;
+
+static uint32_t toolkit_builtin_call(const char *name, int argument_count,
+                                     const uint32_t *arguments)
+{
+    uint32_t address = src_symbol_address(name);
+    Ctx *context = rt_current_ctx();
+    if (!address || !context)
+        return 0u;
+    return guest_call(context, address, argument_count, arguments);
+}
+
+static int toolkit_builtin_available(const char *name)
+{
+    return src_symbol_address(name) != 0u;
+}
+
+static int toolkit_builtin_german(void)
+{
+    return toolkit_builtin_call("AppContext_IsGerman", 0, NULL) ? 1 : 0;
+}
+
+static int toolkit_builtin_win_input(void)
+{
+    return toolkit_builtin_call("AppContext_GetWinInput", 0, NULL) ? 1 : 0;
+}
+
+static const char *toolkit_builtin_country(void)
+{
+    toolkit_country_readback[0] = '\0';
+    uint32_t address = toolkit_builtin_call("AppContext_GetCountry", 0, NULL);
+    if (address)
+        Guest_MemoryReadString(address, toolkit_country_readback,
+                               (uint32_t)sizeof(toolkit_country_readback));
+    return toolkit_country_readback;
+}
+
+static void toolkit_builtin_capture(void)
+{
+    if (toolkit_builtin_captured || !Guest_MemoryAvailable())
+        return;
+    if (!toolkit_builtin_available("AppContext_GetCountry") ||
+        !toolkit_builtin_available("AppContext_IsGerman") ||
+        !toolkit_builtin_available("AppContext_GetWinInput"))
+        return;
+    snprintf(toolkit_country_stock, sizeof(toolkit_country_stock), "%s",
+             toolkit_builtin_country());
+    toolkit_german_stock = toolkit_builtin_german();
+    toolkit_win_input_stock = toolkit_builtin_win_input();
+    toolkit_builtin_captured = 1;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: builtin stock country='%s' german=%d win_input=%d",
+                   toolkit_country_stock, toolkit_german_stock, toolkit_win_input_stock);
+}
+
+static void toolkit_cheats_builtin_reset(void)
+{
+    if (!toolkit_builtin_captured)
+        return;
+    if (toolkit_country_mode != TOOLKIT_CHEAT_COUNTRY_STOCK)
+        toolkit_cheat_country(TOOLKIT_CHEAT_COUNTRY_STOCK);
+    if (toolkit_hardcore_mode)
+        toolkit_cheat_hardcore(0);
+    if (toolkit_win_input_mode)
+        toolkit_cheat_win_input(0);
+}
+
+const char *toolkit_cheat_country_name(void)
+{
+    switch (toolkit_country_mode) {
+    case TOOLKIT_CHEAT_COUNTRY_GERMANY:
+        return "germany";
+    case TOOLKIT_CHEAT_COUNTRY_USA:
+        return "usa";
+    default:
+        return "stock";
+    }
+}
+
+int toolkit_cheat_country_mode(void)
+{
+    return toolkit_country_mode;
+}
+
+const char *toolkit_cheat_country_value(void)
+{
+    return toolkit_country_readback;
+}
+
+int toolkit_cheat_country_german(void)
+{
+    return toolkit_german_readback;
+}
+
+int toolkit_cheat_country(int mode)
+{
+    if (mode < TOOLKIT_CHEAT_COUNTRY_STOCK || mode > TOOLKIT_CHEAT_COUNTRY_USA)
+        mode = TOOLKIT_CHEAT_COUNTRY_STOCK;
+    toolkit_builtin_capture();
+    const char *native = "AppContext_SetCountry";
+    if (mode == TOOLKIT_CHEAT_COUNTRY_GERMANY) {
+        native = "Main_ParseGermanyCB";
+        toolkit_builtin_call(native, 0, NULL);
+        toolkit_hardcore_mode = 0;
+    } else if (mode == TOOLKIT_CHEAT_COUNTRY_USA) {
+        native = "Main_ParseUSACB";
+        toolkit_builtin_call(native, 0, NULL);
+    } else {
+        uint32_t stock = scratch_strdup_permanent(toolkit_country_stock);
+        if (stock)
+            toolkit_builtin_call(native, 1, &stock);
+        uint32_t german = (uint32_t)(toolkit_german_stock ? 1 : 0);
+        toolkit_builtin_call("AppContext_SetGerman", 1, &german);
+    }
+    toolkit_country_mode = mode;
+    toolkit_builtin_country();
+    toolkit_german_readback = toolkit_builtin_german();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: country %s via %s (country='%s' german=%d)",
+                   toolkit_cheat_country_name(), native, toolkit_country_readback,
+                   toolkit_german_readback);
+    return toolkit_country_mode;
+}
+
+int toolkit_cheat_hardcore(int enabled)
+{
+    toolkit_builtin_capture();
+    const char *native;
+    if (enabled) {
+        native = "Main_ParseHardcoreGermanCB";
+        toolkit_builtin_call(native, 0, NULL);
+        toolkit_hardcore_mode = 1;
+    } else {
+        native = "AppContext_SetGerman";
+        uint32_t german = (uint32_t)(toolkit_german_stock ? 1 : 0);
+        toolkit_builtin_call(native, 1, &german);
+        toolkit_hardcore_mode = 0;
+    }
+    toolkit_german_readback = toolkit_builtin_german();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: hardcore %s via %s (german=%d)",
+                   toolkit_hardcore_mode ? "on" : "off", native, toolkit_german_readback);
+    return toolkit_hardcore_mode;
+}
+
+int toolkit_cheat_hardcore_enabled(void)
+{
+    return toolkit_hardcore_mode;
+}
+
+int toolkit_cheat_win_input(int enabled)
+{
+    toolkit_builtin_capture();
+    const char *native;
+    if (enabled) {
+        native = "Main_ParseWinInputCB";
+        toolkit_builtin_call(native, 0, NULL);
+        toolkit_win_input_mode = 1;
+    } else {
+        native = "AppContext_SetWinInput";
+        uint32_t stock = (uint32_t)(toolkit_win_input_stock ? 1 : 0);
+        toolkit_builtin_call(native, 1, &stock);
+        toolkit_win_input_mode = 0;
+    }
+    toolkit_win_input_readback = toolkit_builtin_win_input();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: wininput %s via %s (win_input=%d)",
+                   toolkit_win_input_mode ? "on" : "off", native, toolkit_win_input_readback);
+    return toolkit_win_input_mode;
+}
+
+int toolkit_cheat_win_input_enabled(void)
+{
+    return toolkit_win_input_mode;
+}
+
+int toolkit_cheat_win_input_value(void)
+{
+    return toolkit_win_input_readback;
 }
 
 int toolkit_cheat_teleport(double x, double y, double z)
