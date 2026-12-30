@@ -152,6 +152,18 @@ int Guest_MemoryWriteBytes(uint32_t address, const void *in, uint32_t length)
     return 1;
 }
 
+int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text)
+{
+    if (!text || !size || address + size > g_guest_mem_size)
+        return 0;
+    size_t length = strlen(text);
+    if (length + 1u > size)
+        length = size - 1u;
+    memcpy(g_mem + address, text, length);
+    g_mem[address + length] = '\0';
+    return 1;
+}
+
 int Guest_MemoryReadU32(uint32_t address, uint32_t *out)
 {
     return Guest_MemoryReadBytes(address, out, 4u);
