@@ -1,5 +1,21 @@
 # PROJ-101 — Reversed Mods: multi-level end-to-end verification and screenshots
 
+## Follow-up — arrow-key vs mouse input paths at head 75cf2c64d
+
+Command: 
+
+```
+python3 scripts/mods_menu_smoke.py --binary build/igi1 --game-dir ~/Downloads/IGI --levels 9 --input-path both --out-dir scratch/reports/PROJ-101-input3
+```
+
+- Arrow-key path: all toggle/focus checks PASS — Right turns Ammo on, Left turns it off, Right back on; Down moves to Ammo; Up returns to Teleport. Overall key-session result FAIL only on two checks outside the input-path scope: `teleport_applied` missing and a post-close `CRASH sig=10` in `StatusMessageScreen_Draw` (stack symbols `StatusMessageScreen_Draw`/`StatusScreen_Draw`) at t≈122s after the final F9 overlay sequence.
+- Mouse path: PASS 10/10. Clicking the row frames at `(300,42)`, `(300,68)`, `(300,94)`, `(300,120)` produced `toolkit-cheat: health on`, `ammo on`, `magz on`, `anaconda on` and the matching `toolkit-menu` row lines.
+- **Which path fails: neither on this head.** The owner's report was against the earlier head before `48e39991e` added the toolkit direct-pointer row hit-test dispatch; with that head merged (current `75cf2c64d`) mouse row clicks work.
+
+Logs: `scratch/reports/PROJ-101-input3/level-9-keys/20261230-112226-direct-L9.log`, `scratch/reports/PROJ-101-input3/level-9-mouse/20261230-112430-direct-L9.log`, summary `scratch/reports/PROJ-101-input3/mods-menu-smoke.json`.
+
+## Previous verification (head 84d5c16dd)
+
 ## Outcome
 
 Automated end-to-end walk of the Reversed Mods menu passed on levels 4, 8 and 9 at head `84d5c16dd` (current `public/reversed-mods`): **29/29 checks per level**, no `CRASH` or `FATAL` log markers, and both F12 screenshots captured and validated per level.
