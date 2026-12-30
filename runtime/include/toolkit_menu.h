@@ -28,6 +28,7 @@
 #include <stdint.h>
 
 #define TOOLKIT_MENU_MAX_SCREENS 4
+#define TOOLKIT_MENU_SCREEN_SLOTS 4
 #define TOOLKIT_MENU_MAX_ROWS 20
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
@@ -40,7 +41,9 @@
 int toolkit_menu_root_screen_id(void);
 int toolkit_menu_overlay_screen_id(void);
 int toolkit_menu_console_screen_id(void);
+int toolkit_menu_experimental_screen_id(void);
 void toolkit_menu_set_screen_ids(int root, int overlay, int console);
+void toolkit_menu_set_experimental_screen_id(int screen_id);
 
 /* Toggle identifiers are shared between the model, the script callbacks and
  * the cheat setters in runtime/src/toolkit_cheats.c. */
@@ -72,6 +75,10 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 #define TOOLKIT_MENU_ACTION_FPS_UP 11
 /* Toggle rows run IGI_RM_Action(TOOLKIT_MENU_ACTION_TOGGLE_BASE + toggle id). */
 #define TOOLKIT_MENU_ACTION_TOGGLE_BASE 12
+/* Experimental page: open it, and its heuristic player save / load rows. */
+#define TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL (TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT)
+#define TOOLKIT_MENU_ACTION_SAVE_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 1)
+#define TOOLKIT_MENU_ACTION_LOAD_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 2)
 
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25

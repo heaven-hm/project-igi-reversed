@@ -3,6 +3,7 @@
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "toolkit_menu.h"
+#include "toolkit_state.h"
 #include "runtime.h"
 
 #include <ctype.h>
@@ -18,6 +19,7 @@
 __attribute__((weak)) void toolkit_menu_set_fps_limit(int fps) { (void)fps; }
 __attribute__((weak)) int toolkit_menu_overlay_active(void) { return 0; }
 __attribute__((weak)) void toolkit_menu_overlay_toggle(void) {}
+__attribute__((weak)) int toolkit_state_enabled(void) { return 0; }
 #endif
 
 /* The live runtime supplies the resolved weapon-name table; console harnesses
@@ -325,11 +327,11 @@ static int toolkit_console_state(void)
 {
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
-                   "slow=%d%% teleport=%d weapon=%d",
+                   "slow=%d%% teleport=%d weapon=%d state=%d",
                    toolkit_cheat_health_enabled(), toolkit_cheat_ammo_enabled(),
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
-                   toolkit_cheat_weapon_pending());
+                   toolkit_cheat_weapon_pending(), toolkit_state_enabled());
     return 0;
 }
 
