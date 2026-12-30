@@ -628,6 +628,31 @@ int main(int argc, char **argv)
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
     check(task_new_calls >= 4, "the page tasks are created in C with Task_New");
+    int input_boxes = 0;
+    int input_mirrors_on_top = 0;
+    for (const char *scan = log_output;
+         (scan = strstr(scan, "toolkit-menu: create InputBox")) != NULL; scan++) {
+        unsigned int input_type = 0, input_parent = 0;
+        int input_id = -1;
+        if (sscanf(scan, "toolkit-menu: create InputBox type %u parent %X id %d",
+                   &input_type, &input_parent, &input_id) != 3)
+            continue;
+        input_boxes++;
+        const char *after = scan;
+        while ((after = strstr(after + 1, "toolkit-menu: create MenuText")) != NULL) {
+            unsigned int text_type = 0, text_parent = 0;
+            int text_id = -1;
+            if (sscanf(after, "toolkit-menu: create MenuText type %u parent %X id %d",
+                       &text_type, &text_parent, &text_id) != 3)
+                continue;
+            if (text_id < 0 && text_parent == input_parent) {
+                input_mirrors_on_top++;
+                break;
+            }
+        }
+    }
+    check(input_boxes >= 5 && input_mirrors_on_top == input_boxes,
+          "every input mirror is created after its InputBox so the typed text draws on top");
     check(RD32(fake_manager + 0x20u) == (uint32_t)toolkit_menu_root_screen_id() &&
               RD32(fake_manager + 0x28u) == 1u,
           "the manager was pointed at the root page open state");
@@ -735,6 +760,37 @@ int main(int argc, char **argv)
         invoke_script_fn(submit, call_args);
         check(strstr(log_output, "set menu_probe = 9") != NULL,
               "the InputBox callback ran the typed console command");
+    }
+
+    /* 9. The console input mirror follows typed text while the focused
+     * InputBox has paused the manager (state 3 is MenuManager_Pause). */
+    ToolkitMenuScreen *console_screen =
+        toolkit_menu_find_screen(toolkit_menu_console_screen_id());
+    int console_widget = -1;
+    if (console_screen)
+        for (int index = 0; index < console_screen->row_count; index++)
+            if (console_screen->rows[index].kind == TOOLKIT_MENU_ROW_INPUT &&
+                console_screen->rows[index].identifier == TOOLKIT_MENU_INPUT_CONSOLE)
+                console_widget = console_screen->rows[index].widget_id;
+    uint32_t console_input_task =
+        console_widget >= 0 ? (uint32_t)(uintptr_t)Task_FindById(console_widget) : 0u;
+    check(console_input_task != 0u, "the console InputBox task was built and registered");
+    WR32(current_manager + 0x20u, (uint32_t)toolkit_menu_console_screen_id());
+    WR32(current_manager + 0x28u, 3u);   /* MenuManager_Pause while the InputBox has focus */
+    toolkit_menu_tick();                 /* focuses the input and records the page active */
+    if (console_input_task) {
+        memset(g_mem + console_input_task + 0x54u, 0, 16u);
+        memcpy(g_mem + console_input_task + 0x54u, "set prompt 7", 12u);
+        g_mem[console_input_task + 0x195u] = 1u;
+        toolkit_menu_tick();
+        int found_mirror = 0;
+        for (uint32_t address = 0x00400000u; address + 13u < g_guest_mem_size; address++)
+            if (memcmp(g_mem + address, "set prompt 7|", 13u) == 0) {
+                found_mirror = 1;
+                break;
+            }
+        check(found_mirror,
+              "the console input mirror shows typed text and caret while the page is paused");
     }
 
     status_calls = 0;
