@@ -63,7 +63,7 @@ int toolkit_cheat_slow_percent(void);
  * that HumanPlayer_LoadParameters fills (no scaling); off restores the stock
  * value captured when the script loaded. */
 void toolkit_cheat_capture_human_parameters(void);
-int toolkit_cheat_human_parameters_apply(float *speed, float *jump);
+int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forward);
 int toolkit_cheat_jump(double value);
 void toolkit_cheat_jump_off(void);
 double toolkit_cheat_jump_value(void);

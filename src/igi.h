@@ -365,12 +365,13 @@ static inline void igi_note_human_parameters(void) {
     if (IGI_GATE_PRESENT(toolkit_cheat_capture_human_parameters))
         toolkit_cheat_capture_human_parameters();
 }
-extern int toolkit_cheat_human_parameters_apply(float *speed, float *jump) IGI_GATE_WEAK;
+extern int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forward) IGI_GATE_WEAK;
 static inline void igi_apply_human_parameters(void) {
-    float speed, jump;
+    float speed, jump, forward;
     if (IGI_GATE_PRESENT(toolkit_cheat_human_parameters_apply) &&
-        toolkit_cheat_human_parameters_apply(&speed, &jump)) {
+        toolkit_cheat_human_parameters_apply(&speed, &jump, &forward)) {
         _globalData_0056e1e8 = *(uint32_t *)&speed;
+        _globalData_0056e1ec = *(uint32_t *)&forward;
         _globalData_0056e1f0 = *(uint32_t *)&jump;
     }
 }
