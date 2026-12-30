@@ -65,12 +65,16 @@ static int toolkit_menu_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
 #if defined(IGI_MODS_ADVANCED)
 static int toolkit_menu_weapons_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
 static int toolkit_menu_player_id = TOOLKIT_MENU_SCREEN_ID_MIN + 5;
+static int toolkit_menu_cheats_id = TOOLKIT_MENU_SCREEN_ID_MIN + 6;
+#else
+static int toolkit_menu_cheats_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
 #endif
 
 int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
 int toolkit_menu_experimental_screen_id(void) { return toolkit_menu_experimental_id; }
+int toolkit_menu_cheats_screen_id(void) { return toolkit_menu_cheats_id; }
 #if defined(IGI_MODS_ADVANCED)
 int toolkit_menu_weapons_screen_id(void) { return toolkit_menu_weapons_id; }
 int toolkit_menu_player_screen_id(void) { return toolkit_menu_player_id; }
@@ -80,10 +84,12 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player)
     if (weapons <= 0 || player <= 0 || weapons == player)
         return;
     if (weapons == toolkit_menu_root_id || weapons == toolkit_menu_overlay_id ||
-        weapons == toolkit_menu_console_id || weapons == toolkit_menu_experimental_id)
+        weapons == toolkit_menu_console_id || weapons == toolkit_menu_experimental_id ||
+        weapons == toolkit_menu_cheats_id)
         return;
     if (player == toolkit_menu_root_id || player == toolkit_menu_overlay_id ||
-        player == toolkit_menu_console_id || player == toolkit_menu_experimental_id)
+        player == toolkit_menu_console_id || player == toolkit_menu_experimental_id ||
+        player == toolkit_menu_cheats_id)
         return;
     ToolkitMenuScreen *weapons_screen = toolkit_menu_find_screen(toolkit_menu_weapons_id);
     ToolkitMenuScreen *player_screen = toolkit_menu_find_screen(toolkit_menu_player_id);
@@ -101,12 +107,25 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player)
 void toolkit_menu_set_experimental_screen_id(int screen_id)
 {
     if (screen_id <= 0 || screen_id == toolkit_menu_root_id ||
-        screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id)
+        screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id ||
+        screen_id == toolkit_menu_cheats_id)
         return;
     ToolkitMenuScreen *screen = toolkit_menu_find_screen(toolkit_menu_experimental_id);
     if (screen)
         screen->screen_id = screen_id;
     toolkit_menu_experimental_id = screen_id;
+}
+
+void toolkit_menu_set_cheats_screen_id(int screen_id)
+{
+    if (screen_id <= 0 || screen_id == toolkit_menu_root_id ||
+        screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id ||
+        screen_id == toolkit_menu_experimental_id)
+        return;
+    ToolkitMenuScreen *screen = toolkit_menu_find_screen(toolkit_menu_cheats_id);
+    if (screen)
+        screen->screen_id = screen_id;
+    toolkit_menu_cheats_id = screen_id;
 }
 
 void toolkit_menu_set_screen_ids(int root, int overlay, int console)
@@ -145,6 +164,9 @@ void toolkit_menu_reset(void)
 #if defined(IGI_MODS_ADVANCED)
     toolkit_menu_weapons_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
     toolkit_menu_player_id = TOOLKIT_MENU_SCREEN_ID_MIN + 5;
+    toolkit_menu_cheats_id = TOOLKIT_MENU_SCREEN_ID_MIN + 6;
+#else
+    toolkit_menu_cheats_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
 #endif
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
@@ -262,6 +284,10 @@ int toolkit_menu_toggle_value(int toggle_id)
         return toolkit_cheat_magz_enabled() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_ANACONDA:
         return toolkit_cheat_anaconda_enabled() ? 1 : 0;
+    case TOOLKIT_MENU_TOGGLE_HARDCORE:
+        return toolkit_cheat_hardcore_enabled() ? 1 : 0;
+    case TOOLKIT_MENU_TOGGLE_WININPUT:
+        return toolkit_cheat_win_input_enabled() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         return toolkit_menu_overlay_active() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
@@ -284,6 +310,10 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
         return "Magz";
     case TOOLKIT_MENU_TOGGLE_ANACONDA:
         return "Anaconda Ammo";
+    case TOOLKIT_MENU_TOGGLE_HARDCORE:
+        return "Hardcore";
+    case TOOLKIT_MENU_TOGGLE_WININPUT:
+        return "Win Input";
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         return "Debug Overlay";
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
@@ -310,6 +340,12 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled)
         break;
     case TOOLKIT_MENU_TOGGLE_ANACONDA:
         toolkit_cheat_anaconda(enabled ? 1 : 0);
+        break;
+    case TOOLKIT_MENU_TOGGLE_HARDCORE:
+        toolkit_cheat_hardcore(enabled ? 1 : 0);
+        break;
+    case TOOLKIT_MENU_TOGGLE_WININPUT:
+        toolkit_cheat_win_input(enabled ? 1 : 0);
         break;
     case TOOLKIT_MENU_TOGGLE_OVERLAY:
         if (toolkit_menu_overlay_active() != (enabled ? 1 : 0))
@@ -600,6 +636,20 @@ int toolkit_menu_step_weather(int direction)
     return applied;
 }
 
+int toolkit_menu_step_country(int direction)
+{
+    int mode = toolkit_cheat_country_mode();
+    mode += direction < 0 ? TOOLKIT_CHEAT_COUNTRY_USA : 1;
+    if (mode > TOOLKIT_CHEAT_COUNTRY_USA)
+        mode = TOOLKIT_CHEAT_COUNTRY_STOCK;
+    if (mode < TOOLKIT_CHEAT_COUNTRY_STOCK)
+        mode = TOOLKIT_CHEAT_COUNTRY_USA;
+    int applied = toolkit_cheat_country(mode);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: Country: %s",
+                   toolkit_cheat_country_name());
+    return applied;
+}
+
 int toolkit_menu_set_mod_value_text(int input_id, const char *text)
 {
     if (!text)
@@ -712,6 +762,13 @@ static void toolkit_menu_report_action(int action_id, int result)
     case TOOLKIT_MENU_ACTION_WEATHER_UP:
         snprintf(feedback, sizeof(feedback), "Weather: %s", toolkit_cheat_weather_name());
         break;
+    case TOOLKIT_MENU_ACTION_COUNTRY_DOWN:
+    case TOOLKIT_MENU_ACTION_COUNTRY_UP:
+        snprintf(feedback, sizeof(feedback), "Country: %s", toolkit_cheat_country_name());
+        break;
+    case TOOLKIT_MENU_ACTION_OPEN_CHEATS:
+        snprintf(feedback, sizeof(feedback), "Cheats opened");
+        break;
     case TOOLKIT_MENU_ACTION_RESET:
         snprintf(feedback, sizeof(feedback), "Reset All: %s",
                  result ? "every mod returned to stock" : "failed");
@@ -808,6 +865,11 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_step_weather(action_id == TOOLKIT_MENU_ACTION_WEATHER_DOWN ? -1 : 1);
         toolkit_menu_report_action(action_id, 1);
         return 1;
+    case TOOLKIT_MENU_ACTION_COUNTRY_DOWN:
+    case TOOLKIT_MENU_ACTION_COUNTRY_UP:
+        toolkit_menu_step_country(action_id == TOOLKIT_MENU_ACTION_COUNTRY_DOWN ? -1 : 1);
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
     case TOOLKIT_MENU_ACTION_RESET:
         toolkit_menu_reset_mods();
         toolkit_menu_report_action(action_id, 1);
@@ -818,12 +880,15 @@ int toolkit_menu_run_action(int action_id)
         return 1;
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
     case TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL:
+    case TOOLKIT_MENU_ACTION_OPEN_CHEATS:
     case TOOLKIT_MENU_ACTION_BACK: {
         int target = toolkit_menu_root_screen_id();
         if (action_id == TOOLKIT_MENU_ACTION_OPEN_CONSOLE)
             target = toolkit_menu_console_screen_id();
         else if (action_id == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL)
             target = toolkit_menu_experimental_screen_id();
+        else if (action_id == TOOLKIT_MENU_ACTION_OPEN_CHEATS)
+            target = toolkit_menu_cheats_screen_id();
         if (toolkit_menu_request_handler)
             toolkit_menu_request_handler(target);
         toolkit_menu_report_action(action_id, 1);
@@ -908,6 +973,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(root, "Experimental", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
+        toolkit_menu_add_action(root, "Cheats", TOOLKIT_MENU_ACTION_OPEN_CHEATS);
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
@@ -929,6 +995,17 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(experimental, "Load State (F6)", TOOLKIT_MENU_ACTION_LOAD_STATE);
         toolkit_menu_add_action(experimental, "Back", TOOLKIT_MENU_ACTION_BACK);
         toolkit_menu_add_action(experimental, "Resume", TOOLKIT_MENU_ACTION_RESUME);
+    }
+
+    /* Cheats: the built-in switches the recovered C11 natives implement. */
+    ToolkitMenuScreen *cheats =
+        toolkit_menu_create_screen(toolkit_menu_cheats_screen_id(), "Cheats");
+    if (cheats) {
+        toolkit_menu_add_strip(cheats, "Country", TOOLKIT_MENU_STRIP_COUNTRY);
+        toolkit_menu_add_toggle(cheats, "Hardcore", TOOLKIT_MENU_TOGGLE_HARDCORE);
+        toolkit_menu_add_toggle(cheats, "Win Input", TOOLKIT_MENU_TOGGLE_WININPUT);
+        toolkit_menu_add_action(cheats, "Back", TOOLKIT_MENU_ACTION_BACK);
+        toolkit_menu_add_action(cheats, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
     /* The `~` command screen is a single MenuFrame with one InputBox row. */
