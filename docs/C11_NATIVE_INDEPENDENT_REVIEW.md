@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1243 |
-| - oracle bucket | 1243 |
+| VERIFIED (total) | 1248 |
+| - oracle bucket | 1248 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1243 |
+| VERIFIED | 1248 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -14980,6 +14980,66 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: the flag byte value itself is not observed by an active handler: the retail consumer Gun_Reload is not in the active set, so the test proves the dispatch, the task argument, and that the flag pointer is a valid writable guest address
 - Notes: The body reads the event id through the active Weapon_GetEvent3 native, masks it to 8 bits as retail does (mov al,[0xa76c01]), indexes the 0x00A96AE0 table by event*0x180 + word[task+0x1c] and calls the slot with (task, &flag) through igi_guest_code_pointer() + igi_call_guest(); the normalized flag byte lives in a 4-byte guest scratch slot. Retail's second parameter is a byte-normalized stack argument (mov al,[esp+8]; mov [esp+8],al), so the declared parameter is char and the bytes are recorded in tools/narrow_param_verified.txt.
 
+### `HumanPlayer_WeaponMedipackRun` @ `0x0040FBE0`
+
+- Source: `src/human/HumanPlayer_WeaponMedipackRun.c`
+- Test: `tests/native/test_HumanPlayer_WeaponMedipackRun.py::test_HumanPlayer_WeaponMedipackRun_heals_with_clamped_damage`
+- Oracle provenance: US retail 0040FBE0: flds [esi+0x1c8]; fcomps [0x5333ec] selects the wait-anim branch; if dword [esi+0xd6c]==0 it calls Script_EvalConst then AmmoList_Find on human+0x340, tests [entry+4] and flds/fcomps [esi+0x254] against zero before using type+0x6e4: flds [esi+0x258]; fmuls [eax]; fsubrs [esi+0x254]; fcoms [0x5333ec]; fsts [esi+0x254]; branch to zero store on status bit 0; max clamp flds/fxch/fcompp and store [esi+0x258]; cooldown fildl [edi+0x644]; fdivrl [0x533490]; fmull [0x533488]; fistpll [esp+0xc]; mov [esi+0xd6c], eax.
+- Fixture provenance: tests/native/test_HumanPlayer_WeaponMedipackRun.py builds a 0xE00-byte human at 0x00B20000 with slots pointer at +0x4c4 and ammo list at +0x340 (one entry id 0, count parameter), weapon at 0x00B30000 (type id 0x11 at +0x1c), weapon type at 0x00B40000 (anim 7 at +0x68c, heal pointer at +0x6e4 -> 0x00B50000, rate at +0x644), the 0x00A96AE0 + 0x11*4 type handler pointing at 0x0045F880 with 0x005BDC18 = weapon type, and an empty AMMO_ID_MEDIPACK string at 0x00538E2C. Cases cover heal (0.75 - 1.0*0.5), zero clamp (0.1), max clamp (2.0 -> 1.0), and cooldown countdown (5 -> 4).
+- Observables compared: eax vs retail, human+0x254 damage accumulator vs retail, human+0x258 max damage vs retail, human+0x348 medipack count vs retail, human+0xd6c cooldown vs retail, weapon/type and state-machine bytes vs retail
+- Side effects: stores human+0x254, stores human+0x258, decrements ammo entry+4, stores human+0xd6c
+- Test result: 4 passed (tests/native/test_HumanPlayer_WeaponMedipackRun.py)
+- Limitations: The non-empty script constant path and the anim branch (human+0x1c8 == 0) are not exercised; both are outside the damage coefficient and clamp logic under review.
+- Notes: 
+
+### `AIFunction_GetCurrentEventType` @ `0x0044DFA0`
+
+- Source: `src/ai/AIFunction_GetCurrentEventType.c`
+- Test: `tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044DFA0, executed in the Unicorn oracle: reads [0x5BDA60] then [head], reads [head+8] as a signed event type, widens it with fild/fstp qword and copies the 6-dword ScriptValue (type, 0, double bits, 0x00567C74, 0) while leaving the out pointer in eax.
+- Fixture provenance: tests/native/test_AIFunction_GetCurrentEventType.py resolves the event stack through the 0x005BDA60 global and the stack object at +0, and seeds the event type at +8 over six signed values plus a non-default head word; the 24-byte out buffer is watched byte for byte.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 7 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The EventStack-empty error path is not driven (it terminates in an infinite loop in retail).
+- Notes: The decompiled local stack array and its uninitialised padding were rewritten as explicit out[0..5] stores; the int-to-double widening uses a union to avoid a C double token while matching the x87 fild/fstp64 result.
+
+### `AIFunction_GetAlarmControlStatus` @ `0x0044E4F0`
+
+- Source: `src/ai/AIFunction_GetAlarmControlStatus.c`
+- Test: `tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E4F0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC4]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and AlarmControl_IsAlarm (+0x2A1), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.
+- Fixture provenance: tests/native/test_AIFunction_GetAlarmControlStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC4 alarm id, the 0x00A71890 task-table slot that resolves through Task_FindById to an AlarmControl block whose +0x2A1 is the alarm byte; it covers id -1, valid ids and both alarm bytes.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail, the seeded AI context and task blocks after the call
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 5 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid AlarmControl blocks.
+- Notes: The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the alarm flag is read from AlarmControl_IsAlarm and widened with the same int-to-double union as the active AI getters.
+
+### `AIFunction_GetGunnerStatus` @ `0x0044E5E0`
+
+- Source: `src/ai/AIFunction_GetGunnerStatus.c`
+- Test: `tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E5E0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC8]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and StationaryGun_IsUsed (+0x21C), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.
+- Fixture provenance: tests/native/test_AIFunction_GetGunnerStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC8 gunner id, the 0x00A71890 task-table slot that resolves through Task_FindById to a StationaryGun block whose +0x21C is the used byte; it covers id -1, valid ids and both used bytes.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail, the seeded AI context and task blocks after the call
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 4 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid StationaryGun blocks.
+- Notes: The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the used flag is read from StationaryGun_IsUsed and widened with the int-to-double union used by the active AI getters.
+
+### `HumanPlayer_WeaponRaiseRun` @ `0x0040F300`
+
+- Source: `src/human/HumanPlayer_WeaponRaiseRun.c`
+- Test: `tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_dispatches_a_queued_switch`
+- Oracle provenance: 0040f300 push esi; 0040f301 mov esi,dword ptr [esp+0xc]; 0040f305 cmp dword ptr [esi+0xd4c],-1; 0040f30c je 0x40f331; 0040f30e mov eax,dword ptr [esp+8]; 0040f312 push esi; 0040f313 push eax; 0040f314 mov ecx,dword ptr [eax+0x10]; 0040f317 mov edx,dword ptr [eax+4]; 0040f31a mov dword ptr [eax+0xc],ecx; 0040f31d mov dword ptr [eax+0x10],4; 0040f324 mov ecx,dword ptr [edx+0x10]; 0040f327 mov dword ptr [eax+0x14],ecx; 0040f32a call ecx; 0040f32c add esp,8; 0040f32f pop esi; 0040f330 ret; 0040f331 mov eax,dword ptr [esi+0x4ec]; 0040f337 push eax; 0040f338 call 0x4647d0; 0040f33d add esp,4; 0040f340 test al,al; 0040f342 je 0x40f36c; 0040f344 mov eax,dword ptr [esp+8]; 0040f348 mov ecx,1; 0040f34d mov byte ptr [esi+0x4d0],cl; 0040f353 push esi; 0040f354 mov edx,dword ptr [eax+0x10]; 0040f357 mov dword ptr [eax+0x10],ecx; 0040f35a mov ecx,dword ptr [eax+4]; 0040f35d mov dword ptr [eax+0xc],edx; 0040f360 push eax; 0040f361 mov ecx,dword ptr [ecx+4]; 0040f364 mov dword ptr [eax+0x14],ecx; 0040f367 call ecx; 0040f369 add esp,8; 0040f36c pop esi; 0040f36d ret
+- Fixture provenance: tests/native/test_HumanPlayer_WeaponRaiseRun.py seeds the state machine (+4 = a 13-entry handler table whose slot 1 is AppContext_SetActiveCallback and slot 4 is AppContext_SetActive, +0x10 a previous state 0x55, +0x14 a sentinel), the human (+0x4ec a HumanView whose 0x1cc/0x1d0 and 0x1d8/0x1dc pairs are equal only in the at-target cases, +0xd4c -1 or a queued weapon id) and the recorder globals; three cases cover a queued switch, at-target and away-from-target.
+- Observables compared: state +0xc/+0x10/+0x14 and the human +0x4d0 byte compared byte for byte against the US retail x86 in the Unicorn oracle, the switch handler (slot 4) dispatched with (state machine, human): AppContext_SetActive records the state machine's sign-extended low byte at 0x005C8BFC, the idle handler (slot 1) dispatched with (state machine, human): AppContext_SetActiveCallback records the pair at 0x005C8C18/0x005C8C1C, no handler and no store when the view is not at target (human+0xd4c == -1, HumanView_WeaponAtTarget false)
+- Side effects: when human+0xd4c != -1: rotates the state machine to state 4, reads the handler at *(state+4)+0x10, stores it at +0x14 and calls it cdecl with (state machine, human); returns without testing the weapon target, when human+0xd4c == -1 and HumanView_WeaponAtTarget(human+0x4ec) is non-zero: sets the human +0x4d0 ready byte, rotates to state 1, reads the handler at *(state+4)+4, stores it at +0x14 and calls it cdecl with (state machine, human), otherwise nothing changes and no handler is called
+- Test result: 3 differential cases passing at the build of this head against US retail IGI.EXE in the Unicorn oracle; two mutations of the body (state constant, handler slot offset, ready byte, branch predicate) each redden the fixture with a concrete DiffResult.
+- Limitations: The dispatched handlers are real guest code seeded by the fixture (AppContext_SetActive at slot 4, AppContext_SetActiveCallback at slot 1); their own bodies are covered by their dedicated tests, not by this fixture.
+- Notes: The body replaces both decompiler CodePointer handler calls with igi_guest_code_pointer() + igi_call_guest(), and reads and writes guest memory through igi_ptr(); the state-handler slots are table+0x10 (state 4, switch) and table+4 (state 1, idle), as retail loads them.
+
 ### `VirModel_GetRadius` @ `0x004D0950`
 
 - Source: `src/virmodel/VirModel_GetRadius.c`
@@ -15094,7 +15154,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2635 retail-evidenced functions; only the entries
+1. Manually inspect the 2640 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.

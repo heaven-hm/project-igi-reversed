@@ -688,6 +688,35 @@ char Soldier_TurnToHit(Human * human2, double * dir);
 void Soldier_Update(Human * human2);
 void Soldier_UpdateInput(HumanSM * humanStateMachine, Human * human2);
 void Soldier_UseEnter(HumanSM * humanStateMachine, Human * human2);
+
+/* Reversed Mods - first-party accessors for the Human damage accumulator and
+ * its maximum (human+0x254 and human+0x258).  The retail executable has no
+ * standalone health getter or setter: the fields are owned by the gameplay
+ * bodies (HumanPlayer_CheckDeath reads them, Human_ResetDamage zeroes them,
+ * Human_InitDamage sets the maximum).  These plain C11 helpers live in the
+ * human module, are compiled into igi1 and are called directly by the toolkit;
+ * they are not recovered retail natives and carry no retail address. */
+static inline int Human_GetHealth(Human * human, float * damage, float * max_damage)
+{
+  uint8_t * base = (uint8_t *)igi_ptr((uintptr_t)human);
+  if (base == NULL || damage == NULL || max_damage == NULL)
+    return 0;
+  *damage = igi_bits_float(*(uint32_t *)(base + 0x254u));
+  *max_damage = igi_bits_float(*(uint32_t *)(base + 0x258u));
+  return 1;
+}
+
+static inline int Human_SetHealth(Human * human, float damage, float max_damage)
+{
+  uint8_t * base = (uint8_t *)igi_ptr((uintptr_t)human);
+  if (base == NULL)
+    return 0;
+  *(uint32_t *)(base + 0x254u) = igi_float_bits(damage);
+  if (max_damage > 0.0f)
+    *(uint32_t *)(base + 0x258u) = igi_float_bits(max_damage);
+  return 1;
+}
+
 #ifdef __cplusplus
 }
 #endif

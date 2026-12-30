@@ -245,3 +245,8 @@
 0x005042B0 AreaActivate_Contains src/world/AreaActivate_Contains.c  # x87: fld m64, fsub m64, fmul m32, faddp, fcomp m32
 # --- x87 batch 23: ST(0) return model (2026-12-30) ---
 0x004D0950 VirModel_GetRadius src/virmodel/VirModel_GetRadius.c  # x87: fld m32, fld m32 (returns in st(0))
+0x0040FBE0 HumanPlayer_WeaponMedipackRun src/human/HumanPlayer_WeaponMedipackRun.c  # x87: fld m32, fcomp m32, fnstsw, fmul m32, fsubr m32, fcom m32, fst m32, fstp st, fxch st, fcompp, fild m32, fdivr m64, fmul m64, fistp m64, fstp m32
+# --- AI state accessors (alarm/event getters) ---
+0x0044DFA0 AIFunction_GetCurrentEventType src/ai/AIFunction_GetCurrentEventType.c  # x87: fild m32, fstp m64 (int event type to ScriptValue double)
+0x0044E4F0 AIFunction_GetAlarmControlStatus src/ai/AIFunction_GetAlarmControlStatus.c  # x87: fild m32, fstp m64 (alarm flag to ScriptValue double)
+0x0044E5E0 AIFunction_GetGunnerStatus src/ai/AIFunction_GetGunnerStatus.c  # x87: fild m32, fstp m64 (gunner flag to ScriptValue double)
