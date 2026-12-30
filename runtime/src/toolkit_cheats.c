@@ -392,8 +392,13 @@ static uint32_t toolkit_weather_create(uint16_t type, uint32_t level)
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_END, 0x41A00000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA, 0x3EA00000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA_LAST, 0x3EA00000u);
-    uint32_t expression = scratch_strdup_permanent("1");
-    if (expression)
+    /* The Is Active field is a real engine VarString; its text must come from
+     * the game's allocator because RainEffect_Delete frees it through
+     * VarString_Free/Mem_Free (a toolkit scratch pointer faults there). */
+    uint32_t allocate_arguments[2] = { 2u, 1u };
+    uint32_t expression = toolkit_weather_call("Mem_Alloc", 2, allocate_arguments);
+    if (expression &&
+        Guest_MemoryWriteString(expression, 2u, "1"))
         Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ACTIVE, expression);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-weather: RainEffect task %08X created", task);

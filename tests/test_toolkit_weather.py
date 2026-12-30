@@ -96,7 +96,8 @@ enum {
     SYMBOL_RAIN_ENABLE = 6,
     SYMBOL_TASK_DELETE = 7,
     SYMBOL_TASK_FIND_CHILD = 8,
-    SYMBOL_TASK_FIND_NEXT = 9
+    SYMBOL_TASK_FIND_NEXT = 9,
+    SYMBOL_MEM_ALLOC = 10
 };
 
 /* A minimal model of the guest task tree: the level's child list holds each
@@ -174,6 +175,8 @@ uint32_t src_symbol_address(const char *function_name)
         return SYMBOL_TASK_FIND_CHILD;
     if (strcmp(function_name, "Task_FindNext") == 0)
         return SYMBOL_TASK_FIND_NEXT;
+    if (strcmp(function_name, "Mem_Alloc") == 0)
+        return SYMBOL_MEM_ALLOC;
     return 0;
 }
 
@@ -241,6 +244,8 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
         return test_task_find_child(arguments[0], (uint16_t)arguments[1]);
     case SYMBOL_TASK_FIND_NEXT:
         return test_task_find_next(arguments[0], (uint16_t)arguments[1]);
+    case SYMBOL_MEM_ALLOC:
+        return scratch_strdup_permanent("");
     default:
         return 0;
     }
