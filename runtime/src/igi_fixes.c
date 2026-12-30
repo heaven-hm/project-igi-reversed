@@ -8,6 +8,7 @@
 #include "../../src/core/core.h"
 #include "../../src/config/config.h"
 #include "../../src/toolkit_guest.h"
+#include "toolkit.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -154,6 +155,10 @@ static void loading_screen(uint32_t func, uint32_t sp)
     if (func == 0x0048A440u) {
         start_us = last_us = now;
         done = 0;
+        /* A level change starts its loading screen before the old level's
+         * MenuManager/level tasks are torn down: release our overlay and
+         * weather tasks first so they cannot outlive their owner. */
+        toolkit_release_level_tasks();
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "loading screen: up, %u steps", fix_read_u32(sp + 4u));
     } else if (func == 0x0048A620u) {
         done += fix_read_u32(sp + 8u);

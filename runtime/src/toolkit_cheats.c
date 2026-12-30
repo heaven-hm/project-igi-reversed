@@ -1,6 +1,7 @@
 /* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats. */
 #include "toolkit_cheats.h"
 #include "runtime.h"
+#include "toolkit_task.h"
 #include "../../src/globals.h"
 #include "../../src/human/human.h"
 #include "../../src/toolkit_guest.h"
@@ -398,6 +399,27 @@ static void toolkit_weather_broadcast(uint32_t task)
     toolkit_weather_call("Task_Broadcast", 3, arguments);
 }
 
+/* Release the RainEffect task while its level is still alive. Called before
+ * the level's task subtree is freed (Level_Clear / loading screen up); the
+ * liveness walk makes a second call or a stale pointer safe. */
+void toolkit_weather_release(void)
+{
+    if (!toolkit_weather_task)
+        return;
+    uint16_t type = toolkit_weather_type();
+    uint32_t level = toolkit_weather_call("Level_Get", 0, NULL);
+    if (type && level && level == toolkit_weather_level &&
+        toolkit_task_live(level, type, toolkit_weather_task)) {
+        uint32_t arguments[1] = { toolkit_weather_task };
+        toolkit_weather_call("Task_Delete", 1, arguments);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-weather: RainEffect task %08X removed", toolkit_weather_task);
+    }
+    toolkit_weather_task = 0u;
+    toolkit_weather_applied_rain = -1;
+    toolkit_weather_level = 0u;
+}
+
 void toolkit_weather_tick(void)
 {
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_task)
@@ -406,31 +428,34 @@ void toolkit_weather_tick(void)
     if (!level)
         return;
     if (level != toolkit_weather_level) {
+        /* The old level's task subtree belongs to the game and is freed as a
+         * whole; drop the cached pointer instead of deleting it. */
         toolkit_weather_level = level;
         toolkit_weather_task = 0u;
         toolkit_weather_applied_rain = -1;
     }
+    uint16_t type = toolkit_weather_type();
+    if (toolkit_weather_task) {
+        if (!type || !toolkit_task_live(level, type, toolkit_weather_task)) {
+            toolkit_weather_task = 0u;
+            toolkit_weather_applied_rain = -1;
+        }
+    }
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF) {
-        uint32_t arguments[1] = { toolkit_weather_task };
-        toolkit_weather_call("Task_Delete", 1, arguments);
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-weather: RainEffect task %08X removed", toolkit_weather_task);
+        if (toolkit_weather_task) {
+            uint32_t arguments[1] = { toolkit_weather_task };
+            toolkit_weather_call("Task_Delete", 1, arguments);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-weather: RainEffect task %08X removed", toolkit_weather_task);
+        }
         toolkit_weather_task = 0u;
         toolkit_weather_applied_rain = -1;
         return;
     }
-    uint16_t type = toolkit_weather_type();
     if (!type) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
                        "toolkit-weather: the RainEffect task type is not registered");
         return;
-    }
-    if (toolkit_weather_task) {
-        uint16_t task_type = 0u;
-        if (!Guest_TaskType(toolkit_weather_task, &task_type) || task_type != type) {
-            toolkit_weather_task = 0u;
-            toolkit_weather_applied_rain = -1;
-        }
     }
     if (!toolkit_weather_task) {
         toolkit_weather_task = toolkit_weather_create(type, level);

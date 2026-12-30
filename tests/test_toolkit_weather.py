@@ -94,8 +94,65 @@ enum {
     SYMBOL_PARAM_CHANGED = 4,
     SYMBOL_TASK_BROADCAST = 5,
     SYMBOL_RAIN_ENABLE = 6,
-    SYMBOL_TASK_DELETE = 7
+    SYMBOL_TASK_DELETE = 7,
+    SYMBOL_TASK_FIND_CHILD = 8,
+    SYMBOL_TASK_FIND_NEXT = 9
 };
+
+/* A minimal model of the guest task tree: the level's child list holds each
+ * task created through Task_NewHead until the engine (Task_Delete) removes it. */
+#define TEST_TASKS 16
+static struct {
+    uint32_t task;
+    uint32_t parent;
+    uint16_t type;
+} test_tasks[TEST_TASKS];
+static int test_task_list_count;
+
+static void test_task_list_add(uint32_t task, uint32_t parent, uint16_t type)
+{
+    if (test_task_list_count >= TEST_TASKS)
+        return;
+    test_tasks[test_task_list_count].task = task;
+    test_tasks[test_task_list_count].parent = parent;
+    test_tasks[test_task_list_count].type = type;
+    test_task_list_count++;
+}
+
+static void test_task_list_remove(uint32_t task)
+{
+    for (int index = 0; index < test_task_list_count; index++) {
+        if (test_tasks[index].task != task)
+            continue;
+        test_tasks[index] = test_tasks[test_task_list_count - 1];
+        test_task_list_count--;
+        return;
+    }
+}
+
+static uint32_t test_task_find_child(uint32_t parent, uint16_t type)
+{
+    for (int index = 0; index < test_task_list_count; index++) {
+        if (test_tasks[index].parent == parent && test_tasks[index].type == type)
+            return test_tasks[index].task;
+    }
+    return 0u;
+}
+
+static uint32_t test_task_find_next(uint32_t task, uint16_t type)
+{
+    for (int index = 0; index < test_task_list_count; index++) {
+        if (test_tasks[index].task != task)
+            continue;
+        for (int next = index + 1; next < test_task_list_count; next++) {
+            if (test_tasks[next].parent == test_tasks[index].parent &&
+                test_tasks[next].type == type)
+                return test_tasks[next].task;
+        }
+        break;
+    }
+    return 0u;
+}
 
 uint32_t src_symbol_address(const char *function_name)
 {
@@ -113,6 +170,10 @@ uint32_t src_symbol_address(const char *function_name)
         return SYMBOL_RAIN_ENABLE;
     if (strcmp(function_name, "Task_Delete") == 0)
         return SYMBOL_TASK_DELETE;
+    if (strcmp(function_name, "Task_FindChild") == 0)
+        return SYMBOL_TASK_FIND_CHILD;
+    if (strcmp(function_name, "Task_FindNext") == 0)
+        return SYMBOL_TASK_FIND_NEXT;
     return 0;
 }
 
@@ -155,6 +216,7 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
         test_task_created_type = (uint16_t)arguments[1];
         test_task_type = (uint16_t)arguments[1];
         memcpy(g_mem + task + 0x1cu, &test_task_type, 2u);
+        test_task_list_add(task, arguments[0], test_task_type);
         return task;
     }
     case SYMBOL_PARAM_CHANGED:
@@ -172,8 +234,13 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
     case SYMBOL_TASK_DELETE:
         test_delete_count++;
         test_deleted_task = arguments[0];
+        test_task_list_remove(arguments[0]);
         memset(g_mem + arguments[0] + 0x1cu, 0, 2u);
         return 0;
+    case SYMBOL_TASK_FIND_CHILD:
+        return test_task_find_child(arguments[0], (uint16_t)arguments[1]);
+    case SYMBOL_TASK_FIND_NEXT:
+        return test_task_find_next(arguments[0], (uint16_t)arguments[1]);
     default:
         return 0;
     }
@@ -273,6 +340,28 @@ int main(void)
     toolkit_cheats_note_player(human);
     check(test_task_new_count == 3 && test_task_created == 0x00300400u,
           "a level change is detected and a new task is built");
+
+    /* Level teardown: release deletes the task while its owner is alive. */
+    uint32_t live_task = test_task_created;
+    int deletes_before = test_delete_count;
+    toolkit_weather_release();
+    check(test_delete_count == deletes_before + 1 && test_deleted_task == live_task,
+          "release deletes the live RainEffect task before level teardown");
+    toolkit_cheats_note_player(human);
+    check(test_task_new_count == 4, "the next tick rebuilds the task after release");
+
+    /* Stale pointer: the engine freed the task with its level while the cached
+     * pointer stayed; deleting it would fault in Task_Unlink. The tick must
+     * drop it without calling Task_Delete, and rebuild when the mode is on. */
+    uint32_t stale_task = test_task_created;
+    test_task_list_remove(stale_task);
+    memset(g_mem + stale_task, 0xCD, 0x20u);
+    deletes_before = test_delete_count;
+    toolkit_cheat_weather(TOOLKIT_WEATHER_OFF);
+    toolkit_cheats_note_player(human);
+    check(test_delete_count == deletes_before,
+          "a stale RainEffect pointer is dropped, never passed to Task_Delete");
+    check(test_task_new_count == 4, "dropping a stale task does not rebuild while off");
 
     /* Console: the weather command drives the same mode. */
     check(toolkit_console_execute("weather snow") == 0 &&

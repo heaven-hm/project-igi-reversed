@@ -15,6 +15,7 @@
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
 #include "runtime.h"
+#include "toolkit_task.h"
 #if defined(IGI_MODS_ADVANCED)
 #include "toolkit_menu_weapons.h"
 #endif
@@ -2344,19 +2345,35 @@ static uint32_t toolkit_overlay_shown_at;
 static int toolkit_overlay_shown_on;
 static uint32_t toolkit_overlay_tasks[TOOLKIT_OVERLAY_LINES];
 static int toolkit_overlay_task_count;
+static uint32_t toolkit_overlay_owner;
 
+/* Delete only the overlay HUD tasks still linked under the live level owner.
+ * After a level change the old level's task subtree is freed as a whole and
+ * the cached pointers are stale; Task_Delete on one of those faults in
+ * Task_Unlink -> List_Remove, and a freed block reused by the engine must
+ * never be deleted by us either. */
 static void toolkit_overlay_release_tasks(void)
 {
-    if (!toolkit_overlay_shown_on)
+    if (!toolkit_overlay_task_count && !toolkit_overlay_shown_on)
         return;
-    toolkit_status_message_clear();
+    uint32_t owner = toolkit_overlay_owner;
+    uint32_t level_get = src_symbol_address("Level_GetDynamic");
+    Ctx *context = rt_current_ctx();
+    uint32_t current_owner = 0u;
+    if (level_get && context && Guest_GameRoot())
+        current_owner = guest_call(context, level_get, 0, NULL);
+    int owner_live = owner && owner == current_owner && Guest_GameRoot();
+    uint16_t type = 0u;
+    if (owner_live)
+        owner_live = Guest_MemoryReadU16(0x00540a8cu, &type) && type;
     for (int index = 0; index < toolkit_overlay_task_count; index++) {
         uint32_t task = toolkit_overlay_tasks[index];
-        if (task)
+        if (task && owner_live && toolkit_task_live(owner, type, task))
             toolkit_menu_call_symbol("Task_Delete", 1, &task);
         toolkit_overlay_tasks[index] = 0u;
     }
     toolkit_overlay_task_count = 0;
+    toolkit_overlay_owner = 0u;
     toolkit_overlay_shown_on = 0;
 }
 
@@ -2482,8 +2499,10 @@ static void toolkit_overlay_service(void)
             Guest_MemoryWriteU32(task + 0x1d8u, 0x40800000u);
             uint32_t add_arguments[2] = { status_messages, task };
             guest_call(context, add_message, 2, add_arguments);
-            if (toolkit_overlay_task_count < TOOLKIT_OVERLAY_LINES)
+            if (toolkit_overlay_task_count < TOOLKIT_OVERLAY_LINES) {
                 toolkit_overlay_tasks[toolkit_overlay_task_count++] = task;
+                toolkit_overlay_owner = owner;
+            }
         }
     }
     toolkit_overlay_shown_at = now;
@@ -2676,19 +2695,21 @@ void toolkit_menu_tick(void)
     }
 }
 
+void toolkit_release_level_tasks(void)
+{
+    if (!toolkit_enabled() || !Guest_MemoryAvailable())
+        return;
+    toolkit_overlay_release_tasks();
+    toolkit_weather_release();
+}
+
 void toolkit_shutdown(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit: exit teardown (%d overlay tasks)",
                    toolkit_overlay_task_count);
-    for (int index = 0; index < toolkit_overlay_task_count; index++) {
-        uint32_t task = toolkit_overlay_tasks[index];
-        if (task)
-            toolkit_menu_call_symbol("Task_Delete", 1, &task);
-        toolkit_overlay_tasks[index] = 0u;
-    }
-    toolkit_overlay_task_count = 0;
+    toolkit_release_level_tasks();
     uint32_t manager = toolkit_menu_bound_manager ? toolkit_menu_bound_manager
                                                   : toolkit_menu_live_manager();
     if (manager)

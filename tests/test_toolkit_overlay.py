@@ -257,6 +257,39 @@ def _run_headless_config(tmp_path: Path, config_text: str, extra_env: dict[str, 
     return subprocess.run(command, cwd=tmp_path, env=env, capture_output=True, text=True, timeout=20)
 
 
+def test_toolkit_tasks_are_released_before_level_teardown() -> None:
+    """Overlay HUD and weather tasks must not outlive their level task subtree.
+
+    The crash after a level change was Task_Delete on a cached overlay message
+    pointer whose level had already been deleted (Task_Unlink -> List_Remove).
+    Level_Clear and the loading-screen start release them while their owner is
+    alive, and every cached pointer is validated against the live task list
+    before Task_Delete so a stale or reused task is never deleted.
+    """
+    level_clear = (ROOT / "src" / "core" / "Level_Clear.c").read_text()
+    assert "igi_toolkit_release_level_tasks();" in level_clear
+    assert level_clear.index("igi_toolkit_release_level_tasks();") < level_clear.index(
+        "Task_DeleteChildren(")
+    fixes = (ROOT / "runtime" / "src" / "igi_fixes.c").read_text()
+    loading = fixes[fixes.index("static void loading_screen"):]
+    loading = loading[:loading.index("\n}\n")]
+    assert "toolkit_release_level_tasks();" in loading
+    assert loading.index("toolkit_release_level_tasks();") < loading.index("loading screen: up")
+    bridge = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
+    release = bridge[bridge.index("static void toolkit_overlay_release_tasks"):]
+    release = release[:release.index("\n}\n")]
+    assert "toolkit_task_live(" in release
+    assert "Level_GetDynamic" in release
+    assert "ToolkitMenu" in bridge or "toolkit_menu" in bridge
+    cheats = (ROOT / "runtime" / "src" / "toolkit_cheats.c").read_text()
+    weather_release = cheats[cheats.index("void toolkit_weather_release"):]
+    weather_release = weather_release[:weather_release.index("\n}\n")]
+    assert "toolkit_task_live(" in weather_release
+    assert "Level_Get" in weather_release
+    igi = (ROOT / "src" / "igi.h").read_text()
+    assert "toolkit_release_level_tasks" in igi
+
+
 def test_toolkit_overlay_lives_in_the_game_menu() -> None:
     """The overlay is drawn through the game's StatusMessage HUD, not SDL."""
     renderer = (ROOT / "shim" / "src" / "render_gl.c").read_text()
