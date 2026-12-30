@@ -229,7 +229,7 @@ uint8_t Weapon_GetUnusedPointsEvent();
 int Weapon_HasAmmo(void * dataPtr);
 void Weapon_InitEvents(void);
 void Weapon_Move(Task * task, Vec3d * pos, Matrix * matrix2);
-uint32_t Weapon_UseAmmo();
+uint32_t Weapon_UseAmmo(int32_t weight, char full);
 
 #ifdef __cplusplus
 }
