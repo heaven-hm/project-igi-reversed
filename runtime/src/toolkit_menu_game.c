@@ -1317,8 +1317,11 @@ static int toolkit_menu_pick_screen_ids(void)
     if (toolkit_menu_screen_ids_chosen)
         return 1;
     int chosen[TOOLKIT_MENU_SCREEN_SLOTS] = { 0 };
+    /* The built-in Experimental page starts under MIN+3 until it is remapped;
+     * a root id that lands on it would make F8 open that page instead. */
+    const int default_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
     for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !chosen[0]; id++)
-        if (!Task_FindById(id))
+        if (id != default_experimental_id && !Task_FindById(id))
             chosen[0] = id;
     int filled = 1;
     for (int id = TOOLKIT_MENU_SCREEN_ID_MAX;
