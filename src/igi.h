@@ -365,6 +365,15 @@ static inline void igi_note_human_parameters(void) {
     if (IGI_GATE_PRESENT(toolkit_cheat_capture_human_parameters))
         toolkit_cheat_capture_human_parameters();
 }
+extern int toolkit_cheat_human_parameters_apply(float *speed, float *jump) IGI_GATE_WEAK;
+static inline void igi_apply_human_parameters(void) {
+    float speed, jump;
+    if (IGI_GATE_PRESENT(toolkit_cheat_human_parameters_apply) &&
+        toolkit_cheat_human_parameters_apply(&speed, &jump)) {
+        _globalData_0056e1e8 = *(uint32_t *)&speed;
+        _globalData_0056e1f0 = *(uint32_t *)&jump;
+    }
+}
 /* Status message teardown cleanup: 1 when the toolkit is active and the
  * status screen line for a deleted HUD message must be removed before the
  * message task is freed (the HUD display lifetime can outlast the task's

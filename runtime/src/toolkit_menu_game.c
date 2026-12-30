@@ -2452,7 +2452,7 @@ static void toolkit_overlay_service(void)
         return;
     uint32_t now = win32_tick_count();
     if (toolkit_overlay_shown_on && now >= toolkit_overlay_shown_at &&
-        now - toolkit_overlay_shown_at < 5000u)
+        now - toolkit_overlay_shown_at < 2000u)
         return;
     uint32_t address = src_symbol_address("StatusMessageShow");
     uint32_t level_get = src_symbol_address("Level_GetDynamic");
@@ -2477,7 +2477,7 @@ static void toolkit_overlay_service(void)
     static uint32_t work;
     static uint32_t empty;
     if (!work) {
-        work = scratch_alloc_permanent(256u, 1);
+        work = scratch_alloc_permanent(512u, 1);
         empty = scratch_strdup_permanent("");
     }
     if (!work || !empty)
@@ -2485,7 +2485,7 @@ static void toolkit_overlay_service(void)
     for (int line = 0; line < count; line++) {
         if (!lines[line][0])
             continue;
-        if (!Guest_MemoryWriteString(work, 256u, lines[line]))
+        if (!Guest_MemoryWriteString(work, 512u, lines[line]))
             return;
         uint32_t arguments[4] = { owner, work, empty, empty };
         uint32_t task = guest_call(context, address, 4, arguments);
@@ -2496,7 +2496,7 @@ static void toolkit_overlay_service(void)
              * below through StatusMessageScreen_AddMessage, and the toolkit
              * owns removal and deletion so lifecycle stays deterministic. */
             Guest_MemoryWriteU8(task + 0x1c5u, 0u);
-            Guest_MemoryWriteU32(task + 0x1d8u, 0x40800000u);
+            Guest_MemoryWriteU32(task + 0x1d8u, 0x42F00000u);
             uint32_t add_arguments[2] = { status_messages, task };
             guest_call(context, add_message, 2, add_arguments);
             if (toolkit_overlay_task_count < TOOLKIT_OVERLAY_LINES) {
@@ -2507,6 +2507,7 @@ static void toolkit_overlay_service(void)
     }
     toolkit_overlay_shown_at = now;
     toolkit_overlay_shown_on = 1;
+    toolkit_overlay_owner = owner;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: published %d lines", count);
 }
 
@@ -2635,14 +2636,14 @@ void toolkit_menu_tick(void)
         toolkit_menu_prefill_teleport_inputs();
     if (active == toolkit_menu_root_screen_id() &&
         TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
+        toolkit_menu_sync_mod_value_inputs(active);
         for (int input_id = TOOLKIT_MENU_INPUT_TELEPORT_X;
-             input_id <= TOOLKIT_MENU_INPUT_WEAPON_AMMO; input_id++)
+             input_id < TOOLKIT_MENU_INPUT_COUNT; input_id++)
             toolkit_menu_sync_input_value(active, input_id);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_SLOW);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_FPS);
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_WEATHER);
         toolkit_menu_sync_weapon_choice(active);
-        toolkit_menu_sync_mod_value_inputs(active);
     }
 #if defined(IGI_MODS_ADVANCED)
     if (active == toolkit_menu_weapons_screen_id() &&
@@ -2700,7 +2701,6 @@ void toolkit_release_level_tasks(void)
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
     toolkit_overlay_release_tasks();
-    toolkit_weather_release();
 }
 
 void toolkit_shutdown(void)

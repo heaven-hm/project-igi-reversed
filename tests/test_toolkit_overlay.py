@@ -282,10 +282,7 @@ def test_toolkit_tasks_are_released_before_level_teardown() -> None:
     assert "Level_GetDynamic" in release
     assert "ToolkitMenu" in bridge or "toolkit_menu" in bridge
     cheats = (ROOT / "runtime" / "src" / "toolkit_cheats.c").read_text()
-    weather_release = cheats[cheats.index("void toolkit_weather_release"):]
-    weather_release = weather_release[:weather_release.index("\n}\n")]
-    assert "toolkit_task_live(" in weather_release
-    assert "Level_Get" in weather_release
+    assert "Task_Delete" not in cheats
     igi = (ROOT / "src" / "igi.h").read_text()
     assert "toolkit_release_level_tasks" in igi
 

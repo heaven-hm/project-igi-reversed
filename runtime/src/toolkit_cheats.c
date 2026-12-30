@@ -1,12 +1,12 @@
 /* Reversed Mods - Code below here updated to add mods to original game: hybrid-mode cheats. */
 #include "toolkit_cheats.h"
 #include "runtime.h"
-#include "toolkit_task.h"
 #include "../../src/globals.h"
 #include "../../src/human/human.h"
 #include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
+#include <math.h>
 #include <string.h>
 
 static int toolkit_health_mode;
@@ -23,19 +23,22 @@ static int toolkit_slow_percent = 100;
  * recovered RainEffect_Init registers and RainEffect_Run ticks.  The task is
  * built through the recovered Task_NewHead native (the same way the menu bridge
  * builds its screens), its parameter fields follow RainEffect_Create, and the
- * Changed event builds the Rain object through RainEffect_Changed. */
+ * Changed event builds the Rain object through RainEffect_Changed.  The task
+ * and its embedded VarString stay owned by the level: the weather only drives
+ * the falling flag and the draw enable, never deletes the task or writes the
+ * VarString, so the engine's own RainEffect_Delete tears down a clean object. */
 static int toolkit_weather_mode;
 static uint32_t toolkit_weather_task;
 static uint32_t toolkit_weather_level;
 static int toolkit_weather_applied_rain = -1;
+static int toolkit_weather_running;
 
 #define TOOLKIT_WEATHER_FIELD_IS_RAIN 0x24u
 #define TOOLKIT_WEATHER_FIELD_START 0x28u
 #define TOOLKIT_WEATHER_FIELD_END 0x2Cu
 #define TOOLKIT_WEATHER_FIELD_ALPHA 0x30u
 #define TOOLKIT_WEATHER_FIELD_ALPHA_LAST 0x34u
-#define TOOLKIT_WEATHER_FIELD_ACTIVE 0x38u
-#define TOOLKIT_WEATHER_TASK_TYPE_OFFSET 0x1Cu
+#define TOOLKIT_WEATHER_FIELD_RAIN 0x20u
 
 static int toolkit_weapon_armed;
 static int toolkit_weapon_id;
@@ -60,19 +63,33 @@ static float toolkit_read_human_float(uint32_t *slot)
     return value;
 }
 
-static void toolkit_write_human_float(uint32_t *slot, float value)
-{
-    memcpy(slot, &value, sizeof(value));
-}
+/* Jump is expressed as the rise in world units. Retail's fall update removes
+ * 84.74169 units of vertical speed each tick, so the launch speed that peaks
+ * at the requested rise is sqrt(2 * gravity * rise). The active
+ * HumanPlayer_UpdateBodyInput native consumes these values through
+ * igi_apply_human_parameters(), keeping the stores inside the recovered C. */
+#define TOOLKIT_JUMP_GRAVITY 84.74169
+static int toolkit_human_parameters_restore;
 
-static void toolkit_apply_human_parameters(void)
+int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
 {
-    if (!g_mem || !toolkit_human_parameters_captured)
-        return;
-    toolkit_write_human_float(&_globalData_0056e1e8,
-                              toolkit_speed_enabled ? toolkit_speed_value : toolkit_speed_stock);
-    toolkit_write_human_float(&_globalData_0056e1f0,
-                              toolkit_jump_enabled ? toolkit_jump_value : toolkit_jump_stock);
+    if (!toolkit_human_parameters_captured || !speed || !jump)
+        return 0;
+    if (!toolkit_speed_enabled && !toolkit_jump_enabled && !toolkit_human_parameters_restore)
+        return 0;
+    if (toolkit_speed_enabled) {
+        *speed = toolkit_speed_value;
+    } else {
+        *speed = toolkit_speed_stock;
+    }
+    if (toolkit_jump_enabled) {
+        double rise = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
+        *jump = (float)sqrt(2.0 * TOOLKIT_JUMP_GRAVITY * rise);
+    } else {
+        *jump = toolkit_jump_stock;
+    }
+    toolkit_human_parameters_restore = 0;
+    return 1;
 }
 
 void toolkit_cheat_capture_human_parameters(void)
@@ -82,7 +99,6 @@ void toolkit_cheat_capture_human_parameters(void)
     toolkit_speed_stock = toolkit_read_human_float(&_globalData_0056e1e8);
     toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0);
     toolkit_human_parameters_captured = 1;
-    toolkit_apply_human_parameters();
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-cheat: human parameters stock speed=%g jump=%g", toolkit_speed_stock,
                    toolkit_jump_stock);
@@ -97,10 +113,11 @@ void toolkit_cheats_reset(void)
     toolkit_teleport_armed = 0;
     toolkit_slow_percent = 100;
     toolkit_weapon_armed = 0;
+    if (toolkit_speed_enabled || toolkit_jump_enabled)
+        toolkit_human_parameters_restore = 1;
     toolkit_weather_mode = TOOLKIT_WEATHER_OFF;
     toolkit_speed_enabled = 0;
     toolkit_jump_enabled = 0;
-    toolkit_apply_human_parameters();
 }
 
 int toolkit_cheat_health(int enabled)
@@ -223,15 +240,15 @@ int toolkit_cheat_jump(double value)
 {
     toolkit_jump_enabled = 1;
     toolkit_jump_value = (float)value;
-    toolkit_apply_human_parameters();
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: jump %g", toolkit_jump_value);
     return 0;
 }
 
 void toolkit_cheat_jump_off(void)
 {
+    if (toolkit_jump_enabled)
+        toolkit_human_parameters_restore = 1;
     toolkit_jump_enabled = 0;
-    toolkit_apply_human_parameters();
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: jump off (%g)", toolkit_jump_stock);
 }
 
@@ -251,15 +268,15 @@ int toolkit_cheat_speed(double value)
 {
     toolkit_speed_enabled = 1;
     toolkit_speed_value = (float)value;
-    toolkit_apply_human_parameters();
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: speed %g", toolkit_speed_value);
     return 0;
 }
 
 void toolkit_cheat_speed_off(void)
 {
+    if (toolkit_speed_enabled)
+        toolkit_human_parameters_restore = 1;
     toolkit_speed_enabled = 0;
-    toolkit_apply_human_parameters();
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: speed off (%g)", toolkit_speed_stock);
 }
 
@@ -385,24 +402,33 @@ static uint32_t toolkit_weather_create(uint16_t type, uint32_t level)
     if (!task)
         return 0u;
     /* The defaults RainEffect_Create hands a new effect: traceline start 50 and
-     * end 20 (world units), rain alpha 0.3125.  The Is Active VarString is a
-     * constant 1 so RainEffect_Run keeps the falling flag requested; the mode
-     * itself is enforced by the igi_weather_mode() gate in Rain_SetFalling. */
+     * end 20 (world units), rain alpha 0.3125.  Its Is Active VarString is left
+     * exactly as RainEffect_Create initialised it (an empty VarString the level
+     * owns); the falling flag comes from the weather tick through
+     * Rain_SetFalling instead of an expression, and the mode is enforced by the
+     * igi_weather_mode() gate in Rain_SetFalling. */
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_START, 0x42480000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_END, 0x41A00000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA, 0x3EA00000u);
     Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ALPHA_LAST, 0x3EA00000u);
-    /* The Is Active field is a real engine VarString; its text must come from
-     * the game's allocator because RainEffect_Delete frees it through
-     * VarString_Free/Mem_Free (a toolkit scratch pointer faults there). */
-    uint32_t allocate_arguments[2] = { 2u, 1u };
-    uint32_t expression = toolkit_weather_call("Mem_Alloc", 2, allocate_arguments);
-    if (expression &&
-        Guest_MemoryWriteString(expression, 2u, "1"))
-        Guest_MemoryWriteU32(task + TOOLKIT_WEATHER_FIELD_ACTIVE, expression);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "toolkit-weather: RainEffect task %08X created", task);
     return task;
+}
+
+static void toolkit_weather_set_falling(uint32_t task, int falling)
+{
+    uint32_t rain = 0u;
+    if (!Guest_MemoryReadU32(task + TOOLKIT_WEATHER_FIELD_RAIN, &rain) || !rain)
+        return;
+    uint32_t arguments[2] = { rain, (uint32_t)(falling ? 1u : 0u) };
+    toolkit_weather_call("Rain_SetFalling", 2, arguments);
+}
+
+static void toolkit_weather_set_enabled(int enabled)
+{
+    uint32_t arguments[1] = { (uint32_t)(enabled ? 1u : 0u) };
+    toolkit_weather_call("Rain_Enable", 1, arguments);
 }
 
 static void toolkit_weather_broadcast(uint32_t task)
@@ -416,63 +442,48 @@ static void toolkit_weather_broadcast(uint32_t task)
     toolkit_weather_call("Task_Broadcast", 3, arguments);
 }
 
-/* Release the RainEffect task while its level is still alive. Called before
- * the level's task subtree is freed (Level_Clear / loading screen up); the
- * liveness walk makes a second call or a stale pointer safe. */
-void toolkit_weather_release(void)
-{
-    if (!toolkit_weather_task)
-        return;
-    uint16_t type = toolkit_weather_type();
-    uint32_t level = toolkit_weather_call("Level_Get", 0, NULL);
-    if (type && level && level == toolkit_weather_level &&
-        toolkit_task_live(level, type, toolkit_weather_task)) {
-        uint32_t arguments[1] = { toolkit_weather_task };
-        toolkit_weather_call("Task_Delete", 1, arguments);
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-weather: RainEffect task %08X removed", toolkit_weather_task);
-    }
-    toolkit_weather_task = 0u;
-    toolkit_weather_applied_rain = -1;
-    toolkit_weather_level = 0u;
-}
-
 void toolkit_weather_tick(void)
 {
-    if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_task)
+    if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_running)
         return;
     uint32_t level = toolkit_weather_call("Level_Get", 0, NULL);
     if (!level)
         return;
     if (level != toolkit_weather_level) {
-        /* The old level's task subtree belongs to the game and is freed as a
-         * whole; drop the cached pointer instead of deleting it. */
         toolkit_weather_level = level;
         toolkit_weather_task = 0u;
         toolkit_weather_applied_rain = -1;
-    }
-    uint16_t type = toolkit_weather_type();
-    if (toolkit_weather_task) {
-        if (!type || !toolkit_task_live(level, type, toolkit_weather_task)) {
-            toolkit_weather_task = 0u;
-            toolkit_weather_applied_rain = -1;
-        }
+        toolkit_weather_running = 0;
     }
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF) {
+        /* Off stops the effect through the task the level owns: the falling
+         * flag goes down so the drops fade out and the draw pass is turned off
+         * again.  The task itself is never deleted here; the engine frees it
+         * with the level. */
         if (toolkit_weather_task) {
-            uint32_t arguments[1] = { toolkit_weather_task };
-            toolkit_weather_call("Task_Delete", 1, arguments);
+            toolkit_weather_set_falling(toolkit_weather_task, 0);
+            toolkit_weather_set_enabled(0);
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                           "toolkit-weather: RainEffect task %08X removed", toolkit_weather_task);
+                           "toolkit-weather: RainEffect task %08X stopped",
+                           toolkit_weather_task);
         }
         toolkit_weather_task = 0u;
         toolkit_weather_applied_rain = -1;
+        toolkit_weather_running = 0;
         return;
     }
+    uint16_t type = toolkit_weather_type();
     if (!type) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
                        "toolkit-weather: the RainEffect task type is not registered");
         return;
+    }
+    if (toolkit_weather_task) {
+        uint16_t task_type = 0u;
+        if (!Guest_TaskType(toolkit_weather_task, &task_type) || task_type != type) {
+            toolkit_weather_task = 0u;
+            toolkit_weather_applied_rain = -1;
+        }
     }
     if (!toolkit_weather_task) {
         toolkit_weather_task = toolkit_weather_create(type, level);
@@ -486,14 +497,17 @@ void toolkit_weather_tick(void)
                             (uint8_t)desired_rain);
         toolkit_weather_broadcast(toolkit_weather_task);
         toolkit_weather_applied_rain = desired_rain;
-        uint32_t enable_arguments[1] = { 1u };
-        toolkit_weather_call("Rain_Enable", 1, enable_arguments);
+        toolkit_weather_set_enabled(1);
         uint32_t rain_object = 0u;
-        Guest_MemoryReadU32(toolkit_weather_task + 0x20u, &rain_object);
+        Guest_MemoryReadU32(toolkit_weather_task + TOOLKIT_WEATHER_FIELD_RAIN, &rain_object);
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                        "toolkit-weather: RainEffect task %08X switched to %s (rain %08X)",
                        toolkit_weather_task, toolkit_cheat_weather_name(), rain_object);
     }
+    /* The task's Is Active VarString is the level's empty one, so the falling
+     * flag is driven here every frame instead of through a script expression. */
+    toolkit_weather_set_falling(toolkit_weather_task, 1);
+    toolkit_weather_running = 1;
 }
 
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
