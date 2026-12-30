@@ -21,18 +21,19 @@ FULL_LOG = """\
 [ 20.600] toolkit-capture: wrote captures/toolkit_000100.png (1280x720)
 [ 22.400] toolkit-cheat: health on
 [ 22.401] toolkit-menu: Health: ON
-[ 22.450] toolkit-cheat: health off
-[ 22.451] toolkit-menu: Health: OFF
-[ 22.900] toolkit-cheat: health on
-[ 22.901] toolkit-menu: Health: ON
 [ 22.800] toolkit-cheat: ammo on
 [ 22.801] toolkit-menu: Ammo: ON
+[ 22.850] toolkit-cheat: ammo off
+[ 22.851] toolkit-menu: Ammo: OFF
+[ 22.900] toolkit-cheat: ammo on
+[ 22.901] toolkit-menu: Ammo: ON
 [ 23.000] toolkit-menu: Magz: ON
 [ 23.001] toolkit-cheat: magz on
 [ 23.050] toolkit-menu: Anaconda Ammo: ON
 [ 23.051] toolkit-cheat: anaconda on
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
+[ 23.300] toolkit-menu: fps limit 60
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
@@ -47,6 +48,12 @@ FULL_LOG = """\
 [ 24.900] toolkit-menu: Reset All: every mod returned to stock
 [ 25.400] toolkit-overlay: shown
 [ 25.401] toolkit-menu: Debug Overlay: ON
+[ 25.500] toolkit-overlay: hidden
+[ 25.600] toolkit-overlay: shown
+[ 25.700] toolkit-overlay: mode green box
+[ 25.800] toolkit-overlay: mode text only
+[ 25.900] toolkit-menu: screen 2040 requested
+[ 26.000] toolkit-menu: screen 2040 requested
 [ 25.800] toolkit-menu: Console opened
 [ 25.900] toolkit-menu: screen 2000 requested
 [ 25.950] toolkit-menu: console frame 0 "> status OK health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0"
@@ -91,12 +98,16 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("health on" in line for line in good["samples"]["cheat"])
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
-    for marker in ("health on", "health off", "ammo on", "magz on", "anaconda on", "slow motion 50%",
+    for marker in ("health on", "ammo on", "ammo off", "magz on", "anaconda on", "slow motion 50%",
+                   "fps limit 60",
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
                    "weapon 2 (+250) armed", "weapon 2 (+250) equipped",
                    "status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
+                   "toolkit-overlay: hidden",
+                   "toolkit-overlay: mode green box",
+                   "toolkit-overlay: mode text only",
                    "> status OK ",
                    "> frobnicate FAILED",
                    "screen 2039 requested"):
@@ -147,12 +158,12 @@ def test_mouse_plan_clicks_toggle_rows_through_cursor_mapping() -> None:
     plan = smoke.build_mouse_plan(20.0, "f8")
     script = live.plan_to_input(plan)
     tokens = script.split(",")
-    assert smoke.toggle_click_point(0) == (809, 292)
-    assert smoke.toggle_click_point(1) == (809, 319)
-    assert smoke.toggle_click_point(3) == (809, 373)
+    assert smoke.row_click_point(0) == (300, 42)
+    assert smoke.row_click_point(1) == (300, 68)
+    assert smoke.row_click_point(3) == (300, 120)
     assert sum(token.endswith(":lmb") for token in tokens) == 4
-    assert any(token.endswith(":mx+809") for token in tokens)
-    assert any(token.endswith(":my+292") for token in tokens)
+    assert any(token.endswith(":mx+300") for token in tokens)
+    assert any(token.endswith(":my+42") for token in tokens)
     assert any(token.endswith(":key+42") for token in tokens)
     assert script.startswith("20000:")
 

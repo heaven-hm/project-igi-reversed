@@ -74,22 +74,17 @@ CONSOLE_KEY_COMMAND = "status"
 FROBNICATE_COMMAND = "frobnicate"
 
 # Reversed Mods layout (runtime/src/toolkit_menu.c, toolkit_menu_game.c): the
-# root page sits at frame (160, 10), rows start 30 px below the title, the
-# pitch is 27 px (height 25 + 2 spacing), and each ToggleBox is a 50x15
-# widget at frame_x + frame_width - 56, row_y + 5.  MenuManager_Run maps the
-# cursor through the display mode by adding (320 - mode_width/2,
-# 240 - mode_height/2), so the scripted click has to apply the inverse offset.
+# root page sits at frame (160, 10), rows start 20 px below the title, the
+# pitch is 26 px (height 25 + 1 spacing).  The toolkit pointer dispatcher hit
+# tests the row frame in that same layout space; scripted IGI_INPUT mouse
+# coordinates are the game-space coordinates the platform hands the toolkit.
 MENU_FRAME_X = 160
 MENU_FRAME_WIDTH = 360
 MENU_FRAME_Y = 10
-MENU_TITLE_HEIGHT = 30
-MENU_ROW_PITCH = 27
-MENU_TOGGLE_X = MENU_FRAME_X + MENU_FRAME_WIDTH - 56
-MENU_TOGGLE_Y_OFFSET = 5
-MENU_TOGGLE_WIDTH = 50
-MENU_TOGGLE_HEIGHT = 15
-DISPLAY_MODE = (1280, 960)
-CURSOR_OFFSET = (DISPLAY_MODE[0] // 2 - 320, DISPLAY_MODE[1] // 2 - 240)
+MENU_TITLE_HEIGHT = 20
+MENU_ROW_HEIGHT = 25
+MENU_ROW_PITCH = 26
+MENU_CLICK_X = 300
 CAPTURE_KEY = "F12"
 PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
@@ -149,12 +144,11 @@ def _capture(plan: list[dict], wait: float = 1.0) -> None:
     _key(plan, CAPTURE_KEY.lower(), wait=wait, hold=0.15)
 
 
-def toggle_click_point(row_index: int, cursor_offset: tuple[int, int] = CURSOR_OFFSET) -> tuple[int, int]:
-    """Cursor position that hits the ToggleBox of a root-menu row."""
-    x = MENU_TOGGLE_X + MENU_TOGGLE_WIDTH // 2
+def row_click_point(row_index: int) -> tuple[int, int]:
+    """Pointer position that hits a root-menu row's frame."""
     y = (MENU_FRAME_Y + MENU_TITLE_HEIGHT + row_index * MENU_ROW_PITCH
-         + MENU_TOGGLE_Y_OFFSET + MENU_TOGGLE_HEIGHT // 2)
-    return x + cursor_offset[0], y + cursor_offset[1]
+         + MENU_ROW_HEIGHT // 2)
+    return MENU_CLICK_X, y
 
 
 def _click(plan: list[dict], x: int, y: int) -> None:
@@ -187,13 +181,18 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     ]
     _capture(plan)                                   # Reversed Mods page screenshot
 
+    # Mouse click on the whole Health row (frame x=160, y=10, title 20,
+    # row pitch 26): the row hit test runs the same toggle action as Right.
+    plan.append({"type": "move", "x": 300, "y": 42})
+    plan.append({"type": "mouse", "button": "lmb"})
+    plan.append({"type": "wait", "seconds": 0.5})
+
     # Root focus starts on item 0 (the title); row i is focus item i+1.
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                    # Health ON (Right toggles)
-    _key(plan, "left", wait=0.35)                     # Health OFF (Left flips it back)
-    _key(plan, "right", wait=0.35)                    # Health ON again
     _focus_step(plan, "down", 1)
-    _key(plan, "right", wait=0.35)                    # Ammo (Right toggles)
+    _key(plan, "right", wait=0.35)                    # Ammo ON (Right toggles)
+    _key(plan, "left", wait=0.35)                     # Ammo OFF (Left flips it back)
+    _key(plan, "right", wait=0.35)                    # Ammo ON again
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.35)                    # Magz
     _focus_step(plan, "down", 1)
@@ -201,6 +200,8 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     for _ in range(10):
         _key(plan, "left", wait=0.2)                  # Slow Motion strip: 100% -> 50%
+    _focus_step(plan, "down", 1)                      # FPS Limit strip
+    _key(plan, "right", wait=0.35)                    # FPS 30 -> 60
     _focus_step(plan, "down", 1)                      # Teleport (skip for now)
     _focus_step(plan, "down", 1)
     _submit_input(plan, TELEPORT_X_TEXT, toggle_key)   # Teleport X
@@ -221,7 +222,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     # bodies, then reopen at the root and reset every mod.
     _key(plan, "escape", wait=2.5)
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 13)
+    _focus_step(plan, "down", 14)
     _key(plan, "return", wait=0.4)                    # Reset All
 
     # Debug Overlay toggles the persistent on-screen overlay on; the next row
@@ -239,9 +240,9 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 15).
+    # Reopen through F8 and leave the menu with the Resume row (row 16).
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 16)
+    _focus_step(plan, "down", 17)
     _key(plan, "return", wait=1.5)
 
     # `~` opens the console directly for a second console command.
@@ -251,6 +252,20 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, toggle_key, wait=0.6)
     _key(plan, "escape", wait=0.3)
 
+    # F9 opens the Debug Overlay settings page; toggle the overlay off/on,
+    # select the green-box look, resume into gameplay to publish it, then
+    # switch back to plain text and resume again.
+    _key(plan, "F9", wait=2.0)
+    _focus_step(plan, "down", 1)
+    _key(plan, "right", wait=0.8)
+    _key(plan, "right", wait=0.8)
+    _focus_step(plan, "down", 1)
+    _key(plan, "right", wait=0.5)
+    _key(plan, "escape", wait=6.0)
+    _key(plan, "F9", wait=1.5)
+    _focus_step(plan, "down", 2)
+    _key(plan, "right", wait=0.5)
+    _key(plan, "escape", wait=4.0)
     return plan
 
 
@@ -264,7 +279,7 @@ def build_mouse_plan(settle: float, menu_key: str) -> list[dict]:
         {"type": "wait", "seconds": 2.0},
     ]
     for row_index in range(4):
-        x, y = toggle_click_point(row_index)
+        x, y = row_click_point(row_index)
         _click(plan, x, y)
     _key(plan, "escape", wait=1.0)
     return plan
@@ -292,8 +307,8 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "health_row_toggle": re.search(r"toolkit-menu: Health: ON", log_text) is not None,
         "health_mode_on": re.search(r"toolkit-cheat: health on", log_text) is not None,
         "arrow_key_left_off": re.search(
-            r"toolkit-cheat: health off", log_text) is not None and
-            re.search(r"toolkit-menu: Health: OFF", log_text) is not None,
+            r"toolkit-cheat: ammo off", log_text) is not None and
+            re.search(r"toolkit-menu: Ammo: OFF", log_text) is not None,
         "arrow_key_down_focus": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
         "arrow_key_up_focus": re.search(
             r"toolkit-menu: Teleport: target armed", log_text) is not None,
@@ -305,6 +320,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "anaconda_on": re.search(r"toolkit-cheat: anaconda on", log_text) is not None,
         "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
+        "fps_row": re.search(r"toolkit-menu: fps limit 60", log_text) is not None,
         "console_frame_ok": re.search(
             r'toolkit-menu: console frame \d+ "> status OK', log_text) is not None,
         "console_frame_failed": re.search(
@@ -326,6 +342,10 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
             r"toolkit-menu: Reset All: every mod returned to stock", log_text) is not None,
         "reset_all_state": state_lines >= 1,
         "overlay_toggled": re.search(r"toolkit-overlay: shown", log_text) is not None,
+        "overlay_hidden": re.search(r"toolkit-overlay: hidden", log_text) is not None,
+        "overlay_green_box": re.search(r"toolkit-overlay: mode green box", log_text) is not None,
+        "overlay_text_only": re.search(r"toolkit-overlay: mode text only", log_text) is not None,
+        "overlay_f9_page": len(re.findall(rf"toolkit-menu: screen {overlay_id} requested", log_text)) >= 2,
         "debug_overlay_row": re.search(r"toolkit-menu: Debug Overlay: ON", log_text) is not None,
         "overlay_live": (re.search(r"toolkit-overlay: shown", log_text) is not None and
                          re.search(r"toolkit-status: FPS", log_text) is None),

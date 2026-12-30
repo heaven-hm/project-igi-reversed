@@ -409,6 +409,8 @@ static void handle_event(const SDL_Event *e)
         g_mouse.buttons[b] = down ? 0x80 : 0;
         to_game(e->button.x, e->button.y, &g_mouse.x, &g_mouse.y);
         toolkit_menu_pointer_set(g_mouse.x, g_mouse.y);
+        if (b == 0)
+            toolkit_menu_pointer_button_set(down ? 1 : 0);
         static const uint32_t msgs[3][2] = { { 0x0202, 0x0201 }, { 0x0205, 0x0204 }, { 0x0208, 0x0207 } };
         if (b < 3)
             user32_post_message(msgs[b][down], 0, ((uint32_t)g_mouse.y << 16) | ((uint32_t)g_mouse.x & 0xFFFFu));

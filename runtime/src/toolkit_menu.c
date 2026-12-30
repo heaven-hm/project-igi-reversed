@@ -17,6 +17,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 #define TOOLKIT_MENU_ROW_HEIGHT 25
 #define TOOLKIT_MENU_ROW_SPACING 2
@@ -26,6 +27,7 @@
 #define TOOLKIT_MENU_FRAME_WIDTH 360
 #define TOOLKIT_MENU_WIDGET_ID_BASE 2100
 #define TOOLKIT_MENU_SLOW_MOTION_PERCENT 50
+#define TOOLKIT_MENU_WEAPON_MAX 64
 
 static ToolkitMenuScreen toolkit_menu_screens[TOOLKIT_MENU_MAX_SCREENS];
 static int toolkit_menu_screen_count;
@@ -36,13 +38,21 @@ static int toolkit_menu_teleport_valid;
 static int toolkit_menu_teleport_axis_valid[3];
 static int toolkit_menu_weapon_id = 1;
 static int toolkit_menu_weapon_amount = 100;
-static int toolkit_menu_weapon_ids[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+static int toolkit_menu_weapon_ids[TOOLKIT_MENU_WEAPON_MAX] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
+static char toolkit_menu_weapon_names[TOOLKIT_MENU_WEAPON_MAX][TOOLKIT_MENU_LABEL_CHARS];
+static int toolkit_menu_weapon_list_count;
 static double toolkit_menu_frame_rate;
 static int toolkit_menu_overlay_live;
 static int toolkit_menu_overlay_mode_value = 0;
+static int toolkit_menu_fps_limit_value = TOOLKIT_MENU_FPS_DEFAULT;
+static const int toolkit_menu_fps_options[] = { 30, 60, 120, 240 };
+static const int toolkit_menu_fps_option_count =
+    (int)(sizeof(toolkit_menu_fps_options) / sizeof(toolkit_menu_fps_options[0]));
 
 static void (*toolkit_menu_request_handler)(int screen_id);
 static void (*toolkit_menu_leave_handler)(void);
+static void (*toolkit_menu_fps_handler)(int fps);
+static void (*toolkit_menu_reset_handler)(void);
 
 static int toolkit_menu_root_id = TOOLKIT_MENU_SCREEN_ID_MIN;
 static int toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
@@ -91,11 +101,15 @@ void toolkit_menu_reset(void)
     toolkit_menu_teleport_axis_valid[2] = 0;
     toolkit_menu_weapon_id = 1;
     toolkit_menu_weapon_amount = 100;
+    toolkit_menu_weapon_list_count = 0;
+    toolkit_menu_fps_limit_value = TOOLKIT_MENU_FPS_DEFAULT;
     toolkit_menu_frame_rate = 0.0;
     toolkit_menu_overlay_live = 0;
     toolkit_menu_overlay_mode_value = 0;
     toolkit_menu_request_handler = NULL;
     toolkit_menu_leave_handler = NULL;
+    toolkit_menu_fps_handler = NULL;
+    toolkit_menu_reset_handler = NULL;
 }
 
 ToolkitMenuScreen *toolkit_menu_find_screen(int screen_id)
@@ -262,11 +276,17 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled)
     return 1;
 }
 
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) void toolkit_status_message_clear(void) {}
+#endif
+
 void toolkit_menu_overlay_toggle(void)
 {
     toolkit_menu_overlay_live = !toolkit_menu_overlay_live;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: %s",
                    toolkit_menu_overlay_live ? "shown" : "hidden");
+    if (!toolkit_menu_overlay_live)
+        toolkit_status_message_clear();
 }
 
 int toolkit_menu_overlay_active(void)
@@ -359,6 +379,117 @@ void toolkit_menu_set_weapon_ids(const int *ids, int count)
             toolkit_menu_weapon_ids[index] = ids[index];
 }
 
+void toolkit_menu_set_weapon_list(const int *ids, const char *const *names, int count)
+{
+    if (!ids || !names || count <= 0)
+        return;
+    if (count > TOOLKIT_MENU_WEAPON_MAX)
+        count = TOOLKIT_MENU_WEAPON_MAX;
+    int stored = 0;
+    for (int index = 0; index < count; index++) {
+        if (ids[index] <= 0 || !names[index] || !names[index][0])
+            continue;
+        toolkit_menu_weapon_ids[stored] = ids[index];
+        snprintf(toolkit_menu_weapon_names[stored], sizeof(toolkit_menu_weapon_names[stored]),
+                 "%s", names[index]);
+        stored++;
+    }
+    if (stored > 0)
+        toolkit_menu_weapon_list_count = stored;
+}
+
+int toolkit_menu_weapon_count(void)
+{
+    return toolkit_menu_weapon_list_count > 0 ? toolkit_menu_weapon_list_count : 12;
+}
+
+static const char *const toolkit_menu_default_weapon_names[12] = {
+    "Knife", "Glock 17", "MP5 SD", "M16 A2", "Dragunov", "Shotgun",
+    "RPG-7", "Grenade", "Flashbang", "Proximity Mine", "Medipack", "Binoculars"
+};
+
+int toolkit_menu_find_weapon_id(const char *query)
+{
+    if (!query || !*query)
+        return 0;
+    char *end = NULL;
+    long numeric = strtol(query, &end, 10);
+    if (end != query && *end == '\0' && numeric >= 0 && numeric <= 0xFFFF) {
+        int id = (int)numeric;
+        if (toolkit_menu_weapon_list_count <= 0)
+            return id;
+        for (int index = 0; index < toolkit_menu_weapon_list_count; index++)
+            if (toolkit_menu_weapon_ids[index] == id)
+                return id;
+        return 0;
+    }
+    int count = toolkit_menu_weapon_list_count;
+    for (int index = 0; index < count; index++) {
+        const char *name = toolkit_menu_weapon_list_count > 0
+                               ? toolkit_menu_weapon_names[index]
+                               : toolkit_menu_default_weapon_names[index];
+        if (strcasecmp(name, query) == 0)
+            return toolkit_menu_weapon_ids[index];
+    }
+    for (int index = 0; index < count; index++) {
+        const char *name = toolkit_menu_weapon_list_count > 0
+                               ? toolkit_menu_weapon_names[index]
+                               : toolkit_menu_default_weapon_names[index];
+        const char *found = strcasestr(name, query);
+        if (found)
+            return toolkit_menu_weapon_ids[index];
+    }
+    return 0;
+}
+
+int toolkit_menu_fps_limit(void)
+{
+    return toolkit_menu_fps_limit_value;
+}
+
+void toolkit_menu_set_fps_limit(int fps)
+{
+    int selected = toolkit_menu_fps_options[0];
+    for (int index = 0; index < toolkit_menu_fps_option_count; index++) {
+        if (toolkit_menu_fps_options[index] == fps) {
+            selected = fps;
+            break;
+        }
+    }
+    toolkit_menu_fps_limit_value = selected;
+    if (toolkit_menu_fps_handler)
+        toolkit_menu_fps_handler(selected);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: fps limit %d", selected);
+}
+
+int toolkit_menu_step_fps(int direction)
+{
+    int index = 0;
+    for (int option = 0; option < toolkit_menu_fps_option_count; option++) {
+        if (toolkit_menu_fps_options[option] == toolkit_menu_fps_limit_value) {
+            index = option;
+            break;
+        }
+    }
+    index += direction;
+    if (index < 0)
+        index = toolkit_menu_fps_option_count - 1;
+    if (index >= toolkit_menu_fps_option_count)
+        index = 0;
+    toolkit_menu_set_fps_limit(toolkit_menu_fps_options[index]);
+    return toolkit_menu_fps_limit_value;
+}
+
+void toolkit_menu_set_fps_handler(void (*handler)(int fps))
+{
+    toolkit_menu_fps_handler = handler;
+}
+
+void toolkit_menu_set_reset_handler(void (*handler)(void))
+{
+    toolkit_menu_reset_handler = handler;
+}
+
 int toolkit_menu_cycle_slow_motion(void)
 {
     int percent = toolkit_cheat_slow_percent() - TOOLKIT_MENU_SLOW_MOTION_STEP;
@@ -386,6 +517,12 @@ int toolkit_menu_step_slow_motion(int delta)
     return toolkit_menu_set_slow_percent(percent);
 }
 
+int toolkit_menu_teleport_axis_entered(void)
+{
+    return toolkit_menu_teleport_axis_valid[0] || toolkit_menu_teleport_axis_valid[1] ||
+           toolkit_menu_teleport_axis_valid[2];
+}
+
 int toolkit_menu_selected_weapon_id(void)
 {
     return toolkit_menu_weapon_id;
@@ -401,8 +538,16 @@ void toolkit_menu_reset_mods(void)
     toolkit_cheats_reset();
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
-    toolkit_menu_weapon_id = 1;
+    toolkit_menu_teleport_axis_valid[0] = 0;
+    toolkit_menu_teleport_axis_valid[1] = 0;
+    toolkit_menu_teleport_axis_valid[2] = 0;
+    toolkit_menu_weapon_id = toolkit_menu_weapon_list_count > 0 ? toolkit_menu_weapon_ids[0] : 1;
     toolkit_menu_weapon_amount = 100;
+    toolkit_menu_fps_limit_value = TOOLKIT_MENU_FPS_DEFAULT;
+    if (toolkit_menu_fps_handler)
+        toolkit_menu_fps_handler(toolkit_menu_fps_limit_value);
+    if (toolkit_menu_reset_handler)
+        toolkit_menu_reset_handler();
 }
 
 static void toolkit_menu_report_action(int action_id, int result)
@@ -421,6 +566,10 @@ static void toolkit_menu_report_action(int action_id, int result)
     case TOOLKIT_MENU_ACTION_SLOW_DOWN:
     case TOOLKIT_MENU_ACTION_SLOW_UP:
         snprintf(feedback, sizeof(feedback), "Slow Motion: %d%%", toolkit_cheat_slow_percent());
+        break;
+    case TOOLKIT_MENU_ACTION_FPS_DOWN:
+    case TOOLKIT_MENU_ACTION_FPS_UP:
+        snprintf(feedback, sizeof(feedback), "FPS Limit: %d", toolkit_menu_fps_limit_value);
         break;
     case TOOLKIT_MENU_ACTION_RESET:
         snprintf(feedback, sizeof(feedback), "Reset All: %s",
@@ -447,11 +596,21 @@ static void toolkit_menu_report_action(int action_id, int result)
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: %s", feedback);
 }
 
+/* The live bridge supplies the InputBox reader; pure-model harnesses use this
+ * empty default. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) void toolkit_menu_refresh_teleport_inputs(void) {}
+#else
+void toolkit_menu_refresh_teleport_inputs(void) {}
+#endif
+
 int toolkit_menu_run_action(int action_id)
 {
     switch (action_id) {
     case TOOLKIT_MENU_ACTION_TELEPORT: {
         int result = 0;
+        if (!toolkit_menu_teleport_valid)
+            toolkit_menu_refresh_teleport_inputs();
         if (toolkit_menu_teleport_valid) {
             toolkit_cheat_teleport(toolkit_menu_teleport_x, toolkit_menu_teleport_y,
                                    toolkit_menu_teleport_z);
@@ -475,6 +634,11 @@ int toolkit_menu_run_action(int action_id)
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_UP:
         toolkit_menu_step_slow_motion(TOOLKIT_MENU_SLOW_STEP);
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
+    case TOOLKIT_MENU_ACTION_FPS_DOWN:
+    case TOOLKIT_MENU_ACTION_FPS_UP:
+        toolkit_menu_step_fps(action_id == TOOLKIT_MENU_ACTION_FPS_DOWN ? -1 : 1);
         toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_RESET:
@@ -533,6 +697,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Magz", TOOLKIT_MENU_TOGGLE_MAGZ);
         toolkit_menu_add_toggle(root, "Anaconda Ammo", TOOLKIT_MENU_TOGGLE_ANACONDA);
         toolkit_menu_add_strip(root, "Slow Motion", TOOLKIT_MENU_STRIP_SLOW);
+        toolkit_menu_add_strip(root, "FPS Limit", TOOLKIT_MENU_STRIP_FPS);
         toolkit_menu_add_action(root, "Teleport", TOOLKIT_MENU_ACTION_TELEPORT);
         toolkit_menu_add_input(root, "Teleport X", TOOLKIT_MENU_INPUT_TELEPORT_X);
         toolkit_menu_add_input(root, "Teleport Y", TOOLKIT_MENU_INPUT_TELEPORT_Y);
@@ -594,13 +759,13 @@ int toolkit_menu_fill_list(int list_id, void (*add_item)(void *context, const ch
         return count;
     }
     if (list_id == TOOLKIT_MENU_LIST_WEAPONS) {
-        static const char *const weapons[] = {
-            "Knife", "Glock 17", "MP5 SD", "M16 A2", "Dragunov", "Shotgun",
-            "RPG-7", "Grenade", "Flashbang", "Proximity Mine", "Medipack", "Binoculars"
-        };
-        int count = (int)(sizeof(weapons) / sizeof(weapons[0]));
-        for (int index = 0; index < count; index++)
-            add_item(context, weapons[index], toolkit_menu_weapon_ids[index]);
+        int count = toolkit_menu_weapon_list_count > 0 ? toolkit_menu_weapon_list_count : 12;
+        for (int index = 0; index < count; index++) {
+            const char *name = toolkit_menu_weapon_list_count > 0
+                                   ? toolkit_menu_weapon_names[index]
+                                   : toolkit_menu_default_weapon_names[index];
+            add_item(context, name, toolkit_menu_weapon_ids[index]);
+        }
         return count;
     }
     return 0;
