@@ -1318,8 +1318,11 @@ static int toolkit_menu_pick_screen_ids(void)
         chosen[filled++] = id;
     }
     if (chosen[0] && filled == TOOLKIT_MENU_SCREEN_SLOTS) {
-        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
+        /* Move the experimental page off its default id first: a picked root id
+         * can equal that default (e.g. 3003 when 3000..3002 are occupied), and
+         * assigning it would make find_screen() match the experimental page. */
         toolkit_menu_set_experimental_screen_id(chosen[3]);
+        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
 #if defined(IGI_MODS_ADVANCED)
         toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
 #endif
