@@ -160,8 +160,6 @@ int toolkit_menu_set_teleport_text(const char *text);
 /* One teleport axis (0 = X, 1 = Y, 2 = Z) from its InputBox row. */
 int toolkit_menu_set_teleport_axis_text(int axis, const char *text);
 void toolkit_menu_set_weapon_grant(int weapon_id, int amount);
-/* Replace the weapon list ids with the game's resolved WEAPON_ID constants. */
-void toolkit_menu_set_weapon_ids(const int *ids, int count);
 /* Step the Slow Motion row through 100 -> 75 -> 50 -> 25 -> 100. Returns the
  * percentage now stored in the toolkit gate (read by igi_slow_ms). */
 int toolkit_menu_cycle_slow_motion(void);

@@ -122,6 +122,30 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
     return 0x77u;
 }
 
+static int fixture_weapon_count(void)
+{
+    return 2;
+}
+
+static int fixture_weapon_entry(int index, int *weapon_id, char *name, int name_size)
+{
+    if (index == 0) {
+        *weapon_id = 5;
+        snprintf(name, (size_t)name_size, "%s", "Glock 17");
+        return 1;
+    }
+    if (index == 1) {
+        *weapon_id = 12;
+        snprintf(name, (size_t)name_size, "%s", "AK47");
+        return 1;
+    }
+    return 0;
+}
+
+static const ToolkitWeaponCatalog fixture_weapon_catalog = {
+    fixture_weapon_count, fixture_weapon_entry
+};
+
 static int failures;
 
 static void check(int condition, const char *what)
@@ -229,6 +253,7 @@ int main(void)
           "no second take without arming");
 
     /* Console command drives the cheat. */
+    toolkit_weapon_set_catalog(&fixture_weapon_catalog);
     toolkit_cheats_reset();
     toolkit_console_reset();
     g_rt_config.toolkit_enabled = 1;

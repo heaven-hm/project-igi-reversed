@@ -182,6 +182,10 @@ uint32_t src_symbol_address(const char *function_name)
         return 0x00416D50u;
     if (strcmp(function_name, "Game_SetPaused") == 0)
         return 0x00416D60u;
+    if (strcmp(function_name, "WeaponType_GetCount") == 0)
+        return 0x00413BB0u;
+    if (strcmp(function_name, "WeaponType_Get") == 0)
+        return 0x00413B90u;
     return 0;
 }
 
@@ -276,9 +280,27 @@ static uint32_t script_args_int_value(uint32_t script_args, int index)
 
 static uintptr_t next_task_address = 0x00330000u;
 
+static const char *const fixture_weapon_names[] = {
+    "Knife", "Glock 17", "Mp5 SD3", "M16 A2", "Dragunov", "Spas 12", "LAW 80",
+    "Hand Grenade", "FlashBang", "Proximitymine", "Medipack", "Binoculars",
+    "AK47", "APC", "Colt Anaconda", "Desert Eagle", "Jackhammer", "M2HB",
+    "MIL", "Minimi", "Sentry Gun", "T80", "Uzi", "Uzi x 2"
+};
+#define FIXTURE_WEAPON_RECORD_BASE 0x00500000u
+#define FIXTURE_WEAPON_RECORD_STRIDE 0x400u
+#define FIXTURE_WEAPON_NAME_OFFSET 0x110u
+
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
-    (void)context; (void)argument_count; (void)arguments;
+    (void)context;
+    if (address == 0x00413BB0u)
+        return 24u;
+    if (address == 0x00413B90u && argument_count == 1 && arguments) {
+        if ((int)arguments[0] < 0 || (int)arguments[0] >= 24)
+            return 0u;
+        return FIXTURE_WEAPON_RECORD_BASE +
+               (uint32_t)arguments[0] * FIXTURE_WEAPON_RECORD_STRIDE;
+    }
     if (address == 0x004013B0u) {   /* Task_NewHead */
         task_new_calls++;
         next_task_address += 0x1000u;
@@ -401,14 +423,16 @@ static uint32_t invoke_script_fn(GuestFn fn, uint32_t script_args)
 }
 
 static int collected_count;
-static char collected_lines[16][64];
+static char collected_lines[32][64];
+static int collected_ids[32];
 
 static void collect_line(void *context, const char *label, int id)
 {
     (void)context;
-    (void)id;
-    if (collected_count < 16)
+    if (collected_count < 32) {
+        collected_ids[collected_count] = id;
         snprintf(collected_lines[collected_count++], sizeof(collected_lines[0]), "%s", label);
+    }
 }
 
 int main(int argc, char **argv)
@@ -420,6 +444,13 @@ int main(int argc, char **argv)
     if (!g_mem)
         return 2;
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", argv[1]);
+    for (int index = 0; index < 24; index++) {
+        uint32_t record = FIXTURE_WEAPON_RECORD_BASE +
+                          (uint32_t)index * FIXTURE_WEAPON_RECORD_STRIDE;
+        WR32(record, (uint32_t)(index + 1));
+        snprintf((char *)(g_mem + record + FIXTURE_WEAPON_NAME_OFFSET), 64, "%s",
+                 fixture_weapon_names[index]);
+    }
 
     g_rt_config.toolkit_enabled = 1;
     g_rt_config.toolkit_overlay = 1;
@@ -694,8 +725,16 @@ int main(int argc, char **argv)
 
     collected_count = 0;
     int weapon_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_WEAPONS, collect_line, NULL);
-    check(weapon_rows >= 8 && strstr(collected_lines[0], "Knife") != NULL,
-          "the weapon list offers selectable weapons");
+    check(weapon_rows == toolkit_weapon_count() && weapon_rows == 24,
+          "the weapon list offers all 24 real weapons");
+    check(strcmp(collected_lines[0], "Knife") == 0 &&
+              strstr(collected_lines[12], "AK47") != NULL,
+          "the weapon list names match the real weapon set");
+    check(collected_ids[0] == 1 && collected_ids[12] == 13,
+          "each weapon row carries its resolved WEAPON_ID");
+    int ak47_id = 0;
+    check(toolkit_weapon_lookup("ak47", &ak47_id) == 1 && ak47_id == collected_ids[12],
+          "the menu list and the name lookup resolve the same weapon id");
     toolkit_menu_set_weapon_grant(5, 42);
     check(toolkit_menu_selected_weapon_id() == 5 && toolkit_menu_selected_weapon_amount() == 42,
           "the weapon selection and ammo amount are retained by the model");

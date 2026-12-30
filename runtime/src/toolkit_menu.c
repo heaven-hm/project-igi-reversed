@@ -36,7 +36,6 @@ static int toolkit_menu_teleport_valid;
 static int toolkit_menu_teleport_axis_valid[3];
 static int toolkit_menu_weapon_id = 1;
 static int toolkit_menu_weapon_amount = 100;
-static int toolkit_menu_weapon_ids[12] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12 };
 static double toolkit_menu_frame_rate;
 static int toolkit_menu_overlay_live;
 static int toolkit_menu_overlay_mode_value = 0;
@@ -348,17 +347,6 @@ void toolkit_menu_set_weapon_grant(int weapon_id, int amount)
     toolkit_menu_weapon_amount = amount > 0 ? amount : 1;
 }
 
-void toolkit_menu_set_weapon_ids(const int *ids, int count)
-{
-    if (!ids || count <= 0)
-        return;
-    if (count > 12)
-        count = 12;
-    for (int index = 0; index < count; index++)
-        if (ids[index] > 0)
-            toolkit_menu_weapon_ids[index] = ids[index];
-}
-
 int toolkit_menu_cycle_slow_motion(void)
 {
     int percent = toolkit_cheat_slow_percent() - TOOLKIT_MENU_SLOW_MOTION_STEP;
@@ -594,14 +582,18 @@ int toolkit_menu_fill_list(int list_id, void (*add_item)(void *context, const ch
         return count;
     }
     if (list_id == TOOLKIT_MENU_LIST_WEAPONS) {
-        static const char *const weapons[] = {
-            "Knife", "Glock 17", "MP5 SD", "M16 A2", "Dragunov", "Shotgun",
-            "RPG-7", "Grenade", "Flashbang", "Proximity Mine", "Medipack", "Binoculars"
-        };
-        int count = (int)(sizeof(weapons) / sizeof(weapons[0]));
-        for (int index = 0; index < count; index++)
-            add_item(context, weapons[index], toolkit_menu_weapon_ids[index]);
-        return count;
+        int count = toolkit_weapon_count();
+        int added = 0;
+        for (int index = 0; index < count; index++) {
+            int weapon_id = 0;
+            char weapon_name[64];
+            if (!toolkit_weapon_entry(index, &weapon_id, weapon_name, (int)sizeof(weapon_name)) ||
+                weapon_id <= 0 || !weapon_name[0])
+                continue;
+            add_item(context, weapon_name, weapon_id);
+            added++;
+        }
+        return added;
     }
     return 0;
 }

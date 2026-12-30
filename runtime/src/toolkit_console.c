@@ -172,8 +172,9 @@ static void toolkit_console_help(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
                    "magz on|off | anaconda on|off | slow <percent> | reset | status | "
-                   "teleport <x> <y> <z> | weapon <id> [amount] | "
-                   "warn <text> | error <text> | spawn (stub) | help");
+                   "teleport <x> <y> <z> | add weapon <name> [amount] | "
+                   "weapon <name|id> [amount] | warn <text> | error <text> | "
+                   "spawn (stub) | help");
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -308,6 +309,74 @@ static int toolkit_console_state(void)
     return 0;
 }
 
+static void toolkit_console_join_tokens(char *const *tokens, int first, int last,
+                                        char *out, size_t size)
+{
+    if (!out || size == 0)
+        return;
+    size_t used = 0;
+    out[0] = '\0';
+    for (int index = first; index <= last; index++) {
+        size_t length = strlen(tokens[index]);
+        if (used && used + 1 < size)
+            out[used++] = ' ';
+        if (used + length < size) {
+            memcpy(out + used, tokens[index], length);
+            used += length;
+        }
+        out[used] = '\0';
+    }
+}
+
+static int toolkit_console_weapon_command(int token_count, char *const *tokens, int first_token)
+{
+    if (token_count <= first_token) {
+        toolkit_console_note(RT_LOG_WARN,
+                             "toolkit-console: weapon needs a weapon name/id and an optional amount");
+        return -1;
+    }
+    char weapon_name[128];
+    toolkit_console_join_tokens(tokens, first_token, token_count - 1, weapon_name,
+                                sizeof(weapon_name));
+    int weapon_id = 0;
+    int64_t amount = 100;
+    if (!toolkit_weapon_lookup(weapon_name, &weapon_id)) {
+        if (token_count == first_token + 1) {
+            if (toolkit_weapon_count() > 0) {
+                toolkit_console_note(RT_LOG_WARN,
+                                     "toolkit-console: weapon: unknown weapon '%s'", weapon_name);
+                return -1;
+            }
+        } else {
+            const char *amount_text = tokens[token_count - 1];
+            if (!toolkit_parse_value(amount_text, &amount) || amount <= 0 || amount > 100000) {
+                toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'",
+                                     amount_text);
+                return -1;
+            }
+            toolkit_console_join_tokens(tokens, first_token, token_count - 2, weapon_name,
+                                        sizeof(weapon_name));
+            if (!toolkit_weapon_lookup(weapon_name, &weapon_id) && toolkit_weapon_count() > 0) {
+                toolkit_console_note(RT_LOG_WARN,
+                                     "toolkit-console: weapon: unknown weapon '%s'", weapon_name);
+                return -1;
+            }
+        }
+    }
+    if (!toolkit_cheat_weapon_by_name(weapon_name, (int)amount)) {
+        toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: unknown weapon '%s'",
+                             weapon_name);
+        return -1;
+    }
+    if (toolkit_weapon_lookup(weapon_name, &weapon_id))
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %s (id %d) (+%d) armed",
+                             weapon_name, weapon_id, (int)amount);
+    else
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %s (+%d) armed",
+                             weapon_name, (int)amount);
+    return 0;
+}
+
 static int toolkit_console_toggle_mod(int token_count, char **tokens, const char *name,
                                       int (*setter)(int), int (*getter)(void))
 {
@@ -357,9 +426,9 @@ int toolkit_console_execute(const char *line)
     if (!*cursor || *cursor == '#' || *cursor == ';')
         return 0;
 
-    char *tokens[6];
+    char *tokens[10];
     int token_count = 0;
-    while (*cursor && token_count < 6) {
+    while (*cursor && token_count < 10) {
         tokens[token_count++] = cursor;
         while (*cursor && !isspace((unsigned char)*cursor))
             cursor++;
@@ -473,26 +542,21 @@ int toolkit_console_execute(const char *line)
                        coordinates[0], coordinates[1], coordinates[2]);
         return result;
     }
-    if (toolkit_console_ieq(command, "weapon")) {
-        if (token_count < 2 || token_count > 3) {
+    if (toolkit_console_ieq(command, "add")) {
+        if (token_count < 2 || !toolkit_console_ieq(tokens[1], "weapon")) {
             toolkit_console_note(RT_LOG_WARN,
-                           "toolkit-console: weapon needs an ammo/weapon id and an optional amount");
+                           "toolkit-console: add only supports: add weapon <name> [amount]");
             return -1;
         }
-        int64_t weapon_id = 0, amount = 1;
-        if (!toolkit_parse_value(tokens[1], &weapon_id) || weapon_id < 0 || weapon_id > 0xFFFF) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad id '%s'", tokens[1]);
+        if (token_count < 3) {
+            toolkit_console_note(RT_LOG_WARN,
+                           "toolkit-console: add weapon needs a weapon name and an optional amount");
             return -1;
         }
-        if (token_count == 3 && (!toolkit_parse_value(tokens[2], &amount) || amount <= 0 || amount > 100000)) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'", tokens[2]);
-            return -1;
-        }
-        int result = toolkit_cheat_weapon((int)weapon_id, (int)amount);
-        toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %d (+%d) armed",
-                       (int)weapon_id, (int)amount);
-        return result;
+        return toolkit_console_weapon_command(token_count, tokens, 2);
     }
+    if (toolkit_console_ieq(command, "weapon"))
+        return toolkit_console_weapon_command(token_count, tokens, 1);
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;
 }

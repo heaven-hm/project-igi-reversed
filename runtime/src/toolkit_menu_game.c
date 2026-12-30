@@ -1568,41 +1568,6 @@ static int toolkit_menu_valid_list_box(uint32_t list_box)
     return 1;
 }
 
-static void toolkit_menu_resolve_weapon_ids(void)
-{
-    static const char *const names[12] = {
-        "WEAPON_ID_KNIFE", "WEAPON_ID_GLOCK", "WEAPON_ID_MP5SD", "WEAPON_ID_M16A2",
-        "WEAPON_ID_DRAGUNOV", "WEAPON_ID_SPAS12", "WEAPON_ID_RPG18", "WEAPON_ID_GRENADE",
-        "WEAPON_ID_FLASHBANG", "WEAPON_ID_PROXIMITYMINE", "WEAPON_ID_MEDIPACK",
-        "WEAPON_ID_BINOCULARS"
-    };
-    static int logged;
-    if (!src_symbol_address("Script_EvalConst"))
-        return;
-    int ids[12];
-    int resolved = 0;
-    for (int index = 0; index < 12; index++) {
-        uint32_t text = scratch_strdup_permanent(names[index]);
-        uint32_t arguments[1] = { text };
-        ids[index] = (int)toolkit_menu_call_symbol("Script_EvalConst", 1, arguments);
-        if (ids[index] > 0)
-            resolved++;
-        else
-            ids[index] = 0;
-    }
-    if (resolved > 0) {
-        toolkit_menu_set_weapon_ids(ids, 12);
-        if (!toolkit_menu_selected_weapon_id() || toolkit_menu_selected_weapon_id() == 1)
-            toolkit_menu_set_weapon_grant(ids[0], toolkit_menu_selected_weapon_amount());
-    }
-    if (!logged && resolved > 0) {
-        logged = 1;
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-menu: weapon ids resolved %d knife=%d glock=%d m16=%d",
-                       resolved, ids[0], ids[1], ids[3]);
-    }
-}
-
 static void toolkit_menu_refresh_lists(int screen_id, int include_static)
 {
     ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
@@ -1613,8 +1578,6 @@ static void toolkit_menu_refresh_lists(int screen_id, int include_static)
             continue;
         if (!include_static && screen->rows[index].identifier == TOOLKIT_MENU_LIST_WEAPONS)
             continue;
-        if (screen->rows[index].identifier == TOOLKIT_MENU_LIST_WEAPONS)
-            toolkit_menu_resolve_weapon_ids();
         uint32_t list_box = toolkit_menu_task_by_id(screen->rows[index].widget_id);
         if (!toolkit_menu_valid_list_box(list_box))
             continue;
@@ -1669,8 +1632,45 @@ static void toolkit_menu_request_leave(void)
     toolkit_menu_pending_close = 1;
 }
 
+#define TOOLKIT_MENU_WEAPON_NAME_OFFSET 0x110u
+#define TOOLKIT_MENU_WEAPON_NAME_CHARS 64
+
+static int toolkit_menu_weapon_type_count(void)
+{
+    if (!src_symbol_address("WeaponType_GetCount"))
+        return 0;
+    return (int)toolkit_menu_call_symbol("WeaponType_GetCount", 0, NULL);
+}
+
+static int toolkit_menu_weapon_type_entry(int index, int *weapon_id, char *name, int name_size)
+{
+    if (!weapon_id || !name || name_size <= 0)
+        return 0;
+    if (!src_symbol_address("WeaponType_Get"))
+        return 0;
+    uint32_t arguments[1] = { (uint32_t)index };
+    uint32_t record = toolkit_menu_call_symbol("WeaponType_Get", 1, arguments);
+    if (!record)
+        return 0;
+    uint32_t resolved_id = 0;
+    if (!Guest_MemoryReadU32(record, &resolved_id) || resolved_id == 0)
+        return 0;
+    if (!Guest_MemoryReadString(record + TOOLKIT_MENU_WEAPON_NAME_OFFSET, name,
+                                (size_t)name_size) ||
+        !name[0])
+        return 0;
+    *weapon_id = (int)resolved_id;
+    return 1;
+}
+
+static const ToolkitWeaponCatalog toolkit_menu_weapon_catalog = {
+    toolkit_menu_weapon_type_count,
+    toolkit_menu_weapon_type_entry
+};
+
 void toolkit_menu_init(void)
 {
+    toolkit_weapon_set_catalog(&toolkit_menu_weapon_catalog);
     toolkit_menu_reset();
     toolkit_menu_define_default_pages();
     toolkit_menu_set_request_handler(toolkit_menu_request_page);
