@@ -804,6 +804,18 @@ int main(int argc, char **argv)
 """
 
 
+def test_console_enter_keeps_input_text() -> None:
+    source = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
+    submit = source[source.index("static void toolkit_menu_submit_console_input"):]
+    submit = submit[:submit.index("\n}\n")]
+    assert "Guest_TaskNameClear" not in submit
+    assert "toolkit_menu_input_clear" not in submit
+    focus = source[source.index("static void toolkit_menu_focus_console_input"):]
+    focus = focus[:focus.index("\n}\n")]
+    assert "toolkit_menu_input_clear" not in focus
+    assert "toolkit_menu_focus_input_task" in focus
+
+
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")
 def test_toolkit_menu_model_and_bridge(tmp_path: Path) -> None:
     source = tmp_path / "toolkit_menu_harness.c"

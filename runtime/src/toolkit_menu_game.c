@@ -480,8 +480,8 @@ static void toolkit_menu_focus_input(int screen_id, int input_id)
  * place the caret at the end of the text. */
 static void toolkit_menu_focus_console_input(void)
 {
-    toolkit_menu_input_clear(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
-    toolkit_menu_focus_input(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
+    toolkit_menu_focus_input_task(toolkit_menu_input_task(
+        toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE));
 }
 
 static void toolkit_menu_script_focus_input(Ctx *context)
@@ -507,8 +507,6 @@ static void toolkit_menu_submit_console_input(void)
         !line[0])
         return;
     toolkit_console_submit_line(line);
-    Guest_TaskNameClear(task);
-    Guest_MemoryWriteU32(task + 0x1a0u, 0u);
     toolkit_menu_focus_console_input();
 }
 
@@ -527,7 +525,6 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     int result = 0;
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
-        toolkit_menu_input_clear(toolkit_menu_console_screen_id(), TOOLKIT_MENU_INPUT_CONSOLE);
         toolkit_menu_focus_console_input();
         toolkit_menu_refresh_widget = 0;
     } else if (input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X &&
@@ -2101,6 +2098,22 @@ static void toolkit_menu_apply_layout(int screen_id)
  * calls the fragile status-list clear path. */
 static uint32_t toolkit_overlay_shown_at;
 static int toolkit_overlay_shown_on;
+static uint32_t toolkit_overlay_tasks[TOOLKIT_OVERLAY_LINES];
+static int toolkit_overlay_task_count;
+
+static void toolkit_overlay_release_tasks(void)
+{
+    if (toolkit_overlay_task_count <= 0)
+        return;
+    toolkit_status_message_clear();
+    for (int index = 0; index < toolkit_overlay_task_count; index++) {
+        uint32_t task = toolkit_overlay_tasks[index];
+        if (task)
+            toolkit_menu_call_symbol("Task_Delete", 1, &task);
+        toolkit_overlay_tasks[index] = 0u;
+    }
+    toolkit_overlay_task_count = 0;
+}
 
 static void toolkit_menu_dispatch_pointer_click(int screen_id)
 {
@@ -2158,6 +2171,7 @@ static void toolkit_overlay_service(void)
     if (!toolkit_enabled() || !Guest_MemoryAvailable())
         return;
     if (!toolkit_menu_overlay_active()) {
+        toolkit_overlay_release_tasks();
         toolkit_overlay_shown_on = 0;
         return;
     }
@@ -2178,7 +2192,7 @@ static void toolkit_overlay_service(void)
     int count = toolkit_overlay_render((double)Flow_GetFps(), lines);
     if (count <= 0)
         return;
-    toolkit_status_message_clear();
+    toolkit_overlay_release_tasks();
     static uint32_t work;
     static uint32_t empty;
     if (!work) {
@@ -2204,11 +2218,15 @@ static void toolkit_overlay_service(void)
         if (task) {
             uint8_t plain_text = toolkit_menu_overlay_mode() ? 0u : 1u;
             Guest_MemoryWriteU8(task + 0x1c6u, plain_text);
+            Guest_MemoryWriteU8(task + 0x1c5u, 0u);
             Guest_MemoryWriteU32(task + 0x1d8u, 0x41600000u);
+            if (toolkit_overlay_task_count < TOOLKIT_OVERLAY_LINES)
+                toolkit_overlay_tasks[toolkit_overlay_task_count++] = task;
         }
     }
     toolkit_overlay_shown_at = now;
     toolkit_overlay_shown_on = 1;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: published %d lines", count);
 }
 
 void toolkit_menu_tick(void)

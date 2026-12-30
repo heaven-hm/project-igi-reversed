@@ -41,9 +41,9 @@ FULL_LOG = """\
 [ 24.210] toolkit-cheat: teleport applied at 12.50 -3.00 7.25
 [ 24.220] toolkit-menu: Teleport: target armed
 [ 24.300] toolkit-menu: weapon selected 2
-[ 24.400] toolkit-menu: weapon ammo 250
-[ 24.600] toolkit-cheat: weapon 2 (+250) armed
-[ 24.610] toolkit-cheat: weapon 2 (+250) equipped
+[ 24.400] toolkit-menu: weapon ammo 99
+[ 24.600] toolkit-cheat: weapon 2 (+99) armed
+[ 24.610] toolkit-cheat: weapon 2 (+99) equipped
 [ 24.620] toolkit-menu: Add Weapon: armed
 [ 24.900] toolkit-menu: Reset All: every mod returned to stock
 [ 25.400] toolkit-overlay: shown
@@ -61,6 +61,9 @@ FULL_LOG = """\
 [ 26.400] toolkit-capture: wrote captures/toolkit_000200.png (1280x720)
 [ 26.500] toolkit-menu: screen 2039 requested
 [ 26.900] toolkit-console: status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0
+[ 26.950] toolkit-console: fps 60
+[ 27.000] toolkit-console: debug on
+[ 27.050] toolkit-console: debug off
 [ 27.200] toolkit-menu: Resume
 [ 27.201] toolkit-menu: closed
 [ 27.900] toolkit-menu: screen 2000 requested
@@ -102,7 +105,7 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
                    "fps limit 60",
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
-                   "weapon 2 (+250) armed", "weapon 2 (+250) equipped",
+                   "weapon 2 (+99) armed", "weapon 2 (+99) equipped",
                    "status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
                    "toolkit-overlay: hidden",
@@ -147,6 +150,10 @@ def test_walk_plan_navigates_rows_and_types_the_console_command() -> None:
     assert any(":text=7.25" in token for token in tokens)
     assert sum(":text=status" in token for token in tokens) == 2
     assert sum(":text=frobnicate" in token for token in tokens) == 1
+    assert sum(":text=fps 60" in token for token in tokens) == 1
+    assert sum(":text=debug on" in token for token in tokens) == 1
+    assert sum(":text=debug off" in token for token in tokens) == 1
+    assert sum(":text=99" in token for token in tokens) == 1
     assert sum(token.endswith(":key+CB") for token in tokens) >= 10  # Slow Motion strip Left
     assert sum(token.endswith(":key+CD") for token in tokens) >= 4  # Right/Left on toggles
     assert script.startswith("20000:")
