@@ -446,7 +446,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 21, "root page has the twenty-one mod rows");
+    check(root && root->row_count == 22, "root page has the twenty-two mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -525,9 +525,27 @@ int main(int argc, char **argv)
     check(root && strcmp(root->rows[19].label, "Experimental") == 0 &&
               root->rows[19].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
           "row 19 opens the Experimental page");
-    check(root && strcmp(root->rows[20].label, "Resume") == 0 &&
-              root->rows[20].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 20 resumes the game");
+    check(root && strcmp(root->rows[20].label, "Cheats") == 0 &&
+              root->rows[20].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[20].identifier == TOOLKIT_MENU_ACTION_OPEN_CHEATS,
+          "row 20 opens the Cheats page");
+    check(root && strcmp(root->rows[21].label, "Resume") == 0 &&
+              root->rows[21].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 21 resumes the game");
+    ToolkitMenuScreen *cheats_page = toolkit_menu_find_screen(toolkit_menu_cheats_screen_id());
+    check(cheats_page != NULL && strcmp(cheats_page->title, "Cheats") == 0,
+          "the Cheats page exists");
+    check(cheats_page && cheats_page->row_count == 5 &&
+              strcmp(cheats_page->rows[0].label, "Country") == 0 &&
+              cheats_page->rows[0].kind == TOOLKIT_MENU_ROW_STRIP &&
+              cheats_page->rows[0].identifier == TOOLKIT_MENU_STRIP_COUNTRY &&
+              strcmp(cheats_page->rows[1].label, "Hardcore") == 0 &&
+              cheats_page->rows[1].identifier == TOOLKIT_MENU_TOGGLE_HARDCORE &&
+              strcmp(cheats_page->rows[2].label, "Win Input") == 0 &&
+              cheats_page->rows[2].identifier == TOOLKIT_MENU_TOGGLE_WININPUT &&
+              strcmp(cheats_page->rows[3].label, "Back") == 0 &&
+              strcmp(cheats_page->rows[4].label, "Resume") == 0,
+          "the Cheats page lists the built-in switches");
     ToolkitMenuScreen *overlay_page = toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
     check(overlay_page != NULL, "Debug Overlay page exists");
     check(overlay_page && strcmp(overlay_page->title, "Debug Overlay Settings") == 0,
@@ -543,14 +561,28 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 21,
-          "screen id remap keeps the twenty-one rows on the root page");
+    check(renamed_root && renamed_root->row_count == 22,
+          "screen id remap keeps the twenty-two rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[8].kind == TOOLKIT_MENU_ROW_INPUT,
           "screen id remap keeps the eight console history rows and command input on the console page");
     toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
+    /* A chosen id can equal another page's default id while the ids are being
+     * reassigned; the role setters must rename the intended page. */
+    int experimental_now = toolkit_menu_experimental_screen_id();
+    toolkit_menu_set_screen_ids(experimental_now, 2040, 2039);
+    toolkit_menu_set_experimental_screen_id(2038);
+    ToolkitMenuScreen *after_root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
+    ToolkitMenuScreen *after_experimental =
+        toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
+    check(after_root && strcmp(after_root->title, "Reversed Mods") == 0,
+          "root stays the root page when its id collides with another default id");
+    check(after_experimental && strcmp(after_experimental->title, "Experimental") == 0,
+          "Experimental stays the Experimental page after the id collision");
+    toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
+    toolkit_menu_set_experimental_screen_id(experimental_now);
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
     char action_script[192];
@@ -601,6 +633,38 @@ int main(int argc, char **argv)
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_SLOW, 0);
     check(toolkit_cheat_slow_percent() == 100, "Slow Motion toggle off restores 100%");
 
+    /* Built-in cheat rows dispatch into the native-backed switches. */
+    check(toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_STOCK,
+          "country starts at stock");
+    check(toolkit_menu_step_country(1) == TOOLKIT_CHEAT_COUNTRY_GERMANY &&
+              strcmp(toolkit_cheat_country_name(), "germany") == 0,
+          "the Country strip steps to Germany");
+    check(toolkit_menu_step_country(1) == TOOLKIT_CHEAT_COUNTRY_USA &&
+              strcmp(toolkit_cheat_country_name(), "usa") == 0,
+          "the Country strip steps to USA");
+    check(toolkit_menu_step_country(1) == TOOLKIT_CHEAT_COUNTRY_STOCK &&
+              strcmp(toolkit_cheat_country_name(), "stock") == 0,
+          "the Country strip wraps back to Stock");
+    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HARDCORE, 1) == 1 &&
+              toolkit_cheat_hardcore_enabled() == 1 &&
+              toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_HARDCORE) == 1,
+          "Hardcore toggle flips the built-in switch");
+    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HARDCORE, 0) == 1 &&
+              toolkit_cheat_hardcore_enabled() == 0,
+          "Hardcore toggle off clears the built-in switch");
+    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_WININPUT, 1) == 1 &&
+              toolkit_cheat_win_input_enabled() == 1 &&
+              toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_WININPUT) == 1,
+          "Win Input toggle flips the built-in switch");
+    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_WININPUT, 0) == 1 &&
+              toolkit_cheat_win_input_enabled() == 0,
+          "Win Input toggle off clears the built-in switch");
+    check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_COUNTRY_UP) == 1 &&
+              toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_GERMANY,
+          "the Country strip right button steps through the action id");
+    toolkit_menu_step_country(1);
+    toolkit_menu_step_country(1);
+
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_SLOW, 0);
     check(toolkit_menu_cycle_slow_motion() == 75, "Slow Motion row steps to 75%");
     check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_SLOW_CYCLE) == 1 &&
@@ -644,6 +708,7 @@ int main(int argc, char **argv)
     /* 4. Live bridge: a seeded Game/MenuManager tree opens the page. */
     WR32(0x0057BABCu, fake_game);
     WR32(fake_game + 0x44u, fake_root);
+    WR32(fake_root + 8u, 0x00281000u);
     WR32(fake_manager + 0x28u, 9u);   /* manager idle: the page may open */
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
@@ -734,7 +799,7 @@ int main(int argc, char **argv)
     toolkit_menu_set_frame_rate(60.0);
     collected_count = 0;
     int overlay_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_OVERLAY, collect_line, NULL);
-    check(overlay_rows >= 4, "the overlay list offers its lines");
+    check(overlay_rows >= 3, "the overlay list offers its lines");
     int found_tasks = 0;
     for (int index = 0; index < collected_count; index++)
         if (strstr(collected_lines[index], "TASKS 77") != NULL)

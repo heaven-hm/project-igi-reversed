@@ -103,8 +103,71 @@ uint32_t scratch_strdup_permanent(const char *text)
 
 uint32_t src_symbol_address(const char *function_name)
 {
-    (void)function_name;
+    if (strcmp(function_name, "AppContext_GetCountry") == 0)
+        return 0x0048F2F0u;
+    if (strcmp(function_name, "AppContext_IsGerman") == 0)
+        return 0x0048F2C0u;
+    if (strcmp(function_name, "AppContext_GetWinInput") == 0)
+        return 0x0048F270u;
+    if (strcmp(function_name, "AppContext_SetCountry") == 0)
+        return 0x0048F300u;
+    if (strcmp(function_name, "AppContext_SetGerman") == 0)
+        return 0x0048F2B0u;
+    if (strcmp(function_name, "AppContext_SetWinInput") == 0)
+        return 0x0048F280u;
+    if (strcmp(function_name, "Main_ParseGermanyCB") == 0)
+        return 0x0048F930u;
+    if (strcmp(function_name, "Main_ParseUSACB") == 0)
+        return 0x0048F950u;
+    if (strcmp(function_name, "Main_ParseHardcoreGermanCB") == 0)
+        return 0x0048F960u;
+    if (strcmp(function_name, "Main_ParseWinInputCB") == 0)
+        return 0x0048F920u;
+    if (strcmp(function_name, "Flow_SetRequest") == 0)
+        return 0x004028A0u;
     return 0;
+}
+
+#define TEST_COUNTRY_ADDRESS 0x005C8C20u
+static int fake_german;
+static int fake_win_input;
+static uint32_t last_flow_request;
+
+typedef struct TestCall {
+    uint32_t address;
+    int argument_count;
+    uint32_t first_argument;
+} TestCall;
+
+static TestCall call_log[64];
+static int call_log_count;
+
+static void clear_calls(void)
+{
+    call_log_count = 0;
+}
+
+static int called(uint32_t address)
+{
+    for (int index = 0; index < call_log_count; index++)
+        if (call_log[index].address == address)
+            return 1;
+    return 0;
+}
+
+static int called_with(uint32_t address, uint32_t argument)
+{
+    for (int index = 0; index < call_log_count; index++)
+        if (call_log[index].address == address && call_log[index].argument_count == 1 &&
+            call_log[index].first_argument == argument)
+            return 1;
+    return 0;
+}
+
+static void write_country(const char *text)
+{
+    memset(g_mem + TEST_COUNTRY_ADDRESS, 0, 64u);
+    memcpy(g_mem + TEST_COUNTRY_ADDRESS, text, strlen(text) + 1u);
 }
 
 Ctx *rt_current_ctx(void)
@@ -117,9 +180,49 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
     (void)context;
     last_call_address = function_address;
     last_call_argument_count = argument_count;
+    if (call_log_count < 64) {
+        call_log[call_log_count].address = function_address;
+        call_log[call_log_count].argument_count = argument_count;
+        call_log[call_log_count].first_argument = argument_count > 0 ? arguments[0] : 0u;
+        call_log_count++;
+    }
     for (int index = 0; index < argument_count && index < 8; index++)
         last_call_arguments[index] = arguments[index];
-    return 0x77u;
+    switch (function_address) {
+    case 0x0048F2F0u: /* AppContext_GetCountry */
+        return TEST_COUNTRY_ADDRESS;
+    case 0x0048F2C0u: /* AppContext_IsGerman */
+        return (uint32_t)fake_german;
+    case 0x0048F270u: /* AppContext_GetWinInput */
+        return (uint32_t)fake_win_input;
+    case 0x0048F300u: /* AppContext_SetCountry */
+        write_country((const char *)(g_mem + arguments[0]));
+        return 0;
+    case 0x0048F2B0u: /* AppContext_SetGerman */
+        fake_german = (int)arguments[0];
+        return 0;
+    case 0x0048F280u: /* AppContext_SetWinInput */
+        fake_win_input = (int)arguments[0];
+        return 0;
+    case 0x0048F930u: /* Main_ParseGermanyCB */
+        write_country("Germany");
+        fake_german = 1;
+        return 0;
+    case 0x0048F950u: /* Main_ParseUSACB */
+        write_country("USA");
+        return 0;
+    case 0x0048F960u: /* Main_ParseHardcoreGermanCB */
+        fake_german = 0;
+        return 0;
+    case 0x0048F920u: /* Main_ParseWinInputCB */
+        fake_win_input = 1;
+        return 0;
+    case 0x004028A0u: /* Flow_SetRequest */
+        last_flow_request = (uint32_t)arguments[0];
+        return 0;
+    default:
+        return 0x77u;
+    }
 }
 
 static int failures;
@@ -286,6 +389,77 @@ int main(void)
     check(toolkit_cheat_jump_enabled() == 0 && toolkit_cheat_speed_enabled() == 0,
           "off leaves both mods disabled");
 
+    /* Built-in cheats call the game's own C11 natives and read back the
+     * observable state through the getters. */
+    write_country("US");
+    fake_german = 0;
+    fake_win_input = 0;
+    last_flow_request = 0;
+    check(toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_STOCK,
+          "country starts at stock");
+    clear_calls();
+    check(toolkit_cheat_country(TOOLKIT_CHEAT_COUNTRY_GERMANY) ==
+              TOOLKIT_CHEAT_COUNTRY_GERMANY,
+          "country germany selects the German country");
+    check(called(0x0048F930u),
+          "country germany calls Main_ParseGermanyCB");
+    check(strcmp(toolkit_cheat_country_value(), "Germany") == 0,
+          "the country read back is Germany");
+    check(toolkit_cheat_country_german() == 1 && fake_german == 1,
+          "the German flag read back is 1");
+    clear_calls();
+    check(toolkit_cheat_country(TOOLKIT_CHEAT_COUNTRY_USA) == TOOLKIT_CHEAT_COUNTRY_USA,
+          "country usa selects the USA country");
+    check(called(0x0048F950u),
+          "country usa calls Main_ParseUSACB");
+    check(strcmp(toolkit_cheat_country_value(), "USA") == 0,
+          "the country read back is USA");
+    clear_calls();
+    check(toolkit_cheat_country(TOOLKIT_CHEAT_COUNTRY_STOCK) ==
+              TOOLKIT_CHEAT_COUNTRY_STOCK,
+          "country stock restores the captured country");
+    check(called_with(0x0048F2B0u, 0u),
+          "restoring the country calls AppContext_SetGerman with the stock flag");
+    check(strcmp(toolkit_cheat_country_value(), "US") == 0 && fake_german == 0,
+          "stock country and German flag are restored through the setters");
+
+    clear_calls();
+    check(toolkit_cheat_hardcore(1) == 1 && toolkit_cheat_hardcore_enabled(),
+          "hardcore on is enabled");
+    check(called(0x0048F960u),
+          "hardcore on calls Main_ParseHardcoreGermanCB");
+    check(toolkit_cheat_country_german() == 0,
+          "hardcore on clears the German flag");
+    toolkit_cheat_country(TOOLKIT_CHEAT_COUNTRY_GERMANY);
+    clear_calls();
+    check(toolkit_cheat_hardcore(0) == 0 && called_with(0x0048F2B0u, 0u),
+          "hardcore off calls AppContext_SetGerman with the stock flag");
+    check(fake_german == 0, "hardcore off restores the stock German flag");
+
+    clear_calls();
+    check(toolkit_cheat_win_input(1) == 1 && toolkit_cheat_win_input_enabled(),
+          "wininput on is enabled");
+    check(called(0x0048F920u),
+          "wininput on calls Main_ParseWinInputCB");
+    check(toolkit_cheat_win_input_value() == 1,
+          "the WinInput flag read back is 1");
+    clear_calls();
+    check(toolkit_cheat_win_input(0) == 0 && called_with(0x0048F280u, 0u),
+          "wininput off calls AppContext_SetWinInput");
+    check(toolkit_cheat_win_input_value() == 0 && fake_win_input == 0,
+          "wininput off restores the stock flag");
+
+    /* Reset restores the built-in switches to their captured stock state. */
+    toolkit_cheat_country(TOOLKIT_CHEAT_COUNTRY_GERMANY);
+    toolkit_cheat_win_input(1);
+    toolkit_cheats_reset();
+    check(toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_STOCK &&
+              strcmp(toolkit_cheat_country_value(), "US") == 0,
+          "reset restores the stock country");
+    check(toolkit_cheat_win_input_enabled() == 0 && fake_win_input == 0,
+          "reset restores the stock WinInput flag");
+    check(toolkit_cheat_hardcore_enabled() == 0, "reset clears the hardcore toggle");
+
     /* Console command drives the cheat. */
     toolkit_cheats_reset();
     toolkit_console_reset();
@@ -326,6 +500,32 @@ int main(void)
               toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_OFF,
           "weather off from the console");
     check(toolkit_console_execute("weather maybe") == -1, "bad weather fails");
+    check(toolkit_console_execute("country germany") == 0 &&
+              toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_GERMANY,
+          "country germany from the console");
+    check(strstr(console_output, "country germany via Main_ParseGermanyCB") != NULL,
+          "the console logs the native and the read-back country");
+    check(toolkit_console_execute("country usa") == 0 &&
+              toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_USA,
+          "country usa from the console");
+    check(toolkit_console_execute("country stock") == 0 &&
+              toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_STOCK,
+          "country stock from the console");
+    check(toolkit_console_execute("country klingon") == -1, "bad country fails");
+    check(toolkit_console_execute("hardcore on") == 0 &&
+              toolkit_cheat_hardcore_enabled() == 1,
+          "hardcore on from the console");
+    check(toolkit_console_execute("hardcore off") == 0 &&
+              toolkit_cheat_hardcore_enabled() == 0,
+          "hardcore off from the console");
+    check(toolkit_console_execute("hardcore maybe") == -1, "bad hardcore value fails");
+    check(toolkit_console_execute("wininput on") == 0 &&
+              toolkit_cheat_win_input_enabled() == 1,
+          "wininput on from the console");
+    check(toolkit_console_execute("wininput off") == 0 &&
+              toolkit_cheat_win_input_enabled() == 0,
+          "wininput off from the console");
+    check(toolkit_console_execute("wininput maybe") == -1, "bad wininput value fails");
     check(toolkit_console_execute("weapon 5 10") == 0 && toolkit_cheat_weapon_pending(), "weapon command arms");
     check(toolkit_console_execute("weapon x") == -1, "weapon needs a numeric id");
     check(toolkit_console_execute("status") == 0, "cheat status prints");
