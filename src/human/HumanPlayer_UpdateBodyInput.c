@@ -18,6 +18,7 @@
 void HumanPlayer_UpdateBodyInput(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   rt_native_method_enter(0x004105C0u, "HumanPlayer_UpdateBodyInput", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayerStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayer)));
+  igi_apply_human_parameters();
   int32_t stateMachine = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
   int32_t human = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
   uint32_t uintValue1;

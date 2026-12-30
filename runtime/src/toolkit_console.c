@@ -197,19 +197,20 @@ static ToolkitConsoleVariable *toolkit_find_variable(const char *name, int creat
 static void toolkit_console_help(void)
 {
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: set <name> <value> | get <name>");
+                   "toolkit-console: set <name> <value> | get <name> | call <native> [arg ...] | "
+                   "warn <text> | error <text> | spawn (stub) | help (h ?)");
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
-                   "magz on|off | anaconda on|off | slow <percent> | fps 30|60|120|240 | "
-                   "jump <value>|off | speed <value>|off | "
-                   "debug on|off | reset | status | teleport <x> <y> <z> | "
-                   "add weapon <name> [amount] | weapon <id|name> [amount] | "
-                   "warn <text> | error <text> | spawn (stub) | help");
+                   "toolkit-console: health on|off | ammo on|off | magz on|off | anaconda on|off | "
+                   "slow <percent> | fps 30|60|120|240 | debug on|off | jump <value>|off | "
+                   "speed <value>|off");
+    toolkit_console_note(RT_LOG_INFO,
+                   "toolkit-console: status | reset | teleport <x> <y> <z> | "
+                   "weapon <id|name> [amount] | add weapon <name> [amount]");
 #if defined(IGI_MODS_ADVANCED)
     toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: player move|jump|height|air|damage|fence <value> | "
-                   "status | snap | collision on|off | resetdamage | reload | reset | "
-                   "save | read | weapons info|cycle|stopanim|drawanim|equipall|events");
+                   "toolkit-console: advanced: player move|jump|height|air|damage|fence <value> | "
+                   "snap | collision on|off | resetdamage | reload | save | read | "
+                   "weapons info|cycle|stopanim|drawanim|equipall|events");
 #endif
 }
 
@@ -496,7 +497,8 @@ int toolkit_console_execute(const char *line)
     }
     const char *command = tokens[0];
 
-    if (toolkit_console_ieq(command, "help")) {
+    if (toolkit_console_ieq(command, "help") || toolkit_console_ieq(command, "h") ||
+        strcmp(command, "?") == 0) {
         toolkit_console_help();
         return 0;
     }
