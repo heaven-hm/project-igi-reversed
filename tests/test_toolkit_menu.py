@@ -345,6 +345,9 @@ void Task_Delete(void *task)
     }
 }
 void toolkit_status_message_suppress(int suppress) { (void)suppress; }
+int toolkit_state_enabled(void) { return 1; }
+void toolkit_state_request_save(void) {}
+void toolkit_state_request_load(void) {}
 void Mem_Free(void *data) { (void)data; }
 
 static int failures;
@@ -443,7 +446,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 16, "root page has the sixteen mod rows");
+    check(root && root->row_count == 17, "root page has the seventeen mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -503,9 +506,12 @@ int main(int argc, char **argv)
     check(root && strcmp(root->rows[14].label, "Console") == 0 &&
               root->rows[14].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
           "row 14 opens the Console page");
-    check(root && strcmp(root->rows[15].label, "Resume") == 0 &&
-              root->rows[15].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 15 resumes the game");
+    check(root && strcmp(root->rows[15].label, "Experimental") == 0 &&
+              root->rows[15].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
+          "row 15 opens the Experimental page");
+    check(root && strcmp(root->rows[16].label, "Resume") == 0 &&
+              root->rows[16].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 16 resumes the game");
     check(toolkit_menu_find_screen(toolkit_menu_overlay_screen_id()) != NULL,
           "Debug Overlay page exists");
     check(toolkit_menu_find_screen(toolkit_menu_console_screen_id()) != NULL,
@@ -519,8 +525,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 16,
-          "screen id remap keeps the sixteen rows on the root page");
+    check(renamed_root && renamed_root->row_count == 17,
+          "screen id remap keeps the seventeen rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&

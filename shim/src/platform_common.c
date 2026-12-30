@@ -6,6 +6,7 @@
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
 #include "toolkit_menu.h"
+#include "toolkit_state.h"
 
 #include <SDL.h>
 #include <stdio.h>
@@ -51,6 +52,14 @@ int platform_toolkit_key(uint8_t dik, int down)
         return 0;
     if (toolkit_menu_key(dik, down))
         return 1;
+    if (toolkit_state_enabled() && dik == toolkit_state_save_key_dik()) {
+        toolkit_state_request_save();
+        return 1;
+    }
+    if (toolkit_state_enabled() && dik == toolkit_state_load_key_dik()) {
+        toolkit_state_request_load();
+        return 1;
+    }
     if (toolkit_capture_enabled() && dik == toolkit_capture_key_dik()) {
         toolkit_capture_request();
         return 1;

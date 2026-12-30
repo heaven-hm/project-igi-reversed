@@ -35,6 +35,10 @@ RuntimeConfig g_rt_config = {
     .toolkit_capture = 0,
     .toolkit_capture_dir = "",
     .toolkit_capture_key = "",
+    .toolkit_state = 0,
+    .toolkit_save_key = "",
+    .toolkit_load_key = "",
+    .toolkit_state_file = "",
 };
 
 const char *rt_log_sev_name(RtLogSev sev)
@@ -399,6 +403,27 @@ static int apply_key(const char *section, const char *key, const char *val, int 
             snprintf(g_rt_config.toolkit_capture_key, sizeof(g_rt_config.toolkit_capture_key), "%s", val);
             return 0;
         }
+        if (ieq(key, "state") || ieq(key, "experimental_save")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.toolkit_state = b;
+            return 0;
+        }
+        if (ieq(key, "save_key") || ieq(key, "state_save_key")) {
+            snprintf(g_rt_config.toolkit_save_key, sizeof(g_rt_config.toolkit_save_key), "%s", val);
+            return 0;
+        }
+        if (ieq(key, "load_key") || ieq(key, "state_load_key")) {
+            snprintf(g_rt_config.toolkit_load_key, sizeof(g_rt_config.toolkit_load_key), "%s", val);
+            return 0;
+        }
+        if (ieq(key, "state_file") || ieq(key, "save_file")) {
+            snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", val);
+            return 0;
+        }
         return 0;
     }
     return 0;
@@ -590,6 +615,16 @@ static void apply_env(void)
     v = getenv("IGI_TOOLKIT_CAPTURE_KEY");
     if (v && *v)
         snprintf(g_rt_config.toolkit_capture_key, sizeof(g_rt_config.toolkit_capture_key), "%s", v);
+    apply_env_bool("IGI_TOOLKIT_STATE", &g_rt_config.toolkit_state);
+    v = getenv("IGI_TOOLKIT_SAVE_KEY");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_save_key, sizeof(g_rt_config.toolkit_save_key), "%s", v);
+    v = getenv("IGI_TOOLKIT_LOAD_KEY");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_load_key, sizeof(g_rt_config.toolkit_load_key), "%s", v);
+    v = getenv("IGI_TOOLKIT_STATE_FILE");
+    if (v && *v)
+        snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", v);
 }
 
 static int file_exists(const char *path)

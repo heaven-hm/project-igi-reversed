@@ -3,6 +3,7 @@
 #include "shim.h"
 #include "toolkit.h"
 #include "toolkit_menu.h"
+#include "toolkit_state.h"
 
 #include <stdio.h>
 
@@ -301,6 +302,7 @@ SHIM(user32, PeekMessageA)
     uint32_t out = ARG(0), remove = ARG(4) & 1u;
     platform_pump();
     toolkit_menu_tick();
+    toolkit_state_tick();
     toolkit_message_tick();
     stdcall_ret(c, (uint32_t)get_message(out, remove), 5);
 }

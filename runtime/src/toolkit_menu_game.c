@@ -57,17 +57,17 @@ static int toolkit_menu_pause_owned;
 static int toolkit_menu_prefill_screen;
 static int32_t toolkit_menu_pointer_x;
 static int32_t toolkit_menu_pointer_y;
-static uint32_t toolkit_menu_screen_tasks[3];
-static uint32_t toolkit_menu_row_labels[3][TOOLKIT_MENU_MAX_ROWS];
-static uint32_t toolkit_menu_row_frames[3][TOOLKIT_MENU_MAX_ROWS];
-static uint32_t toolkit_menu_row_widgets[3][TOOLKIT_MENU_MAX_ROWS];
-static uint32_t toolkit_menu_strip_down[3][TOOLKIT_MENU_MAX_ROWS];
-static uint32_t toolkit_menu_strip_up[3][TOOLKIT_MENU_MAX_ROWS];
-static uint32_t toolkit_menu_strip_value[3][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_screen_tasks[TOOLKIT_MENU_SCREEN_SLOTS];
+static uint32_t toolkit_menu_row_labels[TOOLKIT_MENU_SCREEN_SLOTS][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_row_frames[TOOLKIT_MENU_SCREEN_SLOTS][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_row_widgets[TOOLKIT_MENU_SCREEN_SLOTS][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_strip_down[TOOLKIT_MENU_SCREEN_SLOTS][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_strip_up[TOOLKIT_MENU_SCREEN_SLOTS][TOOLKIT_MENU_MAX_ROWS];
+static uint32_t toolkit_menu_strip_value[TOOLKIT_MENU_SCREEN_SLOTS][TOOLKIT_MENU_MAX_ROWS];
 static uint32_t toolkit_menu_strip_node[TOOLKIT_MENU_STRIP_COUNT];
 static char toolkit_menu_strip_shown[TOOLKIT_MENU_STRIP_COUNT][TOOLKIT_MENU_STRIP_VALUE_CHARS];
-static uint32_t toolkit_menu_screen_containers[3];
-static uint32_t toolkit_menu_screen_titles[3];
+static uint32_t toolkit_menu_screen_containers[TOOLKIT_MENU_SCREEN_SLOTS];
+static uint32_t toolkit_menu_screen_titles[TOOLKIT_MENU_SCREEN_SLOTS];
 static uint32_t toolkit_menu_resource_nodes[64];
 static int toolkit_menu_resource_node_count;
 static int toolkit_menu_cleanup_pending;
@@ -164,7 +164,7 @@ static int toolkit_menu_owns_screen(uint32_t manager, int screen_id)
     if (!task || !manager)
         return 0;
     int ours = 0;
-    for (int index = 0; index < 3; index++)
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++)
         if (toolkit_menu_screen_tasks[index] == task)
             ours = 1;
     if (!ours)
@@ -261,13 +261,21 @@ int toolkit_menu_request(int screen_id)
     return 1;
 }
 
+/* 1 when the screen is one of the Reversed Mods pages, not a retail screen. */
+static int toolkit_menu_is_our_screen(int screen_id)
+{
+    return screen_id > 0 &&
+           (screen_id == toolkit_menu_root_screen_id() ||
+            screen_id == toolkit_menu_overlay_screen_id() ||
+            screen_id == toolkit_menu_console_screen_id() ||
+            screen_id == toolkit_menu_experimental_screen_id());
+}
+
 /* The pending request is set before the free screen ids are chosen, so a
  * request for a default page id is remapped to the id we actually picked. */
 static int toolkit_menu_resolve_screen_id(int screen_id)
 {
-    if (screen_id == toolkit_menu_root_screen_id() ||
-        screen_id == toolkit_menu_overlay_screen_id() ||
-        screen_id == toolkit_menu_console_screen_id())
+    if (toolkit_menu_is_our_screen(screen_id))
         return screen_id;
     if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN)
         return toolkit_menu_root_screen_id();
@@ -275,6 +283,8 @@ static int toolkit_menu_resolve_screen_id(int screen_id)
         return toolkit_menu_overlay_screen_id();
     if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 2)
         return toolkit_menu_console_screen_id();
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 3)
+        return toolkit_menu_experimental_screen_id();
     return screen_id;
 }
 
@@ -961,6 +971,8 @@ static int toolkit_menu_screen_index(int screen_id)
         return 1;
     if (screen_id == toolkit_menu_console_screen_id())
         return 2;
+    if (screen_id == toolkit_menu_experimental_screen_id())
+        return 3;
     return -1;
 }
 
@@ -1164,7 +1176,7 @@ static void toolkit_menu_pick_screen_ids(void)
 {
     if (toolkit_menu_screen_ids_chosen)
         return;
-    int root = 0, overlay = 0, console = 0;
+    int root = 0, overlay = 0, console = 0, experimental = 0;
     for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !root; id++)
         if (!Task_FindById(id))
             root = id;
@@ -1173,17 +1185,20 @@ static void toolkit_menu_pick_screen_ids(void)
             continue;
         if (!overlay)
             overlay = id;
-        else {
+        else if (!console)
             console = id;
+        else {
+            experimental = id;
             break;
         }
     }
-    if (root && overlay && console) {
+    if (root && overlay && console && experimental) {
         toolkit_menu_set_screen_ids(root, overlay, console);
+        toolkit_menu_set_experimental_screen_id(experimental);
         toolkit_menu_screen_ids_chosen = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-menu: screen ids root %d overlay %d console %d", root, overlay,
-                       console);
+                       "toolkit-menu: screen ids root %d overlay %d console %d experimental %d",
+                       root, overlay, console, experimental);
     }
 }
 
@@ -1195,9 +1210,11 @@ static void toolkit_menu_pick_widget_ids(void)
     if (toolkit_menu_widget_ids_chosen)
         return;
     int next = TOOLKIT_MENU_WIDGET_ID_MIN;
-    int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-                          toolkit_menu_console_screen_id() };
-    for (int screen_index = 0; screen_index < 3; screen_index++) {
+    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
+        toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
+        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
+    };
+    for (int screen_index = 0; screen_index < TOOLKIT_MENU_SCREEN_SLOTS; screen_index++) {
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[screen_index]);
         if (!screen)
             continue;
@@ -1336,9 +1353,11 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     toolkit_menu_expression_used = 0;
     toolkit_menu_build_manager = manager;
     toolkit_menu_resource_node_count = 0;
-    int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-                          toolkit_menu_console_screen_id() };
-    for (int index = 0; index < 3; index++) {
+    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
+        toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
+        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
+    };
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[index]);
         if (screen)
             toolkit_menu_register_strings(manager, screen);
@@ -1351,7 +1370,7 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     memset(toolkit_menu_strip_down, 0, sizeof(toolkit_menu_strip_down));
     memset(toolkit_menu_strip_up, 0, sizeof(toolkit_menu_strip_up));
     memset(toolkit_menu_strip_value, 0, sizeof(toolkit_menu_strip_value));
-    for (int index = 0; index < 3; index++) {
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         toolkit_menu_screen_tasks[index] = 0;
         int screen_id = screen_ids[index];
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_id);
@@ -1375,7 +1394,7 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     }
     toolkit_menu_bound_manager = manager;
     toolkit_menu_script_ready = 1;
-    for (int index = 0; index < 3; index++) {
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[index]);
         if (screen && toolkit_menu_has_list(screen->screen_id))
             toolkit_menu_refresh_lists(screen->screen_id, 1);
@@ -1466,12 +1485,14 @@ static void toolkit_menu_cleanup(uint32_t manager)
         return;
     uint32_t live_manager = toolkit_menu_live_manager();
     int manager_live = live_manager && live_manager == manager;
-    int screen_ids[3] = { toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-                          toolkit_menu_console_screen_id() };
+    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
+        toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
+        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
+    };
     /* Delete our own screen tasks only after the manager is idle.  The old
      * copies kept their widget ids forever, so a reopen collided with the
      * stale tasks and a level change could draw a freed screen. */
-    for (int index = 0; index < 3; index++) {
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         uint32_t task = toolkit_menu_screen_tasks[index];
         if (!task)
             continue;
@@ -1690,7 +1711,7 @@ void toolkit_menu_init(void)
     toolkit_menu_pointer_y = 0;
     toolkit_menu_resource_node_count = 0;
     toolkit_menu_cleanup_pending = 0;
-    for (int index = 0; index < 3; index++)
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++)
         toolkit_menu_screen_tasks[index] = 0;
 }
 
@@ -1737,8 +1758,7 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
     if (!down || !toolkit_enabled())
         return 0;
     int active = toolkit_menu_active_screen();
-    int ours = active == toolkit_menu_root_screen_id() || active == toolkit_menu_overlay_screen_id() ||
-               active == toolkit_menu_console_screen_id();
+    int ours = toolkit_menu_is_our_screen(active);
     if (dik == 0x01u && ours) {
         toolkit_menu_pending_close = 1;
         return 1;
@@ -2108,9 +2128,7 @@ void toolkit_menu_tick(void)
             Guest_MenuManagerScreenState(manager, &manager_screen, &manager_state);
             int active_screen = manager_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE
                                     ? 0 : (int)manager_screen;
-            int ours = active_screen == toolkit_menu_root_screen_id() ||
-                       active_screen == toolkit_menu_overlay_screen_id() ||
-                       active_screen == toolkit_menu_console_screen_id();
+            int ours = toolkit_menu_is_our_screen(active_screen);
             /* Open from idle; switch from one of our own active pages through
              * the in-menu transition.  During a cutscene the manager sits in a
              * state that does not tick, so keep the request pending. */
@@ -2183,9 +2201,7 @@ void toolkit_menu_tick(void)
     uint32_t active_state = 0u;
     Guest_MenuManagerScreenState(toolkit_menu_bound_manager, &active_screen_id, &active_state);
     int active = active_state == TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE ? 0 : (int)active_screen_id;
-    int ours_active = active == toolkit_menu_root_screen_id() ||
-                      active == toolkit_menu_overlay_screen_id() ||
-                      active == toolkit_menu_console_screen_id();
+    int ours_active = toolkit_menu_is_our_screen(active);
     if (ours_active)
         toolkit_menu_set_game_paused(1);
     else if (toolkit_menu_pause_owned)

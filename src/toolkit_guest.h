@@ -34,6 +34,9 @@ int Guest_MemoryReadString(uint32_t address, char *out, size_t size);
 int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text);
 
 int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z);
+/* Experimental save/load: the position fields Human_GetEyePos reads, written
+ * back in the game's 1/4096 fixed-point units. */
+int Guest_HumanSetPosition(uint32_t human, double x, double y, double z);
 
 /* Menu manager state and screen fields the bridge switches between pages. */
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);
