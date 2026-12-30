@@ -14,13 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIGraph_LoadRoutes(AIGraph * aiGraph, GraphStream ** graphStreamPtr)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiGraph));
-  uint32_t * text = (uint32_t *)igi_ptr((uintptr_t)(graphStreamPtr));
-  GraphStream_ReadBlob
-            ((GraphStream *)(uintptr_t)(*text), (void *)(uintptr_t)(*(uint32_t *)(group + 0xb8)), (int)(*(int32_t *)(group + 0x58) * *(int32_t *)(group + 0x58) * 8));
-  return;
+  rt_native_method_enter(0x00509450u, "AIGraph_LoadRoutes", 2u,
+                         (uint64_t)(uint32_t)igi_guest_addr((const void *)(aiGraph)),
+                         (uint64_t)(uint32_t)igi_guest_addr((const void *)(graphStreamPtr)));
+  GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
+  uint32_t stream = *(uint32_t *)igi_ptr((uintptr_t)(graphStreamPtr));
+  int32_t size = self->graph.capacity * self->graph.capacity * 8;
 
+  /* Retail passes the GraphStream by its dereferenced pointer and copies the
+   * capacity*capacity*8 route table blob from the stream. */
+  GraphStream_ReadBlob((GraphStream *)igi_ptr((uintptr_t)stream),
+                       (void *)igi_ptr((uintptr_t)self->routes), size);
+  return;
 }
