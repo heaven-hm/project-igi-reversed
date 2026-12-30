@@ -182,10 +182,6 @@ uint32_t src_symbol_address(const char *function_name)
         return 0x00416D50u;
     if (strcmp(function_name, "Game_SetPaused") == 0)
         return 0x00416D60u;
-    if (strcmp(function_name, "WeaponType_GetCount") == 0)
-        return 0x00413BB0u;
-    if (strcmp(function_name, "WeaponType_Get") == 0)
-        return 0x00413B90u;
     return 0;
 }
 
@@ -280,27 +276,9 @@ static uint32_t script_args_int_value(uint32_t script_args, int index)
 
 static uintptr_t next_task_address = 0x00330000u;
 
-static const char *const fixture_weapon_names[] = {
-    "Knife", "Glock 17", "Mp5 SD3", "M16 A2", "Dragunov", "Spas 12", "LAW 80",
-    "Hand Grenade", "FlashBang", "Proximitymine", "Medipack", "Binoculars",
-    "AK47", "APC", "Colt Anaconda", "Desert Eagle", "Jackhammer", "M2HB",
-    "MIL", "Minimi", "Sentry Gun", "T80", "Uzi", "Uzi x 2"
-};
-#define FIXTURE_WEAPON_RECORD_BASE 0x00500000u
-#define FIXTURE_WEAPON_RECORD_STRIDE 0x400u
-#define FIXTURE_WEAPON_NAME_OFFSET 0x110u
-
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
-    (void)context;
-    if (address == 0x00413BB0u)
-        return 24u;
-    if (address == 0x00413B90u && argument_count == 1 && arguments) {
-        if ((int)arguments[0] < 0 || (int)arguments[0] >= 24)
-            return 0u;
-        return FIXTURE_WEAPON_RECORD_BASE +
-               (uint32_t)arguments[0] * FIXTURE_WEAPON_RECORD_STRIDE;
-    }
+    (void)context; (void)argument_count; (void)arguments;
     if (address == 0x004013B0u) {   /* Task_NewHead */
         task_new_calls++;
         next_task_address += 0x1000u;
@@ -423,16 +401,14 @@ static uint32_t invoke_script_fn(GuestFn fn, uint32_t script_args)
 }
 
 static int collected_count;
-static char collected_lines[32][64];
-static int collected_ids[32];
+static char collected_lines[16][64];
 
 static void collect_line(void *context, const char *label, int id)
 {
     (void)context;
-    if (collected_count < 32) {
-        collected_ids[collected_count] = id;
+    (void)id;
+    if (collected_count < 16)
         snprintf(collected_lines[collected_count++], sizeof(collected_lines[0]), "%s", label);
-    }
 }
 
 int main(int argc, char **argv)
@@ -444,13 +420,6 @@ int main(int argc, char **argv)
     if (!g_mem)
         return 2;
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", argv[1]);
-    for (int index = 0; index < 24; index++) {
-        uint32_t record = FIXTURE_WEAPON_RECORD_BASE +
-                          (uint32_t)index * FIXTURE_WEAPON_RECORD_STRIDE;
-        WR32(record, (uint32_t)(index + 1));
-        snprintf((char *)(g_mem + record + FIXTURE_WEAPON_NAME_OFFSET), 64, "%s",
-                 fixture_weapon_names[index]);
-    }
 
     g_rt_config.toolkit_enabled = 1;
     g_rt_config.toolkit_overlay = 1;
@@ -474,7 +443,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 16, "root page has the sixteen mod rows");
+    check(root && root->row_count == 17, "root page has the seventeen mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -495,48 +464,52 @@ int main(int argc, char **argv)
               root->rows[4].kind == TOOLKIT_MENU_ROW_STRIP &&
               root->rows[4].identifier == TOOLKIT_MENU_STRIP_SLOW,
           "row 4 is the Slow Motion strip");
-    check(root && strcmp(root->rows[5].label, "Teleport") == 0 &&
-              root->rows[5].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[5].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
-          "row 5 teleports to the set coordinate");
-    check(root && strcmp(root->rows[6].label, "Teleport X") == 0 &&
-              root->rows[6].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[6].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
-          "row 6 sets the teleport X coordinate");
-    check(root && strcmp(root->rows[7].label, "Teleport Y") == 0 &&
+    check(root && strcmp(root->rows[5].label, "FPS Limit") == 0 &&
+              root->rows[5].kind == TOOLKIT_MENU_ROW_STRIP &&
+              root->rows[5].identifier == TOOLKIT_MENU_STRIP_FPS,
+          "row 5 is the FPS Limit option bar");
+    check(root && strcmp(root->rows[6].label, "Teleport") == 0 &&
+              root->rows[6].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[6].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
+          "row 6 teleports to the set coordinate");
+    check(root && strcmp(root->rows[7].label, "Teleport X") == 0 &&
               root->rows[7].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[7].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
-          "row 7 sets the teleport Y coordinate");
-    check(root && strcmp(root->rows[8].label, "Teleport Z") == 0 &&
+              root->rows[7].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
+          "row 7 sets the teleport X coordinate");
+    check(root && strcmp(root->rows[8].label, "Teleport Y") == 0 &&
               root->rows[8].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[8].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
-          "row 8 sets the teleport Z coordinate");
-    check(root && strcmp(root->rows[9].label, "Weapon") == 0 &&
-              root->rows[9].kind == TOOLKIT_MENU_ROW_LIST &&
-              root->rows[9].identifier == TOOLKIT_MENU_LIST_WEAPONS,
-          "row 9 shows the weapon list");
-    check(root && strcmp(root->rows[10].label, "Ammo Amount") == 0 &&
-              root->rows[10].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[10].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
-          "row 10 sets the weapon ammo amount");
-    check(root && strcmp(root->rows[11].label, "Add Weapon") == 0 &&
-              root->rows[11].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[11].identifier == TOOLKIT_MENU_ACTION_WEAPON,
-          "row 11 grants the selected weapon");
-    check(root && strcmp(root->rows[12].label, "Reset All") == 0 &&
+              root->rows[8].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
+          "row 8 sets the teleport Y coordinate");
+    check(root && strcmp(root->rows[9].label, "Teleport Z") == 0 &&
+              root->rows[9].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[9].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
+          "row 9 sets the teleport Z coordinate");
+    check(root && strcmp(root->rows[10].label, "Weapon") == 0 &&
+              root->rows[10].kind == TOOLKIT_MENU_ROW_LIST &&
+              root->rows[10].identifier == TOOLKIT_MENU_LIST_WEAPONS,
+          "row 10 shows the weapon list");
+    check(root && strcmp(root->rows[11].label, "Ammo Amount") == 0 &&
+              root->rows[11].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[11].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
+          "row 11 sets the weapon ammo amount");
+    check(root && strcmp(root->rows[12].label, "Add Weapon") == 0 &&
               root->rows[12].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[12].identifier == TOOLKIT_MENU_ACTION_RESET,
-          "row 12 resets every mod");
-    check(root && strcmp(root->rows[13].label, "Debug Overlay") == 0 &&
-              root->rows[13].kind == TOOLKIT_MENU_ROW_TOGGLE &&
-              root->rows[13].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
-          "row 13 toggles the persistent Debug Overlay");
-    check(root && strcmp(root->rows[14].label, "Console") == 0 &&
-              root->rows[14].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
-          "row 14 opens the Console page");
-    check(root && strcmp(root->rows[15].label, "Resume") == 0 &&
-              root->rows[15].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 15 resumes the game");
+              root->rows[12].identifier == TOOLKIT_MENU_ACTION_WEAPON,
+          "row 12 grants the selected weapon");
+    check(root && strcmp(root->rows[13].label, "Reset All") == 0 &&
+              root->rows[13].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[13].identifier == TOOLKIT_MENU_ACTION_RESET,
+          "row 13 resets every mod");
+    check(root && strcmp(root->rows[14].label, "Debug Overlay") == 0 &&
+              root->rows[14].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[14].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
+          "row 14 toggles the persistent Debug Overlay");
+    check(root && strcmp(root->rows[15].label, "Console") == 0 &&
+              root->rows[15].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
+          "row 15 opens the Console page");
+    check(root && strcmp(root->rows[16].label, "Resume") == 0 &&
+              root->rows[16].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 16 resumes the game");
     check(toolkit_menu_find_screen(toolkit_menu_overlay_screen_id()) != NULL,
           "Debug Overlay page exists");
     check(toolkit_menu_find_screen(toolkit_menu_console_screen_id()) != NULL,
@@ -550,8 +523,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 16,
-          "screen id remap keeps the sixteen rows on the root page");
+    check(renamed_root && renamed_root->row_count == 17,
+          "screen id remap keeps the seventeen rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
@@ -591,10 +564,10 @@ int main(int argc, char **argv)
           "the Close row leaves the retail in-game menu");
 
     /* 3. Toggle and action dispatch into the existing cheat gates. */
-    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1) == 1, "God Mode toggle accepted");
-    check(toolkit_cheat_god_enabled() == 1 && toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_GOD) == 1,
-          "God Mode toggle flips the gate the death body reads");
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
+    check(toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 1) == 1, "Health Mode toggle accepted");
+    check(toolkit_cheat_health_enabled() == 1 && toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_HEALTH) == 1,
+          "Health Mode toggle flips the gate the death body reads");
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 0);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_AMMO, 1);
     check(toolkit_cheat_ammo_enabled() == 1, "Unlimited Ammo toggle flips the ammo gate");
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_AMMO, 0);
@@ -628,7 +601,7 @@ int main(int argc, char **argv)
     check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_WEAPON) == 1, "Weapon action runs");
     check(toolkit_cheat_weapon_pending() == 1, "Weapon action armed the grant");
 
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 1);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_AMMO, 1);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_ANACONDA, 1);
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_SLOW, 1);
@@ -636,7 +609,7 @@ int main(int argc, char **argv)
     toolkit_menu_run_action(TOOLKIT_MENU_ACTION_TELEPORT);
     toolkit_menu_run_action(TOOLKIT_MENU_ACTION_WEAPON);
     check(toolkit_menu_run_action(TOOLKIT_MENU_ACTION_RESET) == 1, "Reset All action runs");
-    check(toolkit_cheat_god_enabled() == 0 && toolkit_cheat_ammo_enabled() == 0 &&
+    check(toolkit_cheat_health_enabled() == 0 && toolkit_cheat_ammo_enabled() == 0 &&
               toolkit_cheat_anaconda_enabled() == 0 &&
               toolkit_cheat_slow_percent() == 100 && toolkit_cheat_teleport_pending() == 0 &&
               toolkit_cheat_weapon_pending() == 0,
@@ -667,15 +640,15 @@ int main(int argc, char **argv)
     GuestFn action_toggle = find_thunk("IGI_RM_Action");
     check(set_toggle && get_toggle && action_toggle, "the menu callbacks registered thunks");
     if (set_toggle && get_toggle && action_toggle) {
-        int set_args[2] = { TOOLKIT_MENU_TOGGLE_GOD, 1 };
+        int set_args[2] = { TOOLKIT_MENU_TOGGLE_HEALTH, 1 };
         uint32_t call_args = build_call_args(set_args, 2);
         uint32_t out = invoke_script_fn(set_toggle, call_args);
         check(RD32(out) == 1, "IGI_RM_SetToggle reports success");
-        check(toolkit_cheat_god_enabled() == 1, "IGI_RM_SetToggle(0,1) enables God Mode");
-        int get_args[1] = { TOOLKIT_MENU_TOGGLE_GOD };
+        check(toolkit_cheat_health_enabled() == 1, "IGI_RM_SetToggle(0,1) enables Health Mode");
+        int get_args[1] = { TOOLKIT_MENU_TOGGLE_HEALTH };
         out = invoke_script_fn(get_toggle, build_call_args(get_args, 1));
         check(RD32(out) == 1, "IGI_RM_GetToggle(0) reads the live gate");
-        toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
+        toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 0);
         toolkit_menu_set_teleport_target(1.0, 2.0, 3.0);
         int action_args[1] = { TOOLKIT_MENU_ACTION_TELEPORT };
         out = invoke_script_fn(action_toggle, build_call_args(action_args, 1));
@@ -725,16 +698,8 @@ int main(int argc, char **argv)
 
     collected_count = 0;
     int weapon_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_WEAPONS, collect_line, NULL);
-    check(weapon_rows == toolkit_weapon_count() && weapon_rows == 24,
-          "the weapon list offers all 24 real weapons");
-    check(strcmp(collected_lines[0], "Knife") == 0 &&
-              strstr(collected_lines[12], "AK47") != NULL,
-          "the weapon list names match the real weapon set");
-    check(collected_ids[0] == 1 && collected_ids[12] == 13,
-          "each weapon row carries its resolved WEAPON_ID");
-    int ak47_id = 0;
-    check(toolkit_weapon_lookup("ak47", &ak47_id) == 1 && ak47_id == collected_ids[12],
-          "the menu list and the name lookup resolve the same weapon id");
+    check(weapon_rows >= 8 && strstr(collected_lines[0], "Knife") != NULL,
+          "the weapon list offers selectable weapons");
     toolkit_menu_set_weapon_grant(5, 42);
     check(toolkit_menu_selected_weapon_id() == 5 && toolkit_menu_selected_weapon_amount() == 42,
           "the weapon selection and ammo amount are retained by the model");
@@ -762,10 +727,10 @@ int main(int argc, char **argv)
 
     status_calls = 0;
     last_status[0] = '\0';
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 1);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 1);
     check(status_calls == 0 && strstr(log_output, "Health: ON") != NULL,
           "a menu toggle logs feedback instead of publishing a status box");
-    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_GOD, 0);
+    toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 0);
     status_calls = 0;
     last_status[0] = '\0';
     toolkit_menu_run_action(TOOLKIT_MENU_ACTION_SLOW_CYCLE);

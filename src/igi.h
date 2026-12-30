@@ -284,10 +284,10 @@ static inline void igi_assign_bytes(void *target, size_t targetSize,
 #define IGI_GATE_WEAK
 #define IGI_GATE_PRESENT(gate) ((gate) != NULL)
 #endif
-extern int toolkit_cheat_god_enabled(void) IGI_GATE_WEAK;
+extern int toolkit_cheat_health_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_ammo_enabled(void) IGI_GATE_WEAK;
 extern int toolkit_cheat_magz_enabled(void) IGI_GATE_WEAK;
-static inline int igi_magz_unlimited(void) {
+static inline int igi_magz_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_magz_enabled) && toolkit_cheat_magz_enabled();
 }
 extern int toolkit_cheat_anaconda_enabled(void) IGI_GATE_WEAK;
@@ -299,10 +299,10 @@ static inline int igi_anaconda_ammo_fix(void) {
            toolkit_cheat_anaconda_enabled();
 }
 extern int toolkit_cheat_teleport_take(double *x, double *y, double *z) IGI_GATE_WEAK;
-static inline int igi_god_mode(void) {
-    return IGI_GATE_PRESENT(toolkit_cheat_god_enabled) && toolkit_cheat_god_enabled();
+static inline int igi_health_mode(void) {
+    return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }
-static inline int igi_unlimited_ammo(void) {
+static inline int igi_ammo_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_ammo_enabled) && toolkit_cheat_ammo_enabled();
 }
 /* 1 when a teleport target is armed; writes the target in world units. */

@@ -29,6 +29,7 @@ FULL_LOG = """\
 [ 23.051] toolkit-cheat: anaconda on
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
+[ 23.300] toolkit-menu: fps limit 60
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
@@ -43,6 +44,12 @@ FULL_LOG = """\
 [ 24.900] toolkit-menu: Reset All: every mod returned to stock
 [ 25.400] toolkit-overlay: shown
 [ 25.401] toolkit-menu: Debug Overlay: ON
+[ 25.500] toolkit-overlay: hidden
+[ 25.600] toolkit-overlay: shown
+[ 25.700] toolkit-overlay: mode green box
+[ 25.800] toolkit-overlay: mode text only
+[ 25.900] toolkit-menu: screen 2040 requested
+[ 26.000] toolkit-menu: screen 2040 requested
 [ 25.800] toolkit-menu: Console opened
 [ 25.900] toolkit-menu: screen 2000 requested
 [ 25.950] toolkit-menu: console frame 0 "> status OK health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0"
@@ -80,11 +87,15 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
     for marker in ("health on", "ammo on", "magz on", "anaconda on", "slow motion 50%",
+                   "fps limit 60",
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
                    "weapon 2 (+250) armed", "weapon 2 (+250) equipped",
                    "status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
+                   "toolkit-overlay: hidden",
+                   "toolkit-overlay: mode green box",
+                   "toolkit-overlay: mode text only",
                    "> status OK ",
                    "> frobnicate FAILED",
                    "screen 2039 requested"):

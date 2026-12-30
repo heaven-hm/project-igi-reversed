@@ -23,7 +23,6 @@ HARNESS_SOURCE = r"""
 #include <string.h>
 
 #include "runtime.h"
-#include "toolkit_cheats.h"
 #include "toolkit_console.h"
 
 uint8_t *g_mem;
@@ -138,35 +137,6 @@ void AmmoList_Add(void *ammo_list, int weapon_id, int amount)
     (void)amount;
 }
 
-static const struct {
-    int id;
-    const char *name;
-} fixture_weapons[] = {
-    { 1, "Knife" },
-    { 2, "Glock 17" },
-    { 3, "Desert Eagle" },
-    { 7, "AK47" },
-    { 21, "Colt Anaconda" }
-};
-
-static int fixture_weapon_count(void)
-{
-    return (int)(sizeof(fixture_weapons) / sizeof(fixture_weapons[0]));
-}
-
-static int fixture_weapon_entry(int index, int *weapon_id, char *name, int name_size)
-{
-    if (index < 0 || index >= fixture_weapon_count())
-        return 0;
-    *weapon_id = fixture_weapons[index].id;
-    snprintf(name, (size_t)name_size, "%s", fixture_weapons[index].name);
-    return 1;
-}
-
-static const ToolkitWeaponCatalog fixture_weapon_catalog = {
-    fixture_weapon_count, fixture_weapon_entry
-};
-
 static int failures;
 
 static void check(int condition, const char *what)
@@ -197,7 +167,6 @@ int main(int argc, char **argv)
     g_mem = calloc(1, g_guest_mem_size);
     if (!g_mem)
         return 2;
-    toolkit_weapon_set_catalog(&fixture_weapon_catalog);
 
     /* 1. Defaults: the console is off and nothing runs. */
     check(!toolkit_console_enabled(), "console off by default");
@@ -280,7 +249,7 @@ int main(int argc, char **argv)
     check_has("teleport to 1.00 2.00 3.00 armed", "teleport arms the request");
     reset_output();
     check(toolkit_console_execute("health on") == 0, "health on succeeds");
-    check_has("health on", "health on logs the God Mode effect");
+    check_has("health on", "health on logs the Health Mode effect");
     check(toolkit_console_execute("ammo on") == 0, "ammo on succeeds");
     check_has("ammo on", "ammo on logs the Unlimited Ammo effect");
     check(toolkit_console_execute("anaconda on") == 0, "anaconda on succeeds");
@@ -299,51 +268,6 @@ int main(int argc, char **argv)
     check(toolkit_console_execute("status") == 0, "cheat prints the reset state");
     check_has("status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
               "cheat state reports every mod back at stock");
-    /* 5b. add weapon resolves case-insensitive real weapon names and ids. */
-    reset_output();
-    check(toolkit_console_execute("add weapon ak47 999") == 0,
-          "add weapon ak47 999 succeeds");
-    check_has("weapon ak47 (id 7) (+999) armed",
-              "add weapon echoes the resolved weapon id");
-    int granted_weapon = 0, granted_amount = 0;
-    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
-              granted_weapon == 7 && granted_amount == 999,
-          "add weapon resolves ak47 to the AK47 weapon id with the amount");
-    check(toolkit_console_execute("add weapon AK47") == 0,
-          "add weapon accepts a case-insensitive name");
-    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
-              granted_weapon == 7 && granted_amount == 100,
-          "add weapon without an amount uses the default ammo amount");
-    check(toolkit_console_execute("add weapon Glock 17 25") == 0,
-          "add weapon accepts a full weapon name with a space");
-    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
-              granted_weapon == 2 && granted_amount == 25,
-          "add weapon resolves a full weapon name case-insensitively");
-    check(toolkit_console_execute("add weapon Colt Anaconda 30") == 0,
-          "add weapon resolves a multi-word weapon name");
-    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
-              granted_weapon == 21 && granted_amount == 30,
-          "add weapon resolves the Colt Anaconda name to its id");
-    check(toolkit_console_execute("weapon 3 999") == 0,
-          "the original weapon id command is accepted");
-    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
-              granted_weapon == 3 && granted_amount == 999,
-          "weapon 3 999 arms the same grant path the menu uses");
-    check(toolkit_console_execute("add weapon 21 40") == 0,
-          "add weapon accepts a numeric id fallback");
-    check(toolkit_cheat_weapon_take(&granted_weapon, &granted_amount) == 1 &&
-              granted_weapon == 21 && granted_amount == 40,
-          "the numeric id fallback arms the id");
-    check(toolkit_console_execute("add weapon nope") == -1,
-          "an unknown weapon name fails");
-    check_has("unknown weapon 'nope'", "the unknown weapon is reported");
-    check(toolkit_console_execute("add weapon ak47 0") == -1,
-          "a zero amount fails");
-    check(toolkit_console_execute("add weapon") == -1,
-          "add weapon without a name fails");
-    check(toolkit_console_execute("add ammo") == -1, "add only supports weapon");
-    check(toolkit_cheat_weapon_pending() == 0,
-          "a rejected add weapon does not arm a grant");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");

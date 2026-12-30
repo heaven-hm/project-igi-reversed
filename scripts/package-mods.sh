@@ -156,14 +156,14 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 | Command | Effect |
 | --- | --- |
 | \`help\` | List the commands |
-| \`health on\|off\` | Health (god mode) |
+| \`health on\|off\` | Health (health mode) |
 | \`ammo on\|off\` | Unlimited ammo |
 | \`magz on\|off\` | Unlimited magazines |
 | \`slow <1..100>\|off\` | Slow motion percentage (off = 100%) |
 | \`status\` | Show the current mod state |
 | \`reset\` | Reset every mod to stock |
 | \`teleport <x> <y> <z>\` | Teleport the player to world coordinates |
-| \`add weapon <name> [amount]\` / \`weapon <name\|id> [amount]\` | Grant a real weapon by name (case-insensitive, e.g. \`ak47\`) or numeric id |
+| \`weapon <id> [amount]\` | Grant a weapon/ammo id to the player |
 | \`warn <text>\` | Show a warning message box through the game's \`Warning_Show\` |
 | \`error <text>\` | Show an error message box through the game's \`Error_Show\` |
 | \`set <name> <value>\` / \`get <name>\` | Console variables |
