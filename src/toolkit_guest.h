@@ -61,11 +61,14 @@ int Guest_MissionId(void);
 
 /* Per-human state block for enemies (the same Human fields the player uses):
  * position +0x20..+0x30, damage/max +0x254/+0x258, state +0x2fc, dead state
- * +0x33c, crouch +0x33d, team +0xfc and the dead flag +0xcf5. */
+ * +0x33c, crouch +0x33d, team +0xfc, facing yaw +0x50c and the dead flag
+ * +0xcf5.  The facing yaw is restored through the recovered Human_SetYaw so
+ * the rotation matrix and bone object follow the restored direction. */
 typedef struct GuestHumanState {
     double x, y, z;
     float damage, max_damage;
     int32_t state, dead, dead_state, crouching, team;
+    float yaw;
 } GuestHumanState;
 
 typedef struct GuestWeaponState {
