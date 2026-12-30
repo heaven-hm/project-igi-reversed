@@ -27,9 +27,9 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#define TOOLKIT_MENU_MAX_SCREENS 4
-#define TOOLKIT_MENU_SCREEN_SLOTS 4
-#define TOOLKIT_MENU_MAX_ROWS 20
+#define TOOLKIT_MENU_MAX_SCREENS 8
+#define TOOLKIT_MENU_SCREEN_SLOTS 8
+#define TOOLKIT_MENU_MAX_ROWS 24
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
 /* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
@@ -42,8 +42,13 @@ int toolkit_menu_root_screen_id(void);
 int toolkit_menu_overlay_screen_id(void);
 int toolkit_menu_console_screen_id(void);
 int toolkit_menu_experimental_screen_id(void);
+/* Advanced edition pages (built only with IGI_MODS_ADVANCED). */
+int toolkit_menu_camera_screen_id(void);
+int toolkit_menu_vehicles_screen_id(void);
+int toolkit_menu_ai_screen_id(void);
 void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 void toolkit_menu_set_experimental_screen_id(int screen_id);
+void toolkit_menu_set_advanced_screen_ids(int camera, int vehicles, int ai);
 
 /* Toggle identifiers are shared between the model, the script callbacks and
  * the cheat setters in runtime/src/toolkit_cheats.c. */
@@ -55,6 +60,10 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
 #define TOOLKIT_MENU_TOGGLE_ANACONDA 6
 #define TOOLKIT_MENU_TOGGLE_COUNT 7
+/* Advanced edition toggles (Camera / AI pages). They sit outside the
+ * TOOLKIT_MENU_TOGGLE_COUNT range so the basic toggle action ids do not move. */
+#define TOOLKIT_MENU_TOGGLE_ADV_THIRD_PERSON (TOOLKIT_MENU_TOGGLE_COUNT)
+#define TOOLKIT_MENU_TOGGLE_ADV_AI_COLLISION (TOOLKIT_MENU_TOGGLE_COUNT + 1)
 
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */
@@ -79,6 +88,15 @@ void toolkit_menu_set_experimental_screen_id(int screen_id);
 #define TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL (TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT)
 #define TOOLKIT_MENU_ACTION_SAVE_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 1)
 #define TOOLKIT_MENU_ACTION_LOAD_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 2)
+/* Advanced edition: the Camera, Vehicles and AI Controls rows and their
+ * open-page actions; registered only when IGI_MODS_ADVANCED is defined. */
+#define TOOLKIT_MENU_ACTION_ADV_OPEN_CAMERA (TOOLKIT_MENU_ACTION_LOAD_STATE + 1)
+#define TOOLKIT_MENU_ACTION_ADV_OPEN_VEHICLES (TOOLKIT_MENU_ACTION_LOAD_STATE + 2)
+#define TOOLKIT_MENU_ACTION_ADV_OPEN_AI (TOOLKIT_MENU_ACTION_LOAD_STATE + 3)
+#define TOOLKIT_MENU_ACTION_ADV_VEHICLES_EXPLODE (TOOLKIT_MENU_ACTION_LOAD_STATE + 4)
+#define TOOLKIT_MENU_ACTION_ADV_VEHICLES_RESET (TOOLKIT_MENU_ACTION_LOAD_STATE + 5)
+#define TOOLKIT_MENU_ACTION_ADV_AI_RESET_DAMAGE (TOOLKIT_MENU_ACTION_LOAD_STATE + 6)
+#define TOOLKIT_MENU_ACTION_ADV_BASE (TOOLKIT_MENU_ACTION_ADV_VEHICLES_EXPLODE)
 
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25

@@ -150,6 +150,17 @@ target_include_directories(igi1 PRIVATE runtime/include shim/include "${GEN_DIR}
 target_compile_options(igi1 PRIVATE -Wall -Wextra ${IGI_COMMON_FLAGS})
 target_compile_definitions(igi1 PRIVATE IGI_PORT_VERSION="${IGI_PORT_VERSION}")
 
+# Reversed Mods edition: OFF builds the basic igi1-mods feature set, ON adds
+# the advanced pages (Camera, Vehicles, AI Controls) and their console commands
+# behind IGI_MODS_ADVANCED.
+option(IGI_MODS_ADVANCED "Build the advanced Reversed Mods edition (Camera, Vehicles, AI pages)" OFF)
+if(IGI_MODS_ADVANCED)
+    target_compile_definitions(igi1 PRIVATE IGI_MODS_ADVANCED=1)
+    message(STATUS "Reversed Mods edition: advanced (Camera, Vehicles, AI pages included)")
+else()
+    message(STATUS "Reversed Mods edition: basic")
+endif()
+
 option(IGI_PROFILE "Build with the sampling profiler" OFF)
 if(IGI_PROFILE)
     target_compile_definitions(igi_recomp PUBLIC IGI_PROFILE)

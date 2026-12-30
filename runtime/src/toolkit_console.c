@@ -1,6 +1,7 @@
 /* Reversed Mods - Code below here updated to add mods to original game: command console for hybrid runs. */
 #include "toolkit_console.h"
 #include "toolkit.h"
+#include "toolkit_advanced.h"
 #include "toolkit_cheats.h"
 #include "toolkit_menu.h"
 #include "toolkit_state.h"
@@ -201,6 +202,9 @@ static void toolkit_console_help(void)
                    "debug on|off | reset | status | teleport <x> <y> <z> | "
                    "add weapon <name> [amount] | weapon <id|name> [amount] | "
                    "warn <text> | error <text> | spawn (stub) | help");
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s", toolkit_advanced_console_help());
+#endif
 }
 
 /* Drive the game's own Warning_Show / Error_Show entry points, the same path
@@ -591,6 +595,13 @@ int toolkit_console_execute(const char *line)
         }
         return toolkit_console_weapon_command(token_count - 2, tokens + 2);
     }
+#if defined(IGI_MODS_ADVANCED)
+    {
+        int advanced_result = 0;
+        if (toolkit_advanced_console(token_count, tokens, &advanced_result))
+            return advanced_result;
+    }
+#endif
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);
     return -1;
 }

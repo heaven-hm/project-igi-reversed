@@ -274,7 +274,13 @@ static int toolkit_menu_is_our_screen(int screen_id)
            (screen_id == toolkit_menu_root_screen_id() ||
             screen_id == toolkit_menu_overlay_screen_id() ||
             screen_id == toolkit_menu_console_screen_id() ||
-            screen_id == toolkit_menu_experimental_screen_id());
+            screen_id == toolkit_menu_experimental_screen_id()
+#if defined(IGI_MODS_ADVANCED)
+            || screen_id == toolkit_menu_camera_screen_id() ||
+            screen_id == toolkit_menu_vehicles_screen_id() ||
+            screen_id == toolkit_menu_ai_screen_id()
+#endif
+           );
 }
 
 /* The pending request is set before the free screen ids are chosen, so a
@@ -291,6 +297,14 @@ static int toolkit_menu_resolve_screen_id(int screen_id)
         return toolkit_menu_console_screen_id();
     if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 3)
         return toolkit_menu_experimental_screen_id();
+#if defined(IGI_MODS_ADVANCED)
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 4)
+        return toolkit_menu_camera_screen_id();
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 5)
+        return toolkit_menu_vehicles_screen_id();
+    if (screen_id == TOOLKIT_MENU_SCREEN_ID_MIN + 6)
+        return toolkit_menu_ai_screen_id();
+#endif
     return screen_id;
 }
 
@@ -990,6 +1004,14 @@ static int toolkit_menu_screen_index(int screen_id)
         return 2;
     if (screen_id == toolkit_menu_experimental_screen_id())
         return 3;
+#if defined(IGI_MODS_ADVANCED)
+    if (screen_id == toolkit_menu_camera_screen_id())
+        return 4;
+    if (screen_id == toolkit_menu_vehicles_screen_id())
+        return 5;
+    if (screen_id == toolkit_menu_ai_screen_id())
+        return 6;
+#endif
     return -1;
 }
 
@@ -1200,21 +1222,59 @@ static void toolkit_menu_pick_screen_ids(void)
     if (toolkit_menu_screen_ids_chosen)
         return;
     int root = 0, overlay = 0, console = 0, experimental = 0;
+#if defined(IGI_MODS_ADVANCED)
+    int camera = 0, vehicles = 0, ai = 0;
+#endif
     for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !root; id++)
         if (!Task_FindById(id))
             root = id;
     for (int id = TOOLKIT_MENU_SCREEN_ID_MAX; id >= TOOLKIT_MENU_SCREEN_ID_MIN; id--) {
         if (id == root || Task_FindById(id))
             continue;
-        if (!overlay)
+        if (!overlay) {
             overlay = id;
-        else if (!console)
+            continue;
+        }
+        if (!console) {
             console = id;
-        else {
+            continue;
+        }
+        if (!experimental) {
             experimental = id;
+#if defined(IGI_MODS_ADVANCED)
+            continue;
+#else
+            break;
+#endif
+        }
+#if defined(IGI_MODS_ADVANCED)
+        if (!camera) {
+            camera = id;
+            continue;
+        }
+        if (!vehicles) {
+            vehicles = id;
+            continue;
+        }
+        if (!ai) {
+            ai = id;
             break;
         }
+#endif
+        break;
     }
+#if defined(IGI_MODS_ADVANCED)
+    if (root && overlay && console && experimental && camera && vehicles && ai) {
+        toolkit_menu_set_screen_ids(root, overlay, console);
+        toolkit_menu_set_experimental_screen_id(experimental);
+        toolkit_menu_set_advanced_screen_ids(camera, vehicles, ai);
+        toolkit_menu_screen_ids_chosen = 1;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-menu: screen ids root %d overlay %d console %d experimental %d "
+                       "camera %d vehicles %d ai %d",
+                       root, overlay, console, experimental, camera, vehicles, ai);
+    }
+#else
     if (root && overlay && console && experimental) {
         toolkit_menu_set_screen_ids(root, overlay, console);
         toolkit_menu_set_experimental_screen_id(experimental);
@@ -1223,6 +1283,7 @@ static void toolkit_menu_pick_screen_ids(void)
                        "toolkit-menu: screen ids root %d overlay %d console %d experimental %d",
                        root, overlay, console, experimental);
     }
+#endif
 }
 
 /* Screen ids are chosen from a free range, but widgets need their own free
@@ -1235,7 +1296,9 @@ static void toolkit_menu_pick_widget_ids(void)
     int next = TOOLKIT_MENU_WIDGET_ID_MIN;
     int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
         toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
+        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id(),
+        toolkit_menu_camera_screen_id(), toolkit_menu_vehicles_screen_id(),
+        toolkit_menu_ai_screen_id()
     };
     for (int screen_index = 0; screen_index < TOOLKIT_MENU_SCREEN_SLOTS; screen_index++) {
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[screen_index]);
@@ -1378,7 +1441,9 @@ static int toolkit_menu_ensure_script(uint32_t manager)
     toolkit_menu_resource_node_count = 0;
     int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
         toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
+        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id(),
+        toolkit_menu_camera_screen_id(), toolkit_menu_vehicles_screen_id(),
+        toolkit_menu_ai_screen_id()
     };
     for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
         ToolkitMenuScreen *screen = toolkit_menu_find_screen(screen_ids[index]);
@@ -1536,7 +1601,9 @@ static void toolkit_menu_cleanup(uint32_t manager)
     int manager_live = live_manager && live_manager == manager;
     int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS] = {
         toolkit_menu_root_screen_id(), toolkit_menu_overlay_screen_id(),
-        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id()
+        toolkit_menu_console_screen_id(), toolkit_menu_experimental_screen_id(),
+        toolkit_menu_camera_screen_id(), toolkit_menu_vehicles_screen_id(),
+        toolkit_menu_ai_screen_id()
     };
     /* Delete our own screen tasks only after the manager is idle.  The old
      * copies kept their widget ids forever, so a reopen collided with the

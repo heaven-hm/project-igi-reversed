@@ -10,6 +10,7 @@
  */
 #include "toolkit_menu.h"
 #include "toolkit.h"
+#include "toolkit_advanced.h"
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
 #include "toolkit_state.h"
@@ -59,11 +60,17 @@ static int toolkit_menu_root_id = TOOLKIT_MENU_SCREEN_ID_MIN;
 static int toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
 static int toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
 static int toolkit_menu_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
+static int toolkit_menu_camera_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
+static int toolkit_menu_vehicles_id = TOOLKIT_MENU_SCREEN_ID_MIN + 5;
+static int toolkit_menu_ai_id = TOOLKIT_MENU_SCREEN_ID_MIN + 6;
 
 int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
 int toolkit_menu_experimental_screen_id(void) { return toolkit_menu_experimental_id; }
+int toolkit_menu_camera_screen_id(void) { return toolkit_menu_camera_id; }
+int toolkit_menu_vehicles_screen_id(void) { return toolkit_menu_vehicles_id; }
+int toolkit_menu_ai_screen_id(void) { return toolkit_menu_ai_id; }
 
 void toolkit_menu_set_experimental_screen_id(int screen_id)
 {
@@ -74,6 +81,22 @@ void toolkit_menu_set_experimental_screen_id(int screen_id)
     if (screen)
         screen->screen_id = screen_id;
     toolkit_menu_experimental_id = screen_id;
+}
+
+void toolkit_menu_set_advanced_screen_ids(int camera, int vehicles, int ai)
+{
+    if (camera <= 0 || vehicles <= 0 || ai <= 0)
+        return;
+    if (camera == vehicles || camera == ai || vehicles == ai)
+        return;
+    int *slots[3] = { &toolkit_menu_camera_id, &toolkit_menu_vehicles_id, &toolkit_menu_ai_id };
+    int values[3] = { camera, vehicles, ai };
+    for (int index = 0; index < 3; index++) {
+        ToolkitMenuScreen *screen = toolkit_menu_find_screen(*slots[index]);
+        if (screen)
+            screen->screen_id = values[index];
+        *slots[index] = values[index];
+    }
 }
 
 void toolkit_menu_set_screen_ids(int root, int overlay, int console)
@@ -109,6 +132,9 @@ void toolkit_menu_reset(void)
     toolkit_menu_overlay_id = TOOLKIT_MENU_SCREEN_ID_MIN + 1;
     toolkit_menu_console_id = TOOLKIT_MENU_SCREEN_ID_MIN + 2;
     toolkit_menu_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
+    toolkit_menu_camera_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
+    toolkit_menu_vehicles_id = TOOLKIT_MENU_SCREEN_ID_MIN + 5;
+    toolkit_menu_ai_id = TOOLKIT_MENU_SCREEN_ID_MIN + 6;
     toolkit_menu_teleport_x = toolkit_menu_teleport_y = toolkit_menu_teleport_z = 0.0;
     toolkit_menu_teleport_valid = 0;
     toolkit_menu_teleport_axis_valid[0] = 0;
@@ -229,6 +255,11 @@ int toolkit_menu_toggle_value(int toggle_id)
         return toolkit_menu_overlay_active() ? 1 : 0;
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
         return toolkit_menu_overlay_mode_value ? 1 : 0;
+#if defined(IGI_MODS_ADVANCED)
+    case TOOLKIT_MENU_TOGGLE_ADV_THIRD_PERSON:
+    case TOOLKIT_MENU_TOGGLE_ADV_AI_COLLISION:
+        return toolkit_advanced_toggle_value(toggle_id);
+#endif
     default:
         return -1;
     }
@@ -251,6 +282,11 @@ static const char *toolkit_menu_toggle_label(int toggle_id)
         return "Debug Overlay";
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
         return "Green Box";
+#if defined(IGI_MODS_ADVANCED)
+    case TOOLKIT_MENU_TOGGLE_ADV_THIRD_PERSON:
+    case TOOLKIT_MENU_TOGGLE_ADV_AI_COLLISION:
+        return toolkit_advanced_toggle_label(toggle_id);
+#endif
     default:
         return "Toggle";
     }
@@ -281,6 +317,11 @@ int toolkit_menu_set_toggle(int toggle_id, int enabled)
     case TOOLKIT_MENU_TOGGLE_OVERLAY_BOX:
         toolkit_menu_set_overlay_mode(enabled ? 1 : 0);
         break;
+#if defined(IGI_MODS_ADVANCED)
+    case TOOLKIT_MENU_TOGGLE_ADV_THIRD_PERSON:
+    case TOOLKIT_MENU_TOGGLE_ADV_AI_COLLISION:
+        return toolkit_advanced_set_toggle(toggle_id, enabled);
+#endif
     default:
         return 0;
     }
@@ -563,6 +604,9 @@ void toolkit_menu_reset_mods(void)
         toolkit_menu_fps_handler(toolkit_menu_fps_limit_value);
     if (toolkit_menu_reset_handler)
         toolkit_menu_reset_handler();
+#if defined(IGI_MODS_ADVANCED)
+    toolkit_advanced_reset();
+#endif
 }
 
 static void toolkit_menu_report_action(int action_id, int result)
@@ -679,12 +723,25 @@ int toolkit_menu_run_action(int action_id)
         return 1;
     case TOOLKIT_MENU_ACTION_OPEN_CONSOLE:
     case TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL:
+#if defined(IGI_MODS_ADVANCED)
+    case TOOLKIT_MENU_ACTION_ADV_OPEN_CAMERA:
+    case TOOLKIT_MENU_ACTION_ADV_OPEN_VEHICLES:
+    case TOOLKIT_MENU_ACTION_ADV_OPEN_AI:
+#endif
     case TOOLKIT_MENU_ACTION_BACK: {
         int target = toolkit_menu_root_screen_id();
         if (action_id == TOOLKIT_MENU_ACTION_OPEN_CONSOLE)
             target = toolkit_menu_console_screen_id();
         else if (action_id == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL)
             target = toolkit_menu_experimental_screen_id();
+#if defined(IGI_MODS_ADVANCED)
+        else if (action_id == TOOLKIT_MENU_ACTION_ADV_OPEN_CAMERA)
+            target = toolkit_menu_camera_screen_id();
+        else if (action_id == TOOLKIT_MENU_ACTION_ADV_OPEN_VEHICLES)
+            target = toolkit_menu_vehicles_screen_id();
+        else if (action_id == TOOLKIT_MENU_ACTION_ADV_OPEN_AI)
+            target = toolkit_menu_ai_screen_id();
+#endif
         if (toolkit_menu_request_handler)
             toolkit_menu_request_handler(target);
         toolkit_menu_report_action(action_id, 1);
@@ -705,6 +762,15 @@ int toolkit_menu_run_action(int action_id)
             toolkit_menu_leave_handler();
         toolkit_menu_report_action(action_id, 1);
         return 1;
+#if defined(IGI_MODS_ADVANCED)
+    case TOOLKIT_MENU_ACTION_ADV_VEHICLES_EXPLODE:
+    case TOOLKIT_MENU_ACTION_ADV_VEHICLES_RESET:
+    case TOOLKIT_MENU_ACTION_ADV_AI_RESET_DAMAGE: {
+        int result = toolkit_advanced_action(action_id);
+        toolkit_menu_report_action(action_id, result);
+        return result > 0 ? 1 : 0;
+    }
+#endif
     default:
         if (action_id >= TOOLKIT_MENU_ACTION_TOGGLE_BASE &&
             action_id < TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT) {
@@ -750,6 +816,9 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(root, "Experimental", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
+#if defined(IGI_MODS_ADVANCED)
+        toolkit_advanced_define_pages(root);
+#endif
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
