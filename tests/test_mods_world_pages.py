@@ -423,6 +423,7 @@ static void check_pause_and_console(void)
     int quit_before = close_requests;
     tokens[0] = (char *)"quit";
     check(toolkit_menu_world_console(1, tokens, &result) == 1, "console quit handled");
+    toolkit_menu_world_tick();
     check(close_requests == quit_before + 1, "console quit posts WM_CLOSE");
 
     tokens[0] = (char *)"mission";

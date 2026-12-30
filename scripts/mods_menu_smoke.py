@@ -180,7 +180,8 @@ def _console_command(plan: list[dict], toggle_key: str, command: str) -> None:
     _key(plan, toggle_key, wait=0.6)
 
 
-def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]:
+def build_walk_plan(settle: float, menu_key: str, toggle_key: str,
+                    resume_row: int = 17) -> list[dict]:
     """Scripted input: open the menu, walk every row, then the ~ console."""
     plan: list[dict] = [
         {"type": "wait", "seconds": settle},
@@ -252,10 +253,11 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 17); the
-    # Experimental page sits above it as row 16.
+    # Reopen through F8 and leave the menu with the Resume row; the
+    # Experimental page sits above it, and the advanced edition inserts the
+    # World and System rows before it as well (row 19 instead of 17).
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 18)
+    _focus_step(plan, "down", resume_row + 1)
     _key(plan, "return", wait=1.5)
 
     # `~` opens the console directly for a second console command.
@@ -478,6 +480,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                         help="menu key name, e.g. F8 (default: F8)")
     parser.add_argument("--toggle-key", default="return",
                         help="key that activates the focused row (default: return)")
+    parser.add_argument("--advanced", action="store_true",
+                        help="the binary is the advanced edition (World/System rows above Resume)")
     parser.add_argument("--input-path", choices=("keys", "mouse", "both"), default="both",
                         help="menu input path to exercise (default: both)")
     parser.add_argument("--headless", action="store_true",
@@ -559,7 +563,8 @@ def main(argv: list[str] | None = None) -> int:
                 for stale in capture_dir.glob("toolkit_*.png"):
                     stale.unlink()
             plan = (build_mouse_plan(args.settle, menu_key_token) if input_path == "mouse"
-                    else build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower()))
+                    else build_walk_plan(args.settle, menu_key_token, args.toggle_key.lower(),
+                                         19 if args.advanced else 17))
             prepare_smoke_ini(args.ini, smoke_ini, args.menu_key, capture_dir)
 
             input_script = live.plan_to_input(plan)

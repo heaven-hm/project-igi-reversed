@@ -62,6 +62,10 @@ static unsigned world_input_touched;
 /* Queued level change: 0 none, WORLD_REQUEST_RESTART restart, otherwise the
  * mission id to load once the Mods page has closed. */
 static int world_level_request;
+/* Exit request queued until the Mods page closed (posting the window-close
+ * message from inside a menu script callback re-entered the game loop and
+ * crashed the exit path). */
+static int world_exit_request;
 
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((weak)) int toolkit_menu_active_screen(void)
@@ -151,6 +155,7 @@ void toolkit_menu_world_reset_state(void)
     world_live_mission = 0;
     world_input_touched = 0;
     world_level_request = 0;
+    world_exit_request = 0;
 }
 
 void toolkit_menu_world_define_pages(void)
@@ -516,8 +521,8 @@ int toolkit_menu_world_run_action(int action_id)
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: display mode refreshed");
         return 1;
     case TOOLKIT_MENU_ACTION_SYSTEM_EXIT:
+        world_exit_request = 1;
         toolkit_menu_close_menu();
-        user32_post_message(0x0010u, 0u, 0u);   /* WM_CLOSE, the window manager path */
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: exit game requested");
         return 1;
     default:
@@ -561,6 +566,11 @@ int toolkit_menu_world_set_toggle(int toggle_id, int enabled)
 
 void toolkit_menu_world_tick(void)
 {
+    if (world_exit_request && toolkit_menu_active_screen() == 0) {
+        world_exit_request = 0;
+        user32_post_message(0x0010u, 0u, 0u);   /* WM_CLOSE, the window manager path */
+        return;
+    }
     if (!world_level_request)
         return;
     if (toolkit_menu_active_screen() != 0)
@@ -820,8 +830,8 @@ int toolkit_menu_world_console(int token_count, char **tokens, int *result)
         return 1;
     }
     if (strcmp(command, "quit") == 0) {
+        world_exit_request = 1;
         toolkit_menu_close_menu();
-        user32_post_message(0x0010u, 0u, 0u);
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-console: quit requested");
         return 1;
     }

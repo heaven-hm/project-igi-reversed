@@ -251,3 +251,13 @@ def test_plan_supports_move_and_text_and_env_parsing() -> None:
         live.parse_env_pairs(["NO_EQUALS"])
     with pytest.raises(ValueError):
         live.parse_env_pairs(["1BAD=value"])
+
+
+def test_walk_plan_advanced_edition_moves_resume_row() -> None:
+    smoke = _load(SMOKE, "mods_menu_smoke")
+    live = _load(HARNESS, "igi_live_run_testing")
+    basic = live.plan_to_input(smoke.build_walk_plan(20.0, "f8", "return")).split(",")
+    advanced = live.plan_to_input(
+        smoke.build_walk_plan(20.0, "f8", "return", 19)).split(",")
+    assert sum(token.endswith(":key+D0") for token in advanced) == \
+        sum(token.endswith(":key+D0") for token in basic) + 2
