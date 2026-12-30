@@ -2,6 +2,7 @@
 #include "toolkit_console.h"
 #include "toolkit.h"
 #include "toolkit_cheats.h"
+#include "toolkit_menu.h"
 #include "runtime.h"
 
 #include <ctype.h>
@@ -10,6 +11,29 @@
 #include <stdlib.h>
 #include <string.h>
 
+
+/* Live runtime supplies the menu-owned FPS/overlay state; console tests that
+ * link without the menu model keep these harmless defaults. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) void toolkit_menu_set_fps_limit(int fps) { (void)fps; }
+__attribute__((weak)) int toolkit_menu_overlay_active(void) { return 0; }
+__attribute__((weak)) void toolkit_menu_overlay_toggle(void) {}
+#endif
+
+/* The live runtime supplies the resolved weapon-name table; console harnesses
+ * that link without the menu model still accept numeric ids. */
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) int toolkit_menu_find_weapon_id(const char *query)
+{
+    if (!query || !*query)
+        return 0;
+    char *end = NULL;
+    long value = strtol(query, &end, 10);
+    if (end != query && *end == '\0' && value >= 0 && value <= 0xFFFF)
+        return (int)value;
+    return 0;
+}
+#endif
 
 static ToolkitConsoleVariable toolkit_console_variables[TOOLKIT_CONSOLE_VARIABLES];
 
@@ -171,8 +195,9 @@ static void toolkit_console_help(void)
                    "toolkit-console: set <name> <value> | get <name>");
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: call <native> [arg ...] | health on|off | ammo on|off | "
-                   "magz on|off | anaconda on|off | slow <percent> | reset | status | "
-                   "teleport <x> <y> <z> | weapon <id> [amount] | "
+                   "magz on|off | anaconda on|off | slow <percent> | fps 30|60|120|240 | "
+                   "debug on|off | reset | status | teleport <x> <y> <z> | "
+                   "weapon <id|name> [amount] | "
                    "warn <text> | error <text> | spawn (stub) | help");
 }
 
@@ -430,6 +455,29 @@ int toolkit_console_execute(const char *line)
                        "toolkit-console: spawn is a stub in this wave; it lands with the cheats wave");
         return -1;
     }
+    if (toolkit_console_ieq(command, "fps")) {
+        int64_t fps = 0;
+        if (token_count != 2 || !toolkit_parse_value(tokens[1], &fps) ||
+            (fps != 30 && fps != 60 && fps != 120 && fps != 240)) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: fps needs 30, 60, 120 or 240");
+            return -1;
+        }
+        toolkit_menu_set_fps_limit((int)fps);
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: fps %d", (int)fps);
+        return 0;
+    }
+    if (toolkit_console_ieq(command, "debug")) {
+        int toggle = token_count == 2 ? toolkit_console_toggle(tokens[1]) : -1;
+        if (toggle < 0) {
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: debug needs on or off");
+            return -1;
+        }
+        if (toolkit_menu_overlay_active() != toggle)
+            toolkit_menu_overlay_toggle();
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: debug %s",
+                             toolkit_menu_overlay_active() ? "on" : "off");
+        return 0;
+    }
     if (toolkit_console_ieq(command, "health"))
         return toolkit_console_toggle_mod(token_count, tokens, "health", toolkit_cheat_health,
                                           toolkit_cheat_health_enabled);
@@ -474,23 +522,58 @@ int toolkit_console_execute(const char *line)
         return result;
     }
     if (toolkit_console_ieq(command, "weapon")) {
-        if (token_count < 2 || token_count > 3) {
+        if (token_count < 2) {
             toolkit_console_note(RT_LOG_WARN,
-                           "toolkit-console: weapon needs an ammo/weapon id and an optional amount");
+                           "toolkit-console: weapon needs an id or name and an optional amount");
             return -1;
         }
-        int64_t weapon_id = 0, amount = 1;
-        if (!toolkit_parse_value(tokens[1], &weapon_id) || weapon_id < 0 || weapon_id > 0xFFFF) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad id '%s'", tokens[1]);
-            return -1;
+        int64_t amount = 1;
+        int weapon_id = 0;
+        int64_t numeric = 0;
+        int first_is_numeric = toolkit_parse_value(tokens[1], &numeric) && numeric >= 0 &&
+                               numeric <= 0xFFFF;
+        if (first_is_numeric) {
+            if (token_count > 3) {
+                toolkit_console_note(RT_LOG_WARN,
+                               "toolkit-console: weapon needs an id or name and an optional amount");
+                return -1;
+            }
+            weapon_id = (int)numeric;
+            if (token_count == 3 &&
+                (!toolkit_parse_value(tokens[2], &amount) || amount <= 0 || amount > 100000)) {
+                toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'",
+                               tokens[2]);
+                return -1;
+            }
+        } else {
+            size_t name_length = 0;
+            char name[128] = { 0 };
+            int name_end = token_count;
+            int64_t trailing_amount = 0;
+            if (token_count > 2 && toolkit_parse_value(tokens[token_count - 1], &trailing_amount) &&
+                trailing_amount > 0 && trailing_amount <= 100000) {
+                amount = trailing_amount;
+                name_end = token_count - 1;
+            }
+            for (int index = 1; index < name_end; index++) {
+                size_t token_length = strlen(tokens[index]);
+                if (name_length + token_length + 2 >= sizeof(name))
+                    break;
+                if (name_length > 0)
+                    name[name_length++] = ' ';
+                memcpy(name + name_length, tokens[index], token_length);
+                name_length += token_length;
+                name[name_length] = '\0';
+            }
+            weapon_id = toolkit_menu_find_weapon_id(name);
+            if (weapon_id <= 0) {
+                toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: unknown '%s'", name);
+                return -1;
+            }
         }
-        if (token_count == 3 && (!toolkit_parse_value(tokens[2], &amount) || amount <= 0 || amount > 100000)) {
-            toolkit_console_note(RT_LOG_WARN, "toolkit-console: weapon: bad amount '%s'", tokens[2]);
-            return -1;
-        }
-        int result = toolkit_cheat_weapon((int)weapon_id, (int)amount);
+        int result = toolkit_cheat_weapon(weapon_id, (int)amount);
         toolkit_console_note(RT_LOG_INFO, "toolkit-console: weapon %d (+%d) armed",
-                       (int)weapon_id, (int)amount);
+                       weapon_id, (int)amount);
         return result;
     }
     toolkit_console_note(RT_LOG_WARN, "toolkit-console: unknown command '%s'", command);

@@ -157,12 +157,12 @@ int main(void)
 
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
-        "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "Teleport",
-        "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
+        "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
+        "Teleport", "Teleport X", "Teleport Y", "Teleport Z", "Weapon",
         "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Resume"
     };
-    for (int index = 0; index < 16; index++) {
+    for (int index = 0; index < 17; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -226,6 +226,16 @@ int main(void)
     toolkit_menu_set_slow_percent(50);
     check(igi_slow_ms(1u) == 1u, "a slowed 1 ms tick still advances");
 
+    /* FPS Limit strip cycles 30 / 60 / 120 / 240 and resets to 30. */
+    check(toolkit_menu_fps_limit() == 30, "FPS Limit starts at 30");
+    check(toolkit_menu_step_fps(1) == 60, "FPS Limit steps up to 60");
+    check(toolkit_menu_step_fps(1) == 120, "FPS Limit steps up to 120");
+    check(toolkit_menu_step_fps(1) == 240, "FPS Limit steps up to 240");
+    check(toolkit_menu_step_fps(1) == 30, "FPS Limit wraps back to 30");
+    check(toolkit_menu_step_fps(-1) == 240, "FPS Limit steps down to 240");
+    toolkit_menu_set_fps_limit(120);
+    check(toolkit_menu_fps_limit() == 120, "FPS Limit selects 120");
+
     /* The Teleport Target row sets the coordinate; Teleport arms igi_teleport_take. */
     check(toolkit_menu_set_teleport_text("40.5 12 -8.25") == 1,
           "the Teleport Target text parses three coordinates");
@@ -250,8 +260,9 @@ int main(void)
     check(igi_health_mode() == 0 && igi_ammo_mode() == 0 &&
               igi_anaconda_ammo_fix() == 0 && igi_slow_ms(1000u) == 1000u &&
               toolkit_cheat_weapon_pending() == 0 &&
+              toolkit_menu_fps_limit() == 30 &&
               igi_teleport_take(&x, &y, &z) == 0,
-          "Reset All clears every gate the recovered bodies read");
+          "Reset All clears every gate and setting the recovered bodies read");
 
     free(g_mem);
     if (failures) {
@@ -262,6 +273,20 @@ int main(void)
     return 0;
 }
 """
+
+
+def test_magz_gate_is_independent_of_ammo_mode() -> None:
+    """Magz OFF must stop unlimited magazines even when Ammo is ON."""
+    for relative in (
+        "src/core/Game_GetPlayer.c",
+        "src/human/HumanPlayer_UpdateWeaponInput.c",
+        "src/weapon/Gun_FireHandler.c",
+    ):
+        body = (ROOT / relative).read_text()
+        assert "igi_magz_mode()" in body, relative
+        assert "igi_ammo_mode()" not in body, relative
+    reload_body = (ROOT / "src/weapon/Gun_Reload.c").read_text()
+    assert "igi_magz_mode()" in reload_body and "igi_ammo_mode()" in reload_body
 
 
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")

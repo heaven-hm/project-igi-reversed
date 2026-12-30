@@ -245,6 +245,36 @@ uint8_t Human_IsDead(int32_t humanAddress)
 
 ---
 
+## 🎮 Reversed Mods
+
+Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
+
+![Reversed Mods page](docs/reversed-mods-page.png)
+
+![Reversed Mods console](docs/reversed-mods-console.png)
+
+- Health
+- Ammo
+- Magz
+- Slow Motion
+- Teleport
+- Add Weapon
+- Anaconda Ammo fix
+- FPS Limit
+- Debug Overlay (text-only / green box)
+- Console
+- Experimental Save/Load (F5/F6)
+
+| Key | Action                   |
+|:--- |:------------------------ |
+| F5  | Save                     |
+| F6  | Load                     |
+| F8  | Mods menu                |
+| F9  | Debug Overlay settings   |
+| F12 | Screenshot               |
+
+---
+
 ## ⚙️ How the Runtime Works
 
 | Step | What Happens                                                                                              |

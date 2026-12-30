@@ -443,7 +443,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 16, "root page has the sixteen mod rows");
+    check(root && root->row_count == 17, "root page has the seventeen mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -464,48 +464,52 @@ int main(int argc, char **argv)
               root->rows[4].kind == TOOLKIT_MENU_ROW_STRIP &&
               root->rows[4].identifier == TOOLKIT_MENU_STRIP_SLOW,
           "row 4 is the Slow Motion strip");
-    check(root && strcmp(root->rows[5].label, "Teleport") == 0 &&
-              root->rows[5].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[5].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
-          "row 5 teleports to the set coordinate");
-    check(root && strcmp(root->rows[6].label, "Teleport X") == 0 &&
-              root->rows[6].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[6].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
-          "row 6 sets the teleport X coordinate");
-    check(root && strcmp(root->rows[7].label, "Teleport Y") == 0 &&
+    check(root && strcmp(root->rows[5].label, "FPS Limit") == 0 &&
+              root->rows[5].kind == TOOLKIT_MENU_ROW_STRIP &&
+              root->rows[5].identifier == TOOLKIT_MENU_STRIP_FPS,
+          "row 5 is the FPS Limit option bar");
+    check(root && strcmp(root->rows[6].label, "Teleport") == 0 &&
+              root->rows[6].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[6].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
+          "row 6 teleports to the set coordinate");
+    check(root && strcmp(root->rows[7].label, "Teleport X") == 0 &&
               root->rows[7].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[7].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
-          "row 7 sets the teleport Y coordinate");
-    check(root && strcmp(root->rows[8].label, "Teleport Z") == 0 &&
+              root->rows[7].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
+          "row 7 sets the teleport X coordinate");
+    check(root && strcmp(root->rows[8].label, "Teleport Y") == 0 &&
               root->rows[8].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[8].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
-          "row 8 sets the teleport Z coordinate");
-    check(root && strcmp(root->rows[9].label, "Weapon") == 0 &&
-              root->rows[9].kind == TOOLKIT_MENU_ROW_LIST &&
-              root->rows[9].identifier == TOOLKIT_MENU_LIST_WEAPONS,
-          "row 9 shows the weapon list");
-    check(root && strcmp(root->rows[10].label, "Ammo Amount") == 0 &&
-              root->rows[10].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[10].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
-          "row 10 sets the weapon ammo amount");
-    check(root && strcmp(root->rows[11].label, "Add Weapon") == 0 &&
-              root->rows[11].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[11].identifier == TOOLKIT_MENU_ACTION_WEAPON,
-          "row 11 grants the selected weapon");
-    check(root && strcmp(root->rows[12].label, "Reset All") == 0 &&
+              root->rows[8].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
+          "row 8 sets the teleport Y coordinate");
+    check(root && strcmp(root->rows[9].label, "Teleport Z") == 0 &&
+              root->rows[9].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[9].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
+          "row 9 sets the teleport Z coordinate");
+    check(root && strcmp(root->rows[10].label, "Weapon") == 0 &&
+              root->rows[10].kind == TOOLKIT_MENU_ROW_LIST &&
+              root->rows[10].identifier == TOOLKIT_MENU_LIST_WEAPONS,
+          "row 10 shows the weapon list");
+    check(root && strcmp(root->rows[11].label, "Ammo Amount") == 0 &&
+              root->rows[11].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[11].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
+          "row 11 sets the weapon ammo amount");
+    check(root && strcmp(root->rows[12].label, "Add Weapon") == 0 &&
               root->rows[12].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[12].identifier == TOOLKIT_MENU_ACTION_RESET,
-          "row 12 resets every mod");
-    check(root && strcmp(root->rows[13].label, "Debug Overlay") == 0 &&
-              root->rows[13].kind == TOOLKIT_MENU_ROW_TOGGLE &&
-              root->rows[13].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
-          "row 13 toggles the persistent Debug Overlay");
-    check(root && strcmp(root->rows[14].label, "Console") == 0 &&
-              root->rows[14].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
-          "row 14 opens the Console page");
-    check(root && strcmp(root->rows[15].label, "Resume") == 0 &&
-              root->rows[15].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 15 resumes the game");
+              root->rows[12].identifier == TOOLKIT_MENU_ACTION_WEAPON,
+          "row 12 grants the selected weapon");
+    check(root && strcmp(root->rows[13].label, "Reset All") == 0 &&
+              root->rows[13].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[13].identifier == TOOLKIT_MENU_ACTION_RESET,
+          "row 13 resets every mod");
+    check(root && strcmp(root->rows[14].label, "Debug Overlay") == 0 &&
+              root->rows[14].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[14].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
+          "row 14 toggles the persistent Debug Overlay");
+    check(root && strcmp(root->rows[15].label, "Console") == 0 &&
+              root->rows[15].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
+          "row 15 opens the Console page");
+    check(root && strcmp(root->rows[16].label, "Resume") == 0 &&
+              root->rows[16].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 16 resumes the game");
     check(toolkit_menu_find_screen(toolkit_menu_overlay_screen_id()) != NULL,
           "Debug Overlay page exists");
     check(toolkit_menu_find_screen(toolkit_menu_console_screen_id()) != NULL,
@@ -519,8 +523,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 16,
-          "screen id remap keeps the sixteen rows on the root page");
+    check(renamed_root && renamed_root->row_count == 17,
+          "screen id remap keeps the seventeen rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
@@ -624,6 +628,31 @@ int main(int argc, char **argv)
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
     check(task_new_calls >= 4, "the page tasks are created in C with Task_New");
+    int input_boxes = 0;
+    int input_mirrors_on_top = 0;
+    for (const char *scan = log_output;
+         (scan = strstr(scan, "toolkit-menu: create InputBox")) != NULL; scan++) {
+        unsigned int input_type = 0, input_parent = 0;
+        int input_id = -1;
+        if (sscanf(scan, "toolkit-menu: create InputBox type %u parent %X id %d",
+                   &input_type, &input_parent, &input_id) != 3)
+            continue;
+        input_boxes++;
+        const char *after = scan;
+        while ((after = strstr(after + 1, "toolkit-menu: create MenuText")) != NULL) {
+            unsigned int text_type = 0, text_parent = 0;
+            int text_id = -1;
+            if (sscanf(after, "toolkit-menu: create MenuText type %u parent %X id %d",
+                       &text_type, &text_parent, &text_id) != 3)
+                continue;
+            if (text_id < 0 && text_parent == input_parent) {
+                input_mirrors_on_top++;
+                break;
+            }
+        }
+    }
+    check(input_boxes >= 5 && input_mirrors_on_top == input_boxes,
+          "every input mirror is created after its InputBox so the typed text draws on top");
     check(RD32(fake_manager + 0x20u) == (uint32_t)toolkit_menu_root_screen_id() &&
               RD32(fake_manager + 0x28u) == 1u,
           "the manager was pointed at the root page open state");
@@ -721,6 +750,37 @@ int main(int argc, char **argv)
               "the InputBox callback ran the typed console command");
     }
 
+    /* 9. The console input mirror follows typed text while the focused
+     * InputBox has paused the manager (state 3 is MenuManager_Pause). */
+    ToolkitMenuScreen *console_screen =
+        toolkit_menu_find_screen(toolkit_menu_console_screen_id());
+    int console_widget = -1;
+    if (console_screen)
+        for (int index = 0; index < console_screen->row_count; index++)
+            if (console_screen->rows[index].kind == TOOLKIT_MENU_ROW_INPUT &&
+                console_screen->rows[index].identifier == TOOLKIT_MENU_INPUT_CONSOLE)
+                console_widget = console_screen->rows[index].widget_id;
+    uint32_t console_input_task =
+        console_widget >= 0 ? (uint32_t)(uintptr_t)Task_FindById(console_widget) : 0u;
+    check(console_input_task != 0u, "the console InputBox task was built and registered");
+    WR32(current_manager + 0x20u, (uint32_t)toolkit_menu_console_screen_id());
+    WR32(current_manager + 0x28u, 3u);   /* MenuManager_Pause while the InputBox has focus */
+    toolkit_menu_tick();                 /* focuses the input and records the page active */
+    if (console_input_task) {
+        memset(g_mem + console_input_task + 0x54u, 0, 16u);
+        memcpy(g_mem + console_input_task + 0x54u, "set prompt 7", 12u);
+        g_mem[console_input_task + 0x195u] = 1u;
+        toolkit_menu_tick();
+        int found_mirror = 0;
+        for (uint32_t address = 0x00400000u; address + 13u < g_guest_mem_size; address++)
+            if (memcmp(g_mem + address, "set prompt 7|", 13u) == 0) {
+                found_mirror = 1;
+                break;
+            }
+        check(found_mirror,
+              "the console input mirror shows typed text and caret while the page is paused");
+    }
+
     status_calls = 0;
     last_status[0] = '\0';
     toolkit_menu_set_toggle(TOOLKIT_MENU_TOGGLE_HEALTH, 1);
@@ -742,6 +802,18 @@ int main(int argc, char **argv)
     return 0;
 }
 """
+
+
+def test_console_enter_keeps_input_text() -> None:
+    source = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
+    submit = source[source.index("static void toolkit_menu_submit_console_input"):]
+    submit = submit[:submit.index("\n}\n")]
+    assert "Guest_TaskNameClear" not in submit
+    assert "toolkit_menu_input_clear" not in submit
+    focus = source[source.index("static void toolkit_menu_focus_console_input"):]
+    focus = focus[:focus.index("\n}\n")]
+    assert "toolkit_menu_input_clear" not in focus
+    assert "toolkit_menu_focus_input_task" in focus
 
 
 @pytest.mark.skipif(shutil.which("cc") is None, reason="no host C compiler")

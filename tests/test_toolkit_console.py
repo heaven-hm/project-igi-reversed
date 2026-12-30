@@ -93,6 +93,24 @@ void toolkit_status_message(const char *text)
     snprintf(last_status, sizeof(last_status), "%s", text ? text : "");
 }
 
+static int menu_fps_limit;
+static int menu_overlay_active;
+
+void toolkit_menu_set_fps_limit(int fps)
+{
+    menu_fps_limit = fps;
+}
+
+int toolkit_menu_overlay_active(void)
+{
+    return menu_overlay_active;
+}
+
+void toolkit_menu_overlay_toggle(void)
+{
+    menu_overlay_active = !menu_overlay_active;
+}
+
 static uint32_t console_scratch_next = 0x00400000u;
 
 uint32_t scratch_strdup_permanent(const char *text)
@@ -268,6 +286,24 @@ int main(int argc, char **argv)
     check(toolkit_console_execute("status") == 0, "cheat prints the reset state");
     check_has("status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
               "cheat state reports every mod back at stock");
+    reset_output();
+    menu_fps_limit = 0;
+    check(toolkit_console_execute("fps 60") == 0, "fps 60 succeeds");
+    check(menu_fps_limit == 60, "fps 60 drives the menu FPS limit");
+    check_has("fps 60", "fps logs the selected limit");
+    check(toolkit_console_execute("fps 45") == -1, "fps rejects unsupported limits");
+    check_has("fps needs 30, 60, 120 or 240", "fps explains its choices");
+    check(toolkit_console_execute("fps") == -1, "fps needs a value");
+    menu_overlay_active = 0;
+    check(toolkit_console_execute("debug on") == 0, "debug on succeeds");
+    check(menu_overlay_active == 1, "debug on turns the overlay on");
+    check_has("debug on", "debug on logs the overlay state");
+    check(toolkit_console_execute("debug on") == 0 && menu_overlay_active == 1,
+          "debug on is idempotent");
+    check(toolkit_console_execute("debug off") == 0 && menu_overlay_active == 0,
+          "debug off turns the overlay off");
+    check_has("debug off", "debug off logs the overlay state");
+    check(toolkit_console_execute("debug") == -1, "debug needs on or off");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");
@@ -279,6 +315,8 @@ int main(int argc, char **argv)
     check_has("set <name> <value>", "help mentions set");
     check_has("call <native> [arg ...]", "help mentions call");
     check_has("anaconda on|off", "help mentions anaconda");
+    check_has("fps 30|60|120|240", "help mentions fps");
+    check_has("debug on|off", "help mentions debug");
 
     /* 7. File execution: comments, blanks, a good command and a failing one. */
     toolkit_console_reset();
