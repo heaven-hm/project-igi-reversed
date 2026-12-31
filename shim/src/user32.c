@@ -2,6 +2,7 @@
 #include "platform.h"
 #include "shim.h"
 #include "toolkit.h"
+#include "toolkit_cheats.h"
 #include "toolkit_menu.h"
 #include "toolkit_state.h"
 
@@ -304,6 +305,7 @@ SHIM(user32, PeekMessageA)
     toolkit_menu_tick();
     toolkit_state_tick();
     toolkit_message_tick();
+    toolkit_weather_tick();
     stdcall_ret(c, (uint32_t)get_message(out, remove), 5);
 }
 

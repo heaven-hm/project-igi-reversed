@@ -115,6 +115,13 @@ uint32_t src_symbol_address(const char *name)
     return 0;
 }
 
+static uint32_t harness_tick_ms;
+uint32_t win32_tick_count(void)
+{
+    harness_tick_ms += 50u;
+    return harness_tick_ms;
+}
+
 uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
                     const uint32_t *arguments)
 {

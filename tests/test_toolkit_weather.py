@@ -94,7 +94,10 @@ enum {
     SYMBOL_PARAM_CHANGED = 4,
     SYMBOL_TASK_BROADCAST = 5,
     SYMBOL_RAIN_ENABLE = 6,
-    SYMBOL_RAIN_SET_FALLING = 7
+    SYMBOL_RAIN_SET_FALLING = 7,
+    SYMBOL_TASK_FIND_CHILD = 8,
+    SYMBOL_TASK_FIND_NEXT = 9,
+    SYMBOL_TASK_FIND_BY_ID = 10
 };
 
 uint32_t src_symbol_address(const char *function_name)
@@ -113,10 +116,27 @@ uint32_t src_symbol_address(const char *function_name)
         return SYMBOL_RAIN_ENABLE;
     if (strcmp(function_name, "Rain_SetFalling") == 0)
         return SYMBOL_RAIN_SET_FALLING;
+    if (strcmp(function_name, "Task_FindChild") == 0)
+        return SYMBOL_TASK_FIND_CHILD;
+    if (strcmp(function_name, "Task_FindNext") == 0)
+        return SYMBOL_TASK_FIND_NEXT;
+    if (strcmp(function_name, "Task_FindById") == 0)
+        return SYMBOL_TASK_FIND_BY_ID;
     return 0;
 }
 
+static uint32_t harness_tick_ms;
+uint32_t win32_tick_count(void)
+{
+    harness_tick_ms += 50u;
+    return harness_tick_ms;
+}
+
 static uint32_t test_level = 0x00200000u;
+static uint32_t test_level_child;
+static uint32_t test_table_task;
+static uint32_t test_table_id;
+static int test_find_child_count;
 static uint32_t test_task_next = 0x00300000u;
 static uint32_t test_task_created;
 static uint16_t test_task_type;
@@ -177,6 +197,13 @@ uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
         test_falling_last = arguments[0];
         test_falling_enabled = arguments[1];
         return 0;
+    case SYMBOL_TASK_FIND_CHILD:
+        test_find_child_count++;
+        return test_level_child;
+    case SYMBOL_TASK_FIND_NEXT:
+        return 0;
+    case SYMBOL_TASK_FIND_BY_ID:
+        return test_table_task && arguments[0] == test_table_id ? test_table_task : 0;
     default:
         return 0;
     }
@@ -285,6 +312,52 @@ int main(void)
     toolkit_cheats_note_player(human);
     check(test_task_new_count == 3 && test_task_created == 0x00300400u,
           "a level change is detected and a new task is built");
+
+    /* A level that already owns a RainEffect task (the snow levels do) is
+     * converted in place; no second effect is created beside it. */
+    uint32_t level_task = 0x00320000u;
+    uint32_t level_rain = level_task + 0x100u;
+    uint16_t level_type = 0x42u;
+    uint8_t level_snow = 0u;
+    memcpy(g_mem + level_task + 0x1cu, &level_type, 2u);
+    memcpy(g_mem + level_task + 0x20u, &level_rain, 4u);
+    memcpy(g_mem + level_task + 0x24u, &level_snow, 1u);
+    test_level_child = level_task;
+    test_level = 0x00240000u;
+    int find_child_before = test_find_child_count;
+    test_task_new_count = 0;
+    test_broadcast_count = 0;
+    test_broadcast_task = 0u;
+    toolkit_cheat_weather(TOOLKIT_WEATHER_RAIN);
+    toolkit_cheats_note_player(human);
+    check(test_find_child_count == find_child_before + 1,
+          "the level's RainEffect children are enumerated");
+    check(test_task_new_count == 0 && test_task_created != level_task,
+          "the level's own effect is adopted, never duplicated");
+    check(u8_at(level_task + 0x24u) == 1u && test_broadcast_task == level_task &&
+              test_broadcast_count == 1,
+          "the level's snow effect is turned into rain through its Changed event");
+    check(test_falling_last == level_rain && test_falling_enabled == 1u,
+          "the adopted rain object is told to fall");
+    test_level_child = 0u;
+
+    /* A level effect that is not a child of the level task is still found by
+     * the id scan of the task table. */
+    uint32_t table_task = 0x00340000u;
+    uint32_t table_rain = table_task + 0x100u;
+    memcpy(g_mem + table_task + 0x1cu, &level_type, 2u);
+    memcpy(g_mem + table_task + 0x20u, &table_rain, 4u);
+    memcpy(g_mem + table_task + 0x24u, &level_snow, 1u);
+    test_table_id = 77u;
+    test_table_task = table_task;
+    test_level = 0x00260000u;
+    test_task_new_count = 0;
+    test_broadcast_task = 0u;
+    toolkit_cheats_note_player(human);
+    check(test_task_new_count == 0, "the table-scanned level effect is adopted");
+    check(u8_at(table_task + 0x24u) == 1u && test_broadcast_task == table_task,
+          "the table-scanned effect is switched through its Changed event");
+    test_table_task = 0u;
 
     /* Console: the weather command drives the same mode. */
     check(toolkit_console_execute("weather snow") == 0 &&

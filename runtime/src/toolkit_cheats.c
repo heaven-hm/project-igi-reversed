@@ -27,11 +27,21 @@ static int toolkit_slow_percent = 100;
  * and its embedded VarString stay owned by the level: the weather only drives
  * the falling flag and the draw enable, never deletes the task or writes the
  * VarString, so the engine's own RainEffect_Delete tears down a clean object. */
+#define TOOLKIT_WEATHER_MAX_TASKS 4
+#define TOOLKIT_WEATHER_TASK_ID_LIMIT 0xFFFu
+
 static int toolkit_weather_mode;
-static uint32_t toolkit_weather_task;
 static uint32_t toolkit_weather_level;
-static int toolkit_weather_applied_rain = -1;
+static uint32_t toolkit_weather_tasks[TOOLKIT_WEATHER_MAX_TASKS];
+static int toolkit_weather_task_applied[TOOLKIT_WEATHER_MAX_TASKS];
+static int toolkit_weather_task_count;
+static uint32_t toolkit_weather_owned_task;
+static unsigned int toolkit_weather_scan_counter;
+static uint32_t toolkit_weather_last_tick;
+static uint32_t toolkit_weather_scan_at;
 static int toolkit_weather_running;
+
+extern uint32_t win32_tick_count(void);
 
 #define TOOLKIT_WEATHER_FIELD_IS_RAIN 0x24u
 #define TOOLKIT_WEATHER_FIELD_START 0x28u
@@ -442,33 +452,105 @@ static void toolkit_weather_broadcast(uint32_t task)
     toolkit_weather_call("Task_Broadcast", 3, arguments);
 }
 
+static void toolkit_weather_forget_tasks(void)
+{
+    toolkit_weather_task_count = 0;
+    for (int index = 0; index < TOOLKIT_WEATHER_MAX_TASKS; index++) {
+        toolkit_weather_tasks[index] = 0u;
+        toolkit_weather_task_applied[index] = -1;
+    }
+}
+
+/* The level data carries its own RainEffect task on the snow levels (the level
+ * script instantiates it, often after the level starts), so the weather adopts
+ * those instead of adding a second precipitation effect: every RainEffect task
+ * is collected and switched in place. */
+static int toolkit_weather_collect(uint32_t level, uint16_t type)
+{
+    uint32_t previous_tasks[TOOLKIT_WEATHER_MAX_TASKS];
+    int previous_applied[TOOLKIT_WEATHER_MAX_TASKS];
+    int previous_count = toolkit_weather_task_count;
+    for (int index = 0; index < TOOLKIT_WEATHER_MAX_TASKS; index++) {
+        previous_tasks[index] = toolkit_weather_tasks[index];
+        previous_applied[index] = toolkit_weather_task_applied[index];
+    }
+    toolkit_weather_forget_tasks();
+    uint32_t arguments[2] = { level, (uint32_t)type };
+    uint32_t task = toolkit_weather_call("Task_FindChild", 2, arguments);
+    while (task && toolkit_weather_task_count < TOOLKIT_WEATHER_MAX_TASKS) {
+        toolkit_weather_tasks[toolkit_weather_task_count++] = task;
+        uint32_t next_arguments[2] = { task, (uint32_t)type };
+        task = toolkit_weather_call("Task_FindNext", 2, next_arguments);
+    }
+    /* A level effect is not always a direct child of the level task, so the
+     * task table is scanned by id when the child walk found nothing. */
+    if (toolkit_weather_task_count == 0) {
+        for (uint32_t id = 1u; id <= TOOLKIT_WEATHER_TASK_ID_LIMIT; id++) {
+            uint32_t id_argument = id;
+            uint32_t found = toolkit_weather_call("Task_FindById", 1, &id_argument);
+            if (!found)
+                continue;
+            if (toolkit_weather_task_count >= TOOLKIT_WEATHER_MAX_TASKS)
+                continue;
+            uint16_t found_type = 0u;
+            if (!Guest_TaskType(found, &found_type) || found_type != type)
+                continue;
+            if (toolkit_weather_task_count == 0 ||
+                toolkit_weather_tasks[toolkit_weather_task_count - 1] != found)
+                toolkit_weather_tasks[toolkit_weather_task_count++] = found;
+        }
+    }
+    for (int index = 0; index < toolkit_weather_task_count; index++)
+        for (int old = 0; old < previous_count; old++)
+            if (previous_tasks[old] == toolkit_weather_tasks[index])
+                toolkit_weather_task_applied[index] = previous_applied[old];
+    return toolkit_weather_task_count;
+}
+
+static int toolkit_weather_tasks_live(uint16_t type)
+{
+    for (int index = 0; index < toolkit_weather_task_count; index++) {
+        uint16_t task_type = 0u;
+        if (!Guest_TaskType(toolkit_weather_tasks[index], &task_type) || task_type != type)
+            return 0;
+    }
+    return 1;
+}
+
 void toolkit_weather_tick(void)
 {
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_running)
         return;
+    /* The tick is driven from the message pump, which runs many times a frame;
+     * the effect only needs one update per frame. */
+    uint32_t now = win32_tick_count();
+    if ((uint32_t)(now - toolkit_weather_last_tick) < 16u)
+        return;
+    toolkit_weather_last_tick = now;
     uint32_t level = toolkit_weather_call("Level_Get", 0, NULL);
     if (!level)
         return;
     if (level != toolkit_weather_level) {
         toolkit_weather_level = level;
-        toolkit_weather_task = 0u;
-        toolkit_weather_applied_rain = -1;
+        toolkit_weather_forget_tasks();
+        toolkit_weather_owned_task = 0u;
+        toolkit_weather_scan_counter = 0u;
         toolkit_weather_running = 0;
     }
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF) {
-        /* Off stops the effect through the task the level owns: the falling
+        /* Off stops the effects through the tasks the level owns: the falling
          * flag goes down so the drops fade out and the draw pass is turned off
-         * again.  The task itself is never deleted here; the engine frees it
-         * with the level. */
-        if (toolkit_weather_task) {
-            toolkit_weather_set_falling(toolkit_weather_task, 0);
+         * again.  The tasks themselves are never deleted here; the engine frees
+         * them with the level. */
+        if (toolkit_weather_task_count > 0) {
+            for (int index = 0; index < toolkit_weather_task_count; index++)
+                toolkit_weather_set_falling(toolkit_weather_tasks[index], 0);
             toolkit_weather_set_enabled(0);
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                           "toolkit-weather: RainEffect task %08X stopped",
-                           toolkit_weather_task);
+                           "toolkit-weather: %d RainEffect task(s) stopped",
+                           toolkit_weather_task_count);
         }
-        toolkit_weather_task = 0u;
-        toolkit_weather_applied_rain = -1;
+        toolkit_weather_forget_tasks();
         toolkit_weather_running = 0;
         return;
     }
@@ -478,35 +560,68 @@ void toolkit_weather_tick(void)
                        "toolkit-weather: the RainEffect task type is not registered");
         return;
     }
-    if (toolkit_weather_task) {
-        uint16_t task_type = 0u;
-        if (!Guest_TaskType(toolkit_weather_task, &task_type) || task_type != type) {
-            toolkit_weather_task = 0u;
-            toolkit_weather_applied_rain = -1;
+    /* The level script may instantiate its own RainEffect task after the level
+     * starts, so the task list is re-read on the first frame and then once a
+     * second while a mode is on. */
+    toolkit_weather_scan_counter++;
+    if (toolkit_weather_task_count == 0 || !toolkit_weather_tasks_live(type) ||
+        (uint32_t)(now - toolkit_weather_scan_at) >= 1000u) {
+        toolkit_weather_scan_at = now;
+        toolkit_weather_scan_counter = 0u;
+        int found = toolkit_weather_collect(level, type);
+        int owned_index = -1;
+        for (int index = 0; index < found; index++)
+            if (toolkit_weather_owned_task && toolkit_weather_tasks[index] == toolkit_weather_owned_task)
+                owned_index = index;
+        if (toolkit_weather_owned_task && (found > 1 || owned_index < 0)) {
+            /* The level's own effect appeared: release the task the weather
+             * built so only the level's precipitation renders. */
+            uint32_t owned = toolkit_weather_owned_task;
+            toolkit_weather_owned_task = 0u;
+            if (owned_index >= 0) {
+                for (int index = owned_index; index + 1 < found; index++) {
+                    toolkit_weather_tasks[index] = toolkit_weather_tasks[index + 1];
+                    toolkit_weather_task_applied[index] = toolkit_weather_task_applied[index + 1];
+                }
+                toolkit_weather_task_count = found - 1;
+            }
+            uint32_t delete_arguments[1] = { owned };
+            toolkit_weather_call("Task_Delete", 1, delete_arguments);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-weather: the level's RainEffect task takes over (%d)",
+                           toolkit_weather_task_count);
+        }
+        if (toolkit_weather_task_count == 0) {
+            uint32_t created = toolkit_weather_create(type, level);
+            if (!created)
+                return;
+            toolkit_weather_tasks[0] = created;
+            toolkit_weather_task_applied[0] = -1;
+            toolkit_weather_task_count = 1;
+            toolkit_weather_owned_task = created;
         }
     }
-    if (!toolkit_weather_task) {
-        toolkit_weather_task = toolkit_weather_create(type, level);
-        if (!toolkit_weather_task)
-            return;
-        toolkit_weather_applied_rain = -1;
-    }
     int desired_rain = toolkit_weather_mode == TOOLKIT_WEATHER_RAIN ? 1 : 0;
-    if (toolkit_weather_applied_rain != desired_rain) {
-        Guest_MemoryWriteU8(toolkit_weather_task + TOOLKIT_WEATHER_FIELD_IS_RAIN,
-                            (uint8_t)desired_rain);
-        toolkit_weather_broadcast(toolkit_weather_task);
-        toolkit_weather_applied_rain = desired_rain;
-        toolkit_weather_set_enabled(1);
-        uint32_t rain_object = 0u;
-        Guest_MemoryReadU32(toolkit_weather_task + TOOLKIT_WEATHER_FIELD_RAIN, &rain_object);
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-weather: RainEffect task %08X switched to %s (rain %08X)",
-                       toolkit_weather_task, toolkit_cheat_weather_name(), rain_object);
+    int switched = 0;
+    for (int index = 0; index < toolkit_weather_task_count; index++) {
+        uint32_t task = toolkit_weather_tasks[index];
+        if (toolkit_weather_task_applied[index] != desired_rain) {
+            Guest_MemoryWriteU8(task + TOOLKIT_WEATHER_FIELD_IS_RAIN, (uint8_t)desired_rain);
+            toolkit_weather_broadcast(task);
+            toolkit_weather_task_applied[index] = desired_rain;
+            switched = 1;
+            uint32_t rain_object = 0u;
+            Guest_MemoryReadU32(task + TOOLKIT_WEATHER_FIELD_RAIN, &rain_object);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-weather: RainEffect task %08X switched to %s (rain %08X)",
+                           task, toolkit_cheat_weather_name(), rain_object);
+        }
+        /* The level task's Is Active VarString is the level's own expression, so
+         * the falling flag is driven here every frame as well. */
+        toolkit_weather_set_falling(task, 1);
     }
-    /* The task's Is Active VarString is the level's empty one, so the falling
-     * flag is driven here every frame instead of through a script expression. */
-    toolkit_weather_set_falling(toolkit_weather_task, 1);
+    if (switched)
+        toolkit_weather_set_enabled(1);
     toolkit_weather_running = 1;
 }
 
