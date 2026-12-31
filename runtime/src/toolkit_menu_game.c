@@ -1317,30 +1317,37 @@ static int toolkit_menu_pick_screen_ids(void)
     if (toolkit_menu_screen_ids_chosen)
         return 1;
     int chosen[TOOLKIT_MENU_SCREEN_SLOTS] = { 0 };
-    /* The built-in Experimental page starts under MIN+3 until it is remapped;
-     * a root id that lands on it would make F8 open that page instead. */
-    const int default_experimental_id = TOOLKIT_MENU_SCREEN_ID_MIN + 3;
-    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !chosen[0]; id++)
-        if (id != default_experimental_id && !Task_FindById(id))
+    /* The built-in pages sit on MIN..MIN+SLOTS-1 until they are remapped.  A
+     * root id landing on one of those (e.g. the Experimental or Cheats default)
+     * would make F8 open that page instead of the Reversed Mods root; only the
+     * root's own default MIN is safe to reuse. */
+    const int default_block_end = TOOLKIT_MENU_SCREEN_ID_MIN + TOOLKIT_MENU_SCREEN_SLOTS;
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !chosen[0]; id++) {
+        if (id != TOOLKIT_MENU_SCREEN_ID_MIN && id < default_block_end)
+            continue;
+        if (!Task_FindById(id))
             chosen[0] = id;
+    }
     int filled = 1;
     for (int id = TOOLKIT_MENU_SCREEN_ID_MAX;
          id >= TOOLKIT_MENU_SCREEN_ID_MIN && filled < TOOLKIT_MENU_SCREEN_SLOTS; id--) {
-        if (id == chosen[0] || Task_FindById(id))
+        if (id < default_block_end || id == chosen[0] || Task_FindById(id))
             continue;
         chosen[filled++] = id;
     }
     if (chosen[0] && filled == TOOLKIT_MENU_SCREEN_SLOTS) {
-        /* Move the experimental page off its old default id first: a freshly
-         * chosen root id can land on it, and the experimental lookup by old
-         * id must still find its own screen, not the one just reassigned. */
+        /* Detach the non-root pages from their default ids before assigning the
+         * fresh ones, so a fresh id equal to a default cannot resolve to the
+         * wrong screen. */
         toolkit_menu_set_experimental_screen_id(chosen[3]);
-        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
 #if defined(IGI_MODS_ADVANCED)
-        toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
         toolkit_menu_set_cheats_screen_id(chosen[6]);
 #else
         toolkit_menu_set_cheats_screen_id(chosen[4]);
+#endif
+        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
+#if defined(IGI_MODS_ADVANCED)
+        toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
 #endif
         toolkit_menu_screen_ids_chosen = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
