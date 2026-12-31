@@ -34,7 +34,8 @@
  *     (read-only context on load: applying them from the message-pump tick
  *     either left the vehicle AI inconsistent or faulted in Train_Place), and
  *     AnimCam_SaveState/AnimCam_LoadState blocks on the matching task types;
- *   - the host-side cheat gates.
+ *   - the host-side cheat gates, including the alarm and security-camera
+ *     switches restored through toolkit_cheat_alarm/scamera.
  *
  * Enemy tasks keep their Human AI state (position, health, state, dead flags,
  * crouch, team), facing (restored through Human_SetYaw), AI ammo pool and gun
@@ -68,7 +69,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define TOOLKIT_STATE_VERSION 6
+#define TOOLKIT_STATE_VERSION 7
 #define TOOLKIT_STATE_MAGIC "IGISTAT2"
 #define TOOLKIT_STATE_MAGIC_SIZE 8u
 #define TOOLKIT_STATE_HEADER_TEXT "Reversed Mods Save State"
@@ -191,6 +192,8 @@ typedef struct ToolkitStateSnapshot {
     int cheat_ammo;
     int cheat_magz;
     int cheat_anaconda;
+    int cheat_alarm;
+    int cheat_scamera;
     int slow_percent;
     int weapon_count;
     ToolkitStateWeapon weapons[TOOLKIT_STATE_MAX_WEAPONS];
@@ -288,6 +291,8 @@ static void toolkit_state_read_cheats(ToolkitStateSnapshot *snapshot)
     snapshot->cheat_ammo = toolkit_cheat_ammo_enabled();
     snapshot->cheat_magz = toolkit_cheat_magz_enabled();
     snapshot->cheat_anaconda = toolkit_cheat_anaconda_enabled();
+    snapshot->cheat_alarm = toolkit_cheat_alarm_enabled();
+    snapshot->cheat_scamera = toolkit_cheat_scamera_enabled();
     snapshot->slow_percent = toolkit_cheat_slow_percent();
 }
 
@@ -696,6 +701,8 @@ static void toolkit_state_write_payload(ToolkitStateWriter *writer,
     toolkit_state_write_i32(writer, snapshot->cheat_ammo);
     toolkit_state_write_i32(writer, snapshot->cheat_magz);
     toolkit_state_write_i32(writer, snapshot->cheat_anaconda);
+    toolkit_state_write_i32(writer, snapshot->cheat_alarm);
+    toolkit_state_write_i32(writer, snapshot->cheat_scamera);
     toolkit_state_write_i32(writer, snapshot->slow_percent);
     toolkit_state_write_u32(writer, (uint32_t)snapshot->weapon_count);
     for (int index = 0; index < snapshot->weapon_count; index++) {
@@ -803,6 +810,8 @@ static int toolkit_state_read_payload(ToolkitStateReader *reader, ToolkitStateSn
     snapshot->cheat_ammo = toolkit_state_read_i32(reader);
     snapshot->cheat_magz = toolkit_state_read_i32(reader);
     snapshot->cheat_anaconda = toolkit_state_read_i32(reader);
+    snapshot->cheat_alarm = toolkit_state_read_i32(reader);
+    snapshot->cheat_scamera = toolkit_state_read_i32(reader);
     snapshot->slow_percent = toolkit_state_read_i32(reader);
     snapshot->weapon_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_WEAPONS);
     for (int index = 0; index < snapshot->weapon_count; index++) {
@@ -1090,6 +1099,8 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
     toolkit_cheat_ammo(snapshot->cheat_ammo);
     toolkit_cheat_magz(snapshot->cheat_magz);
     toolkit_cheat_anaconda(snapshot->cheat_anaconda);
+    toolkit_cheat_alarm(snapshot->cheat_alarm);
+    toolkit_cheat_scamera(snapshot->cheat_scamera);
     toolkit_cheat_slow(snapshot->slow_percent);
     int restored = 0;
     if (player) {

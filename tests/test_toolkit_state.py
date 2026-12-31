@@ -977,6 +977,8 @@ int main(int argc, char **argv)
     toolkit_cheat_ammo(0);
     toolkit_cheat_magz(1);
     toolkit_cheat_anaconda(0);
+    toolkit_cheat_alarm(0);
+    toolkit_cheat_scamera(0);
     toolkit_cheat_slow(50);
     toolkit_state_request_save();
     check(toolkit_state_save_requested() == 1, "the save request is recorded");
@@ -998,7 +1000,7 @@ int main(int argc, char **argv)
     memcpy(magic_text, file_data, 8);
     reader.offset = 8;
     check(strcmp(magic_text, "IGISTAT2") == 0, "the file carries the binary snapshot magic");
-    check(test_u32(&reader) == 6, "the file carries format version 6");
+    check(test_u32(&reader) == 7, "the file carries format version 7");
     uint32_t header_length = test_u32(&reader);
     check(header_length == strlen("Reversed Mods Save State"),
           "the header text is length-prefixed");
@@ -1026,8 +1028,9 @@ int main(int argc, char **argv)
     (void)test_u32(&reader);
     (void)test_i32(&reader);
     check(test_i32(&reader) == 1 && test_i32(&reader) == 0 && test_i32(&reader) == 1 &&
-              test_i32(&reader) == 0 && test_i32(&reader) == 50,
-          "the active cheats are written");
+              test_i32(&reader) == 0 && test_i32(&reader) == 0 && test_i32(&reader) == 0 &&
+              test_i32(&reader) == 50,
+          "the active cheats and alarm/camera switches are written");
     check(test_u32(&reader) == 1, "the equipped weapon count is written");
     check(test_i32(&reader) == 0 && test_i32(&reader) == 3 && test_i32(&reader) == 17 &&
               test_i32(&reader) == 7 && test_i32(&reader) == 12 && test_i32(&reader) == 2 &&
@@ -1080,6 +1083,8 @@ int main(int argc, char **argv)
     /* Change the live state, then load: fields return to the saved values. */
     toolkit_cheat_health(0);
     toolkit_cheat_magz(0);
+    toolkit_cheat_alarm(1);
+    toolkit_cheat_scamera(1);
     toolkit_cheat_slow(100);
     set_player_position(1.0, 2.0, 3.0);
     set_player_health(0.9f, 1.0f);
@@ -1105,8 +1110,9 @@ int main(int argc, char **argv)
     check(Guest_HumanAngles(FAKE_PLAYER, &pitch, &yaw) && pitch == 0.5f && yaw == 1.5f,
           "the load restores the saved view angles");
     check(toolkit_cheat_health_enabled() == 1 && toolkit_cheat_magz_enabled() == 1 &&
-              toolkit_cheat_slow_percent() == 50,
-          "the load restores the active cheats");
+              toolkit_cheat_slow_percent() == 50 &&
+              toolkit_cheat_alarm_enabled() == 0 && toolkit_cheat_scamera_enabled() == 0,
+          "the load restores the active cheats and the alarm/camera switches");
     check(vehicle_load_calls == 0,
           "the load leaves the live vehicle tasks untouched instead of writing a state block");
 
@@ -1233,6 +1239,8 @@ int main(int argc, char **argv)
     flow_request = -1;
     fake_loading_serial = 9u;
     set_player_position(1.0, 2.0, 3.0);
+    toolkit_cheat_alarm(1);
+    toolkit_cheat_scamera(1);
     toolkit_state_request_restart_load();
     check(toolkit_state_tick() == 1, "the Load Game request is handled");
     check(flow_request == 5, "the Load Game row restarts even when the player is alive");
@@ -1242,6 +1250,8 @@ int main(int argc, char **argv)
     check(toolkit_state_tick() == 1, "the Load Game state applies after the level reload");
     check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 12.5 * 4096.0,
           "the Load Game restart restores the saved player position");
+    check(toolkit_cheat_alarm_enabled() == 0 && toolkit_cheat_scamera_enabled() == 0,
+          "the Load Game restart restores the saved alarm and camera switches");
 
     /* A legacy text snapshot must fail cleanly instead of being parsed as binary. */
     FILE *legacy = fopen(argv[1], "wb");
