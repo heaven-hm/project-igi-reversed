@@ -137,7 +137,11 @@ def record_check(harness, name, args, mem, watch, res, index: int) -> Path | Non
             "status": "IDENTICAL",
             "eax": int(res.oracle_eax if getattr(res, "oracle_eax", None) is not None else res.eax),
             **stack_and_register_observables(res),
-            "x87": ({"fcw": res.fcw} if getattr(res, "fcw", None) is not None else None),
+            "x87": (
+                {**({"fcw": res.fcw} if getattr(res, "fcw", None) is not None else {}),
+                 **({"st0": res.st0} if getattr(res, "st0", None) is not None else {})}
+                or None
+            ),
             "mem": [{"addr": a, "bytes": d.hex()} for a, d in sorted(post.items())],
         },
         "uncompared": uncompared_reasons(res),
@@ -218,7 +222,8 @@ def _nothing_reason(res, kwargs) -> str | None:
     A fixture shape that records nothing has to say so: the corpus size is then
     explained rather than assumed, and the debt register can carry the reason.
     """
-    seeded = kwargs.get("mem") or getattr(res, "compared_regions", None) or {}
+    seeded = dict(getattr(res, "compared_regions", None) or {})
+    seeded.update({int(a): bytes(d) for a, d in (kwargs.get("mem") or {}).items()})
     args = list(kwargs.get("_args") or getattr(res, "compared_args", None) or ())
     if not seeded and not args:
         return "fixture pins no inputs: no `mem=`, no compared regions, no arguments"
@@ -265,7 +270,8 @@ def pytest_configure(config):
             return res
         index = _COUNTS.get(name, 0)
         _COUNTS[name] = index + 1
-        seeded = kwargs.get("mem") or getattr(res, "compared_regions", None) or {}
+        seeded = dict(getattr(res, "compared_regions", None) or {})
+        seeded.update({int(a): bytes(d) for a, d in (kwargs.get("mem") or {}).items()})
         path = record_check(self, name, resolved, seeded, kwargs.get("watch"), res, index)
         if path is not None:
             _WRITTEN.append(str(path))

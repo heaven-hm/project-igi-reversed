@@ -587,7 +587,8 @@ class RecordingHarness:
 
     def check(self, name, args=(), *, mem=None, watch=None, fakes=None, check_eax=True,
               ptr_args=None, setup=None, ret_mask=None, import_stubs=None,
-              unrecorded_input_ok=False):
+              unrecorded_input_ok=False, normalise_heap_ptr=False, call_src=False,
+              **kwargs):
         if setup is not None:
             args = setup(self)
         if args is None:

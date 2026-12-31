@@ -128,6 +128,8 @@ def test_x87_native_matches_retail_x86(emu: Emu, oracle, addr: int, name: str, r
             problems.append(f"eax src={res.eax:08X} x86={ref.eax:08X}")
         if res.fcw is not None and ref.fcw is not None and res.fcw != ref.fcw:
             problems.append(f"fpcw src={res.fcw:04X} x86={ref.fcw:04X}")
+        if res.st0 is not None and ref.st0 is not None and res.st0 != ref.st0:
+            problems.append(f"st0 src={res.st0:016X} x86={ref.st0:016X}")
         for a in bufs:
             if src_bufs[a] != ref_bufs[a]:
                 off = next(k for k in range(BUF) if src_bufs[a][k] != ref_bufs[a][k])

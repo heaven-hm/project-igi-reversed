@@ -17,26 +17,23 @@
 
 uint32_t AIFunction_GetCurrentEventType(int32_t * param1)
 {
-  int32_t intValue1;
-  int32_t * ptrVal2;
-  int32_t aiStack_18 [2];
-  double stackDouble_10;
-  uint8_t * stackUintPtr_8;
+  rt_native_method_enter(0x0044DFA0u, "AIFunction_GetCurrentEventType", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(param1)));
+  uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(param1));
+  uint32_t event_stack = *(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60);
+  union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
-  if (*(int32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60)) == 0) {
-    Error_Show((const char *)(uintptr_t)(string_EventStack_empty_0053d9ec));
-    do {
-                    // WARNING: Do nothing block with infinite loop
-    } while( true );
+  if (*(int32_t *)igi_ptr((uintptr_t)event_stack) == 0) {
+    Error_Show(((const char *)igi_ptr((uintptr_t)((string_EventStack_empty_0053d9ec)))));
+    for (;;) {
+    }
   }
-  aiStack_18[0] = ((int32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60)))[2];
-  stackDouble_10 = (double)aiStack_18[0];
-  stackUintPtr_8 = &globalData_00567c74;
-  ptrVal2 = aiStack_18;
-  for (intValue1 = 6; intValue1 != 0; intValue1 = intValue1 + -1) {
-    *param1 = *ptrVal2;
-    ptrVal2 = ptrVal2 + 1;
-    param1 = param1 + 1;
-  }
-  return 0;
+  int32_t event_type = *(int32_t *)igi_ptr((uintptr_t)(event_stack + 8u));
+  converted.number = (__typeof__(1.0))event_type;
+  out[0] = (uint32_t)event_type;
+  out[1] = 0u;
+  out[2] = (uint32_t)converted.bits;
+  out[3] = (uint32_t)(converted.bits >> 32);
+  out[4] = 0x00567C74u;
+  out[5] = 0u;
+  return igi_guest_addr(((const void *)igi_ptr((uintptr_t)(param1))));
 }

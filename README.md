@@ -102,7 +102,7 @@ Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 
 | Independent review | Records | Share of active |
 | :----------------- | ------: | --------------: |
-| VERIFIED | **1,239** | 43.2% |
+| VERIFIED | **1,248** | 43.5% |
 | ENTRY_POINT_BLOCKED | **1** | 0.0% |
 | INSUFFICIENT_EVIDENCE | **1,391** | 48.5% |
 | BLOCKED | **0** | 0.0% |

@@ -13,34 +13,42 @@
  * reading aid for the original machine code, not the original source.
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
+/* The raise state-machine handler: when a queued weapon switch exists
+ * (human+0xd4c != -1) the machine moves to state 4 (switch) and dispatches the
+ * switch handler from the shared state-handler table; otherwise, when the view
+ * is at the target weapon, the human is marked weapon-ready (+0x4d0) and the
+ * machine returns to state 1 (idle) and dispatches the idle handler. Both
+ * handlers are retail CodePointer table entries, recovered here through the
+ * guest code pointer adapter. */
 #include "human.h"
 
 void HumanPlayer_WeaponRaiseRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
-  int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
-  int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
-  CodePointer * charPtr1;
-  uint32_t uintValue2;
-  char charValue3;
+  rt_native_method_enter(0x0040F300u, "HumanPlayer_WeaponRaiseRun", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayerStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayer)));
+  uint32_t stateMachine = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
+  uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
 
-  if (*(int32_t *)(human + 0xd4c) != -1) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 4;
-    charPtr1 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x10);
-    *(CodePointer **)(stateMachine + 0x14) = charPtr1;
-    (*charPtr1)(stateMachine,human);
+  if (*(int32_t *)igi_ptr((uintptr_t)(human + 0xD4Cu)) != -1) {
+    uint32_t previous = *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u));
+    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u)) = 4u;
+    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0xCu)) = previous;
+    uint32_t table = *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 4u));
+    GuestCodePointer handler = igi_guest_code_pointer(table + 0x10u);
+    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x14u)) = (uint32_t)handler;
+    uint32_t arguments[2] = { stateMachine, human };
+    (void)igi_call_guest(handler, 2u, arguments);
     return;
   }
-  charValue3 = HumanView_WeaponAtTarget((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
-  if (charValue3 != '\0') {
-    *(uint8_t *)(human + 0x4d0) = 1;
-    uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 1;
-    *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-    charPtr1 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 4);
-    *(CodePointer **)(stateMachine + 0x14) = charPtr1;
-    (*charPtr1)(stateMachine,human);
+  if (HumanView_WeaponAtTarget(((HumanView *)igi_ptr((uintptr_t)((*(uint32_t *)igi_ptr((uintptr_t)(human + 0x4ECu))))))) != '\0') {
+    *(uint8_t *)igi_ptr((uintptr_t)(human + 0x4D0u)) = 1;
+    uint32_t previous = *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u));
+    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u)) = 1u;
+    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0xCu)) = previous;
+    uint32_t table = *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 4u));
+    GuestCodePointer handler = igi_guest_code_pointer(table + 4u);
+    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x14u)) = (uint32_t)handler;
+    uint32_t arguments[2] = { stateMachine, human };
+    (void)igi_call_guest(handler, 2u, arguments);
   }
   return;
-
 }

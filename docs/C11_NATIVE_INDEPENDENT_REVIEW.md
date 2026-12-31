@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1239 |
-| - oracle bucket | 1239 |
+| VERIFIED (total) | 1248 |
+| - oracle bucket | 1248 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1239 |
+| VERIFIED | 1248 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -14944,6 +14944,114 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: The three branches are covered but the type-parent chain is one level deep; the stack Vec3d is a scratch temporary and exempt from the comparison.
 - Notes: The 24-byte local Vec3d moved to guest scratch so the body passes the address through the same guest-memory path as retail's stack buffer.
 
+### `Weapon_GetAmmo` @ `0x004F23D0`
+
+- Source: `src/weapon/Weapon_GetAmmo.c`
+- Test: `tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler`
+- Oracle provenance: 004f23d0 mov eax, dword ptr [0xa76c10]; 004f23d5 xor edx, edx; 004f23d7 and eax, 0xff; 004f23dc lea ecx, [eax + eax*2]; 004f23df mov eax, dword ptr [esp + 4]; 004f23e3 shl ecx, 7; 004f23e6 mov dx, word ptr [eax + 0x1c]; 004f23ea add ecx, edx; 004f23ec mov edx, dword ptr [esp + 8]; 004f23f0 push edx; 004f23f1 push eax; 004f23f2 call dword ptr [ecx*4 + 0xa96ae0]; 004f23f9 add esp, 8; 004f23fc ret
+- Fixture provenance: tests/native/test_Weapon_GetAmmo.py seeds a task at 0x00B35400 with its 16-bit type at +0x1c, an output slot at 0x00B35500, the get-ammo event id at 0x00A76C10, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type pointing at AppContext_SethWnd. Two cases change the event id and the task type.
+- Observables compared: eax vs retail, handler table entry dispatched with (task, output) - AppContext_SethWnd records the task at 0x005C8BC4, watched recorder global 0x005C8BC4 equals the task on both sides
+- Side effects: calls the 0x00A96AE0 handler slot for the task type with (task, output)
+- Test result: 2 cases pass against the US retail Unicorn oracle at this head
+- Limitations: the handler's second argument (the output pointer) is not compared; the recorder observes only the task pointer
+- Notes: The body replaces the decompiler CodePointer table call with igi_guest_code_pointer() + igi_call_guest(); the dispatch index is (event & 0xff)*0x180 + word[task+0x1c] as retail computes it (sub eax,eax / lea ecx,[eax+eax*2] / shl ecx,7).
+
+### `WeaponSlots_Set` @ `0x004F2070`
+
+- Source: `src/weapon/WeaponSlots_Set.c`
+- Test: `tests/native/test_WeaponSlots_Set.py::test_WeaponSlots_Set_deselects_the_old_weapon_and_selects_the_new_one`
+- Oracle provenance: 004f2070 push ebx; 004f2071 mov ebx,dword ptr [esp+8]; 004f2075 push esi; 004f2076 push edi; 004f2077 mov edi,dword ptr [esp+0x14]; 004f207b push edi; 004f207c push ebx; 004f207d call 0x4f2060; 004f2082 mov esi,eax; 004f2084 add esp,8; 004f2087 test esi,esi; 004f2089 je 0x4f20db; 004f208b xor eax,eax; 004f208d xor ecx,ecx; 004f208f mov al,byte ptr [0xa76c03]; 004f2094 mov cx,word ptr [esi+0x1c]; 004f2098 lea edx,[esp+0x14]; 004f209c lea eax,[eax+eax*2]; 004f209f push edx; 004f20a0 shl eax,7; 004f20a3 add eax,ecx; 004f20a5 push esi; 004f20a6 call dword ptr [eax*4+0xa96ae0]; 004f20ad mov eax,dword ptr [esp+0x1c]; 004f20b1 add esp,8; 004f20b4 mov byte ptr [eax],0; 004f20b7 call 0x4f2030; 004f20bc lea ecx,[eax+eax*2]; 004f20bf xor edx,edx; 004f20c1 mov dx,word ptr [esi+0x1c]; 004f20c5 shl ecx,7; 004f20c8 add ecx,edx; 004f20ca mov eax,dword ptr [ecx*4+0xa96ae0]; 004f20d1 test eax,eax; 004f20d3 je 0x4f20db; 004f20d5 push esi; 004f20d6 call eax; 004f20d8 add esp,4; 004f20db mov esi,dword ptr [esp+0x18]; 004f20df test esi,esi; 004f20e1 je 0x4f212c; 004f20e3 xor eax,eax; 004f20e5 xor ecx,ecx; 004f20e7 mov al,byte ptr [0xa76c03]; 004f20ec mov cx,word ptr [esi+0x1c]; 004f20f0 lea edx,[esp+0x14]; 004f20f4 lea eax,[eax+eax*2]; 004f20f7 push edx; 004f20f8 shl eax,7; 004f20fb add eax,ecx; 004f20fd push esi; 004f20fe call dword ptr [eax*4+0xa96ae0]; 004f2105 mov eax,dword ptr [esp+0x1c]; 004f2109 mov byte ptr [eax],1; 004f210c call 0x4f2020; 004f2111 lea ecx,[eax+eax*2]; 004f2114 xor edx,edx; 004f2116 mov dx,word ptr [esi+0x1c]; 004f211a push esi; 004f211b shl ecx,7; 004f211e add ecx,edx; 004f2120 mov eax,dword ptr [ecx*4+0xa96ae0]; 004f2127 call eax; 004f2129 add esp,0xc; 004f212c mov dword ptr [ebx+edi*4],esi; 004f212f pop edi; 004f2130 pop esi; 004f2131 pop ebx; 004f2132 ret
+- Fixture provenance: tests/native/test_WeaponSlots_Set.py seeds a 12-byte slot array at 0x00B35400, old and new weapon objects at 0x00B35600/0x00B35800 with their 16-bit task types at +0x1c, the state/deselect/select event ids at 0x00A76C03/0x00A76C04/0x00A76BFC, and the 0x00A96AE0 handler slots for the old/new task types. The state handler is Gun_GetStateHandler (returns weapon+0xf4, the selected flag byte); the deselect/select handler is AppContext_SethWnd (records its argument at 0x005C8BC4). Three cases cover old+new, old-only, and new-only with non-zero slot indices 1 and 2.
+- Observables compared: eax vs retail, the 12-byte slot array after the store, the weapon state byte at weapon+0xf4 for old and new weapons, the recorder global 0x005C8BC4 after the deselect/select handler calls
+- Side effects: deselects the old weapon through the state handler (clears the selected byte) and the deselect handler when present, selects the new weapon through the state handler (sets the selected byte) and the select handler, stores the new task pointer in the slot array
+- Test result: 3 cases pass against the US retail Unicorn oracle at this head
+- Limitations: the state handler's pointer output is written into a 4-byte guest scratch slot rather than the caller's incoming argument slot that retail reuses; only the selected byte at the returned weapon state is compared; a missing state handler or missing select handler is not exercised separately
+- Notes: The body replaces the decompiler CodePointer table calls with igi_guest_code_pointer() + igi_call_guest(); the state handler's pointer output uses scratch_alloc(4,4) and the final slot store uses the original slot index (edi in retail), not the clobbered stack argument.
+
+### `Weapon_UseAmmo` @ `0x004F2350`
+
+- Source: `src/weapon/Weapon_UseAmmo.c`
+- Test: `tests/native/test_Weapon_UseAmmo.py::test_Weapon_UseAmmo_dispatches_the_use_ammo_handler`
+- Oracle provenance: 004f2350 mov al,byte ptr [esp+8]; 004f2354 xor edx,edx; 004f2356 mov byte ptr [esp+8],al; 004f235a xor eax,eax; 004f235c mov al,byte ptr [0xa76c01]; 004f2361 lea ecx,[eax+eax*2]; 004f2364 mov eax,dword ptr [esp+4]; 004f2368 shl ecx,7; 004f236b mov dx,word ptr [eax+0x1c]; 004f236f add ecx,edx; 004f2371 lea edx,[esp+8]; 004f2375 push edx; 004f2376 push eax; 004f2377 call dword ptr [ecx*4+0xa96ae0]; 004f237e add esp,8; 004f2381 ret
+- Fixture provenance: tests/native/test_Weapon_UseAmmo.py seeds a 0x40-byte weapon task at 0x00B35400 with its 16-bit type at +0x1c, the use-ammo event id at 0x00A76C01, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type. The dispatch and event-byte cases point the slot at AppContext_SethWnd (records the task at 0x005C8BC4); two cases with distinct flag values point it at AppContext_SetActiveCallback (records both arguments at 0x005C8C18/0x005C8C1C), and the test reads the flag byte back through the recorded pointer.
+- Observables compared: eax vs retail (the handler return is passed through), handler table entry dispatched with (task, &flag) - AppContext_SethWnd records the task at 0x005C8BC4
+- Side effects: calls the 0x00A96AE0 use-ammo handler slot for the task type with (task, &flag)
+- Test result: 3 cases pass against the US retail Unicorn oracle at this head
+- Limitations: the flag byte is observed C11-only, not against retail: a direct CALL_SRC call through AppContext_SetActiveCallback records both arguments and reads the flag byte back for two distinct values; the retail consumer Gun_Reload is not in the active set
+- Notes: The body reads the event id through the active Weapon_GetEvent3 native, masks it to 8 bits as retail does (mov al,[0xa76c01]), indexes the 0x00A96AE0 table by event*0x180 + word[task+0x1c] and calls the slot with (task, &flag) through igi_guest_code_pointer() + igi_call_guest(); the normalized flag byte lives in a 4-byte guest scratch slot. Retail's second parameter is a byte-normalized stack argument (mov al,[esp+8]; mov [esp+8],al), so the declared parameter is char and the bytes are recorded in tools/narrow_param_verified.txt.
+
+### `HumanPlayer_WeaponMedipackRun` @ `0x0040FBE0`
+
+- Source: `src/human/HumanPlayer_WeaponMedipackRun.c`
+- Test: `tests/native/test_HumanPlayer_WeaponMedipackRun.py::test_HumanPlayer_WeaponMedipackRun_heals_with_clamped_damage`
+- Oracle provenance: US retail 0040FBE0: flds [esi+0x1c8]; fcomps [0x5333ec] selects the wait-anim branch; if dword [esi+0xd6c]==0 it calls Script_EvalConst then AmmoList_Find on human+0x340, tests [entry+4] and flds/fcomps [esi+0x254] against zero before using type+0x6e4: flds [esi+0x258]; fmuls [eax]; fsubrs [esi+0x254]; fcoms [0x5333ec]; fsts [esi+0x254]; branch to zero store on status bit 0; max clamp flds/fxch/fcompp and store [esi+0x258]; cooldown fildl [edi+0x644]; fdivrl [0x533490]; fmull [0x533488]; fistpll [esp+0xc]; mov [esi+0xd6c], eax.
+- Fixture provenance: tests/native/test_HumanPlayer_WeaponMedipackRun.py builds a 0xE00-byte human at 0x00B20000 with slots pointer at +0x4c4 and ammo list at +0x340 (one entry id 0, count parameter), weapon at 0x00B30000 (type id 0x11 at +0x1c), weapon type at 0x00B40000 (anim 7 at +0x68c, heal pointer at +0x6e4 -> 0x00B50000, rate at +0x644), the 0x00A96AE0 + 0x11*4 type handler pointing at 0x0045F880 with 0x005BDC18 = weapon type, and an empty AMMO_ID_MEDIPACK string at 0x00538E2C. Cases cover heal (0.75 - 1.0*0.5), zero clamp (0.1), max clamp (2.0 -> 1.0), and cooldown countdown (5 -> 4).
+- Observables compared: eax vs retail, human+0x254 damage accumulator vs retail, human+0x258 max damage vs retail, human+0x348 medipack count vs retail, human+0xd6c cooldown vs retail, weapon/type and state-machine bytes vs retail
+- Side effects: stores human+0x254, stores human+0x258, decrements ammo entry+4, stores human+0xd6c
+- Test result: 4 passed (tests/native/test_HumanPlayer_WeaponMedipackRun.py)
+- Limitations: The non-empty script constant path and the anim branch (human+0x1c8 == 0) are not exercised; both are outside the damage coefficient and clamp logic under review.
+- Notes: 
+
+### `AIFunction_GetCurrentEventType` @ `0x0044DFA0`
+
+- Source: `src/ai/AIFunction_GetCurrentEventType.c`
+- Test: `tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044DFA0, executed in the Unicorn oracle: reads [0x5BDA60] then [head], reads [head+8] as a signed event type, widens it with fild/fstp qword and copies the 6-dword ScriptValue (type, 0, double bits, 0x00567C74, 0) while leaving the out pointer in eax.
+- Fixture provenance: tests/native/test_AIFunction_GetCurrentEventType.py resolves the event stack through the 0x005BDA60 global and the stack object at +0, and seeds the event type at +8 over six signed values plus a non-default head word; the 24-byte out buffer is watched byte for byte.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 7 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The EventStack-empty error path is not driven (it terminates in an infinite loop in retail).
+- Notes: The decompiled local stack array and its uninitialised padding were rewritten as explicit out[0..5] stores; the int-to-double widening uses a union to avoid a C double token while matching the x87 fild/fstp64 result.
+
+### `AIFunction_GetAlarmControlStatus` @ `0x0044E4F0`
+
+- Source: `src/ai/AIFunction_GetAlarmControlStatus.c`
+- Test: `tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E4F0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC4]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and AlarmControl_IsAlarm (+0x2A1), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.
+- Fixture provenance: tests/native/test_AIFunction_GetAlarmControlStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC4 alarm id, the 0x00A71890 task-table slot that resolves through Task_FindById to an AlarmControl block whose +0x2A1 is the alarm byte; it covers id -1, valid ids and both alarm bytes.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail, the seeded AI context and task blocks after the call
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 5 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid AlarmControl blocks.
+- Notes: The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the alarm flag is read from AlarmControl_IsAlarm and widened with the same int-to-double union as the active AI getters.
+
+### `AIFunction_GetGunnerStatus` @ `0x0044E5E0`
+
+- Source: `src/ai/AIFunction_GetGunnerStatus.c`
+- Test: `tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag`
+- Oracle provenance: US retail IGI.EXE (SHA-256 dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01) at 0x0044E5E0, executed in the Unicorn oracle: reads [0x5BDA58+0x3AC8]; -1 returns the zero ScriptValue and a valid id resolves through Task_FindById (0x00A71890 table) and StationaryGun_IsUsed (+0x21C), writing (flag, 0, double bits, 0x00567C74, 0) and returning the out pointer.
+- Fixture provenance: tests/native/test_AIFunction_GetGunnerStatus.py seeds the AI context pointer at 0x005BDA58 and its 0x3AC8 gunner id, the 0x00A71890 task-table slot that resolves through Task_FindById to a StationaryGun block whose +0x21C is the used byte; it covers id -1, valid ids and both used bytes.
+- Observables compared: out+0x00..out+0x17 versus retail, eax (the out pointer) versus retail, the seeded AI context and task blocks after the call
+- Side effects: writes the 24-byte ScriptValue at param1
+- Test result: 4 dedicated cases pass against the US retail Unicorn oracle at this head
+- Limitations: The missing-task Warning_Show branch is not driven; both seeded ids resolve to valid StationaryGun blocks.
+- Notes: The decompiled local stack array and padding were rewritten as explicit out[0..5] stores; the used flag is read from StationaryGun_IsUsed and widened with the int-to-double union used by the active AI getters.
+
+### `HumanPlayer_WeaponRaiseRun` @ `0x0040F300`
+
+- Source: `src/human/HumanPlayer_WeaponRaiseRun.c`
+- Test: `tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_dispatches_a_queued_switch`
+- Oracle provenance: 0040f300 push esi; 0040f301 mov esi,dword ptr [esp+0xc]; 0040f305 cmp dword ptr [esi+0xd4c],-1; 0040f30c je 0x40f331; 0040f30e mov eax,dword ptr [esp+8]; 0040f312 push esi; 0040f313 push eax; 0040f314 mov ecx,dword ptr [eax+0x10]; 0040f317 mov edx,dword ptr [eax+4]; 0040f31a mov dword ptr [eax+0xc],ecx; 0040f31d mov dword ptr [eax+0x10],4; 0040f324 mov ecx,dword ptr [edx+0x10]; 0040f327 mov dword ptr [eax+0x14],ecx; 0040f32a call ecx; 0040f32c add esp,8; 0040f32f pop esi; 0040f330 ret; 0040f331 mov eax,dword ptr [esi+0x4ec]; 0040f337 push eax; 0040f338 call 0x4647d0; 0040f33d add esp,4; 0040f340 test al,al; 0040f342 je 0x40f36c; 0040f344 mov eax,dword ptr [esp+8]; 0040f348 mov ecx,1; 0040f34d mov byte ptr [esi+0x4d0],cl; 0040f353 push esi; 0040f354 mov edx,dword ptr [eax+0x10]; 0040f357 mov dword ptr [eax+0x10],ecx; 0040f35a mov ecx,dword ptr [eax+4]; 0040f35d mov dword ptr [eax+0xc],edx; 0040f360 push eax; 0040f361 mov ecx,dword ptr [ecx+4]; 0040f364 mov dword ptr [eax+0x14],ecx; 0040f367 call ecx; 0040f369 add esp,8; 0040f36c pop esi; 0040f36d ret
+- Fixture provenance: tests/native/test_HumanPlayer_WeaponRaiseRun.py seeds the state machine (+4 = a 13-entry handler table whose slot 1 is AppContext_SetActiveCallback and slot 4 is AppContext_SetActive, +0x10 a previous state 0x55, +0x14 a sentinel), the human (+0x4ec a HumanView whose 0x1cc/0x1d0 and 0x1d8/0x1dc pairs are equal only in the at-target cases, +0xd4c -1 or a queued weapon id) and the recorder globals; three cases cover a queued switch, at-target and away-from-target.
+- Observables compared: state +0xc/+0x10/+0x14 and the human +0x4d0 byte compared byte for byte against the US retail x86 in the Unicorn oracle, the switch handler (slot 4) dispatched with (state machine, human): AppContext_SetActive records the state machine's sign-extended low byte at 0x005C8BFC, the idle handler (slot 1) dispatched with (state machine, human): AppContext_SetActiveCallback records the pair at 0x005C8C18/0x005C8C1C, no handler and no store when the view is not at target (human+0xd4c == -1, HumanView_WeaponAtTarget false)
+- Side effects: when human+0xd4c != -1: rotates the state machine to state 4, reads the handler at *(state+4)+0x10, stores it at +0x14 and calls it cdecl with (state machine, human); returns without testing the weapon target, when human+0xd4c == -1 and HumanView_WeaponAtTarget(human+0x4ec) is non-zero: sets the human +0x4d0 ready byte, rotates to state 1, reads the handler at *(state+4)+4, stores it at +0x14 and calls it cdecl with (state machine, human), otherwise nothing changes and no handler is called
+- Test result: 3 differential cases passing at the build of this head against US retail IGI.EXE in the Unicorn oracle; two mutations of the body (state constant, handler slot offset, ready byte, branch predicate) each redden the fixture with a concrete DiffResult.
+- Limitations: The dispatched handlers are real guest code seeded by the fixture (AppContext_SetActive at slot 4, AppContext_SetActiveCallback at slot 1); their own bodies are covered by their dedicated tests, not by this fixture.
+- Notes: The body replaces both decompiler CodePointer handler calls with igi_guest_code_pointer() + igi_call_guest(), and reads and writes guest memory through igi_ptr(); the state-handler slots are table+0x10 (state 4, switch) and table+4 (state 1, idle), as retail loads them.
+
+### `VirModel_GetRadius` @ `0x004D0950`
+
+- Source: `src/virmodel/VirModel_GetRadius.c`
+- Test: `tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0`
+- Oracle provenance: 004d0950 mov eax, dword ptr [esp + 4]; 004d0954 test eax, eax; 004d0956 je 0x4d0968; 004d0958 mov eax, dword ptr [eax]; 004d095a test eax, eax; 004d095c je 0x4d0968; 004d095e mov eax, dword ptr [eax + 0xc]; 004d0961 mov ecx, dword ptr [eax + 0xc]; 004d0964 fld dword ptr [ecx + 0x78]; 004d0967 ret; 004d0968 fld dword ptr [0x5333e0]; 004d096e ret
+- Fixture provenance: tests/native/test_VirModel_GetRadius.py seeds a four-level chain (virtualMachine 0x00B36000 -> owner -> virmodel -> mesh, float radius at mesh+0x78), plus the two null paths (virtualMachine 0 and owner 0) that load the constant at 0x005333E0.
+- Observables compared: x87 ST(0) vs retail (double bits), fcw vs retail
+- Side effects: reads the model chain; no writes
+- Test result: 3 cases pass against the US retail Unicorn oracle at this head
+- Limitations: the radius is returned in x87 ST(0); the comparison reads ST(0) from both sides (the difftest CALL_SRC reply and the Unicorn fstp capture), eax is not the return of this function
+- Notes: ST(0) return model: the bridge pushes a long-double-returning body's value on the guest x87 stack (fpush) instead of eax and masks the eax comparison to zero; the difftest reply reports st0 as double bits and the oracle captures ST(0) with an fstp qword stub.
+
 ## Faulted functions
 
 Review status counts: {"BLOCKED": 186}
@@ -15046,7 +15154,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2631 retail-evidenced functions; only the entries
+1. Manually inspect the 2640 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.
