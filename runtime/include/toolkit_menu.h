@@ -35,7 +35,7 @@
 #define TOOLKIT_MENU_MAX_SCREENS 5
 #define TOOLKIT_MENU_SCREEN_SLOTS 5
 #endif
-#define TOOLKIT_MENU_MAX_ROWS 24
+#define TOOLKIT_MENU_MAX_ROWS 28
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
 /* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
@@ -131,6 +131,8 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_ACTION_OPEN_CHEATS (TOOLKIT_MENU_ACTION_WEATHER_UP + 1)
 #define TOOLKIT_MENU_ACTION_COUNTRY_DOWN (TOOLKIT_MENU_ACTION_OPEN_CHEATS + 1)
 #define TOOLKIT_MENU_ACTION_COUNTRY_UP (TOOLKIT_MENU_ACTION_COUNTRY_DOWN + 1)
+/* Root-page Load Game row: directly loads the saved state like Load State. */
+#define TOOLKIT_MENU_ACTION_LOAD_GAME (TOOLKIT_MENU_ACTION_COUNTRY_UP + 1)
 
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25

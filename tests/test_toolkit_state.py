@@ -61,10 +61,22 @@ static uint32_t fake_now = 1000u;
 static int flow_request = -1;
 static int task_deleted;
 static int parse_level_calls;
+static unsigned fake_loading_serial;
 
 uint32_t win32_tick_count(void)
 {
     return fake_now;
+}
+
+unsigned rt_loading_screen_serial(void)
+{
+    return fake_loading_serial;
+}
+
+int toolkit_console_request_restart(void)
+{
+    flow_request = 5;
+    return 0;
 }
 
 static char last_status[128];
@@ -367,6 +379,13 @@ int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in)
            Guest_MemoryWriteU32(human + 0xfcu, (uint32_t)in->team);
 }
 
+int Guest_HumanSetAlive(uint32_t human)
+{
+    uint8_t alive = 0;
+    return Guest_MemoryWriteBytes(human + 0xcf5u, &alive, 1u) &&
+           Guest_MemoryWriteBytes(human + 0x33cu, &alive, 1u);
+}
+
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out)
 {
     if (!out)
@@ -548,8 +567,12 @@ uint32_t Human_GetState(void *human)
 
 uint32_t Human_IsDead(void *human)
 {
-    (void)human;
-    return 0u;
+    if (!human)
+        return 0u;
+    uint8_t dead = 0;
+    if (!Guest_MemoryReadBytes((uint32_t)(uintptr_t)human + 0xcf5u, &dead, 1u))
+        return 0u;
+    return dead ? 1u : 0u;
 }
 
 uint32_t Human_IsCrouching(void *human)
@@ -1038,6 +1061,39 @@ int main(int argc, char **argv)
     GuestHumanState kept_dead;
     check(Guest_HumanStateRead(FAKE_ENEMY, &kept_dead) && kept_dead.dead == 1,
           "a live dead enemy is kept dead when the save has it alive");
+
+    /* A dead player restarts the level through Flow_SetRequest(5) and the
+     * saved state lands only after the loading screen closes. */
+    uint8_t dead_player = 1;
+    memcpy(g_mem + FAKE_PLAYER + 0xcf5u, &dead_player, 1u);
+    flow_request = -1;
+    fake_loading_serial = 7u;
+    set_player_position(1.0, 2.0, 3.0);
+    set_player_health(0.0f, 1.0f);
+    toolkit_state_request_load();
+    check(toolkit_state_tick() == 1, "the dead-player load request is handled");
+    check(flow_request == 5, "a dead player load requests the console restart flow");
+    check(strcmp(last_status, "State load: restarting level") == 0,
+          "the dead-player load reports the restart");
+    x = 0.0;
+    y = 0.0;
+    z = 0.0;
+    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 1.0,
+          "the save is not applied while the level is still loading");
+    check(toolkit_state_tick() == 0, "the load waits for the loading screen serial");
+    fake_loading_serial = 8u;
+    check(toolkit_state_tick() == 1, "the save applies after the loading screen closes");
+    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 12.5 * 4096.0 &&
+              y == -3.0 * 4096.0 && z == 7.25 * 4096.0,
+          "the restarted level restores the saved player position");
+    check(Guest_HumanHealth(FAKE_PLAYER, &damage, &max_damage) && damage == 0.25f &&
+              max_damage == 1.0f,
+          "the restarted level restores the saved health");
+    uint8_t alive = 1;
+    check(Guest_MemoryReadBytes(FAKE_PLAYER + 0xcf5u, &alive, 1u) && alive == 0,
+          "the restarted player is restored alive with the death flag cleared");
+    check(strcmp(last_status, "State loaded") == 0,
+          "the post-restart load shows the confirmation");
 
     check(toolkit_state_save_key_dik() == 0x3Fu, "F5 is the save hotkey");
     check(toolkit_state_load_key_dik() == 0x40u, "F6 is the load hotkey");

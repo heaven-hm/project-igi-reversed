@@ -183,9 +183,9 @@ int main(void)
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Experimental", "Cheats", "Resume"
+        "Console", "Experimental", "Load Game", "Cheats", "Resume"
     };
-    for (int index = 0; index < 22; index++) {
+    for (int index = 0; index < 23; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -233,6 +233,9 @@ int main(void)
     check(experimental != NULL && click_row(experimental, "Load State (F6)") == 1 &&
               toolkit_state_load_requests == 1,
           "Load State row requests a load");
+    check(root != NULL && click_row(root, "Load Game") == 1 &&
+              toolkit_state_load_requests == 2,
+          "the root Load Game row requests a load directly");
 
     /* The Slow Motion % row accepts any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");

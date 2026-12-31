@@ -446,7 +446,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 22, "root page has the twenty-two mod rows");
+    check(root && root->row_count == 23, "root page has the twenty-three mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -525,13 +525,17 @@ int main(int argc, char **argv)
     check(root && strcmp(root->rows[19].label, "Experimental") == 0 &&
               root->rows[19].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
           "row 19 opens the Experimental page");
-    check(root && strcmp(root->rows[20].label, "Cheats") == 0 &&
+    check(root && strcmp(root->rows[20].label, "Load Game") == 0 &&
               root->rows[20].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[20].identifier == TOOLKIT_MENU_ACTION_OPEN_CHEATS,
-          "row 20 opens the Cheats page");
-    check(root && strcmp(root->rows[21].label, "Resume") == 0 &&
-              root->rows[21].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 21 resumes the game");
+              root->rows[20].identifier == TOOLKIT_MENU_ACTION_LOAD_GAME,
+          "row 20 directly loads the saved game");
+    check(root && strcmp(root->rows[21].label, "Cheats") == 0 &&
+              root->rows[21].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[21].identifier == TOOLKIT_MENU_ACTION_OPEN_CHEATS,
+          "row 21 opens the Cheats page");
+    check(root && strcmp(root->rows[22].label, "Resume") == 0 &&
+              root->rows[22].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 22 resumes the game");
     ToolkitMenuScreen *cheats_page = toolkit_menu_find_screen(toolkit_menu_cheats_screen_id());
     check(cheats_page != NULL && strcmp(cheats_page->title, "Cheats") == 0,
           "the Cheats page exists");
@@ -561,8 +565,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 22,
-          "screen id remap keeps the twenty-two rows on the root page");
+    check(renamed_root && renamed_root->row_count == 23,
+          "screen id remap keeps the twenty-three rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&

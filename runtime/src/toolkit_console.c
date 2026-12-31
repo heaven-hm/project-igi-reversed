@@ -487,7 +487,7 @@ static int toolkit_console_level_start(int mission)
     return 0;
 }
 
-static int toolkit_console_level_restart(void)
+int toolkit_console_request_restart(void)
 {
     if (!toolkit_console_level_available("Flow_SetRequest"))
         return -1;
@@ -820,7 +820,7 @@ int toolkit_console_execute(const char *line)
     if (toolkit_console_ieq(command, "level"))
         return toolkit_console_level_command(token_count, tokens);
     if (toolkit_console_ieq(command, "restart"))
-        return toolkit_console_level_restart();
+        return toolkit_console_request_restart();
     if (toolkit_console_ieq(command, "exit"))
         return toolkit_console_level_exit();
     if (toolkit_console_ieq(command, "teleport")) {

@@ -805,6 +805,10 @@ static void toolkit_menu_report_action(int action_id, int result)
         snprintf(feedback, sizeof(feedback), "Load State: %s",
                  result ? "requested" : "disabled ([toolkit] state is off)");
         break;
+    case TOOLKIT_MENU_ACTION_LOAD_GAME:
+        snprintf(feedback, sizeof(feedback), "Load Game: %s",
+                 result ? "requested" : "disabled ([toolkit] state is off)");
+        break;
     case TOOLKIT_MENU_ACTION_BACK:
         snprintf(feedback, sizeof(feedback), "Back");
         break;
@@ -914,6 +918,7 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_report_action(action_id, toolkit_state_enabled());
         return 1;
     case TOOLKIT_MENU_ACTION_LOAD_STATE:
+    case TOOLKIT_MENU_ACTION_LOAD_GAME:
         if (toolkit_state_enabled())
             toolkit_state_request_load();
         toolkit_menu_report_action(action_id, toolkit_state_enabled());
@@ -987,6 +992,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(root, "Experimental", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
+        toolkit_menu_add_action(root, "Load Game", TOOLKIT_MENU_ACTION_LOAD_GAME);
         toolkit_menu_add_action(root, "Cheats", TOOLKIT_MENU_ACTION_OPEN_CHEATS);
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }

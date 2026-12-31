@@ -271,9 +271,9 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8; the Cheats page sits at row 20 above Resume (row 21).
+    # Reopen through F8; Load Game is row 20, the Cheats page sits at row 21 above Resume (row 22).
     _key(plan, menu_key, wait=2.0)
-    x, y = row_click_point(20)
+    x, y = row_click_point(21)
     _click(plan, x, y)                                 # Cheats page
     _focus_step(plan, "down", 1)                       # Country strip
     _key(plan, "right", wait=0.45)                     # Stock -> Germany
@@ -286,7 +286,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "return", wait=1.0)                     # back to the root page
     x, y = row_click_point(16)
     _click(plan, x, y)                                 # Reset All restores stock cheats
-    x, y = row_click_point(21)
+    x, y = row_click_point(22)
     _click(plan, x, y)                                 # Resume row
 
     # `~` opens the console directly for a second console command.
