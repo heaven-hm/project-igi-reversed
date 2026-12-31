@@ -1253,11 +1253,10 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
                     if (!Guest_HumanWeaponStateRead(task, saved_weapon->slot, &current_weapon) ||
                         current_weapon.weapon_id != saved_weapon->weapon_id)
                         continue;
+                    /* Magazine count only: the live weapon animation/timer/burst
+                     * fields belong to the live AI state machine and forcing
+                     * the saved ones can leave the next gun tick inconsistent. */
                     current_weapon.loaded = saved_weapon->loaded;
-                    current_weapon.fire_timer = saved_weapon->fire_timer;
-                    current_weapon.burst_count = saved_weapon->burst_count;
-                    current_weapon.fire_flag = saved_weapon->fire_flag;
-                    current_weapon.fire_anim = saved_weapon->fire_anim;
                     if (Guest_HumanWeaponStateWrite(task, saved_weapon->slot, &current_weapon))
                         enemy_weapons++;
                 }

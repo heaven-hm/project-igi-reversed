@@ -1060,9 +1060,9 @@ int main(int argc, char **argv)
     GuestWeaponState enemy_weapon;
     check(Guest_HumanWeaponStateRead(FAKE_ENEMY, 0, &enemy_weapon) &&
               enemy_weapon.weapon_id == 6 && enemy_weapon.loaded == 24 &&
-              enemy_weapon.fire_timer == 9 && enemy_weapon.burst_count == 1 &&
+              enemy_weapon.fire_timer == 0 && enemy_weapon.burst_count == 1 &&
               enemy_weapon.fire_flag == 1 && enemy_weapon.fire_anim == 0.25f,
-          "the load restores the enemy gun state");
+          "the load restores the enemy magazine count and keeps the live weapon animation state");
 
     /* An enemy killed after the save must not be resurrected by a load. */
     fake_mission_id = 9;
