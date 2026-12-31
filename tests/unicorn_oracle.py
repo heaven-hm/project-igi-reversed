@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import os
+import struct
 from pathlib import Path
 from typing import Callable
 
@@ -14,7 +15,8 @@ from unicorn import (UC_ARCH_X86, UC_HOOK_BLOCK, UC_HOOK_CODE, UC_HOOK_MEM_READ,
                      UC_MEM_FETCH_UNMAPPED, UC_MODE_32, Uc, UcError)
 from unicorn.x86_const import (UC_X86_REG_EAX, UC_X86_REG_EBP, UC_X86_REG_EBX, UC_X86_REG_ECX,
                                UC_X86_REG_EDI, UC_X86_REG_EDX, UC_X86_REG_EIP, UC_X86_REG_ESI,
-                               UC_X86_REG_ESP, UC_X86_REG_FPCW, UC_X86_REG_FPSW)
+                               UC_X86_REG_ESP, UC_X86_REG_FPCW, UC_X86_REG_FPSW,
+                               UC_X86_REG_ST0)
 
 PAGE = 0x1000
 STACK_TOP = 0x7F000000
@@ -188,6 +190,7 @@ class OracleResult:
     detail: str = ""
     calls: list = dataclasses.field(default_factory=list)   # (addr, [args]) of faked callees
     fcw: int | None = None   # live x87 control word after execution
+    st0: int | None = None   # x87 ST(0) after execution, as double bits (only when the call pushed one)
     stub_calls: list = dataclasses.field(default_factory=list)      # (name, slot, [args]) that fired
     missing_imports: list = dataclasses.field(default_factory=list)  # called with no stub
 
@@ -277,6 +280,7 @@ class UnicornOracle:
         if import_stubs is not None:
             stubs = import_stubs
         import_targets: dict[int, str] = {}
+        target_stubs: dict[int, ImportStub] = {}
 
         def image_u32(va: int) -> int | None:
             off = va - self.base
@@ -292,6 +296,8 @@ class UnicornOracle:
             if stub is not None and stub.name != import_name:
                 raise ValueError(f"import stub at {slot:08X} says {stub.name!r}, "
                                  f"but the IAT slot resolves to {import_name!r}")
+            if stub is not None and target:
+                target_stubs[target] = stub
         uc = Uc(UC_ARCH_X86, UC_MODE_32)
         uc.mem_map(self.base, self.size)
         uc.mem_write(self.base, self.image)
@@ -305,6 +311,17 @@ class UnicornOracle:
                     uc.mem_map(p, PAGE)
                     mapped.add(p)
             uc.mem_write(a, data)
+        # Some compiled code caches an import pointer (`mov esi,[IAT]; call esi`)
+        # instead of `call dword ptr [slot]`.  Map those stub targets with a
+        # one-byte `ret` so the translator accepts the block and on_code can
+        # answer the call before the ret executes.
+        for target in target_stubs:
+            p = target & ~(PAGE - 1)
+            if self.base <= p < self.base + self.size or p in mapped:
+                continue
+            uc.mem_map(p, PAGE)
+            mapped.add(p)
+            uc.mem_write(target, b"\xC3")
 
         scratch = _ScratchHeap(uc)
         problem: list[str] = []
@@ -337,6 +354,27 @@ class UnicornOracle:
             # untouched because the call never happens. Slots that are not stubbed
             # execute the call and reach their unresolved thunk exactly as before.
             if stubs:
+                stub = target_stubs.get(address)
+                if stub is not None:
+                    sp = u.reg_read(UC_X86_REG_ESP)
+                    return_to = int.from_bytes(u.mem_read(sp, 4), "little")
+                    here = [int.from_bytes(u.mem_read(sp + 4 + 4 * i, 4), "little")
+                            for i in range(stub.args)]
+                    ret = stub.handler(scratch, here) if stub.handler is not None else stub.ret
+                    for want, alt in stub.ret_by_arg0:
+                        if here and here[0] == want:
+                            ret = alt
+                            break
+                    if stub.writes is not None and here and stub.handler is None:
+                        index, store = stub.writes
+                        if index < len(here):
+                            u.mem_write(here[index], (store & 0xFFFFFFFF).to_bytes(4, "little"))
+                    u.reg_write(UC_X86_REG_EAX, ret & 0xFFFFFFFF)
+                    u.reg_write(UC_X86_REG_EIP, return_to)
+                    pop_bytes = stub.pop_bytes if stub.pop_bytes is not None else 4 * stub.args
+                    u.reg_write(UC_X86_REG_ESP, sp + 4 + pop_bytes)
+                    stub_calls.append((stub.name, address, here))
+                    return
                 raw = bytes(u.mem_read(address, 2))
                 if raw == b"\xFF\x15":
                     slot = int.from_bytes(u.mem_read(address + 2, 4), "little")
@@ -439,12 +477,24 @@ class UnicornOracle:
         if uc.reg_read(UC_X86_REG_EIP) != RET_MAGIC:
             return OracleResult("FAULT", detail=named("did not return (instruction limit)"),
                                 stub_calls=stub_calls, missing_imports=missing_imports), {}
+        st0_bits = None
+        if ((uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7) != 0:
+            # The register read hands back the 80-bit significand only, so the value
+            # is captured by executing `fstp qword [slot]` in the stopped session.
+            try:
+                slot = scratch.alloc(0x20)
+                scratch.allocations.pop()
+                uc.mem_write(slot, b"\xdd\x1d" + struct.pack("<I", slot + 0x10))
+                uc.emu_start(slot, slot + 6)
+                st0_bits = struct.unpack("<Q", bytes(uc.mem_read(slot + 0x10, 8)))[0]
+            except UcError:
+                st0_bits = None
         res = OracleResult(
             "OK", eax=uc.reg_read(UC_X86_REG_EAX) & ret_mask,
             ebx=uc.reg_read(UC_X86_REG_EBX), ebp=uc.reg_read(UC_X86_REG_EBP),
             esi=uc.reg_read(UC_X86_REG_ESI), edi=uc.reg_read(UC_X86_REG_EDI),
             esp=uc.reg_read(UC_X86_REG_ESP), fcw=uc.reg_read(UC_X86_REG_FPCW), calls=calls,
-            stub_calls=stub_calls, missing_imports=missing_imports)
+            stub_calls=stub_calls, missing_imports=missing_imports, st0=st0_bits)
         out = {a: bytes(uc.mem_read(a, len(d))) for a, d in buffers.items()}
         if pages_out is not None:
             # Only pages this run actually mapped: a page the retail code never
