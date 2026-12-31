@@ -106,9 +106,6 @@ static void toolkit_menu_page_ids(int *ids)
 #if defined(IGI_MODS_ADVANCED)
     ids[4] = toolkit_menu_weapons_screen_id();
     ids[5] = toolkit_menu_player_screen_id();
-    ids[6] = toolkit_menu_cheats_screen_id();
-#else
-    ids[4] = toolkit_menu_cheats_screen_id();
 #endif
 }
 
@@ -1093,11 +1090,6 @@ static int toolkit_menu_screen_index(int screen_id)
         return 4;
     if (screen_id == toolkit_menu_player_screen_id())
         return 5;
-    if (screen_id == toolkit_menu_cheats_screen_id())
-        return 6;
-#else
-    if (screen_id == toolkit_menu_cheats_screen_id())
-        return 4;
 #endif
     return -1;
 }
@@ -1214,16 +1206,12 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
                               ? TOOLKIT_MENU_ACTION_FPS_DOWN
                               : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
                                     ? TOOLKIT_MENU_ACTION_WEATHER_DOWN
-                                    : row->identifier == TOOLKIT_MENU_STRIP_COUNTRY
-                                          ? TOOLKIT_MENU_ACTION_COUNTRY_DOWN
-                                          : TOOLKIT_MENU_ACTION_SLOW_DOWN;
+                                    : TOOLKIT_MENU_ACTION_SLOW_DOWN;
         int up_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
                             ? TOOLKIT_MENU_ACTION_FPS_UP
                             : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
                                   ? TOOLKIT_MENU_ACTION_WEATHER_UP
-                                  : row->identifier == TOOLKIT_MENU_STRIP_COUNTRY
-                                        ? TOOLKIT_MENU_ACTION_COUNTRY_UP
-                                        : TOOLKIT_MENU_ACTION_SLOW_UP;
+                                  : TOOLKIT_MENU_ACTION_SLOW_UP;
         snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)", down_action);
         snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)", up_action);
         uint32_t down = toolkit_menu_build_text(frame, "strip down", "rm strip left",
@@ -1335,20 +1323,11 @@ static int toolkit_menu_pick_screen_ids(void)
         toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
 #if defined(IGI_MODS_ADVANCED)
         toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
-        toolkit_menu_set_cheats_screen_id(chosen[6]);
-#else
-        toolkit_menu_set_cheats_screen_id(chosen[4]);
 #endif
         toolkit_menu_screen_ids_chosen = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-menu: screen ids root %d overlay %d console %d experimental %d cheats %d",
-                       chosen[0], chosen[1], chosen[2], chosen[3],
-#if defined(IGI_MODS_ADVANCED)
-                       chosen[6]
-#else
-                       chosen[4]
-#endif
-        );
+                       "toolkit-menu: screen ids root %d overlay %d console %d experimental %d",
+                       chosen[0], chosen[1], chosen[2], chosen[3]);
         return 1;
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
@@ -2048,8 +2027,6 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
                 toolkit_menu_step_fps(dik == 0xCBu ? -1 : 1);
             else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_WEATHER)
                 toolkit_menu_step_weather(dik == 0xCBu ? -1 : 1);
-            else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_COUNTRY)
-                toolkit_menu_step_country(dik == 0xCBu ? -1 : 1);
             else
                 toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
                                                            : TOOLKIT_MENU_SLOW_STEP);
@@ -2274,12 +2251,6 @@ static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
                  toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_RAIN
                      ? "Rain"
                      : toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_SNOW ? "Snow" : "Off");
-    else if (strip_id == TOOLKIT_MENU_STRIP_COUNTRY)
-        snprintf(display, sizeof(display), "%s",
-                 toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_GERMANY
-                     ? "Germany"
-                     : toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_USA ? "USA"
-                                                                               : "Stock");
     else
         snprintf(display, sizeof(display), "%d%%", toolkit_cheat_slow_percent());
     if (strcmp(display, toolkit_menu_strip_shown[strip_id]) == 0)
@@ -2597,8 +2568,6 @@ static void toolkit_menu_dispatch_pointer_click(int screen_id)
                 toolkit_menu_step_fps(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
             else if (row->identifier == TOOLKIT_MENU_STRIP_WEATHER)
                 toolkit_menu_step_weather(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
-            else if (row->identifier == TOOLKIT_MENU_STRIP_COUNTRY)
-                toolkit_menu_step_country(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
             else
                 toolkit_menu_step_slow_motion(x < screen->frame_x + screen->frame_width / 2
                                                   ? -TOOLKIT_MENU_SLOW_STEP
@@ -2619,9 +2588,7 @@ static void toolkit_menu_service_pointer_click(int active, uint32_t active_state
         return;
     if (active != toolkit_menu_root_screen_id() &&
         active != toolkit_menu_overlay_screen_id() &&
-        active != toolkit_menu_console_screen_id() &&
-        active != toolkit_menu_experimental_screen_id() &&
-        active != toolkit_menu_cheats_screen_id()
+        active != toolkit_menu_console_screen_id()
 #if defined(IGI_MODS_ADVANCED)
         && active != toolkit_menu_weapons_screen_id() &&
         active != toolkit_menu_player_screen_id()
@@ -2881,15 +2848,12 @@ void toolkit_menu_tick(void)
         toolkit_menu_last_screen = active;
     if (ours_active && TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
         toolkit_menu_apply_layout(active);
-        int toggle_page = active == toolkit_menu_root_screen_id() ||
-                          active == toolkit_menu_cheats_screen_id();
+        int toggle_page = active == toolkit_menu_root_screen_id();
 #if defined(IGI_MODS_ADVANCED)
         toggle_page = toggle_page || active == toolkit_menu_weapons_screen_id();
 #endif
         if (toggle_page)
             toolkit_menu_refresh_toggle_widgets(active);
-        if (active == toolkit_menu_cheats_screen_id())
-            toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_COUNTRY);
         if (toolkit_menu_has_list(active)) {
             toolkit_menu_update_frame_rate();
             toolkit_menu_refresh_lists(active, 0);

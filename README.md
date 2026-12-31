@@ -261,7 +261,6 @@ Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
 - Add Weapon
 - Anaconda Ammo fix
 - FPS Limit
-- Cheats (built-in natives): Country (Stock / Germany / USA), Hardcore, Win Input, Restart Level
 - Debug Overlay (text-only / green box)
 - Console
 - Experimental Save/Load (F5/F6)
