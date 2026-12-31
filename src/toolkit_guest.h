@@ -87,6 +87,19 @@ int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in);
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out);
 int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState *in);
 
+/* Mission objective table (the ComputerObjective task's six 0xCC-byte records:
+ * name[32], ..., complete at +0xC4, failed at +0xC8).  The task pointer is the
+ * global at 0x005BDC78 the recovered ComputerObjective_Run stores. */
+#define GUEST_OBJECTIVE_MAX 6
+typedef struct GuestObjectiveState {
+    char name[32];
+    int32_t complete;
+    int32_t failed;
+} GuestObjectiveState;
+
+int Guest_ObjectiveCount(void);
+int Guest_ObjectiveStateRead(int index, GuestObjectiveState *out);
+
 /* Menu manager state and screen fields the bridge switches between pages. */
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);
 int Guest_MenuManagerSetScreenState(uint32_t manager, uint32_t screen, uint32_t state);

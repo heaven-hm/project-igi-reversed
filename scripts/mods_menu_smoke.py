@@ -234,21 +234,17 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _submit_input(plan, TELEPORT_Z_TEXT, toggle_key)   # Teleport Z
     _focus_step(plan, "up", 3)
-    _key(plan, "return", wait=0.4)                    # Teleport (armed)
-    _focus_step(plan, "down", 4)
+    _key(plan, "return", wait=0.4)                    # Teleport (armed) closes the page
+    plan.append({"type": "wait", "seconds": 3.0})
+    _capture(plan)                                   # gameplay with Rain and Teleport applied
+    _key(plan, menu_key, wait=2.0)
+    _focus_step(plan, "down", 14)                     # Weapon list
     _key(plan, "right", wait=0.4)                     # Weapon list selection
     _focus_step(plan, "down", 1)
     _submit_input(plan, "99", toggle_key)             # Ammo Amount
     _focus_step(plan, "down", 1)
-    _key(plan, "return", wait=0.4)                    # Add Weapon
-
-    # Resume so the armed teleport and weapon grant are applied by the player
-    # bodies, then reopen at the root and click the fixed rows: Reset All,
-    # the Debug Overlay toggle and the Console row.  Weather owns root row 6,
-    # so every row below it moved down one.  A capture while the weather mode
-    # is still Rain shows the precipitation in the world.
-    _key(plan, "escape", wait=4.0)
-    _capture(plan)                                   # gameplay with Rain
+    _key(plan, "return", wait=0.4)                    # Add Weapon closes the page
+    plan.append({"type": "wait", "seconds": 3.0})
     _key(plan, menu_key, wait=2.0)
     x, y = row_click_point(16)
     _click(plan, x, y)                                 # Reset All
