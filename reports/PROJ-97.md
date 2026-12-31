@@ -4,24 +4,26 @@
 
 **https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.5.0-mods**
 
-- Tag `v0.5.0-mods` → `8dd6ec981168d6bc3d2449004a5a745f4dcda25b` (`reversed-mods`,
-  the `7cff78411` release head plus the MinGW portability fixes and the
-  `VERSION` 0.5.0 bump).
+- Tag `v0.5.0-mods` → `f3d7f5a98ee9f4694c8d6ca6b1244bc4349dee84` (`reversed-mods`,
+  the `7cff78411` release head plus the Windows portability fixes, the
+  `VERSION` 0.5.0 bump, the binary save-state format `900bcff0e` and the overlay
+  dialogue draw fix `f3d7f5a98`).
 - Title: **v0.5.0 — Reversed Mods**, published (not draft). No images on the page.
 - Assets:
 
 | Asset | Size | sha256 |
 | --- | --- | --- |
-| `igi1-mods-macos-arm64.zip` | 4,667,013 B | `48fe63e6e2be1ee1e8d10ababa2e32e5699700516310ca04a742f54b03163987` |
-| `igi1-mods-windows-x86_64.zip` | 7,739,085 B | `36a3b841a34aca84555d041403bc916040b1ac1d496aa1f1bb4a39c884e57130` |
+| `igi1-mods-macos-arm64.zip` | 4,669,293 B | `c4d0dba1f4f2f19435ad7124dd9a18418288c3ec6401ab91856516519ac2945a` |
+| `igi1-mods-windows-x86_64.zip` | 7,738,704 B | `0a397a1fc925f2c08bac4e0c3a9f58f3bc7a5a05a8d9359020c1da177077ef72` |
 
 Inside the zips: `igi1-mods.app/Contents/MacOS/igi1-bin` sha256
-`d270e37261debd12ea0f3e236c66f9adfd4b924beae91d47ec1c4b80ce8cf31a`
-(13,872,968 B, Mach-O arm64, reports `igi1 0.5.0`; bundle version `0.5.0-mods`)
-and `igi1.exe` sha256
-`d2eb9304fa1a2e178e95fdcdbf5c1b20f5135f90d7f38dc20867e12836b344a3`
-(19,516,429 B, PE32+ x86-64, imports `SDL2.dll` and `libwinpthread-1.dll`),
-both built from `8dd6ec981` and verified against the build outputs before upload.
+`2606593117b42fd96a6b2b7bc015802bea0a3ecb95faa32f749fda283da38f58`
+(13,889,512 B, Mach-O arm64, reports `igi1 0.5.0`; byte-identical to the
+pkg6-tested binary) and `igi1.exe` sha256
+`c15c0fa9c8dd1f9ba543915eadfc2db5b848e1beea20fb17497625f98b306785`
+(19,513,845 B, PE32+ x86-64, imports `SDL2.dll` and `libwinpthread-1.dll`),
+both built from `f3d7f5a98` and verified against the build outputs before
+upload.
 
 ## Windows portability fixes (this cut)
 
@@ -51,6 +53,11 @@ both built from `8dd6ec981` and verified against the build outputs before upload
 - **Fullscreen by default** with retail CLI tokens (`igi1 level5`,
   `igi1 window level10`); F9 overlay (toggle + Style strip), F12 screenshot.
 - Built-in cheats page is not in this head (removed in `62b19ea3a`).
+- Save State is a versioned little-endian binary file: magic `IGISTAT2`, format
+  version, header text `Reversed Mods Save State`, payload length and checksum;
+  default file `savedstate.dat`; legacy text saves fail cleanly.
+- Debug Overlay Dialogue style draws only from the HUD draw pass, fixing the
+  fatal null dispatch (`00000000` at `00497849`).
 
 ## Verification
 
@@ -59,9 +66,10 @@ both built from `8dd6ec981` and verified against the build outputs before upload
   `-Wl,--allow-multiple-definition` for the existing `Sleep` shim collision).
 - `scripts/package-mods.sh` produced both zips; extracted payload hashes match
   the built binaries.
-- Captain's clean-build evidence at `7cff78411`: toolkit pytest 9 passed and a
-  headless level-9 menu smoke PASS (70 s). The only delta to `ce12f4c5c` is the
-  `strcasestr` portability fix in `runtime/src/toolkit_menu.c`.
+- Clean build of `f3d7f5a98` on macOS arm64 matches the pkg6 binary byte for
+  byte; Captain's pkg6 evidence: toolkit pytest 17 passed (one pre-existing
+  `test_toolkit_overlay.py` failure also on the branch) and headless level-9
+  menu smoke PASS (70 s).
 - Windows zip not launch-tested (no Windows host); imports verified with
   `x86_64-w64-mingw32-objdump -p`.
 
