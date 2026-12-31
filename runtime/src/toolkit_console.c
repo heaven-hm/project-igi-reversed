@@ -521,6 +521,7 @@ int toolkit_console_request_restart(void)
         return -1;
     int mission = Guest_MissionId();
     uint32_t request = 5u;
+    Guest_RenderQueueReset();
     toolkit_console_native_call("Flow_SetRequest", 1, &request);
     toolkit_console_level_pending = 1;
     toolkit_console_level_target = mission;
@@ -554,7 +555,7 @@ static int toolkit_console_level_command(int token_count, char **tokens)
     if (token_count != 3 || !toolkit_console_ieq(tokens[1], "start") ||
         !toolkit_parse_value(tokens[2], &mission) || mission <= 0 || mission > 100000) {
         toolkit_console_note(RT_LOG_WARN, "toolkit-console: level needs 'level start <n>', "
-                                          "'level <n>' or 'level exit'");
+                                          "'level <n>', 'level restart' or 'level exit'");
         return -1;
     }
     return toolkit_console_level_start((int)mission);

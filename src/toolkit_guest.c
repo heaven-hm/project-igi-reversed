@@ -308,6 +308,38 @@ int Guest_HumanSetAlive(uint32_t human)
            Guest_MemoryWriteU8(human + 0x33cu, 0u);
 }
 
+void Guest_RenderQueueReset(void)
+{
+    /* Same empty-list state Scene_DrawAll leaves behind after a frame. */
+    Guest_MemoryWriteU32(0x00684100u, 0x00684104u);
+    Guest_MemoryWriteU32(0x00684108u, 0x00684100u);
+    Guest_MemoryWriteU32(0x00684104u, 0u);
+    uint32_t count = 0u, base = 0u;
+    if (Guest_MemoryReadU32(0x00bcabe0u, &count) && count > 0u && count <= 64u &&
+        Guest_MemoryReadU32(0x00bcabe4u, &base) && base) {
+        for (uint32_t index = 0; index < count; index++)
+            Guest_MemoryWriteU32(base + index * 0xcu, 0u);
+    }
+}
+
+uint32_t Guest_HumanStatePrepare(uint32_t human, int32_t state)
+{
+    uint32_t table = 0u, enter = 0u, previous = 0u;
+    if (!human || state < 0)
+        return 0u;
+    if (!Guest_MemoryReadU32(human + 0x2f0u, &table) || !table)
+        return 0u;
+    if (!Guest_MemoryReadU32(table + (uint32_t)state * 4u, &enter) || !enter)
+        return 0u;
+    if (!Guest_MemoryReadU32(human + 0x2fcu, &previous))
+        return 0u;
+    if (!Guest_MemoryWriteU32(human + 0x2f8u, previous) ||
+        !Guest_MemoryWriteU32(human + 0x2fcu, (uint32_t)state) ||
+        !Guest_MemoryWriteU32(human + 0x300u, enter))
+        return 0u;
+    return enter;
+}
+
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out)
 {
     if (!out)

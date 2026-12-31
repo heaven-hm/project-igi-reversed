@@ -52,6 +52,7 @@
 #include "toolkit.h"
 #include "toolkit_cheats.h"
 #include "toolkit_console.h"
+#include "toolkit_menu.h"
 #include "../../src/human/human.h"
 #include "../../src/human_weapon_state.h"
 #include "../../src/toolkit_guest.h"
@@ -92,6 +93,7 @@ static int toolkit_state_written;
 static int toolkit_state_restart_pending;
 static unsigned toolkit_state_restart_serial;
 static struct ToolkitStateSnapshot *toolkit_state_restart_snapshot;
+static int toolkit_state_force_restart;
 
 typedef struct ToolkitStateVehicle {
     int task_id;
@@ -224,6 +226,7 @@ const char *toolkit_state_path(void)
 void toolkit_state_request_save(void)
 {
     toolkit_state_load_pending = 0;
+    toolkit_state_force_restart = 0;
     toolkit_state_save_pending = 1;
 }
 
@@ -231,6 +234,14 @@ void toolkit_state_request_load(void)
 {
     toolkit_state_save_pending = 0;
     toolkit_state_load_pending = 1;
+    toolkit_state_force_restart = 0;
+}
+
+void toolkit_state_request_restart_load(void)
+{
+    toolkit_state_save_pending = 0;
+    toolkit_state_load_pending = 1;
+    toolkit_state_force_restart = 1;
 }
 
 int toolkit_state_save_requested(void) { return toolkit_state_save_pending; }
@@ -257,6 +268,10 @@ static uint32_t toolkit_state_player(void)
     uint32_t player_index = 0u;
     return toolkit_state_call("Game_GetPlayer", 1, &player_index);
 }
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) void toolkit_menu_after_state_load(void) {}
+#endif
 
 static void toolkit_state_read_cheats(ToolkitStateSnapshot *snapshot)
 {
@@ -1064,6 +1079,7 @@ static void toolkit_state_finalize_restore(ToolkitStateSnapshot *snapshot, uint3
         }
         Guest_HumanSetAmmoList(player, triples, snapshot->ammo_count);
     }
+    toolkit_menu_after_state_load();
     rt_log_cat_now(RT_CAT_CORE, restored ? RT_LOG_INFO : RT_LOG_WARN,
                    "toolkit-state: loaded mission %d player %.2f %.2f %.2f pitch %.3f yaw %.3f "
                    "health %.3f/%.3f ammo %d weapons %d vehicles %d animcams %d enemies %d (%s)",
@@ -1217,17 +1233,24 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
                 continue;
             }
             GuestHumanState restored_state = saved_enemy->state;
+            uint32_t state_enter = 0u;
             if (have_before) {
-                /* Keep the live animation/AI state machine fields; forcing the
-                 * saved state/crouch/dead-state bytes over a live Soldier
-                 * leaves Anim_Play with an animation id it rejects (SIGSEGV
-                 * in StateMachine_Update on the next AI tick). */
-                restored_state.state = before.state;
-                restored_state.dead_state = before.dead_state;
-                restored_state.crouching = before.crouching;
+                state_enter = Guest_HumanStatePrepare(task, restored_state.state);
+                if (!state_enter) {
+                    /* No state-table handler: keep the live animation/AI
+                     * state machine fields rather than forcing a state whose
+                     * enter animation was never set up (Anim_Play SIGSEGV). */
+                    restored_state.state = before.state;
+                    restored_state.dead_state = before.dead_state;
+                    restored_state.crouching = before.crouching;
+                }
             }
             if (Guest_HumanStateWrite(task, &restored_state)) {
                 enemies++;
+                if (state_enter) {
+                    uint32_t enter_arguments[2] = { task + 0x2ecu, task };
+                    toolkit_state_call_address(state_enter, 2, enter_arguments);
+                }
                 if (saved_enemy->yaw_present) {
                     uint32_t yaw_bits = 0;
                     memcpy(&yaw_bits, &saved_enemy->state.yaw, sizeof(yaw_bits));
@@ -1367,7 +1390,9 @@ int toolkit_state_load_now(void)
         free(snapshot);
         return 0;
     }
-    if (!player || Human_IsDead((int32_t)player)) {
+    int force_restart = toolkit_state_force_restart;
+    toolkit_state_force_restart = 0;
+    if (force_restart || !player || Human_IsDead((int32_t)player)) {
         unsigned serial = rt_loading_screen_serial();
         if (toolkit_console_request_restart() != 0) {
             rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
@@ -1381,10 +1406,14 @@ int toolkit_state_load_now(void)
         toolkit_state_restart_serial = serial;
         toolkit_state_restart_pending = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-state: player is dead; restarting mission %d before applying "
-                       "the saved state",
+                       force_restart
+                           ? "toolkit-state: Load Game restarting mission %d before applying "
+                             "the saved state"
+                           : "toolkit-state: player is dead; restarting mission %d before "
+                             "applying the saved state",
                        snapshot->mission_id);
-        toolkit_status_message("State load: restarting level");
+        toolkit_status_message(force_restart ? "Load Game: restarting level"
+                                             : "State load: restarting level");
         return 1;
     }
     toolkit_state_apply_snapshot(snapshot, player);

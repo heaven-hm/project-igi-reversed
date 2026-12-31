@@ -117,7 +117,7 @@ void toolkit_menu_set_experimental_screen_id(int screen_id)
         screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id)
         return;
     ToolkitMenuScreen *screen =
-        toolkit_menu_role_screen("Experimental", toolkit_menu_experimental_id);
+        toolkit_menu_role_screen("Save Game", toolkit_menu_experimental_id);
     if (screen)
         screen->screen_id = screen_id;
     toolkit_menu_experimental_id = screen_id;
@@ -690,6 +690,17 @@ int toolkit_menu_selected_weapon_amount(void)
     return toolkit_menu_weapon_amount;
 }
 
+void toolkit_menu_clear_teleport_state(void)
+{
+    toolkit_menu_teleport_x = 0.0;
+    toolkit_menu_teleport_y = 0.0;
+    toolkit_menu_teleport_z = 0.0;
+    toolkit_menu_teleport_valid = 0;
+    toolkit_menu_teleport_axis_valid[0] = 0;
+    toolkit_menu_teleport_axis_valid[1] = 0;
+    toolkit_menu_teleport_axis_valid[2] = 0;
+}
+
 void toolkit_menu_reset_mods(void)
 {
     toolkit_cheats_reset();
@@ -747,7 +758,7 @@ static void toolkit_menu_report_action(int action_id, int result)
         snprintf(feedback, sizeof(feedback), "Console opened");
         break;
     case TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL:
-        snprintf(feedback, sizeof(feedback), "Experimental opened");
+        snprintf(feedback, sizeof(feedback), "Save Game opened");
         break;
     case TOOLKIT_MENU_ACTION_SAVE_STATE:
         snprintf(feedback, sizeof(feedback), "Save State: %s",
@@ -871,9 +882,13 @@ int toolkit_menu_run_action(int action_id)
         toolkit_menu_report_action(action_id, toolkit_state_enabled());
         return 1;
     case TOOLKIT_MENU_ACTION_LOAD_STATE:
-    case TOOLKIT_MENU_ACTION_LOAD_GAME:
         if (toolkit_state_enabled())
             toolkit_state_request_load();
+        toolkit_menu_report_action(action_id, toolkit_state_enabled());
+        return 1;
+    case TOOLKIT_MENU_ACTION_LOAD_GAME:
+        if (toolkit_state_enabled())
+            toolkit_state_request_restart_load();
         toolkit_menu_report_action(action_id, toolkit_state_enabled());
         return 1;
     case TOOLKIT_MENU_ACTION_RESUME:
@@ -944,7 +959,7 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
-        toolkit_menu_add_action(root, "Experimental", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
+        toolkit_menu_add_action(root, "Save Game", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
         toolkit_menu_add_action(root, "Load Game", TOOLKIT_MENU_ACTION_LOAD_GAME);
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
@@ -959,9 +974,9 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(overlay, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
-    /* Experimental: heuristic player save/load (off unless [toolkit] state). */
+    /* Save Game: heuristic player save/load (off unless [toolkit] state). */
     ToolkitMenuScreen *experimental =
-        toolkit_menu_create_screen(toolkit_menu_experimental_screen_id(), "Experimental");
+        toolkit_menu_create_screen(toolkit_menu_experimental_screen_id(), "Save Game");
     if (experimental) {
         toolkit_menu_add_action(experimental, "Save State (F5)", TOOLKIT_MENU_ACTION_SAVE_STATE);
         toolkit_menu_add_action(experimental, "Load State (F6)", TOOLKIT_MENU_ACTION_LOAD_STATE);

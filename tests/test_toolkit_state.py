@@ -123,6 +123,8 @@ uint32_t src_symbol_address(const char *name)
 #define FAKE_ENEMY 0x00170000u
 #define FAKE_ENEMY_TYPE 11u
 #define FAKE_ENEMY_TASK_ID 8
+#define FAKE_ENEMY_STATE_TABLE 0x001A0000u
+#define FAKE_ENEMY_STATE_ENTER 0x001B0000u
 #define FAKE_HUMAN_TYPE 9u
 #define FAKE_PLAYER_TYPE 10u
 #define FAKE_GAME 0x00150000u
@@ -398,6 +400,24 @@ int Guest_HumanSetAlive(uint32_t human)
            Guest_MemoryWriteBytes(human + 0x33cu, &alive, 1u);
 }
 
+uint32_t Guest_HumanStatePrepare(uint32_t human, int32_t state)
+{
+    uint32_t table = 0u, enter = 0u, previous = 0u;
+    if (!human || state < 0)
+        return 0u;
+    if (!Guest_MemoryReadU32(human + 0x2f0u, &table) || !table)
+        return 0u;
+    if (!Guest_MemoryReadU32(table + (uint32_t)state * 4u, &enter) || !enter)
+        return 0u;
+    if (!Guest_MemoryReadU32(human + 0x2fcu, &previous))
+        return 0u;
+    if (!Guest_MemoryWriteU32(human + 0x2f8u, previous) ||
+        !Guest_MemoryWriteU32(human + 0x2fcu, (uint32_t)state) ||
+        !Guest_MemoryWriteU32(human + 0x300u, enter))
+        return 0u;
+    return enter;
+}
+
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out)
 {
     if (!out)
@@ -452,6 +472,7 @@ int Guest_MissionId(void)
 }
 
 static uint32_t objective_base;
+static int state_enter_calls;
 
 int Guest_ObjectiveCount(void)
 {
@@ -568,6 +589,10 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
         return 7u;
     if (address == 0x004F4130u)
         return 8u;
+    if (address >= FAKE_ENEMY_STATE_ENTER && address < FAKE_ENEMY_STATE_ENTER + 40u) {
+        state_enter_calls++;
+        return 0u;
+    }
     return 0u;
 }
 
@@ -767,8 +792,19 @@ static void set_enemy_ammo(int count, int id, int amount, int limit)
     }
 }
 
+static void seed_enemy_state_table(void)
+{
+    for (int index = 0; index < 40; index++) {
+        uint32_t entry = FAKE_ENEMY_STATE_ENTER + (uint32_t)index;
+        memcpy(g_mem + FAKE_ENEMY_STATE_TABLE + (uint32_t)index * 4u, &entry, 4u);
+    }
+    uint32_t table = FAKE_ENEMY_STATE_TABLE;
+    memcpy(g_mem + FAKE_ENEMY + 0x2f0u, &table, 4u);
+}
+
 static void set_enemy_state(void)
 {
+    seed_enemy_state_table();
     double x = 100.0, y = 200.0, z = 300.0;
     float damage = 0.75f, max_damage = 1.0f;
     float facing = 1.25f;
@@ -1048,8 +1084,10 @@ int main(int argc, char **argv)
               enemy_state.damage == 0.75f && enemy_state.team == 2 &&
               enemy_state.dead == 0 && enemy_state.yaw == 1.25f,
           "the load restores the enemy position, health, team, dead flag and facing");
-    check(enemy_state.state == 9 && enemy_state.dead_state == 0 && enemy_state.crouching == 1,
-          "the load keeps the live enemy animation/AI state instead of forcing the saved one");
+    check(enemy_state.state == 3 && enemy_state.dead_state == 1 && enemy_state.crouching == 0,
+          "the load restores the saved enemy AI state through its enter handler");
+    check(state_enter_calls == 1,
+          "the saved enemy state-machine enter handler is called once");
     check(yaw_set_calls == 1, "the enemy facing is restored through the recovered Human_SetYaw");
     int32_t enemy_ammo_count = -1;
     int32_t enemy_triples[3] = { 0 };
@@ -1107,6 +1145,22 @@ int main(int argc, char **argv)
           "the restarted player is restored alive with the death flag cleared");
     check(strcmp(last_status, "State loaded") == 0,
           "the post-restart load shows the confirmation");
+
+    /* The Load Game row always restarts first, even while alive. */
+    uint8_t alive_now = 0;
+    memcpy(g_mem + FAKE_PLAYER + 0xcf5u, &alive_now, 1u);
+    flow_request = -1;
+    fake_loading_serial = 9u;
+    set_player_position(1.0, 2.0, 3.0);
+    toolkit_state_request_restart_load();
+    check(toolkit_state_tick() == 1, "the Load Game request is handled");
+    check(flow_request == 5, "the Load Game row restarts even when the player is alive");
+    check(strcmp(last_status, "Load Game: restarting level") == 0,
+          "the Load Game restart reports its own status");
+    fake_loading_serial = 10u;
+    check(toolkit_state_tick() == 1, "the Load Game state applies after the level reload");
+    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 12.5 * 4096.0,
+          "the Load Game restart restores the saved player position");
 
     check(toolkit_state_save_key_dik() == 0x3Fu, "F5 is the save hotkey");
     check(toolkit_state_load_key_dik() == 0x40u, "F6 is the load hotkey");

@@ -87,7 +87,7 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_ACTION_FPS_UP 11
 /* Toggle rows run IGI_RM_Action(TOOLKIT_MENU_ACTION_TOGGLE_BASE + toggle id). */
 #define TOOLKIT_MENU_ACTION_TOGGLE_BASE 12
-/* Experimental page: open it, and its heuristic player save / load rows. */
+/* Save Game page: open it, and its heuristic player save / load rows. */
 #define TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL (TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT)
 #define TOOLKIT_MENU_ACTION_SAVE_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 1)
 #define TOOLKIT_MENU_ACTION_LOAD_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 2)
@@ -274,6 +274,9 @@ int toolkit_menu_set_slow_percent(int percent);
 int toolkit_menu_step_slow_motion(int delta);
 /* Cycle the Weather strip (Off -> Rain -> Snow) one step in `direction`. */
 int toolkit_menu_step_weather(int direction);
+/* Clear the typed/armed teleport values so the menu will prefill them again. */
+void toolkit_menu_clear_teleport_state(void);
+
 /* Cycle the overlay style strip: Status (boxed) <-> Dialogue (white text). */
 int toolkit_menu_step_overlay_mode(int direction);
 /* Jump / Speed InputBox rows (TOOLKIT_MENU_INPUT_JUMP / _SPEED): set a
@@ -316,6 +319,10 @@ void toolkit_menu_pointer_set(int32_t x, int32_t y);
 void toolkit_menu_pointer_button_set(int down);
 void toolkit_menu_overlay_toggle(void);
 int toolkit_menu_overlay_active(void);
+/* Reset the player-position fields after a load/restart so the next menu open
+ * repopulates Teleport X/Y/Z and selects the weapon the player now holds. */
+void toolkit_menu_after_state_load(void);
+
 /* Overlay style: 0 = Dialogue (white text), 1 = Status (boxed status message). */
 int toolkit_menu_overlay_mode(void);
 void toolkit_menu_set_overlay_mode(int mode);

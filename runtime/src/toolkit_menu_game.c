@@ -69,6 +69,8 @@ static int toolkit_menu_pause_owned;
 static void toolkit_menu_apply_fps_limit(int fps);
 static void toolkit_menu_reset_live_fields(void);
 static int toolkit_menu_prefill_screen;
+static int toolkit_menu_player_weapon_sync_pending;
+static int toolkit_menu_state_readout_pending;
 static int32_t toolkit_menu_pointer_x;
 static int32_t toolkit_menu_pointer_y;
 static int toolkit_menu_pointer_click_pending;
@@ -1324,7 +1326,7 @@ static int toolkit_menu_pick_screen_ids(void)
         return 1;
     int chosen[TOOLKIT_MENU_SCREEN_SLOTS] = { 0 };
     /* The built-in pages sit on MIN..MIN+SLOTS-1 until they are remapped.  A
-     * root id landing on one of those (e.g. the Experimental or Cheats default)
+     * root id landing on one of those (e.g. the Save Game default)
      * would make F8 open that page instead of the Reversed Mods root; only the
      * root's own default MIN is safe to reuse. */
     const int default_block_end = TOOLKIT_MENU_SCREEN_ID_MIN + TOOLKIT_MENU_SCREEN_SLOTS;
@@ -1635,6 +1637,37 @@ static void toolkit_menu_prefill_teleport_inputs(void)
     toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_TELEPORT_Y, text);
     snprintf(text, sizeof(text), "%.3f", z);
     toolkit_menu_set_input_text(toolkit_menu_root_screen_id(), TOOLKIT_MENU_INPUT_TELEPORT_Z, text);
+    if (toolkit_menu_state_readout_pending) {
+        toolkit_menu_state_readout_pending = 0;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-menu: restored position fields %.3f %.3f %.3f", x, y, z);
+    }
+}
+
+static int toolkit_menu_player_current_weapon(void)
+{
+    uint32_t player_index = 0u;
+    uint32_t player = toolkit_menu_call_symbol("Game_GetPlayer", 1, &player_index);
+    if (!player)
+        return 0;
+    int32_t weapon_ids[3] = { 0, 0, 0 };
+    int32_t loaded[3] = { 0, 0, 0 };
+    if (Guest_HumanWeaponSlots(player, weapon_ids, loaded, 3) <= 0)
+        return 0;
+    if (weapon_ids[0] > 0)
+        return (int)weapon_ids[0];
+    for (int slot = 1; slot < 3; slot++)
+        if (weapon_ids[slot] > 0)
+            return (int)weapon_ids[slot];
+    return 0;
+}
+
+void toolkit_menu_after_state_load(void)
+{
+    toolkit_menu_clear_teleport_state();
+    toolkit_menu_prefill_screen = 0;
+    toolkit_menu_player_weapon_sync_pending = 1;
+    toolkit_menu_state_readout_pending = 1;
 }
 
 void toolkit_menu_refresh_teleport_inputs(void)
@@ -1928,6 +1961,29 @@ static void toolkit_menu_sync_weapon_choice(int screen_id)
         uint32_t list_box = toolkit_menu_task_by_id(screen->rows[index].widget_id);
         if (!toolkit_menu_valid_list_box(list_box))
             return;
+        if (toolkit_menu_player_weapon_sync_pending) {
+            int current = toolkit_menu_player_current_weapon();
+            uint32_t count = 0u;
+            if (current > 0 && Guest_MemoryReadU32(list_box + 0xbe0u, &count) && count > 0u &&
+                count <= 64u) {
+                for (uint32_t item = 0u; item < count; item++) {
+                    uint32_t item_id = 0u;
+                    if (!Guest_MemoryReadU32(list_box + 0xe0u + item * 0x2cu, &item_id))
+                        break;
+                    if ((int)item_id != current)
+                        continue;
+                    Guest_MemoryWriteU32(list_box + 0xbe4u, item);
+                    Guest_MemoryWriteU32(list_box + 0xbe8u, item_id);
+                    toolkit_menu_set_weapon_grant(current, toolkit_menu_selected_weapon_amount());
+                    toolkit_menu_task_changed(list_box);
+                    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                                   "toolkit-menu: weapon list matched player weapon %d (index %u)",
+                                   current, item);
+                    toolkit_menu_player_weapon_sync_pending = 0;
+                    break;
+                }
+            }
+        }
         uint32_t selected = 0u;
         if (!Guest_MemoryReadU32(list_box + 0xbe8u, &selected) || selected == 0u)
             return;
@@ -2056,8 +2112,20 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
                 toolkit_menu_focus_input(active, row->identifier);
                 return 1;
             }
-            if (row->kind == TOOLKIT_MENU_ROW_TOGGLE)
+            if (row->kind == TOOLKIT_MENU_ROW_TOGGLE) {
+                toolkit_menu_set_toggle(row->identifier,
+                                        !toolkit_menu_toggle_value(row->identifier));
                 return 1;
+            }
+        }
+    }
+    if (ours && dik == 0x39u && !toolkit_menu_input_editing(active)) {
+        int row_index = toolkit_menu_focused_row(active);
+        ToolkitMenuScreen *page = toolkit_menu_find_screen(active);
+        if (row_index >= 0 && page && page->rows[row_index].kind == TOOLKIT_MENU_ROW_TOGGLE) {
+            int toggle_id = page->rows[row_index].identifier;
+            toolkit_menu_set_toggle(toggle_id, !toolkit_menu_toggle_value(toggle_id));
+            return 1;
         }
     }
     if (ours && (dik == 0xCBu || dik == 0xCDu) && !toolkit_menu_input_editing(active)) {
@@ -2750,7 +2818,7 @@ static void toolkit_menu_service_pointer_click(int active, uint32_t active_state
     if (!toolkit_menu_pointer_click_pending)
         return;
     toolkit_menu_pointer_click_pending = 0;
-    if (active_state != 2u)
+    if (!TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state))
         return;
     if (active != toolkit_menu_root_screen_id() &&
         active != toolkit_menu_overlay_screen_id() &&
@@ -2969,7 +3037,7 @@ void toolkit_menu_tick(void)
         toolkit_menu_prefill_screen = active;
     if (active == toolkit_menu_root_screen_id() &&
         TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state) &&
-        !toolkit_menu_teleport_input_focused())
+        (toolkit_menu_state_readout_pending || !toolkit_menu_teleport_input_focused()))
         toolkit_menu_prefill_teleport_inputs();
     if (active == toolkit_menu_root_screen_id() &&
         TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {

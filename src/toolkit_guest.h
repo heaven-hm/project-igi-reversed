@@ -87,6 +87,14 @@ int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in);
 /* Clear the Human dead flag (+0xcf5) and dead-state byte (+0x33c), the same
  * two fields Human_Reset zeroes, so a restored player stands up alive. */
 int Guest_HumanSetAlive(uint32_t human);
+/* Put the Human AI state machine (human+0x2ec) on the saved state index and
+ * its state-table enter handler, keeping the previous state.  Returns the
+ * enter-handler address to call, or 0 when the table/entry is unavailable. */
+uint32_t Guest_HumanStatePrepare(uint32_t human, int32_t state);
+/* Drop queued scene/render-queue state before a level restart so a render node
+ * from the old level cannot be dispatched after its primitive handler was
+ * unregistered. */
+void Guest_RenderQueueReset(void);
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out);
 int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState *in);
 

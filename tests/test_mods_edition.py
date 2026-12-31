@@ -128,6 +128,7 @@ void toolkit_status_message(const char *text) { (void)text; }
 int toolkit_state_enabled(void) { return 1; }
 void toolkit_state_request_save(void) {}
 void toolkit_state_request_load(void) {}
+void toolkit_state_request_restart_load(void) {}
 
 int Human_GetState(Human *human) { (void)human; return 0; }
 uint8_t Human_IsDead(int32_t human) { (void)human; return 0; }

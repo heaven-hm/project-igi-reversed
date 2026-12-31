@@ -67,15 +67,17 @@ void toolkit_status_message(const char *text)
     (void)text;
 }
 
-/* The Experimental page rows only record requests in this fixture. */
+/* The Save Game page rows only record requests in this fixture. */
 static int toolkit_state_save_requests;
 static int toolkit_state_load_requests;
+static int toolkit_state_restart_load_requests;
 
 int toolkit_state_enabled(void) { return 1; }
 
 void toolkit_state_request_save(void) { toolkit_state_save_requests++; }
 
 void toolkit_state_request_load(void) { toolkit_state_load_requests++; }
+void toolkit_state_request_restart_load(void) { toolkit_state_restart_load_requests++; }
 
 /* toolkit_menu.c links the list fillers; this fixture never calls them. */
 int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS])
@@ -183,7 +185,7 @@ int main(void)
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Experimental", "Load Game", "Resume"
+        "Console", "Save Game", "Load Game", "Resume"
     };
     for (int index = 0; index < 22; index++) {
         check(root && index < root->row_count &&
@@ -219,14 +221,14 @@ int main(void)
     check(click_row(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 0,
           "Anaconda Ammo row disables the igi_anaconda_ammo_fix gate");
 
-    /* The Experimental page carries the save/load rows. */
+    /* The Save Game page carries the save/load rows. */
     ToolkitMenuScreen *experimental =
         toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
-    check(experimental != NULL, "Experimental page exists");
+    check(experimental != NULL, "Save Game page exists");
     check(experimental != NULL && row_for(experimental, "Save State (F5)") != NULL,
-          "Experimental page has a Save State row");
+          "Save Game page has a Save State row");
     check(experimental != NULL && row_for(experimental, "Load State (F6)") != NULL,
-          "Experimental page has a Load State row");
+          "Save Game page has a Load State row");
     check(experimental != NULL && click_row(experimental, "Save State (F5)") == 1 &&
               toolkit_state_save_requests == 1,
           "Save State row requests a save");
@@ -234,8 +236,8 @@ int main(void)
               toolkit_state_load_requests == 1,
           "Load State row requests a load");
     check(root != NULL && click_row(root, "Load Game") == 1 &&
-              toolkit_state_load_requests == 2,
-          "the root Load Game row requests a load directly");
+              toolkit_state_restart_load_requests == 1,
+          "the root Load Game row requests a restart-then-load");
 
     /* The Slow Motion % row accepts any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");

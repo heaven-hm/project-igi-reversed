@@ -268,7 +268,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "escape", wait=2.5)
 
     # Reopen through F8 and leave the menu with the Resume row (row 21);
-    # Experimental is row 19 and Load Game row 20 above it.
+    # Save Game is row 19 and Load Game row 20 above it.
     _key(plan, menu_key, wait=2.0)
     x, y = row_click_point(21)
     _click(plan, x, y)                                 # Resume row

@@ -355,6 +355,7 @@ void toolkit_status_message_suppress(int suppress) { (void)suppress; }
 int toolkit_state_enabled(void) { return 1; }
 void toolkit_state_request_save(void) {}
 void toolkit_state_request_load(void) {}
+void toolkit_state_request_restart_load(void) {}
 void Mem_Free(void *data) { (void)data; }
 
 static int failures;
@@ -529,9 +530,9 @@ int main(int argc, char **argv)
     check(root && strcmp(root->rows[18].label, "Console") == 0 &&
               root->rows[18].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
           "row 18 opens the Console page");
-    check(root && strcmp(root->rows[19].label, "Experimental") == 0 &&
+    check(root && strcmp(root->rows[19].label, "Save Game") == 0 &&
               root->rows[19].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
-          "row 19 opens the Experimental page");
+          "row 19 opens the Save Game page");
     check(root && strcmp(root->rows[20].label, "Load Game") == 0 &&
               root->rows[20].kind == TOOLKIT_MENU_ROW_ACTION &&
               root->rows[20].identifier == TOOLKIT_MENU_ACTION_LOAD_GAME,
@@ -572,8 +573,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
     check(after_root && strcmp(after_root->title, "Reversed Mods") == 0,
           "root stays the root page when its id collides with another default id");
-    check(after_experimental && strcmp(after_experimental->title, "Experimental") == 0,
-          "Experimental stays the Experimental page after the id collision");
+    check(after_experimental && strcmp(after_experimental->title, "Save Game") == 0,
+          "Save Game stays the Save Game page after the id collision");
     toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
     toolkit_menu_set_experimental_screen_id(experimental_now);
 
