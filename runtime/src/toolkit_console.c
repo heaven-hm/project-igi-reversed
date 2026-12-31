@@ -212,6 +212,8 @@ static void toolkit_console_help(void)
         "ammo on|off",
         "magz on|off",
         "anaconda on|off",
+        "alarm on|off",
+        "camera on|off",
         "weather off|rain|snow",
         "slow <percent>",
         "fps 30|60|120|240",
@@ -374,13 +376,14 @@ static int toolkit_console_state(void)
     toolkit_console_note(RT_LOG_INFO,
                    "toolkit-console: status health=%d ammo=%d magz=%d anaconda=%d "
                    "slow=%d%% teleport=%d weapon=%d jump=%g speed=%g state=%d weather=%s "
-                   "mission=%d",
+                   "mission=%d alarm=%d camera=%d",
                    toolkit_cheat_health_enabled(), toolkit_cheat_ammo_enabled(),
                    toolkit_cheat_magz_enabled(), toolkit_cheat_anaconda_enabled(),
                    toolkit_cheat_slow_percent(), toolkit_cheat_teleport_pending(),
                    toolkit_cheat_weapon_pending(), toolkit_cheat_jump_value(),
                    toolkit_cheat_speed_value(), toolkit_state_enabled(),
-                   toolkit_cheat_weather_name(), Guest_MissionId());
+                   toolkit_cheat_weather_name(), Guest_MissionId(),
+                   toolkit_cheat_alarm_enabled(), toolkit_cheat_scamera_enabled());
     return 0;
 }
 
@@ -782,6 +785,24 @@ int toolkit_console_execute(const char *line)
         return toolkit_console_toggle_mod(token_count, tokens, "anaconda",
                                           toolkit_cheat_anaconda,
                                           toolkit_cheat_anaconda_enabled);
+    if (toolkit_console_ieq(command, "alarm")) {
+        if (token_count == 1) {
+            toolkit_console_note(RT_LOG_INFO, "toolkit-console: alarm %s",
+                                 toolkit_cheat_alarm_enabled() ? "on" : "off");
+            return 0;
+        }
+        return toolkit_console_toggle_mod(token_count, tokens, "alarm", toolkit_cheat_alarm,
+                                          toolkit_cheat_alarm_enabled);
+    }
+    if (toolkit_console_ieq(command, "camera")) {
+        if (token_count == 1) {
+            toolkit_console_note(RT_LOG_INFO, "toolkit-console: camera %s",
+                                 toolkit_cheat_scamera_enabled() ? "on" : "off");
+            return 0;
+        }
+        return toolkit_console_toggle_mod(token_count, tokens, "camera", toolkit_cheat_scamera,
+                                          toolkit_cheat_scamera_enabled);
+    }
     if (toolkit_console_ieq(command, "slow"))
         return toolkit_console_slow(token_count, tokens);
     if (toolkit_console_ieq(command, "weather")) {

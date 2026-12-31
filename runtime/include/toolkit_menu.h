@@ -66,7 +66,9 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_TOGGLE_OVERLAY 4
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
 #define TOOLKIT_MENU_TOGGLE_ANACONDA 6
-#define TOOLKIT_MENU_TOGGLE_COUNT 7
+#define TOOLKIT_MENU_TOGGLE_ALARM 7
+#define TOOLKIT_MENU_TOGGLE_CAMERA 8
+#define TOOLKIT_MENU_TOGGLE_COUNT 9
 
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */

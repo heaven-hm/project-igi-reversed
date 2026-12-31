@@ -31,6 +31,10 @@ FULL_LOG = """\
 [ 23.001] toolkit-cheat: magz on
 [ 23.050] toolkit-menu: Anaconda Ammo: ON
 [ 23.051] toolkit-cheat: anaconda on
+[ 23.080] toolkit-menu: Alarm: OFF
+[ 23.081] toolkit-cheat: alarm off
+[ 23.120] toolkit-menu: Camera: OFF
+[ 23.121] toolkit-cheat: camera off
 [ 23.200] toolkit-cheat: slow motion 50%
 [ 23.201] toolkit-menu: slow motion 50%
 [ 23.300] toolkit-menu: fps limit 60
@@ -117,7 +121,9 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
     assert any("health on" in line for line in good["samples"]["cheat"])
     assert any("screen 2039 requested" in line for line in good["samples"]["menu"])
 
-    for marker in ("health on", "ammo on", "ammo off", "magz on", "anaconda on", "slow motion 50%",
+    for marker in ("health on", "ammo on", "ammo off", "magz on", "anaconda on", "alarm off",
+                   "camera off", "toolkit-menu: Alarm: OFF", "toolkit-menu: Camera: OFF",
+                   "slow motion 50%",
                    "fps limit 60",
                    "toolkit-cheat: weather rain",
                    "toolkit-menu: Weather: rain",
@@ -181,7 +187,7 @@ def test_walk_plan_navigates_rows_and_types_the_console_command() -> None:
     assert sum(":text=debug off" in token for token in tokens) == 1
     assert sum(":text=99" in token for token in tokens) == 1
     assert sum(token.endswith(":key+CB") for token in tokens) >= 10  # Slow Motion strip Left
-    assert sum(token.endswith(":key+CD") for token in tokens) >= 4  # Right/Left on toggles
+    assert sum(token.endswith(":key+CD") for token in tokens) >= 6  # Right/Left on toggles
     assert script.startswith("20000:")
 
 
@@ -194,7 +200,9 @@ def test_mouse_plan_clicks_toggle_rows_through_cursor_mapping() -> None:
     assert smoke.row_click_point(0) == (300, 42)
     assert smoke.row_click_point(1) == (300, 68)
     assert smoke.row_click_point(3) == (300, 120)
-    assert sum(token.endswith(":lmb") for token in tokens) == 4
+    assert smoke.row_click_point(4) == (300, 146)
+    assert smoke.row_click_point(5) == (300, 172)
+    assert sum(token.endswith(":lmb") for token in tokens) == 6
     assert any(token.endswith(":mx+300") for token in tokens)
     assert any(token.endswith(":my+42") for token in tokens)
     assert any(token.endswith(":key+42") for token in tokens)
@@ -220,6 +228,12 @@ MOUSE_LOG = """\
 [ 25.330] [input] t=25330 lmb
 [ 25.530] toolkit-cheat: anaconda on
 [ 25.531] toolkit-menu: Anaconda Ammo: ON
+[ 25.930] [input] t=25930 lmb
+[ 26.130] toolkit-cheat: alarm off
+[ 26.131] toolkit-menu: Alarm: OFF
+[ 26.530] [input] t=26530 lmb
+[ 26.730] toolkit-cheat: camera off
+[ 26.731] toolkit-menu: Camera: OFF
 """
 
 
@@ -229,7 +243,7 @@ def test_analyze_mouse_path_requires_clicks_and_toggle_effects() -> None:
     assert good["all_effects"] is True
     assert good["checks"]["mouse_lmb_sent"] is True
     assert smoke.analyze_smoke(MOUSE_LOG, "42", "29", "keys")["all_effects"] is False
-    for marker in ("health on", "ammo on", "magz on", "anaconda on",
+    for marker in ("health on", "ammo on", "magz on", "anaconda on", "alarm off", "camera off",
                    "toolkit-menu: Health: ON", "toolkit-menu: Ammo: ON"):
         missing = smoke.analyze_smoke(MOUSE_LOG.replace(marker, "MISSING"), "42", "29", "mouse")
         assert missing["all_effects"] is False, marker

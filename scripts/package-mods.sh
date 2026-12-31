@@ -151,7 +151,7 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 
 | Key | Action |
 | --- | --- |
-| F8 | Open/close the Reversed Mods menu: Health, Ammo, Magz, Slow Motion, Teleport, Add Weapon, Debug Overlay, Console, Resume |
+| F8 | Open/close the Reversed Mods menu: Health, Ammo, Magz, Alarm, Camera, Slow Motion, Teleport, Add Weapon, Debug Overlay, Console, Resume |
 | F9 | Toggle the debug overlay |
 | F10 | Re-run \`igi-mods-commands.txt\` |
 | F12 | Save a screenshot to \`screenshots/\` (the folder is created on demand) |
@@ -165,6 +165,8 @@ Extract this archive into the original IGI game folder, next to \`IGI.EXE\`.
 | \`health on\|off\` | Health (health mode) |
 | \`ammo on\|off\` | Unlimited ammo |
 | \`magz on\|off\` | Unlimited magazines |
+| \`alarm on\|off\` | Alarm system on/off (bare \`alarm\` reports the state) |
+| \`camera on\|off\` | Security cameras on/off (bare \`camera\` reports the state) |
 | \`slow <1..100>\|off\` | Slow motion percentage (off = 100%) |
 | \`status\` | Show the current mod state |
 | \`reset\` | Reset every mod to stock |

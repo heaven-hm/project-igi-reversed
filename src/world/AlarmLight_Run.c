@@ -27,8 +27,14 @@ void AlarmLight_Run(AlarmLight * alarmLight)
   long double floatValue7;
   int32_t intValue8;
   uint8_t stackUint_8;
+  char alarm_was_on;
 
   charValue1 = *(char *)(alphaAngle + 0x1a0);
+  alarm_was_on = charValue1;
+  /* Reversed Mods: Alarm toggle.  While the alarm system is off the light
+   * never starts its siren and falls back to the off model. */
+  if (igi_alarm_mode() == 0)
+    charValue1 = 0;
   if ((charValue1 == '\0') || (*(char *)(alphaAngle + 0x1a1) != '\0')) {
     if (*(int32_t *)(alphaAngle + 500) != 0) {
       Task_Delete((Task *)(uintptr_t)(*(int32_t *)(alphaAngle + 500)));
@@ -47,6 +53,14 @@ void AlarmLight_Run(AlarmLight * alarmLight)
     floatValue7 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(alphaAngle + 0x1a4), (Task *)(uintptr_t)(alphaAngle));
     stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue7);
     *(uint8_t *)(alphaAngle + 0x1a0) = stackUint_8;
+  }
+  if (igi_alarm_mode() == 0) {
+    *(uint8_t *)(alphaAngle + 0x1a0) = 0;
+    if (alarm_was_on != '\0') {
+      find = VirModel_Find((const char *)(uintptr_t)(alphaAngle + 0x130));
+      RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(alphaAngle), (void **)(uintptr_t)(find));
+    }
+    goto label_0043a337;
   }
   if (charValue1 == '\0') {
     if (*(char *)(alphaAngle + 0x1a0) == '\0') goto label_0043a337;

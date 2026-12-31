@@ -15,6 +15,8 @@ The walk, in order, with the log marker each step must leave behind:
 * Health row            -> ``toolkit-cheat: health on``
 * Unlimited Ammo row     -> ``toolkit-cheat: ammo on``
 * Anaconda Ammo row      -> ``toolkit-cheat: anaconda on``
+* Alarm row              -> ``toolkit-cheat: alarm off`` (default is on)
+* Camera row             -> ``toolkit-cheat: camera off`` (default is on)
 * Slow Motion strip      -> ten Left presses step 100% down to 50%
   (``toolkit-cheat: slow motion 50%``)
 * Teleport X/Y/Z rows    -> ``toolkit-cheat: teleport to 12.50 -3.00 7.25 armed``
@@ -214,6 +216,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _focus_step(plan, "down", 1)
     _key(plan, "right", wait=0.35)                    # Anaconda Ammo
     _focus_step(plan, "down", 1)
+    _key(plan, "right", wait=0.35)                    # Alarm OFF
+    _focus_step(plan, "down", 1)
+    _key(plan, "right", wait=0.35)                    # Camera OFF
+    _focus_step(plan, "down", 1)
     for _ in range(10):
         _key(plan, "left", wait=0.2)                  # Slow Motion strip: 100% -> 50%
     _focus_step(plan, "down", 1)                      # FPS Limit strip
@@ -238,7 +244,7 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     plan.append({"type": "wait", "seconds": 3.0})
     _capture(plan)                                   # gameplay with Rain and Teleport applied
     _key(plan, menu_key, wait=2.0)
-    _focus_step(plan, "down", 14)                     # Weapon list
+    _focus_step(plan, "down", 16)                     # Weapon list
     _key(plan, "right", wait=0.4)                     # Weapon list selection
     _focus_step(plan, "down", 1)
     _submit_input(plan, "99", toggle_key)             # Ammo Amount
@@ -246,11 +252,11 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _key(plan, "return", wait=0.4)                    # Add Weapon closes the page
     plan.append({"type": "wait", "seconds": 3.0})
     _key(plan, menu_key, wait=2.0)
-    x, y = row_click_point(16)
-    _click(plan, x, y)                                 # Reset All
-    x, y = row_click_point(17)
-    _click(plan, x, y)                                 # Debug Overlay ON
     x, y = row_click_point(18)
+    _click(plan, x, y)                                 # Reset All
+    x, y = row_click_point(19)
+    _click(plan, x, y)                                 # Debug Overlay ON
+    x, y = row_click_point(20)
     _click(plan, x, y)                                 # Console page
     _console_command(plan, toggle_key, CONSOLE_PAGE_COMMAND)
     _console_command(plan, toggle_key, JUMP_COMMAND)
@@ -267,10 +273,10 @@ def build_walk_plan(settle: float, menu_key: str, toggle_key: str) -> list[dict]
     _capture(plan)                                   # Console page screenshot
     _key(plan, "escape", wait=2.5)
 
-    # Reopen through F8 and leave the menu with the Resume row (row 20);
-    # Game State is row 19 above it.
+    # Reopen through F8 and leave the menu with the Resume row (row 22);
+    # Game State is row 21 above it.
     _key(plan, menu_key, wait=2.0)
-    x, y = row_click_point(20)
+    x, y = row_click_point(22)
     _click(plan, x, y)                                 # Resume row
 
     # `~` opens the console directly for a second console command.
@@ -304,7 +310,7 @@ def build_mouse_plan(settle: float, menu_key: str) -> list[dict]:
         {"type": "key", "key": "escape", "hold": 0.15},
         {"type": "wait", "seconds": 2.0},
     ]
-    for row_index in range(4):
+    for row_index in range(6):
         x, y = row_click_point(row_index)
         _click(plan, x, y)
     _key(plan, "escape", wait=1.0)
@@ -344,6 +350,10 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         "magz_on": re.search(r"toolkit-cheat: magz on", log_text) is not None,
         "anaconda_row": re.search(r"toolkit-menu: Anaconda Ammo: ON", log_text) is not None,
         "anaconda_on": re.search(r"toolkit-cheat: anaconda on", log_text) is not None,
+        "alarm_row_toggle": re.search(r"toolkit-menu: Alarm: OFF", log_text) is not None,
+        "alarm_off": re.search(r"toolkit-cheat: alarm off", log_text) is not None,
+        "camera_row_toggle": re.search(r"toolkit-menu: Camera: OFF", log_text) is not None,
+        "camera_off": re.search(r"toolkit-cheat: camera off", log_text) is not None,
         "slow_motion_row": re.search(r"toolkit-menu: slow motion 50%", log_text) is not None,
         "slow_motion_50": re.search(r"toolkit-cheat: slow motion 50%", log_text) is not None,
         "fps_row": re.search(r"toolkit-menu: fps limit 60", log_text) is not None,
@@ -405,11 +415,13 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
     mouse_checks = {
         "screen_ids_logged": ids is not None,
         "menu_open": re.search(rf"toolkit-menu: screen {root_id} requested", log_text) is not None,
-        "mouse_lmb_sent": click_count >= 4,
+        "mouse_lmb_sent": click_count >= 6,
         "mouse_health_click": re.search(r"toolkit-cheat: health on", log_text) is not None,
         "mouse_ammo_click": re.search(r"toolkit-cheat: ammo on", log_text) is not None,
         "mouse_magz_click": re.search(r"toolkit-cheat: magz on", log_text) is not None,
         "mouse_anaconda_click": re.search(r"toolkit-cheat: anaconda on", log_text) is not None,
+        "mouse_alarm_click": re.search(r"toolkit-cheat: alarm off", log_text) is not None,
+        "mouse_camera_click": re.search(r"toolkit-cheat: camera off", log_text) is not None,
         "mouse_health_row": re.search(r"toolkit-menu: Health: ON", log_text) is not None,
         "mouse_ammo_row": re.search(r"toolkit-menu: Ammo: ON", log_text) is not None,
         "no_crash_or_fatal": re.search(r"\b(?:CRASH|FATAL)\b", log_text) is None,
@@ -423,7 +435,7 @@ def analyze_smoke(log_text: str, menu_key_code: str, console_key_code: str,
         rf"(?m)^\[[^\]]+\]\s+\[input\]\s+t=\d+\s+key\+{re.escape(console_key_code)}\s*$",
         log_text) is not None
     samples = {
-        "menu": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-menu:.*$", log_text)][:30],
+        "menu": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-menu:.*$", log_text)][:40],
         "cheat": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-cheat:.*$", log_text)][:12],
         "console": [m.group(0).strip() for m in re.finditer(r"(?m)^.*toolkit-console:.*$", log_text)][:10],
     }

@@ -188,13 +188,14 @@ int main(void)
 
     /* Every row the owner asked for is on the page, in order. */
     static const char *const labels[] = {
-        "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
+        "Health", "Ammo", "Magz", "Anaconda Ammo", "Alarm", "Camera",
+        "Slow Motion", "FPS Limit",
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
         "Console", "Game State", "Resume"
     };
-    for (int index = 0; index < 21; index++) {
+    for (int index = 0; index < 23; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -227,6 +228,18 @@ int main(void)
           "Anaconda Ammo row enables the igi_anaconda_ammo_fix gate");
     check(click_row(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 0,
           "Anaconda Ammo row disables the igi_anaconda_ammo_fix gate");
+
+    /* Clicking Alarm / Camera flips the gates the alarm and camera bodies read. */
+    check(igi_alarm_mode() == 1, "alarm starts on (retail)");
+    check(click_row(root, "Alarm") == 1 && igi_alarm_mode() == 0,
+          "Alarm row disables the igi_alarm_mode gate");
+    check(click_row(root, "Alarm") == 1 && igi_alarm_mode() == 1,
+          "Alarm row restores the igi_alarm_mode gate");
+    check(igi_scamera_mode() == 1, "camera starts on (retail)");
+    check(click_row(root, "Camera") == 1 && igi_scamera_mode() == 0,
+          "Camera row disables the igi_scamera_mode gate");
+    check(click_row(root, "Camera") == 1 && igi_scamera_mode() == 1,
+          "Camera row restores the igi_scamera_mode gate");
 
     /* The Game State page carries the save and restart-then-load rows. */
     ToolkitMenuScreen *experimental =

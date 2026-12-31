@@ -181,7 +181,8 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
                        ToolkitMenuScreen *console_screen)
 {
     static const char *const root_labels[] = {
-        "Health", "Ammo", "Magz", "Anaconda Ammo", "Slow Motion", "FPS Limit",
+        "Health", "Ammo", "Magz", "Anaconda Ammo", "Alarm", "Camera",
+        "Slow Motion", "FPS Limit",
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
@@ -190,8 +191,8 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 21, "root page has twenty-one rows");
-    for (int index = 0; index < 21; index++) {
+    check(root->row_count == 23, "root page has twenty-three rows");
+    for (int index = 0; index < 23; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);
@@ -256,6 +257,24 @@ static void check_ammo(ToolkitMenuScreen *root)
           "Anaconda Ammo toggle shows on");
     check(click_named(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 0,
           "Anaconda Ammo row disables the igi_anaconda_ammo_fix gate");
+}
+
+static void check_alarm_camera(ToolkitMenuScreen *root)
+{
+    check(igi_alarm_mode() == 1, "alarm starts on (retail)");
+    check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_ALARM) == 1,
+          "Alarm toggle shows on");
+    check(click_named(root, "Alarm") == 1 && igi_alarm_mode() == 0,
+          "Alarm row turns the igi_alarm_mode gate off");
+    check(click_named(root, "Alarm") == 1 && igi_alarm_mode() == 1,
+          "Alarm row turns the igi_alarm_mode gate back on");
+    check(igi_scamera_mode() == 1, "camera starts on (retail)");
+    check(toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_CAMERA) == 1,
+          "Camera toggle shows on");
+    check(click_named(root, "Camera") == 1 && igi_scamera_mode() == 0,
+          "Camera row turns the igi_scamera_mode gate off");
+    check(click_named(root, "Camera") == 1 && igi_scamera_mode() == 1,
+          "Camera row turns the igi_scamera_mode gate back on");
 }
 
 static void check_slow(ToolkitMenuScreen *root)
@@ -357,6 +376,8 @@ static void check_reset(ToolkitMenuScreen *root)
               toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_AMMO) == 0 &&
               toolkit_menu_toggle_value(TOOLKIT_MENU_TOGGLE_ANACONDA) == 0,
           "Reset All clears the menu toggle widgets");
+    check(igi_alarm_mode() == 1 && igi_scamera_mode() == 1,
+          "Reset All restores the alarm and camera gates to retail");
 }
 
 static void check_navigation(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay)
@@ -409,6 +430,8 @@ int main(int argc, char **argv)
         check_health(root);
     } else if (strcmp(mode, "ammo") == 0) {
         check_ammo(root);
+    } else if (strcmp(mode, "alarmcamera") == 0) {
+        check_alarm_camera(root);
     } else if (strcmp(mode, "slow") == 0) {
         check_slow(root);
     } else if (strcmp(mode, "teleport") == 0) {
@@ -460,7 +483,7 @@ def mods_harness(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 @pytest.mark.parametrize(
     "mode",
-    ["rows", "health", "ammo", "slow", "teleport", "weapon", "reset", "navigation"],
+    ["rows", "health", "ammo", "alarmcamera", "slow", "teleport", "weapon", "reset", "navigation"],
 )
 def test_mods_feature_coverage(mods_harness: Path, mode: str) -> None:
     proc = subprocess.run([str(mods_harness), mode], capture_output=True, text=True)

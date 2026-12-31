@@ -277,7 +277,9 @@ static uint32_t script_args_int_value(uint32_t script_args, int index)
     return RD32(expression + 8u);
 }
 
-static uintptr_t next_task_address = 0x00330000u;
+/* Tasks live below the scratch allocations (0x00400000 upward) so a page
+ * with more rows cannot grow a task into a registered string node. */
+static uintptr_t next_task_address = 0x00100000u;
 
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
 {
@@ -454,89 +456,99 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 21, "root page has the twenty-one mod rows");
+    check(root && root->row_count == 23, "root page has the twenty-three mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
-          "row 0 is the Health toggle");
+          "row 0 Health toggle");
     check(root && strcmp(root->rows[1].label, "Ammo") == 0 &&
               root->rows[1].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[1].identifier == TOOLKIT_MENU_TOGGLE_AMMO,
-          "row 1 is the Ammo toggle");
+          "row 1 Ammo toggle");
     check(root && strcmp(root->rows[2].label, "Magz") == 0 &&
               root->rows[2].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[2].identifier == TOOLKIT_MENU_TOGGLE_MAGZ,
-          "row 2 is the Magz toggle");
+          "row 2 Magz toggle");
     check(root && strcmp(root->rows[3].label, "Anaconda Ammo") == 0 &&
               root->rows[3].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[3].identifier == TOOLKIT_MENU_TOGGLE_ANACONDA,
-          "row 3 is the Anaconda Ammo toggle");
-    check(root && strcmp(root->rows[4].label, "Slow Motion") == 0 &&
-              root->rows[4].kind == TOOLKIT_MENU_ROW_STRIP &&
-              root->rows[4].identifier == TOOLKIT_MENU_STRIP_SLOW,
-          "row 4 is the Slow Motion strip");
-    check(root && strcmp(root->rows[5].label, "FPS Limit") == 0 &&
-              root->rows[5].kind == TOOLKIT_MENU_ROW_STRIP &&
-              root->rows[5].identifier == TOOLKIT_MENU_STRIP_FPS,
-          "row 5 is the FPS Limit option bar");
-    check(root && strcmp(root->rows[6].label, "Weather") == 0 &&
+          "row 3 Anaconda Ammo toggle");
+    check(root && strcmp(root->rows[4].label, "Alarm") == 0 &&
+              root->rows[4].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[4].identifier == TOOLKIT_MENU_TOGGLE_ALARM,
+          "row 4 Alarm toggle");
+    check(root && strcmp(root->rows[5].label, "Camera") == 0 &&
+              root->rows[5].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[5].identifier == TOOLKIT_MENU_TOGGLE_CAMERA,
+          "row 5 Camera toggle");
+    check(root && strcmp(root->rows[6].label, "Slow Motion") == 0 &&
               root->rows[6].kind == TOOLKIT_MENU_ROW_STRIP &&
-              root->rows[6].identifier == TOOLKIT_MENU_STRIP_WEATHER,
-          "row 6 is the Weather option bar");
-    check(root && strcmp(root->rows[7].label, "Jump") == 0 &&
-              root->rows[7].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[7].identifier == TOOLKIT_MENU_INPUT_JUMP,
-          "row 7 sets the literal jump value");
-    check(root && strcmp(root->rows[8].label, "Speed") == 0 &&
-              root->rows[8].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[8].identifier == TOOLKIT_MENU_INPUT_SPEED,
-          "row 8 sets the literal speed value");
-    check(root && strcmp(root->rows[9].label, "Teleport") == 0 &&
-              root->rows[9].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[9].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
-          "row 9 teleports to the set coordinate");
-    check(root && strcmp(root->rows[10].label, "Teleport X") == 0 &&
+              root->rows[6].identifier == TOOLKIT_MENU_STRIP_SLOW,
+          "row 6 Slow Motion strip");
+    check(root && strcmp(root->rows[7].label, "FPS Limit") == 0 &&
+              root->rows[7].kind == TOOLKIT_MENU_ROW_STRIP &&
+              root->rows[7].identifier == TOOLKIT_MENU_STRIP_FPS,
+          "row 7 FPS Limit option bar");
+    check(root && strcmp(root->rows[8].label, "Weather") == 0 &&
+              root->rows[8].kind == TOOLKIT_MENU_ROW_STRIP &&
+              root->rows[8].identifier == TOOLKIT_MENU_STRIP_WEATHER,
+          "row 8 Weather option bar");
+    check(root && strcmp(root->rows[9].label, "Jump") == 0 &&
+              root->rows[9].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[9].identifier == TOOLKIT_MENU_INPUT_JUMP,
+          "row 9 sets the literal jump value");
+    check(root && strcmp(root->rows[10].label, "Speed") == 0 &&
               root->rows[10].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[10].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
-          "row 10 sets the teleport X coordinate");
-    check(root && strcmp(root->rows[11].label, "Teleport Y") == 0 &&
-              root->rows[11].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[11].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
-          "row 11 sets the teleport Y coordinate");
-    check(root && strcmp(root->rows[12].label, "Teleport Z") == 0 &&
+              root->rows[10].identifier == TOOLKIT_MENU_INPUT_SPEED,
+          "row 10 sets the literal speed value");
+    check(root && strcmp(root->rows[11].label, "Teleport") == 0 &&
+              root->rows[11].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[11].identifier == TOOLKIT_MENU_ACTION_TELEPORT,
+          "row 11 teleports to the set coordinate");
+    check(root && strcmp(root->rows[12].label, "Teleport X") == 0 &&
               root->rows[12].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[12].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
-          "row 12 sets the teleport Z coordinate");
-    check(root && strcmp(root->rows[13].label, "Weapon") == 0 &&
-              root->rows[13].kind == TOOLKIT_MENU_ROW_LIST &&
-              root->rows[13].identifier == TOOLKIT_MENU_LIST_WEAPONS,
-          "row 13 shows the weapon list");
-    check(root && strcmp(root->rows[14].label, "Ammo Amount") == 0 &&
+              root->rows[12].identifier == TOOLKIT_MENU_INPUT_TELEPORT_X,
+          "row 12 sets the teleport X coordinate");
+    check(root && strcmp(root->rows[13].label, "Teleport Y") == 0 &&
+              root->rows[13].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[13].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Y,
+          "row 13 sets the teleport Y coordinate");
+    check(root && strcmp(root->rows[14].label, "Teleport Z") == 0 &&
               root->rows[14].kind == TOOLKIT_MENU_ROW_INPUT &&
-              root->rows[14].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
-          "row 14 sets the weapon ammo amount");
-    check(root && strcmp(root->rows[15].label, "Add Weapon") == 0 &&
-              root->rows[15].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[15].identifier == TOOLKIT_MENU_ACTION_WEAPON,
-          "row 15 grants the selected weapon");
-    check(root && strcmp(root->rows[16].label, "Reset All") == 0 &&
-              root->rows[16].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[16].identifier == TOOLKIT_MENU_ACTION_RESET,
-          "row 16 resets every mod");
-    check(root && strcmp(root->rows[17].label, "Debug Overlay") == 0 &&
-              root->rows[17].kind == TOOLKIT_MENU_ROW_TOGGLE &&
-              root->rows[17].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
-          "row 17 toggles the persistent Debug Overlay");
-    check(root && strcmp(root->rows[18].label, "Console") == 0 &&
-              root->rows[18].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
-          "row 18 opens the Console page");
-    check(root && strcmp(root->rows[19].label, "Game State") == 0 &&
-              root->rows[19].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[19].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
-          "row 19 opens the Game State submenu");
-    check(root && strcmp(root->rows[20].label, "Resume") == 0 &&
-              root->rows[20].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 20 resumes the game");
+              root->rows[14].identifier == TOOLKIT_MENU_INPUT_TELEPORT_Z,
+          "row 14 sets the teleport Z coordinate");
+    check(root && strcmp(root->rows[15].label, "Weapon") == 0 &&
+              root->rows[15].kind == TOOLKIT_MENU_ROW_LIST &&
+              root->rows[15].identifier == TOOLKIT_MENU_LIST_WEAPONS,
+          "row 15 shows the weapon list");
+    check(root && strcmp(root->rows[16].label, "Ammo Amount") == 0 &&
+              root->rows[16].kind == TOOLKIT_MENU_ROW_INPUT &&
+              root->rows[16].identifier == TOOLKIT_MENU_INPUT_WEAPON_AMMO,
+          "row 16 sets the weapon ammo amount");
+    check(root && strcmp(root->rows[17].label, "Add Weapon") == 0 &&
+              root->rows[17].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[17].identifier == TOOLKIT_MENU_ACTION_WEAPON,
+          "row 17 grants the selected weapon");
+    check(root && strcmp(root->rows[18].label, "Reset All") == 0 &&
+              root->rows[18].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[18].identifier == TOOLKIT_MENU_ACTION_RESET,
+          "row 18 resets every mod");
+    check(root && strcmp(root->rows[19].label, "Debug Overlay") == 0 &&
+              root->rows[19].kind == TOOLKIT_MENU_ROW_TOGGLE &&
+              root->rows[19].identifier == TOOLKIT_MENU_TOGGLE_OVERLAY,
+          "row 19 toggles the persistent Debug Overlay");
+    check(root && strcmp(root->rows[20].label, "Console") == 0 &&
+              root->rows[20].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[20].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
+          "row 20 opens the Console page");
+    check(root && strcmp(root->rows[21].label, "Game State") == 0 &&
+              root->rows[21].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[21].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
+          "row 21 opens the Game State submenu");
+    check(root && strcmp(root->rows[22].label, "Resume") == 0 &&
+              root->rows[22].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[22].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 22 resumes the game");
     ToolkitMenuScreen *overlay_page = toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
     check(overlay_page != NULL, "Debug Overlay page exists");
     check(overlay_page && strcmp(overlay_page->title, "Debug Overlay Settings") == 0,
@@ -552,8 +564,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 21,
-          "screen id remap keeps the twenty-one rows on the root page");
+    check(renamed_root && renamed_root->row_count == 23,
+          "screen id remap keeps the twenty-three rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&

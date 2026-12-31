@@ -51,6 +51,13 @@ int toolkit_cheat_teleport_pending(void);
 int toolkit_cheat_weather(int mode);
 int toolkit_cheat_weather_mode(void);
 const char *toolkit_cheat_weather_name(void);
+/* Alarm and security-camera switches.  Both default to 1 (retail: alarms
+ * sound and cameras detect); 0 stops the alarm state/siren and parks the
+ * camera lenses through the igi_alarm_mode()/igi_scamera_mode() gates. */
+int toolkit_cheat_alarm(int enabled);
+int toolkit_cheat_alarm_enabled(void);
+int toolkit_cheat_scamera(int enabled);
+int toolkit_cheat_scamera_enabled(void);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
 /* Drop the cached RainEffect task when the level tears its tasks down; the

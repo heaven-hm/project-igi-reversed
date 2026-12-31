@@ -26,6 +26,10 @@ void AlarmControl_Run(AlarmControl * alarmControl)
 
   type = Terminal_GetType();
   (**(CodePointer **)(&globalData_00a970e0 + (type & 0xffff) * 4))(valueA);
+  /* Reversed Mods: Alarm toggle.  While the alarm system is off the alarm
+   * state stays cleared, so scripts and guard AI never see an active alarm. */
+  if (igi_alarm_mode() == 0)
+    *(uint8_t *)(valueA + 0x2a1) = 0;
   *(uint8_t *)(valueA + 0x2a2) = *(uint8_t *)(valueA + 0x2a1);
   if ((*(char *)(valueA + 400) == '\0') && (*(char *)(valueA + 0x240) != '\0')) {
     expr = VarString_HasExpr((VarString *)(uintptr_t)(valueA + 0x2ac));
@@ -43,6 +47,8 @@ void AlarmControl_Run(AlarmControl * alarmControl)
       floatValue4 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(valueA + 0x2fc), (Task *)(uintptr_t)(valueA));
       stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue4);
       *(uint8_t *)(valueA + 0x2a1) = stackUint_8;
+      if (igi_alarm_mode() == 0)
+        *(uint8_t *)(valueA + 0x2a1) = 0;
       return;
     }
   }

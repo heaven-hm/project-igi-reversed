@@ -260,6 +260,8 @@ Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
 - Teleport
 - Add Weapon
 - Anaconda Ammo fix
+- Alarm On/Off
+- Camera On/Off
 - FPS Limit
 - Debug Overlay (text-only / green box)
 - Console

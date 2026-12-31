@@ -12,6 +12,9 @@ static int toolkit_health_mode;
 static int toolkit_ammo_cheat;
 static int toolkit_magz_cheat;
 static int toolkit_anaconda_ammo_fix;
+/* Alarm and security-camera switches default to the retail behaviour. */
+static int toolkit_alarm_enabled = 1;
+static int toolkit_scamera_enabled = 1;
 
 static int toolkit_teleport_armed;
 static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
@@ -129,6 +132,8 @@ void toolkit_cheats_reset(void)
     if (toolkit_speed_enabled || toolkit_jump_enabled)
         toolkit_human_parameters_restore = 1;
     toolkit_weather_mode = TOOLKIT_WEATHER_OFF;
+    toolkit_alarm_enabled = 1;
+    toolkit_scamera_enabled = 1;
     toolkit_speed_enabled = 0;
     toolkit_jump_enabled = 0;
 }
@@ -382,6 +387,34 @@ int toolkit_cheat_weather(int mode)
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: weather %s",
                    toolkit_cheat_weather_name());
     return toolkit_weather_mode;
+}
+
+/* ---- alarm and security cameras ------------------------------------------ */
+
+int toolkit_cheat_alarm(int enabled)
+{
+    toolkit_alarm_enabled = enabled != 0;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: alarm %s",
+                   toolkit_alarm_enabled ? "on" : "off");
+    return toolkit_alarm_enabled;
+}
+
+int toolkit_cheat_alarm_enabled(void)
+{
+    return toolkit_alarm_enabled;
+}
+
+int toolkit_cheat_scamera(int enabled)
+{
+    toolkit_scamera_enabled = enabled != 0;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: camera %s",
+                   toolkit_scamera_enabled ? "on" : "off");
+    return toolkit_scamera_enabled;
+}
+
+int toolkit_cheat_scamera_enabled(void)
+{
+    return toolkit_scamera_enabled;
 }
 
 static uint32_t toolkit_weather_call(const char *name, int argument_count,

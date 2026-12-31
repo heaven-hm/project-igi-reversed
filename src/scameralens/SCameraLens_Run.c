@@ -54,7 +54,10 @@ void SCameraLens_Run(SCameraLens * sCameraLens)
     *(int32_t *)(length + 0x25dc) = *(int32_t *)(length + 0x25dc) + -1;
   }
   *(uint8_t *)(intValue1 + 0x16a) = *(uint8_t *)(intValue1 + 0x169);
-  if (*(char *)(intValue1 + 0x168) != '\0') {
+  /* Reversed Mods: Camera toggle.  While the security cameras are off the
+   * lens takes the inactive path: it parks, stops its beeps and never runs
+   * the AIDetector that spots the player. */
+  if (igi_scamera_mode() != 0 && *(char *)(intValue1 + 0x168) != '\0') {
     if (*(float *)(intValue1 + 0x120) <= *(float *)(length + 0xf0)) {
       if ((*(float *)(intValue1 + 0x120) < *(float *)(length + 0xf0)) &&
          (floatValue3 = *(float *)(length + 0xf0) - 0.043633234, *(float *)(length + 0xf0) = floatValue3,

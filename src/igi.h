@@ -311,6 +311,18 @@ extern int toolkit_cheat_weather_mode(void) IGI_GATE_WEAK;
 static inline int igi_weather_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_weather_mode) ? toolkit_cheat_weather_mode() : 0;
 }
+/* Alarm and security-camera switches: 1 is the retail path (alarms and
+ * cameras active).  0 disables the alarm system and parks the security
+ * cameras so they stop detecting the player.  With no runtime linked the
+ * gates read 1, so the recovered bodies keep their retail behaviour. */
+extern int toolkit_cheat_alarm_enabled(void) IGI_GATE_WEAK;
+static inline int igi_alarm_mode(void) {
+    return IGI_GATE_PRESENT(toolkit_cheat_alarm_enabled) ? toolkit_cheat_alarm_enabled() : 1;
+}
+extern int toolkit_cheat_scamera_enabled(void) IGI_GATE_WEAK;
+static inline int igi_scamera_mode(void) {
+    return IGI_GATE_PRESENT(toolkit_cheat_scamera_enabled) ? toolkit_cheat_scamera_enabled() : 1;
+}
 static inline int igi_health_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }
