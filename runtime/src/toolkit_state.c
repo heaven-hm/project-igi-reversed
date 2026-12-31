@@ -77,6 +77,7 @@
 #define TOOLKIT_STATE_MAX_AMMO 32
 #define TOOLKIT_STATE_MAX_TASKS 256
 #define TOOLKIT_STATE_MAX_ENEMIES 64
+#define TOOLKIT_STATE_MAX_OBJECTIVES 6
 
 static int toolkit_state_save_pending;
 static int toolkit_state_load_pending;
@@ -149,6 +150,11 @@ typedef struct ToolkitStateTask {
     int type;
 } ToolkitStateTask;
 
+typedef struct ToolkitStateObjective {
+    int complete;
+    int failed;
+} ToolkitStateObjective;
+
 typedef struct ToolkitStateSnapshot {
     double x, y, z;
     float pitch, yaw;
@@ -157,6 +163,9 @@ typedef struct ToolkitStateSnapshot {
     uint32_t player_dead;
     uint32_t player_crouching;
     int mission_id;
+    int flow_request;
+    int objective_count;
+    ToolkitStateObjective objectives[TOOLKIT_STATE_MAX_OBJECTIVES];
     int cheat_health;
     int cheat_ammo;
     int cheat_magz;
@@ -564,6 +573,13 @@ static int toolkit_state_write_file(const ToolkitStateSnapshot *snapshot, uint32
                            snapshot->weapon_machine.anim_frame,
                            snapshot->weapon_machine.anim_request) > 0;
     }
+    ok = ok && fprintf(file, "flow_request=%d\nobjective_count=%d\n",
+                       snapshot->flow_request, snapshot->objective_count) > 0;
+    for (int index = 0; ok && index < snapshot->objective_count; index++) {
+        ok = fprintf(file, "objective.%d.complete=%d\nobjective.%d.failed=%d\n", index,
+                     snapshot->objectives[index].complete, index,
+                     snapshot->objectives[index].failed) > 0;
+    }
     ok = ok && fprintf(file, "ammo_count=%d\n", snapshot->ammo_count) > 0;
     for (int index = 0; ok && index < snapshot->ammo_count; index++) {
         ok = fprintf(file, "ammo.%d.id=%d\nammo.%d.count=%d\nammo.%d.limit=%d\n", index,
@@ -674,6 +690,23 @@ int toolkit_state_save_now(void)
     snapshot->player_dead = Human_IsDead((int32_t)player);
     snapshot->player_crouching = (uint32_t)Human_IsCrouching((Human *)(uintptr_t)player);
     snapshot->mission_id = Guest_MissionId();
+    snapshot->flow_request = -1;
+    uint32_t flow = toolkit_state_call("Flow_Get", 0, NULL);
+    if (flow) {
+        uint32_t flow_request = 0u;
+        if (Guest_MemoryReadU32(flow + 0x2Cu, &flow_request))
+            snapshot->flow_request = (int)flow_request;
+    }
+    snapshot->objective_count = Guest_ObjectiveCount();
+    for (int index = 0; index < snapshot->objective_count; index++) {
+        GuestObjectiveState objective;
+        if (!Guest_ObjectiveStateRead(index, &objective)) {
+            snapshot->objective_count = index;
+            break;
+        }
+        snapshot->objectives[index].complete = objective.complete;
+        snapshot->objectives[index].failed = objective.failed;
+    }
     Guest_HumanAngles(player, &snapshot->pitch, &snapshot->yaw);
     Human_GetHealth((Human *)(uintptr_t)player, &snapshot->health_damage, &snapshot->health_max);
     int32_t ammo[TOOLKIT_STATE_MAX_AMMO * 3];
@@ -756,6 +789,23 @@ static int toolkit_state_parse_line(const char *line, ToolkitStateSnapshot *snap
         *version = (int)strtol(value, NULL, 10);
     } else if (strcmp(key, "mission_id") == 0) {
         snapshot->mission_id = (int)strtol(value, NULL, 10);
+    } else if (strcmp(key, "flow_request") == 0) {
+        snapshot->flow_request = (int)strtol(value, NULL, 10);
+    } else if (strcmp(key, "objective_count") == 0) {
+        int count = (int)strtol(value, NULL, 10);
+        if (count < 0 || count > TOOLKIT_STATE_MAX_OBJECTIVES)
+            return 0;
+        snapshot->objective_count = count;
+    } else if (strncmp(key, "objective.", 10) == 0) {
+        int index = 0;
+        char field[16];
+        if (sscanf(key + 10, "%d.%15s", &index, field) != 2 || index < 0 ||
+            index >= TOOLKIT_STATE_MAX_OBJECTIVES)
+            return 0;
+        if (strcmp(field, "complete") == 0)
+            snapshot->objectives[index].complete = (int)strtol(value, NULL, 10);
+        else if (strcmp(field, "failed") == 0)
+            snapshot->objectives[index].failed = (int)strtol(value, NULL, 10);
     } else if (strcmp(key, "x") == 0) {
         snapshot->x = strtod(value, NULL);
     } else if (strcmp(key, "y") == 0) {
@@ -1030,6 +1080,15 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
         restored = Guest_HumanSetPosition(player, snapshot->x * 4096.0, snapshot->y * 4096.0,
                                           snapshot->z * 4096.0);
     }
+    if (snapshot->objective_count > 0)
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: %d mission objective state(s) captured in the save as "
+                       "context (the mission script recomputes completion each frame)",
+                       snapshot->objective_count);
+    if (snapshot->flow_request >= 0)
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: saved flow request %d (context only)",
+                       snapshot->flow_request);
     int vehicles = toolkit_state_restore_vehicles(snapshot);
     int animcams = toolkit_state_restore_animcams(snapshot);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
@@ -1136,6 +1195,15 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
                                index, saved_enemy->task_id, before.x, before.y, before.z,
                                (double)before.damage, (double)before.max_damage, before.state,
                                before.dead, before.crouching, (double)before.yaw);
+            if (have_before && before.dead && !saved_enemy->state.dead) {
+                /* The enemy was killed after the save: never resurrect it by
+                 * writing the saved alive state over the live dead task. */
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                               "toolkit-state: enemy[%d] task %d is dead in the live world and "
+                               "alive in the save; kept dead",
+                               index, saved_enemy->task_id);
+                continue;
+            }
             if (Guest_HumanStateWrite(task, &saved_enemy->state)) {
                 enemies++;
                 if (saved_enemy->yaw_present) {
