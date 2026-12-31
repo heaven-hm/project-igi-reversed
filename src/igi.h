@@ -392,6 +392,17 @@ static inline int igi_status_message_cleanup(void) {
     return IGI_GATE_PRESENT(toolkit_status_message_cleanup) &&
            toolkit_status_message_cleanup();
 }
+/* Debug overlay Dialogue style: the status screen's own draw path forces the
+ * boxed line colour green and anchors the plain white path at the bottom of
+ * the screen, so the runtime draws its own white font4 lines at the top-left
+ * status anchor from the status message draw loop (StatusMessageScreen_Draw
+ * calls GetMessage for each live entry). A harness without the runtime sees
+ * the gate absent and keeps the retail path unchanged. */
+extern void toolkit_overlay_draw_dialogue(void) IGI_GATE_WEAK;
+static inline void igi_overlay_draw_dialogue(void) {
+    if (IGI_GATE_PRESENT(toolkit_overlay_draw_dialogue))
+        toolkit_overlay_draw_dialogue();
+}
 extern void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve) IGI_GATE_WEAK;
 static inline void igi_note_weapon_ammo(int weapon_id, int loaded, int reserve) {
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon_ammo))

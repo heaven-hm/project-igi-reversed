@@ -770,6 +770,8 @@ int main(int argc, char **argv)
         int action_args[1] = { TOOLKIT_MENU_ACTION_TELEPORT };
         out = invoke_script_fn(action_toggle, build_call_args(action_args, 1));
         check(RD32(out) == 1 && toolkit_cheat_teleport_pending(), "IGI_RM_Action arms the action");
+        check(leave_calls == 1, "Teleport action leaves the menu like Resume");
+        leave_calls = 0;
     }
 
     /* 6. Request/leave wrappers carry their screen ids to the manager. */

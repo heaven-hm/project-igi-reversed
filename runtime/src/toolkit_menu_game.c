@@ -1230,6 +1230,8 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
                                     ? TOOLKIT_MENU_ACTION_WEATHER_DOWN
                                     : row->identifier == TOOLKIT_MENU_STRIP_COUNTRY
                                           ? TOOLKIT_MENU_ACTION_COUNTRY_DOWN
+                                          : row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE
+                                                ? TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN
                                           : TOOLKIT_MENU_ACTION_SLOW_DOWN;
         int up_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
                             ? TOOLKIT_MENU_ACTION_FPS_UP
@@ -1237,6 +1239,8 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
                                   ? TOOLKIT_MENU_ACTION_WEATHER_UP
                                   : row->identifier == TOOLKIT_MENU_STRIP_COUNTRY
                                         ? TOOLKIT_MENU_ACTION_COUNTRY_UP
+                                        : row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE
+                                              ? TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP
                                         : TOOLKIT_MENU_ACTION_SLOW_UP;
         snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)", down_action);
         snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)", up_action);
@@ -1331,27 +1335,37 @@ static int toolkit_menu_pick_screen_ids(void)
     if (toolkit_menu_screen_ids_chosen)
         return 1;
     int chosen[TOOLKIT_MENU_SCREEN_SLOTS] = { 0 };
-    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !chosen[0]; id++)
+    /* The built-in pages sit on MIN..MIN+SLOTS-1 until they are remapped.  A
+     * root id landing on one of those (e.g. the Experimental or Cheats default)
+     * would make F8 open that page instead of the Reversed Mods root; only the
+     * root's own default MIN is safe to reuse. */
+    const int default_block_end = TOOLKIT_MENU_SCREEN_ID_MIN + TOOLKIT_MENU_SCREEN_SLOTS;
+    for (int id = TOOLKIT_MENU_SCREEN_ID_MIN; id <= TOOLKIT_MENU_SCREEN_ID_MAX && !chosen[0]; id++) {
+        if (id != TOOLKIT_MENU_SCREEN_ID_MIN && id < default_block_end)
+            continue;
         if (!Task_FindById(id))
             chosen[0] = id;
+    }
     int filled = 1;
     for (int id = TOOLKIT_MENU_SCREEN_ID_MAX;
          id >= TOOLKIT_MENU_SCREEN_ID_MIN && filled < TOOLKIT_MENU_SCREEN_SLOTS; id--) {
-        if (id == chosen[0] || Task_FindById(id))
+        if (id < default_block_end || id == chosen[0] || Task_FindById(id))
             continue;
         chosen[filled++] = id;
     }
     if (chosen[0] && filled == TOOLKIT_MENU_SCREEN_SLOTS) {
-        /* Move the experimental page off its old default id first: a freshly
-         * chosen root id can land on it, and the experimental lookup by old
-         * id must still find its own screen, not the one just reassigned. */
+        /* Detach the non-root pages from their default ids before assigning the
+         * fresh ones, so a fresh id equal to a default cannot resolve to the
+         * wrong screen. */
         toolkit_menu_set_experimental_screen_id(chosen[3]);
-        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
 #if defined(IGI_MODS_ADVANCED)
-        toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
         toolkit_menu_set_cheats_screen_id(chosen[6]);
 #else
         toolkit_menu_set_cheats_screen_id(chosen[4]);
+#endif
+        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
+#if defined(IGI_MODS_ADVANCED)
+        toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
 #endif
         toolkit_menu_screen_ids_chosen = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
@@ -2076,6 +2090,8 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
                 toolkit_menu_step_weather(dik == 0xCBu ? -1 : 1);
             else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_COUNTRY)
                 toolkit_menu_step_country(dik == 0xCBu ? -1 : 1);
+            else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE)
+                toolkit_menu_step_overlay_mode(dik == 0xCBu ? -1 : 1);
             else
                 toolkit_menu_step_slow_motion(dik == 0xCBu ? -TOOLKIT_MENU_SLOW_STEP
                                                            : TOOLKIT_MENU_SLOW_STEP);
@@ -2306,6 +2322,9 @@ static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
                      ? "Germany"
                      : toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_USA ? "USA"
                                                                                : "Stock");
+    else if (strip_id == TOOLKIT_MENU_STRIP_OVERLAY_MODE)
+        snprintf(display, sizeof(display), "%s",
+                 toolkit_menu_overlay_mode() ? "Status" : "Dialogue");
     else
         snprintf(display, sizeof(display), "%d%%", toolkit_cheat_slow_percent());
     if (strcmp(display, toolkit_menu_strip_shown[strip_id]) == 0)
@@ -2398,14 +2417,16 @@ static void toolkit_menu_apply_layout(int screen_id)
     }
 }
 
-/* Draw the Reversed Mods Debug Overlay as ONE persistent multi-line box through
- * the game's own StatusMessage HUD.
+/* Draw the Reversed Mods Debug Overlay as ONE persistent multi-line message
+ * through the game's own StatusMessage HUD.
  *
- * A StatusMessage screen entry draws three text lines (one green box around
- * them, or the three plain lines).  The overlay creates its StatusMessage task
- * once, then fills those three entry text lines in place whenever the live
- * figures change; nothing is deleted or recreated while the overlay is on, so
- * the box stays on screen until the toggle turns off or the level ends. */
+ * A StatusMessage screen entry draws three text lines.  The overlay supports
+ * two styles, both anchored at the HUD's top-left status position: Status (the
+ * boxed message with the ANYA.spr portrait) and Dialogue (the white dialogue
+ * font with no box).  It creates its StatusMessage task once, then fills those
+ * three entry text lines in place whenever the live figures change; nothing is
+ * deleted or recreated while the overlay is on, so the message stays on screen
+ * until the toggle turns off or the level ends. */
 #define TOOLKIT_OVERLAY_TEXT_CHARS 256u
 #define TOOLKIT_OVERLAY_ENTRY_COUNT 0x18
 #define TOOLKIT_OVERLAY_ENTRY_STRIDE 0x102cu
@@ -2416,20 +2437,40 @@ static void toolkit_menu_apply_layout(int screen_id)
 #define TOOLKIT_OVERLAY_BOX_HEIGHT_SCALE_BITS 0x3f800000u /* 1.0f: stock one-line box height */
 
 static uint32_t toolkit_overlay_task;
+static uint32_t toolkit_overlay_dialogue_texts[TOOLKIT_OVERLAY_ENTRY_LINES];
 static int toolkit_overlay_entry = -1;
-static int toolkit_overlay_boxed = -1;
+static int toolkit_overlay_style = -1;
 static uint32_t toolkit_overlay_owner;
 static uint32_t toolkit_overlay_refreshed_at;
 static int toolkit_overlay_shown;
+static int toolkit_overlay_draw_pending;
+
+/* The Dialogue style owns three white font4 Text objects outside the status
+ * entry, so its lines are freed with the overlay task. */
+static void toolkit_overlay_free_dialogue(void)
+{
+    uint32_t text_free = src_symbol_address("Text_Free");
+    Ctx *context = rt_current_ctx();
+    for (int index = 0; index < (int)TOOLKIT_OVERLAY_ENTRY_LINES; index++) {
+        uint32_t text = toolkit_overlay_dialogue_texts[index];
+        toolkit_overlay_dialogue_texts[index] = 0u;
+        if (text && text_free && context && Guest_MemoryAvailable()) {
+            uint32_t free_arguments[1] = { text };
+            guest_call(context, text_free, 1, free_arguments);
+        }
+    }
+}
 
 static void toolkit_overlay_reset(void)
 {
+    toolkit_overlay_free_dialogue();
     toolkit_overlay_task = 0u;
     toolkit_overlay_entry = -1;
-    toolkit_overlay_boxed = -1;
+    toolkit_overlay_style = -1;
     toolkit_overlay_owner = 0u;
     toolkit_overlay_refreshed_at = 0u;
     toolkit_overlay_shown = 0;
+    toolkit_overlay_draw_pending = 0;
 }
 
 static int toolkit_overlay_find_entry(uint32_t status_messages, uint32_t task)
@@ -2508,8 +2549,38 @@ static int toolkit_overlay_collect_lines(char *text, size_t size,
     return (int)used;
 }
 
+/* Create the Dialogue style's three white font4 Text objects.  The status
+ * screen's own draw path forces the boxed line colour green, so the Dialogue
+ * style renders these texts itself at the status entry's top-left anchor. */
+static void toolkit_overlay_use_dialogue_font(Ctx *context, uint32_t status_messages,
+                                              uint32_t task, int entry)
+{
+    uint32_t get_font = src_symbol_address("StatusMessageScreen_GetFont");
+    uint32_t text_new = src_symbol_address("Text_New");
+    static uint32_t empty_text;
+    if (!get_font || !text_new)
+        return;
+    if (!empty_text)
+        empty_text = scratch_strdup_permanent("");
+    if (!empty_text)
+        return;
+    Guest_MemoryWriteU8(task + 0x1c6u, 1u);
+    uint32_t font_arguments[2] = { status_messages, (uint32_t)entry };
+    uint32_t font = guest_call(context, get_font, 2, font_arguments);
+    Guest_MemoryWriteU8(task + 0x1c6u, 0u);
+    if (!font)
+        return;
+    for (int index = 0; index < (int)TOOLKIT_OVERLAY_ENTRY_LINES; index++) {
+        uint32_t new_arguments[4] = { font, 0u, 0u, empty_text };
+        uint32_t created = guest_call(context, text_new, 4, new_arguments);
+        if (!created)
+            return;
+        toolkit_overlay_dialogue_texts[index] = created;
+    }
+}
+
 static void toolkit_overlay_create(uint32_t owner, uint32_t status_messages, const char *message,
-                                   int boxed)
+                                   int status_mode)
 {
     uint32_t show = src_symbol_address("StatusMessageShow");
     uint32_t add_message = src_symbol_address("StatusMessageScreen_AddMessage");
@@ -2525,11 +2596,27 @@ static void toolkit_overlay_create(uint32_t owner, uint32_t status_messages, con
     if (!text_buffer || !empty_text ||
         !Guest_MemoryWriteString(text_buffer, TOOLKIT_OVERLAY_TEXT_CHARS, message))
         return;
-    uint32_t arguments[4] = { owner, text_buffer, empty_text, empty_text };
+    /* The status style carries the game's ANYA.spr portrait sprite (the first
+     * StatusScreen portrait name, passed as the game's own name string); the
+     * dialogue style has no portrait. */
+    uint32_t portrait_text = 0u;
+    if (status_mode) {
+        uint32_t get_names = src_symbol_address("StatusScreen_GetPortraitNames");
+        if (get_names) {
+            uint32_t names = guest_call(context, get_names, 0, NULL);
+            if (names && !Guest_MemoryReadU32(names, &portrait_text))
+                portrait_text = 0u;
+        }
+    }
+    uint32_t portrait_argument = status_mode && portrait_text ? portrait_text : empty_text;
+    uint32_t arguments[4] = { owner, text_buffer, portrait_argument, empty_text };
     uint32_t task = guest_call(context, show, 4, arguments);
     if (!task)
         return;
-    Guest_MemoryWriteU8(task + 0x1c6u, boxed ? 0u : 1u);
+    /* Both styles share the entry's top-left anchor: Status draws the boxed
+     * message with its ANYA.spr portrait, Dialogue hides the box and draws its
+     * own white font4 lines at the same anchor. */
+    Guest_MemoryWriteU8(task + 0x1c6u, 0u);
     /* Keep the task out of its own Run handler: the toolkit adds the line
      * itself through StatusMessageScreen_AddMessage and owns its removal and
      * deletion, so the task cannot add a second copy or delete itself. */
@@ -2542,9 +2629,11 @@ static void toolkit_overlay_create(uint32_t owner, uint32_t status_messages, con
         toolkit_menu_call_symbol("Task_Delete", 1, &task);
         return;
     }
+    if (!status_mode)
+        toolkit_overlay_use_dialogue_font(context, status_messages, task, entry);
     toolkit_overlay_task = task;
     toolkit_overlay_entry = entry;
-    toolkit_overlay_boxed = boxed;
+    toolkit_overlay_style = status_mode;
     toolkit_overlay_owner = owner;
     toolkit_overlay_refreshed_at = 0u;
     toolkit_overlay_shown = 1;
@@ -2553,12 +2642,12 @@ static void toolkit_overlay_create(uint32_t owner, uint32_t status_messages, con
 /* Fill the entry's three text lines directly through Text_SetString.  The
  * recovered wrap pass (StatusMessageScreen_WrapText) only breaks on width and
  * mishandles an embedded newline's tail word, so the overlay lays its three
- * lines into the entry's own three Text objects: that is the multi-line path
- * the boxed and plain status draws both read.  The entry text pointer is
- * parked at the terminator so the HUD neither retypes the boxed text nor
- * restarts its fade, and the display timer is reset so the line cannot expire
- * while the overlay is on. */
-static void toolkit_overlay_layout(uint32_t status_messages, int boxed,
+ * lines into the entry's own three Text objects (the boxed draw's multi-line
+ * path) or, for Dialogue, into the three white font4 texts the overlay draws
+ * itself.  The entry text pointer is parked at the terminator so the HUD
+ * neither retypes the boxed text nor restarts its fade, and the display timer
+ * is reset so the line cannot expire while the overlay is on. */
+static void toolkit_overlay_layout(uint32_t status_messages, int status_mode,
                                    char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT_OVERLAY_CHARS],
                                    int line_count)
 {
@@ -2581,19 +2670,66 @@ static void toolkit_overlay_layout(uint32_t status_messages, int boxed,
         if (!Guest_MemoryWriteString(line_address, TOOLKIT_OVERLAY_CHARS, line))
             return;
         uint32_t text_object = 0u;
-        if (!Guest_MemoryReadU32(entry + 0x30u + (uint32_t)index * 4u, &text_object) ||
-            !text_object)
-            continue;
+        if (status_mode) {
+            if (!Guest_MemoryReadU32(entry + 0x30u + (uint32_t)index * 4u, &text_object) ||
+                !text_object)
+                continue;
+        } else {
+            text_object = toolkit_overlay_dialogue_texts[index];
+            if (!text_object)
+                continue;
+        }
         uint32_t set_arguments[2] = { text_object, line_address };
         guest_call(context, set_string, 2, set_arguments);
     }
-    if (boxed) {
-        Guest_MemoryWriteU32(entry + 0x24u, 9u);
-        Guest_MemoryWriteU32(entry + 0x44u, 0x3f800000u);
-        Guest_MemoryWriteU32(entry + 0x48u, TOOLKIT_OVERLAY_BOX_HEIGHT_SCALE_BITS);
-        Guest_MemoryWriteU32(entry + 0x28u, 0u);
-    } else {
-        Guest_MemoryWriteU32(entry + 0x28u, 1u);
+    Guest_MemoryWriteU32(entry + 0x24u, 9u);
+    Guest_MemoryWriteU32(entry + 0x44u, status_mode ? 0x3f800000u : 0u);
+    Guest_MemoryWriteU32(entry + 0x48u, status_mode ? TOOLKIT_OVERLAY_BOX_HEIGHT_SCALE_BITS : 0u);
+    Guest_MemoryWriteU32(entry + 0x28u, 0u);
+}
+
+/* Render the Dialogue style's three white lines at the status entry's
+ * top-left anchor.  Retail anchors the plain white draw at the bottom of the
+ * screen and forces the boxed draw green, so the Dialogue style draws its own
+ * font4 Text objects at the boxed anchor (same x and y the boxed draw uses).
+ * The active StatusMessageScreen_GetMessage native calls this gate from inside
+ * the HUD draw pass, where the polygon recorder may draw; the overlay tick
+ * arms the pending flag once per frame. */
+void toolkit_overlay_draw_dialogue(void)
+{
+    if (!toolkit_overlay_draw_pending || toolkit_overlay_style != 0 || !toolkit_overlay_shown)
+        return;
+    toolkit_overlay_draw_pending = 0;
+    Ctx *context = rt_current_ctx();
+    if (!context)
+        return;
+    uint32_t display_get_mode = src_symbol_address("Display_GetMode");
+    uint32_t draw_alt = src_symbol_address("Text_DrawAlt");
+    uint32_t text_height = src_symbol_address("Text_GetHeight");
+    if (!display_get_mode || !draw_alt || !text_height)
+        return;
+    uint32_t mode = guest_call(context, display_get_mode, 0, NULL);
+    uint32_t width = 0u;
+    uint32_t height = 0u;
+    if (!mode || !Guest_MemoryReadU32(mode + 4u, &width) ||
+        !Guest_MemoryReadU32(mode + 8u, &height))
+        return;
+    float x = (float)width * 0.015625f + 3.0f;
+    float y = (float)height * 0.020833334f + 2.0f;
+    for (int index = 0; index < (int)TOOLKIT_OVERLAY_ENTRY_LINES; index++) {
+        uint32_t text = toolkit_overlay_dialogue_texts[index];
+        if (!text)
+            continue;
+        uint32_t x_bits = 0u;
+        uint32_t y_bits = 0u;
+        memcpy(&x_bits, &x, sizeof x_bits);
+        memcpy(&y_bits, &y, sizeof y_bits);
+        Guest_MemoryWriteU32(text + 4u, x_bits);
+        Guest_MemoryWriteU32(text + 8u, y_bits);
+        uint32_t arguments[1] = { text };
+        guest_call(context, draw_alt, 1, arguments);
+        uint32_t line_height = guest_call(context, text_height, 1, arguments);
+        y += (float)(int)line_height;
     }
 }
 
@@ -2625,6 +2761,9 @@ static void toolkit_menu_dispatch_pointer_click(int screen_id)
                 toolkit_menu_step_weather(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
             else if (row->identifier == TOOLKIT_MENU_STRIP_COUNTRY)
                 toolkit_menu_step_country(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
+            else if (row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE)
+                toolkit_menu_step_overlay_mode(x < screen->frame_x + screen->frame_width / 2 ? -1
+                                                                                              : 1);
             else
                 toolkit_menu_step_slow_motion(x < screen->frame_x + screen->frame_width / 2
                                                   ? -TOOLKIT_MENU_SLOW_STEP
@@ -2694,12 +2833,12 @@ static void toolkit_overlay_service(void)
     int length = toolkit_overlay_collect_lines(message, sizeof(message), lines, &line_count);
     if (length <= 0 || line_count <= 0)
         return;
-    int boxed = toolkit_menu_overlay_mode() ? 1 : 0;
-    if (toolkit_overlay_shown && boxed != toolkit_overlay_boxed)
+    int status_mode = toolkit_menu_overlay_mode() ? 1 : 0;
+    if (toolkit_overlay_shown && status_mode != toolkit_overlay_style)
         toolkit_overlay_release();
     int rebuilt = 0;
     if (!toolkit_overlay_shown) {
-        toolkit_overlay_create(owner, status_messages, message, boxed);
+        toolkit_overlay_create(owner, status_messages, message, status_mode);
         if (!toolkit_overlay_shown)
             return;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: published %d lines",
@@ -2720,6 +2859,7 @@ static void toolkit_overlay_service(void)
         toolkit_overlay_entry = entry;
         rebuilt = 1;
     }
+    toolkit_overlay_draw_pending = toolkit_overlay_style == 0;
     uint32_t now = win32_tick_count();
     if (!rebuilt && toolkit_overlay_refreshed_at && now >= toolkit_overlay_refreshed_at &&
         now - toolkit_overlay_refreshed_at < TOOLKIT_OVERLAY_REFRESH_MS)
@@ -2731,7 +2871,7 @@ static void toolkit_overlay_service(void)
     if (!Guest_MemoryWriteString(text_buffer, TOOLKIT_OVERLAY_ENTRY_BUFFER_CHARS, message))
         return;
     Guest_MemoryWriteU32(entry_address + 0x2cu, text_buffer + (uint32_t)length);
-    toolkit_overlay_layout(status_messages, boxed, lines, line_count);
+    toolkit_overlay_layout(status_messages, status_mode, lines, line_count);
 }
 
 void toolkit_menu_tick(void)
@@ -2874,6 +3014,9 @@ void toolkit_menu_tick(void)
         toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_WEATHER);
         toolkit_menu_sync_weapon_choice(active);
     }
+    if (active == toolkit_menu_overlay_screen_id() &&
+        TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state))
+        toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_OVERLAY_MODE);
 #if defined(IGI_MODS_ADVANCED)
     if (active == toolkit_menu_weapons_screen_id() &&
         TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
@@ -2908,6 +3051,7 @@ void toolkit_menu_tick(void)
     if (ours_active && TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
         toolkit_menu_apply_layout(active);
         int toggle_page = active == toolkit_menu_root_screen_id() ||
+                          active == toolkit_menu_overlay_screen_id() ||
                           active == toolkit_menu_cheats_screen_id();
 #if defined(IGI_MODS_ADVANCED)
         toggle_page = toggle_page || active == toolkit_menu_weapons_screen_id();
