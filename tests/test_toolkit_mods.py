@@ -192,9 +192,9 @@ int main(void)
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Save Game", "Load Game", "Resume"
+        "Console", "Game State", "Resume"
     };
-    for (int index = 0; index < 22; index++) {
+    for (int index = 0; index < 21; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
@@ -228,23 +228,20 @@ int main(void)
     check(click_row(root, "Anaconda Ammo") == 1 && igi_anaconda_ammo_fix() == 0,
           "Anaconda Ammo row disables the igi_anaconda_ammo_fix gate");
 
-    /* The Save Game page carries the save/load rows. */
+    /* The Game State page carries the save and restart-then-load rows. */
     ToolkitMenuScreen *experimental =
         toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
-    check(experimental != NULL, "Save Game page exists");
-    check(experimental != NULL && row_for(experimental, "Save State (F5)") != NULL,
-          "Save Game page has a Save State row");
-    check(experimental != NULL && row_for(experimental, "Load State (F6)") != NULL,
-          "Save Game page has a Load State row");
-    check(experimental != NULL && click_row(experimental, "Save State (F5)") == 1 &&
+    check(experimental != NULL, "Game State page exists");
+    check(experimental != NULL && row_for(experimental, "Save Game") != NULL,
+          "Game State page has a Save Game row");
+    check(experimental != NULL && row_for(experimental, "Load Game") != NULL,
+          "Game State page has a Load Game row");
+    check(experimental != NULL && click_row(experimental, "Save Game") == 1 &&
               toolkit_state_save_requests == 1,
-          "Save State row requests a save");
-    check(experimental != NULL && click_row(experimental, "Load State (F6)") == 1 &&
-              toolkit_state_load_requests == 1,
-          "Load State row requests a load");
-    check(root != NULL && click_row(root, "Load Game") == 1 &&
+          "Save Game row requests a save");
+    check(experimental != NULL && click_row(experimental, "Load Game") == 1 &&
               toolkit_state_restart_load_requests == 1,
-          "the root Load Game row requests a restart-then-load");
+          "Load Game row requests a restart-then-load");
 
     /* The Slow Motion % row accepts any percentage 1..100. */
     check(igi_slow_ms(1000u) == 1000u, "slow motion starts at 100%");

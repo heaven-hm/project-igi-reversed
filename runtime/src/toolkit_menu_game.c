@@ -2840,7 +2840,8 @@ static void toolkit_menu_service_pointer_click(int active, uint32_t active_state
         return;
     if (active != toolkit_menu_root_screen_id() &&
         active != toolkit_menu_overlay_screen_id() &&
-        active != toolkit_menu_console_screen_id()
+        active != toolkit_menu_console_screen_id() &&
+        active != toolkit_menu_experimental_screen_id()
 #if defined(IGI_MODS_ADVANCED)
         && active != toolkit_menu_weapons_screen_id() &&
         active != toolkit_menu_player_screen_id()

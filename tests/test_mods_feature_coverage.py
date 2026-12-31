@@ -185,13 +185,13 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Save Game", "Load Game", "Resume"
+        "Console", "Game State", "Resume"
     };
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 22, "root page has twenty-two rows");
-    for (int index = 0; index < 22; index++) {
+    check(root->row_count == 21, "root page has twenty-one rows");
+    for (int index = 0; index < 21; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);
@@ -213,9 +213,9 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
     ToolkitMenuScreen *experimental =
         toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
     check(experimental != NULL && experimental->row_count == 4,
-          "Save Game page has four rows");
+          "Game State page has four rows");
     static const char *const experimental_labels[] = {
-        "Save State (F5)", "Load State (F6)", "Back", "Resume"
+        "Save Game", "Load Game", "Back", "Resume"
     };
     for (int index = 0; index < 4 && experimental; index++) {
         check(index < experimental->row_count &&

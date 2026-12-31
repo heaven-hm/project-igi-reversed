@@ -454,7 +454,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 22, "root page has the twenty-two mod rows");
+    check(root && root->row_count == 21, "root page has the twenty-one mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -530,16 +530,13 @@ int main(int argc, char **argv)
     check(root && strcmp(root->rows[18].label, "Console") == 0 &&
               root->rows[18].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
           "row 18 opens the Console page");
-    check(root && strcmp(root->rows[19].label, "Save Game") == 0 &&
+    check(root && strcmp(root->rows[19].label, "Game State") == 0 &&
+              root->rows[19].kind == TOOLKIT_MENU_ROW_ACTION &&
               root->rows[19].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
-          "row 19 opens the Save Game page");
-    check(root && strcmp(root->rows[20].label, "Load Game") == 0 &&
-              root->rows[20].kind == TOOLKIT_MENU_ROW_ACTION &&
-              root->rows[20].identifier == TOOLKIT_MENU_ACTION_LOAD_GAME,
-          "row 20 directly loads the saved game");
-    check(root && strcmp(root->rows[21].label, "Resume") == 0 &&
-              root->rows[21].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 21 resumes the game");
+          "row 19 opens the Game State submenu");
+    check(root && strcmp(root->rows[20].label, "Resume") == 0 &&
+              root->rows[20].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 20 resumes the game");
     ToolkitMenuScreen *overlay_page = toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
     check(overlay_page != NULL, "Debug Overlay page exists");
     check(overlay_page && strcmp(overlay_page->title, "Debug Overlay Settings") == 0,
@@ -555,8 +552,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 22,
-          "screen id remap keeps the twenty-two rows on the root page");
+    check(renamed_root && renamed_root->row_count == 21,
+          "screen id remap keeps the twenty-one rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
@@ -573,8 +570,8 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
     check(after_root && strcmp(after_root->title, "Reversed Mods") == 0,
           "root stays the root page when its id collides with another default id");
-    check(after_experimental && strcmp(after_experimental->title, "Save Game") == 0,
-          "Save Game stays the Save Game page after the id collision");
+    check(after_experimental && strcmp(after_experimental->title, "Game State") == 0,
+          "Game State stays the Game State page after the id collision");
     toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
     toolkit_menu_set_experimental_screen_id(experimental_now);
 
