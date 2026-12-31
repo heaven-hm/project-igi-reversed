@@ -21,14 +21,6 @@ void HumanPlayer_UpdateBodyInput(HumanPlayerSM * humanPlayerStateMachine, HumanP
   igi_apply_human_parameters();
   int32_t stateMachine = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
   int32_t human = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
-  uint64_t teleport_x, teleport_y, teleport_z;
-  if (*(int32_t *)igi_ptr((uintptr_t)(human + 0x2fc)) != 0x1c &&
-      igi_teleport_take_scaled_bits(&teleport_x, &teleport_y, &teleport_z)) {
-    *((uint64_t *)igi_ptr((uintptr_t)(human + 0x20))) = teleport_x;
-    *((uint64_t *)igi_ptr((uintptr_t)(human + 0x28))) = teleport_y;
-    *((uint64_t *)igi_ptr((uintptr_t)(human + 0x30))) = teleport_z;
-    igi_note_teleport_scaled_bits(teleport_x, teleport_y, teleport_z);
-  }
   uint32_t uintValue1;
   uint32_t uintValue2;
 
