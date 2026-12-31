@@ -347,8 +347,10 @@ int main(void)
      * into the parameter globals; Jump uses DefineHumanPlayerGeneral's script
      * units, whose stock parameter 27 is stored as 27 * 4.096e6 * 9.259259e-6. */
     float speed_stock = 1.75f;
+    float forward_stock = 663.70368512f;
     float jump_stock = 1024.0f;
     memcpy(g_mem + 0x0056E1E8u, &speed_stock, 4u);
+    memcpy(g_mem + 0x0056E1ECu, &forward_stock, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_stock, 4u);
     toolkit_cheat_capture_human_parameters();
     check(toolkit_cheat_speed_value() == 1.75 && toolkit_cheat_jump_value() > 26.99 &&
@@ -356,12 +358,14 @@ int main(void)
           "capture records the stock parameters in script units");
     toolkit_cheat_speed(30.0);
     toolkit_cheat_jump(70.0);
-    float speed_out = 0.0f, jump_out = 0.0f;
-    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out) == 1,
+    float speed_out = 0.0f, jump_out = 0.0f, forward_out = 0.0f;
+    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out, &forward_out) == 1,
           "the native gate supplies overridden parameters");
     check(speed_out == 30.0f, "speed 30 is provided literally");
     check(jump_out > 2654.81f && jump_out < 2654.82f,
           "jump 70 is scaled to DefineHumanPlayerGeneral's stored parameter");
+    check(forward_out > 1720.70f && forward_out < 1720.73f,
+          "the forward impulse scales with the jump ratio");
     memcpy(g_mem + 0x0056E1E8u, &speed_out, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_out, 4u);
     check(read_float(0x0056E1E8u) == 30.0f && read_float(0x0056E1F0u) == jump_out,
@@ -370,16 +374,17 @@ int main(void)
           "the UI reads the entered values back");
     toolkit_cheat_speed_off();
     toolkit_cheat_jump_off();
-    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out) == 1,
+    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out, &forward_out) == 1,
           "off supplies the captured stock values once");
-    check(speed_out == 1.75f && jump_out > 1023.9f && jump_out < 1024.1f,
+    check(speed_out == 1.75f && jump_out > 1023.9f && jump_out < 1024.1f &&
+              forward_out > 663.69f && forward_out < 663.72f,
           "off restores the captured stock values");
     memcpy(g_mem + 0x0056E1E8u, &speed_out, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_out, 4u);
     check(read_float(0x0056E1E8u) == 1.75f && read_float(0x0056E1F0u) > 1023.9f &&
               read_float(0x0056E1F0u) < 1024.1f,
           "the native receives the stock values on off");
-    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out) == 0,
+    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out, &forward_out) == 0,
           "once restored the default gate writes nothing");
     check(toolkit_cheat_jump_enabled() == 0 && toolkit_cheat_speed_enabled() == 0,
           "off leaves both mods disabled");
