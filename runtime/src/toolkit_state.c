@@ -1216,7 +1216,17 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
                                index, saved_enemy->task_id);
                 continue;
             }
-            if (Guest_HumanStateWrite(task, &saved_enemy->state)) {
+            GuestHumanState restored_state = saved_enemy->state;
+            if (have_before) {
+                /* Keep the live animation/AI state machine fields; forcing the
+                 * saved state/crouch/dead-state bytes over a live Soldier
+                 * leaves Anim_Play with an animation id it rejects (SIGSEGV
+                 * in StateMachine_Update on the next AI tick). */
+                restored_state.state = before.state;
+                restored_state.dead_state = before.dead_state;
+                restored_state.crouching = before.crouching;
+            }
+            if (Guest_HumanStateWrite(task, &restored_state)) {
                 enemies++;
                 if (saved_enemy->yaw_present) {
                     uint32_t yaw_bits = 0;

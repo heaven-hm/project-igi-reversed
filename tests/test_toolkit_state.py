@@ -1045,10 +1045,11 @@ int main(int argc, char **argv)
           "objective flags are captured as context only and not rewritten by the load");
     check(Guest_HumanStateRead(FAKE_ENEMY, &enemy_state) && enemy_state.x == 100.0 &&
               enemy_state.y == 200.0 && enemy_state.z == 300.0 &&
-              enemy_state.damage == 0.75f && enemy_state.state == 3 &&
-              enemy_state.team == 2 && enemy_state.dead_state == 1 &&
-              enemy_state.yaw == 1.25f,
-          "the load restores the enemy position, health, state, team, facing and flags");
+              enemy_state.damage == 0.75f && enemy_state.team == 2 &&
+              enemy_state.dead == 0 && enemy_state.yaw == 1.25f,
+          "the load restores the enemy position, health, team, dead flag and facing");
+    check(enemy_state.state == 9 && enemy_state.dead_state == 0 && enemy_state.crouching == 1,
+          "the load keeps the live enemy animation/AI state instead of forcing the saved one");
     check(yaw_set_calls == 1, "the enemy facing is restored through the recovered Human_SetYaw");
     int32_t enemy_ammo_count = -1;
     int32_t enemy_triples[3] = { 0 };
