@@ -19,11 +19,6 @@
 #include <signal.h>
 #include <unistd.h>
 #endif
-#if defined(_WIN32)
-#define rt_stat _stat
-#else
-#define rt_stat stat
-#endif
 
 #ifndef IGI_PORT_VERSION
 #define IGI_PORT_VERSION "unknown"
@@ -961,10 +956,12 @@ static void terrain_setting(void)
     rt_log("terrain renderer: %s", g_terrain_exact ? "bit-exact (double precision)" : "fast (single precision)");
 }
 
+/* MinGW's _stat is _stat64i32 and does not take the `struct stat` that
+ * <sys/stat.h> declares here; stat() itself matches on every host. */
 static int is_directory(const char *path)
 {
     struct stat info;
-    return rt_stat(path, &info) == 0 && (info.st_mode & S_IFMT) == S_IFDIR;
+    return stat(path, &info) == 0 && (info.st_mode & S_IFMT) == S_IFDIR;
 }
 
 int main(int argc, char **argv)

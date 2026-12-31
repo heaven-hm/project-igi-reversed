@@ -2,9 +2,9 @@
 
 Each cheat writes a field the recovered game code already reads, so the
 portable test compiles the cheat module with the host compiler and checks the
-exact guest-memory effect against a seeded image: health mode clears the damage
-float at Human + 0x254 that HumanPlayer_CheckDeath compares against its death
-threshold.  The console command that drives it is checked in the same harness.
+exact guest-memory effect against a seeded image: health mode sets the engine's
+invulnerability byte at Game+0xe1 that PlayerXPHit reads in every damage
+handler.  The console command that drives it is checked in the same harness.
 """
 from __future__ import annotations
 
@@ -75,9 +75,6 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 }
 
 static Ctx fake_context;
-static uint32_t last_call_address;
-static int last_call_argument_count;
-static uint32_t last_call_arguments[8];
 
 int Human_GetState(void *human)
 {
@@ -104,7 +101,7 @@ uint32_t scratch_strdup_permanent(const char *text)
 uint32_t src_symbol_address(const char *function_name)
 {
     (void)function_name;
-    return 0;
+    return 0x0048F2F0u;
 }
 
 Ctx *rt_current_ctx(void)
@@ -115,10 +112,9 @@ Ctx *rt_current_ctx(void)
 uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
 {
     (void)context;
-    last_call_address = function_address;
-    last_call_argument_count = argument_count;
-    for (int index = 0; index < argument_count && index < 8; index++)
-        last_call_arguments[index] = arguments[index];
+    (void)function_address;
+    (void)argument_count;
+    (void)arguments;
     return 0x77u;
 }
 
@@ -157,18 +153,25 @@ int main(void)
     /* Defaults: nothing armed. */
     check(!toolkit_cheat_health_enabled(), "health mode off by default");
 
-    /* Health mode zeroes the accumulated damage the death check reads. */
+    /* Health mode sets the engine invulnerability byte at Game+0xe1 that
+     * PlayerXPHit reads in every damage handler (PlayerXPHit returns it). */
+    const uint32_t game = 0x00300000u;
+    memcpy(g_mem + 0x0057BABCu, &game, 4u);
     float damage = 12.5f;
     memcpy(g_mem + human + TEST_HUMAN_DAMAGE_OFFSET, &damage, 4u);
     uint32_t state = 3u;
     memcpy(g_mem + human + TEST_HUMAN_STATE_OFFSET, &state, 4u);
     toolkit_cheats_note_player(human);
-    check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f, "damage untouched while health mode is off");
+    check(g_mem[game + 0xE1u] == 0u, "engine invulnerability flag untouched while health mode is off");
     toolkit_cheat_health(1);
-    toolkit_cheats_note_player(human);
+    check(g_mem[game + 0xE1u] == 1u, "health mode sets the engine invulnerability flag PlayerXPHit reads");
     check(read_float(human + TEST_HUMAN_DAMAGE_OFFSET) == 12.5f,
-          "the damage field is left to the HumanPlayer_CheckDeath branch");
+          "the runtime leaves the damage accumulator to the damage handlers");
+    g_mem[game + 0xE1u] = 0u; /* a level reset clears the Game byte */
+    toolkit_cheats_note_player(human);
+    check(g_mem[game + 0xE1u] == 1u, "health mode reasserts the engine flag each observed frame");
     toolkit_cheat_health(0);
+    check(g_mem[game + 0xE1u] == 0u, "disabling health clears the engine invulnerability flag");
 
     /* Unlimited ammo is a branch in the weapon state bodies, so the runtime
      * only owns the flag and leaves the game's own 0x0056E214 field alone. */
@@ -241,22 +244,28 @@ int main(void)
           "no second take without arming");
 
     /* Jump and Speed provide the values the active HumanPlayer native writes
-     * into the parameter globals; Jump is a rise converted to launch speed. */
+     * into the parameter globals; Jump uses DefineHumanPlayerGeneral's script
+     * units, whose stock parameter 27 is stored as 27 * 4.096e6 * 9.259259e-6. */
     float speed_stock = 1.75f;
-    float jump_stock = 17.5f;
+    float forward_stock = 663.70368512f;
+    float jump_stock = 1024.0f;
     memcpy(g_mem + 0x0056E1E8u, &speed_stock, 4u);
+    memcpy(g_mem + 0x0056E1ECu, &forward_stock, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_stock, 4u);
     toolkit_cheat_capture_human_parameters();
-    check(toolkit_cheat_speed_value() == 1.75 && toolkit_cheat_jump_value() == 17.5,
-          "capture records the stock parameters");
+    check(toolkit_cheat_speed_value() == 1.75 && toolkit_cheat_jump_value() > 26.99 &&
+              toolkit_cheat_jump_value() < 27.01,
+          "capture records the stock parameters in script units");
     toolkit_cheat_speed(30.0);
     toolkit_cheat_jump(70.0);
-    float speed_out = 0.0f, jump_out = 0.0f;
-    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out) == 1,
+    float speed_out = 0.0f, jump_out = 0.0f, forward_out = 0.0f;
+    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out, &forward_out) == 1,
           "the native gate supplies overridden parameters");
     check(speed_out == 30.0f, "speed 30 is provided literally");
-    check(jump_out > 108.9f && jump_out < 108.95f,
-          "jump 70 is converted to a launch speed for a 70-unit rise");
+    check(jump_out > 2654.81f && jump_out < 2654.82f,
+          "jump 70 is scaled to DefineHumanPlayerGeneral's stored parameter");
+    check(forward_out > 1720.70f && forward_out < 1720.73f,
+          "the forward impulse scales with the jump ratio");
     memcpy(g_mem + 0x0056E1E8u, &speed_out, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_out, 4u);
     check(read_float(0x0056E1E8u) == 30.0f && read_float(0x0056E1F0u) == jump_out,
@@ -265,15 +274,17 @@ int main(void)
           "the UI reads the entered values back");
     toolkit_cheat_speed_off();
     toolkit_cheat_jump_off();
-    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out) == 1,
+    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out, &forward_out) == 1,
           "off supplies the captured stock values once");
-    check(speed_out == 1.75f && jump_out == 17.5f,
+    check(speed_out == 1.75f && jump_out > 1023.9f && jump_out < 1024.1f &&
+              forward_out > 663.69f && forward_out < 663.72f,
           "off restores the captured stock values");
     memcpy(g_mem + 0x0056E1E8u, &speed_out, 4u);
     memcpy(g_mem + 0x0056E1F0u, &jump_out, 4u);
-    check(read_float(0x0056E1E8u) == 1.75f && read_float(0x0056E1F0u) == 17.5f,
+    check(read_float(0x0056E1E8u) == 1.75f && read_float(0x0056E1F0u) > 1023.9f &&
+              read_float(0x0056E1F0u) < 1024.1f,
           "the native receives the stock values on off");
-    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out) == 0,
+    check(toolkit_cheat_human_parameters_apply(&speed_out, &jump_out, &forward_out) == 0,
           "once restored the default gate writes nothing");
     check(toolkit_cheat_jump_enabled() == 0 && toolkit_cheat_speed_enabled() == 0,
           "off leaves both mods disabled");
@@ -297,7 +308,8 @@ int main(void)
           "jump 70 sets the literal jump value");
     check(toolkit_console_execute("speed 30") == 0 && toolkit_cheat_speed_value() == 30.0,
           "speed 30 sets the literal speed value");
-    check(toolkit_console_execute("jump off") == 0 && toolkit_cheat_jump_value() == 17.5,
+    check(toolkit_console_execute("jump off") == 0 &&
+              toolkit_cheat_jump_value() > 26.99 && toolkit_cheat_jump_value() < 27.01,
           "jump off restores the stock value");
     check(toolkit_console_execute("speed off") == 0 && toolkit_cheat_speed_value() == 1.75,
           "speed off restores the stock value");

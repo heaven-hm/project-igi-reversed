@@ -6,7 +6,6 @@
 #include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
-#include <math.h>
 #include <string.h>
 
 static int toolkit_health_mode;
@@ -45,15 +44,18 @@ static int toolkit_weapon_id;
 static int toolkit_weapon_amount;
 
 /* The humanplayer script fills these through DefineHumanPlayerGeneral.  Speed
- * is the movement scale (HumanPlayer_GetMoveScale); jump is the upward launch
- * velocity used by HumanPlayer_JumpEnter.  Stock values are captured when
- * HumanPlayer_LoadParameters has run, so off restores them exactly. */
+ * is the movement scale (HumanPlayer_GetMoveScale); jump is the third script
+ * parameter, stored by DefineHumanPlayerGeneral in IGI_JUMP_UNIT units. The
+ * toolkit exposes it in the script's own units (stock 27) and converts back
+ * on apply. Stock values are captured when HumanPlayer_LoadParameters has run,
+ * so off restores them exactly. */
 static int toolkit_human_parameters_captured;
 static int toolkit_speed_enabled;
 static int toolkit_jump_enabled;
 static float toolkit_speed_value;
 static float toolkit_jump_value;
 static float toolkit_speed_stock;
+static float toolkit_forward_stock;
 static float toolkit_jump_stock;
 
 static float toolkit_read_human_float(uint32_t *slot)
@@ -63,17 +65,12 @@ static float toolkit_read_human_float(uint32_t *slot)
     return value;
 }
 
-/* Jump is expressed as the rise in world units. Retail's fall update removes
- * 84.74169 units of vertical speed each tick, so the launch speed that peaks
- * at the requested rise is sqrt(2 * gravity * rise). The active
- * HumanPlayer_UpdateBodyInput native consumes these values through
- * igi_apply_human_parameters(), keeping the stores inside the recovered C. */
-#define TOOLKIT_JUMP_GRAVITY 84.74169
+#define TOOLKIT_JUMP_SCALE IGI_JUMP_UNIT
 static int toolkit_human_parameters_restore;
 
-int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
+int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forward)
 {
-    if (!toolkit_human_parameters_captured || !speed || !jump)
+    if (!toolkit_human_parameters_captured || !speed || !jump || !forward)
         return 0;
     if (!toolkit_speed_enabled && !toolkit_jump_enabled && !toolkit_human_parameters_restore)
         return 0;
@@ -83,10 +80,13 @@ int toolkit_cheat_human_parameters_apply(float *speed, float *jump)
         *speed = toolkit_speed_stock;
     }
     if (toolkit_jump_enabled) {
-        double rise = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
-        *jump = (float)sqrt(2.0 * TOOLKIT_JUMP_GRAVITY * rise);
+        double value = toolkit_jump_value > 0.0f ? (double)toolkit_jump_value : 0.0;
+        *jump = (float)(value * TOOLKIT_JUMP_SCALE);
+        double ratio = toolkit_jump_stock > 0.0f ? value / (double)toolkit_jump_stock : 1.0;
+        *forward = (float)((double)toolkit_forward_stock * ratio * IGI_JUMP_UNIT);
     } else {
-        *jump = toolkit_jump_stock;
+        *jump = (float)((double)toolkit_jump_stock * TOOLKIT_JUMP_SCALE);
+        *forward = (float)((double)toolkit_forward_stock * IGI_JUMP_UNIT);
     }
     toolkit_human_parameters_restore = 0;
     return 1;
@@ -97,16 +97,19 @@ void toolkit_cheat_capture_human_parameters(void)
     if (!g_mem)
         return;
     toolkit_speed_stock = toolkit_read_human_float(&_globalData_0056e1e8);
-    toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0);
+    toolkit_forward_stock =
+        toolkit_read_human_float(&_globalData_0056e1ec) / (float)IGI_JUMP_UNIT;
+    toolkit_jump_stock = toolkit_read_human_float(&_globalData_0056e1f0) / (float)TOOLKIT_JUMP_SCALE;
     toolkit_human_parameters_captured = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "toolkit-cheat: human parameters stock speed=%g jump=%g", toolkit_speed_stock,
-                   toolkit_jump_stock);
+                   "toolkit-cheat: human parameters stock speed=%g forward=%g jump=%g",
+                   toolkit_speed_stock, toolkit_forward_stock, toolkit_jump_stock);
 }
 
 void toolkit_cheats_reset(void)
 {
     toolkit_health_mode = 0;
+    Human_SetInvulnerable(0);
     toolkit_ammo_cheat = 0;
     toolkit_magz_cheat = 0;
     toolkit_anaconda_ammo_fix = 0;
@@ -123,6 +126,7 @@ void toolkit_cheats_reset(void)
 int toolkit_cheat_health(int enabled)
 {
     toolkit_health_mode = enabled != 0;
+    Human_SetInvulnerable(toolkit_health_mode);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: health %s",
                    toolkit_health_mode ? "on" : "off");
     return toolkit_health_mode;
@@ -442,6 +446,13 @@ static void toolkit_weather_broadcast(uint32_t task)
     toolkit_weather_call("Task_Broadcast", 3, arguments);
 }
 
+void toolkit_weather_level_reset(void)
+{
+    toolkit_weather_task = 0u;
+    toolkit_weather_applied_rain = -1;
+    toolkit_weather_running = 0;
+}
+
 void toolkit_weather_tick(void)
 {
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_running)
@@ -523,7 +534,12 @@ uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 
 void toolkit_cheats_note_player(uint32_t human)
 {
-    /* The health-mode branch lives in HumanPlayer_CheckDeath (src/human). */
+    if (!toolkit_human_parameters_captured)
+        toolkit_cheat_capture_human_parameters();
+    /* Reassert the engine invulnerability flag on the current Game object
+     * while Health is on, so a level reset cannot silently drop it. */
+    if (toolkit_health_mode)
+        Human_SetInvulnerable(1);
     (void)human;
     toolkit_weather_tick();
 }
