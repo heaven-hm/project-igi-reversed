@@ -4,22 +4,24 @@
 
 **https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.5.0-mods**
 
-- Tag `v0.5.0-mods` → `ce12f4c5c432eafa7130d9c078ebd9928b9e4369` (`reversed-mods`,
-  the `7cff78411` release head plus the MinGW `strcasestr` portability fix).
+- Tag `v0.5.0-mods` → `8dd6ec981168d6bc3d2449004a5a745f4dcda25b` (`reversed-mods`,
+  the `7cff78411` release head plus the MinGW portability fixes and the
+  `VERSION` 0.5.0 bump).
 - Title: **v0.5.0 — Reversed Mods**, published (not draft). No images on the page.
 - Assets:
 
 | Asset | Size | sha256 |
 | --- | --- | --- |
-| `igi1-mods-macos-arm64.zip` | 4,667,013 B | `16609bf788e0627dac3b1092af827fdcf547905eea3b146cdbbe3a8a2c6e694d` |
-| `igi1-mods-windows-x86_64.zip` | 7,739,085 B | `ed3696b92adc53cf7d3fc20c3c98f4c41308ee3e7ed85a59411a1c438fa4d500` |
+| `igi1-mods-macos-arm64.zip` | 4,667,013 B | `48fe63e6e2be1ee1e8d10ababa2e32e5699700516310ca04a742f54b03163987` |
+| `igi1-mods-windows-x86_64.zip` | 7,739,085 B | `36a3b841a34aca84555d041403bc916040b1ac1d496aa1f1bb4a39c884e57130` |
 
 Inside the zips: `igi1-mods.app/Contents/MacOS/igi1-bin` sha256
-`51ff52c0d6f1846e42c0bebc8858b011b0f9f8d5a3c77eb8432898aa835f0c4d`
-(13,872,968 B, Mach-O arm64) and `igi1.exe` sha256
-`967e6c83d2b157abdeefeefa89436c4da62ce160cce4c18d8e6570a2d842075b`
+`d270e37261debd12ea0f3e236c66f9adfd4b924beae91d47ec1c4b80ce8cf31a`
+(13,872,968 B, Mach-O arm64, reports `igi1 0.5.0`; bundle version `0.5.0-mods`)
+and `igi1.exe` sha256
+`d2eb9304fa1a2e178e95fdcdbf5c1b20f5135f90d7f38dc20867e12836b344a3`
 (19,516,429 B, PE32+ x86-64, imports `SDL2.dll` and `libwinpthread-1.dll`),
-both built from `ce12f4c5c` and verified against the build outputs before upload.
+both built from `8dd6ec981` and verified against the build outputs before upload.
 
 ## Windows portability fixes (this cut)
 
@@ -65,6 +67,7 @@ both built from `ce12f4c5c` and verified against the build outputs before upload
 
 ## Notes
 
-- `VERSION` still reads `0.4.0`, so the app reports `0.4.0-mods` under the
-  `v0.5.0-mods` tag.
+- `VERSION` is `0.5.0` (bumped in `8dd6ec981`, CHANGELOG `[0.5.0]` added;
+  `release_check.py tree` reports agreement), so the app reports `0.5.0` and
+  the bundle `0.5.0-mods`.
 - Nothing was changed on `develop`.
