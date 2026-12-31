@@ -191,6 +191,7 @@ class OracleResult:
     calls: list = dataclasses.field(default_factory=list)   # (addr, [args]) of faked callees
     fcw: int | None = None   # live x87 control word after execution
     st0: int | None = None   # x87 ST(0) after execution, as double bits (only when the call pushed one)
+    ftop: int | None = None  # x87 TOP after execution, before any capture pop
     stub_calls: list = dataclasses.field(default_factory=list)      # (name, slot, [args]) that fired
     missing_imports: list = dataclasses.field(default_factory=list)  # called with no stub
 
@@ -421,12 +422,17 @@ class UnicornOracle:
         uc.hook_add(UC_HOOK_MEM_UNMAPPED, on_unmapped)
         # Calls through the IAT jump to an address read from it; the value is an
         # unresolved thunk RVA string, so execution lands outside the image.
+        capturing = [False]
         uc.hook_add(UC_HOOK_CODE, on_code)
         if blocks_out is not None:
-            uc.hook_add(UC_HOOK_BLOCK, lambda u, address, size, ud: blocks_out.add(address))
+            def on_block(u, address, size, ud):
+                if not capturing[0]:
+                    blocks_out.add(address)
+            uc.hook_add(UC_HOOK_BLOCK, on_block)
         if touched_pages_out is not None:
             def on_touch(u, access, address, size, value, ud):
-                touched_pages_out.add(address & ~(PAGE - 1))
+                if not capturing[0]:
+                    touched_pages_out.add(address & ~(PAGE - 1))
             uc.hook_add(UC_HOOK_MEM_READ | UC_HOOK_MEM_WRITE, on_touch)
 
         # Same x87 entry state as the igi1 side (runtime/src/difftest.c calls
@@ -479,9 +485,13 @@ class UnicornOracle:
             return OracleResult("FAULT", detail=named("did not return (instruction limit)"),
                                 stub_calls=stub_calls, missing_imports=missing_imports), {}
         st0_bits = None
-        if ((uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7) != 0:
+        ftop_after = (uc.reg_read(UC_X86_REG_FPSW) >> 11) & 7
+        if ftop_after != 0:
             # The register read hands back the 80-bit significand only, so the value
             # is captured by executing `fstp qword [slot]` in the stopped session.
+            # Suspend the tracing hooks so the artificial capture is not recorded
+            # as a guest block or guest-memory touch.
+            capturing[0] = True
             try:
                 slot = scratch.alloc(0x20)
                 scratch.allocations.pop()
@@ -490,12 +500,14 @@ class UnicornOracle:
                 st0_bits = struct.unpack("<Q", bytes(uc.mem_read(slot + 0x10, 8)))[0]
             except UcError:
                 st0_bits = None
+            finally:
+                capturing[0] = False
         res = OracleResult(
             "OK", eax=uc.reg_read(UC_X86_REG_EAX) & ret_mask,
             ebx=uc.reg_read(UC_X86_REG_EBX), ebp=uc.reg_read(UC_X86_REG_EBP),
             esi=uc.reg_read(UC_X86_REG_ESI), edi=uc.reg_read(UC_X86_REG_EDI),
             esp=uc.reg_read(UC_X86_REG_ESP), fcw=uc.reg_read(UC_X86_REG_FPCW), calls=calls,
-            stub_calls=stub_calls, missing_imports=missing_imports, st0=st0_bits)
+            stub_calls=stub_calls, missing_imports=missing_imports, st0=st0_bits, ftop=ftop_after)
         out = {a: bytes(uc.mem_read(a, len(d))) for a, d in buffers.items()}
         if pages_out is not None:
             # Only pages this run actually mapped: a page the retail code never

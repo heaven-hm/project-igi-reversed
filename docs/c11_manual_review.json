@@ -27408,13 +27408,12 @@
    "accepted": true,
    "fixture_provenance": "tests/native/test_Weapon_UseAmmo.py seeds a 0x40-byte weapon task at 0x00B35400 with its 16-bit type at +0x1c, the use-ammo event id at 0x00A76C01, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type. The dispatch and event-byte cases point the slot at AppContext_SethWnd (records the task at 0x005C8BC4); two cases with distinct flag values point it at AppContext_SetActiveCallback (records both arguments at 0x005C8C18/0x005C8C1C), and the test reads the flag byte back through the recorded pointer.",
    "limitations": [
-    "the flag byte value itself is not observed by an active handler: the retail consumer Gun_Reload is not in the active set, so the test proves the dispatch, the task argument, and that the flag pointer is a valid writable guest address"
+    "the flag byte is observed C11-only, not against retail: a direct CALL_SRC call through AppContext_SetActiveCallback records both arguments and reads the flag byte back for two distinct values; the retail consumer Gun_Reload is not in the active set"
    ],
    "notes": "The body reads the event id through the active Weapon_GetEvent3 native, masks it to 8 bits as retail does (mov al,[0xa76c01]), indexes the 0x00A96AE0 table by event*0x180 + word[task+0x1c] and calls the slot with (task, &flag) through igi_guest_code_pointer() + igi_call_guest(); the normalized flag byte lives in a 4-byte guest scratch slot. Retail's second parameter is a byte-normalized stack argument (mov al,[esp+8]; mov [esp+8],al), so the declared parameter is char and the bytes are recorded in tools/narrow_param_verified.txt.",
    "observables": [
     "eax vs retail (the handler return is passed through)",
-    "handler table entry dispatched with (task, &flag) - AppContext_SethWnd records the task at 0x005C8BC4",
-    "the flag byte passed to the handler through its second argument for two distinct flag values, read back from the recorded pointer"
+    "handler table entry dispatched with (task, &flag) - AppContext_SethWnd records the task at 0x005C8BC4"
    ],
    "oracle_provenance": "004f2350 mov al,byte ptr [esp+8]; 004f2354 xor edx,edx; 004f2356 mov byte ptr [esp+8],al; 004f235a xor eax,eax; 004f235c mov al,byte ptr [0xa76c01]; 004f2361 lea ecx,[eax+eax*2]; 004f2364 mov eax,dword ptr [esp+4]; 004f2368 shl ecx,7; 004f236b mov dx,word ptr [eax+0x1c]; 004f236f add ecx,edx; 004f2371 lea edx,[esp+8]; 004f2375 push edx; 004f2376 push eax; 004f2377 call dword ptr [ecx*4+0xa96ae0]; 004f237e add esp,8; 004f2381 ret",
    "retail_disassembly_inspected": true,

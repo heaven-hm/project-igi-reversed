@@ -304,7 +304,7 @@ def build_record(rec: dict, led: dict, symbols: dict, root: Path, tests_root: Pa
 
     # x87 return values: the harness compares EAX + memory + callee-saved regs
     # and x87 TOP.  A float/double return lives in ST(0) and is not compared.
-    x87_return = bool(re.search(r"\b(float|double)\b", rtype))
+    x87_return = bool(re.search(r"(float|double)", rtype))
     wide_return = bool(re.search(r"\b(uint64_t|int64_t)\b", rtype))
 
     reasons: list[str] = []
@@ -448,7 +448,7 @@ def apply_manual(record: dict, manual: dict, reviewer: str, review_commit: str) 
             record["reasons"] = [r for r in record["reasons"] if "not compared" not in r]
             observables = " ".join(str(item) for item in (entry.get("observables") or []))
             if ("ST(0)" in observables
-                    and re.search(r"(float|double)", str(record.get("return_type") or ""))):
+                    and re.search(r"(float|double)", str(record.get("return_type") or ""))):
                 record["observable_comparison"]["x87_return_value"] = True
         else:
             record["status"] = "INSUFFICIENT_EVIDENCE"

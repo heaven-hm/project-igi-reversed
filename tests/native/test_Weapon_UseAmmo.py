@@ -58,7 +58,8 @@ def test_Weapon_UseAmmo_passes_the_flag_pointer_to_the_handler(h) -> None:
         memory[WEAPON] = bytes([0xAA]) + memory[WEAPON][1:]
         for addr, data in memory.items():
             h.emu.write(addr, data)
-        h.emu.call_src("Weapon_UseAmmo", WEAPON, flag)
+        result = h.emu.call_src("Weapon_UseAmmo", WEAPON, flag)
+        assert result.status == "IDENTICAL", f"call_src comparison failed: {result}"
         recorded_first = struct.unpack("<I", h.emu.read(RECORDED_FIRST, 4))[0]
         recorded_second = struct.unpack("<I", h.emu.read(RECORDED_SECOND, 4))[0]
         assert recorded_first == WEAPON, f"handler must receive the task; got {recorded_first:#x}"
