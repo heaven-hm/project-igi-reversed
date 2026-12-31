@@ -569,6 +569,20 @@ int main(int argc, char **argv)
               renamed_console->rows[8].kind == TOOLKIT_MENU_ROW_INPUT,
           "screen id remap keeps the eight console history rows and command input on the console page");
     toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
+    /* A chosen id can equal another page's default id while the ids are being
+     * reassigned; the role setters must rename the intended page. */
+    int experimental_now = toolkit_menu_experimental_screen_id();
+    toolkit_menu_set_screen_ids(experimental_now, 2040, 2039);
+    toolkit_menu_set_experimental_screen_id(2038);
+    ToolkitMenuScreen *after_root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
+    ToolkitMenuScreen *after_experimental =
+        toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
+    check(after_root && strcmp(after_root->title, "Reversed Mods") == 0,
+          "root stays the root page when its id collides with another default id");
+    check(after_experimental && strcmp(after_experimental->title, "Experimental") == 0,
+          "Experimental stays the Experimental page after the id collision");
+    toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
+    toolkit_menu_set_experimental_screen_id(experimental_now);
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
     char action_script[192];
@@ -887,16 +901,17 @@ int main(int argc, char **argv)
 """
 
 
-def test_console_enter_keeps_input_text() -> None:
+def test_console_enter_clears_input_text() -> None:
     source = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
     submit = source[source.index("static void toolkit_menu_submit_console_input"):]
     submit = submit[:submit.index("\n}\n")]
-    assert "Guest_TaskNameClear" not in submit
-    assert "toolkit_menu_input_clear" not in submit
+    assert "toolkit_menu_clear_console_input" in submit
     focus = source[source.index("static void toolkit_menu_focus_console_input"):]
     focus = focus[:focus.index("\n}\n")]
-    assert "toolkit_menu_input_clear" not in focus
     assert "toolkit_menu_focus_input_task" in focus
+    clear = source[source.index("static void toolkit_menu_clear_console_input"):]
+    clear = clear[:clear.index("\n}\n")]
+    assert 'Guest_TaskNameWrite(task, "")' in clear
 
 
 def test_focus_value_input_keeps_existing_text() -> None:
