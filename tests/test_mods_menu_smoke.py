@@ -40,9 +40,9 @@ FULL_LOG = """\
 [ 23.351] toolkit-menu: Weather: snow
 [ 23.400] toolkit-cheat: weather rain
 [ 23.401] toolkit-menu: Weather: rain
-[ 23.450] toolkit-cheat: jump 1025
+[ 23.450] toolkit-cheat: jump 28
 [ 23.320] toolkit-cheat: speed 2.75
-[ 25.350] toolkit-overlay: published 4 lines
+[ 25.350] toolkit-overlay: published 3 lines
 [ 23.600] toolkit-menu: teleport X set
 [ 23.700] toolkit-menu: teleport Y set
 [ 23.800] toolkit-menu: teleport Z set
@@ -59,8 +59,8 @@ FULL_LOG = """\
 [ 25.401] toolkit-menu: Debug Overlay: ON
 [ 25.500] toolkit-overlay: hidden
 [ 25.600] toolkit-overlay: shown
-[ 25.700] toolkit-overlay: mode green box
-[ 25.800] toolkit-overlay: mode text only
+[ 25.700] toolkit-overlay: mode status
+[ 25.800] toolkit-overlay: mode dialogue
 [ 25.900] toolkit-menu: screen 2040 requested
 [ 26.000] toolkit-menu: screen 2040 requested
 [ 25.800] toolkit-menu: Console opened
@@ -122,8 +122,8 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
                    "toolkit-cheat: weather rain",
                    "toolkit-menu: Weather: rain",
                    "toolkit-menu: Weather: snow",
-                   "toolkit-cheat: jump 1025", "toolkit-cheat: speed 2.75",
-                   "toolkit-overlay: published 4 lines",
+                   "toolkit-cheat: jump 28", "toolkit-cheat: speed 2.75",
+                   "toolkit-overlay: published 3 lines",
                    "toolkit-console: jump 70", "toolkit-console: speed 30",
                    'console history recall "frobnicate"',
                    "unknown command 'frobnicate'",
@@ -133,8 +133,8 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
                    "status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
                    "toolkit-overlay: hidden",
-                   "toolkit-overlay: mode green box",
-                   "toolkit-overlay: mode text only",
+                   "toolkit-overlay: mode status",
+                   "toolkit-overlay: mode dialogue",
                    "> status OK ",
                    "> frobnicate FAILED",
                    "screen 2039 requested"):

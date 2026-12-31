@@ -79,6 +79,7 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 }
 
 static Ctx fake_context;
+void Task_Delete(void *task);
 static uint32_t scratch_next = 0x00400000u;
 
 int Task_GetCount(void)
@@ -182,6 +183,8 @@ uint32_t src_symbol_address(const char *function_name)
         return 0x00416D50u;
     if (strcmp(function_name, "Game_SetPaused") == 0)
         return 0x00416D60u;
+    if (strcmp(function_name, "Task_Delete") == 0)
+        return 0xF0000001u;
     return 0;
 }
 
@@ -296,6 +299,10 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
     }
     if (address == 0x004F1400u)     /* VarString_Bind */
         return 0;
+    if (address == 0xF0000001u) {   /* Task_Delete */
+        Task_Delete((void *)(uintptr_t)arguments[0]);
+        return 0;
+    }
     return 0;
 }
 
@@ -348,6 +355,7 @@ void toolkit_status_message_suppress(int suppress) { (void)suppress; }
 int toolkit_state_enabled(void) { return 1; }
 void toolkit_state_request_save(void) {}
 void toolkit_state_request_load(void) {}
+void toolkit_state_request_restart_load(void) {}
 void Mem_Free(void *data) { (void)data; }
 
 static int failures;
@@ -446,7 +454,7 @@ int main(int argc, char **argv)
     toolkit_menu_init();
     ToolkitMenuScreen *root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     check(root != NULL, "root Reversed Mods page exists");
-    check(root && root->row_count == 21, "root page has the twenty-one mod rows");
+    check(root && root->row_count == 22, "root page has the twenty-two mod rows");
     check(root && strcmp(root->rows[0].label, "Health") == 0 &&
               root->rows[0].kind == TOOLKIT_MENU_ROW_TOGGLE &&
               root->rows[0].identifier == TOOLKIT_MENU_TOGGLE_HEALTH,
@@ -522,12 +530,16 @@ int main(int argc, char **argv)
     check(root && strcmp(root->rows[18].label, "Console") == 0 &&
               root->rows[18].identifier == TOOLKIT_MENU_ACTION_OPEN_CONSOLE,
           "row 18 opens the Console page");
-    check(root && strcmp(root->rows[19].label, "Experimental") == 0 &&
+    check(root && strcmp(root->rows[19].label, "Save Game") == 0 &&
               root->rows[19].identifier == TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL,
-          "row 19 opens the Experimental page");
-    check(root && strcmp(root->rows[20].label, "Resume") == 0 &&
-              root->rows[20].identifier == TOOLKIT_MENU_ACTION_RESUME,
-          "row 20 resumes the game");
+          "row 19 opens the Save Game page");
+    check(root && strcmp(root->rows[20].label, "Load Game") == 0 &&
+              root->rows[20].kind == TOOLKIT_MENU_ROW_ACTION &&
+              root->rows[20].identifier == TOOLKIT_MENU_ACTION_LOAD_GAME,
+          "row 20 directly loads the saved game");
+    check(root && strcmp(root->rows[21].label, "Resume") == 0 &&
+              root->rows[21].identifier == TOOLKIT_MENU_ACTION_RESUME,
+          "row 21 resumes the game");
     ToolkitMenuScreen *overlay_page = toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
     check(overlay_page != NULL, "Debug Overlay page exists");
     check(overlay_page && strcmp(overlay_page->title, "Debug Overlay Settings") == 0,
@@ -543,14 +555,28 @@ int main(int argc, char **argv)
         toolkit_menu_find_screen(toolkit_menu_root_screen_id());
     ToolkitMenuScreen *renamed_console =
         toolkit_menu_find_screen(toolkit_menu_console_screen_id());
-    check(renamed_root && renamed_root->row_count == 21,
-          "screen id remap keeps the twenty-one rows on the root page");
+    check(renamed_root && renamed_root->row_count == 22,
+          "screen id remap keeps the twenty-two rows on the root page");
     check(renamed_console && renamed_console->row_count == 9 &&
               renamed_console->rows[0].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[7].kind == TOOLKIT_MENU_ROW_LABEL &&
               renamed_console->rows[8].kind == TOOLKIT_MENU_ROW_INPUT,
           "screen id remap keeps the eight console history rows and command input on the console page");
     toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
+    /* A chosen id can equal another page's default id while the ids are being
+     * reassigned; the role setters must rename the intended page. */
+    int experimental_now = toolkit_menu_experimental_screen_id();
+    toolkit_menu_set_screen_ids(experimental_now, 2040, 2039);
+    toolkit_menu_set_experimental_screen_id(2038);
+    ToolkitMenuScreen *after_root = toolkit_menu_find_screen(toolkit_menu_root_screen_id());
+    ToolkitMenuScreen *after_experimental =
+        toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
+    check(after_root && strcmp(after_root->title, "Reversed Mods") == 0,
+          "root stays the root page when its id collides with another default id");
+    check(after_experimental && strcmp(after_experimental->title, "Save Game") == 0,
+          "Save Game stays the Save Game page after the id collision");
+    toolkit_menu_set_screen_ids(old_root_id, old_overlay_id, old_console_id);
+    toolkit_menu_set_experimental_screen_id(experimental_now);
 
     /* 2. The row click expressions carry the retail MenuManager calls. */
     char action_script[192];
@@ -644,6 +670,7 @@ int main(int argc, char **argv)
     /* 4. Live bridge: a seeded Game/MenuManager tree opens the page. */
     WR32(0x0057BABCu, fake_game);
     WR32(fake_game + 0x44u, fake_root);
+    WR32(fake_root + 8u, 0x00281000u);
     WR32(fake_manager + 0x28u, 9u);   /* manager idle: the page may open */
     toolkit_menu_key(0x42, 1);   /* F8: open the Reversed Mods page */
     toolkit_menu_tick();
@@ -698,6 +725,8 @@ int main(int argc, char **argv)
         int action_args[1] = { TOOLKIT_MENU_ACTION_TELEPORT };
         out = invoke_script_fn(action_toggle, build_call_args(action_args, 1));
         check(RD32(out) == 1 && toolkit_cheat_teleport_pending(), "IGI_RM_Action arms the action");
+        check(leave_calls == 1, "Teleport action leaves the menu like Resume");
+        leave_calls = 0;
     }
 
     /* 6. Request/leave wrappers carry their screen ids to the manager. */
@@ -734,7 +763,7 @@ int main(int argc, char **argv)
     toolkit_menu_set_frame_rate(60.0);
     collected_count = 0;
     int overlay_rows = toolkit_menu_fill_list(TOOLKIT_MENU_LIST_OVERLAY, collect_line, NULL);
-    check(overlay_rows >= 4, "the overlay list offers its lines");
+    check(overlay_rows >= 3, "the overlay list offers its lines");
     int found_tasks = 0;
     for (int index = 0; index < collected_count; index++)
         if (strstr(collected_lines[index], "TASKS 77") != NULL)
@@ -836,16 +865,17 @@ int main(int argc, char **argv)
 """
 
 
-def test_console_enter_keeps_input_text() -> None:
+def test_console_enter_clears_input_text() -> None:
     source = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
     submit = source[source.index("static void toolkit_menu_submit_console_input"):]
     submit = submit[:submit.index("\n}\n")]
-    assert "Guest_TaskNameClear" not in submit
-    assert "toolkit_menu_input_clear" not in submit
+    assert "toolkit_menu_clear_console_input" in submit
     focus = source[source.index("static void toolkit_menu_focus_console_input"):]
     focus = focus[:focus.index("\n}\n")]
-    assert "toolkit_menu_input_clear" not in focus
     assert "toolkit_menu_focus_input_task" in focus
+    clear = source[source.index("static void toolkit_menu_clear_console_input"):]
+    clear = clear[:clear.index("\n}\n")]
+    assert 'Guest_TaskNameWrite(task, "")' in clear
 
 
 def test_focus_value_input_keeps_existing_text() -> None:

@@ -61,11 +61,14 @@ int Guest_MissionId(void);
 
 /* Per-human state block for enemies (the same Human fields the player uses):
  * position +0x20..+0x30, damage/max +0x254/+0x258, state +0x2fc, dead state
- * +0x33c, crouch +0x33d, team +0xfc and the dead flag +0xcf5. */
+ * +0x33c, crouch +0x33d, team +0xfc, facing yaw +0x50c and the dead flag
+ * +0xcf5.  The facing yaw is restored through the recovered Human_SetYaw so
+ * the rotation matrix and bone object follow the restored direction. */
 typedef struct GuestHumanState {
     double x, y, z;
     float damage, max_damage;
     int32_t state, dead, dead_state, crouching, team;
+    float yaw;
 } GuestHumanState;
 
 typedef struct GuestWeaponState {
@@ -81,8 +84,32 @@ typedef struct GuestWeaponState {
 
 int Guest_HumanStateRead(uint32_t human, GuestHumanState *out);
 int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in);
+/* Clear the Human dead flag (+0xcf5) and dead-state byte (+0x33c), the same
+ * two fields Human_Reset zeroes, so a restored player stands up alive. */
+int Guest_HumanSetAlive(uint32_t human);
+/* Put the Human AI state machine (human+0x2ec) on the saved state index and
+ * its state-table enter handler, keeping the previous state.  Returns the
+ * enter-handler address to call, or 0 when the table/entry is unavailable. */
+uint32_t Guest_HumanStatePrepare(uint32_t human, int32_t state);
+/* Drop queued scene/render-queue state before a level restart so a render node
+ * from the old level cannot be dispatched after its primitive handler was
+ * unregistered. */
+void Guest_RenderQueueReset(void);
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out);
 int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState *in);
+
+/* Mission objective table (the ComputerObjective task's six 0xCC-byte records:
+ * name[32], ..., complete at +0xC4, failed at +0xC8).  The task pointer is the
+ * global at 0x005BDC78 the recovered ComputerObjective_Run stores. */
+#define GUEST_OBJECTIVE_MAX 6
+typedef struct GuestObjectiveState {
+    char name[32];
+    int32_t complete;
+    int32_t failed;
+} GuestObjectiveState;
+
+int Guest_ObjectiveCount(void);
+int Guest_ObjectiveStateRead(int index, GuestObjectiveState *out);
 
 /* Menu manager state and screen fields the bridge switches between pages. */
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state);

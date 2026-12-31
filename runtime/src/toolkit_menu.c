@@ -67,6 +67,17 @@ static int toolkit_menu_weapons_id = TOOLKIT_MENU_SCREEN_ID_MIN + 4;
 static int toolkit_menu_player_id = TOOLKIT_MENU_SCREEN_ID_MIN + 5;
 #endif
 
+/* Find a page by its fixed title: the id chosen for one page can collide with
+ * another page's default id while the ids are being reassigned, and a lookup
+ * by id would then rename the wrong screen. */
+static ToolkitMenuScreen *toolkit_menu_role_screen(const char *title, int current_id)
+{
+    for (int index = 0; index < toolkit_menu_screen_count; index++)
+        if (strcmp(toolkit_menu_screens[index].title, title) == 0)
+            return &toolkit_menu_screens[index];
+    return toolkit_menu_find_screen(current_id);
+}
+
 int toolkit_menu_root_screen_id(void) { return toolkit_menu_root_id; }
 int toolkit_menu_overlay_screen_id(void) { return toolkit_menu_overlay_id; }
 int toolkit_menu_console_screen_id(void) { return toolkit_menu_console_id; }
@@ -85,8 +96,10 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player)
     if (player == toolkit_menu_root_id || player == toolkit_menu_overlay_id ||
         player == toolkit_menu_console_id || player == toolkit_menu_experimental_id)
         return;
-    ToolkitMenuScreen *weapons_screen = toolkit_menu_find_screen(toolkit_menu_weapons_id);
-    ToolkitMenuScreen *player_screen = toolkit_menu_find_screen(toolkit_menu_player_id);
+    ToolkitMenuScreen *weapons_screen =
+        toolkit_menu_role_screen("Weapons", toolkit_menu_weapons_id);
+    ToolkitMenuScreen *player_screen =
+        toolkit_menu_role_screen("Player Controls", toolkit_menu_player_id);
     if (!weapons_screen || !player_screen)
         return;
     weapons_screen->screen_id = -10;
@@ -103,7 +116,8 @@ void toolkit_menu_set_experimental_screen_id(int screen_id)
     if (screen_id <= 0 || screen_id == toolkit_menu_root_id ||
         screen_id == toolkit_menu_overlay_id || screen_id == toolkit_menu_console_id)
         return;
-    ToolkitMenuScreen *screen = toolkit_menu_find_screen(toolkit_menu_experimental_id);
+    ToolkitMenuScreen *screen =
+        toolkit_menu_role_screen("Save Game", toolkit_menu_experimental_id);
     if (screen)
         screen->screen_id = screen_id;
     toolkit_menu_experimental_id = screen_id;
@@ -116,9 +130,9 @@ void toolkit_menu_set_screen_ids(int root, int overlay, int console)
     if (root == overlay || root == console || overlay == console)
         return;
     ToolkitMenuScreen *screens[3] = {
-        toolkit_menu_find_screen(toolkit_menu_root_id),
-        toolkit_menu_find_screen(toolkit_menu_overlay_id),
-        toolkit_menu_find_screen(toolkit_menu_console_id)
+        toolkit_menu_role_screen("Reversed Mods", toolkit_menu_root_id),
+        toolkit_menu_role_screen("Debug Overlay Settings", toolkit_menu_overlay_id),
+        toolkit_menu_role_screen("Console", toolkit_menu_console_id)
     };
     if (!screens[0] || !screens[1] || !screens[2])
         return;
@@ -337,8 +351,6 @@ void toolkit_menu_overlay_toggle(void)
     toolkit_menu_overlay_live = !toolkit_menu_overlay_live;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: %s",
                    toolkit_menu_overlay_live ? "shown" : "hidden");
-    if (!toolkit_menu_overlay_live)
-        toolkit_status_message_clear();
 }
 
 int toolkit_menu_overlay_active(void)
@@ -355,7 +367,16 @@ void toolkit_menu_set_overlay_mode(int mode)
 {
     toolkit_menu_overlay_mode_value = mode ? 1 : 0;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-overlay: mode %s",
-                   toolkit_menu_overlay_mode_value ? "green box" : "text only");
+                   toolkit_menu_overlay_mode_value ? "status" : "dialogue");
+}
+
+int toolkit_menu_step_overlay_mode(int direction)
+{
+    (void)direction;
+    toolkit_menu_set_overlay_mode(toolkit_menu_overlay_mode_value ? 0 : 1);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-menu: Overlay Style: %s",
+                   toolkit_menu_overlay_mode_value ? "Status" : "Dialogue");
+    return toolkit_menu_overlay_mode_value;
 }
 
 void toolkit_menu_set_teleport_target(double x, double y, double z)
@@ -669,6 +690,17 @@ int toolkit_menu_selected_weapon_amount(void)
     return toolkit_menu_weapon_amount;
 }
 
+void toolkit_menu_clear_teleport_state(void)
+{
+    toolkit_menu_teleport_x = 0.0;
+    toolkit_menu_teleport_y = 0.0;
+    toolkit_menu_teleport_z = 0.0;
+    toolkit_menu_teleport_valid = 0;
+    toolkit_menu_teleport_axis_valid[0] = 0;
+    toolkit_menu_teleport_axis_valid[1] = 0;
+    toolkit_menu_teleport_axis_valid[2] = 0;
+}
+
 void toolkit_menu_reset_mods(void)
 {
     toolkit_cheats_reset();
@@ -726,7 +758,7 @@ static void toolkit_menu_report_action(int action_id, int result)
         snprintf(feedback, sizeof(feedback), "Console opened");
         break;
     case TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL:
-        snprintf(feedback, sizeof(feedback), "Experimental opened");
+        snprintf(feedback, sizeof(feedback), "Save Game opened");
         break;
     case TOOLKIT_MENU_ACTION_SAVE_STATE:
         snprintf(feedback, sizeof(feedback), "Save State: %s",
@@ -734,6 +766,10 @@ static void toolkit_menu_report_action(int action_id, int result)
         break;
     case TOOLKIT_MENU_ACTION_LOAD_STATE:
         snprintf(feedback, sizeof(feedback), "Load State: %s",
+                 result ? "requested" : "disabled ([toolkit] state is off)");
+        break;
+    case TOOLKIT_MENU_ACTION_LOAD_GAME:
+        snprintf(feedback, sizeof(feedback), "Load Game: %s",
                  result ? "requested" : "disabled ([toolkit] state is off)");
         break;
     case TOOLKIT_MENU_ACTION_BACK:
@@ -781,12 +817,16 @@ int toolkit_menu_run_action(int action_id)
             result = 1;
         }
         toolkit_menu_report_action(action_id, result);
+        if (result && toolkit_menu_leave_handler)
+            toolkit_menu_leave_handler();
         return result;
     }
     case TOOLKIT_MENU_ACTION_WEAPON:
         toolkit_menu_refresh_weapon_ammo();
         toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
         toolkit_menu_report_action(action_id, 1);
+        if (toolkit_menu_leave_handler)
+            toolkit_menu_leave_handler();
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
         toolkit_menu_cycle_slow_motion();
@@ -808,6 +848,11 @@ int toolkit_menu_run_action(int action_id)
     case TOOLKIT_MENU_ACTION_WEATHER_DOWN:
     case TOOLKIT_MENU_ACTION_WEATHER_UP:
         toolkit_menu_step_weather(action_id == TOOLKIT_MENU_ACTION_WEATHER_DOWN ? -1 : 1);
+        toolkit_menu_report_action(action_id, 1);
+        return 1;
+    case TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN:
+    case TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP:
+        toolkit_menu_step_overlay_mode(action_id == TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN ? -1 : 1);
         toolkit_menu_report_action(action_id, 1);
         return 1;
     case TOOLKIT_MENU_ACTION_RESET:
@@ -839,6 +884,11 @@ int toolkit_menu_run_action(int action_id)
     case TOOLKIT_MENU_ACTION_LOAD_STATE:
         if (toolkit_state_enabled())
             toolkit_state_request_load();
+        toolkit_menu_report_action(action_id, toolkit_state_enabled());
+        return 1;
+    case TOOLKIT_MENU_ACTION_LOAD_GAME:
+        if (toolkit_state_enabled())
+            toolkit_state_request_restart_load();
         toolkit_menu_report_action(action_id, toolkit_state_enabled());
         return 1;
     case TOOLKIT_MENU_ACTION_RESUME:
@@ -909,7 +959,8 @@ void toolkit_menu_define_default_pages(void)
         toolkit_menu_add_action(root, "Reset All", TOOLKIT_MENU_ACTION_RESET);
         toolkit_menu_add_toggle(root, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
         toolkit_menu_add_action(root, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
-        toolkit_menu_add_action(root, "Experimental", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
+        toolkit_menu_add_action(root, "Save Game", TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL);
+        toolkit_menu_add_action(root, "Load Game", TOOLKIT_MENU_ACTION_LOAD_GAME);
         toolkit_menu_add_action(root, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
@@ -917,15 +968,15 @@ void toolkit_menu_define_default_pages(void)
                                                             "Debug Overlay Settings");
     if (overlay) {
         toolkit_menu_add_toggle(overlay, "Debug Overlay", TOOLKIT_MENU_TOGGLE_OVERLAY);
-        toolkit_menu_add_toggle(overlay, "Green Box", TOOLKIT_MENU_TOGGLE_OVERLAY_BOX);
+        toolkit_menu_add_strip(overlay, "Style", TOOLKIT_MENU_STRIP_OVERLAY_MODE);
         toolkit_menu_add_action(overlay, "Console", TOOLKIT_MENU_ACTION_OPEN_CONSOLE);
         toolkit_menu_add_action(overlay, "Back", TOOLKIT_MENU_ACTION_BACK);
         toolkit_menu_add_action(overlay, "Resume", TOOLKIT_MENU_ACTION_RESUME);
     }
 
-    /* Experimental: heuristic player save/load (off unless [toolkit] state). */
+    /* Save Game: heuristic player save/load (off unless [toolkit] state). */
     ToolkitMenuScreen *experimental =
-        toolkit_menu_create_screen(toolkit_menu_experimental_screen_id(), "Experimental");
+        toolkit_menu_create_screen(toolkit_menu_experimental_screen_id(), "Save Game");
     if (experimental) {
         toolkit_menu_add_action(experimental, "Save State (F5)", TOOLKIT_MENU_ACTION_SAVE_STATE);
         toolkit_menu_add_action(experimental, "Load State (F6)", TOOLKIT_MENU_ACTION_LOAD_STATE);

@@ -15,20 +15,35 @@
  *   - weapon slots through Guest_HumanWeaponSlots and a restore queue that the
  *     active HumanPlayer_UpdateWeaponInput body recreates through Gun_New and
  *     WeaponSlots_Set (the same path the Add Weapon mod uses);
+ *   - the player weapon state machine and its animation counters through the
+ *     PROJ-120 Human_Get/SetWeapon* accessors (state, input, timer, timer frame,
+ *     animation frame and request), restored after the weapon slots;
  *   - current mission id through Guest_MissionId (global 0x00539560 that
  *     Game_ParseLevelArg sets and LevelStart reads); loading a save from
  *     another mission switches with Game_ParseLevelArg + Task_Delete(Game_Get())
  *     + Flow_SetRequest(4) and applies the snapshot once the new level is up;
- *   - world state: task ids/types from the Task_FindById scan, Vehicle_SaveState/
- *     Vehicle_LoadState plus AnimCam_SaveState/AnimCam_LoadState blocks on the
- *     matching task types;
+ *   - world state: task ids/types from the Task_FindById scan, vehicle state
+ *     blocks captured through each vehicle type's registered save handler
+ *     (read-only context on load: applying them from the message-pump tick
+ *     either left the vehicle AI inconsistent or faulted in Train_Place), and
+ *     AnimCam_SaveState/AnimCam_LoadState blocks on the matching task types;
  *   - the host-side cheat gates.
  *
+ * Enemy tasks keep their Human AI state (position, health, state, dead flags,
+ * crouch, team), facing (restored through Human_SetYaw), AI ammo pool and gun
+ * state (loaded magazine, fire timer, burst count, fire flag, fire animation).
  * What the recovered active set cannot restore today and the file keeps as
- * read-only context: the full task graph (there is no task serializer/clone),
- * AnimObj (its LoadState native is not active), AI/objective/door state, the
- * player state/dead/crouched flags, and per-slot weapon attachments beyond the
+ * read-only context: the vehicle state blocks (see above), the full task graph
+ * (there is no task serializer/clone), AnimObj (its LoadState native is not
+ * active), the HumanAI action/event queues, objective/door state, the saved
+ * player state/crouched flags, and per-slot weapon attachments beyond the
  * three handler slots.
+ *
+ * Loading while the player is dead (Human_IsDead) first requests the current
+ * mission restart through Flow_SetRequest(5), the same path the console
+ * "restart" uses, and applies the snapshot only after the loading screen
+ * closes.  The restored player's dead flag (+0xcf5) and dead-state byte
+ * (+0x33c) are cleared so the saved position/health lands alive.
  *
  * The feature is off by default ([toolkit] state = false).
  */
@@ -36,14 +51,17 @@
 #include "runtime.h"
 #include "toolkit.h"
 #include "toolkit_cheats.h"
+#include "toolkit_console.h"
+#include "toolkit_menu.h"
 #include "../../src/human/human.h"
+#include "../../src/human_weapon_state.h"
 #include "../../src/toolkit_guest.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 
-#define TOOLKIT_STATE_VERSION 3
+#define TOOLKIT_STATE_VERSION 5
 #define TOOLKIT_STATE_READABLE_VERSION 1
 #define TOOLKIT_STATE_MAGIC "IGISTAT1"
 
@@ -54,6 +72,11 @@
 #define TOOLKIT_STATE_MAX_VEHICLES 16
 #define TOOLKIT_STATE_TASK_ID_LIMIT 0xFFFu
 
+/* Task type handler table (TaskType_SetHandler): the save/load event handler
+ * registered by the task's own type is the one the retail save flow calls. */
+#define TOOLKIT_STATE_TYPE_HANDLER_TABLE 0x00A96AE0u
+#define TOOLKIT_STATE_TYPE_HANDLER_STRIDE 0x180u
+
 /* AnimCam_SaveState copies 0x2a dwords out of the AnimCam state block. */
 #define TOOLKIT_STATE_ANIMCAM_BYTES 0xA8u
 #define TOOLKIT_STATE_MAX_ANIMCAMS 8
@@ -62,13 +85,19 @@
 #define TOOLKIT_STATE_MAX_AMMO 32
 #define TOOLKIT_STATE_MAX_TASKS 256
 #define TOOLKIT_STATE_MAX_ENEMIES 64
+#define TOOLKIT_STATE_MAX_OBJECTIVES 6
 
 static int toolkit_state_save_pending;
 static int toolkit_state_load_pending;
 static int toolkit_state_written;
+static int toolkit_state_restart_pending;
+static unsigned toolkit_state_restart_serial;
+static struct ToolkitStateSnapshot *toolkit_state_restart_snapshot;
+static int toolkit_state_force_restart;
 
 typedef struct ToolkitStateVehicle {
     int task_id;
+    int type_id;
     uint8_t state[TOOLKIT_STATE_VEHICLE_BYTES];
 } ToolkitStateVehicle;
 
@@ -88,22 +117,55 @@ typedef struct ToolkitStateWeapon {
     float fire_anim;
 } ToolkitStateWeapon;
 
-typedef struct ToolkitStateEnemy {
-    int task_id;
-    int type_id;
-    GuestHumanState state;
-} ToolkitStateEnemy;
-
 typedef struct ToolkitStateAmmo {
     int id;
     int count;
     int limit;
 } ToolkitStateAmmo;
 
+/* Player weapon state machine (HumanPlayer + 0xCF8) and its animation
+ * counters, captured through the PROJ-120 Human_GetWeapon* accessors. */
+typedef struct ToolkitStateWeaponMachine {
+    int present;
+    int state;
+    int input;
+    int timer;
+    int timer_frame;
+    int anim_frame;
+    int anim_request;
+} ToolkitStateWeaponMachine;
+
+typedef struct ToolkitStateEnemyWeapon {
+    int slot;
+    int weapon_id;
+    int ammo_type;
+    int loaded;
+    int fire_timer;
+    int burst_count;
+    int fire_flag;
+    float fire_anim;
+} ToolkitStateEnemyWeapon;
+
+typedef struct ToolkitStateEnemy {
+    int task_id;
+    int type_id;
+    GuestHumanState state;
+    int yaw_present;
+    int ammo_count;
+    ToolkitStateAmmo ammo[TOOLKIT_STATE_MAX_AMMO];
+    int weapon_count;
+    ToolkitStateEnemyWeapon weapons[TOOLKIT_STATE_MAX_WEAPONS];
+} ToolkitStateEnemy;
+
 typedef struct ToolkitStateTask {
     int id;
     int type;
 } ToolkitStateTask;
+
+typedef struct ToolkitStateObjective {
+    int complete;
+    int failed;
+} ToolkitStateObjective;
 
 typedef struct ToolkitStateSnapshot {
     double x, y, z;
@@ -113,6 +175,9 @@ typedef struct ToolkitStateSnapshot {
     uint32_t player_dead;
     uint32_t player_crouching;
     int mission_id;
+    int flow_request;
+    int objective_count;
+    ToolkitStateObjective objectives[TOOLKIT_STATE_MAX_OBJECTIVES];
     int cheat_health;
     int cheat_ammo;
     int cheat_magz;
@@ -120,6 +185,7 @@ typedef struct ToolkitStateSnapshot {
     int slow_percent;
     int weapon_count;
     ToolkitStateWeapon weapons[TOOLKIT_STATE_MAX_WEAPONS];
+    ToolkitStateWeaponMachine weapon_machine;
     int ammo_count;
     ToolkitStateAmmo ammo[TOOLKIT_STATE_MAX_AMMO];
     int vehicle_count;
@@ -160,6 +226,7 @@ const char *toolkit_state_path(void)
 void toolkit_state_request_save(void)
 {
     toolkit_state_load_pending = 0;
+    toolkit_state_force_restart = 0;
     toolkit_state_save_pending = 1;
 }
 
@@ -167,6 +234,14 @@ void toolkit_state_request_load(void)
 {
     toolkit_state_save_pending = 0;
     toolkit_state_load_pending = 1;
+    toolkit_state_force_restart = 0;
+}
+
+void toolkit_state_request_restart_load(void)
+{
+    toolkit_state_save_pending = 0;
+    toolkit_state_load_pending = 1;
+    toolkit_state_force_restart = 1;
 }
 
 int toolkit_state_save_requested(void) { return toolkit_state_save_pending; }
@@ -193,6 +268,10 @@ static uint32_t toolkit_state_player(void)
     uint32_t player_index = 0u;
     return toolkit_state_call("Game_GetPlayer", 1, &player_index);
 }
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak)) void toolkit_menu_after_state_load(void) {}
+#endif
 
 static void toolkit_state_read_cheats(ToolkitStateSnapshot *snapshot)
 {
@@ -237,6 +316,29 @@ static int toolkit_state_task_type(const char *name)
     if (!argument)
         return -1;
     return (int)(uint16_t)toolkit_state_call("TaskType_Find", 1, &argument);
+}
+
+static uint32_t toolkit_state_call_address(uint32_t address, int argument_count,
+                                            const uint32_t *arguments)
+{
+    Ctx *context = rt_current_ctx();
+    if (!address || !context)
+        return 0u;
+    return guest_call(context, address, argument_count, arguments);
+}
+
+/* Read the handler the task type registered for a save/load event, the same
+ * lookup MenuWindow_ForwardSave/ForwardLoad and TaskType_SetHandler use:
+ * table[event_id * 0x180 + type].  Returns 0 when the type registered none. */
+static uint32_t toolkit_state_type_event_handler(const char *event_getter, uint16_t type)
+{
+    uint32_t event_id = toolkit_state_call(event_getter, 0, NULL) & 0xFFu;
+    uint32_t handler = 0u;
+    uint32_t slot_address = TOOLKIT_STATE_TYPE_HANDLER_TABLE +
+                            (event_id * TOOLKIT_STATE_TYPE_HANDLER_STRIDE + (uint32_t)type) * 4u;
+    if (!Guest_MemoryReadU32(slot_address, &handler))
+        return 0u;
+    return handler;
 }
 
 /* Walk the task id table once: record every live task id and type, and capture
@@ -286,6 +388,33 @@ static void toolkit_state_capture_world(ToolkitStateSnapshot *snapshot)
                 if (Guest_HumanStateRead(task, &enemy->state)) {
                     enemy->task_id = task_id;
                     enemy->type_id = (int)type;
+                    enemy->yaw_present = 1;
+                    int32_t enemy_ammo[TOOLKIT_STATE_MAX_AMMO * 3];
+                    int enemy_ammo_count = 0;
+                    if (Guest_HumanAmmoList(task, enemy_ammo, TOOLKIT_STATE_MAX_AMMO,
+                                            &enemy_ammo_count)) {
+                        enemy->ammo_count = enemy_ammo_count;
+                        for (int ammo_index = 0; ammo_index < enemy_ammo_count; ammo_index++) {
+                            enemy->ammo[ammo_index].id = enemy_ammo[ammo_index * 3];
+                            enemy->ammo[ammo_index].count = enemy_ammo[ammo_index * 3 + 1];
+                            enemy->ammo[ammo_index].limit = enemy_ammo[ammo_index * 3 + 2];
+                        }
+                    }
+                    for (int slot = 0; slot < TOOLKIT_STATE_MAX_WEAPONS; slot++) {
+                        GuestWeaponState enemy_weapon;
+                        if (!Guest_HumanWeaponStateRead(task, slot, &enemy_weapon))
+                            continue;
+                        ToolkitStateEnemyWeapon *weapon =
+                            &enemy->weapons[enemy->weapon_count++];
+                        weapon->slot = slot;
+                        weapon->weapon_id = enemy_weapon.weapon_id;
+                        weapon->ammo_type = enemy_weapon.ammo_type;
+                        weapon->loaded = enemy_weapon.loaded;
+                        weapon->fire_timer = enemy_weapon.fire_timer;
+                        weapon->burst_count = enemy_weapon.burst_count;
+                        weapon->fire_flag = enemy_weapon.fire_flag;
+                        weapon->fire_anim = enemy_weapon.fire_anim;
+                    }
                     snapshot->enemy_count++;
                 }
             }
@@ -304,14 +433,26 @@ static void toolkit_state_capture_world(ToolkitStateSnapshot *snapshot)
             uint32_t secondary = heap_alloc(TOOLKIT_STATE_SECONDARY_BYTES);
             uint32_t message = heap_alloc(16u);
             if (primary && secondary && message) {
+                uint32_t save_handler = toolkit_state_type_event_handler("Vehicle_GetSaveEvent", type);
+                Guest_MemoryFill(primary, TOOLKIT_STATE_VEHICLE_BYTES, 0);
+                Guest_MemoryFill(secondary, TOOLKIT_STATE_SECONDARY_BYTES, 0);
+                Guest_MemoryFill(message, 16u, 0);
                 Guest_MemoryWriteU32(message, primary);
                 Guest_MemoryWriteU32(message + 8u, secondary);
-                uint32_t save_arguments[2] = { task, message };
-                toolkit_state_call("Vehicle_SaveState", 2, save_arguments);
-                if (Guest_MemoryReadBytes(primary, snapshot->vehicles[snapshot->vehicle_count].state,
-                                          TOOLKIT_STATE_VEHICLE_BYTES)) {
-                    snapshot->vehicles[snapshot->vehicle_count].task_id = task_id;
-                    snapshot->vehicle_count++;
+                if (save_handler) {
+                    uint32_t save_arguments[2] = { task, message };
+                    toolkit_state_call_address(save_handler, 2, save_arguments);
+                    if (Guest_MemoryReadBytes(primary,
+                                              snapshot->vehicles[snapshot->vehicle_count].state,
+                                              TOOLKIT_STATE_VEHICLE_BYTES)) {
+                        snapshot->vehicles[snapshot->vehicle_count].task_id = task_id;
+                        snapshot->vehicles[snapshot->vehicle_count].type_id = (int)type;
+                        snapshot->vehicle_count++;
+                    }
+                } else {
+                    rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                                   "toolkit-state: vehicle task %d type %u has no save handler",
+                                   task_id, (unsigned)type);
                 }
             }
             if (primary)
@@ -341,48 +482,20 @@ static void toolkit_state_capture_world(ToolkitStateSnapshot *snapshot)
     }
 }
 
+/* Vehicle state blocks stay read-only context.  The base Vehicle_LoadState
+ * write restored speed/steering fields while leaving the task at its live
+ * position, which left vehicle AI inconsistent; the subtype LoadState handler
+ * (Train_LoadState -> Train_Place -> DynCube_Move) faults when driven from the
+ * live message-pump tick (measured on level 9).  Leaving the live vehicle
+ * tasks untouched keeps them moving and firing normally. */
 static int toolkit_state_restore_vehicles(const ToolkitStateSnapshot *snapshot)
 {
-    int vehicle_type = toolkit_state_task_type("Vehicle");
-    if (vehicle_type <= 0)
-        return 0;
-    int restored = 0;
-    for (int index = 0; index < snapshot->vehicle_count; index++) {
-        uint32_t id_argument = (uint32_t)snapshot->vehicles[index].task_id;
-        uint32_t task = toolkit_state_call("Task_FindById", 1, &id_argument);
-        if (!task)
-            continue;
-        uint16_t type = 0;
-        if (!Guest_TaskType(task, &type))
-            continue;
-        uint32_t is_a_arguments[2] = { type, (uint32_t)vehicle_type };
-        if (!toolkit_state_call("TaskType_IsA", 2, is_a_arguments))
-            continue;
-        uint32_t primary = heap_alloc(TOOLKIT_STATE_VEHICLE_BYTES);
-        uint32_t secondary = heap_alloc(TOOLKIT_STATE_SECONDARY_BYTES);
-        uint32_t message = heap_alloc(16u);
-        if (!primary || !secondary || !message) {
-            if (primary)
-                heap_free(primary);
-            if (secondary)
-                heap_free(secondary);
-            if (message)
-                heap_free(message);
-            continue;
-        }
-        Guest_MemoryWriteBytes(primary, snapshot->vehicles[index].state,
-                               TOOLKIT_STATE_VEHICLE_BYTES);
-        Guest_MemoryFill(secondary, TOOLKIT_STATE_SECONDARY_BYTES, 0);
-        Guest_MemoryWriteU32(message, primary);
-        Guest_MemoryWriteU32(message + 8u, secondary);
-        uint32_t load_arguments[2] = { task, message };
-        toolkit_state_call("Vehicle_LoadState", 2, load_arguments);
-        restored++;
-        heap_free(primary);
-        heap_free(secondary);
-        heap_free(message);
-    }
-    return restored;
+    if (snapshot->vehicle_count > 0)
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: %d vehicle state block(s) saved as read-only context; "
+                       "vehicle restore skipped to keep live vehicles consistent",
+                       snapshot->vehicle_count);
+    return 0;
 }
 
 static int toolkit_state_restore_animcams(const ToolkitStateSnapshot *snapshot)
@@ -474,6 +587,24 @@ static int toolkit_state_write_file(const ToolkitStateSnapshot *snapshot, uint32
                      snapshot->weapons[index].fire_flag, index,
                      (double)snapshot->weapons[index].fire_anim) > 0;
     }
+    if (snapshot->weapon_machine.present) {
+        ok = ok && fprintf(file,
+                           "weapon_machine.state=%d\nweapon_machine.input=%d\n"
+                           "weapon_machine.timer=%d\nweapon_machine.timer_frame=%d\n"
+                           "weapon_machine.anim_frame=%d\nweapon_machine.anim_request=%d\n",
+                           snapshot->weapon_machine.state, snapshot->weapon_machine.input,
+                           snapshot->weapon_machine.timer,
+                           snapshot->weapon_machine.timer_frame,
+                           snapshot->weapon_machine.anim_frame,
+                           snapshot->weapon_machine.anim_request) > 0;
+    }
+    ok = ok && fprintf(file, "flow_request=%d\nobjective_count=%d\n",
+                       snapshot->flow_request, snapshot->objective_count) > 0;
+    for (int index = 0; ok && index < snapshot->objective_count; index++) {
+        ok = fprintf(file, "objective.%d.complete=%d\nobjective.%d.failed=%d\n", index,
+                     snapshot->objectives[index].complete, index,
+                     snapshot->objectives[index].failed) > 0;
+    }
     ok = ok && fprintf(file, "ammo_count=%d\n", snapshot->ammo_count) > 0;
     for (int index = 0; ok && index < snapshot->ammo_count; index++) {
         ok = fprintf(file, "ammo.%d.id=%d\nammo.%d.count=%d\nammo.%d.limit=%d\n", index,
@@ -485,8 +616,9 @@ static int toolkit_state_write_file(const ToolkitStateSnapshot *snapshot, uint32
     for (int index = 0; ok && index < snapshot->vehicle_count; index++) {
         toolkit_state_hex_encode(snapshot->vehicles[index].state, TOOLKIT_STATE_VEHICLE_BYTES,
                                  hex);
-        ok = fprintf(file, "vehicle.%d.id=%d\nvehicle.%d.state=%s\n", index,
-                     snapshot->vehicles[index].task_id, index, hex) > 0;
+        ok = fprintf(file, "vehicle.%d.id=%d\nvehicle.%d.type=%d\nvehicle.%d.state=%s\n",
+                     index, snapshot->vehicles[index].task_id, index,
+                     snapshot->vehicles[index].type_id, index, hex) > 0;
     }
     ok = ok && fprintf(file, "animcam_count=%d\n", snapshot->animcam_count) > 0;
     for (int index = 0; ok && index < snapshot->animcam_count; index++) {
@@ -503,18 +635,46 @@ static int toolkit_state_write_file(const ToolkitStateSnapshot *snapshot, uint32
     ok = ok && fprintf(file, "enemy_count=%d\n", snapshot->enemy_count) > 0;
     for (int index = 0; ok && index < snapshot->enemy_count; index++) {
         const GuestHumanState *enemy = &snapshot->enemies[index].state;
+        const ToolkitStateEnemy *saved_enemy = &snapshot->enemies[index];
         ok = fprintf(file,
                      "enemy.%d.id=%d\nenemy.%d.type=%d\n"
                      "enemy.%d.x=%.6f\nenemy.%d.y=%.6f\nenemy.%d.z=%.6f\n"
                      "enemy.%d.damage=%.6f\nenemy.%d.max_damage=%.6f\n"
                      "enemy.%d.state=%d\nenemy.%d.dead=%d\n"
                      "enemy.%d.dead_state=%d\nenemy.%d.crouching=%d\n"
-                     "enemy.%d.team=%d\n",
-                     index, snapshot->enemies[index].task_id, index,
-                     snapshot->enemies[index].type_id, index, enemy->x, index, enemy->y, index,
-                     enemy->z, index, (double)enemy->damage, index,
-                     (double)enemy->max_damage, index, enemy->state, index, enemy->dead, index,
-                     enemy->dead_state, index, enemy->crouching, index, enemy->team) > 0;
+                     "enemy.%d.team=%d\nenemy.%d.yaw=%.6f\n"
+                     "enemy.%d.ammo_count=%d\nenemy.%d.weapon_count=%d\n",
+                     index, saved_enemy->task_id, index, saved_enemy->type_id, index,
+                     enemy->x, index, enemy->y, index, enemy->z, index,
+                     (double)enemy->damage, index, (double)enemy->max_damage, index,
+                     enemy->state, index, enemy->dead, index, enemy->dead_state, index,
+                     enemy->crouching, index, enemy->team, index, (double)enemy->yaw,
+                     index, saved_enemy->ammo_count, index, saved_enemy->weapon_count) > 0;
+        for (int ammo_index = 0; ok && ammo_index < saved_enemy->ammo_count; ammo_index++) {
+            ok = fprintf(file,
+                         "enemy.%d.ammo.%d.id=%d\nenemy.%d.ammo.%d.count=%d\n"
+                         "enemy.%d.ammo.%d.limit=%d\n",
+                         index, ammo_index, saved_enemy->ammo[ammo_index].id, index, ammo_index,
+                         saved_enemy->ammo[ammo_index].count, index, ammo_index,
+                         saved_enemy->ammo[ammo_index].limit) > 0;
+        }
+        for (int weapon_index = 0; ok && weapon_index < saved_enemy->weapon_count;
+             weapon_index++) {
+            const ToolkitStateEnemyWeapon *weapon = &saved_enemy->weapons[weapon_index];
+            ok = fprintf(file,
+                         "enemy.%d.weapon.%d.slot=%d\nenemy.%d.weapon.%d.id=%d\n"
+                         "enemy.%d.weapon.%d.loaded=%d\nenemy.%d.weapon.%d.ammo_type=%d\n"
+                         "enemy.%d.weapon.%d.fire_timer=%d\n"
+                         "enemy.%d.weapon.%d.burst_count=%d\n"
+                         "enemy.%d.weapon.%d.fire_flag=%d\n"
+                         "enemy.%d.weapon.%d.fire_anim=%.6f\n",
+                         index, weapon_index, weapon->slot, index, weapon_index,
+                         weapon->weapon_id, index, weapon_index, weapon->loaded, index,
+                         weapon_index, weapon->ammo_type, index, weapon_index,
+                         weapon->fire_timer, index, weapon_index, weapon->burst_count, index,
+                         weapon_index, weapon->fire_flag, index, weapon_index,
+                         (double)weapon->fire_anim) > 0;
+        }
     }
     if (fclose(file) != 0)
         ok = 0;
@@ -555,6 +715,23 @@ int toolkit_state_save_now(void)
     snapshot->player_dead = Human_IsDead((int32_t)player);
     snapshot->player_crouching = (uint32_t)Human_IsCrouching((Human *)(uintptr_t)player);
     snapshot->mission_id = Guest_MissionId();
+    snapshot->flow_request = -1;
+    uint32_t flow = toolkit_state_call("Flow_Get", 0, NULL);
+    if (flow) {
+        uint32_t flow_request = 0u;
+        if (Guest_MemoryReadU32(flow + 0x2Cu, &flow_request))
+            snapshot->flow_request = (int)flow_request;
+    }
+    snapshot->objective_count = Guest_ObjectiveCount();
+    for (int index = 0; index < snapshot->objective_count; index++) {
+        GuestObjectiveState objective;
+        if (!Guest_ObjectiveStateRead(index, &objective)) {
+            snapshot->objective_count = index;
+            break;
+        }
+        snapshot->objectives[index].complete = objective.complete;
+        snapshot->objectives[index].failed = objective.failed;
+    }
     Guest_HumanAngles(player, &snapshot->pitch, &snapshot->yaw);
     Human_GetHealth((Human *)(uintptr_t)player, &snapshot->health_damage, &snapshot->health_max);
     int32_t ammo[TOOLKIT_STATE_MAX_AMMO * 3];
@@ -585,6 +762,17 @@ int toolkit_state_save_now(void)
         weapon->burst_count = weapon_state.burst_count;
         weapon->fire_flag = weapon_state.fire_flag;
         weapon->fire_anim = weapon_state.fire_anim;
+    }
+    const HumanPlayer *player_machine = (const HumanPlayer *)(uintptr_t)player;
+    int weapon_machine_state = Human_GetWeaponState(player_machine);
+    if (weapon_machine_state >= 0) {
+        snapshot->weapon_machine.present = 1;
+        snapshot->weapon_machine.state = weapon_machine_state;
+        snapshot->weapon_machine.input = (int)Human_GetWeaponInput(player_machine);
+        snapshot->weapon_machine.timer = Human_GetWeaponTimer(player_machine);
+        snapshot->weapon_machine.timer_frame = Human_GetWeaponTimerFrame(player_machine);
+        snapshot->weapon_machine.anim_frame = Human_GetWeaponAnimFrame(player_machine);
+        snapshot->weapon_machine.anim_request = Human_GetWeaponAnimRequest(player_machine);
     }
     toolkit_state_read_cheats(snapshot);
     toolkit_state_capture_world(snapshot);
@@ -626,6 +814,23 @@ static int toolkit_state_parse_line(const char *line, ToolkitStateSnapshot *snap
         *version = (int)strtol(value, NULL, 10);
     } else if (strcmp(key, "mission_id") == 0) {
         snapshot->mission_id = (int)strtol(value, NULL, 10);
+    } else if (strcmp(key, "flow_request") == 0) {
+        snapshot->flow_request = (int)strtol(value, NULL, 10);
+    } else if (strcmp(key, "objective_count") == 0) {
+        int count = (int)strtol(value, NULL, 10);
+        if (count < 0 || count > TOOLKIT_STATE_MAX_OBJECTIVES)
+            return 0;
+        snapshot->objective_count = count;
+    } else if (strncmp(key, "objective.", 10) == 0) {
+        int index = 0;
+        char field[16];
+        if (sscanf(key + 10, "%d.%15s", &index, field) != 2 || index < 0 ||
+            index >= TOOLKIT_STATE_MAX_OBJECTIVES)
+            return 0;
+        if (strcmp(field, "complete") == 0)
+            snapshot->objectives[index].complete = (int)strtol(value, NULL, 10);
+        else if (strcmp(field, "failed") == 0)
+            snapshot->objectives[index].failed = (int)strtol(value, NULL, 10);
     } else if (strcmp(key, "x") == 0) {
         snapshot->x = strtod(value, NULL);
     } else if (strcmp(key, "y") == 0) {
@@ -683,6 +888,21 @@ static int toolkit_state_parse_line(const char *line, ToolkitStateSnapshot *snap
             snapshot->weapons[index].fire_flag = (int)strtol(value, NULL, 10);
         else if (strcmp(field, "fire_anim") == 0)
             snapshot->weapons[index].fire_anim = (float)strtod(value, NULL);
+    } else if (strncmp(key, "weapon_machine.", 15) == 0) {
+        const char *field = key + 15;
+        snapshot->weapon_machine.present = 1;
+        if (strcmp(field, "state") == 0)
+            snapshot->weapon_machine.state = (int)strtol(value, NULL, 10);
+        else if (strcmp(field, "input") == 0)
+            snapshot->weapon_machine.input = (int)strtol(value, NULL, 10);
+        else if (strcmp(field, "timer") == 0)
+            snapshot->weapon_machine.timer = (int)strtol(value, NULL, 10);
+        else if (strcmp(field, "timer_frame") == 0)
+            snapshot->weapon_machine.timer_frame = (int)strtol(value, NULL, 10);
+        else if (strcmp(field, "anim_frame") == 0)
+            snapshot->weapon_machine.anim_frame = (int)strtol(value, NULL, 10);
+        else if (strcmp(field, "anim_request") == 0)
+            snapshot->weapon_machine.anim_request = (int)strtol(value, NULL, 10);
     } else if (strcmp(key, "ammo_count") == 0) {
         int count = (int)strtol(value, NULL, 10);
         if (count < 0 || count > TOOLKIT_STATE_MAX_AMMO)
@@ -713,6 +933,8 @@ static int toolkit_state_parse_line(const char *line, ToolkitStateSnapshot *snap
             return 0;
         if (strcmp(field, "id") == 0) {
             snapshot->vehicles[index].task_id = (int)strtol(value, NULL, 10);
+        } else if (strcmp(field, "type") == 0) {
+            snapshot->vehicles[index].type_id = (int)strtol(value, NULL, 10);
         } else if (strcmp(field, "state") == 0) {
             if (!toolkit_state_hex_decode(value, snapshot->vehicles[index].state,
                                           TOOLKIT_STATE_VEHICLE_BYTES))
@@ -758,8 +980,8 @@ static int toolkit_state_parse_line(const char *line, ToolkitStateSnapshot *snap
         snapshot->enemy_count = count;
     } else if (strncmp(key, "enemy.", 6) == 0) {
         int index = 0;
-        char field[32];
-        if (sscanf(key + 6, "%d.%31s", &index, field) != 2 || index < 0 ||
+        char field[64];
+        if (sscanf(key + 6, "%d.%63s", &index, field) != 2 || index < 0 ||
             index >= TOOLKIT_STATE_MAX_ENEMIES)
             return 0;
         GuestHumanState *enemy = &snapshot->enemies[index].state;
@@ -787,6 +1009,56 @@ static int toolkit_state_parse_line(const char *line, ToolkitStateSnapshot *snap
             enemy->crouching = (int32_t)strtol(value, NULL, 10);
         else if (strcmp(field, "team") == 0)
             enemy->team = (int32_t)strtol(value, NULL, 10);
+        else if (strcmp(field, "yaw") == 0) {
+            enemy->yaw = (float)strtod(value, NULL);
+            snapshot->enemies[index].yaw_present = 1;
+        } else if (strcmp(field, "ammo_count") == 0) {
+            int count = (int)strtol(value, NULL, 10);
+            if (count < 0 || count > TOOLKIT_STATE_MAX_AMMO)
+                return 0;
+            snapshot->enemies[index].ammo_count = count;
+        } else if (strcmp(field, "weapon_count") == 0) {
+            int count = (int)strtol(value, NULL, 10);
+            if (count < 0 || count > TOOLKIT_STATE_MAX_WEAPONS)
+                return 0;
+            snapshot->enemies[index].weapon_count = count;
+        } else if (strncmp(field, "ammo.", 5) == 0) {
+            int ammo_index = 0;
+            char ammo_field[16];
+            if (sscanf(field + 5, "%d.%15s", &ammo_index, ammo_field) != 2 ||
+                ammo_index < 0 || ammo_index >= TOOLKIT_STATE_MAX_AMMO)
+                return 0;
+            if (strcmp(ammo_field, "id") == 0)
+                snapshot->enemies[index].ammo[ammo_index].id = (int)strtol(value, NULL, 10);
+            else if (strcmp(ammo_field, "count") == 0)
+                snapshot->enemies[index].ammo[ammo_index].count = (int)strtol(value, NULL, 10);
+            else if (strcmp(ammo_field, "limit") == 0)
+                snapshot->enemies[index].ammo[ammo_index].limit = (int)strtol(value, NULL, 10);
+        } else if (strncmp(field, "weapon.", 7) == 0) {
+            int weapon_index = 0;
+            char weapon_field[16];
+            if (sscanf(field + 7, "%d.%15s", &weapon_index, weapon_field) != 2 ||
+                weapon_index < 0 || weapon_index >= TOOLKIT_STATE_MAX_WEAPONS)
+                return 0;
+            ToolkitStateEnemyWeapon *weapon =
+                &snapshot->enemies[index].weapons[weapon_index];
+            if (strcmp(weapon_field, "slot") == 0)
+                weapon->slot = (int)strtol(value, NULL, 10);
+            else if (strcmp(weapon_field, "id") == 0)
+                weapon->weapon_id = (int)strtol(value, NULL, 10);
+            else if (strcmp(weapon_field, "loaded") == 0)
+                weapon->loaded = (int)strtol(value, NULL, 10);
+            else if (strcmp(weapon_field, "ammo_type") == 0)
+                weapon->ammo_type = (int)strtol(value, NULL, 10);
+            else if (strcmp(weapon_field, "fire_timer") == 0)
+                weapon->fire_timer = (int)strtol(value, NULL, 10);
+            else if (strcmp(weapon_field, "burst_count") == 0)
+                weapon->burst_count = (int)strtol(value, NULL, 10);
+            else if (strcmp(weapon_field, "fire_flag") == 0)
+                weapon->fire_flag = (int)strtol(value, NULL, 10);
+            else if (strcmp(weapon_field, "fire_anim") == 0)
+                weapon->fire_anim = (float)strtod(value, NULL);
+        }
     }
     return 1;
 }
@@ -807,6 +1079,7 @@ static void toolkit_state_finalize_restore(ToolkitStateSnapshot *snapshot, uint3
         }
         Guest_HumanSetAmmoList(player, triples, snapshot->ammo_count);
     }
+    toolkit_menu_after_state_load();
     rt_log_cat_now(RT_CAT_CORE, restored ? RT_LOG_INFO : RT_LOG_WARN,
                    "toolkit-state: loaded mission %d player %.2f %.2f %.2f pitch %.3f yaw %.3f "
                    "health %.3f/%.3f ammo %d weapons %d vehicles %d animcams %d enemies %d (%s)",
@@ -830,9 +1103,20 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
     if (player) {
         Human_SetHealth((Human *)(uintptr_t)player, snapshot->health_damage, snapshot->health_max);
         Guest_HumanSetAngles(player, snapshot->pitch, snapshot->yaw);
-        restored = Guest_HumanSetPosition(player, snapshot->x * 4096.0, snapshot->y * 4096.0,
-                                          snapshot->z * 4096.0);
+        restored = Guest_HumanSetPosition(player, snapshot->x * IGI_WORLD_METRES, snapshot->y * IGI_WORLD_METRES,
+                                          snapshot->z * IGI_WORLD_METRES);
+        if (restored)
+            Guest_HumanSetAlive(player);
     }
+    if (snapshot->objective_count > 0)
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: %d mission objective state(s) captured in the save as "
+                       "context (the mission script recomputes completion each frame)",
+                       snapshot->objective_count);
+    if (snapshot->flow_request >= 0)
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: saved flow request %d (context only)",
+                       snapshot->flow_request);
     int vehicles = toolkit_state_restore_vehicles(snapshot);
     int animcams = toolkit_state_restore_animcams(snapshot);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
@@ -867,7 +1151,45 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
         }
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-state: restored %d weapon(s)", weapons);
+    if (player && snapshot->weapon_machine.present) {
+        HumanPlayer *player_machine = (HumanPlayer *)(uintptr_t)player;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: weapon state machine before state %d input 0x%X "
+                       "timer %d/%d anim %d/%d",
+                       Human_GetWeaponState(player_machine),
+                       (unsigned)Human_GetWeaponInput(player_machine),
+                       Human_GetWeaponTimer(player_machine),
+                       Human_GetWeaponTimerFrame(player_machine),
+                       Human_GetWeaponAnimFrame(player_machine),
+                       Human_GetWeaponAnimRequest(player_machine));
+        Human_SetWeaponInput(player_machine, (uint32_t)snapshot->weapon_machine.input);
+        Human_SetWeaponTimer(player_machine,
+                             snapshot->weapon_machine.timer < 0 ? 0 : snapshot->weapon_machine.timer);
+        Human_SetWeaponTimerFrame(
+            player_machine,
+            snapshot->weapon_machine.timer_frame < 0 ? 0 : snapshot->weapon_machine.timer_frame);
+        Human_SetWeaponAnimFrame(
+            player_machine,
+            snapshot->weapon_machine.anim_frame < 0 ? 0 : snapshot->weapon_machine.anim_frame);
+        Human_SetWeaponAnimRequest(
+            player_machine,
+            snapshot->weapon_machine.anim_request < 0 ? 0
+                                                       : snapshot->weapon_machine.anim_request);
+        Human_SetWeaponState(player_machine, snapshot->weapon_machine.state);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: weapon state machine after state %d input 0x%X "
+                       "timer %d/%d anim %d/%d",
+                       Human_GetWeaponState(player_machine),
+                       (unsigned)Human_GetWeaponInput(player_machine),
+                       Human_GetWeaponTimer(player_machine),
+                       Human_GetWeaponTimerFrame(player_machine),
+                       Human_GetWeaponAnimFrame(player_machine),
+                       Human_GetWeaponAnimRequest(player_machine));
+    }
     int enemies = 0;
+    int enemy_yaws = 0;
+    int enemy_ammo_pools = 0;
+    int enemy_weapons = 0;
     if (snapshot->enemy_count > 0) {
         int human_type = toolkit_state_task_type("Human");
         int player_type = toolkit_state_task_type("HumanPlayer");
@@ -891,13 +1213,120 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
             }
             if (player && task == player)
                 continue;
-            if (Guest_HumanStateWrite(task, &snapshot->enemies[index].state))
+            const ToolkitStateEnemy *saved_enemy = &snapshot->enemies[index];
+            GuestHumanState before;
+            int have_before = Guest_HumanStateRead(task, &before);
+            if (have_before)
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                               "toolkit-state: enemy[%d] task %d before pos %.2f %.2f %.2f "
+                               "health %.3f/%.3f state %d dead %d crouch %d yaw %.3f",
+                               index, saved_enemy->task_id, before.x, before.y, before.z,
+                               (double)before.damage, (double)before.max_damage, before.state,
+                               before.dead, before.crouching, (double)before.yaw);
+            if (have_before && before.dead && !saved_enemy->state.dead) {
+                /* The enemy was killed after the save: never resurrect it by
+                 * writing the saved alive state over the live dead task. */
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                               "toolkit-state: enemy[%d] task %d is dead in the live world and "
+                               "alive in the save; kept dead",
+                               index, saved_enemy->task_id);
+                continue;
+            }
+            GuestHumanState restored_state = saved_enemy->state;
+            uint32_t state_enter = 0u;
+            if (have_before) {
+                state_enter = Guest_HumanStatePrepare(task, restored_state.state);
+                if (!state_enter) {
+                    /* No state-table handler: keep the live animation/AI
+                     * state machine fields rather than forcing a state whose
+                     * enter animation was never set up (Anim_Play SIGSEGV). */
+                    restored_state.state = before.state;
+                    restored_state.dead_state = before.dead_state;
+                    restored_state.crouching = before.crouching;
+                }
+            }
+            if (Guest_HumanStateWrite(task, &restored_state)) {
                 enemies++;
+                if (state_enter) {
+                    uint32_t enter_arguments[2] = { task + 0x2ecu, task };
+                    toolkit_state_call_address(state_enter, 2, enter_arguments);
+                }
+                if (saved_enemy->yaw_present) {
+                    uint32_t yaw_bits = 0;
+                    memcpy(&yaw_bits, &saved_enemy->state.yaw, sizeof(yaw_bits));
+                    uint32_t yaw_arguments[2] = { task, yaw_bits };
+                    toolkit_state_call("Human_SetYaw", 2, yaw_arguments);
+                    enemy_yaws++;
+                }
+                if (saved_enemy->ammo_count > 0) {
+                    int32_t enemy_ammo[TOOLKIT_STATE_MAX_AMMO * 3];
+                    for (int ammo_index = 0; ammo_index < saved_enemy->ammo_count; ammo_index++) {
+                        enemy_ammo[ammo_index * 3] = saved_enemy->ammo[ammo_index].id;
+                        enemy_ammo[ammo_index * 3 + 1] = saved_enemy->ammo[ammo_index].count;
+                        enemy_ammo[ammo_index * 3 + 2] = saved_enemy->ammo[ammo_index].limit;
+                    }
+                    if (Guest_HumanSetAmmoList(task, enemy_ammo, saved_enemy->ammo_count))
+                        enemy_ammo_pools++;
+                }
+                for (int weapon_index = 0; weapon_index < saved_enemy->weapon_count;
+                     weapon_index++) {
+                    const ToolkitStateEnemyWeapon *saved_weapon =
+                        &saved_enemy->weapons[weapon_index];
+                    GuestWeaponState current_weapon;
+                    if (!Guest_HumanWeaponStateRead(task, saved_weapon->slot, &current_weapon) ||
+                        current_weapon.weapon_id != saved_weapon->weapon_id)
+                        continue;
+                    /* Magazine count only: the live weapon animation/timer/burst
+                     * fields belong to the live AI state machine and forcing
+                     * the saved ones can leave the next gun tick inconsistent. */
+                    current_weapon.loaded = saved_weapon->loaded;
+                    if (Guest_HumanWeaponStateWrite(task, saved_weapon->slot, &current_weapon))
+                        enemy_weapons++;
+                }
+            }
+            GuestHumanState after;
+            if (have_before && Guest_HumanStateRead(task, &after))
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                               "toolkit-state: enemy[%d] task %d after pos %.2f %.2f %.2f "
+                               "health %.3f/%.3f state %d dead %d crouch %d yaw %.3f",
+                               index, saved_enemy->task_id, after.x, after.y, after.z,
+                               (double)after.damage, (double)after.max_damage, after.state,
+                               after.dead, after.crouching, (double)after.yaw);
         }
     }
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-state: restored %d enemy task(s)", enemies);
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-state: restored %d enemy task(s), %d enemy facing(s), %d enemy ammo "
+                   "pool(s), %d enemy weapon(s)",
+                   enemies, enemy_yaws, enemy_ammo_pools, enemy_weapons);
     toolkit_state_finalize_restore(snapshot, player, restored);
     free(snapshot);
+}
+
+static int toolkit_state_finish_restart_load(void)
+{
+    if (!toolkit_state_restart_pending)
+        return 0;
+    if (rt_loading_screen_serial() == toolkit_state_restart_serial)
+        return 0;
+    ToolkitStateSnapshot *snapshot = toolkit_state_restart_snapshot;
+    toolkit_state_restart_snapshot = NULL;
+    toolkit_state_restart_pending = 0;
+    if (!snapshot)
+        return 0;
+    if (snapshot->mission_id > 0 && snapshot->mission_id != Guest_MissionId()) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-state: restarted mission %d does not match saved mission %d",
+                       Guest_MissionId(), snapshot->mission_id);
+        toolkit_status_message("State load failed: different level");
+        free(snapshot);
+        return 1;
+    }
+    uint32_t player = toolkit_state_player();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-state: level restarted; applying the saved mission %d state",
+                   snapshot->mission_id);
+    toolkit_state_apply_snapshot(snapshot, player);
+    return 1;
 }
 
 int toolkit_state_load_now(void)
@@ -906,6 +1335,11 @@ int toolkit_state_load_now(void)
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                        "toolkit-state: load ignored (enable [toolkit] state)");
         return 0;
+    }
+    if (toolkit_state_restart_pending) {
+        if (rt_loading_screen_serial() == toolkit_state_restart_serial)
+            return 0;
+        return toolkit_state_finish_restart_load();
     }
     const char *path = toolkit_state_path();
     FILE *file = fopen(path, "r");
@@ -923,6 +1357,8 @@ int toolkit_state_load_now(void)
     }
     snapshot->slow_percent = 100;
     snapshot->health_max = 1.0f;
+    for (int index = 0; index < TOOLKIT_STATE_MAX_VEHICLES; index++)
+        snapshot->vehicles[index].type_id = -1;
     int has_magic = 0, version = 0, valid = 1;
     char line[4096];
     while (fgets(line, sizeof(line), file)) {
@@ -933,7 +1369,7 @@ int toolkit_state_load_now(void)
     }
     fclose(file);
     if (!valid || !has_magic ||
-        (version != TOOLKIT_STATE_VERSION && version != TOOLKIT_STATE_READABLE_VERSION)) {
+        version < TOOLKIT_STATE_READABLE_VERSION || version > TOOLKIT_STATE_VERSION) {
         free(snapshot);
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-state: %s is not a valid save file",
                        path);
@@ -954,6 +1390,32 @@ int toolkit_state_load_now(void)
         free(snapshot);
         return 0;
     }
+    int force_restart = toolkit_state_force_restart;
+    toolkit_state_force_restart = 0;
+    if (force_restart || !player || Human_IsDead((int32_t)player)) {
+        unsigned serial = rt_loading_screen_serial();
+        if (toolkit_console_request_restart() != 0) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                           "toolkit-state: player is dead and the level restart could not be "
+                           "requested; save not applied");
+            toolkit_status_message("State load failed: restart unavailable");
+            free(snapshot);
+            return 0;
+        }
+        toolkit_state_restart_snapshot = snapshot;
+        toolkit_state_restart_serial = serial;
+        toolkit_state_restart_pending = 1;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       force_restart
+                           ? "toolkit-state: Load Game restarting mission %d before applying "
+                             "the saved state"
+                           : "toolkit-state: player is dead; restarting mission %d before "
+                             "applying the saved state",
+                       snapshot->mission_id);
+        toolkit_status_message(force_restart ? "Load Game: restarting level"
+                                             : "State load: restarting level");
+        return 1;
+    }
     toolkit_state_apply_snapshot(snapshot, player);
     return 1;
 }
@@ -972,5 +1434,7 @@ int toolkit_state_tick(void)
         toolkit_state_load_now();
         return 1;
     }
+    if (toolkit_state_restart_pending)
+        return toolkit_state_finish_restart_load();
     return 0;
 }

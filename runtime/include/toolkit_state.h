@@ -5,11 +5,11 @@
  * cheats, and restores them through the recovered natives (the teleport branch
  * in Human_SendPosition owns the position write).  Health, ammo/magazine and
  * the weapon-slot task graph have no recovered setters today, so they are
- * named as unsupported in the Experimental menu and the save file carries only
+ * named as unsupported in the Save Game menu and the save file carries only
  * what can be restored.
  *
  * The feature is off by default ([toolkit] state = false); the F5 (save) and
- * F6 (load) keys and the Experimental page rows only act when it is enabled.
+ * F6 (load) keys and the Save Game page rows only act when it is enabled.
  */
 #ifndef IGI_TOOLKIT_STATE_H
 #define IGI_TOOLKIT_STATE_H
@@ -33,6 +33,9 @@ const char *toolkit_state_path(void);
 /* Record a save/load request; the frame boundary (toolkit_state_tick) runs it. */
 void toolkit_state_request_save(void);
 void toolkit_state_request_load(void);
+/* Always restart the current mission, wait for the loading screen, then load
+ * the saved state (the root Load Game row). */
+void toolkit_state_request_restart_load(void);
 int toolkit_state_save_requested(void);
 int toolkit_state_load_requested(void);
 

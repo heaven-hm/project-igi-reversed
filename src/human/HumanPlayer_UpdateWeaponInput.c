@@ -23,14 +23,19 @@ void HumanPlayer_UpdateWeaponInput(HumanPlayerSM * humanPlayerStateMachine, Huma
   uint32_t uintValue1;
   uint32_t uintValue2;
 
-  /* Reversed Mods: Add Weapon.  An armed grant creates the weapon through the
-   * recovered Gun_New path and equips it in the player's first weapon slot. */
+  /* Reversed Mods: Add Weapon.  Go through the recovered WeaponGunPickup path
+   * so the gun has the same model/material setup as a real pickup, then queue
+   * the normal weapon-switch state instead of replacing slot 0 mid-update. */
   {
     int weapon_id = 0, weapon_amount = 0;
     if (igi_weapon_take(&weapon_id, &weapon_amount) && WeaponType_Find(weapon_id) != 0) {
-      uint32_t gun_arguments[5] = { (uint32_t)human, 0u, (uint32_t)weapon_id,
-                                    (uint32_t)weapon_amount, 1u };
-      uint32_t weapon = igi_call_guest(0x00477C50u, 5u, gun_arguments);
+      uint32_t pickup_message = scratch_alloc(8u, 4u);
+      *((uint32_t *)igi_ptr((uintptr_t)pickup_message)) = (uint32_t)weapon_id;
+      *((uint32_t *)igi_ptr((uintptr_t)(pickup_message + 4u))) = (uint32_t)weapon_amount;
+      uint32_t pickup_arguments[2] = { (uint32_t)human, pickup_message };
+      igi_call_guest(0x0045FFC0u, 2u, pickup_arguments);
+      uint32_t find_arguments[2] = { (uint32_t)human, (uint32_t)weapon_id };
+      uint32_t weapon = igi_call_guest(0x00413CC0u, 2u, find_arguments);
       int loaded = 0, reserve = 0;
       if (weapon != 0) {
         uint32_t ammo_type = *((uint32_t *)igi_ptr((uintptr_t)(weapon + 300)));
@@ -49,8 +54,7 @@ void HumanPlayer_UpdateWeaponInput(HumanPlayerSM * humanPlayerStateMachine, Huma
           uint32_t ammo_arguments[3] = { ammo_list, ammo_type, (uint32_t)weapon_amount };
           igi_call_guest(0x0047CE00u, 3u, ammo_arguments);
         }
-        uint32_t slot_arguments[3] = { (uint32_t)(human + 0x4c4), 0u, weapon };
-        igi_call_guest(0x004F2070u, 3u, slot_arguments);
+        *((int32_t *)igi_ptr((uintptr_t)(human + 0xd4c))) = weapon_id;
         loaded = (int)*((uint32_t *)igi_ptr((uintptr_t)(weapon + 0x144)));
         reserve = 0;
         ammo_count = *((uint32_t *)igi_ptr((uintptr_t)ammo_list));

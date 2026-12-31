@@ -332565,6 +332565,124 @@
     "accepted": true
    },
    "status": "VERIFIED"
+  },
+  {
+   "symbol": "VirModel_GetRadius",
+   "address": "0x004D0950",
+   "module": "virmodel",
+   "source": "src/virmodel/VirModel_GetRadius.c",
+   "signature": "long double VirModel_GetRadius(int32_t * virtualMachine)",
+   "return_type": "long double",
+   "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+   "test_nodes": [
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_owner_returns_the_unit_radius",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_virtual_machine_returns_the_unit_radius",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0"
+   ],
+   "test_files": [
+    "tests/native/test_VirModel_GetRadius.py"
+   ],
+   "test_kinds": {
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_owner_returns_the_unit_radius": "handwritten",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_null_virtual_machine_returns_the_unit_radius": "handwritten",
+    "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0": "handwritten"
+   },
+   "fixture_markers": {
+    "mem": [
+     "tests/native/test_VirModel_GetRadius.py"
+    ],
+    "direct_check": [
+     "tests/native/test_VirModel_GetRadius.py"
+    ]
+   },
+   "ledger": {
+    "status": "oracle_verified",
+    "counts": {
+     "diff_identical": 3,
+     "diff_different": 0,
+     "diff_fault": 0,
+     "src_identical": 0,
+     "src_different": 0,
+     "src_fault": 0,
+     "oracle_ok": 3,
+     "oracle_unsupported": 0,
+     "oracle_fault": 0
+    },
+    "detail": "",
+    "verified_cases": 3
+   },
+   "observable_comparison": {
+    "return_eax_vs_retail": true,
+    "memory_vs_retail": true,
+    "faked_calls_vs_retail": true,
+    "callee_saved_stack_x87top_c11_vs_recompiled": true,
+    "x87_return_value": false,
+    "edx_high_return": true,
+    "eflags": false
+   },
+   "oracle_blocked_cases": 0,
+   "automated_checks": [
+    {
+     "check": "symbol_address",
+     "ok": true,
+     "detail": "symbols.tsv 004D0950: VirModel_GetRadius"
+    },
+    {
+     "check": "source_provenance",
+     "ok": true,
+     "detail": "src/virmodel/VirModel_GetRadius.c: address/name header"
+    },
+    {
+     "check": "test_nodes_exist",
+     "ok": true,
+     "detail": "3 nodes in 1 files (1 existing)"
+    },
+    {
+     "check": "c11_executed",
+     "ok": true,
+     "detail": "src cases: 3"
+    },
+    {
+     "check": "retail_oracle_executed",
+     "ok": true,
+     "detail": "oracle_ok: 3"
+    },
+    {
+     "check": "ledger_status_matches",
+     "ok": true,
+     "detail": "ledger status: oracle_verified"
+    },
+    {
+     "check": "not_faked_in_own_test",
+     "ok": true,
+     "detail": "function under test must not be a fake"
+    }
+   ],
+   "reasons": [],
+   "manual_review": {
+    "reviewer": "Particle-1 (AI agent, Capy)",
+    "review_commit": "8eefb3c0c55191bf06bfde30fc8aee93737aadd2",
+    "reviewed_at": "2026-12-30",
+    "test_node": "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "004d0950 mov eax, dword ptr [esp + 4]; 004d0954 test eax, eax; 004d0956 je 0x4d0968; 004d0958 mov eax, dword ptr [eax]; 004d095a test eax, eax; 004d095c je 0x4d0968; 004d095e mov eax, dword ptr [eax + 0xc]; 004d0961 mov ecx, dword ptr [eax + 0xc]; 004d0964 fld dword ptr [ecx + 0x78]; 004d0967 ret; 004d0968 fld dword ptr [0x5333e0]; 004d096e ret",
+    "fixture_provenance": "tests/native/test_VirModel_GetRadius.py seeds a four-level chain (virtualMachine 0x00B36000 -> owner -> virmodel -> mesh, float radius at mesh+0x78), plus the two null paths (virtualMachine 0 and owner 0) that load the constant at 0x005333E0.",
+    "observables": [
+     "x87 ST(0) vs retail (double bits)",
+     "fcw vs retail"
+    ],
+    "side_effects": [
+     "reads the model chain; no writes"
+    ],
+    "test_result": "3 cases pass against the US retail Unicorn oracle at this head",
+    "limitations": [
+     "the radius is returned in x87 ST(0); the comparison reads ST(0) from both sides (the difftest CALL_SRC reply and the Unicorn fstp capture), eax is not the return of this function"
+    ],
+    "notes": "ST(0) return model: the bridge pushes a long-double-returning body's value on the guest x87 stack (fpush) instead of eax and masks the eax comparison to zero; the difftest reply reports st0 as double bits and the oracle captures ST(0) with an fstp qword stub.",
+    "accepted": true
+   },
+   "status": "VERIFIED"
   }
  ],
  "harness": [
@@ -334845,8 +334963,8 @@
  },
  "headline": {
   "ENTRY_POINT_BLOCKED": 1,
-  "VERIFIED_total": 1247,
-  "VERIFIED_oracle_bucket": 1247,
+  "VERIFIED_total": 1248,
+  "VERIFIED_oracle_bucket": 1248,
   "VERIFIED_fault_bucket": 0,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE_total": 1458,
@@ -334854,7 +334972,7 @@
   "INSUFFICIENT_EVIDENCE_harness_bucket": 67,
   "BLOCKED": 186,
   "NOT_REVIEWED": 0,
-  "total_records": 2892
+  "total_records": 2893
  },
  "retail_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
  "review_base_commit": "9ac71a599",
@@ -334868,7 +334986,7 @@
   "oracle_verified": 1441
  },
  "summary": {
-  "VERIFIED": 1247,
+  "VERIFIED": 1248,
   "REVIEW_FAILED": 0,
   "INSUFFICIENT_EVIDENCE": 1391,
   "BLOCKED": 0,

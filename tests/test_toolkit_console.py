@@ -96,6 +96,7 @@ void toolkit_status_message(const char *text)
 
 static int menu_fps_limit;
 static int menu_overlay_active;
+static int menu_overlay_mode = -1;
 
 void toolkit_menu_set_fps_limit(int fps)
 {
@@ -110,6 +111,11 @@ int toolkit_menu_overlay_active(void)
 void toolkit_menu_overlay_toggle(void)
 {
     menu_overlay_active = !menu_overlay_active;
+}
+
+void toolkit_menu_set_overlay_mode(int mode)
+{
+    menu_overlay_mode = mode ? 1 : 0;
 }
 
 static uint32_t console_scratch_next = 0x00400000u;
@@ -131,6 +137,22 @@ uint32_t src_symbol_address(const char *name)
         return 0x004AF810u;
     if (name && strcmp(name, "Error_Show") == 0)
         return 0x004AF7B0u;
+    if (name && strcmp(name, "Mission_Find") == 0)
+        return 0x00485170u;
+    if (name && strcmp(name, "Game_ParseLevelArg") == 0)
+        return 0x00415B10u;
+    if (name && strcmp(name, "Flow_SetRequest") == 0)
+        return 0x004028A0u;
+    if (name && strcmp(name, "Game_Get") == 0)
+        return 0x00416D40u;
+    if (name && strcmp(name, "Task_Delete") == 0)
+        return 0x004015F0u;
+    if (name && strcmp(name, "Flow_Get") == 0)
+        return 0x00402880u;
+    if (name && strcmp(name, "Level_Get") == 0)
+        return 0x004F17C0u;
+    if (name && strcmp(name, "Game_GetPlayer") == 0)
+        return 0x00416A70u;
     return 0;
 }
 
@@ -146,14 +168,40 @@ Ctx *rt_current_ctx(void)
     return &fake_context;
 }
 
-uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count, const uint32_t *arguments)
+#define HARNESS_FLOW_ADDRESS 0x00500000u
+
+uint32_t guest_call(Ctx *context, uint32_t function_address, int argument_count,
+                    const uint32_t *arguments)
 {
     (void)context;
     last_call_address = function_address;
     last_call_argument_count = argument_count;
     for (int index = 0; index < argument_count && index < TOOLKIT_CONSOLE_MAX_ARGS; index++)
         last_call_arguments[index] = arguments[index];
+    if (function_address == 0x00485170u)   /* Mission_Find */
+        return argument_count == 1 && arguments[0] >= 1u && arguments[0] <= 14u ? 0x00100000u
+                                                                                 : 0u;
+    if (function_address == 0x00415B10u) { /* Game_ParseLevelArg */
+        int mission = atoi((const char *)(g_mem + arguments[0]));
+        *(int32_t *)(g_mem + 0x00539560u) = mission;
+        return (uint32_t)mission;
+    }
+    if (function_address == 0x004028A0u) { /* Flow_SetRequest */
+        *(uint32_t *)(g_mem + HARNESS_FLOW_ADDRESS + 0x2cu) = arguments[0];
+        return 0u;
+    }
+    if (function_address == 0x00402880u)   /* Flow_Get */
+        return HARNESS_FLOW_ADDRESS;
+    if (function_address == 0x00416D40u)   /* Game_Get: no level in the harness */
+        return 0u;
     return 0x1234u;
+}
+
+static unsigned fake_loading_serial;
+
+unsigned rt_loading_screen_serial(void)
+{
+    return fake_loading_serial;
 }
 
 void AmmoList_Add(void *ammo_list, int weapon_id, int amount)
@@ -339,10 +387,61 @@ int main(int argc, char **argv)
           "debug off turns the overlay off");
     check_has("debug off", "debug off logs the overlay state");
     check(toolkit_console_execute("debug") == -1, "debug needs on or off");
+    check(toolkit_console_execute("overlay status") == 0 && menu_overlay_mode == 1,
+          "overlay status selects the status style");
+    check_has("overlay status", "overlay status logs the style");
+    check(toolkit_console_execute("overlay dialogue") == 0 && menu_overlay_mode == 0,
+          "overlay dialogue selects the dialogue style");
+    check(toolkit_console_execute("overlay") == -1, "overlay needs a style");
+    check(toolkit_console_execute("overlay green") == -1, "overlay rejects unknown styles");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");
     check(toolkit_console_execute("") == 0, "empty line is ignored");
+
+    /* 5d. level console commands run through the game's own flow. */
+    toolkit_console_reset();
+    g_rt_config.toolkit_enabled = 1;
+    g_rt_config.toolkit_console = 1;
+    *(int32_t *)(g_mem + 0x00539560u) = 4;
+    reset_output();
+    check(toolkit_console_execute("level start 3") == 0, "level start 3 succeeds");
+    check_has("level start 3 requested (mission 4 -> 3)", "level start logs the mission change");
+    check(last_call_address == 0x004028A0u && last_call_arguments[0] == 4u,
+          "level start requests the flow new-game path");
+    check(toolkit_console_execute("level 5") == 0, "level X alias succeeds");
+    check(last_call_address == 0x004028A0u && last_call_arguments[0] == 4u,
+          "level X alias requests the flow new-game path");
+    check(toolkit_console_execute("level start 99") == -1, "unknown mission is refused");
+    check_has("level 99 does not exist", "unknown mission is reported");
+    check(toolkit_console_execute("level") == -1, "level without arguments fails");
+    check_has("level needs", "level usage is reported");
+    check(toolkit_console_execute("restart") == 0, "restart succeeds");
+    check(last_call_address == 0x004028A0u && last_call_arguments[0] == 5u,
+          "restart requests the flow restart path");
+    check_has("restart requested (mission 5)", "restart logs the mission");
+    check(toolkit_console_execute("level restart") == 0, "level restart alias succeeds");
+    check(last_call_address == 0x004028A0u && last_call_arguments[0] == 5u,
+          "level restart requests the flow restart path");
+    check(toolkit_console_execute("exit") == 0, "exit succeeds");
+    check(last_call_address == 0x004028A0u && last_call_arguments[0] == 6u,
+          "exit requests the flow level-exit path");
+    check(toolkit_console_execute("level exit") == 0, "level exit alias succeeds");
+    reset_output();
+    check(toolkit_console_execute("level start 3") == 0, "level start arms the load report");
+    toolkit_console_level_tick();
+    check(!strstr(console_output, "level loaded"), "an unfinished load holds the report");
+    fake_loading_serial++;
+    toolkit_console_level_tick();
+    check_has("level loaded (mission 3, target 3)", "the tick reports the loaded mission");
+    reset_output();
+    check(toolkit_console_execute("exit") == 0, "exit arms the exit report");
+    toolkit_console_level_tick();
+    check(!strstr(console_output, "level exit complete"),
+          "pending flow request holds the exit report");
+    *(uint32_t *)(g_mem + HARNESS_FLOW_ADDRESS + 0x2cu) = 0u;
+    toolkit_console_level_tick();
+    check_has("level exit complete", "the tick reports the completed exit");
 
     /* 6. help lists the commands. */
     reset_output();
@@ -352,6 +451,9 @@ int main(int argc, char **argv)
     check_has("anaconda on|off", "help mentions anaconda");
     check_has("fps 30|60|120|240", "help mentions fps");
     check_has("debug on|off", "help mentions debug");
+    check_has("level start <n>", "help mentions level start");
+    check_has("restart", "help mentions restart");
+    check_has("overlay status|dialogue", "help mentions the overlay style command");
 
     /* 7. File execution: comments, blanks, a good command and a failing one. */
     toolkit_console_reset();

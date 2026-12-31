@@ -84,5 +84,11 @@ int toolkit_console_submit_line(const char *line);
 /* The last line the console reported (without the "toolkit-console: " prefix),
  * for showing the result as an in-game status message. */
 const char *toolkit_console_last_note(void);
+/* Request the current mission restart through Flow_SetRequest(5); returns 0
+ * when the flow request was issued and -1 when the native is unavailable. */
+int toolkit_console_request_restart(void);
+/* Frame-boundary tick: reports a console-requested level start, restart or
+ * level exit once the game's flow has finished bringing the new level up. */
+void toolkit_console_level_tick(void);
 
 #endif

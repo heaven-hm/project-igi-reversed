@@ -26,6 +26,7 @@ RuntimeConfig g_rt_config = {
     .guest_calls_file = "",
     .exclude_filter = "",
     .toolkit_enabled = 0,
+    .toolkit_windowed = 0,
     .toolkit_overlay = 0,
     .toolkit_overlay_key = "",
     .toolkit_menu_key = "",
@@ -352,6 +353,15 @@ static int apply_key(const char *section, const char *key, const char *val, int 
             g_rt_config.toolkit_enabled = b;
             return 0;
         }
+        if (ieq(key, "windowed") || ieq(key, "window")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.toolkit_windowed = b;
+            return 0;
+        }
         if (ieq(key, "overlay") || ieq(key, "debug_overlay")) {
             if (!parse_bool(val, &b)) {
                 snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
@@ -594,6 +604,7 @@ static void apply_env(void)
     if (v && *v)
         snprintf(g_rt_config.guest_calls_file, sizeof(g_rt_config.guest_calls_file), "%s", v);
     apply_env_bool("IGI_TOOLKIT", &g_rt_config.toolkit_enabled);
+    apply_env_bool("IGI_WINDOWED", &g_rt_config.toolkit_windowed);
     apply_env_bool("IGI_TOOLKIT_OVERLAY", &g_rt_config.toolkit_overlay);
     v = getenv("IGI_TOOLKIT_OVERLAY_KEY");
     if (v && *v)

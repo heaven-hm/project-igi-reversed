@@ -263,7 +263,7 @@ Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
 - FPS Limit
 - Debug Overlay (text-only / green box)
 - Console
-- Experimental Save/Load (F5/F6)
+- Save Game (F5/F6)
 
 | Key | Action                   |
 |:--- |:------------------------ |

@@ -38,8 +38,8 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1247 |
-| - oracle bucket | 1247 |
+| VERIFIED (total) | 1248 |
+| - oracle bucket | 1248 |
 | - fault bucket | 0 |
 | INSUFFICIENT_EVIDENCE (total) | 1458 |
 | - oracle bucket | 1391 |
@@ -52,7 +52,7 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1247 |
+| VERIFIED | 1248 |
 | REVIEW_FAILED | 0 |
 | INSUFFICIENT_EVIDENCE | 1391 |
 | BLOCKED | 0 |
@@ -15040,6 +15040,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: The dispatched handlers are real guest code seeded by the fixture (AppContext_SetActive at slot 4, AppContext_SetActiveCallback at slot 1); their own bodies are covered by their dedicated tests, not by this fixture.
 - Notes: The body replaces both decompiler CodePointer handler calls with igi_guest_code_pointer() + igi_call_guest(), and reads and writes guest memory through igi_ptr(); the state-handler slots are table+0x10 (state 4, switch) and table+4 (state 1, idle), as retail loads them.
 
+### `VirModel_GetRadius` @ `0x004D0950`
+
+- Source: `src/virmodel/VirModel_GetRadius.c`
+- Test: `tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0`
+- Oracle provenance: 004d0950 mov eax, dword ptr [esp + 4]; 004d0954 test eax, eax; 004d0956 je 0x4d0968; 004d0958 mov eax, dword ptr [eax]; 004d095a test eax, eax; 004d095c je 0x4d0968; 004d095e mov eax, dword ptr [eax + 0xc]; 004d0961 mov ecx, dword ptr [eax + 0xc]; 004d0964 fld dword ptr [ecx + 0x78]; 004d0967 ret; 004d0968 fld dword ptr [0x5333e0]; 004d096e ret
+- Fixture provenance: tests/native/test_VirModel_GetRadius.py seeds a four-level chain (virtualMachine 0x00B36000 -> owner -> virmodel -> mesh, float radius at mesh+0x78), plus the two null paths (virtualMachine 0 and owner 0) that load the constant at 0x005333E0.
+- Observables compared: x87 ST(0) vs retail (double bits), fcw vs retail
+- Side effects: reads the model chain; no writes
+- Test result: 3 cases pass against the US retail Unicorn oracle at this head
+- Limitations: the radius is returned in x87 ST(0); the comparison reads ST(0) from both sides (the difftest CALL_SRC reply and the Unicorn fstp capture), eax is not the return of this function
+- Notes: ST(0) return model: the bridge pushes a long-double-returning body's value on the guest x87 stack (fpush) instead of eax and masks the eax comparison to zero; the difftest reply reports st0 as double bits and the oracle captures ST(0) with an fstp qword stub.
+
 ## Faulted functions
 
 Review status counts: {"BLOCKED": 186}
@@ -15142,7 +15154,7 @@ Review status counts: {"INSUFFICIENT_EVIDENCE": 67}
 
 ## Remaining work (prioritized)
 
-1. Manually inspect the 2639 retail-evidenced functions; only the entries
+1. Manually inspect the 2640 retail-evidenced functions; only the entries
    accepted so far are VERIFIED.
 2. Build retail-derived fixtures for the faulted functions, highest
    runtime hook count first.

@@ -68,10 +68,11 @@ void toolkit_status_message(const char *text)
     (void)text;
 }
 
-/* The Experimental page rows only record requests in this fixture. */
+/* The Save Game page rows only record requests in this fixture. */
 int toolkit_state_enabled(void) { return 1; }
 void toolkit_state_request_save(void) {}
 void toolkit_state_request_load(void) {}
+void toolkit_state_request_restart_load(void) {}
 
 /* toolkit_menu.c links the list fillers and console submit; this fixture only
  * drives the menu model, the console module has its own harness. */
@@ -184,20 +185,20 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Experimental", "Resume"
+        "Console", "Save Game", "Load Game", "Resume"
     };
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 21, "root page has twenty-one rows");
-    for (int index = 0; index < 21; index++) {
+    check(root->row_count == 22, "root page has twenty-two rows");
+    for (int index = 0; index < 22; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);
     }
     check(overlay != NULL && overlay->row_count == 5, "Debug Overlay page has five rows");
     static const char *const overlay_labels[] = {
-        "Debug Overlay", "Green Box", "Console", "Back", "Resume"
+        "Debug Overlay", "Style", "Console", "Back", "Resume"
     };
     for (int index = 0; index < 5 && overlay; index++) {
         check(index < overlay->row_count &&
@@ -212,7 +213,7 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
     ToolkitMenuScreen *experimental =
         toolkit_menu_find_screen(toolkit_menu_experimental_screen_id());
     check(experimental != NULL && experimental->row_count == 4,
-          "Experimental page has four rows");
+          "Save Game page has four rows");
     static const char *const experimental_labels[] = {
         "Save State (F5)", "Load State (F6)", "Back", "Resume"
     };
@@ -302,6 +303,10 @@ static void check_teleport(ToolkitMenuScreen *root)
     check(x == 12.5 && y == -3.0 && z == 7.25,
           "the teleport take carries the values typed into Teleport X/Y/Z");
     check(igi_teleport_take(&x, &y, &z) == 0, "the armed teleport is consumed once");
+    toolkit_menu_clear_teleport_state();
+    check(toolkit_menu_teleport_axis_entered() == 0 &&
+              click_named(root, "Teleport") == 0,
+          "clearing teleport state lets the menu prefill the loaded position again");
 }
 
 static void check_weapon(ToolkitMenuScreen *root)
@@ -319,10 +324,13 @@ static void check_weapon(ToolkitMenuScreen *root)
           "Add Weapon re-arms the grant");
     ToolkitMenuScreen *overlay_page =
         toolkit_menu_find_screen(toolkit_menu_overlay_screen_id());
-    check(click_named(overlay_page, "Green Box") == 1 && toolkit_menu_overlay_mode() == 1,
-          "Green Box row selects the green box mode");
-    check(click_named(overlay_page, "Green Box") == 1 && toolkit_menu_overlay_mode() == 0,
-          "Green Box row off returns to text-only mode");
+    check(overlay_page && overlay_page->rows[1].kind == TOOLKIT_MENU_ROW_STRIP &&
+              overlay_page->rows[1].identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE,
+          "Style row is the Status/Dialogue mode selector");
+    check(toolkit_menu_step_overlay_mode(1) == 1 && toolkit_menu_overlay_mode() == 1,
+          "Style step selects the Status mode");
+    check(toolkit_menu_step_overlay_mode(1) == 0 && toolkit_menu_overlay_mode() == 0,
+          "Style step returns to the Dialogue mode");
 }
 
 static void check_reset(ToolkitMenuScreen *root)

@@ -279,7 +279,8 @@ int Guest_HumanStateRead(uint32_t human, GuestHumanState *out)
         !Guest_MemoryReadU8(human + 0xcf5u, &dead) ||
         !Guest_MemoryReadU8(human + 0x33cu, &dead_state) ||
         !Guest_MemoryReadU8(human + 0x33du, &crouching) ||
-        !Guest_MemoryReadU32(human + 0xfcu, (uint32_t *)&team))
+        !Guest_MemoryReadU32(human + 0xfcu, (uint32_t *)&team) ||
+        !Guest_MemoryReadF32(human + 0x50cu, &out->yaw))
         return 0;
     out->state = state;
     out->dead = dead;
@@ -299,6 +300,44 @@ int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in)
            Guest_MemoryWriteU8(human + 0x33cu, (uint8_t)in->dead_state) &&
            Guest_MemoryWriteU8(human + 0x33du, (uint8_t)in->crouching) &&
            Guest_MemoryWriteU32(human + 0xfcu, (uint32_t)in->team);
+}
+
+int Guest_HumanSetAlive(uint32_t human)
+{
+    return Guest_MemoryWriteU8(human + 0xcf5u, 0u) &&
+           Guest_MemoryWriteU8(human + 0x33cu, 0u);
+}
+
+void Guest_RenderQueueReset(void)
+{
+    /* Same empty-list state Scene_DrawAll leaves behind after a frame. */
+    Guest_MemoryWriteU32(0x00684100u, 0x00684104u);
+    Guest_MemoryWriteU32(0x00684108u, 0x00684100u);
+    Guest_MemoryWriteU32(0x00684104u, 0u);
+    uint32_t count = 0u, base = 0u;
+    if (Guest_MemoryReadU32(0x00bcabe0u, &count) && count > 0u && count <= 64u &&
+        Guest_MemoryReadU32(0x00bcabe4u, &base) && base) {
+        for (uint32_t index = 0; index < count; index++)
+            Guest_MemoryWriteU32(base + index * 0xcu, 0u);
+    }
+}
+
+uint32_t Guest_HumanStatePrepare(uint32_t human, int32_t state)
+{
+    uint32_t table = 0u, enter = 0u, previous = 0u;
+    if (!human || state < 0)
+        return 0u;
+    if (!Guest_MemoryReadU32(human + 0x2f0u, &table) || !table)
+        return 0u;
+    if (!Guest_MemoryReadU32(table + (uint32_t)state * 4u, &enter) || !enter)
+        return 0u;
+    if (!Guest_MemoryReadU32(human + 0x2fcu, &previous))
+        return 0u;
+    if (!Guest_MemoryWriteU32(human + 0x2f8u, previous) ||
+        !Guest_MemoryWriteU32(human + 0x2fcu, (uint32_t)state) ||
+        !Guest_MemoryWriteU32(human + 0x300u, enter))
+        return 0u;
+    return enter;
 }
 
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out)
@@ -353,6 +392,35 @@ int Guest_MissionId(void)
 {
     return (int)globalData_00539560;
 }
+
+static uint32_t guest_objective_table(void)
+{
+    uint32_t base = 0u;
+    if (!Guest_MemoryReadU32(0x005BDC78u, &base) || base == 0u)
+        return 0u;
+    return base;
+}
+
+int Guest_ObjectiveCount(void)
+{
+    return guest_objective_table() ? GUEST_OBJECTIVE_MAX : 0;
+}
+
+int Guest_ObjectiveStateRead(int index, GuestObjectiveState *out)
+{
+    if (!out || index < 0 || index >= GUEST_OBJECTIVE_MAX)
+        return 0;
+    uint32_t base = guest_objective_table();
+    if (!base)
+        return 0;
+    uint32_t record = base + 0x70u + (uint32_t)index * 0xCCu;
+    if (!Guest_MemoryReadBytes(record, out->name, sizeof(out->name)))
+        return 0;
+    out->name[sizeof(out->name) - 1] = '\0';
+    return Guest_MemoryReadU32(record + 0xC4u, (uint32_t *)&out->complete) &&
+           Guest_MemoryReadU32(record + 0xC8u, (uint32_t *)&out->failed);
+}
+
 
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state)
 {

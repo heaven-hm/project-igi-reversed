@@ -35,14 +35,14 @@
 #define TOOLKIT_MENU_MAX_SCREENS 4
 #define TOOLKIT_MENU_SCREEN_SLOTS 4
 #endif
-#define TOOLKIT_MENU_MAX_ROWS 24
+#define TOOLKIT_MENU_MAX_ROWS 28
 #define TOOLKIT_MENU_LABEL_CHARS 48
 
 /* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
  * from this range at menu build time so they never collide with retail menu
  * screens.  The in-game screen id is the retail 900 resume target. */
-#define TOOLKIT_MENU_SCREEN_ID_MIN 2000
-#define TOOLKIT_MENU_SCREEN_ID_MAX 2040
+#define TOOLKIT_MENU_SCREEN_ID_MIN 3000
+#define TOOLKIT_MENU_SCREEN_ID_MAX 4095
 #define TOOLKIT_MENU_IN_GAME_SCREEN_ID 900
 int toolkit_menu_root_screen_id(void);
 int toolkit_menu_overlay_screen_id(void);
@@ -87,7 +87,7 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_ACTION_FPS_UP 11
 /* Toggle rows run IGI_RM_Action(TOOLKIT_MENU_ACTION_TOGGLE_BASE + toggle id). */
 #define TOOLKIT_MENU_ACTION_TOGGLE_BASE 12
-/* Experimental page: open it, and its heuristic player save / load rows. */
+/* Save Game page: open it, and its heuristic player save / load rows. */
 #define TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL (TOOLKIT_MENU_ACTION_TOGGLE_BASE + TOOLKIT_MENU_TOGGLE_COUNT)
 #define TOOLKIT_MENU_ACTION_SAVE_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 1)
 #define TOOLKIT_MENU_ACTION_LOAD_STATE (TOOLKIT_MENU_ACTION_OPEN_EXPERIMENTAL + 2)
@@ -123,6 +123,12 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_ACTION_WEATHER_DOWN (TOOLKIT_MENU_ACTION_LOAD_STATE + 1)
 #endif
 #define TOOLKIT_MENU_ACTION_WEATHER_UP (TOOLKIT_MENU_ACTION_WEATHER_DOWN + 1)
+
+/* Overlay style selector (Status / Dialogue) on the F9 page. */
+#define TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN (TOOLKIT_MENU_ACTION_WEATHER_UP + 1)
+#define TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP (TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN + 1)
+/* Root-page Load Game row: directly loads the saved state like Load State. */
+#define TOOLKIT_MENU_ACTION_LOAD_GAME (TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP + 1)
 
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25
@@ -164,7 +170,8 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_STRIP_SLOW 0
 #define TOOLKIT_MENU_STRIP_FPS 1
 #define TOOLKIT_MENU_STRIP_WEATHER 2
-#define TOOLKIT_MENU_STRIP_COUNT 3
+#define TOOLKIT_MENU_STRIP_OVERLAY_MODE 3
+#define TOOLKIT_MENU_STRIP_COUNT 4
 #define TOOLKIT_MENU_FPS_DEFAULT 30
 
 typedef enum ToolkitMenuRowKind {
@@ -267,6 +274,11 @@ int toolkit_menu_set_slow_percent(int percent);
 int toolkit_menu_step_slow_motion(int delta);
 /* Cycle the Weather strip (Off -> Rain -> Snow) one step in `direction`. */
 int toolkit_menu_step_weather(int direction);
+/* Clear the typed/armed teleport values so the menu will prefill them again. */
+void toolkit_menu_clear_teleport_state(void);
+
+/* Cycle the overlay style strip: Status (boxed) <-> Dialogue (white text). */
+int toolkit_menu_step_overlay_mode(int direction);
 /* Jump / Speed InputBox rows (TOOLKIT_MENU_INPUT_JUMP / _SPEED): set a
  * literal value or "off" to restore stock, and step the literal value. */
 int toolkit_menu_set_mod_value_text(int input_id, const char *text);
@@ -307,7 +319,11 @@ void toolkit_menu_pointer_set(int32_t x, int32_t y);
 void toolkit_menu_pointer_button_set(int down);
 void toolkit_menu_overlay_toggle(void);
 int toolkit_menu_overlay_active(void);
-/* Persistent overlay background: 0 = text only (default), 1 = green box. */
+/* Reset the player-position fields after a load/restart so the next menu open
+ * repopulates Teleport X/Y/Z and selects the weapon the player now holds. */
+void toolkit_menu_after_state_load(void);
+
+/* Overlay style: 0 = Dialogue (white text), 1 = Status (boxed status message). */
 int toolkit_menu_overlay_mode(void);
 void toolkit_menu_set_overlay_mode(int mode);
 /* Frame boundary hook (PeekMessageA): services the pending open/close request
