@@ -289,6 +289,31 @@ def test_toolkit_tasks_are_released_before_level_teardown() -> None:
     assert "toolkit_release_level_tasks" in igi
 
 
+def test_overlay_dialogue_draws_only_from_the_status_draw_pass() -> None:
+    """StatusMessageScreen_GetMessage serves the HUD draw and the task update.
+
+    The gate armed by the overlay tick must not draw through the
+    StatusMessageScreen_UpdateLine call: that runs outside the frame's draw
+    pass, so the text draw queues render nodes into the status screen scene
+    after its RenderQueue_Init, the next Frame_Reset recycles their frame-arena
+    memory, and Scene_DrawAll dispatches through the overwritten type field
+    (null primitive handler crash).  Only the call site inside
+    StatusMessageScreen_Draw may consume the pending flag and draw.
+    """
+    bridge = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
+    guard = bridge[bridge.index("static int toolkit_overlay_in_status_draw"):]
+    guard = guard[:guard.index("\n}\n")]
+    assert "context->r[4]" in guard
+    assert 'src_symbol_address("StatusMessageScreen_Draw")' in guard
+    assert 'src_symbol_address("StatusMessageScreen_DrawLine")' in guard
+    draw = bridge[bridge.index("void toolkit_overlay_draw_dialogue(void)"):]
+    draw = draw[:draw.index("\n}\n")]
+    assert "toolkit_overlay_in_status_draw(context)" in draw
+    assert draw.index("toolkit_overlay_in_status_draw(context)") < draw.index(
+        "toolkit_overlay_draw_pending = 0")
+    assert draw.index("toolkit_overlay_in_status_draw(context)") < draw.index("guest_call(")
+
+
 def test_toolkit_overlay_lives_in_the_game_menu() -> None:
     """The overlay is drawn through the game's StatusMessage HUD, not SDL."""
     renderer = (ROOT / "shim" / "src" / "render_gl.c").read_text()

@@ -2734,15 +2734,33 @@ static void toolkit_overlay_layout(uint32_t status_messages, int status_mode,
  * font4 Text objects at the boxed anchor (same x and y the boxed draw uses).
  * The active StatusMessageScreen_GetMessage native calls this gate from inside
  * the HUD draw pass, where the polygon recorder may draw; the overlay tick
- * arms the pending flag once per frame. */
+ * arms the pending flag once per frame.
+ *
+ * StatusMessageScreen_GetMessage also serves StatusMessageScreen_UpdateLine,
+ * which runs during the task update outside the frame's draw pass.  Drawing
+ * there queues render nodes into the status screen's scene after its
+ * RenderQueue_Init, so the next frame's Frame_Reset recycles their frame-arena
+ * memory before Scene_DrawAll walks the queue (their type field becomes frame
+ * data and RenderQueue_Draw dispatches through a null primitive handler).
+ * Only the call site inside StatusMessageScreen_Draw draws. */
+static int toolkit_overlay_in_status_draw(Ctx *context)
+{
+    uint32_t caller = 0u;
+    if (!context || !Guest_MemoryReadU32(context->r[4], &caller))
+        return 0;
+    uint32_t draw = src_symbol_address("StatusMessageScreen_Draw");
+    uint32_t draw_line = src_symbol_address("StatusMessageScreen_DrawLine");
+    return draw && draw_line && caller >= draw && caller < draw_line;
+}
+
 void toolkit_overlay_draw_dialogue(void)
 {
     if (!toolkit_overlay_draw_pending || toolkit_overlay_style != 0 || !toolkit_overlay_shown)
         return;
-    toolkit_overlay_draw_pending = 0;
     Ctx *context = rt_current_ctx();
-    if (!context)
+    if (!context || !toolkit_overlay_in_status_draw(context))
         return;
+    toolkit_overlay_draw_pending = 0;
     uint32_t display_get_mode = src_symbol_address("Display_GetMode");
     uint32_t draw_alt = src_symbol_address("Text_DrawAlt");
     uint32_t text_height = src_symbol_address("Text_GetHeight");
