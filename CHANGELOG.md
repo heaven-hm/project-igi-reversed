@@ -9,7 +9,36 @@ The version itself is single-sourced from [VERSION](VERSION); this file never
 restates it. Entries cite the pull request that landed the change. Verification
 claims are not made here — see the release notes and the ledgers named below.
 
-## [Unreleased] — planned as 0.4.1
+## [Unreleased] — planned as 0.5.1
+
+## [0.5.0] - 2026-12-31
+
+### Added
+
+- **Reversed Mods page on F8** in the recovered C11 natives: Health, Ammo (the
+  engine's unlimited-ammo cheat), Magz, Anaconda Ammo, Slow Motion, FPS Limit,
+  Weather (Off/Rain/Snow, converting the level's own `RainEffect`), Jump and
+  Speed (metres, stock 27 and 1.75), Teleport X/Y/Z, Weapon/Ammo Amount/Add
+  Weapon, Reset All, Debug Overlay, Console, Save Game, Load Game and Resume,
+  built through the game's own `MenuManager` model and driven by mouse and
+  keyboard.
+- **Console on `~`**: interactive prompt with history, `help` list, `level
+  start <n>`, `level restart`, `restart`, `level exit`, `status`, `reset`,
+  `overlay status|dialogue`, `warn`/`error` message boxes.
+- **Experimental save/load** (F5/F6, off unless `[toolkit] state = true`): Load
+  Game restarts the mission through the game's own restart native and then
+  applies the snapshot; enemies restore their saved AI state and the F8
+  readouts repopulate after a load.
+- **Fullscreen by default**, accepting the retail command-line tokens
+  (`igi1 level5`, `igi1 window level10`); F12 screenshots; F9 debug overlay with
+  a Style strip.
+
+### Fixed
+
+- Windows cross-build: the toolkit gates declare strong symbols on `_WIN32`
+  (MinGW cannot bind weak-undefined calls), `is_directory` uses `stat` with
+  `struct stat`, and the weapon search uses a portable case-insensitive helper
+  instead of `strcasestr`.
 
 ## [0.4.0] - 2026-12-27
 
