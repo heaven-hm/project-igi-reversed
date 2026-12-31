@@ -29,11 +29,11 @@
 
 #if defined(IGI_MODS_ADVANCED)
 /* Advanced edition: the Weapons and Player Controls pages add two screens. */
-#define TOOLKIT_MENU_MAX_SCREENS 6
-#define TOOLKIT_MENU_SCREEN_SLOTS 6
+#define TOOLKIT_MENU_MAX_SCREENS 7
+#define TOOLKIT_MENU_SCREEN_SLOTS 7
 #else
-#define TOOLKIT_MENU_MAX_SCREENS 4
-#define TOOLKIT_MENU_SCREEN_SLOTS 4
+#define TOOLKIT_MENU_MAX_SCREENS 5
+#define TOOLKIT_MENU_SCREEN_SLOTS 5
 #endif
 #define TOOLKIT_MENU_MAX_ROWS 24
 #define TOOLKIT_MENU_LABEL_CHARS 48
@@ -41,15 +41,17 @@
 /* Screen ids: the Reversed Mods pages use free MenuScreen task ids chosen
  * from this range at menu build time so they never collide with retail menu
  * screens.  The in-game screen id is the retail 900 resume target. */
-#define TOOLKIT_MENU_SCREEN_ID_MIN 2000
-#define TOOLKIT_MENU_SCREEN_ID_MAX 2040
+#define TOOLKIT_MENU_SCREEN_ID_MIN 3000
+#define TOOLKIT_MENU_SCREEN_ID_MAX 4095
 #define TOOLKIT_MENU_IN_GAME_SCREEN_ID 900
 int toolkit_menu_root_screen_id(void);
 int toolkit_menu_overlay_screen_id(void);
 int toolkit_menu_console_screen_id(void);
 int toolkit_menu_experimental_screen_id(void);
+int toolkit_menu_cheats_screen_id(void);
 void toolkit_menu_set_screen_ids(int root, int overlay, int console);
 void toolkit_menu_set_experimental_screen_id(int screen_id);
+void toolkit_menu_set_cheats_screen_id(int screen_id);
 
 #if defined(IGI_MODS_ADVANCED)
 int toolkit_menu_weapons_screen_id(void);
@@ -66,7 +68,9 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_TOGGLE_OVERLAY 4
 #define TOOLKIT_MENU_TOGGLE_OVERLAY_BOX 5
 #define TOOLKIT_MENU_TOGGLE_ANACONDA 6
-#define TOOLKIT_MENU_TOGGLE_COUNT 7
+#define TOOLKIT_MENU_TOGGLE_HARDCORE 7
+#define TOOLKIT_MENU_TOGGLE_WININPUT 8
+#define TOOLKIT_MENU_TOGGLE_COUNT 9
 
 /* Action identifiers handled by the runtime (toolkit_menu.c calls the C cheat
  * and console functions; the recovered game bodies own the behaviour). */
@@ -123,9 +127,13 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_ACTION_WEATHER_DOWN (TOOLKIT_MENU_ACTION_LOAD_STATE + 1)
 #endif
 #define TOOLKIT_MENU_ACTION_WEATHER_UP (TOOLKIT_MENU_ACTION_WEATHER_DOWN + 1)
+/* Built-in cheat page: the country strip arrows and opening the page. */
+#define TOOLKIT_MENU_ACTION_OPEN_CHEATS (TOOLKIT_MENU_ACTION_WEATHER_UP + 1)
+#define TOOLKIT_MENU_ACTION_COUNTRY_DOWN (TOOLKIT_MENU_ACTION_OPEN_CHEATS + 1)
+#define TOOLKIT_MENU_ACTION_COUNTRY_UP (TOOLKIT_MENU_ACTION_COUNTRY_DOWN + 1)
 
 /* Overlay style selector (Status / Dialogue) on the F9 page. */
-#define TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN (TOOLKIT_MENU_ACTION_WEATHER_UP + 1)
+#define TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN (TOOLKIT_MENU_ACTION_COUNTRY_UP + 1)
 #define TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP (TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN + 1)
 
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
@@ -168,8 +176,9 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_STRIP_SLOW 0
 #define TOOLKIT_MENU_STRIP_FPS 1
 #define TOOLKIT_MENU_STRIP_WEATHER 2
-#define TOOLKIT_MENU_STRIP_OVERLAY_MODE 3
-#define TOOLKIT_MENU_STRIP_COUNT 4
+#define TOOLKIT_MENU_STRIP_COUNTRY 3
+#define TOOLKIT_MENU_STRIP_OVERLAY_MODE 4
+#define TOOLKIT_MENU_STRIP_COUNT 5
 #define TOOLKIT_MENU_FPS_DEFAULT 30
 
 typedef enum ToolkitMenuRowKind {
@@ -272,6 +281,8 @@ int toolkit_menu_set_slow_percent(int percent);
 int toolkit_menu_step_slow_motion(int delta);
 /* Cycle the Weather strip (Off -> Rain -> Snow) one step in `direction`. */
 int toolkit_menu_step_weather(int direction);
+/* Cycle the Country strip (Stock -> Germany -> USA) one step in `direction`. */
+int toolkit_menu_step_country(int direction);
 /* Cycle the overlay style strip: Status (boxed) <-> Dialogue (white text). */
 int toolkit_menu_step_overlay_mode(int direction);
 /* Jump / Speed InputBox rows (TOOLKIT_MENU_INPUT_JUMP / _SPEED): set a

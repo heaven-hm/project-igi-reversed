@@ -91,6 +91,8 @@ static const struct { const char *name; uint32_t address; } symbols[] = {
     { "Task_Delete", 0x004F1100u },
     { "Flow_SetRequest", 0x004028A0u },
     { "Human_SetYaw", 0x00463220u },
+    { "Vehicle_GetSaveEvent", 0x004F4120u },
+    { "Vehicle_GetLoadEvent", 0x004F4130u },
 };
 
 uint32_t src_symbol_address(const char *name)
@@ -139,6 +141,26 @@ void heap_free(uint32_t pointer)
     (void)pointer;
 }
 
+int Guest_MemoryAvailable(void)
+{
+    return 1;
+}
+
+int Guest_MemoryReadString(uint32_t address, char *out, size_t size)
+{
+    if (!out || size == 0u || address >= g_guest_mem_size)
+        return 0;
+    size_t used = 0;
+    while (used + 1u < size && address + used < g_guest_mem_size) {
+        out[used] = (char)g_mem[address + used];
+        if (out[used] == '\0')
+            break;
+        used++;
+    }
+    out[used] = '\0';
+    return 1;
+}
+
 int Guest_MemoryReadBytes(uint32_t address, void *out, uint32_t length)
 {
     if (!out || address + length > g_guest_mem_size)
@@ -155,9 +177,19 @@ int Guest_MemoryWriteBytes(uint32_t address, const void *in, uint32_t length)
     return 1;
 }
 
+int Guest_MemoryReadU16(uint32_t address, uint16_t *out)
+{
+    return Guest_MemoryReadBytes(address, out, 2u);
+}
+
 int Guest_MemoryReadU32(uint32_t address, uint32_t *out)
 {
     return Guest_MemoryReadBytes(address, out, 4u);
+}
+
+int Guest_MemoryReadF64(uint32_t address, double *out)
+{
+    return Guest_MemoryReadBytes(address, out, 8u);
 }
 
 int Guest_MemoryWriteU32(uint32_t address, uint32_t value)
@@ -482,6 +514,10 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
         yaw_set_calls++;
         return 0u;
     }
+    if (address == 0x004F4120u)
+        return 7u;
+    if (address == 0x004F4130u)
+        return 8u;
     return 0u;
 }
 
@@ -761,12 +797,18 @@ int main(int argc, char **argv)
 {
     if (argc < 2)
         return 2;
-    g_guest_mem_size = 0x400000u;
+    g_guest_mem_size = 0x01000000u;
     g_mem = calloc(1, g_guest_mem_size);
     if (!g_mem)
         return 2;
     snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", argv[1]);
     memcpy(g_mem + FAKE_PLAYER + 0x4ecu, &(uint32_t){ FAKE_VIEW }, 4u);
+    uint32_t vehicle_save_handler = 0x004F46E0u;
+    uint32_t vehicle_load_handler = 0x004F4780u;
+    memcpy(g_mem + 0x00A96AE0u + (7u * 0x180u + FAKE_VEHICLE_TYPE) * 4u,
+           &vehicle_save_handler, 4u);
+    memcpy(g_mem + 0x00A96AE0u + (8u * 0x180u + FAKE_VEHICLE_TYPE) * 4u,
+           &vehicle_load_handler, 4u);
 
     check(toolkit_state_enabled() == 0, "the experimental feature is off by default");
     set_player_position(0.0, 0.0, 0.0);
@@ -808,7 +850,7 @@ int main(int argc, char **argv)
         fclose(file);
     }
     check(strstr(text, "magic=IGISTAT1") != NULL, "the file carries the snapshot magic");
-    check(strstr(text, "version=4") != NULL, "the file carries the snapshot version");
+    check(strstr(text, "version=5") != NULL, "the file carries the snapshot version");
     check(strstr(text, "mission_id=9") != NULL, "the mission id is written");
     check(strstr(text, "x=12.500000") != NULL && strstr(text, "y=-3.000000") != NULL &&
               strstr(text, "z=7.250000") != NULL,
@@ -846,7 +888,8 @@ int main(int argc, char **argv)
               strstr(text, "slow_percent=50") != NULL,
           "the active cheats are written");
     check(strstr(text, "vehicle_count=1") != NULL, "one vehicle task is captured");
-    check(strstr(text, "vehicle.0.id=7") != NULL, "the vehicle task id is recorded");
+    check(strstr(text, "vehicle.0.id=7") != NULL && strstr(text, "vehicle.0.type=5") != NULL,
+          "the vehicle task id and subtype type are recorded");
     check(strstr(text, "vehicle.0.state=5a5b") != NULL,
           "the vehicle SaveState block is hex-encoded in the file");
     check(strstr(text, "task_count=2") != NULL && strstr(text, "task.0.id=7") != NULL &&
@@ -881,10 +924,8 @@ int main(int argc, char **argv)
     check(toolkit_cheat_health_enabled() == 1 && toolkit_cheat_magz_enabled() == 1 &&
               toolkit_cheat_slow_percent() == 50,
           "the load restores the active cheats");
-    check(vehicle_load_calls == 1, "the load calls Vehicle_LoadState for the captured vehicle");
-    check(vehicle_load_state[0] == (uint8_t)(0x00 ^ 0x5A) &&
-              vehicle_load_state[0x77] == (uint8_t)(0x77 ^ 0x5A),
-          "Vehicle_LoadState receives the unchanged saved block");
+    check(vehicle_load_calls == 0,
+          "the load leaves the live vehicle tasks untouched instead of writing a state block");
 
     /* The load recreates the saved weapon through Gun_New and installs it. */
     int32_t restored_ids[3] = { 0 }, restored_loaded[3] = { 0 };

@@ -138,6 +138,9 @@ static inline void stdcall_ret(Ctx *c, uint32_t value, int nargs)
 
 /* Guest state capture for offline tests (IGI_TERRAIN_DUMP, runtime/src/capture.c). */
 void capture_init(void);
+/* Counts completed loading screens (the teardown hook), so a toolkit command
+ * can report a level reload once the game's loader has finished. */
+unsigned rt_loading_screen_serial(void);
 
 void rt_log(const char *fmt, ...) __attribute__((format(printf, 1, 2)));
 void rt_fatal(Ctx *c, const char *fmt, ...) __attribute__((format(printf, 2, 3), noreturn));

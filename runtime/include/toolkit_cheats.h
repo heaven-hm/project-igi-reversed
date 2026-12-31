@@ -63,7 +63,7 @@ int toolkit_cheat_slow_percent(void);
  * that HumanPlayer_LoadParameters fills (no scaling); off restores the stock
  * value captured when the script loaded. */
 void toolkit_cheat_capture_human_parameters(void);
-int toolkit_cheat_human_parameters_apply(float *speed, float *jump);
+int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forward);
 int toolkit_cheat_jump(double value);
 void toolkit_cheat_jump_off(void);
 double toolkit_cheat_jump_value(void);
@@ -87,5 +87,35 @@ void toolkit_cheat_note_ammo_state(int loaded, int reserve);
 /* Scale a game millisecond value by the slow-motion percentage (identity at
  * 100).  Used by the GetTickCount shim. */
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds);
+
+/* ---- built-in game cheats (the recovered C11 natives) --------------------- *
+ * The retail command-line switches and the in-game cheat keys run the same
+ * recovered C11 natives:
+ *   - Main_ParseGermanyCB (0x0048F930): AppContext_SetCountry("Germany") and
+ *     AppContext_SetGerman(1);
+ *   - Main_ParseUSACB (0x0048F950): AppContext_SetCountry("USA");
+ *   - Main_ParseHardcoreGermanCB (0x0048F960): AppContext_SetGerman(0);
+ *   - Main_ParseWinInputCB (0x0048F920): AppContext_SetWinInput(1).
+ * Every switch calls its native by symbol; turning one back off calls the
+ * game's own AppContext_Set* setter with the stock value read through the
+ * matching getter when the toolkit first needs it.  The Ctrl+Shift+R cheat key
+ * effect is Flow_SetRequest(5) (Game_UpdateCheats calls it for the key), which
+ * is an active native too. */
+#define TOOLKIT_CHEAT_COUNTRY_STOCK 0
+#define TOOLKIT_CHEAT_COUNTRY_GERMANY 1
+#define TOOLKIT_CHEAT_COUNTRY_USA 2
+
+int toolkit_cheat_country(int mode);
+int toolkit_cheat_country_mode(void);
+const char *toolkit_cheat_country_name(void);
+/* The country string and German flag read back after the last native call. */
+const char *toolkit_cheat_country_value(void);
+int toolkit_cheat_country_german(void);
+int toolkit_cheat_hardcore(int enabled);
+int toolkit_cheat_hardcore_enabled(void);
+int toolkit_cheat_win_input(int enabled);
+int toolkit_cheat_win_input_enabled(void);
+/* The WinInput flag read back after the last native call. */
+int toolkit_cheat_win_input_value(void);
 
 #endif

@@ -33,6 +33,7 @@
 
 #if defined(__GNUC__) || defined(__clang__)
 __attribute__((weak)) int toolkit_shutting_down(void) { return 0; }
+__attribute__((weak)) void toolkit_console_level_tick(void) {}
 #endif
 
 #define TOOLKIT_MENU_MENU_MANAGER_IDLE_STATE 9u
@@ -105,6 +106,9 @@ static void toolkit_menu_page_ids(int *ids)
 #if defined(IGI_MODS_ADVANCED)
     ids[4] = toolkit_menu_weapons_screen_id();
     ids[5] = toolkit_menu_player_screen_id();
+    ids[6] = toolkit_menu_cheats_screen_id();
+#else
+    ids[4] = toolkit_menu_cheats_screen_id();
 #endif
 }
 
@@ -163,6 +167,9 @@ static uint32_t toolkit_menu_live_manager(void)
 {
     uint32_t root = Guest_GameRoot();
     if (!root)
+        return 0;
+    uint32_t children = 0u;
+    if (!Guest_MemoryReadU32(root + 8u, &children) || !children)
         return 0;
     uint16_t manager_type = MenuManager_GetType();
     if (!manager_type)
@@ -563,6 +570,16 @@ static void toolkit_menu_console_history_key(int direction)
                    recalled);
 }
 
+static void toolkit_menu_clear_console_input(void)
+{
+    uint32_t task = toolkit_menu_input_task(toolkit_menu_console_screen_id(),
+                                            TOOLKIT_MENU_INPUT_CONSOLE);
+    if (!task)
+        return;
+    Guest_TaskNameWrite(task, "");
+    Guest_MemoryWriteU32(task + 0x1a0u, 0u);
+}
+
 static void toolkit_menu_submit_console_input(void)
 {
     uint32_t task = toolkit_menu_input_task(toolkit_menu_console_screen_id(),
@@ -575,6 +592,7 @@ static void toolkit_menu_submit_console_input(void)
         !line[0])
         return;
     toolkit_console_submit_line(line);
+    toolkit_menu_clear_console_input();
     toolkit_menu_console_history_reset();
     toolkit_menu_focus_console_input();
 }
@@ -612,6 +630,7 @@ static void toolkit_menu_script_submit_input(Ctx *context)
     int result = 0;
     if (input_id == TOOLKIT_MENU_INPUT_CONSOLE) {
         result = toolkit_console_submit_line(line) >= 0 ? 1 : 0;
+        toolkit_menu_clear_console_input();
         toolkit_menu_focus_console_input();
         toolkit_menu_refresh_widget = 0;
     } else if (input_id >= TOOLKIT_MENU_INPUT_TELEPORT_X &&
@@ -1086,6 +1105,11 @@ static int toolkit_menu_screen_index(int screen_id)
         return 4;
     if (screen_id == toolkit_menu_player_screen_id())
         return 5;
+    if (screen_id == toolkit_menu_cheats_screen_id())
+        return 6;
+#else
+    if (screen_id == toolkit_menu_cheats_screen_id())
+        return 4;
 #endif
     return -1;
 }
@@ -1202,15 +1226,19 @@ static uint32_t toolkit_menu_build_row(uint32_t container, const ToolkitMenuScre
                               ? TOOLKIT_MENU_ACTION_FPS_DOWN
                               : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
                                     ? TOOLKIT_MENU_ACTION_WEATHER_DOWN
-                                    : row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE
-                                          ? TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN
+                                    : row->identifier == TOOLKIT_MENU_STRIP_COUNTRY
+                                          ? TOOLKIT_MENU_ACTION_COUNTRY_DOWN
+                                          : row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE
+                                                ? TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN
                                           : TOOLKIT_MENU_ACTION_SLOW_DOWN;
         int up_action = row->identifier == TOOLKIT_MENU_STRIP_FPS
                             ? TOOLKIT_MENU_ACTION_FPS_UP
                             : row->identifier == TOOLKIT_MENU_STRIP_WEATHER
                                   ? TOOLKIT_MENU_ACTION_WEATHER_UP
-                                  : row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE
-                                        ? TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP
+                                  : row->identifier == TOOLKIT_MENU_STRIP_COUNTRY
+                                        ? TOOLKIT_MENU_ACTION_COUNTRY_UP
+                                        : row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE
+                                              ? TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP
                                         : TOOLKIT_MENU_ACTION_SLOW_UP;
         snprintf(down_script, sizeof(down_script), "IGI_RM_Action(%d)", down_action);
         snprintf(up_script, sizeof(up_script), "IGI_RM_Action(%d)", up_action);
@@ -1316,15 +1344,27 @@ static int toolkit_menu_pick_screen_ids(void)
         chosen[filled++] = id;
     }
     if (chosen[0] && filled == TOOLKIT_MENU_SCREEN_SLOTS) {
-        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
+        /* Move the experimental page off its old default id first: a freshly
+         * chosen root id can land on it, and the experimental lookup by old
+         * id must still find its own screen, not the one just reassigned. */
         toolkit_menu_set_experimental_screen_id(chosen[3]);
+        toolkit_menu_set_screen_ids(chosen[0], chosen[1], chosen[2]);
 #if defined(IGI_MODS_ADVANCED)
         toolkit_menu_set_advanced_screen_ids(chosen[4], chosen[5]);
+        toolkit_menu_set_cheats_screen_id(chosen[6]);
+#else
+        toolkit_menu_set_cheats_screen_id(chosen[4]);
 #endif
         toolkit_menu_screen_ids_chosen = 1;
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "toolkit-menu: screen ids root %d overlay %d console %d experimental %d",
-                       chosen[0], chosen[1], chosen[2], chosen[3]);
+                       "toolkit-menu: screen ids root %d overlay %d console %d experimental %d cheats %d",
+                       chosen[0], chosen[1], chosen[2], chosen[3],
+#if defined(IGI_MODS_ADVANCED)
+                       chosen[6]
+#else
+                       chosen[4]
+#endif
+        );
         return 1;
     }
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
@@ -2024,6 +2064,8 @@ int toolkit_menu_handle_key(uint8_t dik, int down)
                 toolkit_menu_step_fps(dik == 0xCBu ? -1 : 1);
             else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_WEATHER)
                 toolkit_menu_step_weather(dik == 0xCBu ? -1 : 1);
+            else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_COUNTRY)
+                toolkit_menu_step_country(dik == 0xCBu ? -1 : 1);
             else if (page->rows[row_index].identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE)
                 toolkit_menu_step_overlay_mode(dik == 0xCBu ? -1 : 1);
             else
@@ -2250,6 +2292,12 @@ static void toolkit_menu_sync_strip_value(int screen_id, int strip_id)
                  toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_RAIN
                      ? "Rain"
                      : toolkit_cheat_weather_mode() == TOOLKIT_WEATHER_SNOW ? "Snow" : "Off");
+    else if (strip_id == TOOLKIT_MENU_STRIP_COUNTRY)
+        snprintf(display, sizeof(display), "%s",
+                 toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_GERMANY
+                     ? "Germany"
+                     : toolkit_cheat_country_mode() == TOOLKIT_CHEAT_COUNTRY_USA ? "USA"
+                                                                               : "Stock");
     else if (strip_id == TOOLKIT_MENU_STRIP_OVERLAY_MODE)
         snprintf(display, sizeof(display), "%s",
                  toolkit_menu_overlay_mode() ? "Status" : "Dialogue");
@@ -2687,6 +2735,8 @@ static void toolkit_menu_dispatch_pointer_click(int screen_id)
                 toolkit_menu_step_fps(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
             else if (row->identifier == TOOLKIT_MENU_STRIP_WEATHER)
                 toolkit_menu_step_weather(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
+            else if (row->identifier == TOOLKIT_MENU_STRIP_COUNTRY)
+                toolkit_menu_step_country(x < screen->frame_x + screen->frame_width / 2 ? -1 : 1);
             else if (row->identifier == TOOLKIT_MENU_STRIP_OVERLAY_MODE)
                 toolkit_menu_step_overlay_mode(x < screen->frame_x + screen->frame_width / 2 ? -1
                                                                                               : 1);
@@ -2710,7 +2760,9 @@ static void toolkit_menu_service_pointer_click(int active, uint32_t active_state
         return;
     if (active != toolkit_menu_root_screen_id() &&
         active != toolkit_menu_overlay_screen_id() &&
-        active != toolkit_menu_console_screen_id()
+        active != toolkit_menu_console_screen_id() &&
+        active != toolkit_menu_experimental_screen_id() &&
+        active != toolkit_menu_cheats_screen_id()
 #if defined(IGI_MODS_ADVANCED)
         && active != toolkit_menu_weapons_screen_id() &&
         active != toolkit_menu_player_screen_id()
@@ -2802,20 +2854,26 @@ void toolkit_menu_tick(void)
 {
     if (!toolkit_enabled() || !Guest_MemoryAvailable() || toolkit_shutting_down())
         return;
+    toolkit_console_level_tick();
     if (!toolkit_menu_weapon_list_loaded)
         toolkit_menu_resolve_weapon_list();
 #if defined(IGI_MODS_ADVANCED)
     toolkit_menu_weapons_tick();
 #endif
     toolkit_overlay_service();
-    if (toolkit_menu_bound_manager && toolkit_menu_live_manager() &&
-        toolkit_menu_live_manager() != toolkit_menu_bound_manager) {
-        uint32_t stale_manager = toolkit_menu_bound_manager;
-        toolkit_menu_cleanup_pending = 0;
-        toolkit_menu_driving = 0;
-        toolkit_menu_pause_owned = 0;
-        toolkit_menu_cleanup(stale_manager);
-        toolkit_menu_reset_ids();
+    if (toolkit_menu_bound_manager) {
+        uint32_t live_manager = toolkit_menu_live_manager();
+        if (live_manager != toolkit_menu_bound_manager) {
+            /* The bound manager is gone or has been replaced (level start,
+             * restart or exit to the menu).  Stop driving the stale pointer
+             * before anything calls into a freed MenuManager. */
+            uint32_t stale_manager = toolkit_menu_bound_manager;
+            toolkit_menu_cleanup_pending = 0;
+            toolkit_menu_driving = 0;
+            toolkit_menu_pause_owned = 0;
+            toolkit_menu_cleanup(stale_manager);
+            toolkit_menu_reset_ids();
+        }
     }
     if (toolkit_menu_pending_screen || toolkit_menu_pending_close) {
         uint32_t manager = toolkit_menu_live_manager();
@@ -2968,13 +3026,16 @@ void toolkit_menu_tick(void)
         toolkit_menu_last_screen = active;
     if (ours_active && TOOLKIT_MENU_PAGE_ACTIVE_STATE(active_state)) {
         toolkit_menu_apply_layout(active);
-        int toggle_page = active == toolkit_menu_root_screen_id();
-        toggle_page = toggle_page || active == toolkit_menu_overlay_screen_id();
+        int toggle_page = active == toolkit_menu_root_screen_id() ||
+                          active == toolkit_menu_overlay_screen_id() ||
+                          active == toolkit_menu_cheats_screen_id();
 #if defined(IGI_MODS_ADVANCED)
         toggle_page = toggle_page || active == toolkit_menu_weapons_screen_id();
 #endif
         if (toggle_page)
             toolkit_menu_refresh_toggle_widgets(active);
+        if (active == toolkit_menu_cheats_screen_id())
+            toolkit_menu_sync_strip_value(active, TOOLKIT_MENU_STRIP_COUNTRY);
         if (toolkit_menu_has_list(active)) {
             toolkit_menu_update_frame_rate();
             toolkit_menu_refresh_lists(active, 0);
