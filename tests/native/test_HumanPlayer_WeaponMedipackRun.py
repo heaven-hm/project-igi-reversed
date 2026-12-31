@@ -105,3 +105,10 @@ def test_HumanPlayer_WeaponMedipackRun_counts_the_cooldown_down(h) -> None:
     h.check("HumanPlayer_WeaponMedipackRun", [STATE_MACHINE, HUMAN], mem=memory,
             watch={HUMAN: 0xE00, WEAPON: 0x40, WEAPON_TYPE: 0x700}, import_stubs=HEAP_IMPORT_STUBS)
     _check_memory(h, 0x3F400000, 3, 4)
+
+def test_HumanPlayer_WeaponMedipackRun_rounds_a_non_divisor_rate(h) -> None:
+    assert h.emu.has_func("HumanPlayer_WeaponMedipackRun"), "medipack native left the active table"
+    memory = _memory(0.75, 1.0, 0.5, 3, 0, rate=700)
+    h.check("HumanPlayer_WeaponMedipackRun", [STATE_MACHINE, HUMAN], mem=memory,
+            watch={HUMAN: 0xE00, WEAPON: 0x40, WEAPON_TYPE: 0x700}, import_stubs=HEAP_IMPORT_STUBS)
+    _check_memory(h, 0x3E800000, 2, 3)

@@ -31,7 +31,7 @@ void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, Huma
   rt_native_method_enter(0x0040FBE0u, "HumanPlayer_WeaponMedipackRun", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayerStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayer)));
   /* The medipack heals by subtracting max damage times the weapon's heal factor
    * from the damage accumulator, stores the result before clamping it to
-   * [0, max], then stores round((60 / rate) * 30) ticks of cooldown.  Retail
+   * [0, max], then stores (60 / rate) * 30 rounded to an integer by the guest x87 rounding mode as cooldown ticks.  Retail
    * performs the arithmetic on the x87 stack; the C11 body uses bit-exact
    * float values so the comparisons and stores match the original instructions. */
   uint32_t stateMachine = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
@@ -79,8 +79,23 @@ void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, Huma
       *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_DAMAGE_TOTAL_OFFSET))) = igi_float_bits((__typeof__(0.0f))max_damage);
     }
     int32_t rate = *((int32_t *)igi_ptr((uintptr_t)(type + WEAPON_TYPE_RATE_OFFSET)));
-    __typeof__(0.0) cooldown_ticks = ROUND(60.0 / (__typeof__(0.0))rate * 30.0);
-    *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) = (uint32_t)(int64_t)cooldown_ticks;
+    __typeof__(0.0) cooldown_raw = 60.0 / (__typeof__(0.0))rate * 30.0;
+    uint32_t rounding_mode = (igi_x87_control() >> 10) & 3u;
+    int64_t cooldown_ticks = (int64_t)cooldown_raw;
+    /* fistpll rounds the cooldown (a positive value) by the guest control word's RC
+     * bits: 0 nearest-even, 1 down, 2 up, 3 truncate. */
+    if (rounding_mode == 0u) {
+      cooldown_ticks = (int64_t)ROUND(cooldown_raw);
+    }
+    else if (rounding_mode == 1u) {
+      if (cooldown_raw < (__typeof__(0.0))cooldown_ticks)
+        cooldown_ticks -= 1;
+    }
+    else if (rounding_mode == 2u) {
+      if (cooldown_raw > (__typeof__(0.0))cooldown_ticks)
+        cooldown_ticks += 1;
+    }
+    *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) = (uint32_t)cooldown_ticks;
     return;
   }
   *((int32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) = *((int32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) - 1;

@@ -19,6 +19,9 @@ EVENT_STRIDE = 0x180
 HANDLER_RECORDER = 0x0048F0E0
 HANDLER_RECORDED = 0x005C8BC4
 POINTER_WRITER = 0x00401F40
+ARGUMENT_RECORDER = 0x0048F180
+RECORDED_FIRST = 0x005C8C18
+RECORDED_SECOND = 0x005C8C1C
 
 
 def _memory(event: int, task_type: int, handler: int) -> dict:
@@ -46,6 +49,25 @@ def test_Weapon_UseAmmo_passes_the_flag_pointer_to_the_handler(h) -> None:
             watch={WEAPON: 8})
     cleared = h.emu.read(WEAPON, 8)
     assert cleared == bytes(8), f"handler must write through the task pointer; got {cleared.hex()}"
+    # Observe the second argument on the C11 side directly: AppContext_SetActiveCallback
+    # records both arguments and the flag byte is read back through the recorded pointer.
+    for flag in (1, 0x7F):
+        h.emu.reset()
+        memory = _memory(0x2A, 0x1234, ARGUMENT_RECORDER)
+        memory.pop(HANDLER_RECORDED, None)
+        memory[WEAPON] = bytes([0xAA]) + memory[WEAPON][1:]
+        for addr, data in memory.items():
+            h.emu.write(addr, data)
+        h.emu.call_src("Weapon_UseAmmo", WEAPON, flag)
+        recorded_first = struct.unpack("<I", h.emu.read(RECORDED_FIRST, 4))[0]
+        recorded_second = struct.unpack("<I", h.emu.read(RECORDED_SECOND, 4))[0]
+        assert recorded_first == WEAPON, f"handler must receive the task; got {recorded_first:#x}"
+        assert recorded_second != WEAPON, (
+            f"handler must receive the flag pointer, not the task; got {recorded_second:#x}"
+        )
+        assert h.emu.read(recorded_second, 1)[0] == flag, (
+            f"flag byte at the pointer must be {flag:#x}; got {h.emu.read(recorded_second, 1).hex()}"
+        )
 
 
 def test_Weapon_UseAmmo_uses_the_event_byte_and_the_task_type(h) -> None:

@@ -331916,11 +331916,11 @@
     "source_inspected": true,
     "retail_disassembly_inspected": true,
     "oracle_provenance": "004f2350 mov al,byte ptr [esp+8]; 004f2354 xor edx,edx; 004f2356 mov byte ptr [esp+8],al; 004f235a xor eax,eax; 004f235c mov al,byte ptr [0xa76c01]; 004f2361 lea ecx,[eax+eax*2]; 004f2364 mov eax,dword ptr [esp+4]; 004f2368 shl ecx,7; 004f236b mov dx,word ptr [eax+0x1c]; 004f236f add ecx,edx; 004f2371 lea edx,[esp+8]; 004f2375 push edx; 004f2376 push eax; 004f2377 call dword ptr [ecx*4+0xa96ae0]; 004f237e add esp,8; 004f2381 ret",
-    "fixture_provenance": "tests/native/test_Weapon_UseAmmo.py seeds a 0x40-byte weapon task at 0x00B35400 with its 16-bit type at +0x1c, the use-ammo event id at 0x00A76C01, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type. Two cases point the slot at AppContext_SethWnd (records the task at 0x005C8BC4) and one at Task_ClearPair (writes through the task and flag pointers), with three event/type pairs.",
+    "fixture_provenance": "tests/native/test_Weapon_UseAmmo.py seeds a 0x40-byte weapon task at 0x00B35400 with its 16-bit type at +0x1c, the use-ammo event id at 0x00A76C01, and the 0x00A96AE0 handler-table entry for (event & 0xff)*0x180 + type. The dispatch and event-byte cases point the slot at AppContext_SethWnd (records the task at 0x005C8BC4); two cases with distinct flag values point it at AppContext_SetActiveCallback (records both arguments at 0x005C8C18/0x005C8C1C), and the test reads the flag byte back through the recorded pointer.",
     "observables": [
      "eax vs retail (the handler return is passed through)",
      "handler table entry dispatched with (task, &flag) - AppContext_SethWnd records the task at 0x005C8BC4",
-     "the 0x40-byte task region zeroed through Task_ClearPair when it is the handler"
+     "the flag byte passed to the handler through its second argument for two distinct flag values, read back from the recorded pointer"
     ],
     "side_effects": [
      "calls the 0x00A96AE0 use-ammo handler slot for the task type with (task, &flag)"
@@ -332616,7 +332616,7 @@
     "memory_vs_retail": true,
     "faked_calls_vs_retail": true,
     "callee_saved_stack_x87top_c11_vs_recompiled": true,
-    "x87_return_value": false,
+    "x87_return_value": true,
     "edx_high_return": true,
     "eflags": false
    },

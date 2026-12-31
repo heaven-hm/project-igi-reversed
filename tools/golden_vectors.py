@@ -298,6 +298,15 @@ def validate_vector(
                 f"only an IDENTICAL comparison is an expectation, found {expected.get('status')!r}",
                 case_id,
             )
+        x87_record = expected.get("x87")
+        if x87_record is not None:
+            if not isinstance(x87_record, dict):
+                fail("observable", f"x87 must be an object, found {x87_record!r}", case_id)
+            else:
+                if "fcw" in x87_record and not isinstance(x87_record["fcw"], int):
+                    fail("observable", f"x87.fcw must be an integer, found {x87_record['fcw']!r}", case_id)
+                if "st0" in x87_record and not isinstance(x87_record["st0"], int):
+                    fail("observable", f"x87.st0 must be an integer (double bits), found {x87_record['st0']!r}", case_id)
         uncompared_reasons = case.get("uncompared") or {}
         for name in expected:
             if name in REPLAYED_OBSERVABLES:

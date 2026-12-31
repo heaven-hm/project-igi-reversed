@@ -446,6 +446,10 @@ def apply_manual(record: dict, manual: dict, reviewer: str, review_commit: str) 
         if ok:
             record["status"] = "VERIFIED"
             record["reasons"] = [r for r in record["reasons"] if "not compared" not in r]
+            observables = " ".join(str(item) for item in (entry.get("observables") or []))
+            if ("ST(0)" in observables
+                    and re.search(r"(float|double)", str(record.get("return_type") or ""))):
+                record["observable_comparison"]["x87_return_value"] = True
         else:
             record["status"] = "INSUFFICIENT_EVIDENCE"
             record["reasons"].extend(why)

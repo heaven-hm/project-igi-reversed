@@ -280,7 +280,7 @@ class UnicornOracle:
         if import_stubs is not None:
             stubs = import_stubs
         import_targets: dict[int, str] = {}
-        target_stubs: dict[int, ImportStub] = {}
+        target_stubs: dict[int, tuple[int, ImportStub]] = {}
 
         def image_u32(va: int) -> int | None:
             off = va - self.base
@@ -297,7 +297,7 @@ class UnicornOracle:
                 raise ValueError(f"import stub at {slot:08X} says {stub.name!r}, "
                                  f"but the IAT slot resolves to {import_name!r}")
             if stub is not None and target:
-                target_stubs[target] = stub
+                target_stubs[target] = (slot, stub)
         uc = Uc(UC_ARCH_X86, UC_MODE_32)
         uc.mem_map(self.base, self.size)
         uc.mem_write(self.base, self.image)
@@ -354,8 +354,9 @@ class UnicornOracle:
             # untouched because the call never happens. Slots that are not stubbed
             # execute the call and reach their unresolved thunk exactly as before.
             if stubs:
-                stub = target_stubs.get(address)
-                if stub is not None:
+                cached_import = target_stubs.get(address)
+                if cached_import is not None:
+                    import_slot, stub = cached_import
                     sp = u.reg_read(UC_X86_REG_ESP)
                     return_to = int.from_bytes(u.mem_read(sp, 4), "little")
                     here = [int.from_bytes(u.mem_read(sp + 4 + 4 * i, 4), "little")
@@ -373,7 +374,7 @@ class UnicornOracle:
                     u.reg_write(UC_X86_REG_EIP, return_to)
                     pop_bytes = stub.pop_bytes if stub.pop_bytes is not None else 4 * stub.args
                     u.reg_write(UC_X86_REG_ESP, sp + 4 + pop_bytes)
-                    stub_calls.append((stub.name, address, here))
+                    stub_calls.append((stub.name, import_slot, here))
                     return
                 raw = bytes(u.mem_read(address, 2))
                 if raw == b"\xFF\x15":

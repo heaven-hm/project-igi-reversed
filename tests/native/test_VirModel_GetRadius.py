@@ -26,13 +26,16 @@ def _memory(radius: float) -> dict:
 
 def test_VirModel_GetRadius_returns_the_radius_in_st0(h) -> None:
     assert h.emu.has_func("VirModel_GetRadius"), "VirModel_GetRadius left the active table"
-    h.check("VirModel_GetRadius", [VIRTUAL_MACHINE], mem=_memory(3.25), call_src=True)
+    result = h.check("VirModel_GetRadius", [VIRTUAL_MACHINE], mem=_memory(3.25), call_src=True)
+    assert result.st0 is not None, "the ST(0) return must be compared for VirModel_GetRadius"
 
 
 def test_VirModel_GetRadius_null_virtual_machine_returns_the_unit_radius(h) -> None:
-    h.check("VirModel_GetRadius", [0], mem={}, call_src=True)
+    result = h.check("VirModel_GetRadius", [0], mem={}, call_src=True)
+    assert result.st0 is not None, "the ST(0) return must be compared for VirModel_GetRadius"
 
 
 def test_VirModel_GetRadius_null_owner_returns_the_unit_radius(h) -> None:
-    h.check("VirModel_GetRadius", [VIRTUAL_MACHINE],
-            mem={VIRTUAL_MACHINE: struct.pack("<I", 0)}, call_src=True)
+    result = h.check("VirModel_GetRadius", [VIRTUAL_MACHINE],
+                     mem={VIRTUAL_MACHINE: struct.pack("<I", 0)}, call_src=True)
+    assert result.st0 is not None, "the ST(0) return must be compared for VirModel_GetRadius"

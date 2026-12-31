@@ -488,6 +488,10 @@ class Harness:
                 )
         if res.fcw is not None and ref.fcw is not None:
             assert res.fcw == ref.fcw, f"fpcw src={res.fcw:04X} x86={ref.fcw:04X}"
+        if call_src:
+            assert (res.st0 is None) == (ref.st0 is None), (
+                f"st0 presence differs: src={res.st0!r} x86={ref.st0!r}"
+            )
         if res.st0 is not None and ref.st0 is not None:
             assert res.st0 == ref.st0, f"st0 src={res.st0:016X} x86={ref.st0:016X}"
         for a in regions:

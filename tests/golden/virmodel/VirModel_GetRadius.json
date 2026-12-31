@@ -29,7 +29,8 @@
     ],
     "status": "IDENTICAL",
     "x87": {
-     "fcw": 895
+     "fcw": 895,
+     "st0": 4614500768194494464
     }
    },
    "fixture_sha256": "b9a62ffa25bf3a5f7b0e143a16cd965eea1878e2667a3bacd64ef67d0de1d031",
@@ -80,7 +81,8 @@
     "mem": [],
     "status": "IDENTICAL",
     "x87": {
-     "fcw": 895
+     "fcw": 895,
+     "st0": 4607182418800017408
     }
    },
    "fixture_sha256": "8bb43d098a96097b24e47ae9ef6fdf52c8c73b5408bed045c6e93752da057b65",
@@ -119,7 +121,8 @@
     ],
     "status": "IDENTICAL",
     "x87": {
-     "fcw": 895
+     "fcw": 895,
+     "st0": 4607182418800017408
     }
    },
    "fixture_sha256": "54fccbe9cd22d7b11f8e9875e32ff7ca56c7dd670ca67066856adf3f889ad9ac",
@@ -147,17 +150,17 @@
    }
   }
  ],
- "content_hash": "32cb8e4140f7d9933fd9c7455d5d4b4a19a522eb77aaeb16ec89d1e4d6915838",
+ "content_hash": "422c10bc90ba7acb44dfb31a6c7a0d6860951bb88c6004bfb50c57c0e33dd9ca",
  "observables_unavailable": [
   "eflags"
  ],
  "recorded": {
-  "at": "2026-12-30T18:01:33Z",
+  "at": "2026-12-31T10:30:44Z",
   "by": "tools/record_golden_vectors.py",
   "exe_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
-  "igi1_sha256": "50ddd48a5dec2a793e2f00a346b5e48ad685ea714db3c1d168cc364ad0932834",
+  "igi1_sha256": "414d05376a6d336dfa04c96d1d4ba822921bc051c21d60bd9f52ddfaa8ec5be9",
   "session": "from-scratch build, retail exe present, fixture replayed through tests/harness.py",
-  "tree": "HEAD@81165089e"
+  "tree": "HEAD@9878f83f7"
  },
  "schema": "igi-golden-vector/1",
  "target": {
