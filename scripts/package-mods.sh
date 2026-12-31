@@ -112,6 +112,8 @@ console_file = igi-mods-commands.txt
 capture = true
 capture_key = F12
 capture_dir = screenshots
+state = false
+state_file = savedstate.dat
 EOF
 }
 

@@ -1,4 +1,11 @@
-/* Reversed Mods - experimental save/load state snapshot.
+/* Reversed Mods Save State - serialized binary snapshot.
+ *
+ * The file is a deterministic little-endian binary snapshot: the fixed
+ * 8-byte magic "IGISTAT2", a u32 format version, the length-prefixed header
+ * text "Reversed Mods Save State", the payload length and its FNV-1a
+ * checksum, then every snapshot field written back to back in
+ * toolkit_state_write_payload order (no key=value text).  A snapshot left in
+ * the old text format fails cleanly as an unsupported save.
  *
  * The snapshot is a first-party driver over the recovered C11 natives and the
  * toolkit's src-side guest accessors:
@@ -61,9 +68,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#define TOOLKIT_STATE_VERSION 5
-#define TOOLKIT_STATE_READABLE_VERSION 1
-#define TOOLKIT_STATE_MAGIC "IGISTAT1"
+#define TOOLKIT_STATE_VERSION 6
+#define TOOLKIT_STATE_MAGIC "IGISTAT2"
+#define TOOLKIT_STATE_MAGIC_SIZE 8u
+#define TOOLKIT_STATE_HEADER_TEXT "Reversed Mods Save State"
+#define TOOLKIT_STATE_MAX_FILE_BYTES (4u * 1024u * 1024u)
 
 /* Vehicle state block layout from the recovered Vehicle_SaveState: 0x70 bytes
  * for the base Vehicle fields plus the 0x8-byte subclass tail. */
@@ -280,32 +289,6 @@ static void toolkit_state_read_cheats(ToolkitStateSnapshot *snapshot)
     snapshot->cheat_magz = toolkit_cheat_magz_enabled();
     snapshot->cheat_anaconda = toolkit_cheat_anaconda_enabled();
     snapshot->slow_percent = toolkit_cheat_slow_percent();
-}
-
-static void toolkit_state_hex_encode(const uint8_t *data, size_t length, char *out)
-{
-    static const char digits[] = "0123456789abcdef";
-    for (size_t index = 0; index < length; index++) {
-        out[index * 2] = digits[data[index] >> 4];
-        out[index * 2 + 1] = digits[data[index] & 0x0F];
-    }
-    out[length * 2] = '\0';
-}
-
-static int toolkit_state_hex_decode(const char *text, uint8_t *out, size_t length)
-{
-    if (!text || strlen(text) != length * 2)
-        return 0;
-    for (size_t index = 0; index < length; index++) {
-        int high, low;
-        char a = text[index * 2], b = text[index * 2 + 1];
-        high = (a >= '0' && a <= '9') ? a - '0' : (a >= 'a' && a <= 'f') ? a - 'a' + 10 : -1;
-        low = (b >= '0' && b <= '9') ? b - '0' : (b >= 'a' && b <= 'f') ? b - 'a' + 10 : -1;
-        if (high < 0 || low < 0)
-            return 0;
-        out[index] = (uint8_t)((high << 4) | low);
-    }
-    return 1;
 }
 
 /* A task type id looked up by its registered name; -1 when the type registry
@@ -536,148 +519,421 @@ static int toolkit_state_restore_animcams(const ToolkitStateSnapshot *snapshot)
     return restored;
 }
 
+typedef struct ToolkitStateWriter {
+    uint8_t *data;
+    size_t size;
+    size_t capacity;
+    int failed;
+} ToolkitStateWriter;
+
+typedef struct ToolkitStateReader {
+    const uint8_t *data;
+    size_t size;
+    size_t offset;
+    int failed;
+} ToolkitStateReader;
+
+static void toolkit_state_writer_reserve(ToolkitStateWriter *writer, size_t extra)
+{
+    if (writer->failed || extra <= writer->capacity - writer->size)
+        return;
+    size_t capacity = writer->capacity ? writer->capacity : 256u;
+    while (capacity - writer->size < extra)
+        capacity *= 2u;
+    uint8_t *data = (uint8_t *)realloc(writer->data, capacity);
+    if (!data) {
+        writer->failed = 1;
+        return;
+    }
+    writer->data = data;
+    writer->capacity = capacity;
+}
+
+static void toolkit_state_write_bytes(ToolkitStateWriter *writer, const void *bytes,
+                                      size_t length)
+{
+    toolkit_state_writer_reserve(writer, length);
+    if (writer->failed)
+        return;
+    memcpy(writer->data + writer->size, bytes, length);
+    writer->size += length;
+}
+
+static void toolkit_state_write_u8(ToolkitStateWriter *writer, uint8_t value)
+{
+    toolkit_state_write_bytes(writer, &value, 1u);
+}
+
+static void toolkit_state_write_u32(ToolkitStateWriter *writer, uint32_t value)
+{
+    uint8_t bytes[4] = {
+        (uint8_t)(value & 0xFFu),
+        (uint8_t)((value >> 8) & 0xFFu),
+        (uint8_t)((value >> 16) & 0xFFu),
+        (uint8_t)((value >> 24) & 0xFFu),
+    };
+    toolkit_state_write_bytes(writer, bytes, sizeof(bytes));
+}
+
+static void toolkit_state_write_i32(ToolkitStateWriter *writer, int32_t value)
+{
+    toolkit_state_write_u32(writer, (uint32_t)value);
+}
+
+static void toolkit_state_write_f32(ToolkitStateWriter *writer, float value)
+{
+    uint32_t bits = 0;
+    memcpy(&bits, &value, sizeof(bits));
+    toolkit_state_write_u32(writer, bits);
+}
+
+static void toolkit_state_write_f64(ToolkitStateWriter *writer, double value)
+{
+    uint64_t bits = 0;
+    memcpy(&bits, &value, sizeof(bits));
+    toolkit_state_write_u32(writer, (uint32_t)(bits & 0xFFFFFFFFu));
+    toolkit_state_write_u32(writer, (uint32_t)(bits >> 32));
+}
+
+static void toolkit_state_write_string(ToolkitStateWriter *writer, const char *text)
+{
+    size_t length = text ? strlen(text) : 0u;
+    toolkit_state_write_u32(writer, (uint32_t)length);
+    if (length > 0u)
+        toolkit_state_write_bytes(writer, text, length);
+}
+
+static const uint8_t *toolkit_state_read_bytes(ToolkitStateReader *reader, size_t length)
+{
+    if (reader->failed || length > reader->size - reader->offset) {
+        reader->failed = 1;
+        return NULL;
+    }
+    const uint8_t *bytes = reader->data + reader->offset;
+    reader->offset += length;
+    return bytes;
+}
+
+static uint8_t toolkit_state_read_u8(ToolkitStateReader *reader)
+{
+    const uint8_t *bytes = toolkit_state_read_bytes(reader, 1u);
+    return bytes ? *bytes : 0u;
+}
+
+static uint32_t toolkit_state_read_u32(ToolkitStateReader *reader)
+{
+    const uint8_t *bytes = toolkit_state_read_bytes(reader, 4u);
+    if (!bytes)
+        return 0u;
+    return (uint32_t)bytes[0] | ((uint32_t)bytes[1] << 8) | ((uint32_t)bytes[2] << 16) |
+           ((uint32_t)bytes[3] << 24);
+}
+
+static int32_t toolkit_state_read_i32(ToolkitStateReader *reader)
+{
+    uint32_t bits = toolkit_state_read_u32(reader);
+    int32_t value = 0;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static float toolkit_state_read_f32(ToolkitStateReader *reader)
+{
+    uint32_t bits = toolkit_state_read_u32(reader);
+    float value = 0.0f;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static double toolkit_state_read_f64(ToolkitStateReader *reader)
+{
+    uint32_t low = toolkit_state_read_u32(reader);
+    uint32_t high = toolkit_state_read_u32(reader);
+    uint64_t bits = ((uint64_t)high << 32) | (uint64_t)low;
+    double value = 0.0;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static int toolkit_state_read_count(ToolkitStateReader *reader, int maximum)
+{
+    uint32_t count = toolkit_state_read_u32(reader);
+    if (reader->failed || count > (uint32_t)maximum) {
+        reader->failed = 1;
+        return 0;
+    }
+    return (int)count;
+}
+
+static uint32_t toolkit_state_checksum(const uint8_t *data, size_t length)
+{
+    uint32_t hash = 2166136261u;
+    for (size_t index = 0; index < length; index++) {
+        hash ^= data[index];
+        hash *= 16777619u;
+    }
+    return hash;
+}
+
+/* Every snapshot field in a fixed, deterministic little-endian order. */
+static void toolkit_state_write_payload(ToolkitStateWriter *writer,
+                                        const ToolkitStateSnapshot *snapshot, uint32_t player)
+{
+    toolkit_state_write_u32(writer, player);
+    toolkit_state_write_i32(writer, snapshot->mission_id);
+    toolkit_state_write_f64(writer, snapshot->x);
+    toolkit_state_write_f64(writer, snapshot->y);
+    toolkit_state_write_f64(writer, snapshot->z);
+    toolkit_state_write_f32(writer, snapshot->pitch);
+    toolkit_state_write_f32(writer, snapshot->yaw);
+    toolkit_state_write_f32(writer, snapshot->health_damage);
+    toolkit_state_write_f32(writer, snapshot->health_max);
+    toolkit_state_write_u32(writer, snapshot->player_state);
+    toolkit_state_write_u32(writer, snapshot->player_dead);
+    toolkit_state_write_u32(writer, snapshot->player_crouching);
+    toolkit_state_write_i32(writer, snapshot->flow_request);
+    toolkit_state_write_i32(writer, snapshot->cheat_health);
+    toolkit_state_write_i32(writer, snapshot->cheat_ammo);
+    toolkit_state_write_i32(writer, snapshot->cheat_magz);
+    toolkit_state_write_i32(writer, snapshot->cheat_anaconda);
+    toolkit_state_write_i32(writer, snapshot->slow_percent);
+    toolkit_state_write_u32(writer, (uint32_t)snapshot->weapon_count);
+    for (int index = 0; index < snapshot->weapon_count; index++) {
+        const ToolkitStateWeapon *weapon = &snapshot->weapons[index];
+        toolkit_state_write_i32(writer, weapon->slot);
+        toolkit_state_write_i32(writer, weapon->weapon_id);
+        toolkit_state_write_i32(writer, weapon->loaded);
+        toolkit_state_write_i32(writer, weapon->ammo_type);
+        toolkit_state_write_i32(writer, weapon->fire_timer);
+        toolkit_state_write_i32(writer, weapon->burst_count);
+        toolkit_state_write_i32(writer, weapon->fire_flag);
+        toolkit_state_write_f32(writer, weapon->fire_anim);
+    }
+    toolkit_state_write_u8(writer, (uint8_t)(snapshot->weapon_machine.present ? 1 : 0));
+    if (snapshot->weapon_machine.present) {
+        toolkit_state_write_i32(writer, snapshot->weapon_machine.state);
+        toolkit_state_write_i32(writer, snapshot->weapon_machine.input);
+        toolkit_state_write_i32(writer, snapshot->weapon_machine.timer);
+        toolkit_state_write_i32(writer, snapshot->weapon_machine.timer_frame);
+        toolkit_state_write_i32(writer, snapshot->weapon_machine.anim_frame);
+        toolkit_state_write_i32(writer, snapshot->weapon_machine.anim_request);
+    }
+    toolkit_state_write_u32(writer, (uint32_t)snapshot->objective_count);
+    for (int index = 0; index < snapshot->objective_count; index++) {
+        toolkit_state_write_i32(writer, snapshot->objectives[index].complete);
+        toolkit_state_write_i32(writer, snapshot->objectives[index].failed);
+    }
+    toolkit_state_write_u32(writer, (uint32_t)snapshot->ammo_count);
+    for (int index = 0; index < snapshot->ammo_count; index++) {
+        toolkit_state_write_i32(writer, snapshot->ammo[index].id);
+        toolkit_state_write_i32(writer, snapshot->ammo[index].count);
+        toolkit_state_write_i32(writer, snapshot->ammo[index].limit);
+    }
+    toolkit_state_write_u32(writer, (uint32_t)snapshot->vehicle_count);
+    for (int index = 0; index < snapshot->vehicle_count; index++) {
+        toolkit_state_write_i32(writer, snapshot->vehicles[index].task_id);
+        toolkit_state_write_i32(writer, snapshot->vehicles[index].type_id);
+        toolkit_state_write_bytes(writer, snapshot->vehicles[index].state,
+                                  TOOLKIT_STATE_VEHICLE_BYTES);
+    }
+    toolkit_state_write_u32(writer, (uint32_t)snapshot->animcam_count);
+    for (int index = 0; index < snapshot->animcam_count; index++) {
+        toolkit_state_write_i32(writer, snapshot->animcams[index].task_id);
+        toolkit_state_write_bytes(writer, snapshot->animcams[index].state,
+                                  TOOLKIT_STATE_ANIMCAM_BYTES);
+    }
+    toolkit_state_write_u32(writer, (uint32_t)snapshot->task_count);
+    for (int index = 0; index < snapshot->task_count; index++) {
+        toolkit_state_write_i32(writer, snapshot->tasks[index].id);
+        toolkit_state_write_i32(writer, snapshot->tasks[index].type);
+    }
+    toolkit_state_write_u32(writer, (uint32_t)snapshot->enemy_count);
+    for (int index = 0; index < snapshot->enemy_count; index++) {
+        const ToolkitStateEnemy *enemy = &snapshot->enemies[index];
+        toolkit_state_write_i32(writer, enemy->task_id);
+        toolkit_state_write_i32(writer, enemy->type_id);
+        toolkit_state_write_f64(writer, enemy->state.x);
+        toolkit_state_write_f64(writer, enemy->state.y);
+        toolkit_state_write_f64(writer, enemy->state.z);
+        toolkit_state_write_f32(writer, enemy->state.damage);
+        toolkit_state_write_f32(writer, enemy->state.max_damage);
+        toolkit_state_write_i32(writer, enemy->state.state);
+        toolkit_state_write_i32(writer, enemy->state.dead);
+        toolkit_state_write_i32(writer, enemy->state.dead_state);
+        toolkit_state_write_i32(writer, enemy->state.crouching);
+        toolkit_state_write_i32(writer, enemy->state.team);
+        toolkit_state_write_f32(writer, enemy->state.yaw);
+        toolkit_state_write_u8(writer, (uint8_t)(enemy->yaw_present ? 1 : 0));
+        toolkit_state_write_u32(writer, (uint32_t)enemy->ammo_count);
+        for (int ammo_index = 0; ammo_index < enemy->ammo_count; ammo_index++) {
+            toolkit_state_write_i32(writer, enemy->ammo[ammo_index].id);
+            toolkit_state_write_i32(writer, enemy->ammo[ammo_index].count);
+            toolkit_state_write_i32(writer, enemy->ammo[ammo_index].limit);
+        }
+        toolkit_state_write_u32(writer, (uint32_t)enemy->weapon_count);
+        for (int weapon_index = 0; weapon_index < enemy->weapon_count; weapon_index++) {
+            const ToolkitStateEnemyWeapon *weapon = &enemy->weapons[weapon_index];
+            toolkit_state_write_i32(writer, weapon->slot);
+            toolkit_state_write_i32(writer, weapon->weapon_id);
+            toolkit_state_write_i32(writer, weapon->ammo_type);
+            toolkit_state_write_i32(writer, weapon->loaded);
+            toolkit_state_write_i32(writer, weapon->fire_timer);
+            toolkit_state_write_i32(writer, weapon->burst_count);
+            toolkit_state_write_i32(writer, weapon->fire_flag);
+            toolkit_state_write_f32(writer, weapon->fire_anim);
+        }
+    }
+}
+
+static int toolkit_state_read_payload(ToolkitStateReader *reader, ToolkitStateSnapshot *snapshot)
+{
+    snapshot->mission_id = toolkit_state_read_i32(reader);
+    snapshot->x = toolkit_state_read_f64(reader);
+    snapshot->y = toolkit_state_read_f64(reader);
+    snapshot->z = toolkit_state_read_f64(reader);
+    snapshot->pitch = toolkit_state_read_f32(reader);
+    snapshot->yaw = toolkit_state_read_f32(reader);
+    snapshot->health_damage = toolkit_state_read_f32(reader);
+    snapshot->health_max = toolkit_state_read_f32(reader);
+    snapshot->player_state = toolkit_state_read_u32(reader);
+    snapshot->player_dead = toolkit_state_read_u32(reader);
+    snapshot->player_crouching = toolkit_state_read_u32(reader);
+    snapshot->flow_request = toolkit_state_read_i32(reader);
+    snapshot->cheat_health = toolkit_state_read_i32(reader);
+    snapshot->cheat_ammo = toolkit_state_read_i32(reader);
+    snapshot->cheat_magz = toolkit_state_read_i32(reader);
+    snapshot->cheat_anaconda = toolkit_state_read_i32(reader);
+    snapshot->slow_percent = toolkit_state_read_i32(reader);
+    snapshot->weapon_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_WEAPONS);
+    for (int index = 0; index < snapshot->weapon_count; index++) {
+        ToolkitStateWeapon *weapon = &snapshot->weapons[index];
+        weapon->slot = toolkit_state_read_i32(reader);
+        weapon->weapon_id = toolkit_state_read_i32(reader);
+        weapon->loaded = toolkit_state_read_i32(reader);
+        weapon->ammo_type = toolkit_state_read_i32(reader);
+        weapon->fire_timer = toolkit_state_read_i32(reader);
+        weapon->burst_count = toolkit_state_read_i32(reader);
+        weapon->fire_flag = toolkit_state_read_i32(reader);
+        weapon->fire_anim = toolkit_state_read_f32(reader);
+    }
+    snapshot->weapon_machine.present = toolkit_state_read_u8(reader) ? 1 : 0;
+    if (snapshot->weapon_machine.present) {
+        snapshot->weapon_machine.state = toolkit_state_read_i32(reader);
+        snapshot->weapon_machine.input = toolkit_state_read_i32(reader);
+        snapshot->weapon_machine.timer = toolkit_state_read_i32(reader);
+        snapshot->weapon_machine.timer_frame = toolkit_state_read_i32(reader);
+        snapshot->weapon_machine.anim_frame = toolkit_state_read_i32(reader);
+        snapshot->weapon_machine.anim_request = toolkit_state_read_i32(reader);
+    }
+    snapshot->objective_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_OBJECTIVES);
+    for (int index = 0; index < snapshot->objective_count; index++) {
+        snapshot->objectives[index].complete = toolkit_state_read_i32(reader);
+        snapshot->objectives[index].failed = toolkit_state_read_i32(reader);
+    }
+    snapshot->ammo_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_AMMO);
+    for (int index = 0; index < snapshot->ammo_count; index++) {
+        snapshot->ammo[index].id = toolkit_state_read_i32(reader);
+        snapshot->ammo[index].count = toolkit_state_read_i32(reader);
+        snapshot->ammo[index].limit = toolkit_state_read_i32(reader);
+    }
+    snapshot->vehicle_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_VEHICLES);
+    for (int index = 0; index < snapshot->vehicle_count; index++) {
+        snapshot->vehicles[index].task_id = toolkit_state_read_i32(reader);
+        snapshot->vehicles[index].type_id = toolkit_state_read_i32(reader);
+        const uint8_t *state =
+            toolkit_state_read_bytes(reader, TOOLKIT_STATE_VEHICLE_BYTES);
+        if (state)
+            memcpy(snapshot->vehicles[index].state, state, TOOLKIT_STATE_VEHICLE_BYTES);
+    }
+    snapshot->animcam_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_ANIMCAMS);
+    for (int index = 0; index < snapshot->animcam_count; index++) {
+        snapshot->animcams[index].task_id = toolkit_state_read_i32(reader);
+        const uint8_t *state =
+            toolkit_state_read_bytes(reader, TOOLKIT_STATE_ANIMCAM_BYTES);
+        if (state)
+            memcpy(snapshot->animcams[index].state, state, TOOLKIT_STATE_ANIMCAM_BYTES);
+    }
+    snapshot->task_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_TASKS);
+    for (int index = 0; index < snapshot->task_count; index++) {
+        snapshot->tasks[index].id = toolkit_state_read_i32(reader);
+        snapshot->tasks[index].type = toolkit_state_read_i32(reader);
+    }
+    snapshot->enemy_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_ENEMIES);
+    for (int index = 0; index < snapshot->enemy_count; index++) {
+        ToolkitStateEnemy *enemy = &snapshot->enemies[index];
+        enemy->task_id = toolkit_state_read_i32(reader);
+        enemy->type_id = toolkit_state_read_i32(reader);
+        enemy->state.x = toolkit_state_read_f64(reader);
+        enemy->state.y = toolkit_state_read_f64(reader);
+        enemy->state.z = toolkit_state_read_f64(reader);
+        enemy->state.damage = toolkit_state_read_f32(reader);
+        enemy->state.max_damage = toolkit_state_read_f32(reader);
+        enemy->state.state = toolkit_state_read_i32(reader);
+        enemy->state.dead = toolkit_state_read_i32(reader);
+        enemy->state.dead_state = toolkit_state_read_i32(reader);
+        enemy->state.crouching = toolkit_state_read_i32(reader);
+        enemy->state.team = toolkit_state_read_i32(reader);
+        enemy->state.yaw = toolkit_state_read_f32(reader);
+        enemy->yaw_present = toolkit_state_read_u8(reader) ? 1 : 0;
+        enemy->ammo_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_AMMO);
+        for (int ammo_index = 0; ammo_index < enemy->ammo_count; ammo_index++) {
+            enemy->ammo[ammo_index].id = toolkit_state_read_i32(reader);
+            enemy->ammo[ammo_index].count = toolkit_state_read_i32(reader);
+            enemy->ammo[ammo_index].limit = toolkit_state_read_i32(reader);
+        }
+        enemy->weapon_count = toolkit_state_read_count(reader, TOOLKIT_STATE_MAX_WEAPONS);
+        for (int weapon_index = 0; weapon_index < enemy->weapon_count; weapon_index++) {
+            ToolkitStateEnemyWeapon *weapon = &enemy->weapons[weapon_index];
+            weapon->slot = toolkit_state_read_i32(reader);
+            weapon->weapon_id = toolkit_state_read_i32(reader);
+            weapon->ammo_type = toolkit_state_read_i32(reader);
+            weapon->loaded = toolkit_state_read_i32(reader);
+            weapon->fire_timer = toolkit_state_read_i32(reader);
+            weapon->burst_count = toolkit_state_read_i32(reader);
+            weapon->fire_flag = toolkit_state_read_i32(reader);
+            weapon->fire_anim = toolkit_state_read_f32(reader);
+        }
+    }
+    return !reader->failed;
+}
+
 static int toolkit_state_write_file(const ToolkitStateSnapshot *snapshot, uint32_t player)
 {
     const char *path = toolkit_state_path();
-    FILE *file = fopen(path, "w");
-    if (!file) {
+    ToolkitStateWriter payload;
+    memset(&payload, 0, sizeof(payload));
+    toolkit_state_write_payload(&payload, snapshot, player);
+    if (payload.failed) {
+        free(payload.data);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                       "toolkit-state: out of host memory serializing the save");
+        return 0;
+    }
+    ToolkitStateWriter file;
+    memset(&file, 0, sizeof(file));
+    toolkit_state_write_bytes(&file, TOOLKIT_STATE_MAGIC, TOOLKIT_STATE_MAGIC_SIZE);
+    toolkit_state_write_u32(&file, (uint32_t)TOOLKIT_STATE_VERSION);
+    toolkit_state_write_string(&file, TOOLKIT_STATE_HEADER_TEXT);
+    toolkit_state_write_u32(&file, (uint32_t)payload.size);
+    toolkit_state_write_u32(&file, toolkit_state_checksum(payload.data, payload.size));
+    toolkit_state_write_bytes(&file, payload.data, payload.size);
+    free(payload.data);
+    if (file.failed) {
+        free(file.data);
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                       "toolkit-state: out of host memory serializing the save");
+        return 0;
+    }
+    FILE *output = fopen(path, "wb");
+    if (!output) {
+        free(file.data);
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-state: cannot write %s", path);
         return 0;
     }
-    int ok = fprintf(file,
-                     "# Reversed Mods experimental save\n"
-                     "magic=%s\n"
-                     "version=%d\n"
-                     "player_entity=0x%08X\n"
-                     "mission_id=%d\n"
-                     "x=%.6f\n"
-                     "y=%.6f\n"
-                     "z=%.6f\n"
-                     "pitch=%.6f\n"
-                     "yaw=%.6f\n"
-                     "health_damage=%.6f\n"
-                     "health_max=%.6f\n"
-                     "player_state=0x%08X\n"
-                     "player_dead=%u\n"
-                     "player_crouching=%u\n"
-                     "cheat_health=%d\n"
-                     "cheat_ammo=%d\n"
-                     "cheat_magz=%d\n"
-                     "cheat_anaconda=%d\n"
-                     "slow_percent=%d\n"
-                     "weapon_count=%d\n",
-                     TOOLKIT_STATE_MAGIC, TOOLKIT_STATE_VERSION, player, snapshot->mission_id,
-                     snapshot->x, snapshot->y, snapshot->z, (double)snapshot->pitch,
-                     (double)snapshot->yaw, (double)snapshot->health_damage,
-                     (double)snapshot->health_max, snapshot->player_state, snapshot->player_dead,
-                     snapshot->player_crouching, snapshot->cheat_health, snapshot->cheat_ammo,
-                     snapshot->cheat_magz, snapshot->cheat_anaconda, snapshot->slow_percent,
-                     snapshot->weapon_count) > 0;
-    for (int index = 0; ok && index < snapshot->weapon_count; index++) {
-        ok = fprintf(file,
-                     "weapon.%d.slot=%d\nweapon.%d.id=%d\nweapon.%d.loaded=%d\n"
-                     "weapon.%d.ammo_type=%d\nweapon.%d.fire_timer=%d\n"
-                     "weapon.%d.burst_count=%d\nweapon.%d.fire_flag=%d\n"
-                     "weapon.%d.fire_anim=%.6f\n",
-                     index, snapshot->weapons[index].slot, index,
-                     snapshot->weapons[index].weapon_id, index, snapshot->weapons[index].loaded,
-                     index, snapshot->weapons[index].ammo_type, index,
-                     snapshot->weapons[index].fire_timer, index,
-                     snapshot->weapons[index].burst_count, index,
-                     snapshot->weapons[index].fire_flag, index,
-                     (double)snapshot->weapons[index].fire_anim) > 0;
-    }
-    if (snapshot->weapon_machine.present) {
-        ok = ok && fprintf(file,
-                           "weapon_machine.state=%d\nweapon_machine.input=%d\n"
-                           "weapon_machine.timer=%d\nweapon_machine.timer_frame=%d\n"
-                           "weapon_machine.anim_frame=%d\nweapon_machine.anim_request=%d\n",
-                           snapshot->weapon_machine.state, snapshot->weapon_machine.input,
-                           snapshot->weapon_machine.timer,
-                           snapshot->weapon_machine.timer_frame,
-                           snapshot->weapon_machine.anim_frame,
-                           snapshot->weapon_machine.anim_request) > 0;
-    }
-    ok = ok && fprintf(file, "flow_request=%d\nobjective_count=%d\n",
-                       snapshot->flow_request, snapshot->objective_count) > 0;
-    for (int index = 0; ok && index < snapshot->objective_count; index++) {
-        ok = fprintf(file, "objective.%d.complete=%d\nobjective.%d.failed=%d\n", index,
-                     snapshot->objectives[index].complete, index,
-                     snapshot->objectives[index].failed) > 0;
-    }
-    ok = ok && fprintf(file, "ammo_count=%d\n", snapshot->ammo_count) > 0;
-    for (int index = 0; ok && index < snapshot->ammo_count; index++) {
-        ok = fprintf(file, "ammo.%d.id=%d\nammo.%d.count=%d\nammo.%d.limit=%d\n", index,
-                     snapshot->ammo[index].id, index, snapshot->ammo[index].count, index,
-                     snapshot->ammo[index].limit) > 0;
-    }
-    ok = ok && fprintf(file, "vehicle_count=%d\n", snapshot->vehicle_count) > 0;
-    char hex[TOOLKIT_STATE_ANIMCAM_BYTES * 2 + 1];
-    for (int index = 0; ok && index < snapshot->vehicle_count; index++) {
-        toolkit_state_hex_encode(snapshot->vehicles[index].state, TOOLKIT_STATE_VEHICLE_BYTES,
-                                 hex);
-        ok = fprintf(file, "vehicle.%d.id=%d\nvehicle.%d.type=%d\nvehicle.%d.state=%s\n",
-                     index, snapshot->vehicles[index].task_id, index,
-                     snapshot->vehicles[index].type_id, index, hex) > 0;
-    }
-    ok = ok && fprintf(file, "animcam_count=%d\n", snapshot->animcam_count) > 0;
-    for (int index = 0; ok && index < snapshot->animcam_count; index++) {
-        toolkit_state_hex_encode(snapshot->animcams[index].state, TOOLKIT_STATE_ANIMCAM_BYTES,
-                                 hex);
-        ok = fprintf(file, "animcam.%d.id=%d\nanimcam.%d.state=%s\n", index,
-                     snapshot->animcams[index].task_id, index, hex) > 0;
-    }
-    ok = ok && fprintf(file, "task_count=%d\n", snapshot->task_count) > 0;
-    for (int index = 0; ok && index < snapshot->task_count; index++) {
-        ok = fprintf(file, "task.%d.id=%d\ntask.%d.type=%d\n", index, snapshot->tasks[index].id,
-                     index, snapshot->tasks[index].type) > 0;
-    }
-    ok = ok && fprintf(file, "enemy_count=%d\n", snapshot->enemy_count) > 0;
-    for (int index = 0; ok && index < snapshot->enemy_count; index++) {
-        const GuestHumanState *enemy = &snapshot->enemies[index].state;
-        const ToolkitStateEnemy *saved_enemy = &snapshot->enemies[index];
-        ok = fprintf(file,
-                     "enemy.%d.id=%d\nenemy.%d.type=%d\n"
-                     "enemy.%d.x=%.6f\nenemy.%d.y=%.6f\nenemy.%d.z=%.6f\n"
-                     "enemy.%d.damage=%.6f\nenemy.%d.max_damage=%.6f\n"
-                     "enemy.%d.state=%d\nenemy.%d.dead=%d\n"
-                     "enemy.%d.dead_state=%d\nenemy.%d.crouching=%d\n"
-                     "enemy.%d.team=%d\nenemy.%d.yaw=%.6f\n"
-                     "enemy.%d.ammo_count=%d\nenemy.%d.weapon_count=%d\n",
-                     index, saved_enemy->task_id, index, saved_enemy->type_id, index,
-                     enemy->x, index, enemy->y, index, enemy->z, index,
-                     (double)enemy->damage, index, (double)enemy->max_damage, index,
-                     enemy->state, index, enemy->dead, index, enemy->dead_state, index,
-                     enemy->crouching, index, enemy->team, index, (double)enemy->yaw,
-                     index, saved_enemy->ammo_count, index, saved_enemy->weapon_count) > 0;
-        for (int ammo_index = 0; ok && ammo_index < saved_enemy->ammo_count; ammo_index++) {
-            ok = fprintf(file,
-                         "enemy.%d.ammo.%d.id=%d\nenemy.%d.ammo.%d.count=%d\n"
-                         "enemy.%d.ammo.%d.limit=%d\n",
-                         index, ammo_index, saved_enemy->ammo[ammo_index].id, index, ammo_index,
-                         saved_enemy->ammo[ammo_index].count, index, ammo_index,
-                         saved_enemy->ammo[ammo_index].limit) > 0;
-        }
-        for (int weapon_index = 0; ok && weapon_index < saved_enemy->weapon_count;
-             weapon_index++) {
-            const ToolkitStateEnemyWeapon *weapon = &saved_enemy->weapons[weapon_index];
-            ok = fprintf(file,
-                         "enemy.%d.weapon.%d.slot=%d\nenemy.%d.weapon.%d.id=%d\n"
-                         "enemy.%d.weapon.%d.loaded=%d\nenemy.%d.weapon.%d.ammo_type=%d\n"
-                         "enemy.%d.weapon.%d.fire_timer=%d\n"
-                         "enemy.%d.weapon.%d.burst_count=%d\n"
-                         "enemy.%d.weapon.%d.fire_flag=%d\n"
-                         "enemy.%d.weapon.%d.fire_anim=%.6f\n",
-                         index, weapon_index, weapon->slot, index, weapon_index,
-                         weapon->weapon_id, index, weapon_index, weapon->loaded, index,
-                         weapon_index, weapon->ammo_type, index, weapon_index,
-                         weapon->fire_timer, index, weapon_index, weapon->burst_count, index,
-                         weapon_index, weapon->fire_flag, index, weapon_index,
-                         (double)weapon->fire_anim) > 0;
-        }
-    }
-    if (fclose(file) != 0)
+    int ok = fwrite(file.data, 1u, file.size, output) == file.size;
+    if (fclose(output) != 0)
         ok = 0;
+    free(file.data);
     if (!ok)
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-state: save to %s failed", path);
     return ok;
@@ -796,270 +1052,6 @@ int toolkit_state_save_now(void)
                    toolkit_state_path());
     free(snapshot);
     toolkit_status_message("State saved");
-    return 1;
-}
-
-static int toolkit_state_parse_line(const char *line, ToolkitStateSnapshot *snapshot,
-                                    int *has_magic, int *version)
-{
-    char key[64];
-    char value[1024];
-    if (line[0] == '#' || line[0] == '\n' || line[0] == '\0')
-        return 1;
-    if (sscanf(line, "%63[^=]=%1023s", key, value) != 2)
-        return 0;
-    if (strcmp(key, "magic") == 0) {
-        *has_magic = strcmp(value, TOOLKIT_STATE_MAGIC) == 0;
-    } else if (strcmp(key, "version") == 0) {
-        *version = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "mission_id") == 0) {
-        snapshot->mission_id = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "flow_request") == 0) {
-        snapshot->flow_request = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "objective_count") == 0) {
-        int count = (int)strtol(value, NULL, 10);
-        if (count < 0 || count > TOOLKIT_STATE_MAX_OBJECTIVES)
-            return 0;
-        snapshot->objective_count = count;
-    } else if (strncmp(key, "objective.", 10) == 0) {
-        int index = 0;
-        char field[16];
-        if (sscanf(key + 10, "%d.%15s", &index, field) != 2 || index < 0 ||
-            index >= TOOLKIT_STATE_MAX_OBJECTIVES)
-            return 0;
-        if (strcmp(field, "complete") == 0)
-            snapshot->objectives[index].complete = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "failed") == 0)
-            snapshot->objectives[index].failed = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "x") == 0) {
-        snapshot->x = strtod(value, NULL);
-    } else if (strcmp(key, "y") == 0) {
-        snapshot->y = strtod(value, NULL);
-    } else if (strcmp(key, "z") == 0) {
-        snapshot->z = strtod(value, NULL);
-    } else if (strcmp(key, "pitch") == 0) {
-        snapshot->pitch = (float)strtod(value, NULL);
-    } else if (strcmp(key, "yaw") == 0) {
-        snapshot->yaw = (float)strtod(value, NULL);
-    } else if (strcmp(key, "health_damage") == 0) {
-        snapshot->health_damage = (float)strtod(value, NULL);
-    } else if (strcmp(key, "health_max") == 0) {
-        snapshot->health_max = (float)strtod(value, NULL);
-    } else if (strcmp(key, "player_state") == 0) {
-        snapshot->player_state = (uint32_t)strtoul(value, NULL, 0);
-    } else if (strcmp(key, "player_dead") == 0) {
-        snapshot->player_dead = (uint32_t)strtoul(value, NULL, 10);
-    } else if (strcmp(key, "player_crouching") == 0) {
-        snapshot->player_crouching = (uint32_t)strtoul(value, NULL, 10);
-    } else if (strcmp(key, "cheat_health") == 0) {
-        snapshot->cheat_health = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "cheat_ammo") == 0) {
-        snapshot->cheat_ammo = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "cheat_magz") == 0) {
-        snapshot->cheat_magz = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "cheat_anaconda") == 0) {
-        snapshot->cheat_anaconda = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "slow_percent") == 0) {
-        snapshot->slow_percent = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "weapon_count") == 0) {
-        int count = (int)strtol(value, NULL, 10);
-        if (count < 0 || count > TOOLKIT_STATE_MAX_WEAPONS)
-            return 0;
-        snapshot->weapon_count = count;
-    } else if (strncmp(key, "weapon.", 7) == 0) {
-        int index = 0;
-        char field[32];
-        if (sscanf(key + 7, "%d.%31s", &index, field) != 2 || index < 0 ||
-            index >= TOOLKIT_STATE_MAX_WEAPONS)
-            return 0;
-        if (strcmp(field, "slot") == 0)
-            snapshot->weapons[index].slot = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "id") == 0)
-            snapshot->weapons[index].weapon_id = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "loaded") == 0)
-            snapshot->weapons[index].loaded = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "ammo_type") == 0)
-            snapshot->weapons[index].ammo_type = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "fire_timer") == 0)
-            snapshot->weapons[index].fire_timer = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "burst_count") == 0)
-            snapshot->weapons[index].burst_count = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "fire_flag") == 0)
-            snapshot->weapons[index].fire_flag = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "fire_anim") == 0)
-            snapshot->weapons[index].fire_anim = (float)strtod(value, NULL);
-    } else if (strncmp(key, "weapon_machine.", 15) == 0) {
-        const char *field = key + 15;
-        snapshot->weapon_machine.present = 1;
-        if (strcmp(field, "state") == 0)
-            snapshot->weapon_machine.state = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "input") == 0)
-            snapshot->weapon_machine.input = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "timer") == 0)
-            snapshot->weapon_machine.timer = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "timer_frame") == 0)
-            snapshot->weapon_machine.timer_frame = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "anim_frame") == 0)
-            snapshot->weapon_machine.anim_frame = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "anim_request") == 0)
-            snapshot->weapon_machine.anim_request = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "ammo_count") == 0) {
-        int count = (int)strtol(value, NULL, 10);
-        if (count < 0 || count > TOOLKIT_STATE_MAX_AMMO)
-            return 0;
-        snapshot->ammo_count = count;
-    } else if (strncmp(key, "ammo.", 5) == 0) {
-        int index = 0;
-        char field[32];
-        if (sscanf(key + 5, "%d.%31s", &index, field) != 2 || index < 0 ||
-            index >= TOOLKIT_STATE_MAX_AMMO)
-            return 0;
-        if (strcmp(field, "id") == 0)
-            snapshot->ammo[index].id = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "count") == 0)
-            snapshot->ammo[index].count = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "limit") == 0)
-            snapshot->ammo[index].limit = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "vehicle_count") == 0) {
-        int count = (int)strtol(value, NULL, 10);
-        if (count < 0 || count > TOOLKIT_STATE_MAX_VEHICLES)
-            return 0;
-        snapshot->vehicle_count = count;
-    } else if (strncmp(key, "vehicle.", 8) == 0) {
-        int index = 0;
-        char field[32];
-        if (sscanf(key + 8, "%d.%31s", &index, field) != 2 || index < 0 ||
-            index >= TOOLKIT_STATE_MAX_VEHICLES)
-            return 0;
-        if (strcmp(field, "id") == 0) {
-            snapshot->vehicles[index].task_id = (int)strtol(value, NULL, 10);
-        } else if (strcmp(field, "type") == 0) {
-            snapshot->vehicles[index].type_id = (int)strtol(value, NULL, 10);
-        } else if (strcmp(field, "state") == 0) {
-            if (!toolkit_state_hex_decode(value, snapshot->vehicles[index].state,
-                                          TOOLKIT_STATE_VEHICLE_BYTES))
-                return 0;
-        }
-    } else if (strcmp(key, "animcam_count") == 0) {
-        int count = (int)strtol(value, NULL, 10);
-        if (count < 0 || count > TOOLKIT_STATE_MAX_ANIMCAMS)
-            return 0;
-        snapshot->animcam_count = count;
-    } else if (strncmp(key, "animcam.", 8) == 0) {
-        int index = 0;
-        char field[32];
-        if (sscanf(key + 8, "%d.%31s", &index, field) != 2 || index < 0 ||
-            index >= TOOLKIT_STATE_MAX_ANIMCAMS)
-            return 0;
-        if (strcmp(field, "id") == 0) {
-            snapshot->animcams[index].task_id = (int)strtol(value, NULL, 10);
-        } else if (strcmp(field, "state") == 0) {
-            if (!toolkit_state_hex_decode(value, snapshot->animcams[index].state,
-                                          TOOLKIT_STATE_ANIMCAM_BYTES))
-                return 0;
-        }
-    } else if (strcmp(key, "task_count") == 0) {
-        int count = (int)strtol(value, NULL, 10);
-        if (count < 0 || count > TOOLKIT_STATE_MAX_TASKS)
-            return 0;
-        snapshot->task_count = count;
-    } else if (strncmp(key, "task.", 5) == 0) {
-        int index = 0;
-        char field[32];
-        if (sscanf(key + 5, "%d.%31s", &index, field) != 2 || index < 0 ||
-            index >= TOOLKIT_STATE_MAX_TASKS)
-            return 0;
-        if (strcmp(field, "id") == 0)
-            snapshot->tasks[index].id = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "type") == 0)
-            snapshot->tasks[index].type = (int)strtol(value, NULL, 10);
-    } else if (strcmp(key, "enemy_count") == 0) {
-        int count = (int)strtol(value, NULL, 10);
-        if (count < 0 || count > TOOLKIT_STATE_MAX_ENEMIES)
-            return 0;
-        snapshot->enemy_count = count;
-    } else if (strncmp(key, "enemy.", 6) == 0) {
-        int index = 0;
-        char field[64];
-        if (sscanf(key + 6, "%d.%63s", &index, field) != 2 || index < 0 ||
-            index >= TOOLKIT_STATE_MAX_ENEMIES)
-            return 0;
-        GuestHumanState *enemy = &snapshot->enemies[index].state;
-        if (strcmp(field, "id") == 0)
-            snapshot->enemies[index].task_id = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "type") == 0)
-            snapshot->enemies[index].type_id = (int)strtol(value, NULL, 10);
-        else if (strcmp(field, "x") == 0)
-            enemy->x = strtod(value, NULL);
-        else if (strcmp(field, "y") == 0)
-            enemy->y = strtod(value, NULL);
-        else if (strcmp(field, "z") == 0)
-            enemy->z = strtod(value, NULL);
-        else if (strcmp(field, "damage") == 0)
-            enemy->damage = (float)strtod(value, NULL);
-        else if (strcmp(field, "max_damage") == 0)
-            enemy->max_damage = (float)strtod(value, NULL);
-        else if (strcmp(field, "state") == 0)
-            enemy->state = (int32_t)strtol(value, NULL, 10);
-        else if (strcmp(field, "dead") == 0)
-            enemy->dead = (int32_t)strtol(value, NULL, 10);
-        else if (strcmp(field, "dead_state") == 0)
-            enemy->dead_state = (int32_t)strtol(value, NULL, 10);
-        else if (strcmp(field, "crouching") == 0)
-            enemy->crouching = (int32_t)strtol(value, NULL, 10);
-        else if (strcmp(field, "team") == 0)
-            enemy->team = (int32_t)strtol(value, NULL, 10);
-        else if (strcmp(field, "yaw") == 0) {
-            enemy->yaw = (float)strtod(value, NULL);
-            snapshot->enemies[index].yaw_present = 1;
-        } else if (strcmp(field, "ammo_count") == 0) {
-            int count = (int)strtol(value, NULL, 10);
-            if (count < 0 || count > TOOLKIT_STATE_MAX_AMMO)
-                return 0;
-            snapshot->enemies[index].ammo_count = count;
-        } else if (strcmp(field, "weapon_count") == 0) {
-            int count = (int)strtol(value, NULL, 10);
-            if (count < 0 || count > TOOLKIT_STATE_MAX_WEAPONS)
-                return 0;
-            snapshot->enemies[index].weapon_count = count;
-        } else if (strncmp(field, "ammo.", 5) == 0) {
-            int ammo_index = 0;
-            char ammo_field[16];
-            if (sscanf(field + 5, "%d.%15s", &ammo_index, ammo_field) != 2 ||
-                ammo_index < 0 || ammo_index >= TOOLKIT_STATE_MAX_AMMO)
-                return 0;
-            if (strcmp(ammo_field, "id") == 0)
-                snapshot->enemies[index].ammo[ammo_index].id = (int)strtol(value, NULL, 10);
-            else if (strcmp(ammo_field, "count") == 0)
-                snapshot->enemies[index].ammo[ammo_index].count = (int)strtol(value, NULL, 10);
-            else if (strcmp(ammo_field, "limit") == 0)
-                snapshot->enemies[index].ammo[ammo_index].limit = (int)strtol(value, NULL, 10);
-        } else if (strncmp(field, "weapon.", 7) == 0) {
-            int weapon_index = 0;
-            char weapon_field[16];
-            if (sscanf(field + 7, "%d.%15s", &weapon_index, weapon_field) != 2 ||
-                weapon_index < 0 || weapon_index >= TOOLKIT_STATE_MAX_WEAPONS)
-                return 0;
-            ToolkitStateEnemyWeapon *weapon =
-                &snapshot->enemies[index].weapons[weapon_index];
-            if (strcmp(weapon_field, "slot") == 0)
-                weapon->slot = (int)strtol(value, NULL, 10);
-            else if (strcmp(weapon_field, "id") == 0)
-                weapon->weapon_id = (int)strtol(value, NULL, 10);
-            else if (strcmp(weapon_field, "loaded") == 0)
-                weapon->loaded = (int)strtol(value, NULL, 10);
-            else if (strcmp(weapon_field, "ammo_type") == 0)
-                weapon->ammo_type = (int)strtol(value, NULL, 10);
-            else if (strcmp(weapon_field, "fire_timer") == 0)
-                weapon->fire_timer = (int)strtol(value, NULL, 10);
-            else if (strcmp(weapon_field, "burst_count") == 0)
-                weapon->burst_count = (int)strtol(value, NULL, 10);
-            else if (strcmp(weapon_field, "fire_flag") == 0)
-                weapon->fire_flag = (int)strtol(value, NULL, 10);
-            else if (strcmp(weapon_field, "fire_anim") == 0)
-                weapon->fire_anim = (float)strtod(value, NULL);
-        }
-    }
     return 1;
 }
 
@@ -1329,6 +1321,72 @@ static int toolkit_state_finish_restart_load(void)
     return 1;
 }
 
+/* Read a binary snapshot.  Returns 1 when loaded, 0 when there is no file at
+ * the path, and -1 when the file is not a snapshot in the current binary
+ * format (a legacy text save, a truncated file or a bad checksum). */
+static int toolkit_state_read_file(const char *path, ToolkitStateSnapshot *snapshot)
+{
+    FILE *file = fopen(path, "rb");
+    if (!file)
+        return 0;
+    int valid = 1;
+    long file_size = 0;
+    uint8_t *bytes = NULL;
+    if (fseek(file, 0, SEEK_END) == 0 && (file_size = ftell(file)) > 0 &&
+        file_size <= (long)TOOLKIT_STATE_MAX_FILE_BYTES && fseek(file, 0, SEEK_SET) == 0)
+        bytes = (uint8_t *)malloc((size_t)file_size);
+    if (!bytes || fread(bytes, 1u, (size_t)file_size, file) != (size_t)file_size)
+        valid = 0;
+    if (fclose(file) != 0)
+        valid = 0;
+    if (valid) {
+        ToolkitStateReader header = { bytes, (size_t)file_size, 0u, 0 };
+        const uint8_t *magic = toolkit_state_read_bytes(&header, TOOLKIT_STATE_MAGIC_SIZE);
+        if (!magic || memcmp(magic, TOOLKIT_STATE_MAGIC, TOOLKIT_STATE_MAGIC_SIZE) != 0)
+            valid = 0;
+        uint32_t version = toolkit_state_read_u32(&header);
+        if (valid && version != TOOLKIT_STATE_VERSION)
+            valid = 0;
+        uint32_t header_length = toolkit_state_read_u32(&header);
+        if (valid &&
+            (header.failed || header_length != (uint32_t)strlen(TOOLKIT_STATE_HEADER_TEXT)))
+            valid = 0;
+        const uint8_t *header_text =
+            valid ? toolkit_state_read_bytes(&header, header_length) : NULL;
+        if (valid &&
+            (!header_text ||
+             memcmp(header_text, TOOLKIT_STATE_HEADER_TEXT, header_length) != 0))
+            valid = 0;
+        uint32_t payload_length = toolkit_state_read_u32(&header);
+        uint32_t payload_checksum = toolkit_state_read_u32(&header);
+        if (valid && (header.failed || payload_length != header.size - header.offset))
+            valid = 0;
+        const uint8_t *payload_bytes =
+            valid ? toolkit_state_read_bytes(&header, payload_length) : NULL;
+        if (valid && (!payload_bytes ||
+                      toolkit_state_checksum(payload_bytes, payload_length) != payload_checksum))
+            valid = 0;
+        if (valid) {
+            ToolkitStateReader payload = { payload_bytes, payload_length, 0u, 0 };
+            uint32_t saved_player = toolkit_state_read_u32(&payload);
+            (void)saved_player;
+            if (payload.failed || !toolkit_state_read_payload(&payload, snapshot) ||
+                payload.offset != payload.size)
+                valid = 0;
+        }
+    }
+    free(bytes);
+    if (!valid) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                       "toolkit-state: %s is an unsupported or invalid save file "
+                       "(binary format %d expected)",
+                       path, TOOLKIT_STATE_VERSION);
+        toolkit_status_message("State load failed: unsupported save");
+        return -1;
+    }
+    return 1;
+}
+
 int toolkit_state_load_now(void)
 {
     if (!toolkit_state_enabled()) {
@@ -1342,15 +1400,8 @@ int toolkit_state_load_now(void)
         return toolkit_state_finish_restart_load();
     }
     const char *path = toolkit_state_path();
-    FILE *file = fopen(path, "r");
-    if (!file) {
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-state: no save file at %s", path);
-        toolkit_status_message("State load failed: no save file");
-        return 0;
-    }
     ToolkitStateSnapshot *snapshot = (ToolkitStateSnapshot *)calloc(1, sizeof(*snapshot));
     if (!snapshot) {
-        fclose(file);
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-state: out of host memory");
         toolkit_status_message("State load failed");
         return 0;
@@ -1359,21 +1410,13 @@ int toolkit_state_load_now(void)
     snapshot->health_max = 1.0f;
     for (int index = 0; index < TOOLKIT_STATE_MAX_VEHICLES; index++)
         snapshot->vehicles[index].type_id = -1;
-    int has_magic = 0, version = 0, valid = 1;
-    char line[4096];
-    while (fgets(line, sizeof(line), file)) {
-        if (!toolkit_state_parse_line(line, snapshot, &has_magic, &version)) {
-            valid = 0;
-            break;
-        }
-    }
-    fclose(file);
-    if (!valid || !has_magic ||
-        version < TOOLKIT_STATE_READABLE_VERSION || version > TOOLKIT_STATE_VERSION) {
+    int read_result = toolkit_state_read_file(path, snapshot);
+    if (read_result <= 0) {
         free(snapshot);
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "toolkit-state: %s is not a valid save file",
-                       path);
-        toolkit_status_message("State load failed: bad file");
+        if (read_result == 0) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN, "toolkit-state: no save file at %s", path);
+            toolkit_status_message("State load failed: no save file");
+        }
         return 0;
     }
     uint32_t player = toolkit_state_player();

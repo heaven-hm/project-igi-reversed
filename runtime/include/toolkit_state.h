@@ -1,4 +1,4 @@
-/* Reversed Mods - experimental save/load.
+/* Reversed Mods Save State - save/load snapshot.
  *
  * A heuristic player snapshot, not a full game serializer: it stores the
  * player position read from the recovered Human fields and the active toolkit
@@ -17,7 +17,7 @@
 #include <stdint.h>
 
 /* Save file used when [toolkit] state_file is empty. */
-#define TOOLKIT_STATE_DEFAULT_FILE "savedstate.txt"
+#define TOOLKIT_STATE_DEFAULT_FILE "savedstate.dat"
 
 /* 1 when [toolkit] state is enabled on a toolkit run. */
 int toolkit_state_enabled(void);
@@ -27,7 +27,7 @@ int toolkit_state_enabled(void);
 uint8_t toolkit_state_save_key_dik(void);
 uint8_t toolkit_state_load_key_dik(void);
 
-/* Snapshot path ([toolkit] state_file, else "savedstate.txt"). */
+/* Snapshot path ([toolkit] state_file, else "savedstate.dat"). */
 const char *toolkit_state_path(void);
 
 /* Record a save/load request; the frame boundary (toolkit_state_tick) runs it. */

@@ -1,6 +1,6 @@
-"""Reversed Mods - experimental save/load snapshot tests.
+"""Reversed Mods Save State - binary save snapshot tests.
 
-The save file carries the player position, view angles, health accumulator,
+The binary save file carries the player position, view angles, health accumulator,
 ammo pool, weapon slots, mission id, task map and vehicle/animcam state blocks.
 The harness compiles the state and cheat modules with the real config parser,
 seeds a fake player entity in guest memory behind the src accessors, and checks
@@ -883,6 +883,52 @@ static void set_player_weapon(int slot, int weapon_id, int loaded)
     memcpy(g_mem + FAKE_PLAYER + 0x4c4u + (uint32_t)slot * 4u, &weapon_address, 4u);
 }
 
+typedef struct TestReader {
+    const uint8_t *bytes;
+    size_t size;
+    size_t offset;
+} TestReader;
+
+static uint8_t test_u8(TestReader *reader)
+{
+    return reader->bytes[reader->offset++];
+}
+
+static uint32_t test_u32(TestReader *reader)
+{
+    const uint8_t *bytes = reader->bytes + reader->offset;
+    uint32_t value = (uint32_t)bytes[0] | ((uint32_t)bytes[1] << 8) |
+                     ((uint32_t)bytes[2] << 16) | ((uint32_t)bytes[3] << 24);
+    reader->offset += 4;
+    return value;
+}
+
+static int32_t test_i32(TestReader *reader)
+{
+    uint32_t bits = test_u32(reader);
+    int32_t value = 0;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static float test_f32(TestReader *reader)
+{
+    uint32_t bits = test_u32(reader);
+    float value = 0.0f;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
+static double test_f64(TestReader *reader)
+{
+    uint64_t low = test_u32(reader);
+    uint64_t high = test_u32(reader);
+    uint64_t bits = (high << 32) | low;
+    double value = 0.0;
+    memcpy(&value, &bits, sizeof(value));
+    return value;
+}
+
 int main(int argc, char **argv)
 {
     if (argc < 2)
@@ -891,6 +937,9 @@ int main(int argc, char **argv)
     g_mem = calloc(1, g_guest_mem_size);
     if (!g_mem)
         return 2;
+    g_rt_config.toolkit_state_file[0] = '\0';
+    check(strcmp(toolkit_state_path(), "savedstate.dat") == 0,
+          "the built-in default save file is savedstate.dat");
     snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", argv[1]);
     memcpy(g_mem + FAKE_PLAYER + 0x4ecu, &(uint32_t){ FAKE_VIEW }, 4u);
     objective_base = 0x00300000u;
@@ -936,65 +985,97 @@ int main(int argc, char **argv)
           "the save request was consumed and the file marked saved");
     check(strcmp(last_status, "State saved") == 0, "the save shows a StatusMessage confirmation");
 
-    FILE *file = fopen(argv[1], "r");
+    FILE *file = fopen(argv[1], "rb");
     check(file != NULL, "the save file exists");
-    char text[8192];
-    size_t used = 0;
+    uint8_t file_data[8192];
+    size_t file_size = 0;
     if (file) {
-        used = fread(text, 1, sizeof(text) - 1, file);
-        text[used] = '\0';
+        file_size = fread(file_data, 1, sizeof(file_data), file);
         fclose(file);
     }
-    check(strstr(text, "magic=IGISTAT1") != NULL, "the file carries the snapshot magic");
-    check(strstr(text, "version=5") != NULL, "the file carries the snapshot version");
-    check(strstr(text, "mission_id=9") != NULL, "the mission id is written");
-    check(strstr(text, "objective_count=6") != NULL &&
-              strstr(text, "objective.0.complete=1") != NULL &&
-              strstr(text, "objective.0.failed=0") != NULL,
-          "the mission objective state is written");
-    check(strstr(text, "x=12.500000") != NULL && strstr(text, "y=-3.000000") != NULL &&
-              strstr(text, "z=7.250000") != NULL,
+    TestReader reader = { file_data, file_size, 0 };
+    char magic_text[9] = { 0 };
+    memcpy(magic_text, file_data, 8);
+    reader.offset = 8;
+    check(strcmp(magic_text, "IGISTAT2") == 0, "the file carries the binary snapshot magic");
+    check(test_u32(&reader) == 6, "the file carries format version 6");
+    uint32_t header_length = test_u32(&reader);
+    check(header_length == strlen("Reversed Mods Save State"),
+          "the header text is length-prefixed");
+    char header_text[64] = { 0 };
+    memcpy(header_text, file_data + reader.offset, header_length);
+    reader.offset += header_length;
+    check(strcmp(header_text, "Reversed Mods Save State") == 0,
+          "the file header text is Reversed Mods Save State");
+    uint32_t payload_length = test_u32(&reader);
+    uint32_t payload_checksum = test_u32(&reader);
+    check(reader.offset + payload_length == file_size,
+          "the payload length matches the binary file size");
+    check(payload_checksum != 0, "the payload checksum is written");
+    check(test_u32(&reader) == FAKE_PLAYER, "the player entity is written");
+    check(test_i32(&reader) == 9, "the mission id is written");
+    double saved_x = test_f64(&reader), saved_y = test_f64(&reader), saved_z = test_f64(&reader);
+    check(saved_x == 12.5 && saved_y == -3.0 && saved_z == 7.25,
           "the player world position is written");
-    check(strstr(text, "pitch=0.500000") != NULL && strstr(text, "yaw=1.500000") != NULL,
-          "the view angles are written");
-    check(strstr(text, "health_damage=0.250000") != NULL && strstr(text, "health_max=1.000000") != NULL,
-          "the health accumulator is written");
-    check(strstr(text, "ammo_count=1") != NULL && strstr(text, "ammo.0.id=11") != NULL &&
-              strstr(text, "ammo.0.count=42") != NULL && strstr(text, "ammo.0.limit=200") != NULL,
-          "the ammo pool is written");
-    check(strstr(text, "weapon_count=1") != NULL && strstr(text, "weapon.0.id=3") != NULL &&
-              strstr(text, "weapon.0.loaded=17") != NULL &&
-              strstr(text, "weapon.0.ammo_type=7") != NULL &&
-              strstr(text, "weapon.0.fire_anim=0.500000") != NULL,
-          "the equipped weapon slot and its state are written");
-    check(strstr(text, "weapon_machine.state=4") != NULL &&
-              strstr(text, "weapon_machine.input=33") != NULL &&
-              strstr(text, "weapon_machine.timer=12") != NULL &&
-              strstr(text, "weapon_machine.timer_frame=5") != NULL &&
-              strstr(text, "weapon_machine.anim_frame=6") != NULL &&
-              strstr(text, "weapon_machine.anim_request=2") != NULL,
-          "the player weapon state machine is written");
-    check(strstr(text, "enemy_count=1") != NULL && strstr(text, "enemy.0.id=8") != NULL &&
-              strstr(text, "enemy.0.damage=0.750000") != NULL &&
-              strstr(text, "enemy.0.team=2") != NULL && strstr(text, "enemy.0.dead_state=1") != NULL &&
-              strstr(text, "enemy.0.yaw=1.250000") != NULL &&
-              strstr(text, "enemy.0.ammo_count=1") != NULL &&
-              strstr(text, "enemy.0.ammo.0.count=30") != NULL &&
-              strstr(text, "enemy.0.weapon_count=1") != NULL &&
-              strstr(text, "enemy.0.weapon.0.id=6") != NULL &&
-              strstr(text, "enemy.0.weapon.0.loaded=24") != NULL,
-          "the enemy task state and AI weapon state are written");
-    check(strstr(text, "cheat_health=1") != NULL && strstr(text, "cheat_magz=1") != NULL &&
-              strstr(text, "slow_percent=50") != NULL,
+    float saved_pitch = test_f32(&reader), saved_yaw = test_f32(&reader);
+    check(saved_pitch == 0.5f && saved_yaw == 1.5f, "the view angles are written");
+    float saved_damage = test_f32(&reader), saved_max = test_f32(&reader);
+    check(saved_damage == 0.25f && saved_max == 1.0f, "the health accumulator is written");
+    (void)test_u32(&reader);
+    (void)test_u32(&reader);
+    (void)test_u32(&reader);
+    (void)test_i32(&reader);
+    check(test_i32(&reader) == 1 && test_i32(&reader) == 0 && test_i32(&reader) == 1 &&
+              test_i32(&reader) == 0 && test_i32(&reader) == 50,
           "the active cheats are written");
-    check(strstr(text, "vehicle_count=1") != NULL, "one vehicle task is captured");
-    check(strstr(text, "vehicle.0.id=7") != NULL && strstr(text, "vehicle.0.type=5") != NULL,
-          "the vehicle task id and subtype type are recorded");
-    check(strstr(text, "vehicle.0.state=5a5b") != NULL,
-          "the vehicle SaveState block is hex-encoded in the file");
-    check(strstr(text, "task_count=2") != NULL && strstr(text, "task.0.id=7") != NULL &&
-              strstr(text, "task.1.id=8") != NULL,
-          "the task map records the live task ids");
+    check(test_u32(&reader) == 1, "the equipped weapon count is written");
+    check(test_i32(&reader) == 0 && test_i32(&reader) == 3 && test_i32(&reader) == 17 &&
+              test_i32(&reader) == 7 && test_i32(&reader) == 12 && test_i32(&reader) == 2 &&
+              test_i32(&reader) == 1 && test_f32(&reader) == 0.5f,
+          "the equipped weapon slot and its state are written");
+    check(test_u8(&reader) == 1, "the weapon machine presence marker is written");
+    check(test_i32(&reader) == 4 && test_i32(&reader) == 0x21 && test_i32(&reader) == 12 &&
+              test_i32(&reader) == 5 && test_i32(&reader) == 6 && test_i32(&reader) == 2,
+          "the player weapon state machine is written");
+    check(test_u32(&reader) == 6, "the objective count is written");
+    check(test_i32(&reader) == 1 && test_i32(&reader) == 0,
+          "the mission objective state is written");
+    for (int objective_index = 1; objective_index < 6; objective_index++) {
+        (void)test_i32(&reader);
+        (void)test_i32(&reader);
+    }
+    check(test_u32(&reader) == 1 && test_i32(&reader) == 11 && test_i32(&reader) == 42 &&
+              test_i32(&reader) == 200,
+          "the ammo pool is written");
+    check(test_u32(&reader) == 1 && test_i32(&reader) == 7 && test_i32(&reader) == 5,
+          "the vehicle task id and subtype are recorded");
+    check(reader.bytes[reader.offset] == 0x5a && reader.bytes[reader.offset + 1] == 0x5b,
+          "the vehicle SaveState block is written as raw bytes");
+    reader.offset += 0x78u;
+    check(test_u32(&reader) == 0, "no animcam block is captured");
+    check(test_u32(&reader) == 2 && test_i32(&reader) == 7 && test_i32(&reader) == 5 &&
+              test_i32(&reader) == 8 && test_i32(&reader) == 11,
+          "the task map records the live task ids and types");
+    check(test_u32(&reader) == 1 && test_i32(&reader) == 8 && test_i32(&reader) == 11,
+          "the enemy task id and type are written");
+    check(test_f64(&reader) == 100.0 && test_f64(&reader) == 200.0 &&
+              test_f64(&reader) == 300.0,
+          "the enemy position is written");
+    check(test_f32(&reader) == 0.75f && test_f32(&reader) == 1.0f,
+          "the enemy health is written");
+    check(test_i32(&reader) == 3 && test_i32(&reader) == 0 && test_i32(&reader) == 1 &&
+              test_i32(&reader) == 0 && test_i32(&reader) == 2,
+          "the enemy AI state fields are written");
+    check(test_f32(&reader) == 1.25f && test_u8(&reader) == 1,
+          "the enemy facing yaw is written");
+    check(test_u32(&reader) == 1 && test_i32(&reader) == 2 && test_i32(&reader) == 30 &&
+              test_i32(&reader) == 90,
+          "the enemy ammo pool is written");
+    check(test_u32(&reader) == 1 && test_i32(&reader) == 0 && test_i32(&reader) == 6 &&
+              test_i32(&reader) == 7 && test_i32(&reader) == 24 && test_i32(&reader) == 9 &&
+              test_i32(&reader) == 1 && test_i32(&reader) == 1 && test_f32(&reader) == 0.25f,
+          "the enemy weapon state is written");
+    check(reader.offset == file_size, "the binary snapshot has no trailing bytes");
 
     /* Change the live state, then load: fields return to the saved values. */
     toolkit_cheat_health(0);
@@ -1162,6 +1243,40 @@ int main(int argc, char **argv)
     check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 12.5 * 4096.0,
           "the Load Game restart restores the saved player position");
 
+    /* A legacy text snapshot must fail cleanly instead of being parsed as binary. */
+    FILE *legacy = fopen(argv[1], "wb");
+    if (legacy) {
+        fputs("# Reversed Mods experimental save\nmagic=IGISTAT1\nversion=5\n"
+              "mission_id=9\nx=1.000000\n", legacy);
+        fclose(legacy);
+    }
+    set_player_position(1.0, 2.0, 3.0);
+    toolkit_state_request_load();
+    check(toolkit_state_tick() == 1, "the legacy text save load is handled");
+    check(strcmp(last_status, "State load failed: unsupported save") == 0,
+          "a legacy text save fails cleanly as an unsupported save");
+    x = 0.0;
+    y = 0.0;
+    z = 0.0;
+    check(Guest_HumanPosition(FAKE_PLAYER, &x, &y, &z) && x == 1.0,
+          "the refused legacy save leaves the live state untouched");
+
+    char txt_path[1100];
+    snprintf(txt_path, sizeof(txt_path), "%s.txt", argv[1]);
+    snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s",
+             txt_path);
+    set_player_position(1.0, 2.0, 3.0);
+    check(toolkit_state_save_now() == 1, "a configured .txt state path still saves");
+    FILE *txt_file = fopen(txt_path, "rb");
+    char txt_magic[9] = { 0 };
+    if (txt_file) {
+        size_t txt_used = fread(txt_magic, 1, 8, txt_file);
+        (void)txt_used;
+        fclose(txt_file);
+    }
+    check(strcmp(txt_magic, "IGISTAT2") == 0,
+          "a .txt configured path keeps its path but receives binary content");
+
     check(toolkit_state_save_key_dik() == 0x3Fu, "F5 is the save hotkey");
     check(toolkit_state_load_key_dik() == 0x40u, "F6 is the load hotkey");
     snprintf(g_rt_config.toolkit_save_key, sizeof(g_rt_config.toolkit_save_key), "F7");
@@ -1186,7 +1301,7 @@ def test_toolkit_state_save_round_trip(tmp_path: Path) -> None:
     source = tmp_path / "toolkit_state_harness.c"
     source.write_text(HARNESS_SOURCE)
     binary = tmp_path / "toolkit_state_harness"
-    save_file = tmp_path / "savedstate.txt"
+    save_file = tmp_path / "savedstate.dat"
     subprocess.run(
         [
             "cc", "-std=c11", "-O1", "-o", str(binary), str(source),

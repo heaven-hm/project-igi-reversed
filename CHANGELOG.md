@@ -25,7 +25,7 @@ claims are not made here — see the release notes and the ledgers named below.
 - **Console on `~`**: interactive prompt with history, `help` list, `level
   start <n>`, `level restart`, `restart`, `level exit`, `status`, `reset`,
   `overlay status|dialogue`, `warn`/`error` message boxes.
-- **Experimental save/load** (F5/F6, off unless `[toolkit] state = true`): Load
+- **Save state (binary .dat)** (F5/F6, off unless `[toolkit] state = true`): Load
   Game restarts the mission through the game's own restart native and then
   applies the snapshot; enemies restore their saved AI state and the F8
   readouts repopulate after a load.

@@ -34,14 +34,14 @@ int Guest_MemoryReadString(uint32_t address, char *out, size_t size);
 int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text);
 
 int Guest_HumanPosition(uint32_t human, double *x, double *y, double *z);
-/* Experimental save/load: the position fields Human_GetEyePos reads, written
+/* Save state: the position fields Human_GetEyePos reads, written
  * back in the game's 1/4096 fixed-point units. */
 int Guest_HumanSetPosition(uint32_t human, double x, double y, double z);
 /* The task's type id (the low 16 bits of the word at task+0x1c the engine
  * dispatches on). */
 int Guest_TaskType(uint32_t task, uint16_t *type);
 
-/* Experimental save/load: the Human view angles (human+0x4ec is the HumanView;
+/* Save state: the Human view angles (human+0x4ec is the HumanView;
  * pitch at +0x120 and yaw at +0x12c, with the pitch input at +0x124 the view
  * update recomputes pitch from), the damage accumulator (+0x254) and its
  * scale (+0x258) that HumanPlayer_CheckDeath and Human_RenderHandler read, the

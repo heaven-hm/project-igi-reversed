@@ -82,10 +82,10 @@ typedef struct RuntimeConfig {
     int toolkit_capture;                /* screenshot capture ([toolkit] capture) */
     char toolkit_capture_dir[1024];     /* screenshot directory ([toolkit] capture_dir; "" = ".") */
     char toolkit_capture_key[32];       /* screenshot key ([toolkit] capture_key; "" = F12) */
-    int toolkit_state;                  /* experimental save/load ([toolkit] state; default off) */
+    int toolkit_state;                  /* save state ([toolkit] state; default off) */
     char toolkit_save_key[32];          /* snapshot save key ([toolkit] save_key; "" = F5) */
     char toolkit_load_key[32];          /* snapshot load key ([toolkit] load_key; "" = F6) */
-    char toolkit_state_file[1024];      /* save file ([toolkit] state_file; "" = savedstate.txt) */
+    char toolkit_state_file[1024];      /* save file ([toolkit] state_file; "" = savedstate.dat) */
 } RuntimeConfig;
 
 extern RuntimeConfig g_rt_config;
