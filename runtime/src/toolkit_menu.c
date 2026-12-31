@@ -500,6 +500,16 @@ static const char *const toolkit_menu_default_weapon_names[12] = {
     "RPG-7", "Grenade", "Flashbang", "Proximity Mine", "Medipack", "Binoculars"
 };
 
+/* Case-insensitive substring search: MinGW has no strcasestr. */
+static const char *toolkit_menu_find_text(const char *text, const char *query)
+{
+    size_t length = strlen(query);
+    for (const char *cursor = text; *cursor; cursor++)
+        if (strncasecmp(cursor, query, length) == 0)
+            return cursor;
+    return NULL;
+}
+
 int toolkit_menu_find_weapon_id(const char *query)
 {
     if (!query || !*query)
@@ -527,7 +537,7 @@ int toolkit_menu_find_weapon_id(const char *query)
         const char *name = toolkit_menu_weapon_list_count > 0
                                ? toolkit_menu_weapon_names[index]
                                : toolkit_menu_default_weapon_names[index];
-        const char *found = strcasestr(name, query);
+        const char *found = toolkit_menu_find_text(name, query);
         if (found)
             return toolkit_menu_weapon_ids[index];
     }
