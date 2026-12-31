@@ -1,88 +1,70 @@
-# PROJ-97 — Windows gate link fix and Reversed Mods v0.5.0 release
+# PROJ-97 — Reversed Mods v0.5.0 release (macOS arm64 + Windows x86_64)
 
 ## Release
 
 **https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.5.0-mods**
 
-- Tag `v0.5.0-mods` → `87f4abe24538b54657a8117d873cae0bb4e868e4` (`reversed-mods`).
-- Title: **v0.5.0 — Reversed Mods**.
+- Tag `v0.5.0-mods` → `ce12f4c5c432eafa7130d9c078ebd9928b9e4369` (`reversed-mods`,
+  the `7cff78411` release head plus the MinGW `strcasestr` portability fix).
+- Title: **v0.5.0 — Reversed Mods**, published (not draft). No images on the page.
 - Assets:
 
 | Asset | Size | sha256 |
 | --- | --- | --- |
-| `igi1-mods-macos-arm64.zip` | 4,625,587 B | `e31789c3edcd71bcbf4174e676e31c7f6c9bf4c1ab2dbd07743b9d4a3d56dcf0` |
-| `igi1-mods-windows-x86_64.zip` | 7,689,430 B | `afc506ebe0015336aa018f03804812994b24e4e78b6449b91c20fc0b37842803` |
-| `root-page-240f49a9e.png` | 667,948 B | live F8 Reversed Mods page |
-| `overlay-page-240f49a9e.png` | 423,037 B | live Debug Overlay page |
+| `igi1-mods-macos-arm64.zip` | 4,667,013 B | `16609bf788e0627dac3b1092af827fdcf547905eea3b146cdbbe3a8a2c6e694d` |
+| `igi1-mods-windows-x86_64.zip` | 7,739,085 B | `ed3696b92adc53cf7d3fc20c3c98f4c41308ee3e7ed85a59411a1c438fa4d500` |
 
-The release notes list the in-game mods (god mode, unlimited ammo, slow motion,
-teleport, weapon spawner), the MenuManager page on F8, the `~` console, the
-debug overlay, message boxes, and the live screenshots, and state that the mods
-are built in the recovered C11 natives, tested on macOS arm64, and that the
-Windows zip is built but not launch-tested.
+Inside the zips: `igi1-mods.app/Contents/MacOS/igi1-bin` sha256
+`51ff52c0d6f1846e42c0bebc8858b011b0f9f8d5a3c77eb8432898aa835f0c4d`
+(13,872,968 B, Mach-O arm64) and `igi1.exe` sha256
+`967e6c83d2b157abdeefeefa89436c4da62ce160cce4c18d8e6570a2d842075b`
+(19,516,429 B, PE32+ x86-64, imports `SDL2.dll` and `libwinpthread-1.dll`),
+both built from `ce12f4c5c` and verified against the build outputs before upload.
 
-## Windows link fix
+## Windows portability fixes (this cut)
 
-At the pre-fix head `92b73a092`, `cmake --build build-windows --target igi1`
-failed with:
+- `runtime/src/main.c` (`eecdc6843`): `is_directory()` calls `stat()` with
+  `struct stat` instead of the `_stat` macro, which is `_stat64i32` on MinGW and
+  rejected the pointer type.
+- `runtime/src/toolkit_menu.c` (`ce12f4c5c`): replaced `strcasestr` (absent on
+  MinGW) with a local `strncasecmp` substring helper used by
+  `toolkit_menu_find_weapon_id`.
 
-```
-toolkit_console.c.obj: relocation truncated to fit: IMAGE_REL_AMD64_REL32 against undefined symbol `toolkit_cheat_god_enabled'
-toolkit_menu.c.obj:    relocation truncated to fit: IMAGE_REL_AMD64_REL32 against undefined symbol `toolkit_cheat_god_enabled'
-```
+## Release notes (what ships at this head)
 
-Cause: `src/igi.h` declared the `toolkit_cheat_*` gates `__attribute__((weak))`
-so a harness without the runtime reads them as absent; MinGW's PE linker cannot
-bind a weak-undefined call to the runtime's strong definition in
-`runtime/src/toolkit_cheats.c`.
-
-Fix (commit `6933e9d28`, `src/igi.h`): on `_WIN32` the gates are declared
-strong (`IGI_GATE_WEAK` empty) and the presence test collapses
-(`IGI_GATE_PRESENT(gate)` expands to `1`, so no `-Waddress` warnings); the
-ELF/Mach-O weak fallback is unchanged, so a body-only harness still sees the
-gate as off. Every `igi1` link carries `runtime/src/toolkit_cheats.c`.
-
-Also landed on the branch: `87f4abe24` documents the `warn` / `error` message
-box commands in the README written by `scripts/package-mods.sh`.
-
-## Builds at the release head (`87f4abe24`)
-
-Clean configure per target (bridge rewrote `src/` per target, restored after):
-
-- Windows x86_64: MinGW-w64 GCC 16.2.0, `cmake/x86_64-mingw.cmake`, SDL2 2.32.10
-  mingw prefix, `-DCMAKE_EXE_LINKER_FLAGS=-Wl,--allow-multiple-definition`
-  (the pre-existing `Sleep` shim collision), **no weak-symbol workaround**.
-  `build-windows/igi1.exe`: PE32+ GUI x86-64, 19,398,978 B, sha256
-  `3b8da794f6b4982bf74e4378564d4aacf674d4cd76e0268927ef60c8579afeef`;
-  imports `SDL2.dll`, `libwinpthread-1.dll` (plus CRT/OpenGL/kernel32).
-- macOS arm64: AppleClang, `build/igi1`, 13,772,984 B, sha256
-  `8dd12daa096df60e703950e67e6021a0402ead1282971581f6f736cef1076b2e`,
-  reports `igi1 0.4.0`.
-
-Packaging: `scripts/package-mods.sh --macos-binary build/igi1 --windows-binary
-build-windows/igi1.exe --sdl2-dll <SDL2 2.32.10 mingw>/bin/SDL2.dll
---pthread-dll <mingw-w64 14.0.0_3 x86_64>/bin/libwinpthread-1.dll --out
-~/Downloads/IGI`.
+- **Reversed Mods page on F8** (MenuManager model, mouse and keyboard): Health,
+  Ammo (engine's own unlimited-ammo cheat), Magz, Anaconda Ammo, Slow Motion,
+  FPS Limit (30/60/120/240), Weather (Off/Rain/Snow; exclusive, converts the
+  level's own `RainEffect`), Jump (metres, stock 27), Speed (metres, stock 1.75),
+  Teleport X/Y/Z + Teleport, Weapon / Ammo Amount / Add Weapon, Reset All,
+  Debug Overlay, Console, Save Game, Load Game, Resume.
+- **Save Game page** (renamed from Experimental): Save State (F5), Load State
+  (F6); Load Game restarts the mission through the game's own restart native
+  then applies the snapshot so a dead player comes back alive; enemies restore
+  their saved AI state; F8 readouts repopulate after a load. Off by default
+  (`state = true` under `[toolkit]`).
+- **Console on `~`**: help list including `level start <n>`, `level restart`
+  alias, `restart`, `level exit`, `exit`, `status`, `reset`, `overlay
+  status|dialogue`.
+- **Fullscreen by default** with retail CLI tokens (`igi1 level5`,
+  `igi1 window level10`); F9 overlay (toggle + Style strip), F12 screenshot.
+- Built-in cheats page is not in this head (removed in `62b19ea3a`).
 
 ## Verification
 
-- `cmake --build build-windows --target igi1` → links, exit 0.
-- `x86_64-w64-mingw32-objdump -p build-windows/igi1.exe` → PE32+ x86-64 GUI,
-  imports `SDL2.dll` and `libwinpthread-1.dll`.
-- `python3 -m pytest tests/test_toolkit_cheats.py tests/test_toolkit_mods.py
-  tests/test_toolkit_message.py tests/test_toolkit_menu.py
-  tests/test_mods_feature_coverage.py -q` → **12 passed** (ELF weak path
-  intact).
-- The Windows zip was not launch-tested (no Windows host); the macOS app was
-  not re-launched in this thread — the live menu/overlay evidence is the
-  `240f49a9e` run attached to the release.
+- Clean configure and build of `ce12f4c5c` for macOS arm64 (AppleClang) and
+  Windows x86_64 (MinGW-w64 GCC 16.2.0, SDL2 2.32.10 mingw prefix,
+  `-Wl,--allow-multiple-definition` for the existing `Sleep` shim collision).
+- `scripts/package-mods.sh` produced both zips; extracted payload hashes match
+  the built binaries.
+- Captain's clean-build evidence at `7cff78411`: toolkit pytest 9 passed and a
+  headless level-9 menu smoke PASS (70 s). The only delta to `ce12f4c5c` is the
+  `strcasestr` portability fix in `runtime/src/toolkit_menu.c`.
+- Windows zip not launch-tested (no Windows host); imports verified with
+  `x86_64-w64-mingw32-objdump -p`.
 
 ## Notes
 
-- `VERSION` still reads `0.4.0`, so the packaged app/bundle version is
-  `0.4.0-mods` while the release tag is `v0.5.0-mods` (same as the earlier
-  PROJ-89 cut). Bumping `VERSION` was not in this brief.
-- The `reversed-mods` branch was moving during this work; the tag pins
-  `87f4abe24` and a rebuild is needed for any later commit.
-- The earlier PROJ-89 cut (tag on `92b73a092`, Windows exe linked with a
-  `-Wl,--defsym` bridge) was replaced by this build.
+- `VERSION` still reads `0.4.0`, so the app reports `0.4.0-mods` under the
+  `v0.5.0-mods` tag.
+- Nothing was changed on `develop`.
