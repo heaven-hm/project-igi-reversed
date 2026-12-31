@@ -227,7 +227,7 @@ int main(int argc, char **argv)
 
     if (strcmp(mode, "basic") == 0) {
 #if defined(IGI_MODS_ADVANCED)
-        check(root != NULL && root->row_count == 24, "advanced root has twenty-four rows");
+        check(root != NULL && root->row_count == 23, "advanced root has twenty-three rows");
         check(strcmp(root->rows[root->row_count - 1].label, "Resume") == 0,
               "Resume stays the last row on the advanced root");
         const ToolkitMenuRow *weapons_row = row_named(root, "Weapons");
@@ -355,14 +355,13 @@ int main(int argc, char **argv)
                   "the saved physics file restores the saved Move Speed");
         }
 #else
-        check(root != NULL && root->row_count == 22, "basic root keeps its twenty-two rows");
+        check(root != NULL && root->row_count == 21, "basic root keeps its twenty-one rows");
         check(row_named(root, "Weapons") == NULL &&
                   row_named(root, "Player Controls") == NULL,
               "basic build has no advanced page rows");
-        check(toolkit_menu_find_screen(TOOLKIT_MENU_SCREEN_ID_MIN + 5) == NULL,
-              "basic build registers only the five standard pages");
-        check(toolkit_menu_find_screen(toolkit_menu_cheats_screen_id()) != NULL,
-              "basic build registers the Cheats page");
+        check(toolkit_menu_find_screen(TOOLKIT_MENU_SCREEN_ID_MIN + 4) == NULL &&
+                  toolkit_menu_find_screen(TOOLKIT_MENU_SCREEN_ID_MIN + 5) == NULL,
+              "basic build registers only the four standard pages");
         log_used = 0;
         toolkit_console_execute("player move 150");
         check(strstr(log_output, "unknown command") != NULL,

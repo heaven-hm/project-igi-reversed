@@ -20,6 +20,10 @@ void Level_Clear(void)
   rt_native_method_enter(0x004F0E90u, "Level_Clear", 0u);
   int32_t * ptrVal1;
 
+  /* Reversed Mods - Code below here updated to add mods to original game:
+   * release the toolkit's overlay HUD and weather task while their owner is
+   * still alive, before the level's task subtree is freed underneath them. */
+  igi_toolkit_release_level_tasks();
   if (globalData_00a758a4 != 0) {
     Task_DeleteChildren(((Task *)igi_ptr((uintptr_t)((globalData_00a758a4)))));
   }

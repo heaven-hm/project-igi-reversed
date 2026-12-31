@@ -59,8 +59,8 @@ FULL_LOG = """\
 [ 25.401] toolkit-menu: Debug Overlay: ON
 [ 25.500] toolkit-overlay: hidden
 [ 25.600] toolkit-overlay: shown
-[ 25.700] toolkit-overlay: mode green box
-[ 25.800] toolkit-overlay: mode text only
+[ 25.700] toolkit-overlay: mode status
+[ 25.800] toolkit-overlay: mode dialogue
 [ 25.900] toolkit-menu: screen 2040 requested
 [ 26.000] toolkit-menu: screen 2040 requested
 [ 25.800] toolkit-menu: Console opened
@@ -97,18 +97,6 @@ FULL_LOG = """\
 [ 31.701] toolkit-menu: Magz: ON
 [ 32.000] toolkit-cheat: anaconda on
 [ 32.001] toolkit-menu: Anaconda Ammo: ON
-[ 33.000] toolkit-menu: Cheats opened
-[ 33.100] toolkit-cheat: country germany via Main_ParseGermanyCB (country='Germany' german=1)
-[ 33.101] toolkit-menu: Country: germany
-[ 33.200] toolkit-cheat: country usa via Main_ParseUSACB (country='USA' german=1)
-[ 33.201] toolkit-menu: Country: usa
-[ 33.300] toolkit-cheat: hardcore on via Main_ParseHardcoreGermanCB (german=0)
-[ 33.301] toolkit-menu: Hardcore: ON
-[ 33.400] toolkit-cheat: wininput on via Main_ParseWinInputCB (win_input=1)
-[ 33.401] toolkit-menu: Win Input: ON
-[ 33.500] toolkit-cheat: country stock via AppContext_SetCountry (country='US' german=0)
-[ 33.501] toolkit-cheat: hardcore off via AppContext_SetGerman (german=0)
-[ 33.502] toolkit-cheat: wininput off via AppContext_SetWinInput (win_input=0)
 """
 
 
@@ -142,21 +130,11 @@ def test_analyze_smoke_passes_only_with_every_effect_and_key() -> None:
                    "teleport to 12.50 -3.00 7.25 armed",
                    "teleport applied at 12.50 -3.00 7.25",
                    "weapon 2 (+99) armed", "weapon 2 (+99) equipped",
-                   "toolkit-menu: Cheats opened",
-                   "country germany via Main_ParseGermanyCB (country='Germany' german=1)",
-                   "country usa via Main_ParseUSACB (country='USA' german=1)",
-                   "toolkit-menu: Country: usa",
-                   "hardcore on via Main_ParseHardcoreGermanCB (german=0)",
-                   "toolkit-menu: Hardcore: ON",
-                   "wininput on via Main_ParseWinInputCB (win_input=1)",
-                   "toolkit-menu: Win Input: ON",
-                   "country stock via AppContext_SetCountry",
-                   "wininput off via AppContext_SetWinInput (win_input=0)",
                    "status health=0 ammo=0 magz=0 anaconda=0 slow=100% teleport=0 weapon=0",
                    "toolkit-overlay: shown",
                    "toolkit-overlay: hidden",
-                   "toolkit-overlay: mode green box",
-                   "toolkit-overlay: mode text only",
+                   "toolkit-overlay: mode status",
+                   "toolkit-overlay: mode dialogue",
                    "> status OK ",
                    "> frobnicate FAILED",
                    "screen 2039 requested"):

@@ -392,6 +392,17 @@ static inline int igi_status_message_cleanup(void) {
     return IGI_GATE_PRESENT(toolkit_status_message_cleanup) &&
            toolkit_status_message_cleanup();
 }
+/* Debug overlay Dialogue style: the status screen's own draw path forces the
+ * boxed line colour green and anchors the plain white path at the bottom of
+ * the screen, so the runtime draws its own white font4 lines at the top-left
+ * status anchor from the status message draw loop (StatusMessageScreen_Draw
+ * calls GetMessage for each live entry). A harness without the runtime sees
+ * the gate absent and keeps the retail path unchanged. */
+extern void toolkit_overlay_draw_dialogue(void) IGI_GATE_WEAK;
+static inline void igi_overlay_draw_dialogue(void) {
+    if (IGI_GATE_PRESENT(toolkit_overlay_draw_dialogue))
+        toolkit_overlay_draw_dialogue();
+}
 extern void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve) IGI_GATE_WEAK;
 static inline void igi_note_weapon_ammo(int weapon_id, int loaded, int reserve) {
     if (IGI_GATE_PRESENT(toolkit_cheat_note_weapon_ammo))
@@ -418,6 +429,15 @@ extern void toolkit_shutdown(void) IGI_GATE_WEAK;
 static inline void igi_toolkit_shutdown(void) {
     if (IGI_GATE_PRESENT(toolkit_shutdown))
         toolkit_shutdown();
+}
+/* Level teardown: release every guest task the toolkit created for the
+ * current level before Level_Clear deletes the level's task subtree, so the
+ * toolkit never keeps a pointer into freed task memory (CRASH in Task_Delete
+ * -> Task_Unlink -> List_Remove after a level change). */
+extern void toolkit_release_level_tasks(void) IGI_GATE_WEAK;
+static inline void igi_toolkit_release_level_tasks(void) {
+    if (IGI_GATE_PRESENT(toolkit_release_level_tasks))
+        toolkit_release_level_tasks();
 }
 /* Message box shown by App_MessageBox on the host: the runtime owns the UI
  * (capable of blocking once for a fatal error) and returns 1 when it showed

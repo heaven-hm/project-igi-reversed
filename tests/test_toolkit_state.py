@@ -177,6 +177,18 @@ int Guest_MemoryWriteBytes(uint32_t address, const void *in, uint32_t length)
     return 1;
 }
 
+int Guest_MemoryWriteString(uint32_t address, uint32_t size, const char *text)
+{
+    if (!text || !size || address + size > g_guest_mem_size)
+        return 0;
+    size_t length = strlen(text);
+    if (length + 1u > size)
+        length = size - 1u;
+    memcpy(g_mem + address, text, length);
+    g_mem[address + length] = '\0';
+    return 1;
+}
+
 int Guest_MemoryReadU16(uint32_t address, uint16_t *out)
 {
     return Guest_MemoryReadBytes(address, out, 2u);
@@ -418,6 +430,25 @@ int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState
 int Guest_MissionId(void)
 {
     return fake_mission_id;
+}
+
+static uint32_t objective_base;
+
+int Guest_ObjectiveCount(void)
+{
+    return objective_base ? 6 : 0;
+}
+
+int Guest_ObjectiveStateRead(int index, GuestObjectiveState *out)
+{
+    if (!out || index < 0 || index >= 6 || !objective_base)
+        return 0;
+    uint32_t record = objective_base + 0x70u + (uint32_t)index * 0xCCu;
+    memcpy(out->name, g_mem + record, 32u);
+    out->name[31] = '\0';
+    memcpy(&out->complete, g_mem + record + 0xC4u, 4u);
+    memcpy(&out->failed, g_mem + record + 0xC8u, 4u);
+    return 1;
 }
 
 uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const uint32_t *arguments)
@@ -741,7 +772,7 @@ static void set_enemy_changed(void)
     float damage = 0.0f, max_damage = 1.0f;
     float facing = 2.5f;
     int32_t state = 9, team = 5;
-    uint8_t dead = 1, dead_state = 0, crouching = 1;
+    uint8_t dead = 0, dead_state = 0, crouching = 1;
     memcpy(g_mem + FAKE_ENEMY + 0x20u, &x, 8u);
     memcpy(g_mem + FAKE_ENEMY + 0x28u, &y, 8u);
     memcpy(g_mem + FAKE_ENEMY + 0x30u, &z, 8u);
@@ -803,6 +834,12 @@ int main(int argc, char **argv)
         return 2;
     snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", argv[1]);
     memcpy(g_mem + FAKE_PLAYER + 0x4ecu, &(uint32_t){ FAKE_VIEW }, 4u);
+    objective_base = 0x00300000u;
+    uint32_t objective_record = objective_base + 0x70u;
+    snprintf((char *)(g_mem + objective_record), 32u, "%s", "Objective Zero");
+    int32_t objective_complete = 1, objective_failed = 0;
+    memcpy(g_mem + objective_record + 0xC4u, &objective_complete, 4u);
+    memcpy(g_mem + objective_record + 0xC8u, &objective_failed, 4u);
     uint32_t vehicle_save_handler = 0x004F46E0u;
     uint32_t vehicle_load_handler = 0x004F4780u;
     memcpy(g_mem + 0x00A96AE0u + (7u * 0x180u + FAKE_VEHICLE_TYPE) * 4u,
@@ -852,6 +889,10 @@ int main(int argc, char **argv)
     check(strstr(text, "magic=IGISTAT1") != NULL, "the file carries the snapshot magic");
     check(strstr(text, "version=5") != NULL, "the file carries the snapshot version");
     check(strstr(text, "mission_id=9") != NULL, "the mission id is written");
+    check(strstr(text, "objective_count=6") != NULL &&
+              strstr(text, "objective.0.complete=1") != NULL &&
+              strstr(text, "objective.0.failed=0") != NULL,
+          "the mission objective state is written");
     check(strstr(text, "x=12.500000") != NULL && strstr(text, "y=-3.000000") != NULL &&
               strstr(text, "z=7.250000") != NULL,
           "the player world position is written");
@@ -907,6 +948,8 @@ int main(int argc, char **argv)
     set_player_weapon(0, 0, 0);
     set_player_weapon_machine(1, 0u, 0, 0, 0, 0);
     set_enemy_changed();
+    objective_complete = 0;
+    memcpy(g_mem + objective_record + 0xC4u, &objective_complete, 4u);
     toolkit_state_request_load();
     check(toolkit_state_load_requested() == 1, "the load request is recorded");
     check(toolkit_state_tick() == 1, "the frame boundary runs the load");
@@ -974,6 +1017,9 @@ int main(int argc, char **argv)
               Human_GetWeaponAnimRequest((const HumanPlayer *)(uintptr_t)FAKE_PLAYER) == 2,
           "the load restores the player weapon state machine");
     GuestHumanState enemy_state;
+    GuestObjectiveState objective_after;
+    check(Guest_ObjectiveStateRead(0, &objective_after) && objective_after.complete == 0,
+          "objective flags are captured as context only and not rewritten by the load");
     check(Guest_HumanStateRead(FAKE_ENEMY, &enemy_state) && enemy_state.x == 100.0 &&
               enemy_state.y == 200.0 && enemy_state.z == 300.0 &&
               enemy_state.damage == 0.75f && enemy_state.state == 3 &&
@@ -993,6 +1039,17 @@ int main(int argc, char **argv)
               enemy_weapon.fire_timer == 9 && enemy_weapon.burst_count == 1 &&
               enemy_weapon.fire_flag == 1 && enemy_weapon.fire_anim == 0.25f,
           "the load restores the enemy gun state");
+
+    /* An enemy killed after the save must not be resurrected by a load. */
+    fake_mission_id = 9;
+    set_enemy_changed();
+    uint8_t dead_now = 1;
+    memcpy(g_mem + FAKE_ENEMY + 0xcf5u, &dead_now, 1u);
+    toolkit_state_request_load();
+    check(toolkit_state_tick() == 1, "the frame boundary runs the load over a dead enemy");
+    GuestHumanState kept_dead;
+    check(Guest_HumanStateRead(FAKE_ENEMY, &kept_dead) && kept_dead.dead == 1,
+          "a live dead enemy is kept dead when the save has it alive");
 
     check(toolkit_state_save_key_dik() == 0x3Fu, "F5 is the save hotkey");
     check(toolkit_state_load_key_dik() == 0x40u, "F6 is the load hotkey");
