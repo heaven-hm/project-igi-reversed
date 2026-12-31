@@ -20,6 +20,12 @@ char AlarmControl_IsLastAlarm(char * control)
 {
   rt_native_method_enter(0x00440C10u, "AlarmControl_IsLastAlarm", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(control)));
   GuestAlarmControl *self = (GuestAlarmControl *)igi_ptr((uintptr_t)(control));
+  /* Reversed Mods: Alarm toggle.  The AI polls this every frame alongside
+   * AlarmControl_IsAlarm; an off alarm clears the last-alarm flag too. */
+  if (igi_alarm_mode() == 0) {
+    self->lastAlarm = 0;
+    return 0;
+  }
   return (char)self->lastAlarm;
 
 }

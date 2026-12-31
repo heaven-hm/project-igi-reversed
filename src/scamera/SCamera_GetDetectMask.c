@@ -18,6 +18,10 @@
 int SCamera_GetDetectMask(void)
 {
   rt_native_method_enter(0x00443670u, "SCamera_GetDetectMask", 0u);
+  /* Reversed Mods: Camera toggle.  An off camera publishes no detect mask, so
+   * masks built from it never match the camera task. */
+  if (igi_scamera_mode() == 0)
+    return 0;
   return (int)(globalData_0057c198);
 
 }

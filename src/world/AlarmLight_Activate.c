@@ -27,6 +27,10 @@ void AlarmLight_Activate(AlarmLight * alarmLight)
   char * symbol_name = (char *)igi_ptr((uintptr_t)(frame + 0x40u));
   if (*((char *)igi_ptr((uintptr_t)((alphaAngle + 0x1a2)))) == '\0') {
     *((uint8_t *)igi_ptr((uintptr_t)((alphaAngle + 0x1a2)))) = 1;
+    /* Reversed Mods: Alarm toggle.  An alarm light activated while the alarm
+     * system is off starts with its Is On flag clear. */
+    if (igi_alarm_mode() == 0)
+      *((uint8_t *)igi_ptr((uintptr_t)((alphaAngle + 0x1a0)))) = 0;
     Task_GetName(((char *)igi_ptr((uintptr_t)((task_name)))), ((Task *)igi_ptr((uintptr_t)((alphaAngle)))));
     Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_isOn_0053b68c,task_name);
     Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)igi_ptr((uintptr_t)((alphaAngle + 0x1a0)))));

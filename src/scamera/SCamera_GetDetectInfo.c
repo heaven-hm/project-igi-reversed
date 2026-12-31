@@ -24,6 +24,30 @@ void SCamera_GetDetectInfo(SCamera * sCamera, char * text)
   uint8_t hidden_flag;
   int32_t word_index;
 
+  /* Reversed Mods: Camera toggle.  While the security cameras are off the
+   * camera publishes an empty detect record and the lens AIDetector's target
+   * mask is cleared, so the lens cannot match the player and no detector can
+   * match the camera.  Turning the cameras back on restores the mask built
+   * from the human and camera mask types. */
+  if (igi_scamera_mode() == 0) {
+    uint32_t lens = *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x15c));
+    if (lens != 0)
+      *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) = 0;
+    *(uint32_t *)igi_ptr((uintptr_t)(out_address)) = 0;
+    *(uint32_t *)igi_ptr((uintptr_t)(out_address + 0x20)) = 0;
+    *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x24)) = 0;
+    *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x25)) = 0;
+    for (word_index = 0; word_index < 6; word_index = word_index + 1)
+      *(uint32_t *)igi_ptr((uintptr_t)(out_address + 8 + word_index * 4)) = 0;
+    return;
+  }
+  {
+    uint32_t lens = *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x15c));
+    if (lens != 0 && *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) == 0)
+      *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) =
+          Human_GetMaskType() | (uint32_t)SCamera_GetDetectMask();
+  }
+
   detect_mask = SCamera_GetDetectMask();
   *(uint32_t *)igi_ptr((uintptr_t)(out_address)) = detect_mask;
   *(uint32_t *)igi_ptr((uintptr_t)(out_address + 0x20)) = 1;
