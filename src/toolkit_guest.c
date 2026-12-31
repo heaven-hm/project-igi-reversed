@@ -355,6 +355,35 @@ int Guest_MissionId(void)
     return (int)globalData_00539560;
 }
 
+static uint32_t guest_objective_table(void)
+{
+    uint32_t base = 0u;
+    if (!Guest_MemoryReadU32(0x005BDC78u, &base) || base == 0u)
+        return 0u;
+    return base;
+}
+
+int Guest_ObjectiveCount(void)
+{
+    return guest_objective_table() ? GUEST_OBJECTIVE_MAX : 0;
+}
+
+int Guest_ObjectiveStateRead(int index, GuestObjectiveState *out)
+{
+    if (!out || index < 0 || index >= GUEST_OBJECTIVE_MAX)
+        return 0;
+    uint32_t base = guest_objective_table();
+    if (!base)
+        return 0;
+    uint32_t record = base + 0x70u + (uint32_t)index * 0xCCu;
+    if (!Guest_MemoryReadBytes(record, out->name, sizeof(out->name)))
+        return 0;
+    out->name[sizeof(out->name) - 1] = '\0';
+    return Guest_MemoryReadU32(record + 0xC4u, (uint32_t *)&out->complete) &&
+           Guest_MemoryReadU32(record + 0xC8u, (uint32_t *)&out->failed);
+}
+
+
 int Guest_MenuManagerScreenState(uint32_t manager, uint32_t *screen, uint32_t *state)
 {
     return Guest_MemoryReadU32(manager + 0x20u, screen) &&

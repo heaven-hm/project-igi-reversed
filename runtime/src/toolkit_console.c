@@ -197,25 +197,56 @@ static ToolkitConsoleVariable *toolkit_find_variable(const char *name, int creat
 
 static void toolkit_console_help(void)
 {
-    toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: set <name> <value> | get <name> | call <native> [arg ...] | "
-                   "warn <text> | error <text> | spawn (stub) | help (h ?)");
-    toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: health on|off | ammo on|off | magz on|off | anaconda on|off | "
-                   "weather off|rain|snow | slow <percent> | fps 30|60|120|240 | debug on|off | "
-                   "jump <value>|off | speed <value>|off");
-    toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: status | reset | teleport <x> <y> <z> | "
-                   "weapon <id|name> [amount] | add weapon <name> [amount] | "
-                   "level start <n> | level exit | restart");
-    toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: built-in cheats: country stock|germany|usa | "
-                   "hardcore on|off | wininput on|off");
+    static const char *const help_lines[] = {
+        "set <name> <value>",
+        "get <name>",
+        "call <native> [arg ...]",
+        "warn <text>",
+        "error <text>",
+        "spawn",
+        "help",
+        "h",
+        "?",
+        "health on|off",
+        "ammo on|off",
+        "magz on|off",
+        "anaconda on|off",
+        "weather off|rain|snow",
+        "slow <percent>",
+        "fps 30|60|120|240",
+        "debug on|off",
+        "jump <value>|off",
+        "speed <value>|off",
+        "status",
+        "reset",
+        "teleport <x> <y> <z>",
+        "weapon <id|name> [amount]",
+        "add weapon <name> [amount]",
+        "level start <n>",
+        "level <n>",
+        "level restart",
+        "level exit",
+        "restart",
+        "exit",
+        "country stock|germany|usa",
+        "hardcore on|off",
+        "wininput on|off",
+    };
+    for (size_t index = 0; index < sizeof(help_lines) / sizeof(help_lines[0]); index++)
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s", help_lines[index]);
 #if defined(IGI_MODS_ADVANCED)
-    toolkit_console_note(RT_LOG_INFO,
-                   "toolkit-console: advanced: player move|jump|height|air|damage|fence <value> | "
-                   "snap | collision on|off | resetdamage | reload | save | read | "
-                   "weapons info|cycle|stopanim|drawanim|equipall|events");
+    static const char *const advanced_lines[] = {
+        "player move|jump|height|air|damage|fence <value>",
+        "snap",
+        "collision on|off",
+        "resetdamage",
+        "reload",
+        "save",
+        "read",
+        "weapons info|cycle|stopanim|drawanim|equipall|events",
+    };
+    for (size_t index = 0; index < sizeof(advanced_lines) / sizeof(advanced_lines[0]); index++)
+        toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s", advanced_lines[index]);
 #endif
 }
 
@@ -518,6 +549,8 @@ static int toolkit_console_level_command(int token_count, char **tokens)
     int64_t mission = 0;
     if (token_count == 2 && toolkit_console_ieq(tokens[1], "exit"))
         return toolkit_console_level_exit();
+    if (token_count == 2 && toolkit_console_ieq(tokens[1], "restart"))
+        return toolkit_console_level_restart();
     if (token_count == 2 && toolkit_parse_value(tokens[1], &mission) &&
         mission > 0 && mission <= 100000)
         return toolkit_console_level_start((int)mission);
