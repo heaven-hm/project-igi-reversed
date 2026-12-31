@@ -84,6 +84,9 @@ typedef struct GuestWeaponState {
 
 int Guest_HumanStateRead(uint32_t human, GuestHumanState *out);
 int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in);
+/* Clear the Human dead flag (+0xcf5) and dead-state byte (+0x33c), the same
+ * two fields Human_Reset zeroes, so a restored player stands up alive. */
+int Guest_HumanSetAlive(uint32_t human);
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out);
 int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState *in);
 

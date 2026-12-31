@@ -177,13 +177,13 @@ static void check_rows(ToolkitMenuScreen *root, ToolkitMenuScreen *overlay,
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Experimental", "Resume"
+        "Console", "Experimental", "Load Game", "Resume"
     };
     check(root != NULL, "root Reversed Mods page exists");
     if (!root)
         return;
-    check(root->row_count == 21, "root page has twenty-one rows");
-    for (int index = 0; index < 21; index++) {
+    check(root->row_count == 22, "root page has twenty-two rows");
+    for (int index = 0; index < 22; index++) {
         check(index < root->row_count &&
                   strcmp(root->rows[index].label, root_labels[index]) == 0,
               root_labels[index]);

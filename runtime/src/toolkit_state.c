@@ -35,9 +35,15 @@
  * What the recovered active set cannot restore today and the file keeps as
  * read-only context: the vehicle state blocks (see above), the full task graph
  * (there is no task serializer/clone), AnimObj (its LoadState native is not
- * active), the HumanAI action/event queues, objective/door state, the player
- * state/dead/crouched flags, and per-slot weapon attachments beyond the three
- * handler slots.
+ * active), the HumanAI action/event queues, objective/door state, the saved
+ * player state/crouched flags, and per-slot weapon attachments beyond the
+ * three handler slots.
+ *
+ * Loading while the player is dead (Human_IsDead) first requests the current
+ * mission restart through Flow_SetRequest(5), the same path the console
+ * "restart" uses, and applies the snapshot only after the loading screen
+ * closes.  The restored player's dead flag (+0xcf5) and dead-state byte
+ * (+0x33c) are cleared so the saved position/health lands alive.
  *
  * The feature is off by default ([toolkit] state = false).
  */
@@ -45,6 +51,7 @@
 #include "runtime.h"
 #include "toolkit.h"
 #include "toolkit_cheats.h"
+#include "toolkit_console.h"
 #include "../../src/human/human.h"
 #include "../../src/human_weapon_state.h"
 #include "../../src/toolkit_guest.h"
@@ -82,6 +89,9 @@
 static int toolkit_state_save_pending;
 static int toolkit_state_load_pending;
 static int toolkit_state_written;
+static int toolkit_state_restart_pending;
+static unsigned toolkit_state_restart_serial;
+static struct ToolkitStateSnapshot *toolkit_state_restart_snapshot;
 
 typedef struct ToolkitStateVehicle {
     int task_id;
@@ -1079,6 +1089,8 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
         Guest_HumanSetAngles(player, snapshot->pitch, snapshot->yaw);
         restored = Guest_HumanSetPosition(player, snapshot->x * IGI_WORLD_METRES, snapshot->y * IGI_WORLD_METRES,
                                           snapshot->z * IGI_WORLD_METRES);
+        if (restored)
+            Guest_HumanSetAlive(player);
     }
     if (snapshot->objective_count > 0)
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
@@ -1204,7 +1216,17 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
                                index, saved_enemy->task_id);
                 continue;
             }
-            if (Guest_HumanStateWrite(task, &saved_enemy->state)) {
+            GuestHumanState restored_state = saved_enemy->state;
+            if (have_before) {
+                /* Keep the live animation/AI state machine fields; forcing the
+                 * saved state/crouch/dead-state bytes over a live Soldier
+                 * leaves Anim_Play with an animation id it rejects (SIGSEGV
+                 * in StateMachine_Update on the next AI tick). */
+                restored_state.state = before.state;
+                restored_state.dead_state = before.dead_state;
+                restored_state.crouching = before.crouching;
+            }
+            if (Guest_HumanStateWrite(task, &restored_state)) {
                 enemies++;
                 if (saved_enemy->yaw_present) {
                     uint32_t yaw_bits = 0;
@@ -1258,12 +1280,44 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
     free(snapshot);
 }
 
+static int toolkit_state_finish_restart_load(void)
+{
+    if (!toolkit_state_restart_pending)
+        return 0;
+    if (rt_loading_screen_serial() == toolkit_state_restart_serial)
+        return 0;
+    ToolkitStateSnapshot *snapshot = toolkit_state_restart_snapshot;
+    toolkit_state_restart_snapshot = NULL;
+    toolkit_state_restart_pending = 0;
+    if (!snapshot)
+        return 0;
+    if (snapshot->mission_id > 0 && snapshot->mission_id != Guest_MissionId()) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-state: restarted mission %d does not match saved mission %d",
+                       Guest_MissionId(), snapshot->mission_id);
+        toolkit_status_message("State load failed: different level");
+        free(snapshot);
+        return 1;
+    }
+    uint32_t player = toolkit_state_player();
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-state: level restarted; applying the saved mission %d state",
+                   snapshot->mission_id);
+    toolkit_state_apply_snapshot(snapshot, player);
+    return 1;
+}
+
 int toolkit_state_load_now(void)
 {
     if (!toolkit_state_enabled()) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                        "toolkit-state: load ignored (enable [toolkit] state)");
         return 0;
+    }
+    if (toolkit_state_restart_pending) {
+        if (rt_loading_screen_serial() == toolkit_state_restart_serial)
+            return 0;
+        return toolkit_state_finish_restart_load();
     }
     const char *path = toolkit_state_path();
     FILE *file = fopen(path, "r");
@@ -1314,6 +1368,26 @@ int toolkit_state_load_now(void)
         free(snapshot);
         return 0;
     }
+    if (!player || Human_IsDead((int32_t)player)) {
+        unsigned serial = rt_loading_screen_serial();
+        if (toolkit_console_request_restart() != 0) {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                           "toolkit-state: player is dead and the level restart could not be "
+                           "requested; save not applied");
+            toolkit_status_message("State load failed: restart unavailable");
+            free(snapshot);
+            return 0;
+        }
+        toolkit_state_restart_snapshot = snapshot;
+        toolkit_state_restart_serial = serial;
+        toolkit_state_restart_pending = 1;
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "toolkit-state: player is dead; restarting mission %d before applying "
+                       "the saved state",
+                       snapshot->mission_id);
+        toolkit_status_message("State load: restarting level");
+        return 1;
+    }
     toolkit_state_apply_snapshot(snapshot, player);
     return 1;
 }
@@ -1332,5 +1406,7 @@ int toolkit_state_tick(void)
         toolkit_state_load_now();
         return 1;
     }
+    if (toolkit_state_restart_pending)
+        return toolkit_state_finish_restart_load();
     return 0;
 }

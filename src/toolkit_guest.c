@@ -302,6 +302,12 @@ int Guest_HumanStateWrite(uint32_t human, const GuestHumanState *in)
            Guest_MemoryWriteU32(human + 0xfcu, (uint32_t)in->team);
 }
 
+int Guest_HumanSetAlive(uint32_t human)
+{
+    return Guest_MemoryWriteU8(human + 0xcf5u, 0u) &&
+           Guest_MemoryWriteU8(human + 0x33cu, 0u);
+}
+
 int Guest_HumanWeaponStateRead(uint32_t human, int slot, GuestWeaponState *out)
 {
     if (!out)
