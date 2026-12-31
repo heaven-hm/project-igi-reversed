@@ -850,12 +850,16 @@ int toolkit_menu_run_action(int action_id)
             result = 1;
         }
         toolkit_menu_report_action(action_id, result);
+        if (result && toolkit_menu_leave_handler)
+            toolkit_menu_leave_handler();
         return result;
     }
     case TOOLKIT_MENU_ACTION_WEAPON:
         toolkit_menu_refresh_weapon_ammo();
         toolkit_cheat_weapon(toolkit_menu_weapon_id, toolkit_menu_weapon_amount);
         toolkit_menu_report_action(action_id, 1);
+        if (toolkit_menu_leave_handler)
+            toolkit_menu_leave_handler();
         return 1;
     case TOOLKIT_MENU_ACTION_SLOW_CYCLE:
         toolkit_menu_cycle_slow_motion();

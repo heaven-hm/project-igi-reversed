@@ -400,6 +400,9 @@ int main(int argc, char **argv)
     check(last_call_address == 0x004028A0u && last_call_arguments[0] == 5u,
           "restart requests the flow restart path");
     check_has("restart requested (mission 5)", "restart logs the mission");
+    check(toolkit_console_execute("level restart") == 0, "level restart alias succeeds");
+    check(last_call_address == 0x004028A0u && last_call_arguments[0] == 5u,
+          "level restart requests the flow restart path");
     check(toolkit_console_execute("exit") == 0, "exit succeeds");
     check(last_call_address == 0x004028A0u && last_call_arguments[0] == 6u,
           "exit requests the flow level-exit path");
