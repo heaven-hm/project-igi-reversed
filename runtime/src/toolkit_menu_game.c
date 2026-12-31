@@ -3051,21 +3051,15 @@ void toolkit_shutdown(void)
         return;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit: exit teardown (%d overlay message)",
                    toolkit_overlay_shown ? 1 : 0);
-    /* The HUD message task is deleted by the game's own task teardown; deleting
-     * it here faults in Task_Unlink once its owner has gone out of scope. */
+    /* The shutdown path has already closed the level, and the engine frees
+     * every task in it -- our menu screens and the HUD message included.  A
+     * Task_Delete here runs on freed task pointers and faults in Task_Unlink
+     * (0x004016CA), so only the toolkit's own tracking is dropped. */
     toolkit_overlay_reset();
-    uint32_t manager = toolkit_menu_bound_manager ? toolkit_menu_bound_manager
-                                                  : toolkit_menu_live_manager();
-    if (manager)
-        toolkit_menu_cleanup(manager);
-    int screen_ids[TOOLKIT_MENU_SCREEN_SLOTS];
-    toolkit_menu_page_ids(screen_ids);
-    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++) {
-        uint32_t task = toolkit_menu_screen_tasks[index];
-        if (task && toolkit_menu_task_by_id(screen_ids[index]) == task)
-            toolkit_menu_delete_task(task);
+    for (int index = 0; index < TOOLKIT_MENU_SCREEN_SLOTS; index++)
         toolkit_menu_screen_tasks[index] = 0;
-    }
+    toolkit_menu_bound_manager = 0;
+    toolkit_menu_script_ready = 0;
     toolkit_menu_pending_screen = 0;
     toolkit_menu_pending_close = 0;
     toolkit_menu_reset_ids();
