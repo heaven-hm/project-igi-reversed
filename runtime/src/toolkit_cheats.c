@@ -642,6 +642,13 @@ static void toolkit_weather_broadcast(uint32_t task)
     toolkit_weather_call("Task_Broadcast", 3, arguments);
 }
 
+void toolkit_weather_level_reset(void)
+{
+    toolkit_weather_task = 0u;
+    toolkit_weather_applied_rain = -1;
+    toolkit_weather_running = 0;
+}
+
 void toolkit_weather_tick(void)
 {
     if (toolkit_weather_mode == TOOLKIT_WEATHER_OFF && !toolkit_weather_running)
@@ -723,6 +730,8 @@ uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds)
 
 void toolkit_cheats_note_player(uint32_t human)
 {
+    if (!toolkit_human_parameters_captured)
+        toolkit_cheat_capture_human_parameters();
     /* Reassert the engine invulnerability flag on the current Game object
      * while Health is on, so a level reset cannot silently drop it. */
     if (toolkit_health_mode)

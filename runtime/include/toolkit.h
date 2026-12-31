@@ -63,6 +63,11 @@ void toolkit_init(void);
 /* Exit teardown of every game object the toolkit created; called from the
  * recovered shutdown native before the memory allocator walks its blocks. */
 void toolkit_shutdown(void);
+/* Release the toolkit's overlay HUD messages and weather RainEffect task
+ * before the current level tears its task subtree down (Level_Clear and the
+ * loading-screen start of a level change).  The next tick rebuilds them for
+ * the new level; cached pointers never outlive their owner. */
+void toolkit_release_level_tasks(void);
 
 /* Observation hooks.  Both are cheap no-ops while the overlay is disabled. */
 void toolkit_overlay_note_player(uint32_t entity, const char *mode);

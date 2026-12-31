@@ -53,6 +53,9 @@ int toolkit_cheat_weather_mode(void);
 const char *toolkit_cheat_weather_name(void);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
+/* Drop the cached RainEffect task when the level tears its tasks down; the
+ * engine owns the task and the next tick creates one for the new level. */
+void toolkit_weather_level_reset(void);
 /* Consume an armed target (world units); 1 when one was pending. */
 int toolkit_cheat_teleport_take(double *x, double *y, double *z);
 /* Report a teleport the player body applied (world units). */
