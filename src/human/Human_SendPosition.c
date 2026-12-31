@@ -34,6 +34,21 @@ void Human_SendPosition(Human * human2)
   int32_t element;
 
   message[0] = human;
+  /* Reversed Mods: teleport.  HumanPlayer_Update calls this native after
+   * movement every frame, and the position vector at +0x20 is the one
+   * Human_UpdateMove writes.  Moving the local player's position here sends
+   * the armed target through the same task-list message as normal movement.
+   * The jump/fall state (0x2fc == 0x1c) leaves the target armed until grounded. */
+  if (Human_IsPlayer(human2) &&
+      *(int32_t *)igi_ptr((uintptr_t)(human + 0x2fcu)) != 0x1c) {
+    uint64_t teleport_x, teleport_y, teleport_z;
+    if (igi_teleport_take_scaled_bits(&teleport_x, &teleport_y, &teleport_z)) {
+      *(uint64_t *)igi_ptr((uintptr_t)(human + 0x20u)) = teleport_x;
+      *(uint64_t *)igi_ptr((uintptr_t)(human + 0x28u)) = teleport_y;
+      *(uint64_t *)igi_ptr((uintptr_t)(human + 0x30u)) = teleport_z;
+      igi_note_teleport_scaled_bits(teleport_x, teleport_y, teleport_z);
+    }
+  }
   for (element = 0; element != 6; element = element + 1) {
     message[2 + element] = *(uint32_t *)igi_ptr((uintptr_t)(human + 0x20u + (uint32_t)element * 4u));
   }
