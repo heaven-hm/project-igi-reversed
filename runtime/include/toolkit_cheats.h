@@ -2,7 +2,8 @@
  *
  * Every cheat's behaviour lives in the recovered C body that owns the state;
  * the runtime only owns the flags:
- *   - health mode is the branch in HumanPlayer_CheckDeath (src/human);
+ *   - health mode sets the engine invulnerability byte at Game+0xe1 read by
+ *     PlayerXPHit (src/human/PlayerXPHit.c) in every damage handler;
  *   - unlimited ammo is the branch in HumanPlayer_WeaponPlaceRun/ReleaseRun;
  *   - the Anaconda ammo pool fix is the branch in Gun_ParamChangedHandler
  *     (src/weapon);
@@ -52,6 +53,9 @@ int toolkit_cheat_weather_mode(void);
 const char *toolkit_cheat_weather_name(void);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
+/* Drop the cached RainEffect task when the level tears its tasks down; the
+ * engine owns the task and the next tick creates one for the new level. */
+void toolkit_weather_level_reset(void);
 /* Consume an armed target (world units); 1 when one was pending. */
 int toolkit_cheat_teleport_take(double *x, double *y, double *z);
 /* Report a teleport the player body applied (world units). */
@@ -87,35 +91,5 @@ void toolkit_cheat_note_ammo_state(int loaded, int reserve);
 /* Scale a game millisecond value by the slow-motion percentage (identity at
  * 100).  Used by the GetTickCount shim. */
 uint32_t toolkit_cheat_scale_ms(uint32_t milliseconds);
-
-/* ---- built-in game cheats (the recovered C11 natives) --------------------- *
- * The retail command-line switches and the in-game cheat keys run the same
- * recovered C11 natives:
- *   - Main_ParseGermanyCB (0x0048F930): AppContext_SetCountry("Germany") and
- *     AppContext_SetGerman(1);
- *   - Main_ParseUSACB (0x0048F950): AppContext_SetCountry("USA");
- *   - Main_ParseHardcoreGermanCB (0x0048F960): AppContext_SetGerman(0);
- *   - Main_ParseWinInputCB (0x0048F920): AppContext_SetWinInput(1).
- * Every switch calls its native by symbol; turning one back off calls the
- * game's own AppContext_Set* setter with the stock value read through the
- * matching getter when the toolkit first needs it.  The Ctrl+Shift+R cheat key
- * effect is Flow_SetRequest(5) (Game_UpdateCheats calls it for the key), which
- * is an active native too. */
-#define TOOLKIT_CHEAT_COUNTRY_STOCK 0
-#define TOOLKIT_CHEAT_COUNTRY_GERMANY 1
-#define TOOLKIT_CHEAT_COUNTRY_USA 2
-
-int toolkit_cheat_country(int mode);
-int toolkit_cheat_country_mode(void);
-const char *toolkit_cheat_country_name(void);
-/* The country string and German flag read back after the last native call. */
-const char *toolkit_cheat_country_value(void);
-int toolkit_cheat_country_german(void);
-int toolkit_cheat_hardcore(int enabled);
-int toolkit_cheat_hardcore_enabled(void);
-int toolkit_cheat_win_input(int enabled);
-int toolkit_cheat_win_input_enabled(void);
-/* The WinInput flag read back after the last native call. */
-int toolkit_cheat_win_input_value(void);
 
 #endif

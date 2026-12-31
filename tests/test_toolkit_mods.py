@@ -183,9 +183,9 @@ int main(void)
         "Weather", "Jump", "Speed", "Teleport", "Teleport X", "Teleport Y",
         "Teleport Z",
         "Weapon", "Ammo Amount", "Add Weapon", "Reset All", "Debug Overlay",
-        "Console", "Experimental", "Load Game", "Cheats", "Resume"
+        "Console", "Experimental", "Load Game", "Resume"
     };
-    for (int index = 0; index < 23; index++) {
+    for (int index = 0; index < 22; index++) {
         check(root && index < root->row_count &&
                   strcmp(root->rows[index].label, labels[index]) == 0,
               labels[index]);
