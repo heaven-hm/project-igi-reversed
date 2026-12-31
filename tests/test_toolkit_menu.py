@@ -79,6 +79,7 @@ const SrcFuncMeta *src_active_lookup(uint32_t address)
 }
 
 static Ctx fake_context;
+void Task_Delete(void *task);
 static uint32_t scratch_next = 0x00400000u;
 
 int Task_GetCount(void)
@@ -182,6 +183,8 @@ uint32_t src_symbol_address(const char *function_name)
         return 0x00416D50u;
     if (strcmp(function_name, "Game_SetPaused") == 0)
         return 0x00416D60u;
+    if (strcmp(function_name, "Task_Delete") == 0)
+        return 0xF0000001u;
     return 0;
 }
 
@@ -296,6 +299,10 @@ uint32_t guest_call(Ctx *context, uint32_t address, int argument_count, const ui
     }
     if (address == 0x004F1400u)     /* VarString_Bind */
         return 0;
+    if (address == 0xF0000001u) {   /* Task_Delete */
+        Task_Delete((void *)(uintptr_t)arguments[0]);
+        return 0;
+    }
     return 0;
 }
 

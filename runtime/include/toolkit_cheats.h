@@ -2,7 +2,8 @@
  *
  * Every cheat's behaviour lives in the recovered C body that owns the state;
  * the runtime only owns the flags:
- *   - health mode is the branch in HumanPlayer_CheckDeath (src/human);
+ *   - health mode sets the engine invulnerability byte at Game+0xe1 read by
+ *     PlayerXPHit (src/human/PlayerXPHit.c) in every damage handler;
  *   - unlimited ammo is the branch in HumanPlayer_WeaponPlaceRun/ReleaseRun;
  *   - the Anaconda ammo pool fix is the branch in Gun_ParamChangedHandler
  *     (src/weapon);
@@ -52,6 +53,9 @@ int toolkit_cheat_weather_mode(void);
 const char *toolkit_cheat_weather_name(void);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
+/* Drop the cached RainEffect task when the level tears its tasks down; the
+ * engine owns the task and the next tick creates one for the new level. */
+void toolkit_weather_level_reset(void);
 /* Consume an armed target (world units); 1 when one was pending. */
 int toolkit_cheat_teleport_take(double *x, double *y, double *z);
 /* Report a teleport the player body applied (world units). */

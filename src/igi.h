@@ -430,6 +430,15 @@ static inline void igi_toolkit_shutdown(void) {
     if (IGI_GATE_PRESENT(toolkit_shutdown))
         toolkit_shutdown();
 }
+/* Level teardown: release every guest task the toolkit created for the
+ * current level before Level_Clear deletes the level's task subtree, so the
+ * toolkit never keeps a pointer into freed task memory (CRASH in Task_Delete
+ * -> Task_Unlink -> List_Remove after a level change). */
+extern void toolkit_release_level_tasks(void) IGI_GATE_WEAK;
+static inline void igi_toolkit_release_level_tasks(void) {
+    if (IGI_GATE_PRESENT(toolkit_release_level_tasks))
+        toolkit_release_level_tasks();
+}
 /* Message box shown by App_MessageBox on the host: the runtime owns the UI
  * (capable of blocking once for a fatal error) and returns 1 when it showed
  * the formatted text; a harness without the runtime sees 0 and takes the
