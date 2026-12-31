@@ -331656,7 +331656,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_Weapon_GetAmmo.py::test_Weapon_GetAmmo_dispatches_the_get_ammo_handler",
     "source_inspected": true,
@@ -331781,7 +331781,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_WeaponSlots_Set.py::test_WeaponSlots_Set_deselects_the_old_weapon_and_selects_the_new_one",
     "source_inspected": true,
@@ -331910,7 +331910,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_Weapon_UseAmmo.py::test_Weapon_UseAmmo_dispatches_the_use_ammo_handler",
     "source_inspected": true,
@@ -332036,7 +332036,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_HumanPlayer_WeaponMedipackRun.py::test_HumanPlayer_WeaponMedipackRun_heals_with_clamped_damage",
     "source_inspected": true,
@@ -332165,7 +332165,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value",
     "source_inspected": true,
@@ -332287,7 +332287,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_AIFunction_GetAlarmControlStatus.py::test_AIFunction_GetAlarmControlStatus_reports_the_alarm_flag",
     "source_inspected": true,
@@ -332410,7 +332410,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_AIFunction_GetGunnerStatus.py::test_AIFunction_GetGunnerStatus_reports_the_used_flag",
     "source_inspected": true,
@@ -332538,7 +332538,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_HumanPlayer_WeaponRaiseRun.py::test_HumanPlayer_WeaponRaiseRun_dispatches_a_queued_switch",
     "source_inspected": true,
@@ -332660,7 +332660,7 @@
    "reasons": [],
    "manual_review": {
     "reviewer": "Particle-1 (AI agent, Capy)",
-    "review_commit": "2aa00593f",
+    "review_commit": "10324fe47",
     "reviewed_at": "2026-12-30",
     "test_node": "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0",
     "source_inspected": true,
