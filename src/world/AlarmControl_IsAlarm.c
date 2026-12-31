@@ -25,6 +25,8 @@ char AlarmControl_IsAlarm(AlarmControl * control)
    * stored isAlarm flag is cleared too, so scripts reading the registered
    * isAlarm variable see the alarm stay off as well. */
   if (igi_alarm_mode() == 0) {
+    if (self->isAlarm != 0)
+      igi_note_alarm_state((uint32_t)igi_guest_addr((const void *)control), self->isAlarm);
     self->isAlarm = 0;
     return 0;
   }

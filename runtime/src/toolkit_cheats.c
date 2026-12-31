@@ -239,6 +239,19 @@ void toolkit_cheat_note_teleport(double x, double y, double z)
                    y, z);
 }
 
+void toolkit_cheat_note_camera_mask(uint32_t lens, uint32_t previous_mask, uint32_t new_mask)
+{
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: camera lens %08X detect mask %08X -> %08X", (unsigned)lens,
+                   (unsigned)previous_mask, (unsigned)new_mask);
+}
+
+void toolkit_cheat_note_alarm_state(uint32_t control, uint32_t cleared_alarm)
+{
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: alarm control %08X cleared alarm %u",
+                   (unsigned)control, (unsigned)cleared_alarm);
+}
+
 int toolkit_cheat_slow(int percent)
 {
     if (percent > 100)

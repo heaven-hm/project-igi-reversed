@@ -323,6 +323,21 @@ extern int toolkit_cheat_scamera_enabled(void) IGI_GATE_WEAK;
 static inline int igi_scamera_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_scamera_enabled) ? toolkit_cheat_scamera_enabled() : 1;
 }
+/* The alarm/camera gates report the state they changed so a live run shows
+ * the switch taking effect: the lens target mask before and after it was
+ * cleared or restored, and an alarm flag the off switch cleared. */
+extern void toolkit_cheat_note_camera_mask(uint32_t lens, uint32_t previous_mask,
+                                           uint32_t new_mask) IGI_GATE_WEAK;
+static inline void igi_note_camera_mask(uint32_t lens, uint32_t previous_mask,
+                                        uint32_t new_mask) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_camera_mask))
+        toolkit_cheat_note_camera_mask(lens, previous_mask, new_mask);
+}
+extern void toolkit_cheat_note_alarm_state(uint32_t control, uint32_t cleared_alarm) IGI_GATE_WEAK;
+static inline void igi_note_alarm_state(uint32_t control, uint32_t cleared_alarm) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_alarm_state))
+        toolkit_cheat_note_alarm_state(control, cleared_alarm);
+}
 static inline int igi_health_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }

@@ -31,8 +31,13 @@ void SCamera_GetDetectInfo(SCamera * sCamera, char * text)
    * from the human and camera mask types. */
   if (igi_scamera_mode() == 0) {
     uint32_t lens = *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x15c));
-    if (lens != 0)
-      *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) = 0;
+    if (lens != 0) {
+      uint32_t previous_mask = *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c));
+      if (previous_mask != 0) {
+        *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) = 0;
+        igi_note_camera_mask(lens, previous_mask, 0);
+      }
+    }
     *(uint32_t *)igi_ptr((uintptr_t)(out_address)) = 0;
     *(uint32_t *)igi_ptr((uintptr_t)(out_address + 0x20)) = 0;
     *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x24)) = 0;
@@ -43,9 +48,11 @@ void SCamera_GetDetectInfo(SCamera * sCamera, char * text)
   }
   {
     uint32_t lens = *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x15c));
-    if (lens != 0 && *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) == 0)
-      *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) =
-          Human_GetMaskType() | (uint32_t)SCamera_GetDetectMask();
+    if (lens != 0 && *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) == 0) {
+      uint32_t restored_mask = Human_GetMaskType() | (uint32_t)SCamera_GetDetectMask();
+      *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) = restored_mask;
+      igi_note_camera_mask(lens, 0, restored_mask);
+    }
   }
 
   detect_mask = SCamera_GetDetectMask();

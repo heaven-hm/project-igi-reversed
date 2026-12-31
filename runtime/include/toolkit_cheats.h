@@ -58,6 +58,10 @@ int toolkit_cheat_alarm(int enabled);
 int toolkit_cheat_alarm_enabled(void);
 int toolkit_cheat_scamera(int enabled);
 int toolkit_cheat_scamera_enabled(void);
+/* Report a camera lens mask the gate changed and an alarm flag the off switch
+ * cleared, so a live run shows the toggle taking effect. */
+void toolkit_cheat_note_camera_mask(uint32_t lens, uint32_t previous_mask, uint32_t new_mask);
+void toolkit_cheat_note_alarm_state(uint32_t control, uint32_t cleared_alarm);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
 /* Drop the cached RainEffect task when the level tears its tasks down; the
