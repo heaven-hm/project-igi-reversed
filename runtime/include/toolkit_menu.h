@@ -124,6 +124,10 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #endif
 #define TOOLKIT_MENU_ACTION_WEATHER_UP (TOOLKIT_MENU_ACTION_WEATHER_DOWN + 1)
 
+/* Overlay style selector (Status / Dialogue) on the F9 page. */
+#define TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN (TOOLKIT_MENU_ACTION_WEATHER_UP + 1)
+#define TOOLKIT_MENU_ACTION_OVERLAY_MODE_UP (TOOLKIT_MENU_ACTION_OVERLAY_MODE_DOWN + 1)
+
 /* Slow-motion step used by the cycle action (the gate clamps to 25..100). */
 #define TOOLKIT_MENU_SLOW_MOTION_STEP 25
 /* One click of the Slow Motion strip's arrow buttons. */
@@ -164,7 +168,8 @@ void toolkit_menu_set_advanced_screen_ids(int weapons, int player);
 #define TOOLKIT_MENU_STRIP_SLOW 0
 #define TOOLKIT_MENU_STRIP_FPS 1
 #define TOOLKIT_MENU_STRIP_WEATHER 2
-#define TOOLKIT_MENU_STRIP_COUNT 3
+#define TOOLKIT_MENU_STRIP_OVERLAY_MODE 3
+#define TOOLKIT_MENU_STRIP_COUNT 4
 #define TOOLKIT_MENU_FPS_DEFAULT 30
 
 typedef enum ToolkitMenuRowKind {
@@ -267,6 +272,8 @@ int toolkit_menu_set_slow_percent(int percent);
 int toolkit_menu_step_slow_motion(int delta);
 /* Cycle the Weather strip (Off -> Rain -> Snow) one step in `direction`. */
 int toolkit_menu_step_weather(int direction);
+/* Cycle the overlay style strip: Status (boxed) <-> Dialogue (white text). */
+int toolkit_menu_step_overlay_mode(int direction);
 /* Jump / Speed InputBox rows (TOOLKIT_MENU_INPUT_JUMP / _SPEED): set a
  * literal value or "off" to restore stock, and step the literal value. */
 int toolkit_menu_set_mod_value_text(int input_id, const char *text);
@@ -307,7 +314,7 @@ void toolkit_menu_pointer_set(int32_t x, int32_t y);
 void toolkit_menu_pointer_button_set(int down);
 void toolkit_menu_overlay_toggle(void);
 int toolkit_menu_overlay_active(void);
-/* Persistent overlay background: 0 = text only (default), 1 = green box. */
+/* Overlay style: 0 = Dialogue (white text), 1 = Status (boxed status message). */
 int toolkit_menu_overlay_mode(void);
 void toolkit_menu_set_overlay_mode(int mode);
 /* Frame boundary hook (PeekMessageA): services the pending open/close request

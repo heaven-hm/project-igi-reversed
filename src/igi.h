@@ -22,6 +22,13 @@
 #include "win32.h"
 #include "recovered_types.h"
 
+/* Engine fixed-point scale for world positions: DefineHumanPlayerGeneral and
+ * Debug_printf store/print positions in 1/4096 world units. */
+#define IGI_WORLD_METRES 4096.0
+/* DefineHumanPlayerGeneral @ 0x00410070 stores human jump and forward
+ * parameters as arg * 4.096e6 * 9.259259e-6 (4096.0 / 108.0). */
+#define IGI_JUMP_UNIT (4.096e6 * 9.259259e-6)
+
 /* Address of an indirect call target in the retail image. */
 typedef uint32_t (*CodePointer)();
 
@@ -323,9 +330,9 @@ static inline int igi_teleport_take_scaled_bits(uint64_t *x, uint64_t *y, uint64
     if (!(IGI_GATE_PRESENT(toolkit_cheat_teleport_take) &&
           toolkit_cheat_teleport_take(&teleport_x, &teleport_y, &teleport_z)))
         return 0;
-    teleport_x *= 4096.0;
-    teleport_y *= 4096.0;
-    teleport_z *= 4096.0;
+    teleport_x *= IGI_WORLD_METRES;
+    teleport_y *= IGI_WORLD_METRES;
+    teleport_z *= IGI_WORLD_METRES;
     memcpy(x, &teleport_x, sizeof(teleport_x));
     memcpy(y, &teleport_y, sizeof(teleport_y));
     memcpy(z, &teleport_z, sizeof(teleport_z));
@@ -342,8 +349,8 @@ static inline void igi_note_teleport_scaled_bits(uint64_t x, uint64_t y, uint64_
     memcpy(&teleport_x, &x, sizeof(teleport_x));
     memcpy(&teleport_y, &y, sizeof(teleport_y));
     memcpy(&teleport_z, &z, sizeof(teleport_z));
-    igi_note_teleport_applied(teleport_x / 4096.0, teleport_y / 4096.0,
-                              teleport_z / 4096.0);
+    igi_note_teleport_applied(teleport_x / IGI_WORLD_METRES, teleport_y / IGI_WORLD_METRES,
+                              teleport_z / IGI_WORLD_METRES);
 }
 
 /* Weapon grant: 1 when a weapon/ammo grant is armed; writes the id and amount. */
@@ -365,12 +372,13 @@ static inline void igi_note_human_parameters(void) {
     if (IGI_GATE_PRESENT(toolkit_cheat_capture_human_parameters))
         toolkit_cheat_capture_human_parameters();
 }
-extern int toolkit_cheat_human_parameters_apply(float *speed, float *jump) IGI_GATE_WEAK;
+extern int toolkit_cheat_human_parameters_apply(float *speed, float *jump, float *forward) IGI_GATE_WEAK;
 static inline void igi_apply_human_parameters(void) {
-    float speed, jump;
+    float speed, jump, forward;
     if (IGI_GATE_PRESENT(toolkit_cheat_human_parameters_apply) &&
-        toolkit_cheat_human_parameters_apply(&speed, &jump)) {
+        toolkit_cheat_human_parameters_apply(&speed, &jump, &forward)) {
         _globalData_0056e1e8 = *(uint32_t *)&speed;
+        _globalData_0056e1ec = *(uint32_t *)&forward;
         _globalData_0056e1f0 = *(uint32_t *)&jump;
     }
 }
@@ -383,6 +391,17 @@ extern int toolkit_status_message_cleanup(void) IGI_GATE_WEAK;
 static inline int igi_status_message_cleanup(void) {
     return IGI_GATE_PRESENT(toolkit_status_message_cleanup) &&
            toolkit_status_message_cleanup();
+}
+/* Debug overlay Dialogue style: the status screen's own draw path forces the
+ * boxed line colour green and anchors the plain white path at the bottom of
+ * the screen, so the runtime draws its own white font4 lines at the top-left
+ * status anchor from the status message draw loop (StatusMessageScreen_Draw
+ * calls GetMessage for each live entry). A harness without the runtime sees
+ * the gate absent and keeps the retail path unchanged. */
+extern void toolkit_overlay_draw_dialogue(void) IGI_GATE_WEAK;
+static inline void igi_overlay_draw_dialogue(void) {
+    if (IGI_GATE_PRESENT(toolkit_overlay_draw_dialogue))
+        toolkit_overlay_draw_dialogue();
 }
 extern void toolkit_cheat_note_weapon_ammo(int weapon_id, int loaded, int reserve) IGI_GATE_WEAK;
 static inline void igi_note_weapon_ammo(int weapon_id, int loaded, int reserve) {

@@ -96,6 +96,7 @@ void toolkit_status_message(const char *text)
 
 static int menu_fps_limit;
 static int menu_overlay_active;
+static int menu_overlay_mode = -1;
 
 void toolkit_menu_set_fps_limit(int fps)
 {
@@ -110,6 +111,11 @@ int toolkit_menu_overlay_active(void)
 void toolkit_menu_overlay_toggle(void)
 {
     menu_overlay_active = !menu_overlay_active;
+}
+
+void toolkit_menu_set_overlay_mode(int mode)
+{
+    menu_overlay_mode = mode ? 1 : 0;
 }
 
 static uint32_t console_scratch_next = 0x00400000u;
@@ -374,6 +380,13 @@ int main(int argc, char **argv)
           "debug off turns the overlay off");
     check_has("debug off", "debug off logs the overlay state");
     check(toolkit_console_execute("debug") == -1, "debug needs on or off");
+    check(toolkit_console_execute("overlay status") == 0 && menu_overlay_mode == 1,
+          "overlay status selects the status style");
+    check_has("overlay status", "overlay status logs the style");
+    check(toolkit_console_execute("overlay dialogue") == 0 && menu_overlay_mode == 0,
+          "overlay dialogue selects the dialogue style");
+    check(toolkit_console_execute("overlay") == -1, "overlay needs a style");
+    check(toolkit_console_execute("overlay green") == -1, "overlay rejects unknown styles");
     check(toolkit_console_execute("frobnicate") == -1, "unknown command fails");
     check_has("unknown command 'frobnicate'", "unknown command is reported");
     check(toolkit_console_execute("   # comment") == 0, "comment line is ignored");
@@ -400,6 +413,9 @@ int main(int argc, char **argv)
     check(last_call_address == 0x004028A0u && last_call_arguments[0] == 5u,
           "restart requests the flow restart path");
     check_has("restart requested (mission 5)", "restart logs the mission");
+    check(toolkit_console_execute("level restart") == 0, "level restart alias succeeds");
+    check(last_call_address == 0x004028A0u && last_call_arguments[0] == 5u,
+          "level restart requests the flow restart path");
     check(toolkit_console_execute("exit") == 0, "exit succeeds");
     check(last_call_address == 0x004028A0u && last_call_arguments[0] == 6u,
           "exit requests the flow level-exit path");
@@ -430,6 +446,7 @@ int main(int argc, char **argv)
     check_has("debug on|off", "help mentions debug");
     check_has("level start <n>", "help mentions level start");
     check_has("restart", "help mentions restart");
+    check_has("overlay status|dialogue", "help mentions the overlay style command");
 
     /* 7. File execution: comments, blanks, a good command and a failing one. */
     toolkit_console_reset();

@@ -713,6 +713,8 @@ int main(int argc, char **argv)
         int action_args[1] = { TOOLKIT_MENU_ACTION_TELEPORT };
         out = invoke_script_fn(action_toggle, build_call_args(action_args, 1));
         check(RD32(out) == 1 && toolkit_cheat_teleport_pending(), "IGI_RM_Action arms the action");
+        check(leave_calls == 1, "Teleport action leaves the menu like Resume");
+        leave_calls = 0;
     }
 
     /* 6. Request/leave wrappers carry their screen ids to the manager. */
@@ -851,16 +853,17 @@ int main(int argc, char **argv)
 """
 
 
-def test_console_enter_keeps_input_text() -> None:
+def test_console_enter_clears_input_text() -> None:
     source = (ROOT / "runtime" / "src" / "toolkit_menu_game.c").read_text()
     submit = source[source.index("static void toolkit_menu_submit_console_input"):]
     submit = submit[:submit.index("\n}\n")]
-    assert "Guest_TaskNameClear" not in submit
-    assert "toolkit_menu_input_clear" not in submit
+    assert "toolkit_menu_clear_console_input" in submit
     focus = source[source.index("static void toolkit_menu_focus_console_input"):]
     focus = focus[:focus.index("\n}\n")]
-    assert "toolkit_menu_input_clear" not in focus
     assert "toolkit_menu_focus_input_task" in focus
+    clear = source[source.index("static void toolkit_menu_clear_console_input"):]
+    clear = clear[:clear.index("\n}\n")]
+    assert 'Guest_TaskNameWrite(task, "")' in clear
 
 
 def test_focus_value_input_keeps_existing_text() -> None:
