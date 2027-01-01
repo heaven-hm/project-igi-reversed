@@ -375,6 +375,14 @@ void render_begin_frame(void)
     update_letterbox();
 }
 
+/* A capture path asked for by the host (game viewer --capture): the next
+ * presented frame is written there and the request is cleared. */
+static char requested_capture[640];
+
+void render_request_capture(const char *path)
+{
+    snprintf(requested_capture, sizeof(requested_capture), "%s", path ? path : "");
+}
 
 /* IGI_SHOT=N: save every Nth presented frame as shot_<frame>.bmp (debugging aid); the
  * benchmark's screenshots go to bench_shot_<measured frame>.bmp. */
@@ -390,19 +398,24 @@ static void maybe_screenshot(void)
     int forced = g_trace_next_frame == 2;
     int bench_shot = bench_shot_due();
     const char *tick_shot = tick_test_shot_due();
-    if (!forced && bench_shot < 0 && !tick_shot && (every <= 0 || frame % (unsigned)every))
+    int requested = requested_capture[0] != '\0';
+    if (!forced && bench_shot < 0 && !tick_shot && !requested && (every <= 0 || frame % (unsigned)every))
         return;
     uint8_t *px = malloc((size_t)fb_w * (size_t)fb_h * 4u);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadPixels(0, 0, fb_w, fb_h, GL_BGRA, GL_UNSIGNED_BYTE, px);
     char name[640];
     const char *dir = "";
-    if (tick_shot)
+    if (requested)
+        snprintf(name, sizeof(name), "%s", requested_capture);
+    else if (tick_shot)
         snprintf(name, sizeof(name), "%s", tick_shot);
     else if (bench_shot >= 0)
         snprintf(name, sizeof(name), "%sbench_shot_%05d.bmp", dir, bench_shot);
     else
         snprintf(name, sizeof(name), "%sshot_%05u.bmp", dir, frame);
+    if (requested)
+        requested_capture[0] = '\0';
     FILE *f = fopen(name, "wb");
     if (f) {
         uint32_t size = 54u + (uint32_t)fb_w * (uint32_t)fb_h * 4u;

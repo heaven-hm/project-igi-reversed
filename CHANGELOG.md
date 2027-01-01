@@ -11,6 +11,14 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.4.1
 
+### Added
+
+- **Game viewer: one named model, no level.** `igi1 <gamedir> --viewer <model>
+  [--capture <file>] [--frames <n>]` takes the boot over at `Game_Start`, runs the
+  engine's own `Modules_Open` and display mode, loads the model with the game's
+  loader (`VirModel_Add` → `ModelFile_Load` → `VirModel_Find`) and draws it in its
+  own viewport; `--capture` writes the last presented frame.
+
 ## [0.4.0] - 2026-12-27
 
 ### Fixed

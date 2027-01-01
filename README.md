@@ -157,6 +157,23 @@ cmake --build build --parallel 8
 | Linux            | `build/igi1`                                                                              |
 | Windows (64-bit) | `build/igi1.exe` (or cross-compile via `-DCMAKE_TOOLCHAIN_FILE=cmake/x86_64-mingw.cmake`) |
 
+### Game viewer: one named model, no level
+
+```sh
+./build/igi1 /path/to/IGI --viewer human --frames 3 --capture frame.bmp
+```
+
+`--viewer <model>` runs the game's own window, display, Direct3D device and renderer
+with no flow screen, no menu and no level: `Game_Start`'s entry is taken over, the
+engine's `Modules_Open` runs (it opens the display, once, and initialises the
+renderer), the display mode is set, the named model is loaded through the game's own
+loader (`VirModel_Add` → `ModelFile_Load` → `VirModel_Find`), and it is drawn in a
+viewport of its own (`World_New`, `Camera_Init`, `Viewport_New`, a `TerraDraw` task
+and a `RigidDynCubeObj` holding the model) for `--frames` presented frames
+(default 3). `--capture <file>` writes the last presented frame (32-bit BMP, the
+runtime's screenshot format). Without `--viewer` nothing here runs and the game boots
+as usual.
+
 ---
 
 ## 🔬 How the Reconstruction Works
