@@ -2631,9 +2631,26 @@ typedef struct GuestStatusMessage {
     Matrix matrix;                  /* 0x38 */
     uint8_t condition[0x50];        /* 0x60: VarString */
     uint32_t text;                  /* 0xB0: char * */
+    char portrait[0x100];           /* 0xB4: portrait sprite name */
+    char sound[0x10];               /* 0x1B4: sound name */
+    uint8_t once;                   /* 0x1C4 */
+    uint8_t shown;                  /* 0x1C5 */
+    uint8_t plain;                  /* 0x1C6: draw as plain text, no portrait */
+    uint8_t pad1C7;                 /* 0x1C7 */
 } GuestStatusMessage;
 _Static_assert(offsetof(GuestStatusMessage, condition) == 0x60, "GuestStatusMessage.condition");
 _Static_assert(offsetof(GuestStatusMessage, text) == 0xB0, "GuestStatusMessage.text");
+_Static_assert(offsetof(GuestStatusMessage, portrait) == 0xB4, "GuestStatusMessage.portrait");
+_Static_assert(offsetof(GuestStatusMessage, sound) == 0x1B4, "GuestStatusMessage.sound");
+_Static_assert(offsetof(GuestStatusMessage, once) == 0x1C4, "GuestStatusMessage.once");
+_Static_assert(offsetof(GuestStatusMessage, shown) == 0x1C5, "GuestStatusMessage.shown");
+_Static_assert(offsetof(GuestStatusMessage, plain) == 0x1C6, "GuestStatusMessage.plain");
+
+/* TaskRef slot (qtask/TaskRef_Add returns Task **): the first dword holds the task. */
+typedef struct GuestTaskRef {
+    uint32_t task;                  /* 0x00: Task * */
+} GuestTaskRef;
+_Static_assert(offsetof(GuestTaskRef, task) == 0x00, "GuestTaskRef.task");
 
 /* mission/mission.h StatusLine guest layout (0x102C). */
 typedef struct GuestStatusLine {
@@ -2658,6 +2675,15 @@ typedef struct GuestStatusMessageScreen {
     GuestStatusLine lines[24];      /* 0x20 */
 } GuestStatusMessageScreen;
 _Static_assert(offsetof(GuestStatusMessageScreen, lines) == 0x20, "GuestStatusMessageScreen.lines");
+
+/* display/display.h DisplayMode guest view (width/height at 0x4/0x8). */
+typedef struct GuestDisplayMode {
+    uint8_t prefix0[0x04];
+    int32_t width;                  /* 0x04 */
+    int32_t height;                 /* 0x08 */
+} GuestDisplayMode;
+_Static_assert(offsetof(GuestDisplayMode, width) == 0x04, "GuestDisplayMode.width");
+_Static_assert(offsetof(GuestDisplayMode, height) == 0x08, "GuestDisplayMode.height");
 
 /* mission/mission.h StatusScreen guest view holding the message screen pointer. */
 typedef struct GuestStatusScreen {
