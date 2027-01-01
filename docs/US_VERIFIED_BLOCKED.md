@@ -4267,3 +4267,438 @@ Members (1):
 - **Phase:** BLOCKED at `uses-x87`
 - **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
 - **Stage:** uses-x87
+
+## VarString_EvalReal — 0x004F16E0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/varstring/VarString_EvalReal.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'VarString_EvalReal'])"`
+
+## AlarmControl_Activate — 0x00440A40 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/AlarmControl_Activate.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'AlarmControl_Activate'])"`
+
+## AlarmLight_Changed — 0x0043A450 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/AlarmLight_Changed.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'AlarmLight_Changed'])"`
+
+## AlarmLight_Create — 0x0043A0E0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/AlarmLight_Create.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'AlarmLight_Create'])"`
+
+## AlarmLight_Delete — 0x0043A3C0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/AlarmLight_Delete.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'AlarmLight_Delete'])"`
+
+## Building_Create — 0x00448760 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Building_Create.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Building_Create'])"`
+
+## Building_Delete — 0x00448850 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Building_Delete.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Building_Delete'])"`
+
+## Building_ParamsChanged — 0x00448890 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Building_ParamsChanged.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Building_ParamsChanged'])"`
+
+## Building_WorldAdd — 0x00448950 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Building_WorldAdd.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Building_WorldAdd'])"`
+
+## Cabinet_Create — 0x00444420 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Cabinet_Create.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Cabinet_Create'])"`
+
+## Cabinet_Delete — 0x00444660 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Cabinet_Delete.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Cabinet_Delete'])"`
+
+## Cabinet_GetSearchTime — 0x00444B80 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Cabinet_GetSearchTime.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Cabinet_GetSearchTime'])"`
+
+## Cabinet_OnEvent — 0x00444860 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Cabinet_OnEvent.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Cabinet_OnEvent'])"`
+
+## Cabinet_ParamsChanged — 0x004446E0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Cabinet_ParamsChanged.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Cabinet_ParamsChanged'])"`
+
+## Door_CheckUse — 0x00446B50 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Door_CheckUse.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Door_CheckUse'])"`
+
+## Door_DeleteHandler — 0x00446AC0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Door_DeleteHandler.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Door_DeleteHandler'])"`
+
+## Door_GetPickTime — 0x00447D30 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Door_GetPickTime.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Door_GetPickTime'])"`
+
+## Door_Place — 0x00446290 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Door_Place.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Door_Place'])"`
+
+## Elevator_Activate — 0x0043DF20 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Elevator_Activate.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Elevator_Activate'])"`
+
+## Elevator_DeleteHandler — 0x0043DCF0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Elevator_DeleteHandler.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Elevator_DeleteHandler'])"`
+
+## Elevator_Move — 0x0043D6E0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Elevator_Move.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Elevator_Move'])"`
+
+## Elevator_ParamsChanged — 0x0043DDB0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Elevator_ParamsChanged.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Elevator_ParamsChanged'])"`
+
+## Siren_AddSymbols — 0x00449660 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Siren_AddSymbols.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Siren_AddSymbols'])"`
+
+## StationaryGun_Changed — 0x00474980 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/StationaryGun_Changed.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'StationaryGun_Changed'])"`
+
+## StationaryGun_Fire — 0x00474360 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/StationaryGun_Fire.c`.
+- **Why:** the source bridge rejects this function at the `narrow-stack-param` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'StationaryGun_Fire'])"`
+
+## StationaryGun_RunHandler — 0x00474190 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/StationaryGun_RunHandler.c`.
+- **Why:** the source bridge rejects this function at the `crt-or-reserved` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'StationaryGun_RunHandler'])"`
+
+## Switch_DeleteHandler — 0x00445270 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Switch_DeleteHandler.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Switch_DeleteHandler'])"`
+
+## Switch_OnEvent — 0x00445730 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Switch_OnEvent.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Switch_OnEvent'])"`
+
+## Switch_ParamsChanged — 0x004452F0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/Switch_ParamsChanged.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The pointer-rewind rewrite in this change is mechanical and
+  behaviour-preserving (`A + (-V)` and `A - V` are the same value for integer operands)
+  and `tests/test_recovered_pointer_rewind.py` guards the shape repo-wide, but neither is
+  retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Switch_ParamsChanged'])"`

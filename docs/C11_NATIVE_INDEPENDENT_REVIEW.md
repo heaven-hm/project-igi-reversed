@@ -38,11 +38,11 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1252 |
-| - oracle bucket | 1252 |
+| VERIFIED (total) | 1253 |
+| - oracle bucket | 1253 |
 | - fault bucket | 0 |
-| INSUFFICIENT_EVIDENCE (total) | 1454 |
-| - oracle bucket | 1387 |
+| INSUFFICIENT_EVIDENCE (total) | 1453 |
+| - oracle bucket | 1386 |
 | - harness bucket | 67 |
 | BLOCKED | 186 |
 | NOT_REVIEWED | 0 |
@@ -52,9 +52,9 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1252 |
+| VERIFIED | 1253 |
 | REVIEW_FAILED | 0 |
-| INSUFFICIENT_EVIDENCE | 1387 |
+| INSUFFICIENT_EVIDENCE | 1386 |
 | BLOCKED | 0 |
 | NOT_REVIEWED | 0 |
 | ENTRY_POINT_BLOCKED (register, never promoted) | 1 |
@@ -1179,6 +1179,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Test result: 
 - Limitations: Only the normal construction path is swept; the task list is seeded as an empty circular list.
 - Notes: 
+
+### `AnimTask_Create` @ `0x004F3A00`
+
+- Source: `src/anim/AnimTask_Create.c`
+- Test: `tests/native/test_AnimTask_Create.py::test_AnimTask_Create`
+- Oracle provenance: US retail 0x004F3A00 disassembly: push ebx; push esi; mov esi,[esp+0xc]; mov eax,0x3f800000; xor ebx,ebx; push edi; mov [esi+0x38],eax; mov [esi+0x48],eax; mov [esi+0x58],eax; or eax,0xffffffff; mov [esi+0x20154],eax; mov [esi+0x2014c],eax; lea eax,[esi+0x200f8]; mov ecx,1; mov [esi+0x20],ebx; mov [esi+0x28],ebx; mov [esi+0x30],ebx; push eax; mov [esi+0x24],ebx; mov [esi+0x2c],ebx; mov [esi+0x34],ebx; mov [esi+0x3c],ebx; mov [esi+0x40],ebx; mov [esi+0x44],ebx; mov [esi+0x4c],ebx; mov [esi+0x50],ebx; mov [esi+0x54],ebx; mov [esi+0x5c],ebx; mov [esi+0x20150],ecx; mov byte [esi+0xf4],0x20; mov [esi+0xf8],ebx; mov byte [esi+0x200f4],cl; mov byte [esi+0x200f5],bl; mov [esi+0x20148],ebx; call 0x4f1320; mov ecx,0x22; xor eax,eax; lea edi,[esi+0x6c]; rep stosd; lea eax,[esi+0x60]; mov [esi+0x64],ebx; push eax; push 0xa76c28; mov [eax],ebx; call 0x4af8f0; add esp,0xc; mov [esi+0x68],esi; mov byte [esi+0x20158],bl; mov byte [esi+0x20159],bl; pop edi; pop esi; pop ebx; ret.
+- Fixture provenance: tests/native/test_AnimTask_Create.py seeds a zeroed 0x2015C-byte task object at guest 0x01000000 in 0x4000 chunks and pre-seeds the AnimTask list head at 0x00A76C28 as an empty list; the harness compares every byte the initialiser writes (and every byte it leaves alone) plus the list head against the US retail oracle through igi1 DIFF + Unicorn.
+- Observables compared: the three 1.0f scale words at +0x38, +0x48, +0x58, the -1 default indices at +0x2014C and +0x20154 and the count 1 at +0x20150, the zeroed block at +0x20..+0x5C and the 0x22-dword channel table at +0x6C, the run flags at +0x200F4 (1), +0x200F5 (0), +0x20158 (0), +0x20159 (0), the embedded VarString at +0x200F8 initialised by VarString_Init (0x4F1320), the list head at 0x00A76C28 and the node at +0x60 after List_AddTail (0x4AF8F0), the self guest address stored at +0x68
+- Side effects: Calls VarString_Init (0x4F1320) on the embedded VarString at +0x200F8., Calls List_AddTail (0x4AF8F0) linking the node at +0x60 into the AnimTask list head at 0x00A76C28.
+- Test result: 1 dedicated differential case green against the US retail oracle on this head (test run: 1 passed).
+- Limitations: The dedicated fixture seeds one zeroed task object and an empty list; the full suite adds further seeded cases.
+- Notes: Typed-struct readability refactor; the body writes the same offsets through GuestAnimTask fields (scale38/48/58 at 0x38/0x48/0x58, the -1 defaults at 0x2014C/0x20154, the zeroed block at 0x20..0x5C, the 0x22-dword channel table at 0x6C, the embedded VarString at 0x200F8 and the node link at 0x60).
 
 ### `AnimTask_RegisterSymbols` @ `0x004F3BA0`
 
