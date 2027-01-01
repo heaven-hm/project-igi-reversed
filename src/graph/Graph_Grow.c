@@ -18,6 +18,7 @@
 void Graph_Grow(Graph * graph, int intValue)
 {
   int32_t group = (int32_t)igi_guest_addr((const void *)(graph));
+  GuestGraph *graphView = (GuestGraph *)(uintptr_t)group;
   int32_t itemId = (int32_t)(intValue);
   int32_t intValue1;
   uint32_t * uintPtr2;
@@ -29,13 +30,13 @@ void Graph_Grow(Graph * graph, int intValue)
   uint32_t * uintPtr8;
 
   uintPtr2 = *(uint32_t **)(group + 0x6c);
-  intValue1 = *(int32_t *)(group + 0x58) + ((itemId - *(int32_t *)(group + 0x58)) / 100 + 1) * 100;
+  intValue1 = graphView->capacity + ((itemId - graphView->capacity) / 100 + 1) * 100;
   nodeSize = Graph_GetNodeSize((Graph *)(uintptr_t)(group));
   alloc = Mem_Alloc(nodeSize * intValue1,4);
-  *(uint32_t *)(group + 0x6c) = alloc;
+  graphView->nodes = alloc;
   Graph_ClearNodes((Graph *)(uintptr_t)(group), (int)(intValue1));
   if (uintPtr2 != (uint32_t *)0x0) {
-    uintValue5 = *(int32_t *)(group + 0x58) * nodeSize;
+    uintValue5 = graphView->capacity * nodeSize;
     uintPtr7 = uintPtr2;
     uintPtr8 = *(uint32_t **)(group + 0x6c);
     for (allocEvent = uintValue5 >> 2; allocEvent != 0; allocEvent = allocEvent - 1) {
@@ -50,11 +51,11 @@ void Graph_Grow(Graph * graph, int intValue)
     }
     Mem_Free((void *)(uintptr_t)(uintPtr2));
   }
-  *(int32_t *)(group + 0x58) = intValue1;
+  graphView->capacity = intValue1;
   allocEvent = Graph_GetAllocEvent();
-  if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)] !=
+  if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType] !=
       (CodePointer *)0x0) {
-    (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)])
+    (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType])
               (group,0);
   }
   return;

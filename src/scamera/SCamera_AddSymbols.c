@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 extern uint32_t src_guest_stack_alloc(uint32_t size);
 extern void src_guest_stack_free(uint32_t size);
@@ -21,21 +22,21 @@ extern void src_guest_stack_free(uint32_t size);
 void SCamera_AddSymbols(SCamera * sCamera)
 {
   rt_native_method_enter(0x00442890u, "SCamera_AddSymbols", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(sCamera)));
-  int32_t count = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((sCamera)))));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
   uint32_t frame = src_guest_stack_alloc(0xc0u);
   char * task_name = (char *)igi_ptr((uintptr_t)(frame + 0u));
   char * symbol_name = (char *)igi_ptr((uintptr_t)(frame + 0x40u));
-  if (*((char *)igi_ptr((uintptr_t)((count + 0x171)))) == '\0') {
-    *((uint8_t *)igi_ptr((uintptr_t)((count + 0x171)))) = 1;
-    Task_GetName(((char *)igi_ptr((uintptr_t)((task_name)))), ((Task *)igi_ptr((uintptr_t)((count)))));
-    Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_isDetection_0053c590,task_name);
-    Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)igi_ptr((uintptr_t)((count + 0x169)))));
-    Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_isLastDetection_0053c66c,task_name);
-    Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)igi_ptr((uintptr_t)((count + 0x16a)))));
-    Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_nDetectionTime_0053c658,task_name);
-    Script_RegisterInt2(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((int *)igi_ptr((uintptr_t)((count + 0x16c)))));
-    Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_isExploded_0053be2c,task_name);
-    Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)igi_ptr((uintptr_t)((count + 0x170)))));
+  if (camera->registered == '\0') {
+    camera->registered = 1;
+    Task_GetName((uintptr_t)(((char *)igi_ptr((uintptr_t)((task_name))))), (uintptr_t)((((Task *)igi_ptr((uintptr_t)(camera))))));
+    Game_DataSymbolLoad((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))),(uint32_t)(string_s_isDetection_0053c590),(uint32_t)(task_name));
+    Script_RegisterBool8((uintptr_t)(((const char *)igi_ptr((uintptr_t)((symbol_name))))), (uintptr_t)(((void *)igi_ptr((uintptr_t)(((char *)&camera->detect))))));
+    Game_DataSymbolLoad((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))),(uint32_t)(string_s_isLastDetection_0053c66c),(uint32_t)(task_name));
+    Script_RegisterBool8((uintptr_t)(((const char *)igi_ptr((uintptr_t)((symbol_name))))), (uintptr_t)(((void *)igi_ptr((uintptr_t)(((char *)&camera->lastDetect))))));
+    Game_DataSymbolLoad((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))),(uint32_t)(string_s_nDetectionTime_0053c658),(uint32_t)(task_name));
+    Script_RegisterInt2((uintptr_t)(((const char *)igi_ptr((uintptr_t)((symbol_name))))), (uintptr_t)(((void *)igi_ptr((uintptr_t)(((int *)&camera->detectTime))))));
+    Game_DataSymbolLoad((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))),(uint32_t)(string_s_isExploded_0053be2c),(uint32_t)(task_name));
+    Script_RegisterBool8((uintptr_t)(((const char *)igi_ptr((uintptr_t)((symbol_name))))), (uintptr_t)(((void *)igi_ptr((uintptr_t)(((char *)&camera->exploded))))));
   }
   src_guest_stack_free(0xc0u);
   return;

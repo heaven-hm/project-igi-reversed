@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Particle2D_GetLight(Particle2DTask * particle2DTask, float * floatPtr)
 {
   rt_native_method_enter(0x004FD4E0u, "Particle2D_GetLight", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(particle2DTask)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr)));
-  uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(particle2DTask))));
+  GuestParticle2DTask *self = (GuestParticle2DTask *)igi_ptr((uintptr_t)particle2DTask);
   uint8_t * out = (uint8_t *)igi_ptr((uintptr_t)floatPtr);
   __typeof__(0.0L) base_x = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)0x00B818A0u));
   __typeof__(0.0L) base_y = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)0x00B818A4u));
@@ -39,7 +40,7 @@ void Particle2D_GetLight(Particle2DTask * particle2DTask, float * floatPtr)
       sum_z += (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(address + 0x14)));
     }
   }
-  __typeof__(0.0L) scale = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(task + 0xdc)));
+  __typeof__(0.0L) scale = (__typeof__(0.0L))self->lightScale;
   *(uint32_t *)igi_ptr((uintptr_t)out) = igi_float_bits((base_x + sum_x) * scale * (__typeof__(0.0L))255.0);
   *(uint32_t *)igi_ptr((uintptr_t)(out + 4)) = igi_float_bits((base_y + sum_y) * scale * (__typeof__(0.0L))255.0);
   *(uint32_t *)igi_ptr((uintptr_t)(out + 8)) = igi_float_bits((base_z + sum_z) * scale * (__typeof__(0.0L))255.0);

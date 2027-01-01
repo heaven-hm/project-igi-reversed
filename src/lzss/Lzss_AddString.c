@@ -19,6 +19,7 @@ int Lzss_AddString(LzssNode * lzssNode, const uint8_t * bytePtr, short int16Valu
 {
   rt_native_method_enter(0x00530630u, "Lzss_AddString", 4u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(lzssNode)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(bytePtr)), (uint64_t)(uint32_t)(int16Value), (uint64_t)(uint32_t)igi_guest_addr((const void *)(int16Ptr)));
   int32_t tree = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((lzssNode)))));
+  GuestLzssTree *treeView = (GuestLzssTree *)igi_ptr((uintptr_t)(lzssNode));
   int32_t window = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((bytePtr)))));
   uint32_t node = (uint32_t)(int16Value);
   int16_t * match = (int16_t *)igi_ptr((uintptr_t)(int16Ptr));
@@ -37,7 +38,7 @@ int Lzss_AddString(LzssNode * lzssNode, const uint8_t * bytePtr, short int16Valu
     return (int)(0);
   }
   stackInt_8 = 0;
-  shortValue1 = *((int16_t *)igi_ptr((uintptr_t)((tree + 0x3004))));
+  shortValue1 = treeView->root;
   do {
     intValue8 = 0;
     uintValue4 = (uint32_t)shortValue1;
@@ -55,17 +56,16 @@ int Lzss_AddString(LzssNode * lzssNode, const uint8_t * bytePtr, short int16Valu
       return (int)(intValue8);
     }
     if ((int32_t)(uintValue2 - uintValue7) < 0) {
-      shortPtr5 = ((int16_t *)igi_ptr((uintptr_t)((tree + 2 + shortValue1 * 6))));
+      shortPtr5 = &treeView->nodes[shortValue1].left;
     }
     else {
-      shortPtr5 = ((int16_t *)igi_ptr((uintptr_t)((tree + 4 + shortValue1 * 6))));
+      shortPtr5 = &treeView->nodes[shortValue1].right;
     }
     if (*shortPtr5 == 0) {
       *shortPtr5 = shortValue3;
-      shortPtr5 = ((int16_t *)igi_ptr((uintptr_t)((tree + shortValue3 * 6))));
-      *shortPtr5 = shortValue1;
-      shortPtr5[2] = 0;
-      shortPtr5[1] = 0;
+      treeView->nodes[shortValue3].parent = shortValue1;
+      treeView->nodes[shortValue3].right = 0;
+      treeView->nodes[shortValue3].left = 0;
       return (int)(stackInt_8);
     }
     shortValue1 = *shortPtr5;

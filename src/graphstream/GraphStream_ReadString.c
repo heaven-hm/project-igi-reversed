@@ -17,6 +17,7 @@
 
 uint32_t GraphStream_ReadString(int32_t param1, uint32_t * param2)
 {
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)param1;
   uint32_t _local_103;
   uint32_t uintValue1;
   uint32_t * uintPtr2;
@@ -24,10 +25,10 @@ uint32_t GraphStream_ReadString(int32_t param1, uint32_t * param2)
   uint8_t localVar_103;
   uint32_t stackBytes_102 [64];
 
-  File_Flush(*(uint32_t *)(param1 + 4));
-  File_Read((File *)(uintptr_t)(*(uint32_t *)(param1 + 4)), (void *)(uintptr_t)(&localVar_104), (int)(2));
-  File_Flush(*(uint32_t *)(param1 + 4));
-  File_Read((File *)(uintptr_t)(*(uint32_t *)(param1 + 4)), (void *)(uintptr_t)(stackBytes_102), (int)(_local_103 & 0xff));
+  File_Flush(stream->file);
+  File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&localVar_104), (int)(2));
+  File_Flush(stream->file);
+  File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(stackBytes_102), (int)(_local_103 & 0xff));
   uintPtr2 = stackBytes_102;
   for (uintValue1 = (_local_103 & 0xff) >> 2; uintValue1 != 0; uintValue1 = uintValue1 - 1) {
     *param2 = *uintPtr2;

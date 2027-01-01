@@ -69,8 +69,8 @@
         {
           "index": 0,
           "original": "count",
-          "type": "int32_t",
-          "name": "camera_address"
+          "type": "GuestSCameraControl *",
+          "name": "self"
         },
         {
           "index": 1,
@@ -97,7 +97,7 @@
           "name": "rounded_value"
         }
       ],
-      "body_digest": "c803fbf3dbf6e9ca2fe84f703595d2dc7ef5e94e723619c1ad58f1d3c5c85a2c"
+      "body_digest": "38a9ee1cf6c811e5d77d7db8aecff6c02491cd54c672654c2c802b54d6120c74"
     }
   }
 }

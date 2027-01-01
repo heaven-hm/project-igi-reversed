@@ -18,18 +18,19 @@
 void Lzss_DeleteString(LzssNode * lzssNode, short int16Value)
 {
   int32_t tree = (int32_t)igi_guest_addr((const void *)(lzssNode));
+  GuestLzssTree *treeView = (GuestLzssTree *)igi_ptr((uintptr_t)lzssNode);
   uint32_t param = (uint32_t)(int16Value);
-  int32_t intValue1;
+  GuestLzssNode *node;
   uint32_t nextNode;
 
-  intValue1 = tree + (int16_t)param * 6;
-  if (*(int16_t *)(tree + (int16_t)param * 6) != 0) {
-    if (*(int16_t *)(intValue1 + 4) == 0) {
-      Lzss_ContractNode((LzssNode *)(uintptr_t)(tree), (short)(param), (short)(*(uint16_t *)(intValue1 + 2)));
+  node = &treeView->nodes[(int16_t)param];
+  if (node->parent != 0) {
+    if (node->right == 0) {
+      Lzss_ContractNode((LzssNode *)(uintptr_t)(tree), (short)(param), (short)node->left);
       return;
     }
-    if (*(int16_t *)(intValue1 + 2) == 0) {
-      Lzss_ContractNode((LzssNode *)(uintptr_t)(tree), (short)(param), (short)(*(int16_t *)(intValue1 + 4)));
+    if (node->left == 0) {
+      Lzss_ContractNode((LzssNode *)(uintptr_t)(tree), (short)(param), (short)node->right);
       return;
     }
     nextNode = Lzss_FindNextNode((LzssNode *)(uintptr_t)(tree), (short)(param));
