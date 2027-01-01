@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 void SCamera_WorldAdd(SCamera * sCamera, void ** dataPtr)
 {
-  int32_t count = (int32_t)igi_guest_addr((const void *)(sCamera));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
   int32_t arg = (int32_t)igi_guest_addr((const void *)(dataPtr));
   float floatValue1;
   int32_t * ptrVal2;
@@ -26,28 +27,28 @@ void SCamera_WorldAdd(SCamera * sCamera, void ** dataPtr)
   uint32_t * uintPtr5;
   long double radius;
 
-  if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-    floatValue1 = *(float *)(count + 0xa0);
+  if (camera->object.scale[1] <= camera->object.scale[2]) {
+    floatValue1 = camera->object.scale[2];
   }
   else {
-    floatValue1 = *(float *)(count + 0x9c);
+    floatValue1 = camera->object.scale[1];
   }
-  if (*(float *)(count + 0x98) <= floatValue1) {
-    if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-      floatValue1 = *(float *)(count + 0xa0);
+  if (camera->object.scale[0] <= floatValue1) {
+    if (camera->object.scale[1] <= camera->object.scale[2]) {
+      floatValue1 = camera->object.scale[2];
     }
     else {
-      floatValue1 = *(float *)(count + 0x9c);
+      floatValue1 = camera->object.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(count + 0x98);
+    floatValue1 = camera->object.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(count + 0x6c),1);
-  DynCube_Add(*(uint32_t *)(arg + 4),count,count + 0xf0,(float)(radius * (long double)floatValue1));
-  position = DynCubeObj_GetPosition(count);
-  Sector_AddObject(*(uint32_t *)(count + 0x68),count,position);
-  uintPtr5 = *(uint32_t **)(count + 8);
+  radius = (long double)VirModel_GetRadius(camera->object.model,1);
+  DynCube_Add(*(uint32_t *)(arg + 4),(int32_t)igi_guest_addr(camera),(int32_t)(uintptr_t)&camera->place,(float)(radius * (long double)floatValue1));
+  position = DynCubeObj_GetPosition((int32_t)igi_guest_addr(camera));
+  Sector_AddObject(camera->object.world,(int32_t)igi_guest_addr(camera),position);
+  uintPtr5 = camera->object.task.head;
   if ((*uintPtr5 != 0) && (uintPtr5 != (uint32_t *)0x0)) {
     do {
       ptrVal2 = (int32_t *)*uintPtr5;

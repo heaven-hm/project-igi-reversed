@@ -14,28 +14,29 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameracontrol.h"
+#include "../us_guest_types.h"
 
 void SCameraControl_Run(SCameraControl * camera_control)
 {
-  int32_t camera_address = (int32_t)igi_guest_addr((const void *)(camera_control));
+  GuestSCameraControl * self = (GuestSCameraControl *)igi_ptr((uintptr_t)(camera_control));
   char has_expression;
   uint32_t terminal_type;
   long double expression_value;
   uint8_t rounded_value;
 
   terminal_type = Terminal_GetType();
-  (**(CodePointer **)(&globalData_00a970e0 + (terminal_type & 0xffff) * 4))(camera_address);
-  if (*(char *)(camera_address + 400) == '\0') {
-    has_expression = VarString_HasExpr((VarString *)(uintptr_t)(camera_address + 0x2a4));
+  (**(CodePointer **)(&globalData_00a970e0 + (terminal_type & 0xffff) * 4))((int32_t)igi_guest_addr(self));
+  if (self->exploded == '\0') {
+    has_expression = VarString_HasExpr((VarString *)&self->condition);
     if (has_expression != '\0') {
-      expression_value = (long double)VarString_EvalReal((VarString *)(uintptr_t)(camera_address + 0x2a4), (Task *)(uintptr_t)(camera_address));
+      expression_value = (long double)VarString_EvalReal((VarString *)&self->condition, (Task *)self);
       rounded_value = (uint8_t)(int64_t)ROUND(expression_value);
-      *(uint8_t *)(camera_address + 0x2a0) = rounded_value;
+      self->detect = rounded_value;
       return;
     }
   }
   else {
-    *(uint8_t *)(camera_address + 0x2a0) = 0;
+    self->detect = 0;
   }
   return;
 
