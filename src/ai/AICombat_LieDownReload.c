@@ -14,30 +14,31 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 char AICombat_LieDownReload(HumanAI * humanAI)
 {
-  int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   char charValue1;
   uint32_t get;
   int32_t aiStack_8 [2];
 
-  get = WeaponSlots_Get((Task **)(uintptr_t)(*(int32_t *)(param1 + 0x14) + 0x4c4), (int)(0));
-  Debug_Log(param1,0xffffffff,string_LieDown_Reload_00541acc);
-  HumanAI_SetChannel((HumanAI *)(uintptr_t)(param1), (int)(2), (float)(0x3f800000));
+  get = WeaponSlots_Get((Task **)(uintptr_t)(ai->humanTask + 0x4c4), (int)(0));
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_LieDown_Reload_00541acc);
+  HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(2), (float)(0x3f800000));
   Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(aiStack_8));
   if (aiStack_8[0] != 0) {
-    charValue1 = HumanAI_InPose((HumanAI *)(uintptr_t)(param1), (int)(2));
+    charValue1 = HumanAI_InPose((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(2));
     if (charValue1 != '\0') {
       return (char)(1);
     }
   }
-  *(uint32_t *)(param1 + 0x3c8c) = 0;
-  if (*(char *)(param1 + 0x3df1) == '\0') {
+  ai->ctrl6 = 0;
+  if (ai->reloadToggle == '\0') {
     Weapon_UseAmmo(get,1);
     return (char)(0);
   }
-  *(uint32_t *)(param1 + 0x3c94) = 0x3f800000;
+  ai->ctrl8 = 0x3f800000;
   return (char)(0);
 
 }

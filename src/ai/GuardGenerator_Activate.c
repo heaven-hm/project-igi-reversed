@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 extern uint32_t src_guest_stack_alloc(uint32_t size);
 extern void src_guest_stack_free(uint32_t size);
@@ -21,19 +22,19 @@ extern void src_guest_stack_free(uint32_t size);
 void GuardGenerator_Activate(GuardGenerator * guardGenerator)
 {
   rt_native_method_enter(0x00488430u, "GuardGenerator_Activate", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(guardGenerator)));
-  int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((guardGenerator)))));
+  GuestGuardGenerator *self = (GuestGuardGenerator *)igi_ptr((uintptr_t)(guardGenerator));
   uint32_t frame = src_guest_stack_alloc(0xc0u);
   char * task_name = (char *)igi_ptr((uintptr_t)(frame + 0u));
   char * symbol_name = (char *)igi_ptr((uintptr_t)(frame + 0x40u));
-  if (*((char *)igi_ptr((uintptr_t)((group + 0x71)))) == '\0') {
-    *((uint8_t *)igi_ptr((uintptr_t)((group + 0x71)))) = 1;
-    Task_GetName(((char *)igi_ptr((uintptr_t)((task_name)))), ((Task *)igi_ptr((uintptr_t)((group)))));
+  if (self->registered == '\0') {
+    self->registered = 1;
+    Task_GetName(((char *)igi_ptr((uintptr_t)((task_name)))), ((Task *)self));
     Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_isOn_0053b68c,task_name);
-    Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)igi_ptr((uintptr_t)((group + 0x70)))));
+    Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)&self->isOn));
     Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_isSpawned_005410b4,task_name);
-    Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)igi_ptr((uintptr_t)((group + 0x72)))));
+    Script_RegisterBool8(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((char *)&self->isSpawned));
     Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_nSpawns_005410a8,task_name);
-    Script_RegisterInt2(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((int *)igi_ptr((uintptr_t)((group + 0x74)))));
+    Script_RegisterInt2(((const char *)igi_ptr((uintptr_t)((symbol_name)))), ((int *)&self->nSpawns));
   }
   src_guest_stack_free(0xc0u);
   return;

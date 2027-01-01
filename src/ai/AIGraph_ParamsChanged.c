@@ -14,26 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIGraph_ParamsChanged(AIGraph * aiGraph, void * dataPtr)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiGraph));
+  GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   int32_t intValue1;
   uint32_t uintValue2;
 
-  intValue1 = Task_GetId((Task *)(uintptr_t)(group));
+  intValue1 = Task_GetId((Task *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   if (intValue1 == -1) {
-    uintValue2 = Level_CountTaskIds(group);
+    uintValue2 = Level_CountTaskIds((int32_t)igi_guest_addr(self));
     Level_SetTaskId((int)((int)(uintValue2)), (Task *)(uintptr_t)((Task *)0));
   }
-  if (100.0 < *(double *)(group + 0x80)) {
-    *(double *)(group + 0x80) = *(double *)(group + 0x80) * 0.000244140625;
+  if (100.0 < self->eyeHeight) {
+    self->eyeHeight = self->eyeHeight * 0.000244140625;
   }
-  if (100.0 < *(double *)(group + 0x88)) {
-    *(double *)(group + 0x88) = *(double *)(group + 0x88) * 0.000244140625;
+  if (100.0 < self->unk88) {
+    self->unk88 = self->unk88 * 0.000244140625;
   }
-  Graph_ParamsChanged(group,arg);
+  Graph_ParamsChanged((int32_t)igi_guest_addr(self),arg);
   return;
 
 }

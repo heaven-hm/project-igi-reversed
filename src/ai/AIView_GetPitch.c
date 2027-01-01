@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 long double AIView_GetPitch(AIView * aiView)
 {
-  int32_t vector = (int32_t)igi_guest_addr((const void *)(aiView));
+  GuestAIView *self = (GuestAIView *)igi_ptr((uintptr_t)(aiView));
   float floatValue1;
   float floatValue2;
   float floatValue3;
@@ -30,15 +31,15 @@ long double AIView_GetPitch(AIView * aiView)
   uint64_t localVar_10;
   double localVar_8;
 
-  floatValue1 = *(float *)(vector + 0x34);
-  floatValue2 = *(float *)(vector + 0x40);
-  floatValue3 = *(float *)(vector + 0x4c);
-  localVar_18 = (double)(*(float *)(vector + 0x58) * floatValue1 +
-                     *(float *)(vector + 100) * floatValue2 + *(float *)(vector + 0x70) * floatValue3);
-  localVar_10 = (double)(*(float *)(vector + 0x5c) * floatValue1 +
-                     *(float *)(vector + 0x68) * floatValue2 + *(float *)(vector + 0x74) * floatValue3);
-  localVar_8 = (double)(*(float *)(vector + 0x60) * floatValue1 +
-                    *(float *)(vector + 0x6c) * floatValue2 + *(float *)(vector + 0x78) * floatValue3);
+  floatValue1 = self->body1;
+  floatValue2 = self->body4;
+  floatValue3 = self->body7;
+  localVar_18 = (double)(self->view0 * floatValue1 +
+                     self->view3 * floatValue2 + self->view6 * floatValue3);
+  localVar_10 = (double)(self->view1 * floatValue1 +
+                     self->view4 * floatValue2 + self->view7 * floatValue3);
+  localVar_8 = (double)(self->view2 * floatValue1 +
+                    self->view5 * floatValue2 + self->view8 * floatValue3);
   doublePtr6 = &localVar_18;
   doublePtr7 = &localVar_18;
   for (intValue5 = 6; intValue5 != 0; intValue5 = intValue5 + -1) {

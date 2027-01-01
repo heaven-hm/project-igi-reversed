@@ -14,25 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AICombat_LookForTarget(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   uint8_t stackBytes_18 [24];
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
-  Debug_Log(aiState,0xffffffff,string_Combat_LookForTarget_005418dc);
-  *(uint32_t *)(aiState + 0x3cdc) = 0x3f800000;
-  AICombat_Update((HumanAI *)(uintptr_t)(aiState), (CombatData *)(uintptr_t)(intValue1 + 8));
-  if (*(int32_t *)(aiState + 0x3de4) == 0) {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+  intValue1 = self->param;
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Combat_LookForTarget_005418dc);
+  ai->ctrl26 = 0x3f800000;
+  AICombat_Update((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (CombatData *)(uintptr_t)(intValue1 + 8));
+  if (ai->seen == 0) {
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     return;
   }
-  HumanAI_GetTargetPos((Vec3d *)(uintptr_t)(stackBytes_18), (HumanAI *)(uintptr_t)(aiState));
-  HumanAI_FaceTo((HumanAI *)(uintptr_t)(aiState), (const Vec3d *)(uintptr_t)(stackBytes_18), (float)(0x3d0efa35), (char)(0));
-  AIAction_SetStep(aiState,valueA,*(uint32_t *)(valueA + 0x1c),0);
+  HumanAI_GetTargetPos((Vec3d *)(uintptr_t)(stackBytes_18), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
+  HumanAI_FaceTo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (const Vec3d *)(uintptr_t)(stackBytes_18), (float)(0x3d0efa35), (char)(0));
+  AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),self->resume,0);
   return;
 
 }

@@ -14,12 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 char AIRunPanicking_Check(HumanAI * humanAI, GraphNode * graphNode, PanicData * panicData)
 {
-  uint32_t aiState = (uint32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   uint32_t * node = (uint32_t *)igi_ptr((uintptr_t)(graphNode));
-  int32_t data = (int32_t)igi_guest_addr((const void *)(panicData));
+  GuestPanicData *self = (GuestPanicData *)igi_ptr((uintptr_t)(panicData));
   uint32_t uintValue1;
   uint16_t extraOutVar;
   uint32_t uintValue2;
@@ -28,15 +29,15 @@ char AIRunPanicking_Check(HumanAI * humanAI, GraphNode * graphNode, PanicData * 
   uint8_t stackBytes_18 [24];
 
   Graph_GetNodePos((Vec3d *)(uintptr_t)(stackBytes_18), (GraphNode *)(uintptr_t)(node));
-  floatValue3 = (long double)Vec3d_Distance((const Vec3d *)(uintptr_t)(data), (const Vec3d *)(uintptr_t)(stackBytes_18));
-  floatValue4 = (long double)*(double *)(data + 0x18) * (long double)4096.0;
+  floatValue3 = (long double)Vec3d_Distance((const Vec3d *)(uintptr_t)((int32_t)igi_guest_addr(self)), (const Vec3d *)(uintptr_t)(stackBytes_18));
+  floatValue4 = (long double)self->unk18 * (long double)4096.0;
   uintValue2 = ((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)((uint16_t)(floatValue4 < floatValue3) << 8 | (uint16_t)(igi_nan_cmp(floatValue4) || igi_nan_cmp(floatValue3)) << 10 |
                    (uint16_t)(floatValue4 == floatValue3) << 0xe) & 0xFFFFULL)));
   if (floatValue4 < floatValue3) {
-    uintValue2 = AICombat_TryNode((HumanAI *)(uintptr_t)(aiState), (GraphNode *)(uintptr_t)(node), (char)(0), (char)(0));
+    uintValue2 = AICombat_TryNode((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (GraphNode *)(uintptr_t)(node), (char)(0), (char)(0));
     if ((char)uintValue2 != '\0') {
       uintValue1 = *node;
-      *(uint32_t *)(data + 0x20) = uintValue1;
+      self->unk20 = uintValue1;
       return (char)(((uint32_t)(((uint64_t)((int3)((uint32_t)uintValue1 >> 8)) << 8) | ((uint64_t)(1) & 0xFFULL))));
     }
   }

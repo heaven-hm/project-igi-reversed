@@ -14,30 +14,31 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AILookAtEvent_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  uint32_t aiState = (uint32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   char charValue2;
   int32_t frames;
   int32_t stackInt_8;
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
+  intValue1 = self->param;
   frames = Flow_GetFrames();
   Debug_Log
-            (aiState,0xffffffff,string_Look_at_event_d_00541b44,*(int32_t *)(intValue1 + 0x24) - frames);
+            ((int32_t)igi_guest_addr(ai),0xffffffff,string_Look_at_event_d_00541b44,*(int32_t *)(intValue1 + 0x24) - frames);
   if (*(int32_t *)(intValue1 + 0x24) < 0) {
     frames = Flow_GetFrames();
     stackInt_8 = (int32_t)(int64_t)ROUND(*(float *)(intValue1 + 0x20) * -30.0);
     *(int32_t *)(intValue1 + 0x24) = frames - stackInt_8;
   }
-  charValue2 = HumanAI_FaceTo((HumanAI *)(uintptr_t)(aiState), (const Vec3d *)(uintptr_t)(intValue1 + 8), (float)(0x3d0efa35), (char)(0));
+  charValue2 = HumanAI_FaceTo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (const Vec3d *)(uintptr_t)(intValue1 + 8), (float)(0x3d0efa35), (char)(0));
   if (charValue2 != '\0') {
     frames = Flow_GetFrames();
     if (*(int32_t *)(intValue1 + 0x24) < frames) {
-      HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+      HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     }
   }
   return;

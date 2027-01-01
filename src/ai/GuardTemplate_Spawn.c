@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardTemplate_Spawn(GuardTemplate * guardTemplate, Task * task2)
 {
-  int32_t task = (int32_t)igi_guest_addr((const void *)(guardTemplate));
-  int32_t parent = (int32_t)igi_guest_addr((const void *)(task2));
+  GuestGuardTemplate *self = (GuestGuardTemplate *)igi_ptr((uintptr_t)(guardTemplate));
+  GuestTask *taskView = (GuestTask *)igi_ptr((uintptr_t)(task2));
+  int32_t parent;
   int32_t intValue1;
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
@@ -28,11 +30,11 @@ void GuardTemplate_Spawn(GuardTemplate * guardTemplate, Task * task2)
   int32_t intValue7;
   int32_t intValue8;
 
-  intValue4 = Task_New(parent,*(uint16_t *)(task + 0x1c),0);
-  if (0 < *(int32_t *)(task + 0x20)) {
-    Level_SetTaskId((int)(*(int32_t *)(task + 0x20)), (Task *)(uintptr_t)(intValue4));
+  intValue4 = Task_New((int32_t)igi_guest_addr(taskView),self->unk1C,0);
+  if (0 < self->unk20) {
+    Level_SetTaskId((int)(self->unk20), (Task *)(uintptr_t)(intValue4));
   }
-  ptrVal5 = *(int32_t **)(task + 0x24);
+  ptrVal5 = *(int32_t **)((int32_t)igi_guest_addr(self) + 0x24);
   intValue8 = 0;
   if (0 < *ptrVal5) {
     intValue7 = 0;
@@ -40,16 +42,16 @@ void GuardTemplate_Spawn(GuardTemplate * guardTemplate, Task * task2)
       intValue1 = ptrVal5[2];
       parent = *(int32_t *)(intValue1 + intValue7) + intValue4;
       uintValue6 = ParamOp_Copy(&parent);
-      ParamType_Call(*(uint32_t *)(*(int32_t *)(task + 0x28) + intValue8 * 4),
+      ParamType_Call(*(uint32_t *)(self->unk28 + intValue8 * 4),
                      ((int32_t *)(intValue1 + intValue7))[1],uintValue6);
-      ptrVal5 = *(int32_t **)(task + 0x24);
+      ptrVal5 = *(int32_t **)((int32_t)igi_guest_addr(self) + 0x24);
       intValue8 = intValue8 + 1;
       intValue7 = intValue7 + 0x10;
     } while (intValue8 < *ptrVal5);
   }
-  intValue8 = List_Count((List *)(uintptr_t)((uint32_t *)(task + 8)));
+  intValue8 = List_Count((List *)(uintptr_t)((int32_t)igi_guest_addr(self) + 8));
   if (intValue8 != 0) {
-    uintPtr2 = *(uint32_t **)(task + 8);
+    uintPtr2 = *(uint32_t **)((int32_t)igi_guest_addr(self) + 8);
     for (uintPtr3 = (uint32_t *)*uintPtr2; uintPtr3 != (uint32_t *)0x0; uintPtr3 = (uint32_t *)*uintPtr3
         ) {
       ((uint32_t (*)())GuardTemplate_Spawn)(uintPtr2,intValue4);

@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardGenerator_Snapshot(GuardGenerator * guardGenerator)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(guardGenerator));
+  GuestGuardGenerator *self = (GuestGuardGenerator *)igi_ptr((uintptr_t)(guardGenerator));
   int32_t intValue1;
   int32_t * ptrVal2;
   uint32_t tableEvent;
@@ -32,9 +33,9 @@ void GuardGenerator_Snapshot(GuardGenerator * guardGenerator)
   uint32_t stackUint_4;
 
   localVar_10 = 0;
-  ptrVal7 = *(int32_t **)(group + 8);
+  ptrVal7 = self->task.head;
   intValue6 = localVar_10;
-  if (**(int32_t **)(group + 8) != 0) {
+  if (*(int32_t *)(uintptr_t)(self->task.head) != 0) {
 joined_r0x00488243:
     ptrVal2 = ptrVal7;
     localVar_10 = intValue6;
@@ -51,12 +52,12 @@ joined_r0x00488243:
     }
   }
 label_004883a2:
-  Task_Delete((Task *)(uintptr_t)(-(uint32_t)(**(int32_t **)(group + 8) != 0) & (uint32_t)*(int32_t **)(group + 8)));
+  Task_Delete((Task *)(uintptr_t)(-(uint32_t)(*(int32_t *)(uintptr_t)(self->task.head) != 0) & (uint32_t)self->task.head));
   return;
 code_r0x00488295:
   intValue4 = GuardTemplate_New((GuardTemplate *)(uintptr_t)(intValue6), (Task *)(uintptr_t)(ptrVal2));
   if (intValue6 == 0) {
-    *(int32_t *)(group + 0x7c) = intValue4;
+    self->tree = intValue4;
   }
   *(int32_t **)(intValue4 + 0x24) = localVar_14;
   alloc = Mem_Alloc(*localVar_14 << 2,4);
@@ -87,7 +88,7 @@ code_r0x00488295:
 label_0048836e:
     ptrVal7 = (int32_t *)*ptrVal2;
     if ((ptrVal7 == (int32_t *)0x0) || (intValue6 = localVar_10, *ptrVal7 == 0)) {
-      if (((int32_t *)ptrVal2[5])[5] == group) goto label_004883a2;
+      if (((int32_t *)ptrVal2[5])[5] == (int32_t)igi_guest_addr(self)) goto label_004883a2;
       ptrVal7 = (int32_t *)ptrVal2[5];
       intValue6 = *(int32_t *)(localVar_10 + 0x14);
     }

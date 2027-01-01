@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AICombatRPG_Stand(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   int32_t intValue2;
   int32_t intValue3;
@@ -29,69 +30,69 @@ void AICombatRPG_Stand(HumanAI * humanAI, AIAction * aiAction)
   long double floatValue8;
   uint8_t stackBytes_18 [24];
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
+  intValue1 = self->param;
   intValue2 = *(int32_t *)(intValue1 + 0x20);
   *(uint32_t *)(intValue1 + 0x20) = 0;
-  Debug_Log(aiState,0xffffffff,string_RPG_Combat_Stand_00541908);
-  AICombat_Update((HumanAI *)(uintptr_t)(aiState), (CombatData *)(uintptr_t)(intValue1 + 8));
-  intValue3 = *(int32_t *)(aiState + 0x3de4);
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_RPG_Combat_Stand_00541908);
+  AICombat_Update((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (CombatData *)(uintptr_t)(intValue1 + 8));
+  intValue3 = ai->seen;
   if (intValue3 == 0) {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     return;
   }
-  if (*(CodePointer **)(valueA + 0x24) == (CodePointer *)0x0) {
+  if (self->step == (CodePointer *)0x0) {
     charValue4 = *(char *)(intValue3 + 0x29);
-    gunAmmo = HumanAI_GetGunAmmo((HumanAI *)(uintptr_t)(aiState));
-    charValue6 = HumanAI_InPose((HumanAI *)(uintptr_t)(aiState), (int)(0));
+    gunAmmo = HumanAI_GetGunAmmo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
+    charValue6 = HumanAI_InPose((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(0));
     if (charValue6 != '\0') {
       if (*(char *)(intValue3 + 0x29) == '\0') {
         intValue2 = intValue2 + 1;
         *(int32_t *)(intValue1 + 0x20) = intValue2;
-        if (*(int32_t *)(aiState + 0x3d50) < intValue2) {
-          HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+        if (ai->maxTurns < intValue2) {
+          HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
           return;
         }
         if (*(char *)(intValue3 + 0x28) == '\0') {
-          Debug_Log(aiState,0xffffffff,string_Turning_to_target_005418f4);
-          HumanAI_GetTargetPos((Vec3d *)(uintptr_t)(stackBytes_18), (HumanAI *)(uintptr_t)(aiState));
-          HumanAI_FaceTo((HumanAI *)(uintptr_t)(aiState), (const Vec3d *)(uintptr_t)(stackBytes_18), (float)(0x3d0efa35), (char)(0));
+          Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Turning_to_target_005418f4);
+          HumanAI_GetTargetPos((Vec3d *)(uintptr_t)(stackBytes_18), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
+          HumanAI_FaceTo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (const Vec3d *)(uintptr_t)(stackBytes_18), (float)(0x3d0efa35), (char)(0));
           return;
         }
       }
-      *(uint32_t *)(aiState + 0x3dd4) = *(uint32_t *)(aiState + 0x3d48);
-      if (*(int32_t *)(aiState + 0x3ddc) == 5) {
-        HumanAI_FaceTo((HumanAI *)(uintptr_t)(aiState), (const Vec3d *)(uintptr_t)(*(int32_t *)(aiState + 0x3aa8) + 0x110), (float)(0x3d0efa35), (char)(1));
-        HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(9), (float)(0x3f800000));
+      ai->unk3DD4 = ai->unk3D48;
+      if (ai->unk3DDC == 5) {
+        HumanAI_FaceTo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (const Vec3d *)(uintptr_t)(ai->target + 0x110), (float)(0x3d0efa35), (char)(1));
+        HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(9), (float)(0x3f800000));
         return;
       }
-      if ((gunAmmo == '\0') && (*(int32_t *)(aiState + 0x3dd0) != 1)) {
-        AIAction_SetStep(aiState,valueA,AICombatRPG_Kneel,AICombat_KneelReload);
-        *(uint32_t *)(aiState + 0x3dd0) = 1;
-        *(uint32_t *)(aiState + 0x3dd4) = 0;
+      if ((gunAmmo == '\0') && (ai->unk3DD0 != 1)) {
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombatRPG_Kneel,AICombat_KneelReload);
+        ai->unk3DD0 = 1;
+        ai->unk3DD4 = 0;
         return;
       }
-      if (*(int32_t *)(aiState + 0x3dd0) == 0) {
+      if (ai->unk3DD0 == 0) {
         random = Game_GetRandom();
         floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
         if (floatValue8 < (long double)0.4) {
-          *(CodePointer **)(valueA + 0x18) = AICombatRPG_Kneel;
-          *(uint32_t *)(aiState + 0x3dd0) = 2;
+          self->update = AICombatRPG_Kneel;
+          ai->unk3DD0 = 2;
           return;
         }
       }
       if (charValue4 != '\0') {
-        HumanAI_GetTargetPos((Vec3d *)(uintptr_t)(aiState + 0x3e88), (HumanAI *)(uintptr_t)(aiState));
-        AICombat_StartBurst((HumanAI *)(uintptr_t)(aiState), (char)(*(uint8_t *)(*(int32_t *)(valueA + 0x28) + 0x28)));
-        *(uint8_t *)(*(int32_t *)(valueA + 0x28) + 0x28) = 0;
-        *(CodePointer **)(valueA + 0x24) = AICombat_StandFire;
-        *(uint32_t *)(aiState + 0x3dd0) = 0;
+        HumanAI_GetTargetPos((Vec3d *)(uintptr_t)((int32_t)igi_guest_addr(ai) + 0x3e88), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
+        AICombat_StartBurst((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (char)(*(uint8_t *)(*(int32_t *)((int32_t)igi_guest_addr(self) + 0x28) + 0x28)));
+        *(uint8_t *)(*(int32_t *)((int32_t)igi_guest_addr(self) + 0x28) + 0x28) = 0;
+        self->step = AICombat_StandFire;
+        ai->unk3DD0 = 0;
       }
     }
   }
   else {
-    charValue4 = (**(CodePointer **)(valueA + 0x24))(aiState,valueA);
+    charValue4 = ((char (*)())(uintptr_t)(self->step))((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self));
     if (charValue4 != '\0') {
-      *(uint32_t *)(valueA + 0x24) = 0;
+      self->step = 0;
       return;
     }
   }

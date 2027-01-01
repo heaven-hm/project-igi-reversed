@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardGenerator_Run(GuardGenerator * guardGenerator)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(guardGenerator));
+  GuestGuardGenerator *self = (GuestGuardGenerator *)igi_ptr((uintptr_t)(guardGenerator));
   int32_t * ptrVal1;
   char expr;
   uint32_t uintValue3;
@@ -25,35 +26,35 @@ void GuardGenerator_Run(GuardGenerator * guardGenerator)
   long double floatValue5;
   uint8_t stackUint_8;
 
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(group + 0x20));
+  expr = VarString_HasExpr((VarString *)(uintptr_t)((int32_t)igi_guest_addr(self) + 0x20));
   if (expr != '\0') {
-    floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(group + 0x20), (Task *)(uintptr_t)(group));
+    floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)((int32_t)igi_guest_addr(self) + 0x20), (Task *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue5);
-    *(uint8_t *)(group + 0x70) = stackUint_8;
+    self->isOn = stackUint_8;
   }
-  if (*(char *)(group + 0x70) == '\0') {
-    if ((**(int32_t **)(group + 8) == 0) || (*(int32_t **)(group + 8) == (int32_t *)0x0)) {
-      *(uint8_t *)(group + 0x72) = 0;
+  if (self->isOn == '\0') {
+    if ((*(int32_t *)(uintptr_t)(self->task.head) == 0) || (self->task.head == (int32_t *)0x0)) {
+      self->isSpawned = 0;
     }
   }
-  else if (*(int32_t *)(group + 0x74) < *(int32_t *)(group + 0x78)) {
-    ptrVal1 = *(int32_t **)(group + 8);
+  else if (self->nSpawns < self->maxSpawns) {
+    ptrVal1 = self->task.head;
     if ((*ptrVal1 == 0) || (ptrVal1 == (int32_t *)0x0)) {
-      GuardGenerator_Spawn((GuardGenerator *)(uintptr_t)(group));
-      *(uint8_t *)(group + 0x72) = 1;
-      *(int32_t *)(group + 0x74) = *(int32_t *)(group + 0x74) + 1;
+      GuardGenerator_Spawn((GuardGenerator *)(uintptr_t)((int32_t)igi_guest_addr(self)));
+      self->isSpawned = 1;
+      self->nSpawns = self->nSpawns + 1;
     }
     else {
       expr = Human_IsDead(ptrVal1);
       if ((expr != '\0') && (expr = Human_IsActive((Human *)(uintptr_t)(ptrVal1)), expr == '\0')) {
-        Task_Delete((Task *)(uintptr_t)(-(uint32_t)(**(int32_t **)(group + 8) != 0) & (uint32_t)*(int32_t **)(group + 8)));
-        GuardGenerator_Spawn((GuardGenerator *)(uintptr_t)(group));
-        *(uint8_t *)(group + 0x72) = 1;
-        *(int32_t *)(group + 0x74) = *(int32_t *)(group + 0x74) + 1;
+        Task_Delete((Task *)(uintptr_t)(-(uint32_t)(*(int32_t *)(uintptr_t)(self->task.head) != 0) & (uint32_t)self->task.head));
+        GuardGenerator_Spawn((GuardGenerator *)(uintptr_t)((int32_t)igi_guest_addr(self)));
+        self->isSpawned = 1;
+        self->nSpawns = self->nSpawns + 1;
       }
     }
   }
-  uintPtr4 = *(uint32_t **)(group + 8);
+  uintPtr4 = self->task.head;
   if ((*uintPtr4 != 0) && (uintPtr4 != (uint32_t *)0x0)) {
     do {
       ptrVal1 = (int32_t *)*uintPtr4;
