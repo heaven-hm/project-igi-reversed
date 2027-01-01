@@ -13,6 +13,21 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **Viewer: draw a named model with the game's own loader.** A section with
+  `kind = model` and `asset = <name>` draws that model: its `model_dir` /
+  `model_file` keys name the resource directory and the `.mtp` container it lives
+  in. The viewer loads it through `VirModel_Add` → `ModelFile_Load` →
+  `VirModel_Find`, builds a scene of its own (`World_New`, `Camera_Init`,
+  `Viewport_New`, a `TerraDraw` task and a `RigidDynCubeObj` holding the model),
+  runs `Direct3DRender_InitModels` so the sub-mesh vertex buffers exist, and draws
+  it every frame. The camera sits one model radius in front of the origin (past
+  the detail distance `ModelObj_GetLOD` returns -1 at), the ambient is the model
+  view box's 0.5 grey, the viewport fog is off (a level supplies it; its zeroed
+  range paints black), and the display mode is seeded 640x480x16 with the all-zero
+  DirectDraw driver GUID the retail enumerator accepts. Verified with
+  `mapcomputer` from `LOCAL:MISSIONS/location0/COMMON/location0`:
+  `tests/test_viewer_model.py` asserts the loader log lines and that the captured
+  frame carries more than one colour.
 - **Game Runtime CLI (`igi1vm`)**: `igi1vm start runtime-cli <name> [--frames N] [--logs]
   [--capture out.png]` starts the Game Runtime as a detached process recorded under
   `$TMPDIR/igi1vm-runtime/<name>.json`; `ps`, `pause`, `resume`, `stop`, `restart` act on that

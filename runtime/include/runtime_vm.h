@@ -41,6 +41,8 @@ typedef struct RtVmSection {
     char name[RT_VM_NAME_MAX];
     char kind[RT_VM_KIND_MAX];       /* model | sound | material | status */
     char asset[RT_VM_ASSET_MAX];
+    char model_dir[RT_VM_CAPTURE_MAX];  /* the resource directory a model lives in */
+    char model_file[RT_VM_ASSET_MAX];   /* the .mtp container that holds it */
     char capture[RT_VM_CAPTURE_MAX]; /* "" = no capture */
     int width;
     int height;

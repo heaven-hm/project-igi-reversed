@@ -440,6 +440,34 @@ seconds = 0
 calls `Core_Init`/`Engine_Init` afterwards, so the game's own
 `Display can only be opened once!` guard cannot fire.
 
+### Drawing a model: the model asset fields
+
+A model is loaded through the game's own loader: the name is registered with
+`VirModel_Add`, its `.mtp` container is read by `ModelFile_Load`, and
+`VirModel_Find` returns the record the renderer draws in a viewport of its own
+(`World_New`, `Camera_Init`, `Viewport_New`, a `TerraDraw` task and a
+`RigidDynCubeObj` holding the model). The container the name lives in is the
+section's `model_dir` and `model_file` keys:
+
+```ini
+[mapcomputer]
+kind       = model
+asset      = mapcomputer
+model_dir  = LOCAL:MISSIONS/location0/COMMON/
+model_file = location0
+capture    = out.bmp
+```
+
+```sh
+build/igi1 /path/to/IGI --viewer mapcomputer --ini igi1vm.ini --frames 2 --capture out.bmp
+```
+
+`mapcomputer` is a plain (non-lightmapped) mesh from the `location0` mission
+container; lightmapped meshes need a lightmap upload the viewer does not run.
+The camera sits one model radius in front of the origin (farther than the
+detail distance the LOD query draws at), the ambient is the model view box's
+0.5 grey and the viewport fog is off, since a level supplies neither there.
+
 ---
 
 ## 🏗️ Building
