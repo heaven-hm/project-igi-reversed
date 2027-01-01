@@ -185,7 +185,9 @@ def test_free_camera_looks_with_the_mouse(tmp_path: Path) -> None:
     poses = [line for line in look_output.splitlines() if "viewer: camera free eye" in line]
     assert poses, "the mouse delta did not reach the camera: " + look_output[-4000:]
     yaw = float(poses[-1].split("yaw")[1].split()[0])
-    assert abs(yaw) > 45.0, f"a 250-unit mouse move turned the camera only {yaw:.1f} degrees"
+    # HumanCamera_MovementControlInput turns 0.698 rad per unit of the
+    # normalised mouse axis, so a 250-unit move turns about 39 degrees.
+    assert abs(yaw) > 25.0, f"a 250-unit mouse move turned the camera only {yaw:.1f} degrees"
     look = image_stats(read_image(look_capture))
     assert look.distinct_colours > 50, "the looked-away frame is a flat colour"
     difference = _pixel_difference_fraction(read_image(base_capture), read_image(look_capture))

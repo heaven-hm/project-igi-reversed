@@ -37,7 +37,6 @@
  *   input         = 1|0        move the camera from the player's input (default 1;
  *                              0 keeps the camera where the scene placed it)
  *   move_speed    = N          world units per frame (default: 2% of the model radius)
- *   turn_speed    = N          radians per unit of normalised mouse delta (default 2)
  *   fast_scale    = N          move multiplier while the run key is held (default 4)
  *   zoom_step     = N          field-of-view tangent divisor per zoom notch (default 1.25)
  */
@@ -57,7 +56,6 @@ typedef struct ViewerSceneConfig {
     int light;              /* 1: add the directional light */
     int input;              /* 1: free camera reads the player's input */
     float move_speed;       /* world units per frame; 0: 2% of the model radius */
-    float turn_speed;       /* radians per unit of normalised mouse delta */
     float fast_scale;       /* move multiplier while the run key is held */
     float zoom_step;        /* field-of-view tangent divisor per zoom notch */
 } ViewerSceneConfig;

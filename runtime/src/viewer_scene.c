@@ -178,7 +178,6 @@ void viewer_scene_defaults(ViewerSceneConfig *config)
     config->light = 1;
     config->input = 1;
     config->move_speed = 0.0f; /* 2% of the model radius, resolved at init */
-    config->turn_speed = 2.0f;
     config->fast_scale = 4.0f;
     config->zoom_step = 1.25f;
 }
@@ -289,10 +288,6 @@ void viewer_scene_load_config(const char *ini_path, const char *section, ViewerS
             float speed = 0.0f;
             if (viewer_scene_parse_floats(value, &speed, 1) == 1 && speed >= 0.0f)
                 config->move_speed = speed;
-        } else if (strcmp(key, "turn_speed") == 0) {
-            float speed = 0.0f;
-            if (viewer_scene_parse_floats(value, &speed, 1) == 1 && speed > 0.0f)
-                config->turn_speed = speed;
         } else if (strcmp(key, "fast_scale") == 0) {
             float scale = 0.0f;
             if (viewer_scene_parse_floats(value, &scale, 1) == 1 && scale > 0.0f)

@@ -28,13 +28,13 @@ CAMERA_FUNCTIONS = {
     "Config_GetActionCount": "0x004062B0",
     "Config_GetKey": "0x00406240",
     "Config_GetKeyCount": "0x00406270",
-    "Profile_GetActive": "0x00406220",
     "Profile_GetKeys": "0x004061C0",
     "Profile_GetKeyCount": "0x004061E0",
     "InputPort_Setup": "0x004ED5E0",
     "Keyboard_Update": "0x00490230",
     "Mouse_Update": "0x0048FC20",
     "Controller_Update": "0x00507EC0",
+    "HumanCamera_MovementControlInput": "0x00483390",
 }
 
 # The game's own action names the viewer camera moves with. They are looked up
@@ -100,6 +100,10 @@ def test_camera_reads_key_state_through_the_games_input_path() -> None:
     source = CAMERA_SOURCE.read_text(encoding="utf-8")
     for macro in ("ADDR_KEYBOARD_UPDATE", "ADDR_MOUSE_UPDATE", "ADDR_CONTROLLER_UPDATE"):
         assert re.search(rf"viewer_camera_call\w*\({macro}", source), f"the camera never calls {macro}"
+    # The look angles come from the game's own camera control, not from an
+    # angle integration written here.
+    assert re.search(r"viewer_camera_call\w*\(ADDR_CAMERA_CONTROL_INPUT", source), (
+        "the camera does not use the game's own camera look function")
 
 
 def test_camera_module_is_wired_into_the_model_viewer() -> None:

@@ -31,13 +31,13 @@
 #define ADDR_CONFIG_GET_ACTION_COUNT  0x004062B0u /* Config_GetActionCount(void) */
 #define ADDR_CONFIG_GET_KEY           0x00406240u /* Config_GetKey(index, &value, &name) */
 #define ADDR_CONFIG_GET_KEY_COUNT     0x00406270u /* Config_GetKeyCount(void) */
-#define ADDR_PROFILE_GET_ACTIVE       0x00406220u /* Profile_GetActive(void) */
 #define ADDR_PROFILE_GET_KEYS         0x004061C0u /* Profile_GetKeys(void) */
 #define ADDR_PROFILE_GET_KEY_COUNT    0x004061E0u /* Profile_GetKeyCount(void) */
 #define ADDR_INPUT_PORT_SETUP         0x004ED5E0u /* InputPort_Setup(port, count, bindings, analog, ...) */
 #define ADDR_KEYBOARD_UPDATE          0x00490230u /* Keyboard_Update(void) */
 #define ADDR_MOUSE_UPDATE             0x0048FC20u /* Mouse_Update(void) */
 #define ADDR_CONTROLLER_UPDATE        0x00507EC0u /* Controller_Update(controller, data) */
+#define ADDR_CAMERA_CONTROL_INPUT     0x00483390u /* HumanCamera_MovementControlInput(camera) */
 
 /* Input port 0's controller record: the word `HumanPlayerInput_ReadChannels`
  * reads for the mouse look (`g_mouse_dx`/`g_mouse_dy`) and the action mask
@@ -52,10 +52,6 @@
 #define INPUT_PORT_VIEWER             0
 #define INPUT_ANALOG_MOUSE            3
 
-/* The player profile's invert-mouse switch (`HumanPlayerInput_ReadChannels`
- * negates the look axis when it is set). */
-#define PROFILE_INVERT_MOUSE          0x538u
-
 /* One profile binding (`InputBinding`): the action mask it raises, the device
  * (1 keyboard, 2 mouse) and the key/button code on that device. */
 #define BINDING_BYTES                 12u
@@ -63,11 +59,19 @@
 #define BINDING_DEVICE                4u
 #define BINDING_KEY                   8u
 
+/* The look record `HumanCamera_MovementControlInput` turns the controller's
+ * mouse axes into: the game's own camera yaw (+0x10c) and pitch (+0x108)
+ * fields, with the game's own constants, pitch clamp and invert-mouse switch.
+ * The two distance fields (+0x110 target, +0x114 current) are the game's zoom
+ * distance, left at zero. */
+#define CAMERA_LOOK_RECORD_BYTES      0x120u
+#define CAMERA_LOOK_PITCH             0x108u
+#define CAMERA_LOOK_YAW               0x10Cu
+
 #define CAMERA_PI 3.14159265358979323846
 #define CAMERA_DEFAULT_SPEED_SCALE 0.02f /* of the model bound, per frame */
 #define CAMERA_MIN_FOV 5.0f
 #define CAMERA_MAX_FOV 150.0f
-#define CAMERA_MAX_PITCH_DEG 85.0
 
 /* The camera actions the viewer uses, by the game's own action names. */
 enum {
@@ -98,9 +102,9 @@ static const char *const g_camera_action_names[CAMERA_ACTION_COUNT] = {
 static int g_camera_live;
 static uint32_t g_action_masks[CAMERA_ACTION_COUNT];
 static float g_move_speed;
-static float g_turn_speed;
 static float g_fast_scale;
 static float g_zoom_step;
+static uint32_t g_look_record;
 
 static void viewer_camera_print(const char *fmt, ...)
 {
@@ -115,6 +119,13 @@ static void viewer_camera_print(const char *fmt, ...)
 static uint32_t viewer_camera_call(uint32_t address, uint32_t argument_count, const uint32_t *arguments)
 {
     return igi_call_guest(address, argument_count, arguments);
+}
+
+static uint32_t viewer_camera_call1(uint32_t address, uint32_t argument)
+{
+    uint32_t arguments[1];
+    arguments[0] = argument;
+    return viewer_camera_call(address, 1u, arguments);
 }
 
 static uint32_t viewer_camera_call2(uint32_t address, uint32_t argument0, uint32_t argument1)
@@ -243,13 +254,27 @@ int viewer_camera_init(const ViewerSceneConfig *config, float model_radius)
     viewer_camera_call(ADDR_INPUT_PORT_SETUP, 16u, setup_arguments);
 
     const float radius = model_radius > 0.0f ? model_radius : 1.0f;
+    g_look_record = heap_alloc(CAMERA_LOOK_RECORD_BYTES);
+    if (g_look_record == 0u) {
+        viewer_camera_print("viewer: free camera: cannot allocate the look record");
+        return -1;
+    }
+    for (uint32_t offset = 0; offset < CAMERA_LOOK_RECORD_BYTES; offset += 4u)
+        WR32(g_look_record + offset, 0u);
+    double eye[3];
+    double forward[3];
+    float fov = 0.0f;
+    viewer_scene_camera_state(eye, forward, &fov);
+    WRF32(g_look_record + CAMERA_LOOK_YAW, (float)atan2(forward[0], forward[2]));
+    WRF32(g_look_record + CAMERA_LOOK_PITCH,
+          (float)asin(fmin(1.0, fmax(-1.0, forward[1]))));
+
     g_move_speed = config->move_speed > 0.0f ? config->move_speed : radius * CAMERA_DEFAULT_SPEED_SCALE;
-    g_turn_speed = config->turn_speed > 0.0f ? config->turn_speed : 2.0f;
     g_fast_scale = config->fast_scale > 0.0f ? config->fast_scale : 4.0f;
     g_zoom_step = config->zoom_step > 1.0f ? config->zoom_step : 1.25f;
     g_camera_live = 1;
-    viewer_camera_print("viewer: free camera live (move %.2f/frame, turn %.2f rad/unit, fast x%.1f, zoom x%.2f)",
-                        g_move_speed, g_turn_speed, g_fast_scale, g_zoom_step);
+    viewer_camera_print("viewer: free camera live (move %.2f/frame, fast x%.1f, zoom x%.2f; look by the game's HumanCamera_MovementControlInput)",
+                        g_move_speed, g_fast_scale, g_zoom_step);
     return 0;
 }
 
@@ -279,21 +304,18 @@ void viewer_camera_frame(void)
         delta_x == 0.0 && delta_y == 0.0)
         return;
 
-    const uint32_t profile = viewer_camera_call(ADDR_PROFILE_GET_ACTIVE, 0u, NULL);
-    if (profile != 0u && RD32(profile + PROFILE_INVERT_MOUSE) != 0u)
-        delta_y = -delta_y;
-
     double eye[3];
     double forward_vector[3];
     float fov = 0.0f;
     viewer_scene_camera_state(eye, forward_vector, &fov);
 
-    double yaw = atan2(forward_vector[0], forward_vector[2]);
-    double pitch = asin(fmin(1.0, fmax(-1.0, forward_vector[1])));
-    yaw += delta_x * (double)g_turn_speed;
-    pitch -= delta_y * (double)g_turn_speed;
-    const double pitch_limit = CAMERA_MAX_PITCH_DEG * CAMERA_PI / 180.0;
-    pitch = fmin(pitch_limit, fmax(-pitch_limit, pitch));
+    /* The game's own camera look: `HumanCamera_MovementControlInput` turns the
+     * controller's mouse axes into yaw and pitch with the game's constants, its
+     * pitch clamp and the player's invert-mouse profile switch. */
+    if (delta_x != 0.0 || delta_y != 0.0)
+        viewer_camera_call1(ADDR_CAMERA_CONTROL_INPUT, g_look_record);
+    const double yaw = (double)RDF32(g_look_record + CAMERA_LOOK_YAW);
+    const double pitch = (double)RDF32(g_look_record + CAMERA_LOOK_PITCH);
 
     forward_vector[0] = sin(yaw) * cos(pitch);
     forward_vector[1] = sin(pitch);
