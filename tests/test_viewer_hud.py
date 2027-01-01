@@ -45,14 +45,16 @@ VIEWER_TIMEOUT_SECONDS = 180
 HEALTH_BOX = (0, int(VIEWER_HEIGHT * 0.78), int(VIEWER_WIDTH * 0.16), VIEWER_HEIGHT)
 WEAPON_BOX = (int(VIEWER_WIDTH * 0.80), int(VIEWER_HEIGHT * 0.68), VIEWER_WIDTH, VIEWER_HEIGHT)
 
+# The section names the weapon by its game id; the name, icon and magazine size
+# come from the game's own weapon definition (4 = M16A2 "M16 A2", 5 = AK47).
 HUD_A = {
-    "weapon": "m16",
+    "weapon": "4",
     "ammo": 30,
     "mag": 120,
     "health": 55,
 }
 HUD_B = {
-    "weapon": "ak47",
+    "weapon": "5",
     "ammo": 7,
     "mag": 0,
     "health": 25,
@@ -212,10 +214,19 @@ def test_hud_section_opens_the_game_hud_and_reports_the_values(hud_runs: dict) -
         assert "viewer-hud: HUD screen" in output, (
             "the hud section never created the game's HUD screen\noutput tail:\n" + output[-4000:]
         )
-        ammo_text = f"{values['ammo']} / {values['mag']}" if values["mag"] > 0 else f"{values['ammo']}"
-        assert f"weapon '{values['weapon']}' ammo '{ammo_text}' health {values['health']}%" in output, (
-            "the section's values did not reach the HUD\noutput tail:\n" + output[-4000:]
+        # The weapon's name and magazine size are the game's own weapon
+        # definition, not the section's: id 4 is the M16 A2 with a 20-round
+        # magazine, id 5 the AK47 with 30.
+        weapon_line = {
+            "4": "weapon 4 'M16 A2' clip 20",
+            "5": "weapon 5 'AK47' clip 30",
+        }[values["weapon"]]
+        assert weapon_line in output, (
+            "the weapon definition did not resolve\noutput tail:\n" + output[-4000:]
         )
+        assert (
+            f"ammo {values['ammo']} mag {values['mag']} health {values['health']}%" in output
+        ), "the section's values did not reach the HUD\noutput tail:\n" + output[-4000:]
         assert "StatusScreen_New returned no HUD screen" not in output
 
 
