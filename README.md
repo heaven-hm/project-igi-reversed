@@ -373,6 +373,44 @@ filter =
 
 ---
 
+## 🎬 Game Runtime viewer
+
+A viewer run boots the game without its flow screen: the window, the Direct3D
+device and the game's own renderer come up through the engine's own init, and a
+bounded frame loop draws what the section names, then exits. No intro, no menu,
+no level.
+
+```sh
+build/igi1 /path/to/IGI --viewer --capture out.png --frames 30
+build/igi1 /path/to/IGI --runtime viewer --model human
+```
+
+| Option | Meaning |
+|:-------|:--------|
+| `--viewer [section]` | Run the viewer; `section` names the ini block (default `viewer`) |
+| `--runtime <section>` | Same, naming the block explicitly |
+| `--model <name>` | Asset to load and draw (overrides `model`) |
+| `--frames <n>` | Frame budget (default 30) |
+| `--capture <file>` | Save the last presented frame (`.png`, otherwise `.bmp`) |
+| `--ini <path>` | The ini to read the section from |
+
+The `[<section>]` block is read from `--ini`, `IGI_VIEWER_INI`, then
+`<game folder>/igi-mods.ini` or `<game folder>/igi1vm.ini` (working directory as
+fallback). Keys: `model`, `sound`, `message`, `capture`, `frames`.
+
+```ini
+[viewer]
+model  = human
+sound  = ak47_loop
+message = viewer up
+```
+
+`Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
+calls `Core_Init`/`Engine_Init` afterwards, so the game's own
+`Display can only be opened once!` guard cannot fire.
+
+---
+
 ## 🏗️ Building
 
 ### macOS (one-shot script)
