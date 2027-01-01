@@ -13,18 +13,24 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
-- **Viewer: the game's own HUD for a `kind = hud` section.** The section's
-  `weapon`, `ammo`, `mag` and `health` values become the HUD's weapon name, ammo
-  count and health bar: `StatusScreen_New` creates the game's HUD task (its
-  `StatusScreen_Create` loads the STATUSSCREEN sprites — the power bar and every
-  weapon icon — and the HUD text grid), and each frame draws the health bar with
-  `Draw_Sprite` + `QVertex_DrawQuadUV` and the weapon name, icon and count with
-  `Text_SetString` + `Text_DrawAlt`, at the anchors the game's own HUD handlers
-  compute. The viewer loads the two resources a level would have loaded
-  (`Config_Apply` for the LANGUAGE alias, `ComputerRes_Load` for the HUD font).
-  Editing the section changes the picture; `tests/test_viewer_hud.py` captures
-  two value sets and asserts both HUD corners draw and both change, and
-  `tests/test_viewer_hud_section.py` pins the section's keys and the wiring.
+- **Viewer: the game's own HUD for a `kind = hud` section.** The section names
+  the weapon the way the game does (`weapon = 4`, looked up with
+  `WeaponType_Find`, or a model key with `WeaponType_FindByKey` after
+  `WeaponType_LoadAll`) plus `ammo`, `mag` and `health`. The weapon's name, icon
+  and magazine size come from its own `WeaponType` definition — the
+  `weapons_strings_s<id>` language resource when present, else the display name
+  `Gun_HudHandler` falls back to, and the STATUSSCREEN sprite it selects by
+  weapon id. `StatusScreen_New` creates the game's HUD task (its
+  `StatusScreen_Create` loads the STATUSSCREEN sprites and the HUD text grid);
+  each frame draws the health bar with `Draw_Sprite` + `QVertex_DrawQuadUV` and
+  the weapon name, icon and count with `Text_SetString` + `Text_DrawAlt`, at the
+  anchors the game's own HUD handlers compute. The viewer loads the resources a
+  level would have loaded (`Config_Apply` for the LANGUAGE alias,
+  `ComputerRes_Load` for the HUD font, `WeaponType_LoadAll` for the weapon
+  definitions). Editing the section changes the picture;
+  `tests/test_viewer_hud.py` captures two value sets and asserts both HUD
+  corners draw and both change, and `tests/test_viewer_hud_section.py` pins the
+  section's keys and the wiring.
 
 - **Viewer: draw a named model with the game's own loader.** A section with
   `kind = model` and `asset = <name>` draws that model: its `model_dir` /
@@ -55,6 +61,16 @@ claims are not made here — see the release notes and the ledgers named below.
   PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
   and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
   viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
+- **Game Runtime viewer: run a compiled script before the frame loop.** A
+  viewer section can name a compiled QVM (`script = LOCAL:scripts/demo.qvm` or
+  `--script <file>`): the viewer runs it in the game's script VM after
+  `Modules_Open` and the display mode and before its frame loop, then draws the
+  section's model/sound/status as usual. The image is read through the game's
+  file layer, so a copy in the script shadow directory is the one that runs. A
+  script that names a command that would boot a level, start a mission or drive
+  the menu flow (`Flow_RequestEvent`, `Game_SetMission`, `MenuManager_*`,
+  `LevelFlow_LevelFailed`) is refused and logged before the VM sees it — the
+  Game Runtime is a visual runtime and never starts the game.
 - **Game Runtime script shadow directory** (`--shadow DIR`, ini `shadow = DIR`, or
   `IGI_SCRIPT_SHADOW`): the shadow folder mirrors the game folder, and when the runtime reads a
   game file — a script image, a model container, any game resource — the copy at the same

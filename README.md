@@ -451,8 +451,8 @@ directory is read instead of the install's copy:
 ```sh
 mkdir -p ~/IGI-edits/MISSIONS/location0/LEVEL3
 cp ~/Downloads/IGI/MISSIONS/location0/LEVEL3/MISSION.QVM ~/IGI-edits/MISSIONS/location0/LEVEL3/
-# edit ~/IGI-edits/MISSIONS/location0/LEVEL3/MISSION.QVM (e.g. decompile, edit, recompile)
-build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --logs
+# edit ~/IGI-edits/scripts/demo.qvm (e.g. decompile, edit, recompile)
+build/igi1vm start runtime-cli demo --shadow ~/IGI-edits --logs
 build/igi1 /path/to/IGI --viewer mapcomputer --shadow ~/IGI-edits --frames 2 --capture out.bmp
 ```
 
@@ -472,6 +472,40 @@ build/igi1 /path/to/IGI --viewer mapcomputer --shadow ~/IGI-edits --frames 2 --c
   game's own script timestamp check then sees the edit).
 - The shadow directory must exist; a path that does not is a configuration error
   at start-up.
+
+### Running a script in the viewer
+
+A viewer section can name a compiled script. The viewer runs it in the game's
+own script VM after `Modules_Open` and the display mode, before its frame loop,
+then draws the rest of the section as usual (model, sound, status message):
+
+```ini
+[scripted]
+kind       = model
+asset      = mapcomputer
+model_dir  = LOCAL:MISSIONS/location0/COMMON/
+model_file = location0
+script     = LOCAL:scripts/demo.qvm
+frames     = 2
+```
+
+```sh
+build/igi1vm start runtime-cli scripted --shadow ~/IGI-edits --logs
+build/igi1 /path/to/IGI --viewer scripted --shadow ~/IGI-edits --frames 2 --capture out.bmp
+```
+
+`script` (or `--script <path>`) is the compiled `.qvm` image, written the way
+the game writes its own resource names (`LOCAL:` + the path under the game
+folder). It is read through the game's file layer, so with a shadow directory
+the edited copy is the one that runs.
+
+The Game Runtime is a visual runtime: it shows the changed thing and never
+boots a level, starts a mission or opens the menu flow. A script that would is
+refused before the VM runs it — the image's identifier table is checked for the
+flow commands (`Flow_RequestEvent`, `Game_SetMission`, `MenuManager_*`,
+`LevelFlow_LevelFailed`) and a match is logged as
+`viewer: script '<path>' refused - it calls <command>, and the Game Runtime
+never boots a level or the menu flow`. The viewer then proceeds with its asset.
 
 ### Drawing a model: the model asset fields
 
@@ -509,9 +543,9 @@ watches, so editing the section changes the picture:
 ```ini
 [hud]
 kind   = hud
-weapon = m16          ; the weapon the HUD names and shows the icon of
-ammo   = 30           ; rounds in the magazine
-mag    = 120          ; rounds in reserve (0 = the count alone)
+weapon = 4            ; the game's weapon id (WeaponType_Find) or its model key
+ammo   = 30           ; magazine count (0 = the weapon's own clip size)
+mag    = 120          ; reserve rounds (0 = the count alone)
 health = 55           ; health percent
 capture =
 width  = 640
@@ -519,19 +553,29 @@ height = 480
 frames = 3
 ```
 
+`weapon` names the weapon the way the game does: a numeric value is looked up
+with `WeaponType_Find`, anything else with `WeaponType_FindByKey` (the model
+key, e.g. `108_01_1`), after `WeaponType_LoadAll` has read the weapon
+definitions. Everything the HUD shows about the weapon is that definition's own
+data: the name (the `weapons_strings_s<id>` language resource when the
+resource holds it, else the definition's display name — `Gun_HudHandler`'s
+fallback, so id 4 reads "M16 A2"), the STATUSSCREEN icon `Gun_HudHandler`
+selects from the weapon id, and the magazine size (`clipSize`).
+
 The HUD is the game's own: `StatusScreen_New` creates the HUD task and its
 `StatusScreen_Create` loads the STATUSSCREEN sprites (the power bar, every
 weapon icon) and the HUD text grid. Each frame draws the health bar with
 `Draw_Sprite` + `QVertex_DrawQuadUV` (the two calls `Human_RenderHandler` makes)
 and the weapon name, icon and ammo count with `Text_SetString` + `Text_DrawAlt`
-at the anchors `Gun_HudHandler` / `Gun_DrawAmmoCount` compute. The two resources
-a level would already have loaded are loaded by the viewer first:
-`Config_Apply` (the LANGUAGE alias) and `ComputerRes_Load` (the HUD font).
++ `Game_DataSymbolLoad` at the anchors `Gun_HudHandler` / `Gun_DrawAmmoCount`
+compute. The resources a level would already have loaded are loaded by the
+viewer first: `Config_Apply` (the LANGUAGE alias), `ComputerRes_Load` (the HUD
+font) and `WeaponType_LoadAll` (the weapon definitions).
 
 The game's own HUD entry points (`StatusScreen_Draw`, `Human_RenderHandler`,
-`Gun_HudHandler`) need the level's Game object, which a viewer run never
-creates, so the viewer drives the HUD's drawing natives directly. No host
-overlay is involved.
+`Gun_HudHandler`) need the level's Game object and a Gun task the world
+creates, which a viewer run never makes, so the viewer drives the same HUD
+object's drawing natives directly. No host overlay is involved.
 
 ---
 

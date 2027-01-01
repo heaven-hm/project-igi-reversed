@@ -128,6 +128,8 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             current->seconds = atoi(value);
         else if (strcmp(key, "shadow") == 0 || strcmp(key, "shadow_dir") == 0)
             snprintf(current->shadow, sizeof(current->shadow), "%s", value);
+        else if (strcmp(key, "script") == 0 || strcmp(key, "script_file") == 0)
+            snprintf(current->script, sizeof(current->script), "%s", value);
     }
     return 0;
 }
@@ -236,6 +238,12 @@ void rt_vm_set_frames(int frames)
 {
     if (g_vm_active)
         g_vm_selected.frames = frames;
+}
+
+void rt_vm_set_script(const char *path)
+{
+    if (g_vm_active && path)
+        snprintf(g_vm_selected.script, sizeof(g_vm_selected.script), "%s", path);
 }
 
 const char *rt_vm_ini_path(void)

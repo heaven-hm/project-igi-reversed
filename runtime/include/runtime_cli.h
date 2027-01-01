@@ -67,6 +67,10 @@ const char *runtime_cli_game_dir(void);
  * directory when a copy exists there (see runtime_shadow.h). */
 const char *runtime_cli_shadow_dir(void);
 
+/* --script <path>: the compiled script the viewer runs before its frame loop
+ * ("" when unset; the section's own `script` key otherwise). */
+const char *runtime_cli_script(void);
+
 /* Internal: called by the runtime before the guest starts to resolve the ini
  * section through runtime_vm.c and apply the CLI overrides.  `game_dir` is the
  * already-resolved game folder the boot is using.  Returns 0 on success, -1
