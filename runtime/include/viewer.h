@@ -36,8 +36,8 @@ typedef struct ViewerConfig {
     const char *ini_path;   /* the ini the section was read from ("" when none) */
     const char *section;    /* the ini section used ("viewer" by default) */
     int frames;             /* --frames <n>; 0 = viewer default */
-    int width;              /* the section's display width (0 = the game's own) */
-    int height;             /* the section's display height */
+    int width;              /* the section's capture width (0 = the render size) */
+    int height;             /* the section's capture height */
 } ViewerConfig;
 
 /* Set when the run asked for the viewer (`--viewer` / `--runtime <section>`). */

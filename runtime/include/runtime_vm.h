@@ -17,7 +17,7 @@
  *     kind   = model         ; what the runtime shows
  *     asset  = human         ; the asset's name
  *     capture = out.png      ; frame to save (--capture overrides)
- *     width  = 1280          ; viewport size (0 = the ini's [runtime] default)
+ *     width  = 1280          ; capture size (0 = the game's render size)
  *     height = 960
  *     frames = 0             ; frame budget (0 = the viewer's own default; --frames overrides)
  *     seconds = 0            ; run time (0 = until closed)
