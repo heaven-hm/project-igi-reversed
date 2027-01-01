@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 int Human_GetHitZone(Human * human2, HumanHit * humanHit)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t * hit = (int32_t *)igi_ptr((uintptr_t)(humanHit));
   int32_t intValue1;
   float floatValue2;
@@ -36,11 +38,11 @@ int Human_GetHitZone(Human * human2, HumanHit * humanHit)
   floatValue3 = -(float)hit[3];
   localVar_28 = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_28), 4)) << 32) | ((uint64_t)(hit[4]) & 0xFFFFFFFFULL)));
   floatValue2 = -(float)hit[4];
-  floatValue5 = -(float)hit[2] * *(float *)(human + 0x78) +
-          floatValue3 * *(float *)(human + 0x84) + floatValue2 * *(float *)(human + 0x90);
+  floatValue5 = -(float)hit[2] * humanView->matrix.m[0] +
+          floatValue3 * humanView->matrix.m[3] + floatValue2 * humanView->matrix.m[6];
   localVar_30 = (double)((uint64_t)(((uint64_t)(hit[3]) << 32) | ((uint64_t)(floatValue5) & 0xFFFFFFFFULL)));
-  floatValue2 = -(float)hit[2] * *(float *)(human + 0x7c) +
-          floatValue3 * *(float *)(human + 0x88) + floatValue2 * *(float *)(human + 0x94);
+  floatValue2 = -(float)hit[2] * humanView->matrix.m[1] +
+          floatValue3 * humanView->matrix.m[4] + floatValue2 * humanView->matrix.m[7];
   if (*(int32_t *)(*hit + 0x44) < 0x1e) {
     intValue6 = *(int32_t *)(&globalData_005412a4 + *(int32_t *)(*hit + 0x44) * 4);
     if (intValue6 != 0xc) goto label_00489d6d;
@@ -73,10 +75,10 @@ int Human_GetHitZone(Human * human2, HumanHit * humanHit)
 label_00489d6d:
   if (0.0 <= floatValue2) {
     Model_GetBonePoint((int *)(uintptr_t)(&localVar_30), (ModelTask *)(uintptr_t)(human), (int)(4), (const char *)(uintptr_t)(string_000_01_1_0054131c));
-    localVar_30 = localVar_30 + *(double *)(human + 0x20);
+    localVar_30 = localVar_30 + humanView->pos.x;
     intValue1 = *hit;
-    localVar_28 = localVar_28 + *(double *)(human + 0x28);
-    localVar_20 = localVar_20 + *(double *)(human + 0x30);
+    localVar_28 = localVar_28 + humanView->pos.y;
+    localVar_20 = localVar_20 + humanView->pos.z;
     localVar_18 = *(double *)(intValue1 + 8) - localVar_30;
     localVar_10 = *(double *)(intValue1 + 0x10) - localVar_28;
     localVar_8 = *(double *)(intValue1 + 0x18) - localVar_20;

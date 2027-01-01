@@ -14,18 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_LockInput(Human * human2)
 {
   rt_native_method_enter(0x004635B0u, "Human_LockInput", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(human2)));
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((human2)))));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t word_index;
 
   for (word_index = 0; word_index < 0x28; word_index = word_index + 1) {
     *(uint32_t *)igi_ptr((uintptr_t)(human + 0x110 + word_index * 4)) = 0;
     *(uint32_t *)igi_ptr((uintptr_t)(human + 0x1b0 + word_index * 4)) = 0;
   }
-  *(uint8_t *)igi_ptr((uintptr_t)(human + 0x250)) = 1;
+  humanView->inputLocked = 1;
   return;
 
 }

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_Say(Human * human2, const char * text, int intValue)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t name = (uint32_t)igi_guest_addr((const void *)(text));
   uint32_t num = (uint32_t)(intValue);
   int32_t intValue1;
@@ -29,8 +31,8 @@ void Human_Say(Human * human2, const char * text, int intValue)
     if (intValue1 != 0) {
       Sound_Stop(intValue1);
     }
-    TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(human + 0x840)));
-    *(uint32_t *)(human + 0x840) = 0;
+    TaskRef_Remove((Task **)(uintptr_t)(humanView->voiceRef));
+    humanView->voiceRef = 0;
   }
   random = Game_GetRandom();
   random = Random_Int(random);

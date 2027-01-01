@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_GunshotHandler(Human * human2, GunshotMsg * msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t * message = (uint32_t *)igi_ptr((uintptr_t)(msg));
   char player;
   uint32_t type;
@@ -50,7 +52,7 @@ void Human_GunshotHandler(Human * human2, GunshotMsg * msg)
         intValue6 = *(int32_t *)(frames + 0xfc);
       }
     }
-    if (*(int32_t *)(human + 0xfc) == intValue6) {
+    if (humanView->team == intValue6) {
       return;
     }
   }
@@ -87,13 +89,13 @@ void Human_GunshotHandler(Human * human2, GunshotMsg * msg)
       }
       else {
         frames = Flow_GetFrames();
-        if (*(int32_t *)(human + 0x848) < frames) {
+        if (humanView->missSoundTime < frames) {
           frames = Sound_Play(human,string_gunshotmiss_0053f420);
           if (frames != 0) {
             Sound_SetPos((Task *)(uintptr_t)(frames), (Vec3d *)(uintptr_t)(uintPtr5));
           }
           frames = Flow_GetFrames();
-          *(int32_t *)(human + 0x848) = frames + 5;
+          humanView->missSoundTime = frames + 5;
         }
       }
       uintPtr5 = uintPtr5 + 0x18;

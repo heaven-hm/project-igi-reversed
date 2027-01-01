@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_SetPlatform(Human * human2, Task * task2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t task = (int32_t)igi_guest_addr((const void *)(task2));
   float floatValue1;
   float floatValue2;
@@ -48,10 +50,10 @@ void Human_SetPlatform(Human * human2, Task * task2)
   float localVar_8;
   int32_t localVar_4;
 
-  *(int32_t *)(human + 0x76c) = task;
-  doubleValue8 = *(double *)(human + 0x20) - *(double *)(task + 0x20);
-  doubleValue10 = *(double *)(human + 0x28) - *(double *)(task + 0x28);
-  doubleValue11 = *(double *)(human + 0x30) - *(double *)(task + 0x30);
+  humanView->attach = task;
+  doubleValue8 = humanView->pos.x - *(double *)(task + 0x20);
+  doubleValue10 = humanView->pos.y - *(double *)(task + 0x28);
+  doubleValue11 = humanView->pos.z - *(double *)(task + 0x30);
   localVar_50 = (double)*(float *)(task + 0x70) * doubleValue8 +
              (double)*(float *)(task + 0x88) * doubleValue11 +
              (double)*(float *)(task + 0x7c) * doubleValue10;
@@ -79,26 +81,26 @@ void Human_SetPlatform(Human * human2, Task * task2)
   floatValue7 = *(float *)(task + 0x8c);
   localVar_40 = (double)((uint64_t)(((uint64_t)(floatValue7) << 32) | ((uint64_t)(floatValue6) & 0xFFFFFFFFULL)));
   localVar_34 = *(float *)(task + 0x84);
-  localVar_28[0] = floatValue1 * *(float *)(human + 0x78) +
-                floatValue3 * *(float *)(human + 0x80) + floatValue2 * *(float *)(human + 0x7c);
+  localVar_28[0] = floatValue1 * humanView->matrix.m[0] +
+                floatValue3 * humanView->matrix.m[2] + floatValue2 * humanView->matrix.m[1];
   localVar_30 = *(float *)(task + 0x90);
-  localVar_28[1] = floatValue4 * *(float *)(human + 0x78) +
-                localVar_34 * *(float *)(human + 0x80) + floatValue6 * *(float *)(human + 0x7c);
+  localVar_28[1] = floatValue4 * humanView->matrix.m[0] +
+                localVar_34 * humanView->matrix.m[2] + floatValue6 * humanView->matrix.m[1];
   localVar_4 = *(int32_t *)(human + 0x9c) + 1 + *(int32_t *)(task + 0x94);
-  localVar_28[2] = floatValue5 * *(float *)(human + 0x78) +
-                localVar_30 * *(float *)(human + 0x80) + floatValue7 * *(float *)(human + 0x7c);
-  localVar_28[3] = floatValue2 * *(float *)(human + 0x88) +
-                floatValue1 * *(float *)(human + 0x84) + floatValue3 * *(float *)(human + 0x8c);
-  localVar_18 = floatValue6 * *(float *)(human + 0x88) +
-             floatValue4 * *(float *)(human + 0x84) + localVar_34 * *(float *)(human + 0x8c);
-  localVar_14 = floatValue7 * *(float *)(human + 0x88) +
-             floatValue5 * *(float *)(human + 0x84) + localVar_30 * *(float *)(human + 0x8c);
-  localVar_10 = floatValue1 * *(float *)(human + 0x90) +
-             floatValue3 * *(float *)(human + 0x98) + floatValue2 * *(float *)(human + 0x94);
-  localVar_c = floatValue4 * *(float *)(human + 0x90) +
-            localVar_34 * *(float *)(human + 0x98) + floatValue6 * *(float *)(human + 0x94);
-  localVar_8 = floatValue5 * *(float *)(human + 0x90) +
-            localVar_30 * *(float *)(human + 0x98) + floatValue7 * *(float *)(human + 0x94);
+  localVar_28[2] = floatValue5 * humanView->matrix.m[0] +
+                localVar_30 * humanView->matrix.m[2] + floatValue7 * humanView->matrix.m[1];
+  localVar_28[3] = floatValue2 * humanView->matrix.m[4] +
+                floatValue1 * humanView->matrix.m[3] + floatValue3 * humanView->matrix.m[5];
+  localVar_18 = floatValue6 * humanView->matrix.m[4] +
+             floatValue4 * humanView->matrix.m[3] + localVar_34 * humanView->matrix.m[5];
+  localVar_14 = floatValue7 * humanView->matrix.m[4] +
+             floatValue5 * humanView->matrix.m[3] + localVar_30 * humanView->matrix.m[5];
+  localVar_10 = floatValue1 * humanView->matrix.m[6] +
+             floatValue3 * humanView->matrix.m[8] + floatValue2 * humanView->matrix.m[7];
+  localVar_c = floatValue4 * humanView->matrix.m[6] +
+            localVar_34 * humanView->matrix.m[8] + floatValue6 * humanView->matrix.m[7];
+  localVar_8 = floatValue5 * humanView->matrix.m[6] +
+            localVar_30 * humanView->matrix.m[8] + floatValue7 * humanView->matrix.m[7];
   floatPtr14 = localVar_28;
   floatPtr16 = (float *)(human + 0x788);
   for (intValue12 = 10; intValue12 != 0; intValue12 = intValue12 + -1) {

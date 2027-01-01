@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_NearestAllyHandler(Human * human2, HumanNearMsg * msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t * message = (int32_t *)igi_ptr((uintptr_t)(msg));
   float * floatPtr1;
   int32_t intValue2;
@@ -32,11 +34,11 @@ void Human_NearestAllyHandler(Human * human2, HumanNearMsg * msg)
   double localVar_18;
   double localVar_10;
 
-  if ((*message != human) && (message[0xc] == *(int32_t *)(human + 0xfc))) {
+  if ((*message != human) && (message[0xc] == humanView->team)) {
     doublePtr3 = (double *)message[1];
-    localVar_38 = *(double *)(human + 0x20) - *doublePtr3;
-    localVar_30 = *(double *)(human + 0x28) - doublePtr3[1];
-    localVar_28 = *(double *)(human + 0x30) - doublePtr3[2];
+    localVar_38 = humanView->pos.x - *doublePtr3;
+    localVar_30 = humanView->pos.y - doublePtr3[1];
+    localVar_28 = humanView->pos.z - doublePtr3[2];
     floatPtr1 = (float *)message[2];
     localVar_20 = (double)*floatPtr1 * localVar_38 +
                (double)floatPtr1[3] * localVar_30 + (double)floatPtr1[6] * localVar_28;
