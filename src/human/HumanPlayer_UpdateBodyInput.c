@@ -48,7 +48,7 @@ void HumanPlayer_UpdateBodyInput(HumanPlayerSM * humanPlayerStateMachine, HumanP
   if (airborne) {
     if (recovery_valid) {
       recovery_fall_frames++;
-      if (recovery_fall_frames > 180) {
+      if (recovery_fall_frames > 90) {
         *((uint64_t *)igi_ptr((uintptr_t)(human + 0x20))) = recovery_x;
         *((uint64_t *)igi_ptr((uintptr_t)(human + 0x28))) = recovery_y;
         *((uint64_t *)igi_ptr((uintptr_t)(human + 0x30))) = recovery_z;
