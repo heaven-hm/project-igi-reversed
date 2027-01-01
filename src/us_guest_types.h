@@ -3578,7 +3578,17 @@ typedef struct GuestStatusMessage {
     uint8_t shown;                  /* 0x1C5 */
     uint8_t plain;                  /* 0x1C6: draw as plain text, no portrait */
     uint8_t pad1C7;                 /* 0x1C7 */
+    int32_t tickSent;               /* 0x1C8 */
+    int32_t tickFinished;           /* 0x1CC */
+    int32_t ticksSinceFinished;     /* 0x1D0 */
+    uint8_t isSent;                 /* 0x1D4 */
+    uint8_t registered;             /* 0x1D5 */
+    uint8_t isFinished;             /* 0x1D6 */
+    uint8_t pad1D7;                 /* 0x1D7 */
+    uint32_t duration;              /* 0x1D8: float bits */
+    int32_t pad1DC;                 /* 0x1DC */
 } GuestStatusMessage;
+_Static_assert(sizeof(GuestStatusMessage) == 0x1E0, "GuestStatusMessage");
 _Static_assert(offsetof(GuestStatusMessage, condition) == 0x60, "GuestStatusMessage.condition");
 _Static_assert(offsetof(GuestStatusMessage, text) == 0xB0, "GuestStatusMessage.text");
 _Static_assert(offsetof(GuestStatusMessage, portrait) == 0xB4, "GuestStatusMessage.portrait");
@@ -3586,6 +3596,11 @@ _Static_assert(offsetof(GuestStatusMessage, sound) == 0x1B4, "GuestStatusMessage
 _Static_assert(offsetof(GuestStatusMessage, once) == 0x1C4, "GuestStatusMessage.once");
 _Static_assert(offsetof(GuestStatusMessage, shown) == 0x1C5, "GuestStatusMessage.shown");
 _Static_assert(offsetof(GuestStatusMessage, plain) == 0x1C6, "GuestStatusMessage.plain");
+_Static_assert(offsetof(GuestStatusMessage, tickSent) == 0x1C8, "GuestStatusMessage.tickSent");
+_Static_assert(offsetof(GuestStatusMessage, tickFinished) == 0x1CC, "GuestStatusMessage.tickFinished");
+_Static_assert(offsetof(GuestStatusMessage, ticksSinceFinished) == 0x1D0, "GuestStatusMessage.ticksSinceFinished");
+_Static_assert(offsetof(GuestStatusMessage, isFinished) == 0x1D6, "GuestStatusMessage.isFinished");
+_Static_assert(offsetof(GuestStatusMessage, duration) == 0x1D8, "GuestStatusMessage.duration");
 
 /* TaskRef slot (qtask/TaskRef_Add returns Task **): the first dword holds the task. */
 typedef struct GuestTaskRef {
