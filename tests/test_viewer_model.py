@@ -29,19 +29,22 @@ MODEL_FILE = "location0"
 
 
 def _bmp_distinct_colours(path: Path) -> int:
-    """Count distinct 24-bit pixel values in a bottom-up 24-bit BMP."""
+    """Count distinct RGB colours in a bottom-up 24- or 32-bit BMP (alpha ignored)."""
     data = path.read_bytes()
     offset = int.from_bytes(data[10:14], "little")
     width = int.from_bytes(data[18:22], "little", signed=True)
     height = int.from_bytes(data[22:26], "little", signed=True)
-    stride = ((width * 3 + 3) // 4) * 4
+    bit_depth = int.from_bytes(data[28:30], "little")
+    pixel_bytes = bit_depth // 8
+    assert pixel_bytes in (3, 4), f"unexpected BMP bit depth {bit_depth}"
+    stride = ((width * pixel_bytes + 3) // 4) * 4
     pixels = data[offset:]
     seen = set()
     for row in range(abs(height)):
         start = row * stride
         for column in range(width):
-            pixel = start + column * 3
-            seen.add(pixels[pixel:pixel + 3])
+            pixel = start + column * pixel_bytes
+            seen.add((pixels[pixel + 2], pixels[pixel + 1], pixels[pixel]))
     return len(seen)
 
 
