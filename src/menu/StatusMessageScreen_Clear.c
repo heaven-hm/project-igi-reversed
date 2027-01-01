@@ -14,21 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 uint32_t StatusMessageScreen_Clear(int32_t text)
 {
   rt_native_method_enter(0x004868D0u, "StatusMessageScreen_Clear", 1u, (uint64_t)(uint32_t)(text));
-  int32_t intValue1;
-  char * charPtr2;
+  GuestStatusMessageScreen *screen = (GuestStatusMessageScreen *)igi_ptr((uintptr_t)(text));
+  int32_t slot_index;
 
-  intValue1 = 0;
-  charPtr2 = ((char *)igi_ptr((uintptr_t)((text + 0x40))));
-  do {
-    if (*charPtr2 != '\0') {
-      StatusMessageScreen_RemoveLine(((StatusMessageScreen *)igi_ptr((uintptr_t)((text)))), (int)(intValue1));
+  for (slot_index = 0; slot_index < 0x18; slot_index++) {
+    if (screen->lines[slot_index].used != '\0') {
+      StatusMessageScreen_RemoveLine(((StatusMessageScreen *)igi_ptr((uintptr_t)((text)))), (int)(slot_index));
     }
-    intValue1 = intValue1 + 1;
-    charPtr2 = charPtr2 + 0x102c;
-  } while (intValue1 < 0x18);
+  }
   return 0;
 }

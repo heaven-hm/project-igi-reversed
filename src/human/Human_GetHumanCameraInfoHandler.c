@@ -14,19 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_GetHumanCameraInfoHandler(Human * human2, HumanCameraInfo * humanCameraInfo)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t * info = (uint32_t *)igi_ptr((uintptr_t)(humanCameraInfo));
   int32_t intValue1;
   int32_t intValue2;
   uint32_t * uintPtr3;
   uint32_t * uintPtr4;
 
-  intValue1 = *(int32_t *)(human + 0x4ec);
+  intValue1 = humanView->view;
   HumanView_GetEye((double *)(uintptr_t)(info), (HumanView *)(uintptr_t)(intValue1));
-  HumanView_GetMatrix((Matrix *)(uintptr_t)(info + 6), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  HumanView_GetMatrix((Matrix *)(uintptr_t)(info + 6), (HumanView *)(uintptr_t)(humanView->view));
   info[0x10] = *(uint32_t *)(uintptr_t)(int64_t)((intValue1 + 0x1e4));
   uintPtr3 = (uint32_t *)(human + 0x78);
   uintPtr4 = info + 0x11;
@@ -36,7 +38,7 @@ void Human_GetHumanCameraInfoHandler(Human * human2, HumanCameraInfo * humanCame
     uintPtr4 = uintPtr4 + 1;
   }
   info[0x1b] = *(uint32_t *)(uintptr_t)(int64_t)((intValue1 + 0x1e8));
-  info[0x1c] = *(uint32_t *)(human + 0x4f0);
+  info[0x1c] = humanView->camMode;
   if (*(char *)(intValue1 + 0x13a) != '\0') {
     uintPtr3 = (uint32_t *)(intValue1 + 0x140);
     uintPtr4 = info;
@@ -54,10 +56,10 @@ void Human_GetHumanCameraInfoHandler(Human * human2, HumanCameraInfo * humanCame
     }
     info[0x1c] = 4;
   }
-  if ((*(float *)(human + 0x1fc) != 0.0) && (*(float *)(human + 0x15c) == 0.0)) {
-    *(uint8_t *)(human + 0x4f4) = *(uint8_t *)(human + 0x4f4) ^ 1;
+  if ((humanView->input[19] != 0.0) && (humanView->prevInput[19] == 0.0)) {
+    humanView->camToggle = humanView->camToggle ^ 1;
   }
-  if (*(char *)(human + 0x4f4) != '\0') {
+  if (humanView->camToggle != '\0') {
     info[0x1c] = 2;
   }
   return;

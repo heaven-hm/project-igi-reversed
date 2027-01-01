@@ -39,7 +39,7 @@ void Human_SendPosition(Human * human2)
    * Human_UpdateMove writes.  Moving the local player's position here sends
    * the armed target through the same task-list message as normal movement.
    * The jump/fall state (0x2fc == 0x1c) leaves the target armed until grounded. */
-  if (Human_IsPlayer(human2) && self->state != 0x1c) {
+  if (Human_IsPlayer(human2) && self->sm.state != 0x1c) {
     uint64_t teleport_x, teleport_y, teleport_z;
     if (igi_teleport_take_scaled_bits(&teleport_x, &teleport_y, &teleport_z)) {
       self->pos.x = igi_bits_double(teleport_x);

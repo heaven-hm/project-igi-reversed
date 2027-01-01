@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_CollideWalls(Human * human2, double * doublePtr, double * doublePtr2, float * vel, uint32_t * uintPtr)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   double * from = (double *)igi_ptr((uintptr_t)(doublePtr));
   double * targetOffset = (double *)igi_ptr((uintptr_t)(doublePtr2));
   float * velocity = (float *)igi_ptr((uintptr_t)(vel));
@@ -128,7 +130,7 @@ void Human_CollideWalls(Human * human2, double * doublePtr, double * doublePtr2,
     localVar_20c = 0;
     localVar_208 = 0;
     localVar_1a0[2] = (double)(409.6 - floatValue2) + localVar_21c;
-    if (*(char *)(human + 0x33d) == '\0') {
+    if (humanView->crouch == '\0') {
       doubleValue7 = 1638.4;
     }
     else {
@@ -142,7 +144,7 @@ void Human_CollideWalls(Human * human2, double * doublePtr, double * doublePtr2,
     localVar_1a0[3] = localVar_1a0[0];
     localVar_1a0[4] = localVar_168;
     localVar_1a0[5] = (doubleValue7 - (double)floatValue2) + localVar_21c;
-    if (*(char *)(human + 0x33d) == '\0') {
+    if (humanView->crouch == '\0') {
       doubleValue7 = 7372.8;
     }
     else {
@@ -246,10 +248,10 @@ void Human_CollideWalls(Human * human2, double * doublePtr, double * doublePtr2,
         *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)targetOffset + 4)) = localVar_6c;
         *(uint32_t *)(targetOffset + 1) = localVar_68;
         *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)targetOffset + 0xc)) = localVar_64;
-        *(uint32_t *)(human + 0x664) = 0;
-        *(uint32_t *)(human + 0x668) = 0;
+        humanView->vel[0] = 0;
+        humanView->vel[1] = 0;
       }
-      *(uint32_t *)(human + 0x66c) = 0;
+      humanView->vel[2] = 0;
       targetOffset[2] = (double)(((float)localVar_60 - (7372.8 - floatValue2)) - 10.24);
     }
     else {

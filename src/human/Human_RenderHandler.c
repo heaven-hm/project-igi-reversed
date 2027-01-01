@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_RenderHandler(Human * human2, void ** msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t * message = (int32_t *)igi_ptr((uintptr_t)(msg));
   uint16_t uintValue1;
   int32_t intValue2;
@@ -54,7 +56,7 @@ void Human_RenderHandler(Human * human2, void ** msg)
                 (get,ptrVal8);
     }
   }
-  if ((*(char *)(human + 0x7b8) == '\0') && (get = Human_GetAttached(human), get != 0)) {
+  if ((humanView->useActive == '\0') && (get = Human_GetAttached(human), get != 0)) {
     message = (int32_t *)*ptrVal8;
     get = Human_GetAttached(human);
     uintValue1 = *(uint16_t *)(get + 0x1c);
@@ -68,7 +70,7 @@ void Human_RenderHandler(Human * human2, void ** msg)
   else {
     StatusScreen_ResetBlink((StatusScreen *)(uintptr_t)(*ptrVal8));
   }
-  stackFloat_14 = 1.0 - *(float *)(human + 0x254) / *(float *)(human + 600);
+  stackFloat_14 = 1.0 - humanView->damage.total / humanView->damage.max;
   if (stackFloat_14 < 0.0) {
     stackFloat_14 = 0.0;
   }

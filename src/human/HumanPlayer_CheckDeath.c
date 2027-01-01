@@ -22,11 +22,11 @@ void HumanPlayer_CheckDeath(HumanPlayer * humanPlayer)
   GuestHumanPlayer *self = (GuestHumanPlayer *)igi_ptr((uintptr_t)(humanPlayer));
   char charValue1;
 
-  if (self->human.damageMax <= self->human.damageTotal) {
+  if (self->human.damage.max <= self->human.damage.total) {
     charValue1 = PlayerXPHit();
     if (charValue1 == '\0') {
       self->human.dead = 1;
-      self->human.smBits = self->human.smBits | 0x20000;
+      self->human.sm.input = self->human.sm.input | 0x20000;
     }
   }
   return;
