@@ -3,7 +3,7 @@
  *
  * Name      : HumanPlayer_WeaponMedipackRun
  * Module    : human
- * Signature : void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
+ * Signature : void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * state, HumanPlayer * human)
  * Evidence  : CFG gate PASS, structural score 1.0, confidence 5/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -14,17 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
-
-#define HUMAN_VIEW_OFFSET 0x4ECu
-#define HUMAN_WEAPON_SLOTS_OFFSET 0x4C4u
-#define HUMAN_AMMO_LIST_OFFSET 0x340u
-#define HUMAN_MEDIPACK_COOLDOWN_OFFSET 0xD6Cu
-#define HUMAN_DAMAGE_TOTAL_OFFSET 0x254u
-#define HUMAN_DAMAGE_MAX_OFFSET 0x258u
-#define HUMAN_WEAPON_USE_OFFSET 0x1C8u
-#define WEAPON_TYPE_ANIM_OFFSET 0x68Cu
-#define WEAPON_TYPE_HEAL_OFFSET 0x6E4u
-#define WEAPON_TYPE_RATE_OFFSET 0x644u
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
@@ -34,51 +24,53 @@ void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, Huma
    * [0, max], then stores (60 / rate) * 30 rounded to an integer by the guest x87 rounding mode as cooldown ticks.  Retail
    * performs the arithmetic on the x87 stack; the C11 body uses bit-exact
    * float values so the comparisons and stores match the original instructions. */
-  uint32_t stateMachine = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
-  uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
-  uint32_t view = *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_VIEW_OFFSET)));
-  uint32_t slots = human + HUMAN_WEAPON_SLOTS_OFFSET;
-  uint32_t weapon = (uint32_t)WeaponSlots_Get(((Task **)igi_ptr((uintptr_t)(slots))), 0);
-  uint32_t type = (uint32_t)Weapon_GetType(((void *)igi_ptr((uintptr_t)(weapon))));
+  GuestHumanPlayerSM *stateMachine = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(humanPlayerStateMachine));
+  GuestHumanPlayer *self = (GuestHumanPlayer *)igi_ptr((uintptr_t)(humanPlayer));
+  uint32_t view = self->human.view;
+  uint32_t slots = (uint32_t)igi_guest_addr(&self->human.weapons);
+  uint32_t weapon = (uint32_t)WeaponSlots_Get((Task **)(uintptr_t)slots, 0);
+  GuestWeaponType *weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)(uintptr_t)weapon));
 
-  if (igi_x87_equal((__typeof__(0.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_WEAPON_USE_OFFSET)))), 0.0)) {
-    uint32_t wait_weapon = (uint32_t)WeaponSlots_Get(((Task **)igi_ptr((uintptr_t)(slots))), 0);
-    uint32_t wait_type = (uint32_t)Weapon_GetType(((void *)igi_ptr((uintptr_t)(wait_weapon))));
-    uint32_t anim_id = *((uint32_t *)igi_ptr((uintptr_t)(wait_type + WEAPON_TYPE_ANIM_OFFSET)));
+  if (igi_x87_equal((__typeof__(0.0))self->human.input[6], 0.0)) {
+    uint32_t wait_weapon = (uint32_t)WeaponSlots_Get((Task **)(uintptr_t)slots, 0);
+    GuestWeaponType *wait_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)(uintptr_t)wait_weapon));
+    uint32_t anim_id = (uint32_t)wait_type->anim[4];
     uint32_t anim_arguments[5] = { view + 0x68u, 0u, anim_id, 0u, 0u };
     (void)igi_call_guest(igi_guest_function("Anim_Play"), 5u, anim_arguments);
-    *((uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x14u))) = igi_guest_function("HumanPlayer_WeaponWaitRun");
+    stateMachine->run = igi_guest_function("HumanPlayer_WeaponWaitRun");
   }
-  if (*((int32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) == 0) {
-    int32_t medipack_id = Script_EvalConst(((const char *)igi_ptr((uintptr_t)((string_AMMO_ID_MEDIPACK_00538e2c)))));
-    uint32_t ammo_entry = (uint32_t)AmmoList_Find(((AmmoList *)igi_ptr((uintptr_t)((human + HUMAN_AMMO_LIST_OFFSET)))), medipack_id);
-    if (ammo_entry == 0)
+  if (self->medipackDelay == 0) {
+    int32_t medipack_id = Script_EvalConst((const char *)(uintptr_t)(string_AMMO_ID_MEDIPACK_00538e2c));
+    uint32_t ammo_list = (uint32_t)igi_guest_addr(&self->human.ammoList);
+    uint32_t ammo_entry_address = (uint32_t)(uintptr_t)AmmoList_Find((AmmoList *)(uintptr_t)ammo_list, medipack_id);
+    if (ammo_entry_address == 0)
       return;
-    int32_t ammo_count = *((int32_t *)igi_ptr((uintptr_t)(ammo_entry + 4u)));
+    GuestAmmoEntry *ammo_entry = (GuestAmmoEntry *)igi_ptr((uintptr_t)ammo_entry_address);
+    int32_t ammo_count = ammo_entry->count;
     if ((ammo_count == 0) ||
-        igi_x87_equal((__typeof__(0.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_DAMAGE_TOTAL_OFFSET)))), 0.0)) {
-      uint32_t wait_weapon = (uint32_t)WeaponSlots_Get(((Task **)igi_ptr((uintptr_t)(slots))), 0);
-      uint32_t wait_type = (uint32_t)Weapon_GetType(((void *)igi_ptr((uintptr_t)(wait_weapon))));
-      uint32_t anim_id = *((uint32_t *)igi_ptr((uintptr_t)(wait_type + WEAPON_TYPE_ANIM_OFFSET)));
+        igi_x87_equal((__typeof__(0.0))self->human.damageTotal, 0.0)) {
+      uint32_t wait_weapon = (uint32_t)WeaponSlots_Get((Task **)(uintptr_t)slots, 0);
+      GuestWeaponType *wait_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)(uintptr_t)wait_weapon));
+      uint32_t anim_id = (uint32_t)wait_type->anim[4];
       uint32_t anim_arguments[5] = { view + 0x68u, 0u, anim_id, 0u, 0u };
       (void)igi_call_guest(igi_guest_function("Anim_Play"), 5u, anim_arguments);
-      *((uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x14u))) = igi_guest_function("HumanPlayer_WeaponWaitRun");
+      stateMachine->run = igi_guest_function("HumanPlayer_WeaponWaitRun");
       return;
     }
-    uint32_t heal_pointer = *((uint32_t *)igi_ptr((uintptr_t)(type + WEAPON_TYPE_HEAL_OFFSET)));
-    uint32_t heal_bits = *((uint32_t *)igi_ptr((uintptr_t)heal_pointer));
-    __typeof__(0.0) total = (__typeof__(0.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_DAMAGE_TOTAL_OFFSET))));
-    __typeof__(0.0) max_damage = (__typeof__(0.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_DAMAGE_MAX_OFFSET))));
-    __typeof__(0.0) updated = total - max_damage * (__typeof__(0.0))igi_bits_float(heal_bits);
-    *((int32_t *)igi_ptr((uintptr_t)(ammo_entry + 4u))) = ammo_count - 1;
-    *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_DAMAGE_TOTAL_OFFSET))) = igi_float_bits((__typeof__(0.0f))updated);
+    uint32_t heal_pointer = weapon_type->data2;
+    __typeof__(0.0f) heal_factor = *(const __typeof__(0.0f) *)igi_ptr((uintptr_t)heal_pointer);
+    __typeof__(0.0) total = (__typeof__(0.0))self->human.damageTotal;
+    __typeof__(0.0) max_damage = (__typeof__(0.0))self->human.damageMax;
+    __typeof__(0.0) updated = total - max_damage * (__typeof__(0.0))heal_factor;
+    ammo_entry->count = ammo_count - 1;
+    self->human.damageTotal = (__typeof__(0.0f))updated;
     if (updated < 0.0) {
-      *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_DAMAGE_TOTAL_OFFSET))) = 0u;
+      self->human.damageTotal = 0.0f;
     }
     else if (updated > max_damage) {
-      *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_DAMAGE_TOTAL_OFFSET))) = igi_float_bits((__typeof__(0.0f))max_damage);
+      self->human.damageTotal = (__typeof__(0.0f))max_damage;
     }
-    int32_t rate = *((int32_t *)igi_ptr((uintptr_t)(type + WEAPON_TYPE_RATE_OFFSET)));
+    int32_t rate = weapon_type->rate;
     __typeof__(0.0) cooldown_raw = 60.0 / (__typeof__(0.0))rate * 30.0;
     uint32_t rounding_mode = (igi_x87_control() >> 10) & 3u;
     int64_t cooldown_ticks = (int64_t)cooldown_raw;
@@ -95,10 +87,10 @@ void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, Huma
       if (cooldown_raw > (__typeof__(0.0))cooldown_ticks)
         cooldown_ticks += 1;
     }
-    *((uint32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) = (uint32_t)cooldown_ticks;
+    self->medipackDelay = (int32_t)cooldown_ticks;
     return;
   }
-  *((int32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) = *((int32_t *)igi_ptr((uintptr_t)(human + HUMAN_MEDIPACK_COOLDOWN_OFFSET))) - 1;
+  self->medipackDelay = self->medipackDelay - 1;
   return;
 
 }

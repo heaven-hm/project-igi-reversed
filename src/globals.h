@@ -28,17 +28,17 @@ extern uint8_t *g_mem;
 #define _globalData_0053c46c (*(uint32_t *)(g_mem + 0x0053C46Cu))
 #define _globalData_0053c4a8 (*(uint32_t *)(g_mem + 0x0053C4A8u))
 #define _globalData_0053f4fc (*(uint32_t *)(g_mem + 0x0053F4FCu))
-#define _globalData_0053f4fe (*(uint8_t *)(g_mem + 0x0053F4FEu))
+#define _globalData_0053f4fe (*(uint32_t *)(g_mem + 0x0053F4FEu))
 #define _globalData_0053fde0 (*(uint32_t *)(g_mem + 0x0053FDE0u))
 #define _globalData_0053fe28 (*(uint32_t *)(g_mem + 0x0053FE28u))
 #define _globalData_0053fe68 (*(uint32_t *)(g_mem + 0x0053FE68u))
 #define _globalData_0053fe84 (*(uint32_t *)(g_mem + 0x0053FE84u))
 #define _globalData_0053fec0 (*(uint32_t *)(g_mem + 0x0053FEC0u))
 #define _globalData_005402fc (*(uint32_t *)(g_mem + 0x005402FCu))
-#define _globalData_005402fe (*(uint16_t *)(g_mem + 0x005402FEu))
+#define _globalData_005402fe (*(uint32_t *)(g_mem + 0x005402FEu))
 #define _globalData_0054066c (*(uint32_t *)(g_mem + 0x0054066Cu))
 #define _globalData_0054074c (*(uint32_t *)(g_mem + 0x0054074Cu))
-#define _globalData_0054074e (*(uint16_t *)(g_mem + 0x0054074Eu))
+#define _globalData_0054074e (*(uint32_t *)(g_mem + 0x0054074Eu))
 #define _globalData_00540750 (*(uint32_t *)(g_mem + 0x00540750u))
 #define _globalData_00540b5c (*(uint32_t *)(g_mem + 0x00540B5Cu))
 #define _globalData_00542324 (*(int32_t *)(g_mem + 0x00542324u))
@@ -63,8 +63,8 @@ extern uint8_t *g_mem;
 #define _globalData_0054835c (*(uint32_t *)(g_mem + 0x0054835Cu))
 #define _globalData_00548370 (*(uint32_t *)(g_mem + 0x00548370u))
 #define _globalData_00548648 (*(uint32_t *)(g_mem + 0x00548648u))
-#define _globalData_0054864a (*(uint8_t *)(g_mem + 0x0054864Au))
-#define _globalData_00548810 (*(uint16_t *)(g_mem + 0x00548810u))
+#define _globalData_0054864a (*(uint32_t *)(g_mem + 0x0054864Au))
+#define _globalData_00548810 (*(uint32_t *)(g_mem + 0x00548810u))
 #define _globalData_00548818 (*(uint32_t *)(g_mem + 0x00548818u))
 #define _globalData_0054db80 (*(uint32_t *)(g_mem + 0x0054DB80u))
 #define _globalData_0054dc30 (*(uint32_t *)(g_mem + 0x0054DC30u))
@@ -76,11 +76,6 @@ extern uint8_t *g_mem;
 #define _globalData_0054f724 (*(uint32_t *)(g_mem + 0x0054F724u))
 #define _globalData_0054f728 (*(uint32_t *)(g_mem + 0x0054F728u))
 #define _globalData_0054f848 (*(uint32_t *)(g_mem + 0x0054F848u))
-#define _globalData_0054f92c (*(int32_t *)(g_mem + 0x0054F92Cu))
-#define _globalData_0054ff24 (*(uint32_t *)(g_mem + 0x0054FF24u))
-#define _globalData_0054ff28 (*(uint32_t *)(g_mem + 0x0054FF28u))
-#define _globalData_0054ff2c (*(uint32_t *)(g_mem + 0x0054FF2Cu))
-#define _globalData_0054ff30 (*(uint32_t *)(g_mem + 0x0054FF30u))
 #define _globalData_00567c60 (*(int32_t *)(g_mem + 0x00567C60u))
 #define _globalData_005690b8 (*(uint32_t *)(g_mem + 0x005690B8u))
 #define _globalData_005690bc (*(uint32_t *)(g_mem + 0x005690BCu))
@@ -218,32 +213,6 @@ extern uint8_t *g_mem;
 #define _globalData_0057c274 (*(uint32_t *)(g_mem + 0x0057C274u))
 #define _globalData_0057c278 (*(uint32_t *)(g_mem + 0x0057C278u))
 #define _globalData_0057c73c (*(uint32_t *)(g_mem + 0x0057C73Cu))
-#define _globalData_0057c74c (*(uint32_t *)(g_mem + 0x0057C74Cu))
-#define _globalData_0057c750 (*(uint32_t *)(g_mem + 0x0057C750u))
-#define _globalData_0057d75c (*(uint32_t *)(g_mem + 0x0057D75Cu))
-#define _globalData_0057d760 (*(uint32_t *)(g_mem + 0x0057D760u))
-#define _globalData_0057d76c (*(uint32_t *)(g_mem + 0x0057D76Cu))
-#define _globalData_0057d770 (*(uint32_t *)(g_mem + 0x0057D770u))
-#define _globalData_0057e1bc (*(uint32_t *)(g_mem + 0x0057E1BCu))
-#define _globalData_0057e1c0 (*(uint32_t *)(g_mem + 0x0057E1C0u))
-#define _globalData_0058a9cc (*(uint32_t *)(g_mem + 0x0058A9CCu))
-#define _globalData_0058a9d0 (*(uint32_t *)(g_mem + 0x0058A9D0u))
-#define _globalData_0058a9dc (*(uint32_t *)(g_mem + 0x0058A9DCu))
-#define _globalData_0058a9e0 (*(uint32_t *)(g_mem + 0x0058A9E0u))
-#define _globalData_0058a9ec (*(uint32_t *)(g_mem + 0x0058A9ECu))
-#define _globalData_0058a9f0 (*(uint32_t *)(g_mem + 0x0058A9F0u))
-#define _globalData_0058aa1c (*(uint32_t *)(g_mem + 0x0058AA1Cu))
-#define _globalData_0058aa20 (*(uint32_t *)(g_mem + 0x0058AA20u))
-#define _globalData_005bda2c (*(uint32_t *)(g_mem + 0x005BDA2Cu))
-#define _globalData_005bda30 (*(uint32_t *)(g_mem + 0x005BDA30u))
-#define _globalData_005bda38 (*(int32_t *)(g_mem + 0x005BDA38u))
-#define _globalData_005bda3c (*(uint32_t *)(g_mem + 0x005BDA3Cu))
-#define _globalData_005bda40 (*(uint32_t *)(g_mem + 0x005BDA40u))
-#define _globalData_005bda44 (*(uint32_t *)(g_mem + 0x005BDA44u))
-#define _globalData_005bda48 (*(uint32_t *)(g_mem + 0x005BDA48u))
-#define _globalData_005bda4c (*(uint32_t *)(g_mem + 0x005BDA4Cu))
-#define _globalData_005bda50 (*(uint32_t *)(g_mem + 0x005BDA50u))
-#define _globalData_005bda54 (*(uint32_t *)(g_mem + 0x005BDA54u))
 #define _globalData_005bda74 (*(uint32_t *)(g_mem + 0x005BDA74u))
 #define _globalData_005bda78 (*(uint32_t *)(g_mem + 0x005BDA78u))
 #define _globalData_005bda90 (*(int32_t *)(g_mem + 0x005BDA90u))
@@ -296,7 +265,6 @@ extern uint8_t *g_mem;
 #define _globalData_005c8df4 (*(uint32_t *)(g_mem + 0x005C8DF4u))
 #define _globalData_005c8df8 (*(uint32_t *)(g_mem + 0x005C8DF8u))
 #define _globalData_005c8e34 (*(uint32_t *)(g_mem + 0x005C8E34u))
-#define _globalData_005c8e60 (*(uint32_t *)(g_mem + 0x005C8E60u))
 #define _globalData_005ca108 (*(int32_t *)(g_mem + 0x005CA108u))
 #define _globalData_005ca128 (*(int32_t *)(g_mem + 0x005CA128u))
 #define _globalData_005ca138 (*(uint32_t *)(g_mem + 0x005CA138u))
@@ -348,8 +316,6 @@ extern uint8_t *g_mem;
 #define _globalData_00943b78 (*(uint32_t *)(g_mem + 0x00943B78u))
 #define _globalData_00943b7c (*(uint32_t *)(g_mem + 0x00943B7Cu))
 #define _globalData_00943b80 (*(uint32_t *)(g_mem + 0x00943B80u))
-#define _globalData_00943b90 (*(int32_t *)(g_mem + 0x00943B90u))
-#define _globalData_00943e3c (*(uint32_t *)(g_mem + 0x00943E3Cu))
 #define _globalData_00a43e5c (*(int32_t *)(g_mem + 0x00A43E5Cu))
 #define _globalData_00a43e60 (*(int32_t *)(g_mem + 0x00A43E60u))
 #define _globalData_00a43e64 (*(int32_t *)(g_mem + 0x00A43E64u))
@@ -361,8 +327,6 @@ extern uint8_t *g_mem;
 #define _globalData_00a43ea8 (*(uint32_t *)(g_mem + 0x00A43EA8u))
 #define _globalData_00a43eb4 (*(uint32_t *)(g_mem + 0x00A43EB4u))
 #define _globalData_00a43eb8 (*(uint32_t *)(g_mem + 0x00A43EB8u))
-#define _globalData_00a43ec4 (*(int32_t *)(g_mem + 0x00A43EC4u))
-#define _globalData_00a43ecc (*(int32_t *)(g_mem + 0x00A43ECCu))
 #define _globalData_00a442b8 (*(int32_t *)(g_mem + 0x00A442B8u))
 #define _globalData_00a442bc (*(int32_t *)(g_mem + 0x00A442BCu))
 #define _globalData_00a442d0 (*(uint32_t *)(g_mem + 0x00A442D0u))
@@ -403,8 +367,6 @@ extern uint8_t *g_mem;
 #define _globalData_00a4ee98 (*(uint32_t *)(g_mem + 0x00A4EE98u))
 #define _globalData_00a538dc (*(int32_t *)(g_mem + 0x00A538DCu))
 #define _globalData_00a538e0 (*(int32_t *)(g_mem + 0x00A538E0u))
-#define _globalData_00a54684 (*(int32_t *)(g_mem + 0x00A54684u))
-#define _globalData_00a54688 (*(int32_t *)(g_mem + 0x00A54688u))
 #define _globalData_00a5e404 (*(uint32_t *)(g_mem + 0x00A5E404u))
 #define _globalData_00a5e410 (*(uint32_t *)(g_mem + 0x00A5E410u))
 #define _globalData_00a5e418 (*(uint32_t *)(g_mem + 0x00A5E418u))
@@ -428,14 +390,7 @@ extern uint8_t *g_mem;
 #define _globalData_00a758cc (*(uint32_t *)(g_mem + 0x00A758CCu))
 #define _globalData_00a758d0 (*(uint32_t *)(g_mem + 0x00A758D0u))
 #define _globalData_00a758d4 (*(uint32_t *)(g_mem + 0x00A758D4u))
-#define _globalData_00a76be0 (*(uint32_t *)(g_mem + 0x00A76BE0u))
-#define _globalData_00a76be4 (*(uint32_t *)(g_mem + 0x00A76BE4u))
-#define _globalData_00a76be8 (*(uint32_t *)(g_mem + 0x00A76BE8u))
-#define _globalData_00a76bec (*(uint32_t *)(g_mem + 0x00A76BECu))
-#define _globalData_00a76bf0 (*(uint32_t *)(g_mem + 0x00A76BF0u))
-#define _globalData_00a76bf4 (*(uint32_t *)(g_mem + 0x00A76BF4u))
 #define _globalData_00a76c08 (*(uint32_t *)(g_mem + 0x00A76C08u))
-#define _globalData_00a76c10 (*(uint32_t *)(g_mem + 0x00A76C10u))
 #define _globalData_00a76c20 (*(int32_t *)(g_mem + 0x00A76C20u))
 #define _globalData_00a76c28 (*(uint32_t *)(g_mem + 0x00A76C28u))
 #define _globalData_00a76c2c (*(uint32_t *)(g_mem + 0x00A76C2Cu))
@@ -453,8 +408,7 @@ extern uint8_t *g_mem;
 #define _globalData_00a774a4 (*(uint32_t *)(g_mem + 0x00A774A4u))
 #define _globalData_00a774a8 (*(uint32_t *)(g_mem + 0x00A774A8u))
 #define _globalData_00a774b8 (*(int32_t *)(g_mem + 0x00A774B8u))
-#define _globalData_00a7a4f4 (*(uint32_t *)(g_mem + 0x00A7A4F4u))
-#define _globalData_00a7a4f6 (*(uint16_t *)(g_mem + 0x00A7A4F6u))
+#define _globalData_00a7a4f6 (*(uint32_t *)(g_mem + 0x00A7A4F6u))
 #define _globalData_00a7a610 (*(uint32_t *)(g_mem + 0x00A7A610u))
 #define _globalData_00a7a614 (*(uint32_t *)(g_mem + 0x00A7A614u))
 #define _globalData_00a7b260 (*(uint32_t *)(g_mem + 0x00A7B260u))
@@ -559,11 +513,6 @@ extern uint8_t *g_mem;
 #define _globalData_00ba1fd0 (*(uint32_t *)(g_mem + 0x00BA1FD0u))
 #define _globalData_00ba1fd4 (*(uint32_t *)(g_mem + 0x00BA1FD4u))
 #define _globalData_00ba1fd8 (*(uint32_t *)(g_mem + 0x00BA1FD8u))
-#define _globalData_00ba2000 (*(uint32_t *)(g_mem + 0x00BA2000u))
-#define _globalData_00ba2004 (*(uint32_t *)(g_mem + 0x00BA2004u))
-#define _globalData_00ba2008 (*(uint32_t *)(g_mem + 0x00BA2008u))
-#define _globalData_00ba200c (*(uint32_t *)(g_mem + 0x00BA200Cu))
-#define _globalData_00ba2010 (*(uint32_t *)(g_mem + 0x00BA2010u))
 #define _globalData_00ba2040 (*(uint32_t *)(g_mem + 0x00BA2040u))
 #define _globalData_00bc2200 (*(uint32_t *)(g_mem + 0x00BC2200u))
 #define _globalData_00bc22b0 (*(uint32_t *)(g_mem + 0x00BC22B0u))
@@ -616,15 +565,13 @@ extern uint8_t *g_mem;
 #define _globalData_00c311b4 (*(uint32_t *)(g_mem + 0x00C311B4u))
 #define _globalData_00c311b8 (*(uint32_t *)(g_mem + 0x00C311B8u))
 #define _globalData_00c32544 (*(uint32_t *)(g_mem + 0x00C32544u))
-#define globalData_00000007 (*(uint32_t *)(g_mem + 0x00000007u))
 #define globalData_0053337c (*(uint8_t *)(g_mem + 0x0053337Cu))
-#define globalData_00534038 (*(uint32_t *)(g_mem + 0x00534038u))
 #define globalData_00534070 (*(uint32_t *)(g_mem + 0x00534070u))
 #define globalData_005340b0 (*(uint32_t *)(g_mem + 0x005340B0u))
 #define globalData_00534308 (*(uint32_t *)(g_mem + 0x00534308u))
-#define globalData_00534364 (*(uint16_t *)(g_mem + 0x00534364u))
+#define globalData_00534364 (*(uint32_t *)(g_mem + 0x00534364u))
 #define globalData_00534608 (*(uint32_t *)(g_mem + 0x00534608u))
-#define globalData_00534680 (*(uint8_t *)(g_mem + 0x00534680u))
+#define globalData_00534680 (*(uint32_t *)(g_mem + 0x00534680u))
 #define globalData_00534868 (*(uint32_t *)(g_mem + 0x00534868u))
 #define globalData_00534878 (*(uint32_t *)(g_mem + 0x00534878u))
 #define globalData_005348b0 (*(uint32_t *)(g_mem + 0x005348B0u))
@@ -633,7 +580,8 @@ extern uint8_t *g_mem;
 #define globalData_005348f0 (*(uint32_t *)(g_mem + 0x005348F0u))
 #define globalData_00534910 (*(uint32_t *)(g_mem + 0x00534910u))
 #define globalData_005349b0 (*(uint32_t *)(g_mem + 0x005349B0u))
-#define globalData_005349c0 (*(uint32_t *)(g_mem + 0x005349C0u))
+#define g_iid_i_direct_input_device2_a (*(uint32_t *)(g_mem + 0x005349C0u))
+#define globalData_005349c0 g_iid_i_direct_input_device2_a
 #define globalData_005349d0 (*(uint32_t *)(g_mem + 0x005349D0u))
 #define globalData_005349e0 (*(uint32_t *)(g_mem + 0x005349E0u))
 #define globalData_005349f0 (*(uint32_t *)(g_mem + 0x005349F0u))
@@ -644,8 +592,8 @@ extern uint8_t *g_mem;
 #define globalData_00534a40 (*(uint32_t *)(g_mem + 0x00534A40u))
 #define globalData_00534a50 (*(uint32_t *)(g_mem + 0x00534A50u))
 #define globalData_00534a60 (*(uint32_t *)(g_mem + 0x00534A60u))
-#define globalData_00534a70 (*(uint32_t *)(g_mem + 0x00534A70u))
-#define globalData_00534c38 (*(uint32_t *)(g_mem + 0x00534C38u))
+#define g_df_di_joystick (*(uint32_t *)(g_mem + 0x00534C38u))
+#define globalData_00534c38 g_df_di_joystick
 #define globalData_00534ca0 (*(uint32_t *)(g_mem + 0x00534CA0u))
 #define globalData_00536000 (*(uint32_t *)(g_mem + 0x00536000u))
 #define globalData_00536004 (*(uint32_t *)(g_mem + 0x00536004u))
@@ -655,10 +603,12 @@ extern uint8_t *g_mem;
 #define globalData_00536020 (*(uint32_t *)(g_mem + 0x00536020u))
 #define globalData_00536024 (*(uint32_t *)(g_mem + 0x00536024u))
 #define globalData_00536028 (*(uint32_t *)(g_mem + 0x00536028u))
-#define globalData_00536148 (*(int32_t *)(g_mem + 0x00536148u))
+#define g_task_handler_changes (*(int32_t *)(g_mem + 0x00536148u))
+#define globalData_00536148 g_task_handler_changes
 #define globalData_00536274 (*(uint32_t *)(g_mem + 0x00536274u))
 #define globalData_00536298 (*(uint32_t *)(g_mem + 0x00536298u))
-#define globalData_00536408 (*(uint32_t *)(g_mem + 0x00536408u))
+#define g_cd_root (*(uint32_t *)(g_mem + 0x00536408u))
+#define globalData_00536408 g_cd_root
 #define globalData_00536410 (*(uint32_t *)(g_mem + 0x00536410u))
 #define globalData_00536554 (*(uint32_t *)(g_mem + 0x00536554u))
 #define globalData_00536578 (*(uint32_t *)(g_mem + 0x00536578u))
@@ -667,21 +617,30 @@ extern uint8_t *g_mem;
 #define globalData_00536994 (*(uint32_t *)(g_mem + 0x00536994u))
 #define globalData_005369b8 (*(uint32_t *)(g_mem + 0x005369B8u))
 #define globalData_00537b74 (*(uint32_t *)(g_mem + 0x00537B74u))
-#define globalData_00537b90 (*(uint8_t *)(g_mem + 0x00537B90u))
+#define g_language_alias_set (*(uint32_t *)(g_mem + 0x00537B90u))
+#define globalData_00537b90 g_language_alias_set
 #define globalData_00538354 (*(uint32_t *)(g_mem + 0x00538354u))
 #define globalData_00538378 (*(uint32_t *)(g_mem + 0x00538378u))
 #define globalData_005383cc (*(uint32_t *)(g_mem + 0x005383CCu))
 #define globalData_005383d0 (*(uint32_t *)(g_mem + 0x005383D0u))
 #define globalData_005383d4 (*(uint32_t *)(g_mem + 0x005383D4u))
-#define globalData_005383d8 (*(uint16_t *)(g_mem + 0x005383D8u))
-#define globalData_005383da (*(uint16_t *)(g_mem + 0x005383DAu))
-#define globalData_005384c0 (*(uint16_t *)(g_mem + 0x005384C0u))
-#define globalData_005384c2 (*(uint16_t *)(g_mem + 0x005384C2u))
-#define globalData_00538518 (*(uint8_t *)(g_mem + 0x00538518u))
-#define globalData_00538519 (*(uint8_t *)(g_mem + 0x00538519u))
-#define globalData_0053851a (*(uint8_t *)(g_mem + 0x0053851Au))
-#define globalData_0053851c (*(int32_t *)(g_mem + 0x0053851Cu))
-#define globalData_005385b0 (*(uint16_t *)(g_mem + 0x005385B0u))
+#define g_human_ai_config_type (*(uint32_t *)(g_mem + 0x005383D8u))
+#define globalData_005383d8 g_human_ai_config_type
+#define g_human_ai_config_item_type (*(uint32_t *)(g_mem + 0x005383DAu))
+#define globalData_005383da g_human_ai_config_item_type
+#define g_weapon_config_container_type (*(uint32_t *)(g_mem + 0x005384C0u))
+#define globalData_005384c0 g_weapon_config_container_type
+#define g_weapon_config_type (*(uint32_t *)(g_mem + 0x005384C2u))
+#define globalData_005384c2 g_weapon_config_type
+#define g_material_size_event (*(uint32_t *)(g_mem + 0x00538518u))
+#define globalData_00538518 g_material_size_event
+#define g_material_parse_event (*(uint32_t *)(g_mem + 0x00538519u))
+#define globalData_00538519 g_material_parse_event
+#define g_material_impact_event (*(uint32_t *)(g_mem + 0x0053851Au))
+#define globalData_0053851a g_material_impact_event
+#define g_material_active (*(int32_t *)(g_mem + 0x0053851Cu))
+#define globalData_0053851c g_material_active
+#define globalData_005385b0 (*(uint32_t *)(g_mem + 0x005385B0u))
 #define globalData_00538710 (*(uint32_t *)(g_mem + 0x00538710u))
 #define globalData_00538870 (*(uint32_t *)(g_mem + 0x00538870u))
 #define globalData_005389f8 (*(uint32_t *)(g_mem + 0x005389F8u))
@@ -689,55 +648,73 @@ extern uint8_t *g_mem;
 #define globalData_00538c14 (*(uint8_t *)(g_mem + 0x00538C14u))
 #define globalData_00538c18 (*(uint8_t *)(g_mem + 0x00538C18u))
 #define globalData_00538c48 (*(uint8_t *)(g_mem + 0x00538C48u))
-#define globalData_005391ac (*(uint32_t *)(g_mem + 0x005391ACu))
-#define globalData_005391b0 (*(uint32_t *)(g_mem + 0x005391B0u))
-#define globalData_005391b4 (*(int32_t *)(g_mem + 0x005391B4u))
-#define globalData_00539540 (*(uint8_t *)(g_mem + 0x00539540u))
-#define globalData_00539541 (*(uint8_t *)(g_mem + 0x00539541u))
-#define globalData_00539542 (*(uint8_t *)(g_mem + 0x00539542u))
-#define globalData_00539543 (*(uint8_t *)(g_mem + 0x00539543u))
-#define globalData_00539544 (*(uint8_t *)(g_mem + 0x00539544u))
-#define globalData_00539545 (*(uint8_t *)(g_mem + 0x00539545u))
-#define globalData_00539546 (*(uint8_t *)(g_mem + 0x00539546u))
-#define globalData_00539547 (*(uint8_t *)(g_mem + 0x00539547u))
-#define globalData_00539548 (*(uint8_t *)(g_mem + 0x00539548u))
-#define globalData_00539549 (*(uint8_t *)(g_mem + 0x00539549u))
-#define globalData_0053954a (*(uint8_t *)(g_mem + 0x0053954Au))
-#define globalData_0053954b (*(uint8_t *)(g_mem + 0x0053954Bu))
-#define globalData_0053954c (*(uint8_t *)(g_mem + 0x0053954Cu))
-#define globalData_0053954d (*(uint8_t *)(g_mem + 0x0053954Du))
-#define globalData_0053954e (*(uint8_t *)(g_mem + 0x0053954Eu))
+#define g_weapon_size_event (*(uint32_t *)(g_mem + 0x005391ACu))
+#define globalData_005391ac g_weapon_size_event
+#define g_weapon_init_event2 (*(uint32_t *)(g_mem + 0x005391B0u))
+#define globalData_005391b0 g_weapon_init_event2
+#define g_weapon_max_id (*(int32_t *)(g_mem + 0x005391B4u))
+#define globalData_005391b4 g_weapon_max_id
+#define globalData_00539540 (*(uint32_t *)(g_mem + 0x00539540u))
+#define globalData_00539541 (*(uint32_t *)(g_mem + 0x00539541u))
+#define globalData_00539542 (*(uint32_t *)(g_mem + 0x00539542u))
+#define globalData_00539543 (*(uint32_t *)(g_mem + 0x00539543u))
+#define globalData_00539544 (*(uint32_t *)(g_mem + 0x00539544u))
+#define globalData_00539545 (*(uint32_t *)(g_mem + 0x00539545u))
+#define globalData_00539546 (*(uint32_t *)(g_mem + 0x00539546u))
+#define globalData_00539547 (*(uint32_t *)(g_mem + 0x00539547u))
+#define globalData_00539548 (*(uint32_t *)(g_mem + 0x00539548u))
+#define globalData_00539549 (*(uint32_t *)(g_mem + 0x00539549u))
+#define globalData_0053954a (*(uint32_t *)(g_mem + 0x0053954Au))
+#define globalData_0053954b (*(uint32_t *)(g_mem + 0x0053954Bu))
+#define globalData_0053954c (*(uint32_t *)(g_mem + 0x0053954Cu))
+#define globalData_0053954d (*(uint32_t *)(g_mem + 0x0053954Du))
+#define globalData_0053954e (*(uint32_t *)(g_mem + 0x0053954Eu))
 #define globalData_00539550 (*(uint32_t *)(g_mem + 0x00539550u))
 #define globalData_00539558 (*(uint32_t *)(g_mem + 0x00539558u))
-#define globalData_00539560 (*(int32_t *)(g_mem + 0x00539560u))
+#define g_mission (*(int32_t *)(g_mem + 0x00539560u))
+#define globalData_00539560 g_mission
 #define globalData_00539680 (*(uint32_t *)(g_mem + 0x00539680u))
-#define globalData_00539824 (*(uint16_t *)(g_mem + 0x00539824u))
-#define globalData_00539828 (*(int32_t *)(g_mem + 0x00539828u))
+#define g_menu_manager_type (*(uint32_t *)(g_mem + 0x00539824u))
+#define globalData_00539824 g_menu_manager_type
+#define g_menu_keep_screen (*(int32_t *)(g_mem + 0x00539828u))
+#define globalData_00539828 g_menu_keep_screen
 #define globalData_00539a3c (*(uint32_t *)(g_mem + 0x00539A3Cu))
 #define globalData_00539a44 (*(uint32_t *)(g_mem + 0x00539A44u))
 #define globalData_00539a48 (*(uint32_t *)(g_mem + 0x00539A48u))
-#define globalData_00539adc (*(uint16_t *)(g_mem + 0x00539ADCu))
-#define globalData_00539af0 (*(uint16_t *)(g_mem + 0x00539AF0u))
+#define g_menu_loader_type (*(uint32_t *)(g_mem + 0x00539ADCu))
+#define globalData_00539adc g_menu_loader_type
+#define globalData_00539af0 (*(uint32_t *)(g_mem + 0x00539AF0u))
 #define globalData_00539be8 (*(uint32_t *)(g_mem + 0x00539BE8u))
-#define globalData_00539c28 (*(uint16_t *)(g_mem + 0x00539C28u))
-#define globalData_00539c40 (*(uint16_t *)(g_mem + 0x00539C40u))
+#define g_dialog_window_type (*(uint32_t *)(g_mem + 0x00539C28u))
+#define globalData_00539c28 g_dialog_window_type
+#define globalData_00539c40 (*(uint32_t *)(g_mem + 0x00539C40u))
 #define globalData_00539c48 (*(uint32_t *)(g_mem + 0x00539C48u))
-#define globalData_0053b580 (*(uint16_t *)(g_mem + 0x0053B580u))
-#define globalData_0053b58c (*(uint16_t *)(g_mem + 0x0053B58Cu))
-#define globalData_0053b59c (*(uint16_t *)(g_mem + 0x0053B59Cu))
-#define globalData_0053b5f4 (*(uint16_t *)(g_mem + 0x0053B5F4u))
+#define g_text_box_type (*(uint32_t *)(g_mem + 0x0053B580u))
+#define globalData_0053b580 g_text_box_type
+#define g_picture_box_type (*(uint32_t *)(g_mem + 0x0053B58Cu))
+#define globalData_0053b58c g_picture_box_type
+#define g_scroll_list_box_type (*(uint32_t *)(g_mem + 0x0053B59Cu))
+#define globalData_0053b59c g_scroll_list_box_type
+#define g_ascii_box_type (*(uint32_t *)(g_mem + 0x0053B5F4u))
+#define globalData_0053b5f4 g_ascii_box_type
 #define globalData_0053b604 (*(uint32_t *)(g_mem + 0x0053B604u))
-#define globalData_0053b640 (*(uint16_t *)(g_mem + 0x0053B640u))
-#define globalData_0053b674 (*(uint16_t *)(g_mem + 0x0053B674u))
+#define g_input_box_type (*(uint32_t *)(g_mem + 0x0053B640u))
+#define globalData_0053b640 g_input_box_type
+#define g_toggle_box_type (*(uint32_t *)(g_mem + 0x0053B674u))
+#define globalData_0053b674 g_toggle_box_type
 #define globalData_0053b684 (*(uint32_t *)(g_mem + 0x0053B684u))
-#define globalData_0053b694 (*(uint16_t *)(g_mem + 0x0053B694u))
+#define g_list_box_type (*(uint32_t *)(g_mem + 0x0053B694u))
+#define globalData_0053b694 g_list_box_type
 #define globalData_0053b6b8 (*(uint32_t *)(g_mem + 0x0053B6B8u))
-#define globalData_0053b6bc (*(uint16_t *)(g_mem + 0x0053B6BCu))
-#define globalData_0053b700 (*(uint16_t *)(g_mem + 0x0053B700u))
+#define g_slide_bar_type (*(uint32_t *)(g_mem + 0x0053B6BCu))
+#define globalData_0053b6bc g_slide_bar_type
+#define g_menu_text_cond_type (*(uint32_t *)(g_mem + 0x0053B700u))
+#define globalData_0053b700 g_menu_text_cond_type
 #define globalData_0053b708 (*(uint8_t *)(g_mem + 0x0053B708u))
 #define globalData_0053b70c (*(uint8_t *)(g_mem + 0x0053B70Cu))
 #define globalData_0053b710 (*(uint8_t *)(g_mem + 0x0053B710u))
-#define globalData_0053b770 (*(uint16_t *)(g_mem + 0x0053B770u))
+#define g_menu_text_type (*(uint32_t *)(g_mem + 0x0053B770u))
+#define globalData_0053b770 g_menu_text_type
 #define globalData_0053b778 (*(uint8_t *)(g_mem + 0x0053B778u))
 #define globalData_0053b77c (*(uint8_t *)(g_mem + 0x0053B77Cu))
 #define globalData_0053b780 (*(uint8_t *)(g_mem + 0x0053B780u))
@@ -746,70 +723,103 @@ extern uint8_t *g_mem;
 #define globalData_0053b798 (*(uint32_t *)(g_mem + 0x0053B798u))
 #define globalData_0053b7a8 (*(uint32_t *)(g_mem + 0x0053B7A8u))
 #define globalData_0053b7ac (*(uint32_t *)(g_mem + 0x0053B7ACu))
-#define globalData_0053b7f0 (*(uint16_t *)(g_mem + 0x0053B7F0u))
-#define globalData_0053b800 (*(uint16_t *)(g_mem + 0x0053B800u))
-#define globalData_0053b838 (*(uint16_t *)(g_mem + 0x0053B838u))
-#define globalData_0053b854 (*(uint16_t *)(g_mem + 0x0053B854u))
-#define globalData_0053b874 (*(uint16_t *)(g_mem + 0x0053B874u))
-#define globalData_0053b90c (*(uint16_t *)(g_mem + 0x0053B90Cu))
-#define globalData_0053b910 (*(int32_t *)(g_mem + 0x0053B910u))
-#define globalData_0053b914 (*(int32_t *)(g_mem + 0x0053B914u))
-#define globalData_0053b918 (*(int32_t *)(g_mem + 0x0053B918u))
-#define globalData_0053b91c (*(int32_t *)(g_mem + 0x0053B91Cu))
-#define globalData_0053b920 (*(uint8_t *)(g_mem + 0x0053B920u))
-#define globalData_0053b921 (*(uint8_t *)(g_mem + 0x0053B921u))
-#define globalData_0053ba50 (*(uint16_t *)(g_mem + 0x0053BA50u))
-#define globalData_0053babc (*(uint16_t *)(g_mem + 0x0053BABCu))
+#define g_menu_button_type (*(uint32_t *)(g_mem + 0x0053B7F0u))
+#define globalData_0053b7f0 g_menu_button_type
+#define g_menu_screen_type (*(uint32_t *)(g_mem + 0x0053B800u))
+#define globalData_0053b800 g_menu_screen_type
+#define g_menu_frame_type (*(uint32_t *)(g_mem + 0x0053B838u))
+#define globalData_0053b838 g_menu_frame_type
+#define g_model_view_box_type (*(uint32_t *)(g_mem + 0x0053B854u))
+#define globalData_0053b854 g_model_view_box_type
+#define g_controls_menu_type (*(uint32_t *)(g_mem + 0x0053B874u))
+#define globalData_0053b874 g_controls_menu_type
+#define g_menu_window_type (*(uint32_t *)(g_mem + 0x0053B90Cu))
+#define globalData_0053b90c g_menu_window_type
+#define g_menu_window_arrange_event (*(int32_t *)(g_mem + 0x0053B910u))
+#define globalData_0053b910 g_menu_window_arrange_event
+#define g_menu_window_load_event (*(int32_t *)(g_mem + 0x0053B914u))
+#define globalData_0053b914 g_menu_window_load_event
+#define g_menu_window_save_event (*(int32_t *)(g_mem + 0x0053B918u))
+#define globalData_0053b918 g_menu_window_save_event
+#define g_menu_window_update_text_event (*(int32_t *)(g_mem + 0x0053B91Cu))
+#define globalData_0053b91c g_menu_window_update_text_event
+#define g_place_event (*(uint32_t *)(g_mem + 0x0053B920u))
+#define globalData_0053b920 g_place_event
+#define g_size_event (*(uint32_t *)(g_mem + 0x0053B921u))
+#define globalData_0053b921 g_size_event
+#define g_car_ai_type (*(uint32_t *)(g_mem + 0x0053BA50u))
+#define globalData_0053ba50 g_car_ai_type
+#define g_car_door_type (*(uint32_t *)(g_mem + 0x0053BABCu))
+#define globalData_0053babc g_car_door_type
 #define globalData_0053babc_2 (*(uint32_t *)(g_mem + 0x0053BABEu))
-#define globalData_0053bb18 (*(uint16_t *)(g_mem + 0x0053BB18u))
+#define g_heli_door_type (*(uint32_t *)(g_mem + 0x0053BB18u))
+#define globalData_0053bb18 g_heli_door_type
 #define globalData_0053bb18_2 (*(uint32_t *)(g_mem + 0x0053BB1Au))
-#define globalData_0053bb3c (*(uint16_t *)(g_mem + 0x0053BB3Cu))
+#define g_rocket_pod_type (*(uint32_t *)(g_mem + 0x0053BB3Cu))
+#define globalData_0053bb3c g_rocket_pod_type
 #define globalData_0053bb3c_2 (*(uint32_t *)(g_mem + 0x0053BB3Eu))
-#define globalData_0053bb6c (*(uint16_t *)(g_mem + 0x0053BB6Cu))
+#define g_hit_zone_type (*(uint32_t *)(g_mem + 0x0053BB6Cu))
+#define globalData_0053bb6c g_hit_zone_type
 #define globalData_0053bb6c_2 (*(uint32_t *)(g_mem + 0x0053BB6Eu))
-#define globalData_0053bb8c (*(uint16_t *)(g_mem + 0x0053BB8Cu))
+#define g_missile_type (*(uint32_t *)(g_mem + 0x0053BB8Cu))
+#define globalData_0053bb8c g_missile_type
 #define globalData_0053bb8c_2 (*(uint32_t *)(g_mem + 0x0053BB8Eu))
 #define globalData_0053bcd8 (*(uint32_t *)(g_mem + 0x0053BCD8u))
 #define globalData_0053bcdc (*(uint32_t *)(g_mem + 0x0053BCDCu))
-#define globalData_0053bce0 (*(uint8_t *)(g_mem + 0x0053BCE0u))
-#define globalData_0053bda8 (*(uint16_t *)(g_mem + 0x0053BDA8u))
+#define globalData_0053bce0 (*(uint32_t *)(g_mem + 0x0053BCE0u))
+#define g_car_type (*(uint32_t *)(g_mem + 0x0053BDA8u))
+#define globalData_0053bda8 g_car_type
 #define globalData_0053bda8_2 (*(uint32_t *)(g_mem + 0x0053BDAAu))
-#define globalData_0053be58 (*(uint16_t *)(g_mem + 0x0053BE58u))
+#define globalData_0053be58 (*(uint32_t *)(g_mem + 0x0053BE58u))
 #define globalData_0053be58_2 (*(uint32_t *)(g_mem + 0x0053BE5Au))
-#define globalData_0053bee8 (*(uint16_t *)(g_mem + 0x0053BEE8u))
+#define globalData_0053bee8 (*(uint32_t *)(g_mem + 0x0053BEE8u))
 #define globalData_0053bee8_2 (*(uint32_t *)(g_mem + 0x0053BEEAu))
 #define globalData_0053bfa4 (*(uint32_t *)(g_mem + 0x0053BFA4u))
 #define globalData_0053bfcc (*(uint32_t *)(g_mem + 0x0053BFCCu))
-#define globalData_0053c1dc (*(uint16_t *)(g_mem + 0x0053C1DCu))
-#define globalData_0053c2d0 (*(uint16_t *)(g_mem + 0x0053C2D0u))
-#define globalData_0053c2e0 (*(uint16_t *)(g_mem + 0x0053C2E0u))
-#define globalData_0053c2fc (*(uint16_t *)(g_mem + 0x0053C2FCu))
-#define globalData_0053c31c (*(uint16_t *)(g_mem + 0x0053C31Cu))
-#define globalData_0053c46c (*(uint16_t *)(g_mem + 0x0053C46Cu))
+#define globalData_0053c1dc (*(uint32_t *)(g_mem + 0x0053C1DCu))
+#define g_mine_field_type (*(uint32_t *)(g_mem + 0x0053C2D0u))
+#define globalData_0053c2d0 g_mine_field_type
+#define g_radio_type (*(uint32_t *)(g_mem + 0x0053C2E0u))
+#define globalData_0053c2e0 g_radio_type
+#define g_generator_type (*(uint32_t *)(g_mem + 0x0053C2FCu))
+#define globalData_0053c2fc g_generator_type
+#define g_simpoint_obj_generator_type (*(uint32_t *)(g_mem + 0x0053C31Cu))
+#define globalData_0053c31c g_simpoint_obj_generator_type
+#define g_generic_physics_magic_obj_type (*(uint32_t *)(g_mem + 0x0053C46Cu))
+#define globalData_0053c46c g_generic_physics_magic_obj_type
 #define globalData_0053c46c_2 (*(uint32_t *)(g_mem + 0x0053C46Eu))
-#define globalData_0053c4a8 (*(uint16_t *)(g_mem + 0x0053C4A8u))
+#define g_generic_physics_obj_type (*(uint32_t *)(g_mem + 0x0053C4A8u))
+#define globalData_0053c4a8 g_generic_physics_obj_type
 #define globalData_0053c4a8_2 (*(uint32_t *)(g_mem + 0x0053C4AAu))
 #define globalData_0053c4dc (*(uint32_t *)(g_mem + 0x0053C4DCu))
 #define globalData_0053c634 (*(uint32_t *)(g_mem + 0x0053C634u))
 #define globalData_0053c638 (*(uint32_t *)(g_mem + 0x0053C638u))
-#define globalData_0053c63c (*(uint8_t *)(g_mem + 0x0053C63Cu))
+#define globalData_0053c63c (*(uint32_t *)(g_mem + 0x0053C63Cu))
 #define globalData_0053c640 (*(uint32_t *)(g_mem + 0x0053C640u))
 #define globalData_0053c644 (*(uint32_t *)(g_mem + 0x0053C644u))
-#define globalData_0053c648 (*(uint8_t *)(g_mem + 0x0053C648u))
+#define globalData_0053c648 (*(uint32_t *)(g_mem + 0x0053C648u))
 #define globalData_0053c64c (*(uint32_t *)(g_mem + 0x0053C64Cu))
 #define globalData_0053c650 (*(uint32_t *)(g_mem + 0x0053C650u))
-#define globalData_0053c654 (*(uint8_t *)(g_mem + 0x0053C654u))
-#define globalData_0053c680 (*(uint16_t *)(g_mem + 0x0053C680u))
+#define globalData_0053c654 (*(uint32_t *)(g_mem + 0x0053C654u))
+#define g_terminal_type (*(uint32_t *)(g_mem + 0x0053C680u))
+#define globalData_0053c680 g_terminal_type
 #define globalData_0053c770 (*(uint32_t *)(g_mem + 0x0053C770u))
-#define globalData_0053c7dc (*(uint16_t *)(g_mem + 0x0053C7DCu))
-#define globalData_0053c920 (*(uint16_t *)(g_mem + 0x0053C920u))
-#define globalData_0053c922 (*(uint8_t *)(g_mem + 0x0053C922u))
-#define globalData_0053c923 (*(uint8_t *)(g_mem + 0x0053C923u))
-#define globalData_0053c924 (*(uint8_t *)(g_mem + 0x0053C924u))
+#define g_tba_type (*(uint32_t *)(g_mem + 0x0053C7DCu))
+#define globalData_0053c7dc g_tba_type
+#define g_human_ai_type (*(uint32_t *)(g_mem + 0x0053C920u))
+#define globalData_0053c920 g_human_ai_type
+#define g_ai_event_slot (*(uint32_t *)(g_mem + 0x0053C922u))
+#define globalData_0053c922 g_ai_event_slot
+#define g_ai_door_slot (*(uint32_t *)(g_mem + 0x0053C923u))
+#define globalData_0053c923 g_ai_door_slot
+#define g_ai_event3_slot (*(uint32_t *)(g_mem + 0x0053C924u))
+#define globalData_0053c924 g_ai_event3_slot
 #define globalData_0053c94c (*(uint8_t *)(g_mem + 0x0053C94Cu))
 #define globalData_0053caa0 (*(uint32_t *)(g_mem + 0x0053CAA0u))
-#define globalData_0053dfcc (*(uint16_t *)(g_mem + 0x0053DFCCu))
-#define globalData_0053e29c (*(uint16_t *)(g_mem + 0x0053E29Cu))
+#define g_patrol_command_type (*(uint32_t *)(g_mem + 0x0053DFCCu))
+#define globalData_0053dfcc g_patrol_command_type
+#define g_patrol_path_type (*(uint32_t *)(g_mem + 0x0053E29Cu))
+#define globalData_0053e29c g_patrol_path_type
 #define globalData_0053e468 (*(uint32_t *)(g_mem + 0x0053E468u))
 #define globalData_0053e470 (*(uint8_t *)(g_mem + 0x0053E470u))
 #define globalData_0053e4a0 (*(uint32_t *)(g_mem + 0x0053E4A0u))
@@ -828,124 +838,185 @@ extern uint8_t *g_mem;
 #define globalData_0053ef70 (*(uint32_t *)(g_mem + 0x0053EF70u))
 #define globalData_0053f0a0 (*(uint32_t *)(g_mem + 0x0053F0A0u))
 #define globalData_0053f1d0 (*(uint32_t *)(g_mem + 0x0053F1D0u))
-#define globalData_0053f314 (*(uint8_t *)(g_mem + 0x0053F314u))
-#define globalData_0053f315 (*(uint8_t *)(g_mem + 0x0053F315u))
-#define globalData_0053f316 (*(uint8_t *)(g_mem + 0x0053F316u))
-#define globalData_0053f317 (*(uint8_t *)(g_mem + 0x0053F317u))
+#define g_human_event0 (*(uint32_t *)(g_mem + 0x0053F314u))
+#define globalData_0053f314 g_human_event0
+#define g_human_event1 (*(uint32_t *)(g_mem + 0x0053F315u))
+#define globalData_0053f315 g_human_event1
+#define g_human_gunshot_event (*(uint32_t *)(g_mem + 0x0053F316u))
+#define globalData_0053f316 g_human_gunshot_event
+#define g_human_punch_event (*(uint32_t *)(g_mem + 0x0053F317u))
+#define globalData_0053f317 g_human_punch_event
 #define globalData_0053f318 (*(uint8_t *)(g_mem + 0x0053F318u))
 #define globalData_0053f4d0 (*(uint32_t *)(g_mem + 0x0053F4D0u))
-#define globalData_0053f4fc (*(uint16_t *)(g_mem + 0x0053F4FCu))
-#define globalData_0053f4fe (*(uint8_t *)(g_mem + 0x0053F4FEu))
-#define globalData_0053f520 (*(uint16_t *)(g_mem + 0x0053F520u))
-#define globalData_0053f580 (*(uint16_t *)(g_mem + 0x0053F580u))
-#define globalData_0053f582 (*(uint8_t *)(g_mem + 0x0053F582u))
-#define globalData_0053f583 (*(uint8_t *)(g_mem + 0x0053F583u))
-#define globalData_0053f584 (*(uint8_t *)(g_mem + 0x0053F584u))
+#define g_death_zone_type (*(uint32_t *)(g_mem + 0x0053F4FCu))
+#define globalData_0053f4fc g_death_zone_type
+#define g_death_zone_event (*(uint32_t *)(g_mem + 0x0053F4FEu))
+#define globalData_0053f4fe g_death_zone_event
+#define g_startup_type (*(uint32_t *)(g_mem + 0x0053F520u))
+#define globalData_0053f520 g_startup_type
+#define globalData_0053f580 (*(uint32_t *)(g_mem + 0x0053F580u))
+#define g_object_event0 (*(uint32_t *)(g_mem + 0x0053F582u))
+#define globalData_0053f582 g_object_event0
+#define g_object_event1 (*(uint32_t *)(g_mem + 0x0053F583u))
+#define globalData_0053f583 g_object_event1
+#define g_object_event2 (*(uint32_t *)(g_mem + 0x0053F584u))
+#define globalData_0053f584 g_object_event2
 #define globalData_0053f5f4 (*(uint8_t *)(g_mem + 0x0053F5F4u))
 #define globalData_0053f608 (*(uint8_t *)(g_mem + 0x0053F608u))
 #define globalData_0053f60c (*(uint8_t *)(g_mem + 0x0053F60Cu))
 #define globalData_0053f610 (*(uint8_t *)(g_mem + 0x0053F610u))
-#define globalData_0053f6d0 (*(uint16_t *)(g_mem + 0x0053F6D0u))
+#define g_hilight_type (*(uint32_t *)(g_mem + 0x0053F6D0u))
+#define globalData_0053f6d0 g_hilight_type
 #define globalData_0053f6fc (*(uint32_t *)(g_mem + 0x0053F6FCu))
 #define globalData_0053f714 (*(uint32_t *)(g_mem + 0x0053F714u))
 #define globalData_0053f730 (*(uint32_t *)(g_mem + 0x0053F730u))
 #define globalData_0053f750 (*(uint8_t *)(g_mem + 0x0053F750u))
-#define globalData_0053f760 (*(uint8_t *)(g_mem + 0x0053F760u))
+#define g_map_select_event (*(uint32_t *)(g_mem + 0x0053F760u))
+#define globalData_0053f760 g_map_select_event
 #define globalData_0053f7d0 (*(uint8_t *)(g_mem + 0x0053F7D0u))
 #define globalData_0053f7d4 (*(uint8_t *)(g_mem + 0x0053F7D4u))
 #define globalData_0053f7d8 (*(uint8_t *)(g_mem + 0x0053F7D8u))
-#define globalData_0053fd98 (*(int32_t *)(g_mem + 0x0053FD98u))
-#define globalData_0053fd9c (*(int32_t *)(g_mem + 0x0053FD9Cu))
-#define globalData_0053fde0 (*(uint32_t *)(g_mem + 0x0053FDE0u))
+#define g_computer_map_enabled (*(int32_t *)(g_mem + 0x0053FD98u))
+#define globalData_0053fd98 g_computer_map_enabled
+#define g_computer_saved_rain (*(int32_t *)(g_mem + 0x0053FD9Cu))
+#define globalData_0053fd9c g_computer_saved_rain
+#define g_gun_pickup_event (*(uint32_t *)(g_mem + 0x0053FDE0u))
+#define globalData_0053fde0 g_gun_pickup_event
 #define globalData_0053fde4 (*(uint32_t *)(g_mem + 0x0053FDE4u))
-#define globalData_0053fe28 (*(uint32_t *)(g_mem + 0x0053FE28u))
-#define globalData_0053fe68 (*(uint16_t *)(g_mem + 0x0053FE68u))
+#define g_ammo_pickup_event (*(uint32_t *)(g_mem + 0x0053FE28u))
+#define globalData_0053fe28 g_ammo_pickup_event
+#define g_gunx2_type (*(uint32_t *)(g_mem + 0x0053FE68u))
+#define globalData_0053fe68 g_gunx2_type
 #define globalData_0053fe68_2 (*(uint32_t *)(g_mem + 0x0053FE6Au))
-#define globalData_0053fe84 (*(uint16_t *)(g_mem + 0x0053FE84u))
+#define g_knife_stab_type (*(uint32_t *)(g_mem + 0x0053FE84u))
+#define globalData_0053fe84 g_knife_stab_type
 #define globalData_0053fe84_2 (*(uint32_t *)(g_mem + 0x0053FE86u))
-#define globalData_0053fec0 (*(uint16_t *)(g_mem + 0x0053FEC0u))
+#define g_ai_stationary_gun_type (*(uint32_t *)(g_mem + 0x0053FEC0u))
+#define globalData_0053fec0 g_ai_stationary_gun_type
 #define globalData_0053fec0_2 (*(uint32_t *)(g_mem + 0x0053FEC2u))
-#define globalData_005401f8 (*(uint16_t *)(g_mem + 0x005401F8u))
-#define globalData_005401fa (*(uint16_t *)(g_mem + 0x005401FAu))
-#define globalData_005402a8 (*(uint8_t *)(g_mem + 0x005402A8u))
-#define globalData_005402a9 (*(uint8_t *)(g_mem + 0x005402A9u))
-#define globalData_005402aa (*(uint8_t *)(g_mem + 0x005402AAu))
-#define globalData_005402ab (*(uint8_t *)(g_mem + 0x005402ABu))
+#define g_binocular_overlay_type (*(uint32_t *)(g_mem + 0x005401F8u))
+#define globalData_005401f8 g_binocular_overlay_type
+#define g_binocular_holder_type (*(uint32_t *)(g_mem + 0x005401FAu))
+#define globalData_005401fa g_binocular_holder_type
+#define globalData_005402a8 (*(uint32_t *)(g_mem + 0x005402A8u))
+#define globalData_005402a9 (*(uint32_t *)(g_mem + 0x005402A9u))
+#define globalData_005402aa (*(uint32_t *)(g_mem + 0x005402AAu))
+#define globalData_005402ab (*(uint32_t *)(g_mem + 0x005402ABu))
 #define globalData_005402c8 (*(uint32_t *)(g_mem + 0x005402C8u))
 #define globalData_005402cc (*(uint32_t *)(g_mem + 0x005402CCu))
-#define globalData_005402fc (*(uint16_t *)(g_mem + 0x005402FCu))
+#define g_gun_ca_clip_type (*(uint32_t *)(g_mem + 0x005402FCu))
+#define globalData_005402fc g_gun_ca_clip_type
 #define globalData_00540464 (*(uint32_t *)(g_mem + 0x00540464u))
 #define globalData_005404e0 (*(uint32_t *)(g_mem + 0x005404E0u))
 #define globalData_005404e4 (*(uint32_t *)(g_mem + 0x005404E4u))
-#define globalData_005404e8 (*(uint8_t *)(g_mem + 0x005404E8u))
+#define globalData_005404e8 (*(uint32_t *)(g_mem + 0x005404E8u))
 #define globalData_00540628 (*(uint32_t *)(g_mem + 0x00540628u))
 #define globalData_00540664 (*(uint32_t *)(g_mem + 0x00540664u))
-#define globalData_0054066c (*(uint16_t *)(g_mem + 0x0054066Cu))
+#define g_grenade_type (*(uint32_t *)(g_mem + 0x0054066Cu))
+#define globalData_0054066c g_grenade_type
 #define globalData_0054066c_2 (*(uint32_t *)(g_mem + 0x0054066Eu))
-#define globalData_0054074c (*(uint16_t *)(g_mem + 0x0054074Cu))
-#define globalData_00540750 (*(uint16_t *)(g_mem + 0x00540750u))
+#define g_gun_flame_type (*(uint32_t *)(g_mem + 0x0054074Cu))
+#define globalData_0054074c g_gun_flame_type
+#define g_gun_moving_part_type (*(uint32_t *)(g_mem + 0x00540750u))
+#define globalData_00540750 g_gun_moving_part_type
 #define globalData_00540750_2 (*(uint32_t *)(g_mem + 0x00540752u))
-#define globalData_005407b8 (*(uint8_t *)(g_mem + 0x005407B8u))
-#define globalData_005407b9 (*(uint8_t *)(g_mem + 0x005407B9u))
-#define globalData_005407ba (*(uint8_t *)(g_mem + 0x005407BAu))
-#define globalData_005407bb (*(uint8_t *)(g_mem + 0x005407BBu))
-#define globalData_005407bc (*(uint8_t *)(g_mem + 0x005407BCu))
-#define globalData_00540834 (*(int32_t *)(g_mem + 0x00540834u))
-#define globalData_00540838 (*(int32_t *)(g_mem + 0x00540838u))
+#define globalData_005407b8 (*(uint32_t *)(g_mem + 0x005407B8u))
+#define globalData_005407b9 (*(uint32_t *)(g_mem + 0x005407B9u))
+#define globalData_005407ba (*(uint32_t *)(g_mem + 0x005407BAu))
+#define globalData_005407bb (*(uint32_t *)(g_mem + 0x005407BBu))
+#define globalData_005407bc (*(uint32_t *)(g_mem + 0x005407BCu))
+#define g_ricochet_time (*(int32_t *)(g_mem + 0x00540834u))
+#define globalData_00540834 g_ricochet_time
+#define g_impact_sound_time (*(int32_t *)(g_mem + 0x00540838u))
+#define globalData_00540838 g_impact_sound_time
 #define globalData_005408f8 (*(uint32_t *)(g_mem + 0x005408F8u))
-#define globalData_00540904 (*(uint8_t *)(g_mem + 0x00540904u))
-#define globalData_00540914 (*(uint8_t *)(g_mem + 0x00540914u))
-#define globalData_0054097c (*(uint16_t *)(g_mem + 0x0054097Cu))
-#define globalData_00540990 (*(uint16_t *)(g_mem + 0x00540990u))
-#define globalData_00540992 (*(uint8_t *)(g_mem + 0x00540992u))
-#define globalData_00540a8c (*(uint16_t *)(g_mem + 0x00540A8Cu))
-#define globalData_00540b08 (*(uint16_t *)(g_mem + 0x00540B08u))
+#define g_bullet_hole_event (*(uint32_t *)(g_mem + 0x00540904u))
+#define globalData_00540904 g_bullet_hole_event
+#define g_flash_event (*(uint32_t *)(g_mem + 0x00540914u))
+#define globalData_00540914 g_flash_event
+#define g_explode_object_type (*(uint32_t *)(g_mem + 0x0054097Cu))
+#define globalData_0054097c g_explode_object_type
+#define g_human_camera_type (*(uint32_t *)(g_mem + 0x00540990u))
+#define globalData_00540990 g_human_camera_type
+#define g_human_camera_event (*(uint32_t *)(g_mem + 0x00540992u))
+#define globalData_00540992 g_human_camera_event
+#define g_status_message_type (*(uint32_t *)(g_mem + 0x00540A8Cu))
+#define globalData_00540a8c g_status_message_type
+#define g_status_message_screen_type (*(uint32_t *)(g_mem + 0x00540B08u))
+#define globalData_00540b08 g_status_message_screen_type
 #define globalData_00540b5c (*(uint32_t *)(g_mem + 0x00540B5Cu))
 #define globalData_00541078 (*(uint32_t *)(g_mem + 0x00541078u))
-#define globalData_00541094 (*(uint16_t *)(g_mem + 0x00541094u))
-#define globalData_005410d0 (*(uint16_t *)(g_mem + 0x005410D0u))
-#define globalData_0054127c (*(uint8_t *)(g_mem + 0x0054127Cu))
-#define globalData_0054127d (*(uint8_t *)(g_mem + 0x0054127Du))
-#define globalData_0054127e (*(uint8_t *)(g_mem + 0x0054127Eu))
+#define g_guard_generator_type (*(uint32_t *)(g_mem + 0x00541094u))
+#define globalData_00541094 g_guard_generator_type
+#define g_edit_variable_type (*(uint32_t *)(g_mem + 0x005410D0u))
+#define globalData_005410d0 g_edit_variable_type
+#define g_ai_detect_event0 (*(uint32_t *)(g_mem + 0x0054127Cu))
+#define globalData_0054127c g_ai_detect_event0
+#define g_ai_detect_event1 (*(uint32_t *)(g_mem + 0x0054127Du))
+#define globalData_0054127d g_ai_detect_event1
+#define g_ai_detect_event2 (*(uint32_t *)(g_mem + 0x0054127Eu))
+#define globalData_0054127e g_ai_detect_event2
 #define globalData_005412a4 (*(uint8_t *)(g_mem + 0x005412A4u))
 #define globalData_005416cc (*(int32_t *)(g_mem + 0x005416CCu))
 #define globalData_00541730 (*(uint32_t *)(g_mem + 0x00541730u))
 #define globalData_00541ba4 (*(uint32_t *)(g_mem + 0x00541BA4u))
-#define globalData_00541d6c (*(uint32_t *)(g_mem + 0x00541D6Cu))
 #define globalData_005422e0 (*(uint32_t *)(g_mem + 0x005422E0u))
 #define globalData_005422e8 (*(uint32_t *)(g_mem + 0x005422E8u))
-#define globalData_00542310 (*(int32_t *)(g_mem + 0x00542310u))
-#define globalData_00542314 (*(int32_t *)(g_mem + 0x00542314u))
-#define globalData_00542318 (*(int32_t *)(g_mem + 0x00542318u))
-#define globalData_0054231c (*(int32_t *)(g_mem + 0x0054231Cu))
-#define globalData_00542320 (*(int32_t *)(g_mem + 0x00542320u))
-#define globalData_00542328 (*(int32_t *)(g_mem + 0x00542328u))
-#define globalData_0054232c (*(int32_t *)(g_mem + 0x0054232Cu))
-#define globalData_00542330 (*(int32_t *)(g_mem + 0x00542330u))
-#define globalData_00542334 (*(int32_t *)(g_mem + 0x00542334u))
-#define globalData_00542338 (*(int32_t *)(g_mem + 0x00542338u))
-#define globalData_0054233c (*(int32_t *)(g_mem + 0x0054233Cu))
-#define globalData_00542340 (*(int32_t *)(g_mem + 0x00542340u))
+#define g_method_get_gfx_caps (*(int32_t *)(g_mem + 0x00542310u))
+#define globalData_00542310 g_method_get_gfx_caps
+#define g_method_open (*(int32_t *)(g_mem + 0x00542314u))
+#define globalData_00542314 g_method_open
+#define g_method_close (*(int32_t *)(g_mem + 0x00542318u))
+#define globalData_00542318 g_method_close
+#define g_method_set_mode (*(int32_t *)(g_mem + 0x0054231Cu))
+#define globalData_0054231c g_method_set_mode
+#define g_method_unset_mode (*(int32_t *)(g_mem + 0x00542320u))
+#define globalData_00542320 g_method_unset_mode
+#define g_method_v_sync (*(int32_t *)(g_mem + 0x00542328u))
+#define globalData_00542328 g_method_v_sync
+#define g_method_swap_buffers (*(int32_t *)(g_mem + 0x0054232Cu))
+#define globalData_0054232c g_method_swap_buffers
+#define g_method_clear (*(int32_t *)(g_mem + 0x00542330u))
+#define globalData_00542330 g_method_clear
+#define g_method_enum (*(int32_t *)(g_mem + 0x00542334u))
+#define globalData_00542334 g_method_enum
+#define g_prim_blit (*(int32_t *)(g_mem + 0x00542338u))
+#define globalData_00542338 g_prim_blit
+#define g_prim_snapshot (*(int32_t *)(g_mem + 0x0054233Cu))
+#define globalData_0054233c g_prim_snapshot
+#define g_prim_clip_window (*(int32_t *)(g_mem + 0x00542340u))
+#define globalData_00542340 g_prim_clip_window
 #define globalData_005423b0 (*(uint32_t *)(g_mem + 0x005423B0u))
-#define globalData_00543900 (*(uint8_t *)(g_mem + 0x00543900u))
-#define globalData_00543914 (*(int32_t *)(g_mem + 0x00543914u))
-#define globalData_0054391c (*(int32_t *)(g_mem + 0x0054391Cu))
-#define globalData_00543920 (*(uint8_t *)(g_mem + 0x00543920u))
-#define globalData_00543930 (*(uint16_t *)(g_mem + 0x00543930u))
+#define g_sound_stereo (*(uint32_t *)(g_mem + 0x00543900u))
+#define globalData_00543900 g_sound_stereo
+#define g_sound_swap_pan (*(int32_t *)(g_mem + 0x00543914u))
+#define globalData_00543914 g_sound_swap_pan
+#define g_voice_update_rate (*(int32_t *)(g_mem + 0x0054391Cu))
+#define globalData_0054391c g_voice_update_rate
+#define globalData_00543920 (*(uint32_t *)(g_mem + 0x00543920u))
+#define globalData_00543930 (*(uint32_t *)(g_mem + 0x00543930u))
 #define globalData_005439f8 (*(uint32_t *)(g_mem + 0x005439F8u))
-#define globalData_00543a64 (*(int32_t *)(g_mem + 0x00543A64u))
-#define globalData_00543a68 (*(int32_t *)(g_mem + 0x00543A68u))
-#define globalData_00543c58 (*(int32_t *)(g_mem + 0x00543C58u))
-#define globalData_00543c5c (*(uint32_t *)(g_mem + 0x00543C5Cu))
-#define globalData_00543c64 (*(uint16_t *)(g_mem + 0x00543C64u))
+#define g_trans_context_auto_near (*(int32_t *)(g_mem + 0x00543A64u))
+#define globalData_00543a64 g_trans_context_auto_near
+#define g_trans_context_prim (*(int32_t *)(g_mem + 0x00543A68u))
+#define globalData_00543a68 g_trans_context_prim
+#define g_rain_enabled (*(int32_t *)(g_mem + 0x00543C58u))
+#define globalData_00543c58 g_rain_enabled
+#define g_poly_list_type (*(uint32_t *)(g_mem + 0x00543C64u))
+#define globalData_00543c64 g_poly_list_type
 #define globalData_00543cb8 (*(uint8_t *)(g_mem + 0x00543CB8u))
 #define globalData_00543cc4 (*(uint8_t *)(g_mem + 0x00543CC4u))
 #define globalData_00543cd0 (*(uint8_t *)(g_mem + 0x00543CD0u))
-#define globalData_00543d4c (*(uint16_t *)(g_mem + 0x00543D4Cu))
-#define globalData_00543d4e (*(uint16_t *)(g_mem + 0x00543D4Eu))
-#define globalData_00543d50 (*(uint16_t *)(g_mem + 0x00543D50u))
-#define globalData_00543d54 (*(int32_t *)(g_mem + 0x00543D54u))
-#define globalData_00543d58 (*(uint16_t *)(g_mem + 0x00543D58u))
+#define g_line_filter_type (*(uint32_t *)(g_mem + 0x00543D4Cu))
+#define globalData_00543d4c g_line_filter_type
+#define g_wide_screen_filter_type (*(uint32_t *)(g_mem + 0x00543D4Eu))
+#define globalData_00543d4e g_wide_screen_filter_type
+#define g_band_filter_type (*(uint32_t *)(g_mem + 0x00543D50u))
+#define globalData_00543d50 g_band_filter_type
+#define g_band_camera (*(int32_t *)(g_mem + 0x00543D54u))
+#define globalData_00543d54 g_band_camera
+#define g_handi_cam_filter_type (*(uint32_t *)(g_mem + 0x00543D58u))
+#define globalData_00543d58 g_handi_cam_filter_type
 #define globalData_00543e80 (*(uint32_t *)(g_mem + 0x00543E80u))
 #define globalData_00543ea0 (*(uint32_t *)(g_mem + 0x00543EA0u))
 #define globalData_00543f10 (*(uint32_t *)(g_mem + 0x00543F10u))
@@ -961,12 +1032,12 @@ extern uint8_t *g_mem;
 #define globalData_00543fc0 (*(uint32_t *)(g_mem + 0x00543FC0u))
 #define globalData_0054407a (*(uint8_t *)(g_mem + 0x0054407Au))
 #define globalData_0054427c (*(uint32_t *)(g_mem + 0x0054427Cu))
-#define globalData_00544280 (*(uint8_t *)(g_mem + 0x00544280u))
+#define globalData_00544280 (*(uint32_t *)(g_mem + 0x00544280u))
 #define globalData_00544290 (*(uint32_t *)(g_mem + 0x00544290u))
 #define globalData_005443cd (*(uint32_t *)(g_mem + 0x005443CDu))
 #define globalData_005443e0 (*(uint8_t *)(g_mem + 0x005443E0u))
-#define globalData_005443fc (*(uint8_t *)(g_mem + 0x005443FCu))
-#define globalData_005445b0 (*(uint8_t *)(g_mem + 0x005445B0u))
+#define globalData_005443fc (*(uint32_t *)(g_mem + 0x005443FCu))
+#define globalData_005445b0 (*(uint32_t *)(g_mem + 0x005445B0u))
 #define globalData_005445b8 (*(uint32_t *)(g_mem + 0x005445B8u))
 #define globalData_005446c0 (*(uint32_t *)(g_mem + 0x005446C0u))
 #define globalData_005466d4 (*(uint32_t *)(g_mem + 0x005466D4u))
@@ -977,25 +1048,38 @@ extern uint8_t *g_mem;
 #define globalData_00546ad8 (*(uint32_t *)(g_mem + 0x00546AD8u))
 #define globalData_00546af0 (*(uint32_t *)(g_mem + 0x00546AF0u))
 #define globalData_00546db4 (*(uint32_t *)(g_mem + 0x00546DB4u))
-#define globalData_00546f90 (*(int32_t *)(g_mem + 0x00546F90u))
-#define globalData_00546f94 (*(int32_t *)(g_mem + 0x00546F94u))
-#define globalData_00546f98 (*(int32_t *)(g_mem + 0x00546F98u))
-#define globalData_00546f9c (*(int32_t *)(g_mem + 0x00546F9Cu))
-#define globalData_00546fa0 (*(int32_t *)(g_mem + 0x00546FA0u))
-#define globalData_00546fa4 (*(int32_t *)(g_mem + 0x00546FA4u))
-#define globalData_00546fa8 (*(int32_t *)(g_mem + 0x00546FA8u))
-#define globalData_00546fac (*(int32_t *)(g_mem + 0x00546FACu))
-#define globalData_00546fb0 (*(int32_t *)(g_mem + 0x00546FB0u))
-#define globalData_00546fb4 (*(int32_t *)(g_mem + 0x00546FB4u))
-#define globalData_00546fb8 (*(int32_t *)(g_mem + 0x00546FB8u))
-#define globalData_00546fbc (*(int32_t *)(g_mem + 0x00546FBCu))
-#define globalData_005470b4 (*(uint32_t *)(g_mem + 0x005470B4u))
+#define g_set_lod_id (*(int32_t *)(g_mem + 0x00546F90u))
+#define globalData_00546f90 g_set_lod_id
+#define g_get_texture_size_id (*(int32_t *)(g_mem + 0x00546F94u))
+#define globalData_00546f94 g_get_texture_size_id
+#define g_reload_texture_id (*(int32_t *)(g_mem + 0x00546F98u))
+#define globalData_00546f98 g_reload_texture_id
+#define g_refresh_texture_id (*(int32_t *)(g_mem + 0x00546F9Cu))
+#define globalData_00546f9c g_refresh_texture_id
+#define g_begin_texture_list_id (*(int32_t *)(g_mem + 0x00546FA0u))
+#define globalData_00546fa0 g_begin_texture_list_id
+#define g_end_texture_list_id (*(int32_t *)(g_mem + 0x00546FA4u))
+#define globalData_00546fa4 g_end_texture_list_id
+#define g_alloc_texture_id (*(int32_t *)(g_mem + 0x00546FA8u))
+#define globalData_00546fa8 g_alloc_texture_id
+#define g_de_alloc_texture_id (*(int32_t *)(g_mem + 0x00546FACu))
+#define globalData_00546fac g_de_alloc_texture_id
+#define g_download_texture_id (*(int32_t *)(g_mem + 0x00546FB0u))
+#define globalData_00546fb0 g_download_texture_id
+#define g_get_tm_us_id (*(int32_t *)(g_mem + 0x00546FB4u))
+#define globalData_00546fb4 g_get_tm_us_id
+#define g_set_active_tmu_id (*(int32_t *)(g_mem + 0x00546FB8u))
+#define globalData_00546fb8 g_set_active_tmu_id
+#define g_get_active_tmu_id (*(int32_t *)(g_mem + 0x00546FBCu))
+#define globalData_00546fbc g_get_active_tmu_id
+#define g_fog_enable (*(uint32_t *)(g_mem + 0x005470B4u))
+#define globalData_005470b4 g_fog_enable
 #define globalData_00547288 (*(uint32_t *)(g_mem + 0x00547288u))
-#define globalData_0054728c (*(uint8_t *)(g_mem + 0x0054728Cu))
+#define globalData_0054728c (*(uint32_t *)(g_mem + 0x0054728Cu))
 #define globalData_00547290 (*(uint32_t *)(g_mem + 0x00547290u))
-#define globalData_00547294 (*(uint8_t *)(g_mem + 0x00547294u))
+#define globalData_00547294 (*(uint32_t *)(g_mem + 0x00547294u))
 #define globalData_005473c0 (*(uint32_t *)(g_mem + 0x005473C0u))
-#define globalData_005474d8 (*(uint16_t *)(g_mem + 0x005474D8u))
+#define globalData_005474d8 (*(uint32_t *)(g_mem + 0x005474D8u))
 #define globalData_005478dc (*(uint32_t *)(g_mem + 0x005478DCu))
 #define globalData_005478e0 (*(uint32_t *)(g_mem + 0x005478E0u))
 #define globalData_005478e4 (*(uint32_t *)(g_mem + 0x005478E4u))
@@ -1043,312 +1127,488 @@ extern uint8_t *g_mem;
 #define globalData_00547d50 (*(uint32_t *)(g_mem + 0x00547D50u))
 #define globalData_00547d58 (*(uint32_t *)(g_mem + 0x00547D58u))
 #define globalData_00547d5c (*(uint32_t *)(g_mem + 0x00547D5Cu))
-#define globalData_00547dd0 (*(uint32_t *)(g_mem + 0x00547DD0u))
-#define globalData_00547ddc (*(uint32_t *)(g_mem + 0x00547DDCu))
-#define globalData_00547de0 (*(uint32_t *)(g_mem + 0x00547DE0u))
-#define globalData_00547de8 (*(uint32_t *)(g_mem + 0x00547DE8u))
-#define globalData_00547dec (*(uint32_t *)(g_mem + 0x00547DECu))
-#define globalData_00547df0 (*(uint32_t *)(g_mem + 0x00547DF0u))
 #define globalData_00547ea8 (*(uint32_t *)(g_mem + 0x00547EA8u))
 #define globalData_00547eb0 (*(uint32_t *)(g_mem + 0x00547EB0u))
 #define globalData_00547ee8 (*(uint32_t *)(g_mem + 0x00547EE8u))
 #define globalData_00547f3c (*(uint32_t *)(g_mem + 0x00547F3Cu))
-#define globalData_00547f40 (*(uint8_t *)(g_mem + 0x00547F40u))
-#define globalData_00547f42 (*(uint16_t *)(g_mem + 0x00547F42u))
+#define globalData_00547f40 (*(uint32_t *)(g_mem + 0x00547F40u))
+#define g_rigid_type (*(uint32_t *)(g_mem + 0x00547F42u))
+#define globalData_00547f42 g_rigid_type
 #define globalData_00547f44 (*(uint32_t *)(g_mem + 0x00547F44u))
 #define globalData_00548000 (*(uint32_t *)(g_mem + 0x00548000u))
 #define globalData_00548004 (*(uint32_t *)(g_mem + 0x00548004u))
 #define globalData_00548008 (*(uint8_t *)(g_mem + 0x00548008u))
 #define globalData_00548060 (*(uint8_t *)(g_mem + 0x00548060u))
-#define globalData_00548160 (*(uint8_t *)(g_mem + 0x00548160u))
-#define globalData_00548164 (*(uint8_t *)(g_mem + 0x00548164u))
-#define globalData_00548168 (*(uint8_t *)(g_mem + 0x00548168u))
-#define globalData_0054816c (*(uint8_t *)(g_mem + 0x0054816Cu))
-#define globalData_00548170 (*(uint8_t *)(g_mem + 0x00548170u))
-#define globalData_00548174 (*(uint8_t *)(g_mem + 0x00548174u))
-#define globalData_00548176 (*(uint8_t *)(g_mem + 0x00548176u))
-#define globalData_00548177 (*(uint8_t *)(g_mem + 0x00548177u))
+#define globalData_00548160 (*(uint32_t *)(g_mem + 0x00548160u))
+#define globalData_00548164 (*(uint32_t *)(g_mem + 0x00548164u))
+#define globalData_00548168 (*(uint32_t *)(g_mem + 0x00548168u))
+#define globalData_0054816c (*(uint32_t *)(g_mem + 0x0054816Cu))
+#define globalData_00548170 (*(uint32_t *)(g_mem + 0x00548170u))
+#define globalData_00548174 (*(uint32_t *)(g_mem + 0x00548174u))
+#define globalData_00548176 (*(uint32_t *)(g_mem + 0x00548176u))
+#define globalData_00548177 (*(uint32_t *)(g_mem + 0x00548177u))
 #define globalData_0054818c (*(uint32_t *)(g_mem + 0x0054818Cu))
 #define globalData_00548194 (*(uint32_t *)(g_mem + 0x00548194u))
 #define globalData_005481cc (*(uint32_t *)(g_mem + 0x005481CCu))
 #define globalData_005481d4 (*(uint32_t *)(g_mem + 0x005481D4u))
 #define globalData_005481dc (*(uint32_t *)(g_mem + 0x005481DCu))
 #define globalData_005481e4 (*(uint32_t *)(g_mem + 0x005481E4u))
-#define globalData_00548200 (*(int32_t *)(g_mem + 0x00548200u))
-#define globalData_00548204 (*(int32_t *)(g_mem + 0x00548204u))
-#define globalData_00548208 (*(int32_t *)(g_mem + 0x00548208u))
-#define globalData_0054820c (*(int32_t *)(g_mem + 0x0054820Cu))
-#define globalData_00548364 (*(uint8_t *)(g_mem + 0x00548364u))
-#define globalData_00548365 (*(uint8_t *)(g_mem + 0x00548365u))
-#define globalData_00548366 (*(uint8_t *)(g_mem + 0x00548366u))
-#define globalData_00548367 (*(uint8_t *)(g_mem + 0x00548367u))
-#define globalData_00548368 (*(uint8_t *)(g_mem + 0x00548368u))
-#define globalData_0054836c (*(int32_t *)(g_mem + 0x0054836Cu))
+#define g_model_init_method (*(int32_t *)(g_mem + 0x00548200u))
+#define globalData_00548200 g_model_init_method
+#define g_model_deinit_method (*(int32_t *)(g_mem + 0x00548204u))
+#define globalData_00548204 g_model_deinit_method
+#define g_model_load_method (*(int32_t *)(g_mem + 0x00548208u))
+#define globalData_00548208 g_model_load_method
+#define g_model_unload_method (*(int32_t *)(g_mem + 0x0054820Cu))
+#define globalData_0054820c g_model_unload_method
+#define g_mesh3_d_event0 (*(uint32_t *)(g_mem + 0x00548364u))
+#define globalData_00548364 g_mesh3_d_event0
+#define g_mesh3_d_event3 (*(uint32_t *)(g_mem + 0x00548365u))
+#define globalData_00548365 g_mesh3_d_event3
+#define g_mesh3_d_event2 (*(uint32_t *)(g_mem + 0x00548366u))
+#define globalData_00548366 g_mesh3_d_event2
+#define g_mesh3_d_event1 (*(uint32_t *)(g_mem + 0x00548367u))
+#define globalData_00548367 g_mesh3_d_event1
+#define g_mesh3_d_event4 (*(uint32_t *)(g_mem + 0x00548368u))
+#define globalData_00548368 g_mesh3_d_event4
+#define g_mesh3_d_event5 (*(int32_t *)(g_mem + 0x0054836Cu))
+#define globalData_0054836c g_mesh3_d_event5
 #define globalData_0054843a (*(uint32_t *)(g_mem + 0x0054843Au))
-#define globalData_0054843c (*(int32_t *)(g_mem + 0x0054843Cu))
-#define globalData_00548440 (*(uint8_t *)(g_mem + 0x00548440u))
-#define globalData_00548441 (*(uint8_t *)(g_mem + 0x00548441u))
-#define globalData_00548444 (*(uint8_t *)(g_mem + 0x00548444u))
-#define globalData_0054844c (*(int32_t *)(g_mem + 0x0054844Cu))
-#define globalData_00548618 (*(uint16_t *)(g_mem + 0x00548618u))
-#define globalData_0054861a (*(uint8_t *)(g_mem + 0x0054861Au))
+#define g_q_cube_draw_outside (*(int32_t *)(g_mem + 0x0054843Cu))
+#define globalData_0054843c g_q_cube_draw_outside
+#define g_q_cube_near_clip_event (*(uint32_t *)(g_mem + 0x00548440u))
+#define globalData_00548440 g_q_cube_near_clip_event
+#define g_q_cube_enclosing_event (*(uint32_t *)(g_mem + 0x00548441u))
+#define globalData_00548441 g_q_cube_enclosing_event
+#define globalData_00548444 (*(uint32_t *)(g_mem + 0x00548444u))
+#define g_q_cube_detail (*(int32_t *)(g_mem + 0x0054844Cu))
+#define globalData_0054844c g_q_cube_detail
+#define g_bone_type (*(uint32_t *)(g_mem + 0x00548618u))
+#define globalData_00548618 g_bone_type
+#define g_bone_event (*(uint32_t *)(g_mem + 0x0054861Au))
+#define globalData_0054861a g_bone_event
 #define globalData_0054862c (*(uint32_t *)(g_mem + 0x0054862Cu))
 #define globalData_00548630 (*(uint32_t *)(g_mem + 0x00548630u))
-#define globalData_00548638 (*(uint16_t *)(g_mem + 0x00548638u))
-#define globalData_0054863a (*(uint8_t *)(g_mem + 0x0054863Au))
-#define globalData_0054863c (*(uint32_t *)(g_mem + 0x0054863Cu))
-#define globalData_00548644 (*(uint8_t *)(g_mem + 0x00548644u))
-#define globalData_00548648 (*(uint16_t *)(g_mem + 0x00548648u))
-#define globalData_0054864a (*(uint8_t *)(g_mem + 0x0054864Au))
-#define globalData_0054864b (*(uint8_t *)(g_mem + 0x0054864Bu))
-#define globalData_00548694 (*(uint32_t *)(g_mem + 0x00548694u))
-#define globalData_00548698 (*(uint16_t *)(g_mem + 0x00548698u))
+#define g_q_obj_type (*(uint32_t *)(g_mem + 0x00548638u))
+#define globalData_00548638 g_q_obj_type
+#define g_q_obj_event (*(uint32_t *)(g_mem + 0x0054863Au))
+#define globalData_0054863a g_q_obj_event
+#define g_camera_event (*(uint32_t *)(g_mem + 0x00548644u))
+#define globalData_00548644 g_camera_event
+#define g_magic_type (*(uint32_t *)(g_mem + 0x00548648u))
+#define globalData_00548648 g_magic_type
+#define g_magic_move_event (*(uint32_t *)(g_mem + 0x0054864Au))
+#define globalData_0054864a g_magic_move_event
+#define g_magic_event1 (*(uint32_t *)(g_mem + 0x0054864Bu))
+#define globalData_0054864b g_magic_event1
+#define g_sector_type (*(uint32_t *)(g_mem + 0x00548694u))
+#define globalData_00548694 g_sector_type
+#define g_sector_interior_object_type (*(uint32_t *)(g_mem + 0x00548698u))
+#define globalData_00548698 g_sector_interior_object_type
 #define globalData_00548708 (*(uint32_t *)(g_mem + 0x00548708u))
 #define globalData_0054870c (*(uint32_t *)(g_mem + 0x0054870Cu))
 #define globalData_00548710 (*(uint32_t *)(g_mem + 0x00548710u))
-#define globalData_00548718 (*(uint32_t *)(g_mem + 0x00548718u))
-#define globalData_0054875c (*(uint16_t *)(g_mem + 0x0054875Cu))
-#define globalData_0054875e (*(uint8_t *)(g_mem + 0x0054875Eu))
-#define globalData_0054876c (*(int32_t *)(g_mem + 0x0054876Cu))
+#define g_identity (*(uint32_t *)(g_mem + 0x00548718u))
+#define globalData_00548718 g_identity
+#define g_dyn_cube_obj_type (*(uint32_t *)(g_mem + 0x0054875Cu))
+#define globalData_0054875c g_dyn_cube_obj_type
+#define g_dyn_cube_obj_mask_visible_event (*(uint32_t *)(g_mem + 0x0054875Eu))
+#define globalData_0054875e g_dyn_cube_obj_mask_visible_event
+#define g_cell_mask_enabled (*(int32_t *)(g_mem + 0x0054876Cu))
+#define globalData_0054876c g_cell_mask_enabled
 #define globalData_00548791 (*(uint32_t *)(g_mem + 0x00548791u))
-#define globalData_005487a8 (*(uint8_t *)(g_mem + 0x005487A8u))
-#define globalData_005487d8 (*(uint8_t *)(g_mem + 0x005487D8u))
-#define globalData_00548808 (*(uint16_t *)(g_mem + 0x00548808u))
-#define globalData_0054880a (*(uint16_t *)(g_mem + 0x0054880Au))
-#define globalData_0054880c (*(uint16_t *)(g_mem + 0x0054880Cu))
-#define globalData_0054880e (*(uint16_t *)(g_mem + 0x0054880Eu))
-#define globalData_00548812 (*(uint8_t *)(g_mem + 0x00548812u))
-#define globalData_00548813 (*(uint8_t *)(g_mem + 0x00548813u))
-#define globalData_00548814 (*(uint8_t *)(g_mem + 0x00548814u))
-#define globalData_00548815 (*(uint8_t *)(g_mem + 0x00548815u))
-#define globalData_00548816 (*(uint8_t *)(g_mem + 0x00548816u))
-#define globalData_00548817 (*(uint8_t *)(g_mem + 0x00548817u))
-#define globalData_00548818 (*(uint8_t *)(g_mem + 0x00548818u))
-#define globalData_00548819 (*(uint8_t *)(g_mem + 0x00548819u))
-#define globalData_0054881a (*(uint8_t *)(g_mem + 0x0054881Au))
-#define globalData_0054881b (*(uint8_t *)(g_mem + 0x0054881Bu))
-#define globalData_0054881c (*(int32_t *)(g_mem + 0x0054881Cu))
+#define globalData_005487a8 (*(uint32_t *)(g_mem + 0x005487A8u))
+#define globalData_005487d8 (*(uint32_t *)(g_mem + 0x005487D8u))
+#define g_sound_sys_controller_type (*(uint32_t *)(g_mem + 0x00548808u))
+#define globalData_00548808 g_sound_sys_controller_type
+#define g_sound_sys_def_type (*(uint32_t *)(g_mem + 0x0054880Au))
+#define globalData_0054880a g_sound_sys_def_type
+#define g_sound_sys_def_type2 (*(uint32_t *)(g_mem + 0x0054880Cu))
+#define globalData_0054880c g_sound_sys_def_type2
+#define g_sound_sys_def_parent_type (*(uint32_t *)(g_mem + 0x0054880Eu))
+#define globalData_0054880e g_sound_sys_def_parent_type
+#define g_sound_list_event (*(uint32_t *)(g_mem + 0x00548812u))
+#define globalData_00548812 g_sound_list_event
+#define g_sound_info_event (*(uint32_t *)(g_mem + 0x00548813u))
+#define globalData_00548813 g_sound_info_event
+#define g_sound_find_event (*(uint32_t *)(g_mem + 0x00548814u))
+#define globalData_00548814 g_sound_find_event
+#define g_sound_name_event (*(uint32_t *)(g_mem + 0x00548815u))
+#define globalData_00548815 g_sound_name_event
+#define g_sound_set_pos_event (*(uint32_t *)(g_mem + 0x00548816u))
+#define globalData_00548816 g_sound_set_pos_event
+#define g_sound_set_volume_event (*(uint32_t *)(g_mem + 0x00548817u))
+#define globalData_00548817 g_sound_set_volume_event
+#define g_sound_set_pitch_event (*(uint32_t *)(g_mem + 0x00548818u))
+#define globalData_00548818 g_sound_set_pitch_event
+#define g_sound_range_event (*(uint32_t *)(g_mem + 0x00548819u))
+#define globalData_00548819 g_sound_range_event
+#define g_sound_duration_event (*(uint32_t *)(g_mem + 0x0054881Au))
+#define globalData_0054881a g_sound_duration_event
+#define g_sound_set_global_event (*(uint32_t *)(g_mem + 0x0054881Bu))
+#define globalData_0054881b g_sound_set_global_event
+#define g_sound_stop_event (*(int32_t *)(g_mem + 0x0054881Cu))
+#define globalData_0054881c g_sound_stop_event
 #define globalData_005488b8 (*(uint32_t *)(g_mem + 0x005488B8u))
 #define globalData_005488c0 (*(uint32_t *)(g_mem + 0x005488C0u))
-#define globalData_005488c8 (*(int32_t *)(g_mem + 0x005488C8u))
-#define globalData_005488d8 (*(uint8_t *)(g_mem + 0x005488D8u))
-#define globalData_0054d974 (*(uint16_t *)(g_mem + 0x0054D974u))
-#define globalData_0054d98c (*(uint16_t *)(g_mem + 0x0054D98Cu))
-#define globalData_0054d9a0 (*(uint16_t *)(g_mem + 0x0054D9A0u))
-#define globalData_0054d9a2 (*(uint16_t *)(g_mem + 0x0054D9A2u))
-#define globalData_0054d9b4 (*(uint16_t *)(g_mem + 0x0054D9B4u))
-#define globalData_0054d9b6 (*(uint16_t *)(g_mem + 0x0054D9B6u))
+#define g_screen_draw_event (*(int32_t *)(g_mem + 0x005488C8u))
+#define globalData_005488c8 g_screen_draw_event
+#define g_debug_text_own_scene (*(uint32_t *)(g_mem + 0x005488D8u))
+#define globalData_005488d8 g_debug_text_own_scene
+#define g_camera_control_type (*(uint32_t *)(g_mem + 0x0054D974u))
+#define globalData_0054d974 g_camera_control_type
+#define g_viewport_type (*(uint32_t *)(g_mem + 0x0054D98Cu))
+#define globalData_0054d98c g_viewport_type
+#define g_terra_draw_type (*(uint32_t *)(g_mem + 0x0054D9A0u))
+#define globalData_0054d9a0 g_terra_draw_type
+#define g_terra_draw_on (*(uint32_t *)(g_mem + 0x0054D9A2u))
+#define globalData_0054d9a2 g_terra_draw_on
+#define g_sound_def_sound_type (*(uint32_t *)(g_mem + 0x0054D9B4u))
+#define globalData_0054d9b4 g_sound_def_sound_type
+#define g_sound_def_sound_type2 (*(uint32_t *)(g_mem + 0x0054D9B6u))
+#define globalData_0054d9b6 g_sound_def_sound_type2
 #define globalData_0054d9c8 (*(uint32_t *)(g_mem + 0x0054D9C8u))
 #define globalData_0054d9d0 (*(uint32_t *)(g_mem + 0x0054D9D0u))
 #define globalData_0054da30 (*(uint32_t *)(g_mem + 0x0054DA30u))
-#define globalData_0054da50 (*(uint16_t *)(g_mem + 0x0054DA50u))
-#define globalData_0054da60 (*(uint16_t *)(g_mem + 0x0054DA60u))
-#define globalData_0054da62 (*(uint16_t *)(g_mem + 0x0054DA62u))
-#define globalData_0054dad8 (*(uint16_t *)(g_mem + 0x0054DAD8u))
-#define globalData_0054dada (*(uint16_t *)(g_mem + 0x0054DADAu))
-#define globalData_0054db48 (*(uint16_t *)(g_mem + 0x0054DB48u))
-#define globalData_0054db4a (*(uint16_t *)(g_mem + 0x0054DB4Au))
+#define g_glow_task_type (*(uint32_t *)(g_mem + 0x0054DA50u))
+#define globalData_0054da50 g_glow_task_type
+#define g_sound_def_trigger_once_type (*(uint32_t *)(g_mem + 0x0054DA60u))
+#define globalData_0054da60 g_sound_def_trigger_once_type
+#define g_sound_def_trigger_once_type2 (*(uint32_t *)(g_mem + 0x0054DA62u))
+#define globalData_0054da62 g_sound_def_trigger_once_type2
+#define g_sound_def_graph_type (*(uint32_t *)(g_mem + 0x0054DAD8u))
+#define globalData_0054dad8 g_sound_def_graph_type
+#define g_sound_def_graph_type2 (*(uint32_t *)(g_mem + 0x0054DADAu))
+#define globalData_0054dada g_sound_def_graph_type2
+#define g_sound_def_group_type (*(uint32_t *)(g_mem + 0x0054DB48u))
+#define globalData_0054db48 g_sound_def_group_type
+#define g_sound_def_group_type2 (*(uint32_t *)(g_mem + 0x0054DB4Au))
+#define globalData_0054db4a g_sound_def_group_type2
 #define globalData_0054db5c (*(uint32_t *)(g_mem + 0x0054DB5Cu))
-#define globalData_0054db68 (*(uint16_t *)(g_mem + 0x0054DB68u))
-#define globalData_0054db6a (*(uint8_t *)(g_mem + 0x0054DB6Au))
-#define globalData_0054db80 (*(uint8_t *)(g_mem + 0x0054DB80u))
-#define globalData_0054db81 (*(uint8_t *)(g_mem + 0x0054DB81u))
-#define globalData_0054db82 (*(uint8_t *)(g_mem + 0x0054DB82u))
-#define globalData_0054dbdc (*(uint16_t *)(g_mem + 0x0054DBDCu))
-#define globalData_0054dbde (*(uint16_t *)(g_mem + 0x0054DBDEu))
-#define globalData_0054dbe0 (*(uint16_t *)(g_mem + 0x0054DBE0u))
-#define globalData_0054dc30 (*(uint8_t *)(g_mem + 0x0054DC30u))
-#define globalData_0054dc31 (*(uint8_t *)(g_mem + 0x0054DC31u))
-#define globalData_0054dc32 (*(uint8_t *)(g_mem + 0x0054DC32u))
-#define globalData_0054dcb8 (*(uint16_t *)(g_mem + 0x0054DCB8u))
-#define globalData_0054dcbc (*(int32_t *)(g_mem + 0x0054DCBCu))
-#define globalData_0054dd0c (*(uint16_t *)(g_mem + 0x0054DD0Cu))
-#define globalData_0054dd0e (*(uint16_t *)(g_mem + 0x0054DD0Eu))
-#define globalData_0054dd10 (*(uint16_t *)(g_mem + 0x0054DD10u))
-#define globalData_0054dd12 (*(uint16_t *)(g_mem + 0x0054DD12u))
-#define globalData_0054dd14 (*(uint16_t *)(g_mem + 0x0054DD14u))
-#define globalData_0054dd16 (*(uint8_t *)(g_mem + 0x0054DD16u))
-#define globalData_0054dda4 (*(uint8_t *)(g_mem + 0x0054DDA4u))
-#define globalData_0054dda5 (*(uint8_t *)(g_mem + 0x0054DDA5u))
+#define g_sound_sys_microphone_type (*(uint32_t *)(g_mem + 0x0054DB68u))
+#define globalData_0054db68 g_sound_sys_microphone_type
+#define g_sound_sys_microphone_play_event (*(uint32_t *)(g_mem + 0x0054DB6Au))
+#define globalData_0054db6a g_sound_sys_microphone_play_event
+#define g_anim_trigger_fire_event (*(uint32_t *)(g_mem + 0x0054DB80u))
+#define globalData_0054db80 g_anim_trigger_fire_event
+#define g_anim_trigger_size_event (*(uint32_t *)(g_mem + 0x0054DB81u))
+#define globalData_0054db81 g_anim_trigger_size_event
+#define g_anim_trigger_parse_event (*(uint32_t *)(g_mem + 0x0054DB82u))
+#define globalData_0054db82 g_anim_trigger_parse_event
+#define g_lod_settings_type (*(uint32_t *)(g_mem + 0x0054DBDCu))
+#define globalData_0054dbdc g_lod_settings_type
+#define g_model_lod_settings_type (*(uint32_t *)(g_mem + 0x0054DBDEu))
+#define globalData_0054dbde g_model_lod_settings_type
+#define g_model_lod_settings_container_type (*(uint32_t *)(g_mem + 0x0054DBE0u))
+#define globalData_0054dbe0 g_model_lod_settings_container_type
+#define globalData_0054dc30 (*(uint32_t *)(g_mem + 0x0054DC30u))
+#define globalData_0054dc31 (*(uint32_t *)(g_mem + 0x0054DC31u))
+#define globalData_0054dc32 (*(uint32_t *)(g_mem + 0x0054DC32u))
+#define g_screen_grab_type (*(uint32_t *)(g_mem + 0x0054DCB8u))
+#define globalData_0054dcb8 g_screen_grab_type
+#define g_screen_grab_step (*(int32_t *)(g_mem + 0x0054DCBCu))
+#define globalData_0054dcbc g_screen_grab_step
+#define g_level_type (*(uint32_t *)(g_mem + 0x0054DD0Cu))
+#define globalData_0054dd0c g_level_type
+#define g_static_type (*(uint32_t *)(g_mem + 0x0054DD0Eu))
+#define globalData_0054dd0e g_static_type
+#define g_dynamic_type (*(uint32_t *)(g_mem + 0x0054DD10u))
+#define globalData_0054dd10 g_dynamic_type
+#define g_idle_type (*(uint32_t *)(g_mem + 0x0054DD12u))
+#define globalData_0054dd12 g_idle_type
+#define g_camera_base_type (*(uint32_t *)(g_mem + 0x0054DD14u))
+#define globalData_0054dd14 g_camera_base_type
+#define g_level_task_new_enabled (*(uint32_t *)(g_mem + 0x0054DD16u))
+#define globalData_0054dd16 g_level_task_new_enabled
+#define g_level_debug_info_event (*(uint32_t *)(g_mem + 0x0054DDA4u))
+#define globalData_0054dda4 g_level_debug_info_event
+#define g_level_name_event (*(uint32_t *)(g_mem + 0x0054DDA5u))
+#define globalData_0054dda5 g_level_name_event
 #define globalData_0054dda8 (*(int32_t *)(g_mem + 0x0054DDA8u))
-#define globalData_0054ddac (*(int32_t *)(g_mem + 0x0054DDACu))
-#define globalData_0054ddb0 (*(int32_t *)(g_mem + 0x0054DDB0u))
-#define globalData_0054e0c8 (*(uint16_t *)(g_mem + 0x0054E0C8u))
-#define globalData_0054e0e0 (*(uint16_t *)(g_mem + 0x0054E0E0u))
-#define globalData_0054e0e4 (*(uint8_t *)(g_mem + 0x0054E0E4u))
-#define globalData_0054e0e5 (*(uint8_t *)(g_mem + 0x0054E0E5u))
-#define globalData_0054e0e6 (*(uint8_t *)(g_mem + 0x0054E0E6u))
-#define globalData_0054e0e7 (*(uint8_t *)(g_mem + 0x0054E0E7u))
-#define globalData_0054e0e8 (*(uint8_t *)(g_mem + 0x0054E0E8u))
-#define globalData_0054e0e9 (*(uint8_t *)(g_mem + 0x0054E0E9u))
-#define globalData_0054e0ea (*(uint8_t *)(g_mem + 0x0054E0EAu))
-#define globalData_0054e0eb (*(uint8_t *)(g_mem + 0x0054E0EBu))
-#define globalData_0054e150 (*(int32_t *)(g_mem + 0x0054E150u))
-#define globalData_0054e154 (*(int32_t *)(g_mem + 0x0054E154u))
-#define globalData_0054e158 (*(int32_t *)(g_mem + 0x0054E158u))
-#define globalData_0054e15c (*(int32_t *)(g_mem + 0x0054E15Cu))
-#define globalData_0054e160 (*(int32_t *)(g_mem + 0x0054E160u))
-#define globalData_0054e1ac (*(uint16_t *)(g_mem + 0x0054E1ACu))
+#define g_level_deactivate_event (*(int32_t *)(g_mem + 0x0054DDACu))
+#define globalData_0054ddac g_level_deactivate_event
+#define g_level_unused_new_task_event (*(int32_t *)(g_mem + 0x0054DDB0u))
+#define globalData_0054ddb0 g_level_unused_new_task_event
+#define globalData_0054e0c8 (*(uint32_t *)(g_mem + 0x0054E0C8u))
+#define globalData_0054e0e0 (*(uint32_t *)(g_mem + 0x0054E0E0u))
+#define g_param_table_event (*(uint32_t *)(g_mem + 0x0054E0E4u))
+#define globalData_0054e0e4 g_param_table_event
+#define g_param_changed_event (*(uint32_t *)(g_mem + 0x0054E0E5u))
+#define globalData_0054e0e5 g_param_changed_event
+#define g_param_op_arg_count (*(uint32_t *)(g_mem + 0x0054E0E6u))
+#define globalData_0054e0e6 g_param_op_arg_count
+#define g_param_op_copy (*(uint32_t *)(g_mem + 0x0054E0E7u))
+#define globalData_0054e0e7 g_param_op_copy
+#define g_param_op_paste (*(uint32_t *)(g_mem + 0x0054E0E8u))
+#define globalData_0054e0e8 g_param_op_paste
+#define g_param_op_size (*(uint32_t *)(g_mem + 0x0054E0E9u))
+#define globalData_0054e0e9 g_param_op_size
+#define g_param_op_parse (*(uint32_t *)(g_mem + 0x0054E0EAu))
+#define globalData_0054e0ea g_param_op_parse
+#define g_param_op_format (*(uint32_t *)(g_mem + 0x0054E0EBu))
+#define globalData_0054e0eb g_param_op_format
+#define g_param_enum_real32 (*(int32_t *)(g_mem + 0x0054E150u))
+#define globalData_0054e150 g_param_enum_real32
+#define g_param_enum_string16 (*(int32_t *)(g_mem + 0x0054E154u))
+#define globalData_0054e154 g_param_enum_string16
+#define g_param_enum_string32 (*(int32_t *)(g_mem + 0x0054E158u))
+#define globalData_0054e158 g_param_enum_string32
+#define g_param_enum_string256 (*(int32_t *)(g_mem + 0x0054E15Cu))
+#define globalData_0054e15c g_param_enum_string256
+#define g_param_enum_int32 (*(int32_t *)(g_mem + 0x0054E160u))
+#define globalData_0054e160 g_param_enum_int32
+#define g_edit_rigid_obj_type (*(uint32_t *)(g_mem + 0x0054E1ACu))
+#define globalData_0054e1ac g_edit_rigid_obj_type
 #define globalData_0054e1ac_2 (*(uint32_t *)(g_mem + 0x0054E1AEu))
-#define globalData_0054e1d8 (*(uint16_t *)(g_mem + 0x0054E1D8u))
-#define globalData_0054e1da (*(uint8_t *)(g_mem + 0x0054E1DAu))
-#define globalData_0054e1db (*(uint8_t *)(g_mem + 0x0054E1DBu))
-#define globalData_0054e1dc (*(uint8_t *)(g_mem + 0x0054E1DCu))
-#define globalData_0054e1dd (*(uint8_t *)(g_mem + 0x0054E1DDu))
-#define globalData_0054e1de (*(uint8_t *)(g_mem + 0x0054E1DEu))
-#define globalData_0054e1df (*(uint8_t *)(g_mem + 0x0054E1DFu))
-#define globalData_0054e1e0 (*(uint8_t *)(g_mem + 0x0054E1E0u))
-#define globalData_0054e1e4 (*(int32_t *)(g_mem + 0x0054E1E4u))
-#define globalData_0054e200 (*(uint16_t *)(g_mem + 0x0054E200u))
-#define globalData_0054e202 (*(uint8_t *)(g_mem + 0x0054E202u))
-#define globalData_0054e203 (*(uint8_t *)(g_mem + 0x0054E203u))
-#define globalData_0054e2cc (*(uint16_t *)(g_mem + 0x0054E2CCu))
-#define globalData_0054e364 (*(uint16_t *)(g_mem + 0x0054E364u))
-#define globalData_0054e368 (*(uint8_t *)(g_mem + 0x0054E368u))
-#define globalData_0054e369 (*(uint8_t *)(g_mem + 0x0054E369u))
-#define globalData_0054e36a (*(uint8_t *)(g_mem + 0x0054E36Au))
-#define globalData_0054e36b (*(uint8_t *)(g_mem + 0x0054E36Bu))
-#define globalData_0054e36c (*(uint8_t *)(g_mem + 0x0054E36Cu))
-#define globalData_0054e36d (*(uint8_t *)(g_mem + 0x0054E36Du))
-#define globalData_0054e36e (*(uint8_t *)(g_mem + 0x0054E36Eu))
-#define globalData_0054e36f (*(uint8_t *)(g_mem + 0x0054E36Fu))
-#define globalData_0054e370 (*(uint8_t *)(g_mem + 0x0054E370u))
-#define globalData_0054e371 (*(uint8_t *)(g_mem + 0x0054E371u))
-#define globalData_0054e4cc (*(uint8_t *)(g_mem + 0x0054E4CCu))
-#define globalData_0054e4cd (*(uint8_t *)(g_mem + 0x0054E4CDu))
-#define globalData_0054e4ce (*(uint8_t *)(g_mem + 0x0054E4CEu))
-#define globalData_0054e568 (*(uint16_t *)(g_mem + 0x0054E568u))
-#define globalData_0054e56a (*(uint8_t *)(g_mem + 0x0054E56Au))
-#define globalData_0054e634 (*(uint16_t *)(g_mem + 0x0054E634u))
-#define globalData_0054e66c (*(uint16_t *)(g_mem + 0x0054E66Cu))
+#define g_anim_task_type (*(uint32_t *)(g_mem + 0x0054E1D8u))
+#define globalData_0054e1d8 g_anim_task_type
+#define g_vehicle_control_event (*(uint32_t *)(g_mem + 0x0054E1DAu))
+#define globalData_0054e1da g_vehicle_control_event
+#define g_anim_event_db (*(uint32_t *)(g_mem + 0x0054E1DBu))
+#define globalData_0054e1db g_anim_event_db
+#define g_vehicle_input_info_event (*(uint32_t *)(g_mem + 0x0054E1DCu))
+#define globalData_0054e1dc g_vehicle_input_info_event
+#define g_vehicle_state_size_event (*(uint32_t *)(g_mem + 0x0054E1DDu))
+#define globalData_0054e1dd g_vehicle_state_size_event
+#define g_vehicle_save_event (*(uint32_t *)(g_mem + 0x0054E1DEu))
+#define globalData_0054e1de g_vehicle_save_event
+#define g_vehicle_load_event (*(uint32_t *)(g_mem + 0x0054E1DFu))
+#define globalData_0054e1df g_vehicle_load_event
+#define g_vehicle_keys_event (*(uint32_t *)(g_mem + 0x0054E1E0u))
+#define globalData_0054e1e0 g_vehicle_keys_event
+#define g_anim_data_type (*(int32_t *)(g_mem + 0x0054E1E4u))
+#define globalData_0054e1e4 g_anim_data_type
+#define g_vehicle_type (*(uint32_t *)(g_mem + 0x0054E200u))
+#define globalData_0054e200 g_vehicle_type
+#define g_vehicle_explode_event (*(uint32_t *)(g_mem + 0x0054E202u))
+#define globalData_0054e202 g_vehicle_explode_event
+#define g_vehicle_clear_hit_event (*(uint32_t *)(g_mem + 0x0054E203u))
+#define globalData_0054e203 g_vehicle_clear_hit_event
+#define g_rain_obj_type (*(uint32_t *)(g_mem + 0x0054E2CCu))
+#define globalData_0054e2cc g_rain_obj_type
+#define g_graph_type (*(uint32_t *)(g_mem + 0x0054E364u))
+#define globalData_0054e364 g_graph_type
+#define globalData_0054e368 (*(uint32_t *)(g_mem + 0x0054E368u))
+#define g_graph_alloc_event (*(uint32_t *)(g_mem + 0x0054E369u))
+#define globalData_0054e369 g_graph_alloc_event
+#define globalData_0054e36a (*(uint32_t *)(g_mem + 0x0054E36Au))
+#define g_graph_load_event (*(uint32_t *)(g_mem + 0x0054E36Bu))
+#define globalData_0054e36b g_graph_load_event
+#define g_graph_save_event (*(uint32_t *)(g_mem + 0x0054E36Cu))
+#define globalData_0054e36c g_graph_save_event
+#define g_graph_node_load_event (*(uint32_t *)(g_mem + 0x0054E36Du))
+#define globalData_0054e36d g_graph_node_load_event
+#define g_graph_unused_event0 (*(uint32_t *)(g_mem + 0x0054E36Eu))
+#define globalData_0054e36e g_graph_unused_event0
+#define g_graph_node_add_event (*(uint32_t *)(g_mem + 0x0054E36Fu))
+#define globalData_0054e36f g_graph_node_add_event
+#define globalData_0054e370 (*(uint32_t *)(g_mem + 0x0054E370u))
+#define g_graph_unused_event1 (*(uint32_t *)(g_mem + 0x0054E371u))
+#define globalData_0054e371 g_graph_unused_event1
+#define globalData_0054e4cc (*(uint32_t *)(g_mem + 0x0054E4CCu))
+#define globalData_0054e4cd (*(uint32_t *)(g_mem + 0x0054E4CDu))
+#define globalData_0054e4ce (*(uint32_t *)(g_mem + 0x0054E4CEu))
+#define g_particle2_d_type (*(uint32_t *)(g_mem + 0x0054E568u))
+#define globalData_0054e568 g_particle2_d_type
+#define g_particle2_d_event (*(uint32_t *)(g_mem + 0x0054E56Au))
+#define globalData_0054e56a g_particle2_d_event
+#define g_editor_rigid_obj_type (*(uint32_t *)(g_mem + 0x0054E634u))
+#define globalData_0054e634 g_editor_rigid_obj_type
+#define g_physics_magic_obj_type (*(uint32_t *)(g_mem + 0x0054E66Cu))
+#define globalData_0054e66c g_physics_magic_obj_type
 #define globalData_0054e66c_2 (*(uint32_t *)(g_mem + 0x0054E66Eu))
-#define globalData_0054e69c (*(uint16_t *)(g_mem + 0x0054E69Cu))
-#define globalData_0054e69e (*(uint8_t *)(g_mem + 0x0054E69Eu))
-#define globalData_0054e6e8 (*(uint16_t *)(g_mem + 0x0054E6E8u))
-#define globalData_0054e708 (*(uint16_t *)(g_mem + 0x0054E708u))
-#define globalData_0054e70a (*(uint8_t *)(g_mem + 0x0054E70Au))
-#define globalData_0054e70b (*(uint8_t *)(g_mem + 0x0054E70Bu))
-#define globalData_0054e71c (*(uint8_t *)(g_mem + 0x0054E71Cu))
-#define globalData_0054e71d (*(uint8_t *)(g_mem + 0x0054E71Du))
-#define globalData_0054e71e (*(uint8_t *)(g_mem + 0x0054E71Eu))
-#define globalData_0054e720 (*(uint16_t *)(g_mem + 0x0054E720u))
-#define globalData_0054e830 (*(uint8_t *)(g_mem + 0x0054E830u))
-#define globalData_0054e831 (*(uint8_t *)(g_mem + 0x0054E831u))
-#define globalData_0054e834 (*(uint32_t *)(g_mem + 0x0054E834u))
-#define globalData_0054e83c (*(uint16_t *)(g_mem + 0x0054E83Cu))
-#define globalData_0054e83e (*(uint8_t *)(g_mem + 0x0054E83Eu))
-#define globalData_0054e890 (*(int32_t *)(g_mem + 0x0054E890u))
+#define g_area_activate_type (*(uint32_t *)(g_mem + 0x0054E69Cu))
+#define globalData_0054e69c g_area_activate_type
+#define g_area_activate_event (*(uint32_t *)(g_mem + 0x0054E69Eu))
+#define globalData_0054e69e g_area_activate_event
+#define globalData_0054e6e8 (*(uint32_t *)(g_mem + 0x0054E6E8u))
+#define g_menu_item_task_type (*(uint32_t *)(g_mem + 0x0054E708u))
+#define globalData_0054e708 g_menu_item_task_type
+#define g_menu_item_task_pointer_event (*(uint32_t *)(g_mem + 0x0054E70Au))
+#define globalData_0054e70a g_menu_item_task_pointer_event
+#define g_menu_item_task_list_event (*(uint32_t *)(g_mem + 0x0054E70Bu))
+#define globalData_0054e70b g_menu_item_task_list_event
+#define g_menu_item_commit_event (*(uint32_t *)(g_mem + 0x0054E71Cu))
+#define globalData_0054e71c g_menu_item_commit_event
+#define g_menu_item_select_event (*(uint32_t *)(g_mem + 0x0054E71Du))
+#define globalData_0054e71d g_menu_item_select_event
+#define g_menu_item_find_event (*(uint32_t *)(g_mem + 0x0054E71Eu))
+#define globalData_0054e71e g_menu_item_find_event
+#define g_menu_item_type (*(uint32_t *)(g_mem + 0x0054E720u))
+#define globalData_0054e720 g_menu_item_type
+#define g_sync_event0 (*(uint32_t *)(g_mem + 0x0054E830u))
+#define globalData_0054e830 g_sync_event0
+#define g_sync_event1 (*(uint32_t *)(g_mem + 0x0054E831u))
+#define globalData_0054e831 g_sync_event1
+#define g_ai_graph_type (*(uint32_t *)(g_mem + 0x0054E83Cu))
+#define globalData_0054e83c g_ai_graph_type
+#define g_ai_graph_event (*(uint32_t *)(g_mem + 0x0054E83Eu))
+#define globalData_0054e83e g_ai_graph_event
+#define g_q_vertex_draw_strip (*(int32_t *)(g_mem + 0x0054E890u))
+#define globalData_0054e890 g_q_vertex_draw_strip
 #define globalData_0054e8a8 (*(uint32_t *)(g_mem + 0x0054E8A8u))
 #define globalData_0054e8ac (*(uint32_t *)(g_mem + 0x0054E8ACu))
 #define globalData_0054e9b4 (*(uint32_t *)(g_mem + 0x0054E9B4u))
 #define globalData_0054e9b8 (*(uint32_t *)(g_mem + 0x0054E9B8u))
 #define globalData_0054e9bc (*(uint32_t *)(g_mem + 0x0054E9BCu))
 #define globalData_0054eba0 (*(uint32_t *)(g_mem + 0x0054EBA0u))
-#define globalData_0054ec9c (*(uint16_t *)(g_mem + 0x0054EC9Cu))
-#define globalData_0054ed3c (*(uint16_t *)(g_mem + 0x0054ED3Cu))
-#define globalData_0054ed4c (*(uint16_t *)(g_mem + 0x0054ED4Cu))
-#define globalData_0054ed4e (*(uint16_t *)(g_mem + 0x0054ED4Eu))
-#define globalData_0054ed50 (*(uint16_t *)(g_mem + 0x0054ED50u))
-#define globalData_0054ed52 (*(uint8_t *)(g_mem + 0x0054ED52u))
-#define globalData_0054ed53 (*(uint8_t *)(g_mem + 0x0054ED53u))
-#define globalData_0054ee3c (*(uint16_t *)(g_mem + 0x0054EE3Cu))
+#define g_graph_node_type (*(uint32_t *)(g_mem + 0x0054EC9Cu))
+#define globalData_0054ec9c g_graph_node_type
+#define g_shadow_task_type (*(uint32_t *)(g_mem + 0x0054ED3Cu))
+#define globalData_0054ed3c g_shadow_task_type
+#define g_spline_path_node_type (*(uint32_t *)(g_mem + 0x0054ED4Cu))
+#define globalData_0054ed4c g_spline_path_node_type
+#define g_spline_path_type (*(uint32_t *)(g_mem + 0x0054ED4Eu))
+#define globalData_0054ed4e g_spline_path_type
+#define g_spline_path_guide_type (*(uint32_t *)(g_mem + 0x0054ED50u))
+#define globalData_0054ed50 g_spline_path_guide_type
+#define g_guide_move_event (*(uint32_t *)(g_mem + 0x0054ED52u))
+#define globalData_0054ed52 g_guide_move_event
+#define g_guide_start_event (*(uint32_t *)(g_mem + 0x0054ED53u))
+#define globalData_0054ed53 g_guide_start_event
+#define g_sound_manager_type (*(uint32_t *)(g_mem + 0x0054EE3Cu))
+#define globalData_0054ee3c g_sound_manager_type
 #define globalData_0054ee68 (*(uint32_t *)(g_mem + 0x0054EE68u))
 #define globalData_0054ee70 (*(uint32_t *)(g_mem + 0x0054EE70u))
 #define globalData_0054eeb0 (*(uint32_t *)(g_mem + 0x0054EEB0u))
 #define globalData_0054eeb8 (*(uint32_t *)(g_mem + 0x0054EEB8u))
 #define globalData_0054eec0 (*(uint32_t *)(g_mem + 0x0054EEC0u))
-#define globalData_0054eee0 (*(uint16_t *)(g_mem + 0x0054EEE0u))
-#define globalData_0054f040 (*(uint16_t *)(g_mem + 0x0054F040u))
+#define g_mip_map_type (*(uint32_t *)(g_mem + 0x0054EEE0u))
+#define globalData_0054eee0 g_mip_map_type
+#define g_lightmap_info_type (*(uint32_t *)(g_mem + 0x0054F040u))
+#define globalData_0054f040 g_lightmap_info_type
 #define globalData_0054f050 (*(uint32_t *)(g_mem + 0x0054F050u))
 #define globalData_0054f170 (*(uint32_t *)(g_mem + 0x0054F170u))
-#define globalData_0054f198 (*(uint16_t *)(g_mem + 0x0054F198u))
+#define g_anim_cam_type (*(uint32_t *)(g_mem + 0x0054F198u))
+#define globalData_0054f198 g_anim_cam_type
 #define globalData_0054f424 (*(uint32_t *)(g_mem + 0x0054F424u))
-#define globalData_0054f428 (*(uint16_t *)(g_mem + 0x0054F428u))
-#define globalData_0054f42a (*(uint8_t *)(g_mem + 0x0054F42Au))
+#define globalData_0054f428 (*(uint32_t *)(g_mem + 0x0054F428u))
+#define globalData_0054f42a (*(uint32_t *)(g_mem + 0x0054F42Au))
 #define globalData_0054f444 (*(uint32_t *)(g_mem + 0x0054F444u))
-#define globalData_0054f448 (*(uint16_t *)(g_mem + 0x0054F448u))
+#define globalData_0054f448 (*(uint32_t *)(g_mem + 0x0054F448u))
 #define globalData_0054f474 (*(uint32_t *)(g_mem + 0x0054F474u))
 #define globalData_0054f484 (*(uint32_t *)(g_mem + 0x0054F484u))
 #define globalData_0054f48c (*(uint32_t *)(g_mem + 0x0054F48Cu))
-#define globalData_0054f498 (*(uint16_t *)(g_mem + 0x0054F498u))
-#define globalData_0054f68c (*(uint16_t *)(g_mem + 0x0054F68Cu))
-#define globalData_0054f6e4 (*(uint16_t *)(g_mem + 0x0054F6E4u))
-#define globalData_0054f6f0 (*(uint16_t *)(g_mem + 0x0054F6F0u))
-#define globalData_0054f6f2 (*(uint8_t *)(g_mem + 0x0054F6F2u))
-#define globalData_0054f700 (*(uint16_t *)(g_mem + 0x0054F700u))
-#define globalData_0054f718 (*(uint16_t *)(g_mem + 0x0054F718u))
+#define g_anim_obj_type (*(uint32_t *)(g_mem + 0x0054F498u))
+#define globalData_0054f498 g_anim_obj_type
+#define g_anim_scale_task_type (*(uint32_t *)(g_mem + 0x0054F68Cu))
+#define globalData_0054f68c g_anim_scale_task_type
+#define g_sky_task_type (*(uint32_t *)(g_mem + 0x0054F6E4u))
+#define globalData_0054f6e4 g_sky_task_type
+#define g_level_script_type (*(uint32_t *)(g_mem + 0x0054F6F0u))
+#define globalData_0054f6f0 g_level_script_type
+#define g_level_script_event (*(uint32_t *)(g_mem + 0x0054F6F2u))
+#define globalData_0054f6f2 g_level_script_event
+#define g_sim_bone_dyn_cube_obj_type (*(uint32_t *)(g_mem + 0x0054F700u))
+#define globalData_0054f700 g_sim_bone_dyn_cube_obj_type
+#define g_push_button_type (*(uint32_t *)(g_mem + 0x0054F718u))
+#define globalData_0054f718 g_push_button_type
 #define globalData_0054f730 (*(uint32_t *)(g_mem + 0x0054F730u))
 #define globalData_0054f754 (*(uint32_t *)(g_mem + 0x0054F754u))
-#define globalData_0054f768 (*(uint16_t *)(g_mem + 0x0054F768u))
-#define globalData_0054f778 (*(uint32_t *)(g_mem + 0x0054F778u))
-#define globalData_0054f7a0 (*(uint16_t *)(g_mem + 0x0054F7A0u))
-#define globalData_0054f7b0 (*(uint16_t *)(g_mem + 0x0054F7B0u))
-#define globalData_0054f7d0 (*(uint16_t *)(g_mem + 0x0054F7D0u))
-#define globalData_0054f800 (*(uint16_t *)(g_mem + 0x0054F800u))
-#define globalData_0054f802 (*(uint16_t *)(g_mem + 0x0054F802u))
-#define globalData_0054f848 (*(uint16_t *)(g_mem + 0x0054F848u))
+#define g_cam_task_type (*(uint32_t *)(g_mem + 0x0054F768u))
+#define globalData_0054f768 g_cam_task_type
+#define g_lzss_codec (*(uint32_t *)(g_mem + 0x0054F778u))
+#define globalData_0054f778 g_lzss_codec
+#define g_flash_task_type (*(uint32_t *)(g_mem + 0x0054F7A0u))
+#define globalData_0054f7a0 g_flash_task_type
+#define g_particle_system_type (*(uint32_t *)(g_mem + 0x0054F7B0u))
+#define globalData_0054f7b0 g_particle_system_type
+#define g_free_camera_type (*(uint32_t *)(g_mem + 0x0054F7D0u))
+#define globalData_0054f7d0 g_free_camera_type
+#define g_point_light_type (*(uint32_t *)(g_mem + 0x0054F800u))
+#define globalData_0054f800 g_point_light_type
+#define g_spot_light_type (*(uint32_t *)(g_mem + 0x0054F802u))
+#define globalData_0054f802 g_spot_light_type
+#define g_bone_magic_obj_type (*(uint32_t *)(g_mem + 0x0054F848u))
+#define globalData_0054f848 g_bone_magic_obj_type
 #define globalData_0054f848_2 (*(uint32_t *)(g_mem + 0x0054F84Au))
-#define globalData_0054f884 (*(uint16_t *)(g_mem + 0x0054F884u))
+#define g_trans_list_type (*(uint32_t *)(g_mem + 0x0054F884u))
+#define globalData_0054f884 g_trans_list_type
 #define globalData_0054f8e0 (*(uint32_t *)(g_mem + 0x0054F8E0u))
-#define globalData_0054f928 (*(uint16_t *)(g_mem + 0x0054F928u))
+#define g_task_root_type (*(uint32_t *)(g_mem + 0x0054F928u))
+#define globalData_0054f928 g_task_root_type
 #define globalData_0054f930 (*(uint8_t *)(g_mem + 0x0054F930u))
-#define globalData_0054f932 (*(uint8_t *)(g_mem + 0x0054F932u))
-#define globalData_0054f933 (*(uint8_t *)(g_mem + 0x0054F933u))
+#define globalData_0054f932 (*(uint32_t *)(g_mem + 0x0054F932u))
+#define globalData_0054f933 (*(uint32_t *)(g_mem + 0x0054F933u))
 #define globalData_0054f9f2 (*(uint32_t *)(g_mem + 0x0054F9F2u))
 #define globalData_0054ff24 (*(uint32_t *)(g_mem + 0x0054FF24u))
 #define globalData_0054ff34 (*(uint8_t *)(g_mem + 0x0054FF34u))
-#define globalData_00567c38 (*(uint32_t *)(g_mem + 0x00567C38u))
+#define g_task_refs (*(uint32_t *)(g_mem + 0x00567C38u))
+#define globalData_00567c38 g_task_refs
 #define globalData_00567c3c (*(uint32_t *)(g_mem + 0x00567C3Cu))
 #define globalData_00567c40 (*(uint32_t *)(g_mem + 0x00567C40u))
 #define globalData_00567c48 (*(uint32_t *)(g_mem + 0x00567C48u))
 #define globalData_00567c4c (*(uint32_t *)(g_mem + 0x00567C4Cu))
-#define globalData_00567c58 (*(int32_t *)(g_mem + 0x00567C58u))
-#define globalData_00567c5c (*(uint32_t *)(g_mem + 0x00567C5Cu))
-#define globalData_00567c6c (*(int32_t *)(g_mem + 0x00567C6Cu))
-#define globalData_00567c70 (*(int32_t *)(g_mem + 0x00567C70u))
+#define g_task_count (*(int32_t *)(g_mem + 0x00567C58u))
+#define globalData_00567c58 g_task_count
+#define g_task_global_flags (*(uint32_t *)(g_mem + 0x00567C5Cu))
+#define globalData_00567c5c g_task_global_flags
+#define g_task_set_depth (*(int32_t *)(g_mem + 0x00567C6Cu))
+#define globalData_00567c6c g_task_set_depth
+#define g_task_set_depth2 (*(int32_t *)(g_mem + 0x00567C70u))
+#define globalData_00567c70 g_task_set_depth2
 #define globalData_00567c74 (*(uint32_t *)(g_mem + 0x00567C74u))
-#define globalData_00567c78 (*(int32_t *)(g_mem + 0x00567C78u))
-#define globalData_00567c7c (*(uint16_t *)(g_mem + 0x00567C7Cu))
-#define globalData_00567c80 (*(int32_t *)(g_mem + 0x00567C80u))
-#define globalData_00567c8c (*(uint32_t *)(g_mem + 0x00567C8Cu))
-#define globalData_00567c90 (*(int32_t *)(g_mem + 0x00567C90u))
+#define g_flow_type (*(uint32_t *)(g_mem + 0x00567C7Cu))
+#define globalData_00567c7c g_flow_type
+#define g_flow (*(uint32_t *)(g_mem + 0x00567C8Cu))
+#define globalData_00567c8c g_flow
+#define g_driver_count (*(int32_t *)(g_mem + 0x00567C90u))
+#define globalData_00567c90 g_driver_count
 #define globalData_00567c98 (*(uint8_t *)(g_mem + 0x00567C98u))
 #define globalData_00567d18 (*(uint8_t *)(g_mem + 0x00567D18u))
 #define globalData_00567d98 (*(uint8_t *)(g_mem + 0x00567D98u))
-#define globalData_00568098 (*(uint8_t *)(g_mem + 0x00568098u))
-#define globalData_005690b0 (*(uint32_t *)(g_mem + 0x005690B0u))
-#define globalData_005690b8 (*(uint32_t *)(g_mem + 0x005690B8u))
-#define globalData_005690c0 (*(uint32_t *)(g_mem + 0x005690C0u))
-#define globalData_005690c8 (*(uint32_t *)(g_mem + 0x005690C8u))
-#define globalData_005690d0 (*(uint32_t *)(g_mem + 0x005690D0u))
-#define globalData_005690d8 (*(uint32_t *)(g_mem + 0x005690D8u))
-#define globalData_005690e0 (*(uint32_t *)(g_mem + 0x005690E0u))
+#define globalData_00568098 (*(uint32_t *)(g_mem + 0x00568098u))
+#define g_human_ai_config_params (*(uint32_t *)(g_mem + 0x005690B0u))
+#define globalData_005690b0 g_human_ai_config_params
+#define g_human_ai_int_range (*(uint32_t *)(g_mem + 0x005690B8u))
+#define globalData_005690b8 g_human_ai_int_range
+#define g_human_ai_real_range (*(uint32_t *)(g_mem + 0x005690C0u))
+#define globalData_005690c0 g_human_ai_real_range
+#define g_human_ai_config_item_params (*(uint32_t *)(g_mem + 0x005690C8u))
+#define globalData_005690c8 g_human_ai_config_item_params
+#define g_human_ai_config (*(uint32_t *)(g_mem + 0x005690D0u))
+#define globalData_005690d0 g_human_ai_config
+#define g_weapon_config_event (*(uint32_t *)(g_mem + 0x005690D8u))
+#define globalData_005690d8 g_weapon_config_event
+#define g_detection_ranges (*(uint32_t *)(g_mem + 0x005690E0u))
+#define globalData_005690e0 g_detection_ranges
 #define globalData_005690f0 (*(uint32_t *)(g_mem + 0x005690F0u))
-#define globalData_005691f0 (*(uint32_t *)(g_mem + 0x005691F0u))
-#define globalData_00569208 (*(uint32_t *)(g_mem + 0x00569208u))
+#define g_task_type_enum (*(uint32_t *)(g_mem + 0x005691F0u))
+#define globalData_005691f0 g_task_type_enum
+#define g_weapon_config_params (*(uint32_t *)(g_mem + 0x00569208u))
+#define globalData_00569208 g_weapon_config_params
 #define globalData_00569210 (*(uint8_t *)(g_mem + 0x00569210u))
 #define globalData_00569468 (*(uint32_t *)(g_mem + 0x00569468u))
 #define globalData_00569470 (*(uint32_t *)(g_mem + 0x00569470u))
-#define globalData_00569474 (*(uint8_t *)(g_mem + 0x00569474u))
-#define globalData_0056df18 (*(int32_t *)(g_mem + 0x0056DF18u))
+#define globalData_00569474 (*(uint32_t *)(g_mem + 0x00569474u))
+#define g_weapon_cycle_count (*(int32_t *)(g_mem + 0x0056DF18u))
+#define globalData_0056df18 g_weapon_cycle_count
 #define globalData_0056df1c (*(uint32_t *)(g_mem + 0x0056DF1Cu))
-#define globalData_0056df94 (*(uint8_t *)(g_mem + 0x0056DF94u))
-#define globalData_0056df98 (*(int32_t *)(g_mem + 0x0056DF98u))
+#define g_show_position (*(uint32_t *)(g_mem + 0x0056DF94u))
+#define globalData_0056df94 g_show_position
+#define g_ammo_limit_count (*(int32_t *)(g_mem + 0x0056DF98u))
+#define globalData_0056df98 g_ammo_limit_count
 #define globalData_0056df9c (*(uint32_t *)(g_mem + 0x0056DF9Cu))
 #define globalData_0056dfa0 (*(uint32_t *)(g_mem + 0x0056DFA0u))
-#define globalData_0056e09c (*(uint32_t *)(g_mem + 0x0056E09Cu))
+#define g_human_player_params (*(uint32_t *)(g_mem + 0x0056E09Cu))
+#define globalData_0056e09c g_human_player_params
 #define globalData_0056e0a0 (*(uint32_t *)(g_mem + 0x0056E0A0u))
 #define globalData_0056e0a4 (*(uint32_t *)(g_mem + 0x0056E0A4u))
-#define globalData_0056e1f8 (*(uint32_t *)(g_mem + 0x0056E1F8u))
-#define globalData_0056e1fc (*(uint32_t *)(g_mem + 0x0056E1FCu))
-#define globalData_0056e204 (*(uint32_t *)(g_mem + 0x0056E204u))
-#define globalData_0056e210 (*(uint32_t *)(g_mem + 0x0056E210u))
-#define globalData_0056e214 (*(uint8_t *)(g_mem + 0x0056E214u))
+#define g_lean_side (*(uint32_t *)(g_mem + 0x0056E1F8u))
+#define globalData_0056e1f8 g_lean_side
+#define g_lean_up (*(uint32_t *)(g_mem + 0x0056E1FCu))
+#define globalData_0056e1fc g_lean_up
+#define g_max_damage (*(uint32_t *)(g_mem + 0x0056E204u))
+#define globalData_0056e204 g_max_damage
+#define g_human_player_list (*(uint32_t *)(g_mem + 0x0056E210u))
+#define globalData_0056e210 g_human_player_list
+#define g_unlimited_ammo (*(uint32_t *)(g_mem + 0x0056E214u))
+#define globalData_0056e214 g_unlimited_ammo
 #define globalData_0056e218 (*(uint32_t *)(g_mem + 0x0056E218u))
 #define globalData_0056e228 (*(uint32_t *)(g_mem + 0x0056E228u))
 #define globalData_0056e238 (*(uint32_t *)(g_mem + 0x0056E238u))
 #define globalData_0056e248 (*(uint32_t *)(g_mem + 0x0056E248u))
-#define globalData_0056e258 (*(uint8_t *)(g_mem + 0x0056E258u))
+#define globalData_0056e258 (*(uint32_t *)(g_mem + 0x0056E258u))
 #define globalData_0056e25c (*(uint8_t *)(g_mem + 0x0056E25Cu))
 #define globalData_0056e260 (*(uint8_t *)(g_mem + 0x0056E260u))
 #define globalData_0056e264 (*(uint8_t *)(g_mem + 0x0056E264u))
@@ -1397,14 +1657,19 @@ extern uint8_t *g_mem;
 #define globalData_0056e928 (*(uint8_t *)(g_mem + 0x0056E928u))
 #define globalData_0056e92c (*(uint8_t *)(g_mem + 0x0056E92Cu))
 #define globalData_0056e930 (*(uint8_t *)(g_mem + 0x0056E930u))
-#define globalData_0056e934 (*(uint8_t *)(g_mem + 0x0056E934u))
+#define globalData_0056e934 (*(uint32_t *)(g_mem + 0x0056E934u))
 #define globalData_0056e938 (*(uint32_t *)(g_mem + 0x0056E938u))
 #define globalData_0056e93c (*(uint32_t *)(g_mem + 0x0056E93Cu))
-#define globalData_0057b18c (*(int32_t *)(g_mem + 0x0057B18Cu))
-#define globalData_0057b194 (*(int32_t *)(g_mem + 0x0057B194u))
-#define globalData_0057b198 (*(uint16_t *)(g_mem + 0x0057B198u))
-#define globalData_0057b1a0 (*(int8_t *)(g_mem + 0x0057B1A0u))
-#define globalData_0057b1a2 (*(uint16_t *)(g_mem + 0x0057B1A2u))
+#define g_weapon_type_count (*(int32_t *)(g_mem + 0x0057B18Cu))
+#define globalData_0057b18c g_weapon_type_count
+#define g_cheats_enabled (*(int32_t *)(g_mem + 0x0057B194u))
+#define globalData_0057b194 g_cheats_enabled
+#define g_intro_screen_type (*(uint32_t *)(g_mem + 0x0057B198u))
+#define globalData_0057b198 g_intro_screen_type
+#define g_raining (*(uint32_t *)(g_mem + 0x0057B1A0u))
+#define globalData_0057b1a0 g_raining
+#define g_game_type (*(uint32_t *)(g_mem + 0x0057B1A2u))
+#define globalData_0057b1a2 g_game_type
 #define globalData_0057b1a8 (*(uint8_t *)(g_mem + 0x0057B1A8u))
 #define globalData_0057b1c0 (*(uint32_t *)(g_mem + 0x0057B1C0u))
 #define globalData_0057b568 (*(uint32_t *)(g_mem + 0x0057B568u))
@@ -1415,201 +1680,369 @@ extern uint8_t *g_mem;
 #define globalData_0057baa4 (*(uint32_t *)(g_mem + 0x0057BAA4u))
 #define globalData_0057baa8 (*(uint32_t *)(g_mem + 0x0057BAA8u))
 #define globalData_0057baac (*(uint32_t *)(g_mem + 0x0057BAACu))
-#define globalData_0057bab0 (*(uint32_t *)(g_mem + 0x0057BAB0u))
-#define globalData_0057bab4 (*(int32_t *)(g_mem + 0x0057BAB4u))
-#define globalData_0057bab8 (*(int32_t *)(g_mem + 0x0057BAB8u))
-#define globalData_0057babc (*(uint32_t *)(g_mem + 0x0057BABCu))
-#define globalData_0057bac0 (*(uint8_t *)(g_mem + 0x0057BAC0u))
-#define globalData_0057bac8 (*(uint32_t *)(g_mem + 0x0057BAC8u))
-#define globalData_0057badc (*(int32_t *)(g_mem + 0x0057BADCu))
-#define globalData_0057bae0 (*(uint32_t *)(g_mem + 0x0057BAE0u))
-#define globalData_0057bae4 (*(uint32_t *)(g_mem + 0x0057BAE4u))
-#define globalData_0057bae8 (*(int32_t *)(g_mem + 0x0057BAE8u))
-#define globalData_0057baec (*(uint32_t *)(g_mem + 0x0057BAECu))
-#define globalData_0057baf4 (*(uint32_t *)(g_mem + 0x0057BAF4u))
+#define g_cutscene_list (*(uint32_t *)(g_mem + 0x0057BAB0u))
+#define globalData_0057bab0 g_cutscene_list
+#define g_game_texture_count (*(int32_t *)(g_mem + 0x0057BAB4u))
+#define globalData_0057bab4 g_game_texture_count
+#define g_game_sprite_count (*(int32_t *)(g_mem + 0x0057BAB8u))
+#define globalData_0057bab8 g_game_sprite_count
+#define g_game (*(uint32_t *)(g_mem + 0x0057BABCu))
+#define globalData_0057babc g_game
+#define g_music_enabled (*(uint32_t *)(g_mem + 0x0057BAC0u))
+#define globalData_0057bac0 g_music_enabled
+#define g_menu_last_input (*(uint32_t *)(g_mem + 0x0057BAC8u))
+#define globalData_0057bac8 g_menu_last_input
+#define g_menu_demo_timer (*(int32_t *)(g_mem + 0x0057BADCu))
+#define globalData_0057badc g_menu_demo_timer
+#define g_menu_manager_params (*(uint32_t *)(g_mem + 0x0057BAE0u))
+#define globalData_0057bae0 g_menu_manager_params
+#define g_menu_last_screen (*(uint32_t *)(g_mem + 0x0057BAE4u))
+#define globalData_0057bae4 g_menu_last_screen
+#define g_menu_idle_timer (*(int32_t *)(g_mem + 0x0057BAE8u))
+#define globalData_0057bae8 g_menu_idle_timer
+#define g_menu_last_focus (*(uint32_t *)(g_mem + 0x0057BAECu))
+#define globalData_0057baec g_menu_last_focus
+#define g_menu_loader_params (*(uint32_t *)(g_mem + 0x0057BAF4u))
+#define globalData_0057baf4 g_menu_loader_params
 #define globalData_0057baf8 (*(uint32_t *)(g_mem + 0x0057BAF8u))
-#define globalData_0057bb80 (*(uint32_t *)(g_mem + 0x0057BB80u))
-#define globalData_0057bb88 (*(uint32_t *)(g_mem + 0x0057BB88u))
-#define globalData_0057bb90 (*(uint32_t *)(g_mem + 0x0057BB90u))
-#define globalData_0057bb98 (*(uint32_t *)(g_mem + 0x0057BB98u))
-#define globalData_0057bba0 (*(uint32_t *)(g_mem + 0x0057BBA0u))
-#define globalData_0057bba4 (*(uint32_t *)(g_mem + 0x0057BBA4u))
-#define globalData_0057bba8 (*(uint32_t *)(g_mem + 0x0057BBA8u))
-#define globalData_0057bbb0 (*(uint32_t *)(g_mem + 0x0057BBB0u))
-#define globalData_0057bbb4 (*(uint32_t *)(g_mem + 0x0057BBB4u))
-#define globalData_0057bbbc (*(uint32_t *)(g_mem + 0x0057BBBCu))
-#define globalData_0057bbc4 (*(uint32_t *)(g_mem + 0x0057BBC4u))
-#define globalData_0057bbcc (*(uint32_t *)(g_mem + 0x0057BBCCu))
-#define globalData_0057bbd0 (*(uint32_t *)(g_mem + 0x0057BBD0u))
-#define globalData_0057bbd8 (*(uint32_t *)(g_mem + 0x0057BBD8u))
-#define globalData_0057bbdc (*(uint32_t *)(g_mem + 0x0057BBDCu))
-#define globalData_0057bbe4 (*(uint32_t *)(g_mem + 0x0057BBE4u))
-#define globalData_0057bbec (*(uint32_t *)(g_mem + 0x0057BBECu))
-#define globalData_0057bbf4 (*(uint32_t *)(g_mem + 0x0057BBF4u))
-#define globalData_0057bbfc (*(uint32_t *)(g_mem + 0x0057BBFCu))
-#define globalData_0057bc04 (*(uint32_t *)(g_mem + 0x0057BC04u))
-#define globalData_0057bc0c (*(int32_t *)(g_mem + 0x0057BC0Cu))
-#define globalData_0057bc10 (*(uint32_t *)(g_mem + 0x0057BC10u))
-#define globalData_0057bc18 (*(uint32_t *)(g_mem + 0x0057BC18u))
-#define globalData_0057bc28 (*(uint32_t *)(g_mem + 0x0057BC28u))
-#define globalData_0057bc30 (*(uint32_t *)(g_mem + 0x0057BC30u))
-#define globalData_0057bc40 (*(uint32_t *)(g_mem + 0x0057BC40u))
-#define globalData_0057bc48 (*(uint32_t *)(g_mem + 0x0057BC48u))
-#define globalData_0057bc58 (*(int32_t *)(g_mem + 0x0057BC58u))
-#define globalData_0057bc5c (*(int32_t *)(g_mem + 0x0057BC5Cu))
-#define globalData_0057bc60 (*(uint16_t *)(g_mem + 0x0057BC60u))
-#define globalData_0057bc68 (*(uint16_t *)(g_mem + 0x0057BC68u))
-#define globalData_0057bc6c (*(uint32_t *)(g_mem + 0x0057BC6Cu))
-#define globalData_0057bc74 (*(uint32_t *)(g_mem + 0x0057BC74u))
-#define globalData_0057bc7c (*(uint16_t *)(g_mem + 0x0057BC7Cu))
+#define g_dialog_range (*(uint32_t *)(g_mem + 0x0057BB80u))
+#define globalData_0057bb80 g_dialog_range
+#define g_dialog_window_params (*(uint32_t *)(g_mem + 0x0057BB88u))
+#define globalData_0057bb88 g_dialog_window_params
+#define g_type_writer_box_params (*(uint32_t *)(g_mem + 0x0057BB90u))
+#define globalData_0057bb90 g_type_writer_box_params
+#define g_text_box_params (*(uint32_t *)(g_mem + 0x0057BB98u))
+#define globalData_0057bb98 g_text_box_params
+#define g_text_box_filling (*(uint32_t *)(g_mem + 0x0057BBA0u))
+#define globalData_0057bba0 g_text_box_filling
+#define g_picture_box_filling (*(uint32_t *)(g_mem + 0x0057BBA4u))
+#define globalData_0057bba4 g_picture_box_filling
+#define g_picture_box_params (*(uint32_t *)(g_mem + 0x0057BBA8u))
+#define globalData_0057bba8 g_picture_box_params
+#define g_scroll_list_box_filling (*(uint32_t *)(g_mem + 0x0057BBB0u))
+#define globalData_0057bbb0 g_scroll_list_box_filling
+#define g_scroll_list_box_params (*(uint32_t *)(g_mem + 0x0057BBB4u))
+#define globalData_0057bbb4 g_scroll_list_box_params
+#define g_ascii_box_params (*(uint32_t *)(g_mem + 0x0057BBBCu))
+#define globalData_0057bbbc g_ascii_box_params
+#define g_input_box_params (*(uint32_t *)(g_mem + 0x0057BBC4u))
+#define globalData_0057bbc4 g_input_box_params
+#define g_input_box_filling (*(uint32_t *)(g_mem + 0x0057BBCCu))
+#define globalData_0057bbcc g_input_box_filling
+#define g_toggle_box_params (*(uint32_t *)(g_mem + 0x0057BBD0u))
+#define globalData_0057bbd0 g_toggle_box_params
+#define g_list_box_filling (*(uint32_t *)(g_mem + 0x0057BBD8u))
+#define globalData_0057bbd8 g_list_box_filling
+#define g_list_box_params (*(uint32_t *)(g_mem + 0x0057BBDCu))
+#define globalData_0057bbdc g_list_box_params
+#define g_slide_bar_params (*(uint32_t *)(g_mem + 0x0057BBE4u))
+#define globalData_0057bbe4 g_slide_bar_params
+#define g_menu_text_cond_params (*(uint32_t *)(g_mem + 0x0057BBECu))
+#define globalData_0057bbec g_menu_text_cond_params
+#define g_menu_text_params (*(uint32_t *)(g_mem + 0x0057BBF4u))
+#define globalData_0057bbf4 g_menu_text_params
+#define g_menu_button_params (*(uint32_t *)(g_mem + 0x0057BBFCu))
+#define globalData_0057bbfc g_menu_button_params
+#define g_menu_screen_params (*(uint32_t *)(g_mem + 0x0057BC04u))
+#define globalData_0057bc04 g_menu_screen_params
+#define g_logo_offset (*(int32_t *)(g_mem + 0x0057BC0Cu))
+#define globalData_0057bc0c g_logo_offset
+#define g_menu_frame_params (*(uint32_t *)(g_mem + 0x0057BC10u))
+#define globalData_0057bc10 g_menu_frame_params
+#define g_menu_frame_range (*(uint32_t *)(g_mem + 0x0057BC18u))
+#define globalData_0057bc18 g_menu_frame_range
+#define g_model_view_box_params (*(uint32_t *)(g_mem + 0x0057BC28u))
+#define globalData_0057bc28 g_model_view_box_params
+#define g_model_view_box_range (*(uint32_t *)(g_mem + 0x0057BC30u))
+#define globalData_0057bc30 g_model_view_box_range
+#define g_controls_menu_params (*(uint32_t *)(g_mem + 0x0057BC40u))
+#define globalData_0057bc40 g_controls_menu_params
+#define g_controls_random (*(uint32_t *)(g_mem + 0x0057BC48u))
+#define globalData_0057bc48 g_controls_random
+#define g_cursor_window_x (*(int32_t *)(g_mem + 0x0057BC58u))
+#define globalData_0057bc58 g_cursor_window_x
+#define g_cursor_window_y (*(int32_t *)(g_mem + 0x0057BC5Cu))
+#define globalData_0057bc5c g_cursor_window_y
+#define g_cursor_type (*(uint32_t *)(g_mem + 0x0057BC60u))
+#define globalData_0057bc60 g_cursor_type
+#define g_conditional_sound_type (*(uint32_t *)(g_mem + 0x0057BC68u))
+#define globalData_0057bc68 g_conditional_sound_type
+#define g_conditional_sound_params (*(uint32_t *)(g_mem + 0x0057BC6Cu))
+#define globalData_0057bc6c g_conditional_sound_params
+#define g_car_ai_params (*(uint32_t *)(g_mem + 0x0057BC74u))
+#define globalData_0057bc74 g_car_ai_params
+#define g_heli_wheel_type (*(uint32_t *)(g_mem + 0x0057BC7Cu))
+#define globalData_0057bc7c g_heli_wheel_type
 #define globalData_0057bc7c_2 (*(uint32_t *)(g_mem + 0x0057BC7Eu))
 #define globalData_0057bc88 (*(uint32_t *)(g_mem + 0x0057BC88u))
-#define globalData_0057bc94 (*(uint32_t *)(g_mem + 0x0057BC94u))
-#define globalData_0057bca0 (*(uint32_t *)(g_mem + 0x0057BCA0u))
-#define globalData_0057bcb8 (*(uint16_t *)(g_mem + 0x0057BCB8u))
-#define globalData_0057bcbc (*(uint32_t *)(g_mem + 0x0057BCBCu))
-#define globalData_0057bcc0 (*(uint32_t *)(g_mem + 0x0057BCC0u))
+#define g_missile_params (*(uint32_t *)(g_mem + 0x0057BC94u))
+#define globalData_0057bc94 g_missile_params
+#define g_train_rel_pos (*(uint32_t *)(g_mem + 0x0057BCA0u))
+#define globalData_0057bca0 g_train_rel_pos
+#define g_train_type (*(uint32_t *)(g_mem + 0x0057BCB8u))
+#define globalData_0057bcb8 g_train_type
+#define g_train_params (*(uint32_t *)(g_mem + 0x0057BCBCu))
+#define globalData_0057bcbc g_train_params
+#define g_train_matrix (*(uint32_t *)(g_mem + 0x0057BCC0u))
+#define globalData_0057bcc0 g_train_matrix
 #define globalData_0057bce8 (*(uint32_t *)(g_mem + 0x0057BCE8u))
-#define globalData_0057bcf8 (*(uint16_t *)(g_mem + 0x0057BCF8u))
+#define g_afterburner_type (*(uint32_t *)(g_mem + 0x0057BCF8u))
+#define globalData_0057bcf8 g_afterburner_type
 #define globalData_0057bcf8_2 (*(uint32_t *)(g_mem + 0x0057BCFAu))
 #define globalData_0057bd00 (*(uint32_t *)(g_mem + 0x0057BD00u))
-#define globalData_0057bd10 (*(uint16_t *)(g_mem + 0x0057BD10u))
+#define g_rotor_type (*(uint32_t *)(g_mem + 0x0057BD10u))
+#define globalData_0057bd10 g_rotor_type
 #define globalData_0057bd10_2 (*(uint32_t *)(g_mem + 0x0057BD12u))
-#define globalData_0057bd14 (*(int32_t *)(g_mem + 0x0057BD14u))
-#define globalData_0057bd28 (*(uint32_t *)(g_mem + 0x0057BD28u))
-#define globalData_0057bd30 (*(uint16_t *)(g_mem + 0x0057BD30u))
+#define g_rotor_prim (*(int32_t *)(g_mem + 0x0057BD14u))
+#define globalData_0057bd14 g_rotor_prim
+#define g_car_params (*(uint32_t *)(g_mem + 0x0057BD28u))
+#define globalData_0057bd28 g_car_params
+#define g_wheel_type (*(uint32_t *)(g_mem + 0x0057BD30u))
+#define globalData_0057bd30 g_wheel_type
 #define globalData_0057bd30_2 (*(uint32_t *)(g_mem + 0x0057BD32u))
-#define globalData_0057bd40 (*(uint32_t *)(g_mem + 0x0057BD40u))
+#define g_heli_params (*(uint32_t *)(g_mem + 0x0057BD40u))
+#define globalData_0057bd40 g_heli_params
 #define globalData_0057bd48 (*(uint32_t *)(g_mem + 0x0057BD48u))
-#define globalData_0057bd54 (*(uint32_t *)(g_mem + 0x0057BD54u))
-#define globalData_0057bd5c (*(uint16_t *)(g_mem + 0x0057BD5Cu))
+#define g_plane_params (*(uint32_t *)(g_mem + 0x0057BD54u))
+#define globalData_0057bd54 g_plane_params
+#define g_cockpit_shield_type (*(uint32_t *)(g_mem + 0x0057BD5Cu))
+#define globalData_0057bd5c g_cockpit_shield_type
 #define globalData_0057bd5c_2 (*(uint32_t *)(g_mem + 0x0057BD5Eu))
-#define globalData_0057bd64 (*(uint16_t *)(g_mem + 0x0057BD64u))
+#define g_gear_type (*(uint32_t *)(g_mem + 0x0057BD64u))
+#define globalData_0057bd64 g_gear_type
 #define globalData_0057bd64_2 (*(uint32_t *)(g_mem + 0x0057BD66u))
-#define globalData_0057bd6c (*(uint16_t *)(g_mem + 0x0057BD6Cu))
+#define g_hatch_type (*(uint32_t *)(g_mem + 0x0057BD6Cu))
+#define globalData_0057bd6c g_hatch_type
 #define globalData_0057bd6c_2 (*(uint32_t *)(g_mem + 0x0057BD6Eu))
-#define globalData_0057bd74 (*(uint16_t *)(g_mem + 0x0057BD74u))
+#define g_rudder_type (*(uint32_t *)(g_mem + 0x0057BD74u))
+#define globalData_0057bd74 g_rudder_type
 #define globalData_0057bd74_2 (*(uint32_t *)(g_mem + 0x0057BD76u))
-#define globalData_0057bd80 (*(uint32_t *)(g_mem + 0x0057BD80u))
-#define globalData_0057bd84 (*(uint16_t *)(g_mem + 0x0057BD84u))
-#define globalData_0057bd88 (*(uint32_t *)(g_mem + 0x0057BD88u))
-#define globalData_0057bd90 (*(uint32_t *)(g_mem + 0x0057BD90u))
-#define globalData_0057bd98 (*(uint32_t *)(g_mem + 0x0057BD98u))
-#define globalData_0057bda8 (*(uint32_t *)(g_mem + 0x0057BDA8u))
-#define globalData_0057bdac (*(uint32_t *)(g_mem + 0x0057BDACu))
-#define globalData_0057bdb0 (*(uint16_t *)(g_mem + 0x0057BDB0u))
-#define globalData_0057bdc8 (*(uint32_t *)(g_mem + 0x0057BDC8u))
-#define globalData_0057bdd0 (*(uint32_t *)(g_mem + 0x0057BDD0u))
-#define globalData_0057bdd8 (*(uint32_t *)(g_mem + 0x0057BDD8u))
+#define g_rain_texture (*(uint32_t *)(g_mem + 0x0057BD80u))
+#define globalData_0057bd80 g_rain_texture
+#define g_rain_effect_type (*(uint32_t *)(g_mem + 0x0057BD84u))
+#define globalData_0057bd84 g_rain_effect_type
+#define g_rain_effect_params (*(uint32_t *)(g_mem + 0x0057BD88u))
+#define globalData_0057bd88 g_rain_effect_params
+#define g_rain_level_range (*(uint32_t *)(g_mem + 0x0057BD90u))
+#define globalData_0057bd90 g_rain_level_range
+#define g_rain_size_range (*(uint32_t *)(g_mem + 0x0057BD98u))
+#define globalData_0057bd98 g_rain_size_range
+#define g_env_sound_params (*(uint32_t *)(g_mem + 0x0057BDA8u))
+#define globalData_0057bda8 g_env_sound_params
+#define g_env_sound_listener (*(uint32_t *)(g_mem + 0x0057BDACu))
+#define globalData_0057bdac g_env_sound_listener
+#define g_env_sound_type (*(uint32_t *)(g_mem + 0x0057BDB0u))
+#define globalData_0057bdb0 g_env_sound_type
+#define g_smoke_fireball (*(uint32_t *)(g_mem + 0x0057BDC8u))
+#define globalData_0057bdc8 g_smoke_fireball
+#define g_smoke_size_range (*(uint32_t *)(g_mem + 0x0057BDD0u))
+#define globalData_0057bdd0 g_smoke_size_range
+#define g_smoke_yaw_range (*(uint32_t *)(g_mem + 0x0057BDD8u))
+#define globalData_0057bdd8 g_smoke_yaw_range
 #define globalData_0057bde8 (*(uint32_t *)(g_mem + 0x0057BDE8u))
-#define globalData_0057bdf8 (*(uint32_t *)(g_mem + 0x0057BDF8u))
-#define globalData_0057be00 (*(uint16_t *)(g_mem + 0x0057BE00u))
+#define g_smoke_speed_range (*(uint32_t *)(g_mem + 0x0057BDF8u))
+#define globalData_0057bdf8 g_smoke_speed_range
+#define g_smoke_type (*(uint32_t *)(g_mem + 0x0057BE00u))
+#define globalData_0057be00 g_smoke_type
 #define globalData_0057be00_2 (*(uint32_t *)(g_mem + 0x0057BE02u))
-#define globalData_0057be08 (*(uint32_t *)(g_mem + 0x0057BE08u))
-#define globalData_0057be10 (*(uint32_t *)(g_mem + 0x0057BE10u))
-#define globalData_0057be18 (*(uint32_t *)(g_mem + 0x0057BE18u))
-#define globalData_0057be20 (*(uint32_t *)(g_mem + 0x0057BE20u))
-#define globalData_0057be30 (*(uint32_t *)(g_mem + 0x0057BE30u))
-#define globalData_0057be38 (*(uint32_t *)(g_mem + 0x0057BE38u))
-#define globalData_0057be44 (*(uint32_t *)(g_mem + 0x0057BE44u))
-#define globalData_0057be48 (*(uint32_t *)(g_mem + 0x0057BE48u))
-#define globalData_0057be4c (*(uint32_t *)(g_mem + 0x0057BE4Cu))
-#define globalData_0057be50 (*(uint32_t *)(g_mem + 0x0057BE50u))
-#define globalData_0057be58 (*(uint32_t *)(g_mem + 0x0057BE58u))
-#define globalData_0057be68 (*(uint32_t *)(g_mem + 0x0057BE68u))
-#define globalData_0057be70 (*(uint32_t *)(g_mem + 0x0057BE70u))
-#define globalData_0057be78 (*(uint16_t *)(g_mem + 0x0057BE78u))
+#define g_smoke_pitch_range (*(uint32_t *)(g_mem + 0x0057BE08u))
+#define globalData_0057be08 g_smoke_pitch_range
+#define g_smoke_params (*(uint32_t *)(g_mem + 0x0057BE10u))
+#define globalData_0057be10 g_smoke_params
+#define g_smoke_radius_range (*(uint32_t *)(g_mem + 0x0057BE18u))
+#define globalData_0057be18 g_smoke_radius_range
+#define g_smoke_rate_range (*(uint32_t *)(g_mem + 0x0057BE20u))
+#define globalData_0057be20 g_smoke_rate_range
+#define g_smoke_level_range (*(uint32_t *)(g_mem + 0x0057BE30u))
+#define globalData_0057be30 g_smoke_level_range
+#define g_smoke_grow_range (*(uint32_t *)(g_mem + 0x0057BE38u))
+#define globalData_0057be38 g_smoke_grow_range
+#define g_smoke_blood (*(uint32_t *)(g_mem + 0x0057BE44u))
+#define globalData_0057be44 g_smoke_blood
+#define g_smoke_smoke2 (*(uint32_t *)(g_mem + 0x0057BE48u))
+#define globalData_0057be48 g_smoke_smoke2
+#define g_smoke_smoke1 (*(uint32_t *)(g_mem + 0x0057BE4Cu))
+#define globalData_0057be4c g_smoke_smoke1
+#define g_smoke_sprite_range (*(uint32_t *)(g_mem + 0x0057BE50u))
+#define globalData_0057be50 g_smoke_sprite_range
+#define g_smoke_count_range (*(uint32_t *)(g_mem + 0x0057BE58u))
+#define globalData_0057be58 g_smoke_count_range
+#define g_smoke_blend_range (*(uint32_t *)(g_mem + 0x0057BE68u))
+#define globalData_0057be68 g_smoke_blend_range
+#define g_smoke_fade_range (*(uint32_t *)(g_mem + 0x0057BE70u))
+#define globalData_0057be70 g_smoke_fade_range
+#define g_gun_shot_effect_type (*(uint32_t *)(g_mem + 0x0057BE78u))
+#define globalData_0057be78 g_gun_shot_effect_type
 #define globalData_0057be78_2 (*(uint32_t *)(g_mem + 0x0057BE7Au))
-#define globalData_0057be7c (*(uint32_t *)(g_mem + 0x0057BE7Cu))
-#define globalData_0057be8c (*(uint32_t *)(g_mem + 0x0057BE8Cu))
-#define globalData_0057be90 (*(uint32_t *)(g_mem + 0x0057BE90u))
-#define globalData_0057be98 (*(uint16_t *)(g_mem + 0x0057BE98u))
-#define globalData_0057be9c (*(uint32_t *)(g_mem + 0x0057BE9Cu))
-#define globalData_0057bea0 (*(uint16_t *)(g_mem + 0x0057BEA0u))
-#define globalData_0057bea2 (*(uint16_t *)(g_mem + 0x0057BEA2u))
-#define globalData_0057bea4 (*(uint32_t *)(g_mem + 0x0057BEA4u))
-#define globalData_0057beb0 (*(uint32_t *)(g_mem + 0x0057BEB0u))
-#define globalData_0057beb8 (*(uint32_t *)(g_mem + 0x0057BEB8u))
-#define globalData_0057bec0 (*(uint32_t *)(g_mem + 0x0057BEC0u))
-#define globalData_0057bec8 (*(uint32_t *)(g_mem + 0x0057BEC8u))
-#define globalData_0057bed0 (*(uint32_t *)(g_mem + 0x0057BED0u))
-#define globalData_0057bed8 (*(uint32_t *)(g_mem + 0x0057BED8u))
-#define globalData_0057bee0 (*(uint32_t *)(g_mem + 0x0057BEE0u))
-#define globalData_0057bee8 (*(uint32_t *)(g_mem + 0x0057BEE8u))
-#define globalData_0057bef4 (*(uint32_t *)(g_mem + 0x0057BEF4u))
-#define globalData_0057bef8 (*(uint32_t *)(g_mem + 0x0057BEF8u))
+#define g_gun_shot_dust (*(uint32_t *)(g_mem + 0x0057BE7Cu))
+#define globalData_0057be7c g_gun_shot_dust
+#define g_place_explosive_params (*(uint32_t *)(g_mem + 0x0057BE8Cu))
+#define globalData_0057be8c g_place_explosive_params
+#define g_rotating_params (*(uint32_t *)(g_mem + 0x0057BE90u))
+#define globalData_0057be90 g_rotating_params
+#define g_rotating_type (*(uint32_t *)(g_mem + 0x0057BE98u))
+#define globalData_0057be98 g_rotating_type
+#define g_alarm_light_params (*(uint32_t *)(g_mem + 0x0057BE9Cu))
+#define globalData_0057be9c g_alarm_light_params
+#define g_alarm_light_reflector_type (*(uint32_t *)(g_mem + 0x0057BEA0u))
+#define globalData_0057bea0 g_alarm_light_reflector_type
+#define g_alarm_light_type (*(uint32_t *)(g_mem + 0x0057BEA2u))
+#define globalData_0057bea2 g_alarm_light_type
+#define g_alarm_sprite (*(uint32_t *)(g_mem + 0x0057BEA4u))
+#define globalData_0057bea4 g_alarm_sprite
+#define g_mine_field_target_range (*(uint32_t *)(g_mem + 0x0057BEB0u))
+#define globalData_0057beb0 g_mine_field_target_range
+#define g_mine_field9_c_range (*(uint32_t *)(g_mem + 0x0057BEB8u))
+#define globalData_0057beb8 g_mine_field9_c_range
+#define g_mine_field88_range (*(uint32_t *)(g_mem + 0x0057BEC0u))
+#define globalData_0057bec0 g_mine_field88_range
+#define g_mine_field98_range (*(uint32_t *)(g_mem + 0x0057BEC8u))
+#define globalData_0057bec8 g_mine_field98_range
+#define g_mine_field90_range (*(uint32_t *)(g_mem + 0x0057BED0u))
+#define globalData_0057bed0 g_mine_field90_range
+#define g_mine_field_delay_range (*(uint32_t *)(g_mem + 0x0057BED8u))
+#define globalData_0057bed8 g_mine_field_delay_range
+#define g_mine_field8_c_range (*(uint32_t *)(g_mem + 0x0057BEE0u))
+#define globalData_0057bee0 g_mine_field8_c_range
+#define g_mine_field94_range (*(uint32_t *)(g_mem + 0x0057BEE8u))
+#define globalData_0057bee8 g_mine_field94_range
+#define g_mine_field_params (*(uint32_t *)(g_mem + 0x0057BEF4u))
+#define globalData_0057bef4 g_mine_field_params
+#define g_radio_params (*(uint32_t *)(g_mem + 0x0057BEF8u))
+#define globalData_0057bef8 g_radio_params
 #define globalData_0057befc (*(uint32_t *)(g_mem + 0x0057BEFCu))
-#define globalData_0057bf3c (*(uint32_t *)(g_mem + 0x0057BF3Cu))
-#define globalData_0057bf48 (*(uint32_t *)(g_mem + 0x0057BF48u))
-#define globalData_0057bf50 (*(uint32_t *)(g_mem + 0x0057BF50u))
-#define globalData_0057bf58 (*(uint32_t *)(g_mem + 0x0057BF58u))
-#define globalData_0057bf60 (*(uint32_t *)(g_mem + 0x0057BF60u))
-#define globalData_0057bf68 (*(uint32_t *)(g_mem + 0x0057BF68u))
-#define globalData_0057bf70 (*(uint32_t *)(g_mem + 0x0057BF70u))
-#define globalData_0057bf7c (*(uint16_t *)(g_mem + 0x0057BF7Cu))
+#define g_generator_params (*(uint32_t *)(g_mem + 0x0057BF3Cu))
+#define globalData_0057bf3c g_generator_params
+#define g_simpoint_obj_generator12_c_range (*(uint32_t *)(g_mem + 0x0057BF48u))
+#define globalData_0057bf48 g_simpoint_obj_generator12_c_range
+#define g_simpoint_obj_generator_interval_range (*(uint32_t *)(g_mem + 0x0057BF50u))
+#define globalData_0057bf50 g_simpoint_obj_generator_interval_range
+#define g_simpoint_obj_generator124_range (*(uint32_t *)(g_mem + 0x0057BF58u))
+#define globalData_0057bf58 g_simpoint_obj_generator124_range
+#define g_simpoint_obj_generator_params (*(uint32_t *)(g_mem + 0x0057BF60u))
+#define globalData_0057bf60 g_simpoint_obj_generator_params
+#define g_simpoint_obj_generator130_range (*(uint32_t *)(g_mem + 0x0057BF68u))
+#define globalData_0057bf68 g_simpoint_obj_generator130_range
+#define g_simpoint_obj_generator134_range (*(uint32_t *)(g_mem + 0x0057BF70u))
+#define globalData_0057bf70 g_simpoint_obj_generator134_range
+#define g_explode_magic_obj_type (*(uint32_t *)(g_mem + 0x0057BF7Cu))
+#define globalData_0057bf7c g_explode_magic_obj_type
 #define globalData_0057bf7c_2 (*(uint32_t *)(g_mem + 0x0057BF7Eu))
-#define globalData_0057bf84 (*(uint16_t *)(g_mem + 0x0057BF84u))
-#define globalData_0057bf88 (*(uint32_t *)(g_mem + 0x0057BF88u))
+#define g_elevator_floor_indicator_type (*(uint32_t *)(g_mem + 0x0057BF84u))
+#define globalData_0057bf84 g_elevator_floor_indicator_type
+#define g_elevator_floor_indicator_params (*(uint32_t *)(g_mem + 0x0057BF88u))
+#define globalData_0057bf88 g_elevator_floor_indicator_params
 #define globalData_0057bf90 (*(uint32_t *)(g_mem + 0x0057BF90u))
-#define globalData_0057c0d0 (*(uint32_t *)(g_mem + 0x0057C0D0u))
-#define globalData_0057c0d8 (*(uint32_t *)(g_mem + 0x0057C0D8u))
-#define globalData_0057c0e0 (*(uint32_t *)(g_mem + 0x0057C0E0u))
-#define globalData_0057c0e8 (*(uint32_t *)(g_mem + 0x0057C0E8u))
-#define globalData_0057c0f0 (*(uint32_t *)(g_mem + 0x0057C0F0u))
-#define globalData_0057c108 (*(uint16_t *)(g_mem + 0x0057C108u))
-#define globalData_0057c110 (*(uint32_t *)(g_mem + 0x0057C110u))
-#define globalData_0057c13c (*(uint32_t *)(g_mem + 0x0057C13Cu))
-#define globalData_0057c144 (*(uint16_t *)(g_mem + 0x0057C144u))
-#define globalData_0057c148 (*(uint32_t *)(g_mem + 0x0057C148u))
-#define globalData_0057c150 (*(uint32_t *)(g_mem + 0x0057C150u))
-#define globalData_0057c154 (*(uint16_t *)(g_mem + 0x0057C154u))
+#define g_elevator_max_speed_range (*(uint32_t *)(g_mem + 0x0057C0D0u))
+#define globalData_0057c0d0 g_elevator_max_speed_range
+#define g_elevator_accel_range (*(uint32_t *)(g_mem + 0x0057C0D8u))
+#define globalData_0057c0d8 g_elevator_accel_range
+#define g_elevator_params (*(uint32_t *)(g_mem + 0x0057C0E0u))
+#define globalData_0057c0e0 g_elevator_params
+#define g_elevator_start_range (*(uint32_t *)(g_mem + 0x0057C0E8u))
+#define globalData_0057c0e8 g_elevator_start_range
+#define g_elevator_move (*(uint32_t *)(g_mem + 0x0057C0F0u))
+#define globalData_0057c0f0 g_elevator_move
+#define g_elevator_type (*(uint32_t *)(g_mem + 0x0057C108u))
+#define globalData_0057c108 g_elevator_type
+#define g_elevator_turn (*(uint32_t *)(g_mem + 0x0057C110u))
+#define globalData_0057c110 g_elevator_turn
+#define g_generic_physics_obj_params (*(uint32_t *)(g_mem + 0x0057C13Cu))
+#define globalData_0057c13c g_generic_physics_obj_params
+#define g_wire_type (*(uint32_t *)(g_mem + 0x0057C144u))
+#define globalData_0057c144 g_wire_type
+#define g_wire_params (*(uint32_t *)(g_mem + 0x0057C148u))
+#define globalData_0057c148 g_wire_params
+#define g_fence_params (*(uint32_t *)(g_mem + 0x0057C150u))
+#define globalData_0057c150 g_fence_params
+#define g_fence_type (*(uint32_t *)(g_mem + 0x0057C154u))
+#define globalData_0057c154 g_fence_type
 #define globalData_0057c154_2 (*(uint32_t *)(g_mem + 0x0057C156u))
-#define globalData_0057c15c (*(uint16_t *)(g_mem + 0x0057C15Cu))
+#define g_ladder_type (*(uint32_t *)(g_mem + 0x0057C15Cu))
+#define globalData_0057c15c g_ladder_type
 #define globalData_0057c15c_2 (*(uint32_t *)(g_mem + 0x0057C15Eu))
-#define globalData_0057c164 (*(uint16_t *)(g_mem + 0x0057C164u))
-#define globalData_0057c168 (*(uint32_t *)(g_mem + 0x0057C168u))
-#define globalData_0057c170 (*(uint32_t *)(g_mem + 0x0057C170u))
-#define globalData_0057c174 (*(uint16_t *)(g_mem + 0x0057C174u))
-#define globalData_0057c17c (*(uint32_t *)(g_mem + 0x0057C17Cu))
-#define globalData_0057c180 (*(uint16_t *)(g_mem + 0x0057C180u))
-#define globalData_0057c184 (*(uint32_t *)(g_mem + 0x0057C184u))
-#define globalData_0057c188 (*(uint16_t *)(g_mem + 0x0057C188u))
+#define g_alarm_control_type (*(uint32_t *)(g_mem + 0x0057C164u))
+#define globalData_0057c164 g_alarm_control_type
+#define g_alarm_control_params (*(uint32_t *)(g_mem + 0x0057C168u))
+#define globalData_0057c168 g_alarm_control_params
+#define g_s_camera_control_params (*(uint32_t *)(g_mem + 0x0057C170u))
+#define globalData_0057c170 g_s_camera_control_params
+#define g_s_camera_control_type (*(uint32_t *)(g_mem + 0x0057C174u))
+#define globalData_0057c174 g_s_camera_control_type
+#define g_alarm_light_sprite (*(uint32_t *)(g_mem + 0x0057C17Cu))
+#define globalData_0057c17c g_alarm_light_sprite
+#define g_s_camera_type (*(uint32_t *)(g_mem + 0x0057C180u))
+#define globalData_0057c180 g_s_camera_type
+#define g_s_camera_params (*(uint32_t *)(g_mem + 0x0057C184u))
+#define globalData_0057c184 g_s_camera_params
+#define g_view_cone_type (*(uint32_t *)(g_mem + 0x0057C188u))
+#define globalData_0057c188 g_view_cone_type
 #define globalData_0057c188_2 (*(uint32_t *)(g_mem + 0x0057C18Au))
-#define globalData_0057c18c (*(uint32_t *)(g_mem + 0x0057C18Cu))
-#define globalData_0057c190 (*(uint16_t *)(g_mem + 0x0057C190u))
-#define globalData_0057c198 (*(int32_t *)(g_mem + 0x0057C198u))
-#define globalData_0057c1a0 (*(uint32_t *)(g_mem + 0x0057C1A0u))
-#define globalData_0057c1a4 (*(uint16_t *)(g_mem + 0x0057C1A4u))
+#define g_lens_list (*(uint32_t *)(g_mem + 0x0057C18Cu))
+#define globalData_0057c18c g_lens_list
+#define g_lens_type (*(uint32_t *)(g_mem + 0x0057C190u))
+#define globalData_0057c190 g_lens_type
+#define g_s_camera_detect_mask (*(int32_t *)(g_mem + 0x0057C198u))
+#define globalData_0057c198 g_s_camera_detect_mask
+#define g_terminal_params (*(uint32_t *)(g_mem + 0x0057C1A0u))
+#define globalData_0057c1a0 g_terminal_params
+#define g_drawer_type (*(uint32_t *)(g_mem + 0x0057C1A4u))
+#define globalData_0057c1a4 g_drawer_type
 #define globalData_0057c1a4_2 (*(uint32_t *)(g_mem + 0x0057C1A6u))
-#define globalData_0057c1a8 (*(uint32_t *)(g_mem + 0x0057C1A8u))
-#define globalData_0057c1ac (*(uint16_t *)(g_mem + 0x0057C1ACu))
-#define globalData_0057c1b4 (*(uint32_t *)(g_mem + 0x0057C1B4u))
-#define globalData_0057c1b8 (*(uint16_t *)(g_mem + 0x0057C1B8u))
-#define globalData_0057c1c0 (*(uint16_t *)(g_mem + 0x0057C1C0u))
-#define globalData_0057c1c8 (*(uint32_t *)(g_mem + 0x0057C1C8u))
-#define globalData_0057c1d0 (*(uint32_t *)(g_mem + 0x0057C1D0u))
-#define globalData_0057c1d8 (*(uint32_t *)(g_mem + 0x0057C1D8u))
-#define globalData_0057c1e0 (*(uint32_t *)(g_mem + 0x0057C1E0u))
-#define globalData_0057c1e8 (*(uint32_t *)(g_mem + 0x0057C1E8u))
-#define globalData_0057c1f0 (*(uint32_t *)(g_mem + 0x0057C1F0u))
-#define globalData_0057c1fc (*(uint32_t *)(g_mem + 0x0057C1FCu))
-#define globalData_0057c200 (*(uint16_t *)(g_mem + 0x0057C200u))
+#define g_cabinet_params (*(uint32_t *)(g_mem + 0x0057C1A8u))
+#define globalData_0057c1a8 g_cabinet_params
+#define g_cabinet_type (*(uint32_t *)(g_mem + 0x0057C1ACu))
+#define globalData_0057c1ac g_cabinet_type
+#define g_switch_params (*(uint32_t *)(g_mem + 0x0057C1B4u))
+#define globalData_0057c1b4 g_switch_params
+#define g_switch_type (*(uint32_t *)(g_mem + 0x0057C1B8u))
+#define globalData_0057c1b8 g_switch_type
+#define g_door_type (*(uint32_t *)(g_mem + 0x0057C1C0u))
+#define globalData_0057c1c0 g_door_type
+#define g_door_slide_range (*(uint32_t *)(g_mem + 0x0057C1C8u))
+#define globalData_0057c1c8 g_door_slide_range
+#define g_door_time_range (*(uint32_t *)(g_mem + 0x0057C1D0u))
+#define globalData_0057c1d0 g_door_time_range
+#define g_door_angle_range (*(uint32_t *)(g_mem + 0x0057C1D8u))
+#define globalData_0057c1d8 g_door_angle_range
+#define g_door_unit_range (*(uint32_t *)(g_mem + 0x0057C1E0u))
+#define globalData_0057c1e0 g_door_unit_range
+#define g_door_params (*(uint32_t *)(g_mem + 0x0057C1E8u))
+#define globalData_0057c1e8 g_door_params
+#define g_tba_icons (*(uint32_t *)(g_mem + 0x0057C1F0u))
+#define globalData_0057c1f0 g_tba_icons
+#define g_tba_params (*(uint32_t *)(g_mem + 0x0057C1FCu))
+#define globalData_0057c1fc g_tba_params
+#define g_building_type (*(uint32_t *)(g_mem + 0x0057C200u))
+#define globalData_0057c200 g_building_type
 #define globalData_0057c200_2 (*(uint32_t *)(g_mem + 0x0057C202u))
-#define globalData_0057c204 (*(uint32_t *)(g_mem + 0x0057C204u))
-#define globalData_0057c20c (*(uint16_t *)(g_mem + 0x0057C20Cu))
+#define g_building_params (*(uint32_t *)(g_mem + 0x0057C204u))
+#define globalData_0057c204 g_building_params
+#define g_radar_dish_type (*(uint32_t *)(g_mem + 0x0057C20Cu))
+#define globalData_0057c20c g_radar_dish_type
 #define globalData_0057c20c_2 (*(uint32_t *)(g_mem + 0x0057C20Eu))
-#define globalData_0057c214 (*(uint16_t *)(g_mem + 0x0057C214u))
-#define globalData_0057c21c (*(uint32_t *)(g_mem + 0x0057C21Cu))
-#define globalData_0057c220 (*(uint16_t *)(g_mem + 0x0057C220u))
+#define g_siren_type (*(uint32_t *)(g_mem + 0x0057C214u))
+#define globalData_0057c214 g_siren_type
+#define g_siren_params (*(uint32_t *)(g_mem + 0x0057C21Cu))
+#define globalData_0057c21c g_siren_params
+#define g_glass_type (*(uint32_t *)(g_mem + 0x0057C220u))
+#define globalData_0057c220 g_glass_type
 #define globalData_0057c220_2 (*(uint32_t *)(g_mem + 0x0057C222u))
-#define globalData_0057c228 (*(uint32_t *)(g_mem + 0x0057C228u))
+#define g_shatter_color (*(uint32_t *)(g_mem + 0x0057C228u))
+#define globalData_0057c228 g_shatter_color
 #define globalData_0057c230 (*(uint32_t *)(g_mem + 0x0057C230u))
-#define globalData_0057c240 (*(uint16_t *)(g_mem + 0x0057C240u))
-#define globalData_0057c244 (*(int32_t *)(g_mem + 0x0057C244u))
-#define globalData_0057c248 (*(uint32_t *)(g_mem + 0x0057C248u))
-#define globalData_0057c25c (*(uint32_t *)(g_mem + 0x0057C25Cu))
-#define globalData_0057c26c (*(uint32_t *)(g_mem + 0x0057C26Cu))
-#define globalData_0057c27c (*(uint32_t *)(g_mem + 0x0057C27Cu))
+#define g_shatter_type (*(uint32_t *)(g_mem + 0x0057C240u))
+#define globalData_0057c240 g_shatter_type
+#define g_shatter_mode (*(int32_t *)(g_mem + 0x0057C244u))
+#define globalData_0057c244 g_shatter_mode
+#define g_shatter_alpha (*(uint32_t *)(g_mem + 0x0057C248u))
+#define globalData_0057c248 g_shatter_alpha
+#define g_shatter_task (*(uint32_t *)(g_mem + 0x0057C25Cu))
+#define globalData_0057c25c g_shatter_task
+#define g_shatter_polys (*(uint32_t *)(g_mem + 0x0057C26Cu))
+#define globalData_0057c26c g_shatter_polys
+#define g_shatter_shards (*(uint32_t *)(g_mem + 0x0057C27Cu))
+#define globalData_0057c27c g_shatter_shards
 #define globalData_0057c280 (*(uint8_t *)(g_mem + 0x0057C280u))
 #define globalData_0057c284 (*(uint8_t *)(g_mem + 0x0057C284u))
 #define globalData_0057c288 (*(uint8_t *)(g_mem + 0x0057C288u))
@@ -1619,148 +2052,236 @@ extern uint8_t *g_mem;
 #define globalData_0057c298 (*(uint8_t *)(g_mem + 0x0057C298u))
 #define globalData_0057c29c (*(uint8_t *)(g_mem + 0x0057C29Cu))
 #define globalData_0057c2a0 (*(uint8_t *)(g_mem + 0x0057C2A0u))
-#define globalData_0057c734 (*(uint16_t *)(g_mem + 0x0057C734u))
-#define globalData_0057c738 (*(uint32_t *)(g_mem + 0x0057C738u))
-#define globalData_0057c748 (*(uint32_t *)(g_mem + 0x0057C748u))
-#define globalData_0057c74c (*(uint32_t *)(g_mem + 0x0057C74Cu))
-#define globalData_0057c758 (*(uint32_t *)(g_mem + 0x0057C758u))
-#define globalData_0057cd58 (*(uint32_t *)(g_mem + 0x0057CD58u))
-#define globalData_0057d758 (*(uint32_t *)(g_mem + 0x0057D758u))
-#define globalData_0057d75c (*(uint32_t *)(g_mem + 0x0057D75Cu))
-#define globalData_0057d768 (*(uint32_t *)(g_mem + 0x0057D768u))
-#define globalData_0057d76c (*(uint32_t *)(g_mem + 0x0057D76Cu))
-#define globalData_0057d778 (*(uint32_t *)(g_mem + 0x0057D778u))
-#define globalData_0057d838 (*(uint8_t *)(g_mem + 0x0057D838u))
-#define globalData_0057d840 (*(uint32_t *)(g_mem + 0x0057D840u))
+#define g_ambient_area_type (*(uint32_t *)(g_mem + 0x0057C734u))
+#define globalData_0057c734 g_ambient_area_type
+#define g_ambient_area_params (*(uint32_t *)(g_mem + 0x0057C738u))
+#define globalData_0057c738 g_ambient_area_params
+#define g_monitor_graphs_free (*(uint32_t *)(g_mem + 0x0057C748u))
+#define globalData_0057c748 g_monitor_graphs_free
+#define g_grids_used (*(uint32_t *)(g_mem + 0x0057D768u))
+#define globalData_0057d768 g_grids_used
 #define globalData_0057d844 (*(uint32_t *)(g_mem + 0x0057D844u))
-#define globalData_0057e1b8 (*(uint32_t *)(g_mem + 0x0057E1B8u))
-#define globalData_0057e1bc (*(uint32_t *)(g_mem + 0x0057E1BCu))
-#define globalData_0057e1c8 (*(uint32_t *)(g_mem + 0x0057E1C8u))
-#define globalData_0058a9c8 (*(uint32_t *)(g_mem + 0x0058A9C8u))
-#define globalData_0058a9cc (*(uint32_t *)(g_mem + 0x0058A9CCu))
-#define globalData_0058a9d4 (*(uint32_t *)(g_mem + 0x0058A9D4u))
-#define globalData_0058a9d8 (*(uint32_t *)(g_mem + 0x0058A9D8u))
-#define globalData_0058a9dc (*(uint32_t *)(g_mem + 0x0058A9DCu))
-#define globalData_0058a9e8 (*(uint32_t *)(g_mem + 0x0058A9E8u))
-#define globalData_0058a9ec (*(uint32_t *)(g_mem + 0x0058A9ECu))
-#define globalData_0058a9f4 (*(uint8_t *)(g_mem + 0x0058A9F4u))
-#define globalData_0058aa18 (*(uint32_t *)(g_mem + 0x0058AA18u))
-#define globalData_0058aa1c (*(uint32_t *)(g_mem + 0x0058AA1Cu))
-#define globalData_0058aa28 (*(uint32_t *)(g_mem + 0x0058AA28u))
-#define globalData_005bda28 (*(uint32_t *)(g_mem + 0x005BDA28u))
-#define globalData_005bda2c (*(uint32_t *)(g_mem + 0x005BDA2Cu))
-#define globalData_005bda58 (*(uint32_t *)(g_mem + 0x005BDA58u))
-#define globalData_005bda5c (*(uint32_t *)(g_mem + 0x005BDA5Cu))
-#define globalData_005bda60 (*(uint32_t *)(g_mem + 0x005BDA60u))
-#define globalData_005bda64 (*(int32_t *)(g_mem + 0x005BDA64u))
-#define globalData_005bda68 (*(uint32_t *)(g_mem + 0x005BDA68u))
-#define globalData_005bda70 (*(uint32_t *)(g_mem + 0x005BDA70u))
+#define g_monitor_targets_free (*(uint32_t *)(g_mem + 0x0057E1B8u))
+#define globalData_0057e1b8 g_monitor_targets_free
+#define g_ai_move_free (*(uint32_t *)(g_mem + 0x0058A9C8u))
+#define globalData_0058a9c8 g_ai_move_free
+#define g_human_ai_params (*(uint32_t *)(g_mem + 0x0058A9D4u))
+#define globalData_0058a9d4 g_human_ai_params
+#define g_grids_free (*(uint32_t *)(g_mem + 0x0058A9E8u))
+#define globalData_0058a9e8 g_grids_free
+#define globalData_0058a9f4 (*(uint32_t *)(g_mem + 0x0058A9F4u))
+#define g_monitor_graphs_used (*(uint32_t *)(g_mem + 0x0058AA18u))
+#define globalData_0058aa18 g_monitor_graphs_used
+#define g_claims_used (*(uint32_t *)(g_mem + 0x005BDA28u))
+#define globalData_005bda28 g_claims_used
+#define g_ai_current (*(uint32_t *)(g_mem + 0x005BDA58u))
+#define globalData_005bda58 g_ai_current
+#define g_ai_action_list (*(uint32_t *)(g_mem + 0x005BDA5Cu))
+#define globalData_005bda5c g_ai_action_list
+#define g_ai_event_list (*(uint32_t *)(g_mem + 0x005BDA60u))
+#define globalData_005bda60 g_ai_event_list
+#define g_ai_event_index (*(int32_t *)(g_mem + 0x005BDA64u))
+#define globalData_005bda64 g_ai_event_index
+#define g_patrol_command_params (*(uint32_t *)(g_mem + 0x005BDA68u))
+#define globalData_005bda68 g_patrol_command_params
+#define g_patrol_paths (*(uint32_t *)(g_mem + 0x005BDA70u))
+#define globalData_005bda70 g_patrol_paths
 #define globalData_005bda74 (*(uint32_t *)(g_mem + 0x005BDA74u))
-#define globalData_005bda7c (*(uint32_t *)(g_mem + 0x005BDA7Cu))
-#define globalData_005bda84 (*(uint32_t *)(g_mem + 0x005BDA84u))
-#define globalData_005bda88 (*(uint16_t *)(g_mem + 0x005BDA88u))
-#define globalData_005bda94 (*(uint16_t *)(g_mem + 0x005BDA94u))
-#define globalData_005bda98 (*(uint32_t *)(g_mem + 0x005BDA98u))
-#define globalData_005bdaa4 (*(uint32_t *)(g_mem + 0x005BDAA4u))
-#define globalData_005bdaa8 (*(uint16_t *)(g_mem + 0x005BDAA8u))
-#define globalData_005bdab4 (*(uint32_t *)(g_mem + 0x005BDAB4u))
-#define globalData_005bdabc (*(uint16_t *)(g_mem + 0x005BDABCu))
-#define globalData_005bdac4 (*(uint16_t *)(g_mem + 0x005BDAC4u))
-#define globalData_005bdac8 (*(uint32_t *)(g_mem + 0x005BDAC8u))
-#define globalData_005bdad0 (*(uint32_t *)(g_mem + 0x005BDAD0u))
-#define globalData_005bdad4 (*(uint32_t *)(g_mem + 0x005BDAD4u))
+#define g_patrol_path_params (*(uint32_t *)(g_mem + 0x005BDA7Cu))
+#define globalData_005bda7c g_patrol_path_params
+#define g_soldier_female_params (*(uint32_t *)(g_mem + 0x005BDA84u))
+#define globalData_005bda84 g_soldier_female_params
+#define g_soldier_female_type (*(uint32_t *)(g_mem + 0x005BDA88u))
+#define globalData_005bda88 g_soldier_female_type
+#define g_soldier_rpg_type (*(uint32_t *)(g_mem + 0x005BDA94u))
+#define globalData_005bda94 g_soldier_rpg_type
+#define g_soldier_rpg_list (*(uint32_t *)(g_mem + 0x005BDA98u))
+#define globalData_005bda98 g_soldier_rpg_list
+#define g_soldier_pistol_list (*(uint32_t *)(g_mem + 0x005BDAA4u))
+#define globalData_005bdaa4 g_soldier_pistol_list
+#define g_soldier_pistol_type (*(uint32_t *)(g_mem + 0x005BDAA8u))
+#define globalData_005bdaa8 g_soldier_pistol_type
+#define g_soldier_params (*(uint32_t *)(g_mem + 0x005BDAB4u))
+#define globalData_005bdab4 g_soldier_params
+#define g_soldier_type (*(uint32_t *)(g_mem + 0x005BDABCu))
+#define globalData_005bdabc g_soldier_type
+#define g_human_player_input_type (*(uint32_t *)(g_mem + 0x005BDAC4u))
+#define globalData_005bdac4 g_human_player_input_type
+#define g_human_player_input_params (*(uint32_t *)(g_mem + 0x005BDAC8u))
+#define globalData_005bdac8 g_human_player_input_params
+#define g_blood_sprite2 (*(uint32_t *)(g_mem + 0x005BDAD0u))
+#define globalData_005bdad0 g_blood_sprite2
+#define g_blood_sprite1 (*(uint32_t *)(g_mem + 0x005BDAD4u))
+#define globalData_005bdad4 g_blood_sprite1
 #define globalData_005bdad8 (*(uint32_t *)(g_mem + 0x005BDAD8u))
-#define globalData_005bdaf8 (*(uint16_t *)(g_mem + 0x005BDAF8u))
-#define globalData_005bdafc (*(int32_t *)(g_mem + 0x005BDAFCu))
-#define globalData_005bdb00 (*(int32_t *)(g_mem + 0x005BDB00u))
-#define globalData_005bdb04 (*(uint32_t *)(g_mem + 0x005BDB04u))
-#define globalData_005bdb08 (*(uint32_t *)(g_mem + 0x005BDB08u))
-#define globalData_005bdb0c (*(uint32_t *)(g_mem + 0x005BDB0Cu))
-#define globalData_005bdb10 (*(uint32_t *)(g_mem + 0x005BDB10u))
-#define globalData_005bdb14 (*(uint32_t *)(g_mem + 0x005BDB14u))
+#define g_human_type (*(uint32_t *)(g_mem + 0x005BDAF8u))
+#define globalData_005bdaf8 g_human_type
+#define g_human_debug_time (*(int32_t *)(g_mem + 0x005BDAFCu))
+#define globalData_005bdafc g_human_debug_time
+#define g_human_criteria (*(int32_t *)(g_mem + 0x005BDB00u))
+#define globalData_005bdb00 g_human_criteria
+#define g_blood_hole4 (*(uint32_t *)(g_mem + 0x005BDB04u))
+#define globalData_005bdb04 g_blood_hole4
+#define g_blood_hole1 (*(uint32_t *)(g_mem + 0x005BDB08u))
+#define globalData_005bdb08 g_blood_hole1
+#define g_shadow_tex (*(uint32_t *)(g_mem + 0x005BDB0Cu))
+#define globalData_005bdb0c g_shadow_tex
+#define g_blood_hole2 (*(uint32_t *)(g_mem + 0x005BDB10u))
+#define globalData_005bdb10 g_blood_hole2
+#define g_blood_hole3 (*(uint32_t *)(g_mem + 0x005BDB14u))
+#define globalData_005bdb14 g_blood_hole3
 #define globalData_005bdb18 (*(uint32_t *)(g_mem + 0x005BDB18u))
-#define globalData_005bdc18 (*(uint32_t *)(g_mem + 0x005BDC18u))
-#define globalData_005bdc1c (*(int32_t *)(g_mem + 0x005BDC1Cu))
-#define globalData_005bdc24 (*(uint32_t *)(g_mem + 0x005BDC24u))
-#define globalData_005bdc3c (*(int32_t *)(g_mem + 0x005BDC3Cu))
-#define globalData_005bdc40 (*(uint16_t *)(g_mem + 0x005BDC40u))
-#define globalData_005bdc48 (*(uint16_t *)(g_mem + 0x005BDC48u))
-#define globalData_005bdc50 (*(int32_t *)(g_mem + 0x005BDC50u))
-#define globalData_005bdc54 (*(int32_t *)(g_mem + 0x005BDC54u))
-#define globalData_005bdc5c (*(uint32_t *)(g_mem + 0x005BDC5Cu))
-#define globalData_005bdc60 (*(uint16_t *)(g_mem + 0x005BDC60u))
-#define globalData_005bdc68 (*(uint32_t *)(g_mem + 0x005BDC68u))
-#define globalData_005bdc6c (*(uint32_t *)(g_mem + 0x005BDC6Cu))
-#define globalData_005bdc70 (*(uint16_t *)(g_mem + 0x005BDC70u))
-#define globalData_005bdc78 (*(uint32_t *)(g_mem + 0x005BDC78u))
-#define globalData_005bdc80 (*(uint32_t *)(g_mem + 0x005BDC80u))
-#define globalData_005bdc84 (*(uint32_t *)(g_mem + 0x005BDC84u))
-#define globalData_005bdc90 (*(uint32_t *)(g_mem + 0x005BDC90u))
-#define globalData_005bdc98 (*(uint32_t *)(g_mem + 0x005BDC98u))
-#define globalData_005bdc9c (*(uint32_t *)(g_mem + 0x005BDC9Cu))
-#define globalData_005bdd68 (*(uint32_t *)(g_mem + 0x005BDD68u))
-#define globalData_005bdd6c (*(int32_t *)(g_mem + 0x005BDD6Cu))
-#define globalData_005bdd70 (*(uint16_t *)(g_mem + 0x005BDD70u))
-#define globalData_005bdd78 (*(uint32_t *)(g_mem + 0x005BDD78u))
-#define globalData_005bdd90 (*(uint16_t *)(g_mem + 0x005BDD90u))
-#define globalData_005bdd98 (*(uint32_t *)(g_mem + 0x005BDD98u))
-#define globalData_005bdda0 (*(int16_t *)(g_mem + 0x005BDDA0u))
-#define globalData_005bdda8 (*(uint16_t *)(g_mem + 0x005BDDA8u))
-#define globalData_005bddb0 (*(uint32_t *)(g_mem + 0x005BDDB0u))
+#define g_human_params (*(uint32_t *)(g_mem + 0x005BDC18u))
+#define globalData_005bdc18 g_human_params
+#define g_human_debug (*(int32_t *)(g_mem + 0x005BDC1Cu))
+#define globalData_005bdc1c g_human_debug
+#define g_human_list (*(uint32_t *)(g_mem + 0x005BDC24u))
+#define globalData_005bdc24 g_human_list
+#define g_human_mask_type (*(int32_t *)(g_mem + 0x005BDC3Cu))
+#define globalData_005bdc3c g_human_mask_type
+#define g_human_view_type (*(uint32_t *)(g_mem + 0x005BDC40u))
+#define globalData_005bdc40 g_human_view_type
+#define g_human_attach_type (*(uint32_t *)(g_mem + 0x005BDC48u))
+#define globalData_005bdc48 g_human_attach_type
+#define g_startup_draw (*(int32_t *)(g_mem + 0x005BDC50u))
+#define globalData_005bdc50 g_startup_draw
+#define g_startup_method (*(int32_t *)(g_mem + 0x005BDC54u))
+#define globalData_005bdc54 g_startup_method
+#define g_limit_params (*(uint32_t *)(g_mem + 0x005BDC5Cu))
+#define globalData_005bdc5c g_limit_params
+#define g_limit_type (*(uint32_t *)(g_mem + 0x005BDC60u))
+#define globalData_005bdc60 g_limit_type
+#define g_limit (*(uint32_t *)(g_mem + 0x005BDC68u))
+#define globalData_005bdc68 g_limit
+#define g_objective_params (*(uint32_t *)(g_mem + 0x005BDC6Cu))
+#define globalData_005bdc6c g_objective_params
+#define g_objective_type (*(uint32_t *)(g_mem + 0x005BDC70u))
+#define globalData_005bdc70 g_objective_type
+#define g_objective (*(uint32_t *)(g_mem + 0x005BDC78u))
+#define globalData_005bdc78 g_objective
+#define g_hilight_list (*(uint32_t *)(g_mem + 0x005BDC80u))
+#define globalData_005bdc80 g_hilight_list
+#define g_hilight_params (*(uint32_t *)(g_mem + 0x005BDC84u))
+#define globalData_005bdc84 g_hilight_params
+#define g_hilight_icons (*(uint32_t *)(g_mem + 0x005BDC90u))
+#define globalData_005bdc90 g_hilight_icons
+#define g_computer_log_type (*(uint32_t *)(g_mem + 0x005BDC98u))
+#define globalData_005bdc98 g_computer_log_type
+#define g_log (*(uint32_t *)(g_mem + 0x005BDD68u))
+#define globalData_005bdd68 g_log
+#define g_log_count (*(int32_t *)(g_mem + 0x005BDD6Cu))
+#define globalData_005bdd6c g_log_count
+#define g_objectives_type (*(uint32_t *)(g_mem + 0x005BDD70u))
+#define globalData_005bdd70 g_objectives_type
+#define g_map_pos (*(uint32_t *)(g_mem + 0x005BDD78u))
+#define globalData_005bdd78 g_map_pos
+#define g_map_type (*(uint32_t *)(g_mem + 0x005BDD90u))
+#define globalData_005bdd90 g_map_type
+#define g_map (*(uint32_t *)(g_mem + 0x005BDD98u))
+#define globalData_005bdd98 g_map
+#define g_map_zoom (*(uint32_t *)(g_mem + 0x005BDDA0u))
+#define globalData_005bdda0 g_map_zoom
+#define g_menu_type (*(uint32_t *)(g_mem + 0x005BDDA8u))
+#define globalData_005bdda8 g_menu_type
+#define g_computer_res (*(uint32_t *)(g_mem + 0x005BDDB0u))
+#define globalData_005bddb0 g_computer_res
 #define globalData_005bddc8 (*(uint32_t *)(g_mem + 0x005BDDC8u))
-#define globalData_005be2b0 (*(uint32_t *)(g_mem + 0x005BE2B0u))
-#define globalData_005be2b4 (*(uint16_t *)(g_mem + 0x005BE2B4u))
-#define globalData_005be2bc (*(uint16_t *)(g_mem + 0x005BE2BCu))
-#define globalData_005be2c4 (*(uint16_t *)(g_mem + 0x005BE2C4u))
-#define globalData_005be2cc (*(uint32_t *)(g_mem + 0x005BE2CCu))
-#define globalData_005be2d0 (*(uint16_t *)(g_mem + 0x005BE2D0u))
-#define globalData_005be2d4 (*(uint32_t *)(g_mem + 0x005BE2D4u))
-#define globalData_005be2e0 (*(uint16_t *)(g_mem + 0x005BE2E0u))
-#define globalData_005be2f8 (*(uint32_t *)(g_mem + 0x005BE2F8u))
-#define globalData_005be300 (*(uint16_t *)(g_mem + 0x005BE300u))
-#define globalData_005be304 (*(uint32_t *)(g_mem + 0x005BE304u))
-#define globalData_005be30c (*(uint16_t *)(g_mem + 0x005BE30Cu))
-#define globalData_005be310 (*(uint32_t *)(g_mem + 0x005BE310u))
-#define globalData_005be318 (*(uint16_t *)(g_mem + 0x005BE318u))
-#define globalData_005be328 (*(uint32_t *)(g_mem + 0x005BE328u))
-#define globalData_005be330 (*(uint32_t *)(g_mem + 0x005BE330u))
-#define globalData_005be334 (*(uint16_t *)(g_mem + 0x005BE334u))
+#define g_menu (*(uint32_t *)(g_mem + 0x005BE2B0u))
+#define globalData_005be2b0 g_menu
+#define g_button_item_type (*(uint32_t *)(g_mem + 0x005BE2B4u))
+#define globalData_005be2b4 g_button_item_type
+#define g_text_item_type (*(uint32_t *)(g_mem + 0x005BE2BCu))
+#define globalData_005be2bc g_text_item_type
+#define g_computer_type (*(uint32_t *)(g_mem + 0x005BE2C4u))
+#define globalData_005be2c4 g_computer_type
+#define g_computer (*(uint32_t *)(g_mem + 0x005BE2CCu))
+#define globalData_005be2cc g_computer
+#define g_generic_pickup_type (*(uint32_t *)(g_mem + 0x005BE2D0u))
+#define globalData_005be2d0 g_generic_pickup_type
+#define g_generic_pickup_params (*(uint32_t *)(g_mem + 0x005BE2D4u))
+#define globalData_005be2d4 g_generic_pickup_params
+#define g_gun_pickup_type (*(uint32_t *)(g_mem + 0x005BE2E0u))
+#define globalData_005be2e0 g_gun_pickup_type
+#define g_gun_pickup_params (*(uint32_t *)(g_mem + 0x005BE2F8u))
+#define globalData_005be2f8 g_gun_pickup_params
+#define g_ammo_pickup_type (*(uint32_t *)(g_mem + 0x005BE300u))
+#define globalData_005be300 g_ammo_pickup_type
+#define g_ammo_pickup_params (*(uint32_t *)(g_mem + 0x005BE304u))
+#define globalData_005be304 g_ammo_pickup_params
+#define g_add_ammo_type (*(uint32_t *)(g_mem + 0x005BE30Cu))
+#define globalData_005be30c g_add_ammo_type
+#define g_add_ammo_params (*(uint32_t *)(g_mem + 0x005BE310u))
+#define globalData_005be310 g_add_ammo_params
+#define g_gun_holder_type (*(uint32_t *)(g_mem + 0x005BE318u))
+#define globalData_005be318 g_gun_holder_type
+#define g_gun_holder_params (*(uint32_t *)(g_mem + 0x005BE328u))
+#define globalData_005be328 g_gun_holder_params
+#define g_gun_holder_list (*(uint32_t *)(g_mem + 0x005BE330u))
+#define globalData_005be330 g_gun_holder_list
+#define g_medipack_type (*(uint32_t *)(g_mem + 0x005BE334u))
+#define globalData_005be334 g_medipack_type
 #define globalData_005be334_2 (*(uint32_t *)(g_mem + 0x005BE336u))
-#define globalData_005be33c (*(uint16_t *)(g_mem + 0x005BE33Cu))
+#define g_binocular_type (*(uint32_t *)(g_mem + 0x005BE33Cu))
+#define globalData_005be33c g_binocular_type
 #define globalData_005be33c_2 (*(uint32_t *)(g_mem + 0x005BE33Eu))
-#define globalData_005be344 (*(uint32_t *)(g_mem + 0x005BE344u))
-#define globalData_005be348 (*(uint32_t *)(g_mem + 0x005BE348u))
-#define globalData_005be350 (*(uint16_t *)(g_mem + 0x005BE350u))
+#define g_binocular_sprite (*(uint32_t *)(g_mem + 0x005BE344u))
+#define globalData_005be344 g_binocular_sprite
+#define g_binocular_holder_params (*(uint32_t *)(g_mem + 0x005BE348u))
+#define globalData_005be348 g_binocular_holder_params
+#define g_spas12_type (*(uint32_t *)(g_mem + 0x005BE350u))
+#define globalData_005be350 g_spas12_type
 #define globalData_005be350_2 (*(uint32_t *)(g_mem + 0x005BE352u))
-#define globalData_005be358 (*(uint16_t *)(g_mem + 0x005BE358u))
+#define g_dragunov_type (*(uint32_t *)(g_mem + 0x005BE358u))
+#define globalData_005be358 g_dragunov_type
 #define globalData_005be358_2 (*(uint32_t *)(g_mem + 0x005BE35Au))
-#define globalData_005be35c (*(uint32_t *)(g_mem + 0x005BE35Cu))
-#define globalData_005be360 (*(uint32_t *)(g_mem + 0x005BE360u))
-#define globalData_005be364 (*(uint32_t *)(g_mem + 0x005BE364u))
-#define globalData_005be36c (*(uint16_t *)(g_mem + 0x005BE36Cu))
+#define g_sniper_sight_y (*(uint32_t *)(g_mem + 0x005BE35Cu))
+#define globalData_005be35c g_sniper_sight_y
+#define g_sniper_sight (*(uint32_t *)(g_mem + 0x005BE360u))
+#define globalData_005be360 g_sniper_sight
+#define g_sniper_sight_x (*(uint32_t *)(g_mem + 0x005BE364u))
+#define globalData_005be364 g_sniper_sight_x
+#define g_m16_a2_type (*(uint32_t *)(g_mem + 0x005BE36Cu))
+#define globalData_005be36c g_m16_a2_type
 #define globalData_005be36c_2 (*(uint32_t *)(g_mem + 0x005BE36Eu))
-#define globalData_005be374 (*(uint16_t *)(g_mem + 0x005BE374u))
+#define g_mp5sd_type (*(uint32_t *)(g_mem + 0x005BE374u))
+#define globalData_005be374 g_mp5sd_type
 #define globalData_005be374_2 (*(uint32_t *)(g_mem + 0x005BE376u))
 #define globalData_005be380 (*(uint32_t *)(g_mem + 0x005BE380u))
-#define globalData_005be388 (*(uint16_t *)(g_mem + 0x005BE388u))
-#define globalData_005be38c (*(uint32_t *)(g_mem + 0x005BE38Cu))
-#define globalData_005be394 (*(uint16_t *)(g_mem + 0x005BE394u))
+#define g_stat_gun_type (*(uint32_t *)(g_mem + 0x005BE388u))
+#define globalData_005be388 g_stat_gun_type
+#define g_stat_gun_params (*(uint32_t *)(g_mem + 0x005BE38Cu))
+#define globalData_005be38c g_stat_gun_params
+#define g_prox_mine_type (*(uint32_t *)(g_mem + 0x005BE394u))
+#define globalData_005be394 g_prox_mine_type
 #define globalData_005be394_2 (*(uint32_t *)(g_mem + 0x005BE396u))
-#define globalData_005be39c (*(uint32_t *)(g_mem + 0x005BE39Cu))
-#define globalData_005be3a0 (*(uint16_t *)(g_mem + 0x005BE3A0u))
+#define g_mine_params (*(uint32_t *)(g_mem + 0x005BE39Cu))
+#define globalData_005be39c g_mine_params
+#define g_mine_type (*(uint32_t *)(g_mem + 0x005BE3A0u))
+#define globalData_005be3a0 g_mine_type
 #define globalData_005be3a0_2 (*(uint32_t *)(g_mem + 0x005BE3A2u))
-#define globalData_005be3a8 (*(uint32_t *)(g_mem + 0x005BE3A8u))
-#define globalData_005be3ac (*(uint32_t *)(g_mem + 0x005BE3ACu))
-#define globalData_005be3b0 (*(uint16_t *)(g_mem + 0x005BE3B0u))
+#define g_mine_list (*(uint32_t *)(g_mem + 0x005BE3A8u))
+#define globalData_005be3a8 g_mine_list
+#define g_m203_sprite (*(uint32_t *)(g_mem + 0x005BE3ACu))
+#define globalData_005be3ac g_m203_sprite
+#define g_m203_type (*(uint32_t *)(g_mem + 0x005BE3B0u))
+#define globalData_005be3b0 g_m203_type
 #define globalData_005be3b0_2 (*(uint32_t *)(g_mem + 0x005BE3B2u))
-#define globalData_005be3b8 (*(uint32_t *)(g_mem + 0x005BE3B8u))
-#define globalData_005be3c0 (*(uint32_t *)(g_mem + 0x005BE3C0u))
-#define globalData_005be3c4 (*(uint16_t *)(g_mem + 0x005BE3C4u))
-#define globalData_005be3c6 (*(uint16_t *)(g_mem + 0x005BE3C6u))
-#define globalData_005be3cc (*(uint32_t *)(g_mem + 0x005BE3CCu))
-#define globalData_005be3ce (*(uint16_t *)(g_mem + 0x005BE3CEu))
-#define globalData_005be3d4 (*(int32_t *)(g_mem + 0x005BE3D4u))
-#define globalData_005be3d8 (*(int32_t *)(g_mem + 0x005BE3D8u))
+#define g_grenade_event (*(uint32_t *)(g_mem + 0x005BE3B8u))
+#define globalData_005be3b8 g_grenade_event
+#define g_gun_params (*(uint32_t *)(g_mem + 0x005BE3C0u))
+#define globalData_005be3c0 g_gun_params
+#define g_gun_casing_type (*(uint32_t *)(g_mem + 0x005BE3C4u))
+#define globalData_005be3c4 g_gun_casing_type
+#define g_gun_type (*(uint32_t *)(g_mem + 0x005BE3C6u))
+#define globalData_005be3c6 g_gun_type
+#define g_gun_shot_event (*(uint32_t *)(g_mem + 0x005BE3CCu))
+#define globalData_005be3cc g_gun_shot_event
+#define g_gun_shot_type (*(uint32_t *)(g_mem + 0x005BE3CEu))
+#define globalData_005be3ce g_gun_shot_type
+#define g_ricochet_delay (*(int32_t *)(g_mem + 0x005BE3D4u))
+#define globalData_005be3d4 g_ricochet_delay
+#define g_impact_sound_delay (*(int32_t *)(g_mem + 0x005BE3D8u))
+#define globalData_005be3d8 g_impact_sound_delay
 #define globalData_005be3e0 (*(uint8_t *)(g_mem + 0x005BE3E0u))
 #define globalData_005be3e4 (*(uint8_t *)(g_mem + 0x005BE3E4u))
 #define globalData_005be3e8 (*(uint8_t *)(g_mem + 0x005BE3E8u))
@@ -1775,37 +2296,52 @@ extern uint8_t *g_mem;
 #define globalData_005be428 (*(uint8_t *)(g_mem + 0x005BE428u))
 #define globalData_005be528 (*(uint8_t *)(g_mem + 0x005BE528u))
 #define globalData_005be538 (*(uint8_t *)(g_mem + 0x005BE538u))
-#define globalData_005c10e4 (*(int32_t *)(g_mem + 0x005C10E4u))
-#define globalData_005c10e8 (*(uint8_t *)(g_mem + 0x005C10E8u))
-#define globalData_005c10f0 (*(uint32_t *)(g_mem + 0x005C10F0u))
-#define globalData_005c1108 (*(uint32_t *)(g_mem + 0x005C1108u))
+#define g_ammo_type_count (*(int32_t *)(g_mem + 0x005C10E4u))
+#define globalData_005c10e4 g_ammo_type_count
+#define g_ammo_list_event (*(uint32_t *)(g_mem + 0x005C10E8u))
+#define globalData_005c10e8 g_ammo_list_event
+#define g_hole_pool (*(uint32_t *)(g_mem + 0x005C1108u))
+#define globalData_005c1108 g_hole_pool
 #define globalData_005c110c ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x005C110Cu))))
 #define globalData_005c1110 (*(uint32_t *)(g_mem + 0x005C1110u))
 #define globalData_005c1114 (*(uint32_t *)(g_mem + 0x005C1114u))
 #define globalData_005c1118 (*(uint32_t *)(g_mem + 0x005C1118u))
 #define globalData_005c111c (*(uint32_t *)(g_mem + 0x005C111Cu))
-#define globalData_005c1120 (*(uint32_t *)(g_mem + 0x005C1120u))
+#define g_hole_poly_pool (*(uint32_t *)(g_mem + 0x005C1120u))
+#define globalData_005c1120 g_hole_poly_pool
 #define globalData_005c1124 (*(uint32_t *)(g_mem + 0x005C1124u))
 #define globalData_005c1128 (*(uint32_t *)(g_mem + 0x005C1128u))
 #define globalData_005c1130 (*(uint32_t *)(g_mem + 0x005C1130u))
 #define globalData_005c1134 (*(uint32_t *)(g_mem + 0x005C1134u))
-#define globalData_005c1138 (*(uint16_t *)(g_mem + 0x005C1138u))
-#define globalData_005c1144 (*(uint16_t *)(g_mem + 0x005C1144u))
-#define globalData_005c1148 (*(uint32_t *)(g_mem + 0x005C1148u))
-#define globalData_005c114c (*(uint32_t *)(g_mem + 0x005C114Cu))
-#define globalData_005c1154 (*(uint16_t *)(g_mem + 0x005C1154u))
-#define globalData_005c1156 (*(uint16_t *)(g_mem + 0x005C1156u))
-#define globalData_005c1158 (*(uint32_t *)(g_mem + 0x005C1158u))
-#define globalData_005c115c (*(uint16_t *)(g_mem + 0x005C115Cu))
-#define globalData_005c1160 (*(uint32_t *)(g_mem + 0x005C1160u))
-#define globalData_005c1164 (*(uint32_t *)(g_mem + 0x005C1164u))
-#define globalData_005c1168 (*(uint16_t *)(g_mem + 0x005C1168u))
+#define g_bullet_hole_type (*(uint32_t *)(g_mem + 0x005C1138u))
+#define globalData_005c1138 g_bullet_hole_type
+#define g_flash_type (*(uint32_t *)(g_mem + 0x005C1144u))
+#define globalData_005c1144 g_flash_type
+#define g_flash_texture (*(uint32_t *)(g_mem + 0x005C1148u))
+#define globalData_005c1148 g_flash_texture
+#define g_flash_sprite (*(uint32_t *)(g_mem + 0x005C114Cu))
+#define globalData_005c114c g_flash_sprite
+#define g_explosion_type (*(uint32_t *)(g_mem + 0x005C1154u))
+#define globalData_005c1154 g_explosion_type
+#define g_fragment_type (*(uint32_t *)(g_mem + 0x005C1156u))
+#define globalData_005c1156 g_fragment_type
+#define g_fireball_sprite (*(uint32_t *)(g_mem + 0x005C1158u))
+#define globalData_005c1158 g_fireball_sprite
+#define g_explosion_smoke_type (*(uint32_t *)(g_mem + 0x005C115Cu))
+#define globalData_005c115c g_explosion_smoke_type
+#define g_smoke2_sprite (*(uint32_t *)(g_mem + 0x005C1160u))
+#define globalData_005c1160 g_smoke2_sprite
+#define g_burn_texture (*(uint32_t *)(g_mem + 0x005C1164u))
+#define globalData_005c1164 g_burn_texture
+#define g_fire_ball_type (*(uint32_t *)(g_mem + 0x005C1168u))
+#define globalData_005c1168 g_fire_ball_type
 #define globalData_005c1170 (*(uint32_t *)(g_mem + 0x005C1170u))
 #define globalData_005c1178 (*(uint32_t *)(g_mem + 0x005C1178u))
-#define globalData_005c1184 (*(uint32_t *)(g_mem + 0x005C1184u))
-#define globalData_005c1188 (*(uint8_t *)(g_mem + 0x005C1188u))
-#define globalData_005c118d (*(uint8_t *)(g_mem + 0x005C118Du))
-#define globalData_005c1590 (*(uint8_t *)(g_mem + 0x005C1590u))
+#define g_explode_object_params (*(uint32_t *)(g_mem + 0x005C1184u))
+#define globalData_005c1184 g_explode_object_params
+#define globalData_005c1188 (*(uint32_t *)(g_mem + 0x005C1188u))
+#define globalData_005c118d (*(uint32_t *)(g_mem + 0x005C118Du))
+#define globalData_005c1590 (*(uint32_t *)(g_mem + 0x005C1590u))
 #define globalData_005c1594 (*(uint8_t *)(g_mem + 0x005C1594u))
 #define globalData_005c15b4 (*(uint8_t *)(g_mem + 0x005C15B4u))
 #define globalData_005c16b4 (*(uint8_t *)(g_mem + 0x005C16B4u))
@@ -1816,44 +2352,67 @@ extern uint8_t *g_mem;
 #define globalData_005c19f4 (*(uint8_t *)(g_mem + 0x005C19F4u))
 #define globalData_005c1a14 (*(uint8_t *)(g_mem + 0x005C1A14u))
 #define globalData_005c1a34 (*(uint8_t *)(g_mem + 0x005C1A34u))
-#define globalData_005c89fc (*(int32_t *)(g_mem + 0x005C89FCu))
-#define globalData_005c8a28 (*(uint16_t *)(g_mem + 0x005C8A28u))
-#define globalData_005c8a30 (*(uint32_t *)(g_mem + 0x005C8A30u))
-#define globalData_005c8a38 (*(uint32_t *)(g_mem + 0x005C8A38u))
-#define globalData_005c8a40 (*(uint32_t *)(g_mem + 0x005C8A40u))
-#define globalData_005c8a48 (*(uint32_t *)(g_mem + 0x005C8A48u))
+#define g_mission_count (*(int32_t *)(g_mem + 0x005C89FCu))
+#define globalData_005c89fc g_mission_count
+#define g_game_screen_type (*(uint32_t *)(g_mem + 0x005C8A28u))
+#define globalData_005c8a28 g_game_screen_type
+#define g_status_duration_range (*(uint32_t *)(g_mem + 0x005C8A30u))
+#define globalData_005c8a30 g_status_duration_range
+#define g_status_message_params (*(uint32_t *)(g_mem + 0x005C8A38u))
+#define globalData_005c8a38 g_status_message_params
+#define g_messages_res (*(uint32_t *)(g_mem + 0x005C8A40u))
+#define globalData_005c8a40 g_messages_res
+#define g_status_screen (*(uint32_t *)(g_mem + 0x005C8A48u))
+#define globalData_005c8a48 g_status_screen
 #define globalData_005c8a4c (*(uint32_t *)(g_mem + 0x005C8A4Cu))
-#define globalData_005c8a74 (*(uint16_t *)(g_mem + 0x005C8A74u))
-#define globalData_005c8a7c (*(uint32_t *)(g_mem + 0x005C8A7Cu))
-#define globalData_005c8a80 (*(uint16_t *)(g_mem + 0x005C8A80u))
-#define globalData_005c8a88 (*(uint32_t *)(g_mem + 0x005C8A88u))
-#define globalData_005c8a90 (*(uint16_t *)(g_mem + 0x005C8A90u))
-#define globalData_005c8a94 (*(uint32_t *)(g_mem + 0x005C8A94u))
-#define globalData_005c8a9c (*(uint32_t *)(g_mem + 0x005C8A9Cu))
-#define globalData_005c8aa4 (*(uint32_t *)(g_mem + 0x005C8AA4u))
-#define globalData_005c8aa8 (*(uint8_t *)(g_mem + 0x005C8AA8u))
-#define globalData_005c8aa9 (*(uint8_t *)(g_mem + 0x005C8AA9u))
-#define globalData_005c8aaa (*(uint8_t *)(g_mem + 0x005C8AAAu))
-#define globalData_005c8aab (*(uint8_t *)(g_mem + 0x005C8AABu))
-#define globalData_005c8aac (*(uint8_t *)(g_mem + 0x005C8AACu))
-#define globalData_005c8aad (*(uint8_t *)(g_mem + 0x005C8AADu))
-#define globalData_005c8aae (*(uint8_t *)(g_mem + 0x005C8AAEu))
-#define globalData_005c8aaf (*(uint8_t *)(g_mem + 0x005C8AAFu))
-#define globalData_005c8ab0 (*(uint8_t *)(g_mem + 0x005C8AB0u))
-#define globalData_005c8ab1 (*(uint8_t *)(g_mem + 0x005C8AB1u))
-#define globalData_005c8ab8 (*(uint16_t *)(g_mem + 0x005C8AB8u))
+#define g_status_screen_type (*(uint32_t *)(g_mem + 0x005C8A74u))
+#define globalData_005c8a74 g_status_screen_type
+#define g_conditional_container_params (*(uint32_t *)(g_mem + 0x005C8A7Cu))
+#define globalData_005c8a7c g_conditional_container_params
+#define g_conditional_container_type (*(uint32_t *)(g_mem + 0x005C8A80u))
+#define globalData_005c8a80 g_conditional_container_type
+#define g_guard_generator_params (*(uint32_t *)(g_mem + 0x005C8A88u))
+#define globalData_005c8a88 g_guard_generator_params
+#define g_sub_level_type (*(uint32_t *)(g_mem + 0x005C8A90u))
+#define globalData_005c8a90 g_sub_level_type
+#define g_sub_level_params (*(uint32_t *)(g_mem + 0x005C8A94u))
+#define globalData_005c8a94 g_sub_level_params
+#define g_edit_variable_params (*(uint32_t *)(g_mem + 0x005C8A9Cu))
+#define globalData_005c8a9c g_edit_variable_params
+#define g_level_flow_params (*(uint32_t *)(g_mem + 0x005C8AA4u))
+#define globalData_005c8aa4 g_level_flow_params
+#define globalData_005c8aa8 (*(uint32_t *)(g_mem + 0x005C8AA8u))
+#define globalData_005c8aa9 (*(uint32_t *)(g_mem + 0x005C8AA9u))
+#define globalData_005c8aaa (*(uint32_t *)(g_mem + 0x005C8AAAu))
+#define globalData_005c8aab (*(uint32_t *)(g_mem + 0x005C8AABu))
+#define globalData_005c8aac (*(uint32_t *)(g_mem + 0x005C8AACu))
+#define globalData_005c8aad (*(uint32_t *)(g_mem + 0x005C8AADu))
+#define globalData_005c8aae (*(uint32_t *)(g_mem + 0x005C8AAEu))
+#define globalData_005c8aaf (*(uint32_t *)(g_mem + 0x005C8AAFu))
+#define globalData_005c8ab0 (*(uint32_t *)(g_mem + 0x005C8AB0u))
+#define globalData_005c8ab1 (*(uint32_t *)(g_mem + 0x005C8AB1u))
+#define g_level_flow_type (*(uint32_t *)(g_mem + 0x005C8AB8u))
+#define globalData_005c8ab8 g_level_flow_type
 #define globalData_005c8ab8_2 (*(uint32_t *)(g_mem + 0x005C8ABAu))
-#define globalData_005c8ac0 (*(uint32_t *)(g_mem + 0x005C8AC0u))
-#define globalData_005c8ac4 (*(uint16_t *)(g_mem + 0x005C8AC4u))
-#define globalData_005c8b08 (*(int32_t *)(g_mem + 0x005C8B08u))
-#define globalData_005c8b20 (*(uint8_t *)(g_mem + 0x005C8B20u))
-#define globalData_005c8ba0 (*(int32_t *)(g_mem + 0x005C8BA0u))
-#define globalData_005c8ba4 (*(int32_t *)(g_mem + 0x005C8BA4u))
-#define globalData_005c8ba8 (*(uint8_t *)(g_mem + 0x005C8BA8u))
-#define globalData_005c8bac (*(int32_t *)(g_mem + 0x005C8BACu))
-#define globalData_005c8bb4 (*(int32_t *)(g_mem + 0x005C8BB4u))
-#define globalData_005c8bb8 (*(int32_t *)(g_mem + 0x005C8BB8u))
-#define globalData_005c8bc0 (*(uint32_t *)(g_mem + 0x005C8BC0u))
+#define g_ai_detect_list (*(uint32_t *)(g_mem + 0x005C8AC0u))
+#define globalData_005c8ac0 g_ai_detect_list
+#define globalData_005c8ac4 (*(uint32_t *)(g_mem + 0x005C8AC4u))
+#define g_ai_detect_phase (*(int32_t *)(g_mem + 0x005C8B08u))
+#define globalData_005c8b08 g_ai_detect_phase
+#define g_keys_start (*(int32_t *)(g_mem + 0x005C8BA0u))
+#define globalData_005c8ba0 g_keys_start
+#define g_keys_count (*(int32_t *)(g_mem + 0x005C8BA4u))
+#define globalData_005c8ba4 g_keys_count
+#define g_keys_active (*(uint32_t *)(g_mem + 0x005C8BA8u))
+#define globalData_005c8ba8 g_keys_active
+#define g_cover_from_node (*(int32_t *)(g_mem + 0x005C8BACu))
+#define globalData_005c8bac g_cover_from_node
+#define g_cover_target_node (*(int32_t *)(g_mem + 0x005C8BB4u))
+#define globalData_005c8bb4 g_cover_target_node
+#define g_cover_cell_order (*(int32_t *)(g_mem + 0x005C8BB8u))
+#define globalData_005c8bb8 g_cover_cell_order
+#define g_app (*(uint32_t *)(g_mem + 0x005C8BC0u))
+#define globalData_005c8bc0 g_app
 #define globalData_005c8bc4 (*(uint32_t *)(g_mem + 0x005C8BC4u))
 #define globalData_005c8bc8 (*(uint32_t *)(g_mem + 0x005C8BC8u))
 #define globalData_005c8bd4 (*(uint32_t *)(g_mem + 0x005C8BD4u))
@@ -1867,73 +2426,112 @@ extern uint8_t *g_mem;
 #define globalData_005c8bfc (*(uint32_t *)(g_mem + 0x005C8BFCu))
 #define globalData_005c8c00 (*(uint32_t *)(g_mem + 0x005C8C00u))
 #define globalData_005c8c08 (*(uint32_t *)(g_mem + 0x005C8C08u))
-#define globalData_005c8c18 (*(CodePointer *)(g_mem + 0x005C8C18u))
+#define globalData_005c8c18 (*(uint32_t *)(g_mem + 0x005C8C18u))
 #define globalData_005c8c1c (*(uint32_t *)(g_mem + 0x005C8C1Cu))
-#define globalData_005c8c20 (*(uint8_t *)(g_mem + 0x005C8C20u))
-#define globalData_005c8d28 (*(uint8_t *)(g_mem + 0x005C8D28u))
-#define globalData_005c8d2c (*(uint32_t *)(g_mem + 0x005C8D2Cu))
-#define globalData_005c8d30 (*(uint32_t *)(g_mem + 0x005C8D30u))
-#define globalData_005c8de8 (*(uint8_t *)(g_mem + 0x005C8DE8u))
-#define globalData_005c8df0 (*(uint32_t *)(g_mem + 0x005C8DF0u))
-#define globalData_005c8df4 (*(uint32_t *)(g_mem + 0x005C8DF4u))
-#define globalData_005c8e00 (*(uint8_t *)(g_mem + 0x005C8E00u))
-#define globalData_005c8e04 (*(int32_t *)(g_mem + 0x005C8E04u))
-#define globalData_005c8e08 (*(int32_t *)(g_mem + 0x005C8E08u))
-#define globalData_005c8e0c (*(int32_t *)(g_mem + 0x005C8E0Cu))
-#define globalData_005c8e10 (*(int32_t *)(g_mem + 0x005C8E10u))
-#define globalData_005c8e14 (*(uint32_t *)(g_mem + 0x005C8E14u))
-#define globalData_005c8e18 (*(int32_t *)(g_mem + 0x005C8E18u))
-#define globalData_005c8e1c (*(uint32_t *)(g_mem + 0x005C8E1Cu))
-#define globalData_005c8e24 (*(uint32_t *)(g_mem + 0x005C8E24u))
-#define globalData_005c8e28 (*(uint32_t *)(g_mem + 0x005C8E28u))
-#define globalData_005c8e30 (*(int32_t *)(g_mem + 0x005C8E30u))
-#define globalData_005c8e40 (*(int32_t *)(g_mem + 0x005C8E40u))
-#define globalData_005c8e48 (*(uint32_t *)(g_mem + 0x005C8E48u))
+#define globalData_005c8c20 (*(uint32_t *)(g_mem + 0x005C8C20u))
+#define g_running (*(uint32_t *)(g_mem + 0x005C8DE8u))
+#define globalData_005c8de8 g_running
+#define g_win_proc_list (*(uint32_t *)(g_mem + 0x005C8DF0u))
+#define globalData_005c8df0 g_win_proc_list
+#define g_game_screen_small_mode (*(uint32_t *)(g_mem + 0x005C8E00u))
+#define globalData_005c8e00 g_game_screen_small_mode
+#define g_alt_down (*(int32_t *)(g_mem + 0x005C8E04u))
+#define globalData_005c8e04 g_alt_down
+#define g_mouse_wheel (*(int32_t *)(g_mem + 0x005C8E08u))
+#define globalData_005c8e08 g_mouse_wheel
+#define g_mouse_right (*(int32_t *)(g_mem + 0x005C8E0Cu))
+#define globalData_005c8e0c g_mouse_right
+#define g_mouse_left (*(int32_t *)(g_mem + 0x005C8E10u))
+#define globalData_005c8e10 g_mouse_left
+#define g_mouse_di (*(uint32_t *)(g_mem + 0x005C8E14u))
+#define globalData_005c8e14 g_mouse_di
+#define g_mouse_middle (*(int32_t *)(g_mem + 0x005C8E18u))
+#define globalData_005c8e18 g_mouse_middle
+#define g_mouse_dev (*(uint32_t *)(g_mem + 0x005C8E1Cu))
+#define globalData_005c8e1c g_mouse_dev
+#define g_keyboard_dev (*(uint32_t *)(g_mem + 0x005C8E24u))
+#define globalData_005c8e24 g_keyboard_dev
+#define g_keyboard_di (*(uint32_t *)(g_mem + 0x005C8E28u))
+#define globalData_005c8e28 g_keyboard_di
+#define g_keyboard_acquired (*(int32_t *)(g_mem + 0x005C8E30u))
+#define globalData_005c8e30 g_keyboard_acquired
+#define g_movie_pause_start (*(int32_t *)(g_mem + 0x005C8E40u))
+#define globalData_005c8e40 g_movie_pause_start
+#define g_movie (*(uint32_t *)(g_mem + 0x005C8E48u))
+#define globalData_005c8e48 g_movie
 #define globalData_005c8e50 (*(uint32_t *)(g_mem + 0x005C8E50u))
-#define globalData_005c8e70 (*(uint8_t *)(g_mem + 0x005C8E70u))
-#define globalData_005c8e71 (*(uint8_t *)(g_mem + 0x005C8E71u))
-#define globalData_005c8e72 (*(uint8_t *)(g_mem + 0x005C8E72u))
 #define globalData_005c8fb4 (*(uint32_t *)(g_mem + 0x005C8FB4u))
-#define globalData_005c9f9c (*(uint32_t *)(g_mem + 0x005C9F9Cu))
-#define globalData_005c9fa0 (*(uint32_t *)(g_mem + 0x005C9FA0u))
-#define globalData_005c9fa8 (*(uint8_t *)(g_mem + 0x005C9FA8u))
-#define globalData_005ca02c (*(uint8_t *)(g_mem + 0x005CA02Cu))
-#define globalData_005ca02d (*(uint8_t *)(g_mem + 0x005CA02Du))
-#define globalData_005ca044 (*(int32_t *)(g_mem + 0x005CA044u))
-#define globalData_005ca048 (*(int32_t *)(g_mem + 0x005CA048u))
-#define globalData_005ca0d8 (*(int32_t *)(g_mem + 0x005CA0D8u))
-#define globalData_005ca0e0 (*(int32_t *)(g_mem + 0x005CA0E0u))
-#define globalData_005ca0f8 (*(uint8_t *)(g_mem + 0x005CA0F8u))
-#define globalData_005ca0fc (*(uint32_t *)(g_mem + 0x005CA0FCu))
-#define globalData_005ca100 (*(uint32_t *)(g_mem + 0x005CA100u))
-#define globalData_005ca104 (*(uint32_t *)(g_mem + 0x005CA104u))
-#define globalData_005ca10c (*(uint32_t *)(g_mem + 0x005CA10Cu))
-#define globalData_005ca110 (*(uint32_t *)(g_mem + 0x005CA110u))
-#define globalData_005ca114 (*(uint32_t *)(g_mem + 0x005CA114u))
-#define globalData_005ca118 (*(uint32_t *)(g_mem + 0x005CA118u))
-#define globalData_005ca11c (*(uint32_t *)(g_mem + 0x005CA11Cu))
-#define globalData_005ca120 (*(uint32_t *)(g_mem + 0x005CA120u))
-#define globalData_005ca124 (*(int32_t *)(g_mem + 0x005CA124u))
-#define globalData_005ca130 (*(uint32_t *)(g_mem + 0x005CA130u))
-#define globalData_005ca134 (*(int32_t *)(g_mem + 0x005CA134u))
-#define globalData_005ca138 (*(uint32_t *)(g_mem + 0x005CA138u))
-#define globalData_005ca150 (*(int32_t *)(g_mem + 0x005CA150u))
-#define globalData_005ca154 ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x005CA154u))))
+#define g_display_pref_desc (*(uint32_t *)(g_mem + 0x005C9F9Cu))
+#define globalData_005c9f9c g_display_pref_desc
+#define g_display_pref_device (*(uint32_t *)(g_mem + 0x005C9FA0u))
+#define globalData_005c9fa0 g_display_pref_device
+#define globalData_005c9fa8 (*(uint32_t *)(g_mem + 0x005C9FA8u))
+#define g_display_open (*(uint32_t *)(g_mem + 0x005CA02Cu))
+#define globalData_005ca02c g_display_open
+#define g_display_mode_set (*(uint32_t *)(g_mem + 0x005CA02Du))
+#define globalData_005ca02d g_display_mode_set
+#define g_screen_height (*(int32_t *)(g_mem + 0x005CA044u))
+#define globalData_005ca044 g_screen_height
+#define g_display_enum_mode (*(int32_t *)(g_mem + 0x005CA048u))
+#define globalData_005ca048 g_display_enum_mode
+#define g_screen_width (*(int32_t *)(g_mem + 0x005CA0D8u))
+#define globalData_005ca0d8 g_screen_width
+#define g_d3_d_render_mode (*(int32_t *)(g_mem + 0x005CA0E0u))
+#define globalData_005ca0e0 g_d3_d_render_mode
+#define g_d3_d_ready (*(uint32_t *)(g_mem + 0x005CA0F8u))
+#define globalData_005ca0f8 g_d3_d_ready
+#define g_d3_d_primary (*(uint32_t *)(g_mem + 0x005CA0FCu))
+#define globalData_005ca0fc g_d3_d_primary
+#define g_d3_d_back (*(uint32_t *)(g_mem + 0x005CA100u))
+#define globalData_005ca100 g_d3_d_back
+#define g_d3_dz_buffer (*(uint32_t *)(g_mem + 0x005CA104u))
+#define globalData_005ca104 g_d3_dz_buffer
+#define g_d_draw (*(uint32_t *)(g_mem + 0x005CA10Cu))
+#define globalData_005ca10c g_d_draw
+#define g_d3_d (*(uint32_t *)(g_mem + 0x005CA110u))
+#define globalData_005ca110 g_d3_d
+#define g_d3_d_device (*(uint32_t *)(g_mem + 0x005CA114u))
+#define globalData_005ca114 g_d3_d_device
+#define g_d3_d_set_mode_callbacks (*(uint32_t *)(g_mem + 0x005CA118u))
+#define globalData_005ca118 g_d3_d_set_mode_callbacks
+#define g_d3_d_unset_mode_callbacks (*(uint32_t *)(g_mem + 0x005CA11Cu))
+#define globalData_005ca11c g_d3_d_unset_mode_callbacks
+#define g_d3_d_restore_callbacks (*(uint32_t *)(g_mem + 0x005CA120u))
+#define globalData_005ca120 g_d3_d_restore_callbacks
+#define g_textures_created (*(int32_t *)(g_mem + 0x005CA124u))
+#define globalData_005ca124 g_textures_created
+#define g_cd_device_id (*(uint32_t *)(g_mem + 0x005CA130u))
+#define globalData_005ca130 g_cd_device_id
+#define g_sound_voice_count (*(int32_t *)(g_mem + 0x005CA134u))
+#define globalData_005ca134 g_sound_voice_count
+#define g_mixer_count (*(int32_t *)(g_mem + 0x005CA150u))
+#define globalData_005ca150 g_mixer_count
+#define g_ds_primary ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x005CA154u))))
+#define globalData_005ca154 g_ds_primary
 #define globalData_005ca160 (*(uint32_t *)(g_mem + 0x005CA160u))
 #define globalData_005ca164 (*(uint32_t *)(g_mem + 0x005CA164u))
-#define globalData_005ca188 (*(uint8_t *)(g_mem + 0x005CA188u))
-#define globalData_005ca190 (*(uint32_t *)(g_mem + 0x005CA190u))
-#define globalData_005ca194 (*(uint32_t *)(g_mem + 0x005CA194u))
-#define globalData_005ca198 (*(uint32_t *)(g_mem + 0x005CA198u))
-#define globalData_005ca19c (*(uint32_t *)(g_mem + 0x005CA19Cu))
-#define globalData_005ca1a0 (*(uint32_t *)(g_mem + 0x005CA1A0u))
-#define globalData_005ca1a4 (*(uint32_t *)(g_mem + 0x005CA1A4u))
-#define globalData_005ca1b0 (*(int32_t *)(g_mem + 0x005CA1B0u))
-#define globalData_005ca1b4 (*(uint8_t *)(g_mem + 0x005CA1B4u))
+#define g_cd_unused0 (*(uint32_t *)(g_mem + 0x005CA188u))
+#define globalData_005ca188 g_cd_unused0
+#define g_stream_buffer (*(uint32_t *)(g_mem + 0x005CA190u))
+#define globalData_005ca190 g_stream_buffer
+#define g_stream_file (*(uint32_t *)(g_mem + 0x005CA194u))
+#define globalData_005ca194 g_stream_file
+#define g_stream_half (*(uint32_t *)(g_mem + 0x005CA198u))
+#define globalData_005ca198 g_stream_half
+#define g_stream_end (*(uint32_t *)(g_mem + 0x005CA19Cu))
+#define globalData_005ca19c g_stream_end
+#define g_stream_pos (*(uint32_t *)(g_mem + 0x005CA1A0u))
+#define globalData_005ca1a0 g_stream_pos
+#define g_stream_half_size (*(uint32_t *)(g_mem + 0x005CA1A4u))
+#define globalData_005ca1a4 g_stream_half_size
+#define g_stream_loop (*(int32_t *)(g_mem + 0x005CA1B0u))
+#define globalData_005ca1b0 g_stream_loop
+#define g_stream_ready (*(uint32_t *)(g_mem + 0x005CA1B4u))
+#define globalData_005ca1b4 g_stream_ready
 #define globalData_005ca1b8 (*(uint32_t *)(g_mem + 0x005CA1B8u))
 #define globalData_005ca674 (*(uint32_t *)(g_mem + 0x005CA674u))
-#define globalData_00676ab4 (*(uint8_t *)(g_mem + 0x00676AB4u))
-#define globalData_00676ab8 (*(uint32_t *)(g_mem + 0x00676AB8u))
+#define g_cd_unused1 (*(uint32_t *)(g_mem + 0x00676AB4u))
+#define globalData_00676ab4 g_cd_unused1
 #define globalData_00676e58 (*(uint8_t *)(g_mem + 0x00676E58u))
 #define globalData_00676e5c (*(uint8_t *)(g_mem + 0x00676E5Cu))
 #define globalData_00676e88 (*(uint32_t *)(g_mem + 0x00676E88u))
@@ -1946,52 +2544,84 @@ extern uint8_t *g_mem;
 #define globalData_006771b0 (*(uint8_t *)(g_mem + 0x006771B0u))
 #define globalData_006771b4 (*(uint8_t *)(g_mem + 0x006771B4u))
 #define globalData_006771b8 (*(uint8_t *)(g_mem + 0x006771B8u))
-#define globalData_0067a498 (*(uint32_t *)(g_mem + 0x0067A498u))
-#define globalData_0067a49c ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x0067A49Cu))))
+#define g_d_sound (*(uint32_t *)(g_mem + 0x0067A498u))
+#define globalData_0067a498 g_d_sound
+#define g_ds_listener ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x0067A49Cu))))
+#define globalData_0067a49c g_ds_listener
 #define globalData_0067a4a0 (*(uint8_t *)(g_mem + 0x0067A4A0u))
 #define globalData_006840e0 (*(uint32_t *)(g_mem + 0x006840E0u))
-#define globalData_006840e8 (*(uint8_t *)(g_mem + 0x006840E8u))
-#define globalData_006840e9 (*(uint8_t *)(g_mem + 0x006840E9u))
-#define globalData_006840ea (*(uint8_t *)(g_mem + 0x006840EAu))
-#define globalData_006840f0 (*(uint32_t *)(g_mem + 0x006840F0u))
-#define globalData_006840f4 (*(uint32_t *)(g_mem + 0x006840F4u))
-#define globalData_006840f8 (*(uint32_t *)(g_mem + 0x006840F8u))
-#define globalData_00684100 (*(uint32_t *)(g_mem + 0x00684100u))
+#define g_cd_audio_open (*(uint32_t *)(g_mem + 0x006840E8u))
+#define globalData_006840e8 g_cd_audio_open
+#define g_sound_ready (*(uint32_t *)(g_mem + 0x006840E9u))
+#define globalData_006840e9 g_sound_ready
+#define g_sound3_d (*(uint32_t *)(g_mem + 0x006840EAu))
+#define globalData_006840ea g_sound3_d
+#define g_sound_voices (*(uint32_t *)(g_mem + 0x006840F0u))
+#define globalData_006840f0 g_sound_voices
+#define g_active_voices (*(uint32_t *)(g_mem + 0x006840F4u))
+#define globalData_006840f4 g_active_voices
+#define g_free_voices (*(uint32_t *)(g_mem + 0x006840F8u))
+#define globalData_006840f8 g_free_voices
+#define g_scene_list (*(uint32_t *)(g_mem + 0x00684100u))
+#define globalData_00684100 g_scene_list
 #define globalData_00684104 (*(uint32_t *)(g_mem + 0x00684104u))
-#define globalData_00684110 (*(int32_t *)(g_mem + 0x00684110u))
+#define g_scene_version (*(int32_t *)(g_mem + 0x00684110u))
+#define globalData_00684110 g_scene_version
 #define globalData_00684118 (*(uint32_t *)(g_mem + 0x00684118u))
-#define globalData_006e5b98 (*(uint32_t *)(g_mem + 0x006E5B98u))
-#define globalData_006e5ba0 (*(uint32_t *)(g_mem + 0x006E5BA0u))
-#define globalData_006e5ba4 (*(int32_t *)(g_mem + 0x006E5BA4u))
-#define globalData_006e5ba8 (*(int32_t *)(g_mem + 0x006E5BA8u))
-#define globalData_006e5bb0 (*(int32_t *)(g_mem + 0x006E5BB0u))
-#define globalData_006e5bb4 (*(int32_t *)(g_mem + 0x006E5BB4u))
-#define globalData_006e5bb8 (*(int32_t *)(g_mem + 0x006E5BB8u))
-#define globalData_006e5bbc (*(uint8_t *)(g_mem + 0x006E5BBCu))
-#define globalData_006e5bc4 (*(uint16_t *)(g_mem + 0x006E5BC4u))
-#define globalData_006e5bd0 (*(uint32_t *)(g_mem + 0x006E5BD0u))
+#define g_frame_ptr (*(uint32_t *)(g_mem + 0x006E5B98u))
+#define globalData_006e5b98 g_frame_ptr
+#define g_frame_peak (*(uint32_t *)(g_mem + 0x006E5BA0u))
+#define globalData_006e5ba0 g_frame_peak
+#define g_set_active_trans_context_method (*(int32_t *)(g_mem + 0x006E5BA4u))
+#define globalData_006e5ba4 g_set_active_trans_context_method
+#define g_set_near_clipping_plane_method (*(int32_t *)(g_mem + 0x006E5BA8u))
+#define globalData_006e5ba8 g_set_near_clipping_plane_method
+#define g_trans_context_valid (*(int32_t *)(g_mem + 0x006E5BB0u))
+#define globalData_006e5bb0 g_trans_context_valid
+#define g_trans_context_selects (*(int32_t *)(g_mem + 0x006E5BB4u))
+#define globalData_006e5bb4 g_trans_context_selects
+#define g_offscreen_mode (*(int32_t *)(g_mem + 0x006E5BB8u))
+#define globalData_006e5bb8 g_offscreen_mode
+#define g_offscreen_ready (*(uint32_t *)(g_mem + 0x006E5BBCu))
+#define globalData_006e5bbc g_offscreen_ready
+#define g_fpu_control_word (*(uint32_t *)(g_mem + 0x006E5BC4u))
+#define globalData_006e5bc4 g_fpu_control_word
+#define g_rain (*(uint32_t *)(g_mem + 0x006E5BD0u))
+#define globalData_006e5bd0 g_rain
 #define globalData_00720558 (*(uint32_t *)(g_mem + 0x00720558u))
 #define globalData_00720560 (*(uint8_t *)(g_mem + 0x00720560u))
 #define globalData_00720570 (*(uint32_t *)(g_mem + 0x00720570u))
-#define globalData_0072057c (*(int32_t *)(g_mem + 0x0072057Cu))
-#define globalData_007205a0 (*(int32_t *)(g_mem + 0x007205A0u))
-#define globalData_007205a4 (*(int32_t *)(g_mem + 0x007205A4u))
-#define globalData_007205a8 (*(int32_t *)(g_mem + 0x007205A8u))
-#define globalData_007205b0 (*(int32_t *)(g_mem + 0x007205B0u))
-#define globalData_007205b8 (*(int32_t *)(g_mem + 0x007205B8u))
-#define globalData_007205bc (*(int32_t *)(g_mem + 0x007205BCu))
+#define g_poly_list_stage_state (*(int32_t *)(g_mem + 0x0072057Cu))
+#define globalData_0072057c g_poly_list_stage_state
+#define g_poly_list_nothing_d (*(int32_t *)(g_mem + 0x007205A0u))
+#define globalData_007205a0 g_poly_list_nothing_d
+#define g_poly_list_nothing_b (*(int32_t *)(g_mem + 0x007205A4u))
+#define globalData_007205a4 g_poly_list_nothing_b
+#define g_poly_list_light_state (*(int32_t *)(g_mem + 0x007205A8u))
+#define globalData_007205a8 g_poly_list_light_state
+#define g_tex_stage_idx (*(int32_t *)(g_mem + 0x007205B0u))
+#define globalData_007205b0 g_tex_stage_idx
+#define g_alpha_blend_idx (*(int32_t *)(g_mem + 0x007205B8u))
+#define globalData_007205b8 g_alpha_blend_idx
+#define g_lit_alpha_idx (*(int32_t *)(g_mem + 0x007205BCu))
+#define globalData_007205bc g_lit_alpha_idx
 #define globalData_007205c0 (*(uint8_t *)(g_mem + 0x007205C0u))
 #define globalData_00721560 (*(uint32_t *)(g_mem + 0x00721560u))
 #define globalData_00721564 (*(uint32_t *)(g_mem + 0x00721564u))
-#define globalData_007234b8 (*(int32_t *)(g_mem + 0x007234B8u))
-#define globalData_00723504 (*(int32_t *)(g_mem + 0x00723504u))
-#define globalData_00723508 (*(int32_t *)(g_mem + 0x00723508u))
-#define globalData_0072350c (*(int32_t *)(g_mem + 0x0072350Cu))
+#define g_lit_idx (*(int32_t *)(g_mem + 0x007234B8u))
+#define globalData_007234b8 g_lit_idx
+#define g_lm_stage_idx (*(int32_t *)(g_mem + 0x00723504u))
+#define globalData_00723504 g_lm_stage_idx
+#define g_unlit_alpha_idx (*(int32_t *)(g_mem + 0x00723508u))
+#define globalData_00723508 g_unlit_alpha_idx
+#define g_mesh_vb_count (*(int32_t *)(g_mem + 0x0072350Cu))
+#define globalData_0072350c g_mesh_vb_count
 #define globalData_00723518 (*(uint8_t *)(g_mem + 0x00723518u))
 #define globalData_0072351c (*(uint32_t *)(g_mem + 0x0072351Cu))
 #define globalData_00723520 (*(uint32_t *)(g_mem + 0x00723520u))
 #define globalData_00723530 (*(uint32_t *)(g_mem + 0x00723530u))
-#define globalData_007ac09c (*(int32_t *)(g_mem + 0x007AC09Cu))
+#define g_opaque_blend_idx (*(int32_t *)(g_mem + 0x007AC09Cu))
+#define globalData_007ac09c g_opaque_blend_idx
 #define globalData_007ac0a0 (*(uint8_t *)(g_mem + 0x007AC0A0u))
 #define globalData_007ac0a4 (*(uint8_t *)(g_mem + 0x007AC0A4u))
 #define globalData_007ac0a8 (*(uint8_t *)(g_mem + 0x007AC0A8u))
@@ -2000,8 +2630,10 @@ extern uint8_t *g_mem;
 #define globalData_007ac0b8 (*(uint8_t *)(g_mem + 0x007AC0B8u))
 #define globalData_007ac0bc (*(uint8_t *)(g_mem + 0x007AC0BCu))
 #define globalData_007ac0c0 (*(uint8_t *)(g_mem + 0x007AC0C0u))
-#define globalData_007addd4 (*(int32_t *)(g_mem + 0x007ADDD4u))
-#define globalData_007af1e0 (*(int32_t *)(g_mem + 0x007AF1E0u))
+#define g_unlit_idx (*(int32_t *)(g_mem + 0x007ADDD4u))
+#define globalData_007addd4 g_unlit_idx
+#define g_bone_clip_depth (*(int32_t *)(g_mem + 0x007AF1E0u))
+#define globalData_007af1e0 g_bone_clip_depth
 #define globalData_007af1e8 (*(uint8_t *)(g_mem + 0x007AF1E8u))
 #define globalData_007af1f0 (*(uint32_t *)(g_mem + 0x007AF1F0u))
 #define globalData_007af200 (*(uint32_t *)(g_mem + 0x007AF200u))
@@ -2009,17 +2641,27 @@ extern uint8_t *g_mem;
 #define globalData_008ad070 (*(uint32_t *)(g_mem + 0x008AD070u))
 #define globalData_008ad080 (*(uint32_t *)(g_mem + 0x008AD080u))
 #define globalData_00935bf0 (*(uint32_t *)(g_mem + 0x00935BF0u))
-#define globalData_00935bfc (*(int32_t *)(g_mem + 0x00935BFCu))
-#define globalData_00935c00 (*(int32_t *)(g_mem + 0x00935C00u))
-#define globalData_00935c04 (*(uint32_t *)(g_mem + 0x00935C04u))
-#define globalData_00935c08 (*(int32_t *)(g_mem + 0x00935C08u))
-#define globalData_00935c0c (*(int32_t *)(g_mem + 0x00935C0Cu))
-#define globalData_00935c10 (*(uint8_t *)(g_mem + 0x00935C10u))
-#define globalData_00936010 (*(int32_t *)(g_mem + 0x00936010u))
-#define globalData_00936014 (*(int32_t *)(g_mem + 0x00936014u))
-#define globalData_00936018 (*(int32_t *)(g_mem + 0x00936018u))
-#define globalData_00936020 (*(uint32_t *)(g_mem + 0x00936020u))
-#define globalData_00936024 (*(uint32_t *)(g_mem + 0x00936024u))
+#define g_handi_cam_draw_method (*(int32_t *)(g_mem + 0x00935BFCu))
+#define globalData_00935bfc g_handi_cam_draw_method
+#define g_band_draw_method (*(int32_t *)(g_mem + 0x00935C00u))
+#define globalData_00935c00 g_band_draw_method
+#define g_band_font (*(uint32_t *)(g_mem + 0x00935C04u))
+#define globalData_00935c04 g_band_font
+#define g_handi_cam_filter_prim (*(int32_t *)(g_mem + 0x00935C08u))
+#define globalData_00935c08 g_handi_cam_filter_prim
+#define g_band_filter_prim (*(int32_t *)(g_mem + 0x00935C0Cu))
+#define globalData_00935c0c g_band_filter_prim
+#define globalData_00935c10 (*(uint32_t *)(g_mem + 0x00935C10u))
+#define g_line_draw_method (*(int32_t *)(g_mem + 0x00936010u))
+#define globalData_00936010 g_line_draw_method
+#define g_line_filter_prim (*(int32_t *)(g_mem + 0x00936014u))
+#define globalData_00936014 g_line_filter_prim
+#define g_wide_screen_prim (*(int32_t *)(g_mem + 0x00936018u))
+#define globalData_00936018 g_wide_screen_prim
+#define g_battery_sprite (*(uint32_t *)(g_mem + 0x00936020u))
+#define globalData_00936020 g_battery_sprite
+#define g_timecode_font (*(uint32_t *)(g_mem + 0x00936024u))
+#define globalData_00936024 g_timecode_font
 #define globalData_0093604c (*(uint32_t *)(g_mem + 0x0093604Cu))
 #define globalData_00936054 (*(uint32_t *)(g_mem + 0x00936054u))
 #define globalData_00936058 (*(uint32_t *)(g_mem + 0x00936058u))
@@ -2027,18 +2669,18 @@ extern uint8_t *g_mem;
 #define globalData_00936060 (*(uint32_t *)(g_mem + 0x00936060u))
 #define globalData_00936068 (*(uint32_t *)(g_mem + 0x00936068u))
 #define globalData_0093606c (*(uint32_t *)(g_mem + 0x0093606Cu))
-#define globalData_009360a4 (*(uint8_t *)(g_mem + 0x009360A4u))
+#define globalData_009360a4 (*(uint32_t *)(g_mem + 0x009360A4u))
 #define globalData_009360ac (*(uint32_t *)(g_mem + 0x009360ACu))
 #define globalData_009360b0 (*(uint32_t *)(g_mem + 0x009360B0u))
 #define globalData_009360b4 (*(uint32_t *)(g_mem + 0x009360B4u))
 #define globalData_009361b8 (*(uint32_t *)(g_mem + 0x009361B8u))
 #define globalData_009361bc (*(CodePointer *)(g_mem + 0x009361BCu))
 #define globalData_009361c0 (*(uint32_t *)(g_mem + 0x009361C0u))
-#define globalData_009361c4 (*(uint8_t *)(g_mem + 0x009361C4u))
+#define globalData_009361c4 (*(uint32_t *)(g_mem + 0x009361C4u))
 #define globalData_009361c8 (*(uint32_t *)(g_mem + 0x009361C8u))
-#define globalData_009361cc (*(uint8_t *)(g_mem + 0x009361CCu))
-#define globalData_009361d6 (*(uint16_t *)(g_mem + 0x009361D6u))
-#define globalData_009361d8 (*(uint8_t *)(g_mem + 0x009361D8u))
+#define globalData_009361cc (*(uint32_t *)(g_mem + 0x009361CCu))
+#define globalData_009361d6 (*(uint32_t *)(g_mem + 0x009361D6u))
+#define globalData_009361d8 (*(uint32_t *)(g_mem + 0x009361D8u))
 #define globalData_009361e4 (*(uint32_t *)(g_mem + 0x009361E4u))
 #define globalData_009361f4 (*(uint32_t *)(g_mem + 0x009361F4u))
 #define globalData_009361fc (*(uint32_t *)(g_mem + 0x009361FCu))
@@ -2047,8 +2689,8 @@ extern uint8_t *g_mem;
 #define globalData_00936208 (*(CodePointer *)(g_mem + 0x00936208u))
 #define globalData_0093620c (*(CodePointer *)(g_mem + 0x0093620Cu))
 #define globalData_00936214 (*(uint32_t *)(g_mem + 0x00936214u))
-#define globalData_00936218 (*(uint16_t *)(g_mem + 0x00936218u))
-#define globalData_0093621a (*(uint8_t *)(g_mem + 0x0093621Au))
+#define globalData_00936218 (*(uint32_t *)(g_mem + 0x00936218u))
+#define globalData_0093621a (*(uint32_t *)(g_mem + 0x0093621Au))
 #define globalData_0093621c (*(uint32_t *)(g_mem + 0x0093621Cu))
 #define globalData_00936238 (*(uint32_t *)(g_mem + 0x00936238u))
 #define globalData_00936248 (*(uint32_t *)(g_mem + 0x00936248u))
@@ -2056,32 +2698,40 @@ extern uint8_t *g_mem;
 #define globalData_00936250 (*(uint32_t *)(g_mem + 0x00936250u))
 #define globalData_00936254 (*(CodePointer *)(g_mem + 0x00936254u))
 #define globalData_00936258 (*(uint32_t *)(g_mem + 0x00936258u))
-#define globalData_00936268 (*(CodePointer *)(g_mem + 0x00936268u))
-#define globalData_0093626c (*(CodePointer *)(g_mem + 0x0093626Cu))
-#define globalData_00936274 (*(CodePointer *)(g_mem + 0x00936274u))
+#define g_error_handler (*(CodePointer *)(g_mem + 0x00936268u))
+#define globalData_00936268 g_error_handler
+#define g_error_exit_handler (*(CodePointer *)(g_mem + 0x0093626Cu))
+#define globalData_0093626c g_error_exit_handler
+#define g_warning_handler (*(CodePointer *)(g_mem + 0x00936274u))
+#define globalData_00936274 g_warning_handler
 #define globalData_00936280 (*(uint32_t *)(g_mem + 0x00936280u))
 #define globalData_00938280 (*(uint32_t *)(g_mem + 0x00938280u))
 #define globalData_0093aa80 (*(uint8_t *)(g_mem + 0x0093AA80u))
 #define globalData_0093aa84 (*(uint8_t *)(g_mem + 0x0093AA84u))
 #define globalData_0093aa88 (*(uint8_t *)(g_mem + 0x0093AA88u))
 #define globalData_0093aa8c (*(uint8_t *)(g_mem + 0x0093AA8Cu))
-#define globalData_0093aad8 (*(int32_t *)(g_mem + 0x0093AAD8u))
+#define g_regex_max_frames (*(int32_t *)(g_mem + 0x0093AAD8u))
+#define globalData_0093aad8 g_regex_max_frames
 #define globalData_0093aae0 (*(uint32_t *)(g_mem + 0x0093AAE0u))
 #define globalData_0093d2e0 (*(uint8_t *)(g_mem + 0x0093D2E0u))
 #define globalData_0093dae0 (*(uint32_t *)(g_mem + 0x0093DAE0u))
 #define globalData_009402e0 (*(uint32_t *)(g_mem + 0x009402E0u))
-#define globalData_009422e0 (*(uint32_t *)(g_mem + 0x009422E0u))
-#define globalData_009422e4 (*(int32_t *)(g_mem + 0x009422E4u))
-#define globalData_009422e8 (*(uint8_t *)(g_mem + 0x009422E8u))
-#define globalData_009422fc (*(uint8_t *)(g_mem + 0x009422FCu))
-#define globalData_009422fd (*(uint8_t *)(g_mem + 0x009422FDu))
-#define globalData_00942300 (*(int32_t *)(g_mem + 0x00942300u))
-#define globalData_00942304 (*(int32_t *)(g_mem + 0x00942304u))
-#define globalData_00942308 (*(uint8_t *)(g_mem + 0x00942308u))
-#define globalData_00942330 (*(uint8_t *)(g_mem + 0x00942330u))
+#define g_regex_result (*(uint32_t *)(g_mem + 0x009422E0u))
+#define globalData_009422e0 g_regex_result
+#define g_regex_result_count (*(int32_t *)(g_mem + 0x009422E4u))
+#define globalData_009422e4 g_regex_result_count
+#define globalData_009422e8 (*(uint32_t *)(g_mem + 0x009422E8u))
+#define g_mem_ready (*(uint32_t *)(g_mem + 0x009422FCu))
+#define globalData_009422fc g_mem_ready
+#define g_mem_mode (*(uint32_t *)(g_mem + 0x009422FDu))
+#define globalData_009422fd g_mem_mode
+#define g_mem_count (*(int32_t *)(g_mem + 0x00942300u))
+#define globalData_00942300 g_mem_count
+#define g_render_mode_stack_top (*(int32_t *)(g_mem + 0x00942304u))
+#define globalData_00942304 g_render_mode_stack_top
+#define globalData_00942330 (*(uint32_t *)(g_mem + 0x00942330u))
 #define globalData_00942340 (*(uint8_t *)(g_mem + 0x00942340u))
-#define globalData_009423c0 (*(uint32_t *)(g_mem + 0x009423C0u))
-#define globalData_009435b0 (*(uint8_t *)(g_mem + 0x009435B0u))
+#define globalData_009435b0 (*(uint32_t *)(g_mem + 0x009435B0u))
 #define globalData_009435b1 (*(uint8_t *)(g_mem + 0x009435B1u))
 #define globalData_009436b0 (*(uint32_t *)(g_mem + 0x009436B0u))
 #define globalData_009436b4 (*(uint32_t *)(g_mem + 0x009436B4u))
@@ -2101,85 +2751,124 @@ extern uint8_t *g_mem;
 #define globalData_009436f0 (*(uint8_t *)(g_mem + 0x009436F0u))
 #define globalData_009436fc (*(uint8_t *)(g_mem + 0x009436FCu))
 #define globalData_00943700 (*(uint8_t *)(g_mem + 0x00943700u))
-#define globalData_00943704 (*(uint8_t *)(g_mem + 0x00943704u))
 #define globalData_00943708 (*(uint8_t *)(g_mem + 0x00943708u))
-#define globalData_0094372c (*(uint8_t *)(g_mem + 0x0094372Cu))
+#define globalData_0094372c (*(uint32_t *)(g_mem + 0x0094372Cu))
 #define globalData_009437b8 (*(uint32_t *)(g_mem + 0x009437B8u))
-#define globalData_0094396c (*(int32_t *)(g_mem + 0x0094396Cu))
-#define globalData_00943970 (*(uint32_t *)(g_mem + 0x00943970u))
+#define g_device_count (*(int32_t *)(g_mem + 0x0094396Cu))
+#define globalData_0094396c g_device_count
+#define g_loaded_files (*(uint32_t *)(g_mem + 0x00943970u))
+#define globalData_00943970 g_loaded_files
 #define globalData_00943974 (*(uint32_t *)(g_mem + 0x00943974u))
 #define globalData_00943980 (*(uint32_t *)(g_mem + 0x00943980u))
-#define globalData_00943a18 (*(uint8_t *)(g_mem + 0x00943A18u))
-#define globalData_00943a98 (*(uint8_t *)(g_mem + 0x00943A98u))
+#define globalData_00943a18 (*(uint32_t *)(g_mem + 0x00943A18u))
+#define globalData_00943a98 (*(uint32_t *)(g_mem + 0x00943A98u))
 #define globalData_00943a99 (*(uint8_t *)(g_mem + 0x00943A99u))
 #define globalData_00943b20 (*(uint32_t *)(g_mem + 0x00943B20u))
-#define globalData_00943b3c (*(uint8_t *)(g_mem + 0x00943B3Cu))
+#define g_tex_from_file (*(uint32_t *)(g_mem + 0x00943B3Cu))
+#define globalData_00943b3c g_tex_from_file
 #define globalData_00943b50 (*(uint32_t *)(g_mem + 0x00943B50u))
 #define globalData_00943c20 (*(uint8_t *)(g_mem + 0x00943C20u))
-#define globalData_00943e20 (*(uint32_t *)(g_mem + 0x00943E20u))
+#define g_resource_pool (*(uint32_t *)(g_mem + 0x00943E20u))
+#define globalData_00943e20 g_resource_pool
 #define globalData_00943e24 (*(uint32_t *)(g_mem + 0x00943E24u))
 #define globalData_00943e28 (*(uint32_t *)(g_mem + 0x00943E28u))
 #define globalData_00943e30 (*(uint32_t *)(g_mem + 0x00943E30u))
 #define globalData_00943e34 (*(uint32_t *)(g_mem + 0x00943E34u))
-#define globalData_00943e38 (*(uint32_t *)(g_mem + 0x00943E38u))
-#define globalData_00943e3c (*(uint32_t *)(g_mem + 0x00943E3Cu))
+#define g_resource_list (*(uint32_t *)(g_mem + 0x00943E38u))
+#define globalData_00943e38 g_resource_list
 #define globalData_00943e40 (*(uint32_t *)(g_mem + 0x00943E40u))
-#define globalData_00943e48 (*(int32_t *)(g_mem + 0x00943E48u))
-#define globalData_00943e4c (*(uint8_t *)(g_mem + 0x00943E4Cu))
-#define globalData_00a43e50 (*(uint32_t *)(g_mem + 0x00A43E50u))
-#define globalData_00a43e54 (*(int32_t *)(g_mem + 0x00A43E54u))
-#define globalData_00a43e68 (*(uint32_t *)(g_mem + 0x00A43E68u))
-#define globalData_00a43e70 (*(CodePointer *)(g_mem + 0x00A43E70u))
-#define globalData_00a43e80 (*(int32_t *)(g_mem + 0x00A43E80u))
-#define globalData_00a43e88 (*(uint32_t *)(g_mem + 0x00A43E88u))
-#define globalData_00a43e8c (*(uint32_t *)(g_mem + 0x00A43E8Cu))
-#define globalData_00a43e90 (*(uint32_t *)(g_mem + 0x00A43E90u))
+#define g_sort_task (*(int32_t *)(g_mem + 0x00943E48u))
+#define globalData_00943e48 g_sort_task
+#define g_sort_list (*(uint32_t *)(g_mem + 0x00A43E50u))
+#define globalData_00a43e50 g_sort_list
+#define g_sort_data_used (*(int32_t *)(g_mem + 0x00A43E54u))
+#define globalData_00a43e54 g_sort_data_used
+#define g_script_error_context (*(uint32_t *)(g_mem + 0x00A43E68u))
+#define globalData_00a43e68 g_script_error_context
+#define g_script_error_handler (*(CodePointer *)(g_mem + 0x00A43E70u))
+#define globalData_00a43e70 g_script_error_handler
+#define g_expr_in_ternary (*(int32_t *)(g_mem + 0x00A43E80u))
+#define globalData_00a43e80 g_expr_in_ternary
+#define g_script_symbols (*(uint32_t *)(g_mem + 0x00A43E88u))
+#define globalData_00a43e88 g_script_symbols
+#define g_script_ref_count (*(uint32_t *)(g_mem + 0x00A43E8Cu))
+#define globalData_00a43e8c g_script_ref_count
+#define g_script_refs (*(uint32_t *)(g_mem + 0x00A43E90u))
+#define globalData_00a43e90 g_script_refs
 #define globalData_00a43e94 (*(uint32_t *)(g_mem + 0x00A43E94u))
-#define globalData_00a43ea0 (*(uint32_t *)(g_mem + 0x00A43EA0u))
+#define g_script_ref_blocks (*(uint32_t *)(g_mem + 0x00A43EA0u))
+#define globalData_00a43ea0 g_script_ref_blocks
 #define globalData_00a43ea4 (*(uint32_t *)(g_mem + 0x00A43EA4u))
-#define globalData_00a43eac (*(uint32_t *)(g_mem + 0x00A43EACu))
-#define globalData_00a43eb0 (*(uint32_t *)(g_mem + 0x00A43EB0u))
+#define g_script_ref_peak (*(uint32_t *)(g_mem + 0x00A43EACu))
+#define globalData_00a43eac g_script_ref_peak
+#define g_script_ref_free (*(uint32_t *)(g_mem + 0x00A43EB0u))
+#define globalData_00a43eb0 g_script_ref_free
 #define globalData_00a43eb4 (*(uint32_t *)(g_mem + 0x00A43EB4u))
-#define globalData_00a43ec0 (*(uint32_t *)(g_mem + 0x00A43EC0u))
-#define globalData_00a43ec8 (*(uint32_t *)(g_mem + 0x00A43EC8u))
-#define globalData_00a43ed0 (*(int32_t *)(g_mem + 0x00A43ED0u))
-#define globalData_00a43ed4 (*(CodePointer *)(g_mem + 0x00A43ED4u))
-#define globalData_00a43ed8 (*(CodePointer *)(g_mem + 0x00A43ED8u))
-#define globalData_00a43ee0 (*(uint8_t *)(g_mem + 0x00A43EE0u))
-#define globalData_00a442b4 (*(uint32_t *)(g_mem + 0x00A442B4u))
-#define globalData_00a442c0 (*(CodePointer *)(g_mem + 0x00A442C0u))
-#define globalData_00a442c4 (*(CodePointer *)(g_mem + 0x00A442C4u))
-#define globalData_00a442c8 (*(int32_t *)(g_mem + 0x00A442C8u))
-#define globalData_00a442cc (*(uint32_t *)(g_mem + 0x00A442CCu))
+#define g_asm_error_context (*(uint32_t *)(g_mem + 0x00A43EC0u))
+#define globalData_00a43ec0 g_asm_error_context
+#define g_qvm_asm_log_data (*(uint32_t *)(g_mem + 0x00A43EC8u))
+#define globalData_00a43ec8 g_qvm_asm_log_data
+#define g_asm_error_count (*(int32_t *)(g_mem + 0x00A43ED0u))
+#define globalData_00a43ed0 g_asm_error_count
+#define g_qvm_asm_log_fn (*(CodePointer *)(g_mem + 0x00A43ED4u))
+#define globalData_00a43ed4 g_qvm_asm_log_fn
+#define g_asm_error_handler (*(CodePointer *)(g_mem + 0x00A43ED8u))
+#define globalData_00a43ed8 g_asm_error_handler
+#define globalData_00a43ee0 (*(uint32_t *)(g_mem + 0x00A43EE0u))
+#define g_qsc_gen_error_data (*(uint32_t *)(g_mem + 0x00A442B4u))
+#define globalData_00a442b4 g_qsc_gen_error_data
+#define g_qsc_gen_log_fn (*(CodePointer *)(g_mem + 0x00A442C0u))
+#define globalData_00a442c0 g_qsc_gen_log_fn
+#define g_qsc_gen_error_fn (*(CodePointer *)(g_mem + 0x00A442C4u))
+#define globalData_00a442c4 g_qsc_gen_error_fn
+#define g_qsc_gen_errors (*(int32_t *)(g_mem + 0x00A442C8u))
+#define globalData_00a442c8 g_qsc_gen_errors
+#define g_qsc_gen_log_data (*(uint32_t *)(g_mem + 0x00A442CCu))
+#define globalData_00a442cc g_qsc_gen_log_data
 #define globalData_00a442d0 (*(uint32_t *)(g_mem + 0x00A442D0u))
-#define globalData_00a442e4 (*(uint8_t *)(g_mem + 0x00A442E4u))
-#define globalData_00a442f0 (*(int32_t *)(g_mem + 0x00A442F0u))
-#define globalData_00a44304 (*(int32_t *)(g_mem + 0x00A44304u))
-#define globalData_00a44314 (*(CodePointer *)(g_mem + 0x00A44314u))
-#define globalData_00a44318 (*(uint32_t *)(g_mem + 0x00A44318u))
-#define globalData_00a4433c (*(int32_t *)(g_mem + 0x00A4433Cu))
-#define globalData_00a44344 (*(uint32_t *)(g_mem + 0x00A44344u))
-#define globalData_00a4438c (*(int32_t *)(g_mem + 0x00A4438Cu))
-#define globalData_00a44390 (*(int32_t *)(g_mem + 0x00A44390u))
-#define globalData_00a44394 (*(int32_t *)(g_mem + 0x00A44394u))
-#define globalData_00a44398 (*(int32_t *)(g_mem + 0x00A44398u))
-#define globalData_00a4439c (*(int32_t *)(g_mem + 0x00A4439Cu))
+#define globalData_00a442e4 (*(uint32_t *)(g_mem + 0x00A442E4u))
+#define g_qvm_saved_sp (*(int32_t *)(g_mem + 0x00A442F0u))
+#define globalData_00a442f0 g_qvm_saved_sp
+#define g_qvm_saved_tsp (*(int32_t *)(g_mem + 0x00A44304u))
+#define globalData_00a44304 g_qvm_saved_tsp
+#define g_symbol_filter (*(CodePointer *)(g_mem + 0x00A44314u))
+#define globalData_00a44314 g_symbol_filter
+#define g_symbol_filter_data (*(uint32_t *)(g_mem + 0x00A44318u))
+#define globalData_00a44318 g_symbol_filter_data
+#define g_magic_obj_def_count (*(int32_t *)(g_mem + 0x00A4433Cu))
+#define globalData_00a4433c g_magic_obj_def_count
+#define g_terrain (*(uint32_t *)(g_mem + 0x00A44344u))
+#define globalData_00a44344 g_terrain
+#define g_coll_line_calls (*(int32_t *)(g_mem + 0x00A4438Cu))
+#define globalData_00a4438c g_coll_line_calls
+#define g_coll_line_count (*(int32_t *)(g_mem + 0x00A44390u))
+#define globalData_00a44390 g_coll_line_count
+#define g_coll_sight_calls (*(int32_t *)(g_mem + 0x00A44394u))
+#define globalData_00a44394 g_coll_sight_calls
+#define g_coll_leaf_tests (*(int32_t *)(g_mem + 0x00A44398u))
+#define globalData_00a44398 g_coll_leaf_tests
+#define g_coll_triangle_tests (*(int32_t *)(g_mem + 0x00A4439Cu))
+#define globalData_00a4439c g_coll_triangle_tests
 #define globalData_00a443a0 (*(uint8_t *)(g_mem + 0x00A443A0u))
 #define globalData_00a443b4 (*(uint8_t *)(g_mem + 0x00A443B4u))
-#define globalData_00a443dc (*(uint16_t *)(g_mem + 0x00A443DCu))
-#define globalData_00a4ec60 (*(uint32_t *)(g_mem + 0x00A4EC60u))
+#define g_model_files (*(uint32_t *)(g_mem + 0x00A4EC60u))
+#define globalData_00a4ec60 g_model_files
 #define globalData_00a4ec64 (*(uint32_t *)(g_mem + 0x00A4EC64u))
 #define globalData_00a4ec68 (*(uint32_t *)(g_mem + 0x00A4EC68u))
 #define globalData_00a4ec6c (*(uint32_t *)(g_mem + 0x00A4EC6Cu))
-#define globalData_00a4ed6c (*(uint8_t *)(g_mem + 0x00A4ED6Cu))
-#define globalData_00a4edec (*(int32_t *)(g_mem + 0x00A4EDECu))
-#define globalData_00a4edf0 (*(int32_t *)(g_mem + 0x00A4EDF0u))
-#define globalData_00a4edf8 (*(uint8_t *)(g_mem + 0x00A4EDF8u))
-#define globalData_00a4ee78 (*(int32_t *)(g_mem + 0x00A4EE78u))
-#define globalData_00a4ee9c (*(int32_t *)(g_mem + 0x00A4EE9Cu))
-#define globalData_00a4eea0 (*(int32_t *)(g_mem + 0x00A4EEA0u))
-#define globalData_00a4eeac (*(uint32_t *)(g_mem + 0x00A4EEACu))
-#define globalData_00a4ef14 (*(uint8_t *)(g_mem + 0x00A4EF14u))
+#define globalData_00a4ed6c (*(uint32_t *)(g_mem + 0x00A4ED6Cu))
+#define g_vir_model_count (*(int32_t *)(g_mem + 0x00A4EDECu))
+#define globalData_00a4edec g_vir_model_count
+#define g_vir_model_saved (*(int32_t *)(g_mem + 0x00A4EDF0u))
+#define globalData_00a4edf0 g_vir_model_saved
+#define globalData_00a4edf8 (*(uint32_t *)(g_mem + 0x00A4EDF8u))
+#define g_exclude_object_method (*(int32_t *)(g_mem + 0x00A4EE78u))
+#define globalData_00a4ee78 g_exclude_object_method
+#define g_excl_scene_version (*(int32_t *)(g_mem + 0x00A4EE9Cu))
+#define globalData_00a4ee9c g_excl_scene_version
+#define g_excl_select_count (*(int32_t *)(g_mem + 0x00A4EEA0u))
+#define globalData_00a4eea0 g_excl_select_count
+#define globalData_00a4ef14 (*(uint32_t *)(g_mem + 0x00A4EF14u))
 #define globalData_00a4ef38 (*(uint8_t *)(g_mem + 0x00A4EF38u))
 #define globalData_00a4ef44 (*(uint8_t *)(g_mem + 0x00A4EF44u))
 #define globalData_00a4ef48 (*(uint8_t *)(g_mem + 0x00A4EF48u))
@@ -2193,13 +2882,20 @@ extern uint8_t *g_mem;
 #define globalData_00a50ffc (*(uint8_t *)(g_mem + 0x00A50FFCu))
 #define globalData_00a53740 (*(uint8_t *)(g_mem + 0x00A53740u))
 #define globalData_00a5374c (*(uint8_t *)(g_mem + 0x00A5374Cu))
-#define globalData_00a538cc (*(int32_t *)(g_mem + 0x00A538CCu))
-#define globalData_00a538d0 (*(uint32_t *)(g_mem + 0x00A538D0u))
-#define globalData_00a538d4 (*(uint32_t *)(g_mem + 0x00A538D4u))
-#define globalData_00a538d8 (*(uint8_t *)(g_mem + 0x00A538D8u))
-#define globalData_00a538e4 (*(uint32_t *)(g_mem + 0x00A538E4u))
-#define globalData_00a538e8 (*(uint32_t *)(g_mem + 0x00A538E8u))
-#define globalData_00a538ec (*(uint32_t *)(g_mem + 0x00A538ECu))
+#define g_q_cube_inside (*(int32_t *)(g_mem + 0x00A538CCu))
+#define globalData_00a538cc g_q_cube_inside
+#define g_q_cube_enclosing (*(uint32_t *)(g_mem + 0x00A538D0u))
+#define globalData_00a538d0 g_q_cube_enclosing
+#define g_view_sector (*(uint32_t *)(g_mem + 0x00A538D4u))
+#define globalData_00a538d4 g_view_sector
+#define g_q_cube_unused0 (*(uint32_t *)(g_mem + 0x00A538D8u))
+#define globalData_00a538d8 g_q_cube_unused0
+#define g_q_cube_callbacks (*(uint32_t *)(g_mem + 0x00A538E4u))
+#define globalData_00a538e4 g_q_cube_callbacks
+#define g_root_quat (*(uint32_t *)(g_mem + 0x00A538E8u))
+#define globalData_00a538e8 g_root_quat
+#define g_root_matrix (*(uint32_t *)(g_mem + 0x00A538ECu))
+#define globalData_00a538ec g_root_matrix
 #define globalData_00a538f0 (*(uint32_t *)(g_mem + 0x00A538F0u))
 #define globalData_00a538f4 (*(uint32_t *)(g_mem + 0x00A538F4u))
 #define globalData_00a538f8 (*(uint8_t *)(g_mem + 0x00A538F8u))
@@ -2207,128 +2903,199 @@ extern uint8_t *g_mem;
 #define globalData_00a53900 (*(uint8_t *)(g_mem + 0x00A53900u))
 #define globalData_00a53908 (*(uint8_t *)(g_mem + 0x00A53908u))
 #define globalData_00a5390c (*(uint8_t *)(g_mem + 0x00A5390Cu))
-#define globalData_00a53910 (*(uint8_t *)(g_mem + 0x00A53910u))
 #define globalData_00a53914 (*(uint32_t *)(g_mem + 0x00A53914u))
 #define globalData_00a542f0 (*(uint8_t *)(g_mem + 0x00A542F0u))
 #define globalData_00a542f4 (*(uint32_t *)(g_mem + 0x00A542F4u))
 #define globalData_00a542f8 (*(uint32_t *)(g_mem + 0x00A542F8u))
-#define globalData_00a545f0 (*(uint32_t *)(g_mem + 0x00A545F0u))
+#define g_source_pool (*(uint32_t *)(g_mem + 0x00A545F0u))
+#define globalData_00a545f0 g_source_pool
 #define globalData_00a545f4 (*(uint32_t *)(g_mem + 0x00A545F4u))
 #define globalData_00a545f8 (*(uint32_t *)(g_mem + 0x00A545F8u))
 #define globalData_00a54600 (*(uint32_t *)(g_mem + 0x00A54600u))
 #define globalData_00a54604 (*(uint32_t *)(g_mem + 0x00A54604u))
-#define globalData_00a54608 (*(uint32_t *)(g_mem + 0x00A54608u))
+#define g_orient_pool (*(uint32_t *)(g_mem + 0x00A54608u))
+#define globalData_00a54608 g_orient_pool
 #define globalData_00a5460c (*(uint32_t *)(g_mem + 0x00A5460Cu))
 #define globalData_00a54610 (*(uint32_t *)(g_mem + 0x00A54610u))
 #define globalData_00a54618 (*(uint32_t *)(g_mem + 0x00A54618u))
 #define globalData_00a5461c (*(uint32_t *)(g_mem + 0x00A5461Cu))
-#define globalData_00a54620 (*(uint32_t *)(g_mem + 0x00A54620u))
+#define g_inst_pool (*(uint32_t *)(g_mem + 0x00A54620u))
+#define globalData_00a54620 g_inst_pool
 #define globalData_00a54624 (*(uint32_t *)(g_mem + 0x00A54624u))
 #define globalData_00a54628 (*(uint32_t *)(g_mem + 0x00A54628u))
 #define globalData_00a54630 (*(uint32_t *)(g_mem + 0x00A54630u))
 #define globalData_00a54634 (*(uint32_t *)(g_mem + 0x00A54634u))
-#define globalData_00a54638 (*(uint32_t *)(g_mem + 0x00A54638u))
-#define globalData_00a54640 (*(uint32_t *)(g_mem + 0x00A54640u))
+#define g_bone_build (*(uint32_t *)(g_mem + 0x00A54638u))
+#define globalData_00a54638 g_bone_build
+#define g_fade_pool (*(uint32_t *)(g_mem + 0x00A54640u))
+#define globalData_00a54640 g_fade_pool
 #define globalData_00a54644 (*(uint32_t *)(g_mem + 0x00A54644u))
 #define globalData_00a54648 (*(uint32_t *)(g_mem + 0x00A54648u))
 #define globalData_00a54650 (*(uint32_t *)(g_mem + 0x00A54650u))
 #define globalData_00a54654 (*(uint32_t *)(g_mem + 0x00A54654u))
-#define globalData_00a54658 (*(uint32_t *)(g_mem + 0x00A54658u))
-#define globalData_00a54660 (*(uint32_t *)(g_mem + 0x00A54660u))
+#define g_ticks_per_frame (*(uint32_t *)(g_mem + 0x00A54658u))
+#define globalData_00a54658 g_ticks_per_frame
+#define g_node_pool (*(uint32_t *)(g_mem + 0x00A54660u))
+#define globalData_00a54660 g_node_pool
 #define globalData_00a54664 (*(uint32_t *)(g_mem + 0x00A54664u))
 #define globalData_00a54668 (*(uint32_t *)(g_mem + 0x00A54668u))
 #define globalData_00a54670 (*(uint32_t *)(g_mem + 0x00A54670u))
 #define globalData_00a54674 (*(uint32_t *)(g_mem + 0x00A54674u))
-#define globalData_00a54678 (*(int32_t *)(g_mem + 0x00A54678u))
-#define globalData_00a5467c (*(uint32_t *)(g_mem + 0x00A5467Cu))
-#define globalData_00a54690 (*(uint32_t *)(g_mem + 0x00A54690u))
+#define g_bone_smooth_anims (*(int32_t *)(g_mem + 0x00A54678u))
+#define globalData_00a54678 g_bone_smooth_anims
+#define g_bone_build_bones (*(uint32_t *)(g_mem + 0x00A5467Cu))
+#define globalData_00a5467c g_bone_build_bones
+#define g_camera_listeners (*(uint32_t *)(g_mem + 0x00A54690u))
+#define globalData_00a54690 g_camera_listeners
 #define globalData_00a54694 (*(uint32_t *)(g_mem + 0x00A54694u))
-#define globalData_00a546bc (*(uint8_t *)(g_mem + 0x00A546BCu))
-#define globalData_00a5e2fc (*(int32_t *)(g_mem + 0x00A5E2FCu))
-#define globalData_00a5e300 (*(int32_t *)(g_mem + 0x00A5E300u))
-#define globalData_00a5e304 (*(uint16_t *)(g_mem + 0x00A5E304u))
-#define globalData_00a5e310 (*(int32_t *)(g_mem + 0x00A5E310u))
-#define globalData_00a5e318 (*(uint32_t *)(g_mem + 0x00A5E318u))
+#define g_haze_visible_count (*(int32_t *)(g_mem + 0x00A5E2FCu))
+#define globalData_00a5e2fc g_haze_visible_count
+#define g_haze_frame_used (*(int32_t *)(g_mem + 0x00A5E300u))
+#define globalData_00a5e300 g_haze_frame_used
+#define g_haze_type (*(uint32_t *)(g_mem + 0x00A5E304u))
+#define globalData_00a5e304 g_haze_type
+#define g_sector_fog_count (*(int32_t *)(g_mem + 0x00A5E310u))
+#define globalData_00a5e310 g_sector_fog_count
+#define g_sector_links (*(uint32_t *)(g_mem + 0x00A5E318u))
+#define globalData_00a5e318 g_sector_links
 #define globalData_00a5e31c ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x00A5E31Cu))))
 #define globalData_00a5e320 (*(uint32_t *)(g_mem + 0x00A5E320u))
 #define globalData_00a5e324 (*(uint32_t *)(g_mem + 0x00A5E324u))
 #define globalData_00a5e328 (*(uint32_t *)(g_mem + 0x00A5E328u))
 #define globalData_00a5e32c (*(uint32_t *)(g_mem + 0x00A5E32Cu))
-#define globalData_00a5e330 (*(uint32_t *)(g_mem + 0x00A5E330u))
-#define globalData_00a5e334 (*(int32_t *)(g_mem + 0x00A5E334u))
-#define globalData_00a5e338 (*(uint32_t *)(g_mem + 0x00A5E338u))
+#define g_sector_fog (*(uint32_t *)(g_mem + 0x00A5E330u))
+#define globalData_00a5e330 g_sector_fog
+#define g_sector_light_count (*(int32_t *)(g_mem + 0x00A5E334u))
+#define globalData_00a5e334 g_sector_light_count
+#define g_vis_sectors (*(uint32_t *)(g_mem + 0x00A5E338u))
+#define globalData_00a5e338 g_vis_sectors
 #define globalData_00a5e33c ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x00A5E33Cu))))
 #define globalData_00a5e340 (*(uint32_t *)(g_mem + 0x00A5E340u))
 #define globalData_00a5e348 (*(uint32_t *)(g_mem + 0x00A5E348u))
 #define globalData_00a5e34c (*(uint32_t *)(g_mem + 0x00A5E34Cu))
-#define globalData_00a5e350 (*(int32_t *)(g_mem + 0x00A5E350u))
-#define globalData_00a5e354 (*(uint32_t *)(g_mem + 0x00A5E354u))
-#define globalData_00a5e358 (*(int32_t *)(g_mem + 0x00A5E358u))
-#define globalData_00a5e35c (*(uint32_t *)(g_mem + 0x00A5E35Cu))
-#define globalData_00a5e364 (*(uint16_t *)(g_mem + 0x00A5E364u))
-#define globalData_00a5e36c (*(uint16_t *)(g_mem + 0x00A5E36Cu))
+#define g_portal_clip_depth (*(int32_t *)(g_mem + 0x00A5E350u))
+#define globalData_00a5e350 g_portal_clip_depth
+#define g_current_sector_obj (*(uint32_t *)(g_mem + 0x00A5E354u))
+#define globalData_00a5e354 g_current_sector_obj
+#define g_vis_frame (*(int32_t *)(g_mem + 0x00A5E358u))
+#define globalData_00a5e358 g_vis_frame
+#define g_sector_lights (*(uint32_t *)(g_mem + 0x00A5E35Cu))
+#define globalData_00a5e35c g_sector_lights
+#define g_magic_obj_container_type (*(uint32_t *)(g_mem + 0x00A5E364u))
+#define globalData_00a5e364 g_magic_obj_container_type
+#define g_shadow_type (*(uint32_t *)(g_mem + 0x00A5E36Cu))
+#define globalData_00a5e36c g_shadow_type
 #define globalData_00a5e374 (*(uint32_t *)(g_mem + 0x00A5E374u))
-#define globalData_00a5e3ec (*(uint32_t *)(g_mem + 0x00A5E3ECu))
-#define globalData_00a5e3f0 (*(uint32_t *)(g_mem + 0x00A5E3F0u))
-#define globalData_00a5e3f4 (*(uint16_t *)(g_mem + 0x00A5E3F4u))
-#define globalData_00a5e3f8 (*(uint32_t *)(g_mem + 0x00A5E3F8u))
-#define globalData_00a5e400 (*(int32_t *)(g_mem + 0x00A5E400u))
-#define globalData_00a5e408 (*(uint8_t *)(g_mem + 0x00A5E408u))
-#define globalData_00a5e424 (*(uint8_t *)(g_mem + 0x00A5E424u))
+#define g_sphere_verts (*(uint32_t *)(g_mem + 0x00A5E3ECu))
+#define globalData_00a5e3ec g_sphere_verts
+#define g_sphere_nodes (*(uint32_t *)(g_mem + 0x00A5E3F0u))
+#define globalData_00a5e3f0 g_sphere_nodes
+#define g_spline_obj_segment_type (*(uint32_t *)(g_mem + 0x00A5E3F4u))
+#define globalData_00a5e3f4 g_spline_obj_segment_type
+#define g_sphere_mesh (*(uint32_t *)(g_mem + 0x00A5E3F8u))
+#define globalData_00a5e3f8 g_sphere_mesh
+#define g_sphere_depth (*(int32_t *)(g_mem + 0x00A5E400u))
+#define globalData_00a5e400 g_sphere_depth
+#define g_cell_mask_draw_event (*(uint32_t *)(g_mem + 0x00A5E408u))
+#define globalData_00a5e408 g_cell_mask_draw_event
+#define globalData_00a5e424 (*(uint32_t *)(g_mem + 0x00A5E424u))
 #define globalData_00a5e464 (*(uint32_t *)(g_mem + 0x00A5E464u))
-#define globalData_00a5e5ec (*(uint32_t *)(g_mem + 0x00A5E5ECu))
-#define globalData_00a5e5f0 (*(int32_t *)(g_mem + 0x00A5E5F0u))
-#define globalData_00a5e5f4 (*(uint32_t *)(g_mem + 0x00A5E5F4u))
-#define globalData_00a5e5f8 (*(int32_t *)(g_mem + 0x00A5E5F8u))
-#define globalData_00a5e5fc (*(int32_t *)(g_mem + 0x00A5E5FCu))
-#define globalData_00a5e600 (*(uint32_t *)(g_mem + 0x00A5E600u))
-#define globalData_00a5e608 (*(uint8_t *)(g_mem + 0x00A5E608u))
-#define globalData_00a5e60a (*(uint8_t *)(g_mem + 0x00A5E60Au))
-#define globalData_00a5e60b (*(uint8_t *)(g_mem + 0x00A5E60Bu))
-#define globalData_00a5e60c (*(uint32_t *)(g_mem + 0x00A5E60Cu))
-#define globalData_00a5e610 (*(uint32_t *)(g_mem + 0x00A5E610u))
-#define globalData_00a5e618 (*(uint16_t *)(g_mem + 0x00A5E618u))
+#define g_sound_free (*(uint32_t *)(g_mem + 0x00A5E5ECu))
+#define globalData_00a5e5ec g_sound_free
+#define g_sound_inst_count (*(int32_t *)(g_mem + 0x00A5E5F0u))
+#define globalData_00a5e5f0 g_sound_inst_count
+#define g_sound_active (*(uint32_t *)(g_mem + 0x00A5E5F4u))
+#define globalData_00a5e5f4 g_sound_active
+#define g_sound_next_id (*(int32_t *)(g_mem + 0x00A5E5F8u))
+#define globalData_00a5e5f8 g_sound_next_id
+#define g_sound_update_rate (*(int32_t *)(g_mem + 0x00A5E5FCu))
+#define globalData_00a5e5fc g_sound_update_rate
+#define g_sound_insts (*(uint32_t *)(g_mem + 0x00A5E600u))
+#define globalData_00a5e600 g_sound_insts
+#define g_sound_unused_byte (*(uint32_t *)(g_mem + 0x00A5E608u))
+#define globalData_00a5e608 g_sound_unused_byte
+#define g_sound_disabled (*(uint32_t *)(g_mem + 0x00A5E60Au))
+#define globalData_00a5e60a g_sound_disabled
+#define g_sound_silent (*(uint32_t *)(g_mem + 0x00A5E60Bu))
+#define globalData_00a5e60b g_sound_silent
+#define g_sound_tasks (*(uint32_t *)(g_mem + 0x00A5E60Cu))
+#define globalData_00a5e60c g_sound_tasks
+#define g_sound_defs (*(uint32_t *)(g_mem + 0x00A5E610u))
+#define globalData_00a5e610 g_sound_defs
+#define g_screen_type (*(uint32_t *)(g_mem + 0x00A5E618u))
+#define globalData_00a5e618 g_screen_type
 #define globalData_00a5e620 (*(uint32_t *)(g_mem + 0x00A5E620u))
 #define globalData_00a5e740 (*(uint32_t *)(g_mem + 0x00A5E740u))
 #define globalData_00a5e940 (*(uint32_t *)(g_mem + 0x00A5E940u))
-#define globalData_00a5ea60 (*(int32_t *)(g_mem + 0x00A5EA60u))
-#define globalData_00a5ea64 (*(uint8_t *)(g_mem + 0x00A5EA64u))
-#define globalData_00a5ea65 (*(uint8_t *)(g_mem + 0x00A5EA65u))
-#define globalData_00a5ea66 (*(uint8_t *)(g_mem + 0x00A5EA66u))
-#define globalData_00a5ea68 (*(int32_t *)(g_mem + 0x00A5EA68u))
-#define globalData_00a5ea70 (*(uint32_t *)(g_mem + 0x00A5EA70u))
-#define globalData_00a5ea74 (*(uint8_t *)(g_mem + 0x00A5EA74u))
-#define globalData_00a5ea75 (*(uint8_t *)(g_mem + 0x00A5EA75u))
-#define globalData_00a5ea76 (*(uint16_t *)(g_mem + 0x00A5EA76u))
-#define globalData_00a5ea78 (*(uint32_t *)(g_mem + 0x00A5EA78u))
-#define globalData_00a5eb80 (*(uint32_t *)(g_mem + 0x00A5EB80u))
-#define globalData_00a5ebcc (*(uint8_t *)(g_mem + 0x00A5EBCCu))
-#define globalData_00a5ebd0 (*(uint32_t *)(g_mem + 0x00A5EBD0u))
-#define globalData_00a5ebd4 (*(uint32_t *)(g_mem + 0x00A5EBD4u))
+#define g_screen_frame (*(int32_t *)(g_mem + 0x00A5EA60u))
+#define globalData_00a5ea60 g_screen_frame
+#define g_screen_mode_flag (*(uint32_t *)(g_mem + 0x00A5EA64u))
+#define globalData_00a5ea64 g_screen_mode_flag
+#define g_screen_mode_pending (*(uint32_t *)(g_mem + 0x00A5EA65u))
+#define globalData_00a5ea65 g_screen_mode_pending
+#define g_screen_ready (*(uint32_t *)(g_mem + 0x00A5EA66u))
+#define globalData_00a5ea66 g_screen_ready
+#define g_screen_overlay_count (*(int32_t *)(g_mem + 0x00A5EA68u))
+#define globalData_00a5ea68 g_screen_overlay_count
+#define g_debug_text_task (*(uint32_t *)(g_mem + 0x00A5EA70u))
+#define globalData_00a5ea70 g_debug_text_task
+#define g_debug_text_dirty (*(uint32_t *)(g_mem + 0x00A5EA74u))
+#define globalData_00a5ea74 g_debug_text_dirty
+#define g_debug_text_enabled (*(uint32_t *)(g_mem + 0x00A5EA75u))
+#define globalData_00a5ea75 g_debug_text_enabled
+#define g_debug_text_type (*(uint32_t *)(g_mem + 0x00A5EA76u))
+#define globalData_00a5ea76 g_debug_text_type
+#define g_debug_text_scene (*(uint32_t *)(g_mem + 0x00A5EB80u))
+#define globalData_00a5eb80 g_debug_text_scene
+#define g_debug_text_ready (*(uint32_t *)(g_mem + 0x00A5EBCCu))
+#define globalData_00a5ebcc g_debug_text_ready
+#define g_debug_text_win (*(uint32_t *)(g_mem + 0x00A5EBD0u))
+#define globalData_00a5ebd0 g_debug_text_win
+#define g_debug_text_font (*(uint32_t *)(g_mem + 0x00A5EBD4u))
+#define globalData_00a5ebd4 g_debug_text_font
 #define globalData_00a5ebe0 (*(uint32_t *)(g_mem + 0x00A5EBE0u))
 #define globalData_00a5ec1c (*(uint8_t *)(g_mem + 0x00A5EC1Cu))
-#define globalData_00a5ec60 (*(int32_t *)(g_mem + 0x00A5EC60u))
-#define globalData_00a5ec64 (*(uint8_t *)(g_mem + 0x00A5EC64u))
-#define globalData_00a5ec68 (*(uint32_t *)(g_mem + 0x00A5EC68u))
-#define globalData_00a5ec6c (*(int32_t *)(g_mem + 0x00A5EC6Cu))
-#define globalData_00a5ec70 (*(uint16_t *)(g_mem + 0x00A5EC70u))
-#define globalData_00a5ec74 (*(uint32_t *)(g_mem + 0x00A5EC74u))
-#define globalData_00a5ec78 (*(uint16_t *)(g_mem + 0x00A5EC78u))
+#define g_viewport_count (*(int32_t *)(g_mem + 0x00A5EC60u))
+#define globalData_00a5ec60 g_viewport_count
+#define g_viewport_ready (*(uint32_t *)(g_mem + 0x00A5EC64u))
+#define globalData_00a5ec64 g_viewport_ready
+#define g_viewport_current (*(uint32_t *)(g_mem + 0x00A5EC68u))
+#define globalData_00a5ec68 g_viewport_current
+#define g_viewport_drawn_count (*(int32_t *)(g_mem + 0x00A5EC6Cu))
+#define globalData_00a5ec6c g_viewport_drawn_count
+#define g_fade_out_start_type (*(uint32_t *)(g_mem + 0x00A5EC70u))
+#define globalData_00a5ec70 g_fade_out_start_type
+#define g_fade_out (*(uint32_t *)(g_mem + 0x00A5EC74u))
+#define globalData_00a5ec74 g_fade_out
+#define g_fade_out_end_type (*(uint32_t *)(g_mem + 0x00A5EC78u))
+#define globalData_00a5ec78 g_fade_out_end_type
 #define globalData_00a5ec80 (*(uint32_t *)(g_mem + 0x00A5EC80u))
 #define globalData_00a5ec84 (*(uint8_t *)(g_mem + 0x00A5EC84u))
 #define globalData_00a5ec88 (*(uint32_t *)(g_mem + 0x00A5EC88u))
-#define globalData_00a5ef84 (*(int32_t *)(g_mem + 0x00A5EF84u))
-#define globalData_00a5ef88 (*(uint8_t *)(g_mem + 0x00A5EF88u))
-#define globalData_00a5ef9c (*(int32_t *)(g_mem + 0x00A5EF9Cu))
-#define globalData_00a5efa0 (*(uint16_t *)(g_mem + 0x00A5EFA0u))
-#define globalData_00a5efa8 (*(uint32_t *)(g_mem + 0x00A5EFA8u))
-#define globalData_00a5efb0 (*(uint32_t *)(g_mem + 0x00A5EFB0u))
-#define globalData_00a5efb8 (*(uint32_t *)(g_mem + 0x00A5EFB8u))
-#define globalData_00a5efc0 (*(uint32_t *)(g_mem + 0x00A5EFC0u))
-#define globalData_00a5efc8 (*(uint32_t *)(g_mem + 0x00A5EFC8u))
-#define globalData_00a5efcc (*(uint32_t *)(g_mem + 0x00A5EFCCu))
-#define globalData_00a5efd4 (*(uint32_t *)(g_mem + 0x00A5EFD4u))
-#define globalData_00a5efd8 (*(int32_t *)(g_mem + 0x00A5EFD8u))
+#define g_anim_trigger_count (*(int32_t *)(g_mem + 0x00A5EF84u))
+#define globalData_00a5ef84 g_anim_trigger_count
+#define g_anim_trigger_unused_event (*(uint32_t *)(g_mem + 0x00A5EF88u))
+#define globalData_00a5ef88 g_anim_trigger_unused_event
+#define g_input_port_index (*(int32_t *)(g_mem + 0x00A5EF9Cu))
+#define globalData_00a5ef9c g_input_port_index
+#define g_input_port_type (*(uint32_t *)(g_mem + 0x00A5EFA0u))
+#define globalData_00a5efa0 g_input_port_type
+#define g_model_lod_dist_range (*(uint32_t *)(g_mem + 0x00A5EFA8u))
+#define globalData_00a5efa8 g_model_lod_dist_range
+#define g_lod_blend_range (*(uint32_t *)(g_mem + 0x00A5EFB0u))
+#define globalData_00a5efb0 g_lod_blend_range
+#define g_lod_cull_range (*(uint32_t *)(g_mem + 0x00A5EFB8u))
+#define globalData_00a5efb8 g_lod_cull_range
+#define g_lod_detail_range (*(uint32_t *)(g_mem + 0x00A5EFC0u))
+#define globalData_00a5efc0 g_lod_detail_range
+#define g_lod_settings_params (*(uint32_t *)(g_mem + 0x00A5EFC8u))
+#define globalData_00a5efc8 g_lod_settings_params
+#define g_model_lod_settings_params (*(uint32_t *)(g_mem + 0x00A5EFCCu))
+#define globalData_00a5efcc g_model_lod_settings_params
+#define g_model_lod_settings_container (*(uint32_t *)(g_mem + 0x00A5EFD4u))
+#define globalData_00a5efd4 g_model_lod_settings_container
+#define g_physics_obj_type_count (*(int32_t *)(g_mem + 0x00A5EFD8u))
+#define globalData_00a5efd8 g_physics_obj_type_count
 #define globalData_00a5efe0 (*(uint8_t *)(g_mem + 0x00A5EFE0u))
 #define globalData_00a5efe4 (*(uint8_t *)(g_mem + 0x00A5EFE4u))
 #define globalData_00a5efe8 (*(uint8_t *)(g_mem + 0x00A5EFE8u))
@@ -2341,175 +3108,270 @@ extern uint8_t *g_mem;
 #define globalData_00a5f2ac (*(uint8_t *)(g_mem + 0x00A5F2ACu))
 #define globalData_00a5f2b0 (*(uint8_t *)(g_mem + 0x00A5F2B0u))
 #define globalData_00a5f2b4 (*(uint8_t *)(g_mem + 0x00A5F2B4u))
-#define globalData_00a70c48 (*(uint32_t *)(g_mem + 0x00A70C48u))
-#define globalData_00a70c5a (*(uint8_t *)(g_mem + 0x00A70C5Au))
-#define globalData_00a70c5b (*(uint8_t *)(g_mem + 0x00A70C5Bu))
-#define globalData_00a70c60 (*(uint32_t *)(g_mem + 0x00A70C60u))
-#define globalData_00a70c64 (*(int32_t *)(g_mem + 0x00A70C64u))
-#define globalData_00a70c68 (*(int32_t *)(g_mem + 0x00A70C68u))
-#define globalData_00a70c6c (*(int32_t *)(g_mem + 0x00A70C6Cu))
-#define globalData_00a70c70 (*(int32_t *)(g_mem + 0x00A70C70u))
-#define globalData_00a70c74 (*(int32_t *)(g_mem + 0x00A70C74u))
-#define globalData_00a70c78 (*(int32_t *)(g_mem + 0x00A70C78u))
-#define globalData_00a70c7c (*(int32_t *)(g_mem + 0x00A70C7Cu))
-#define globalData_00a70c80 (*(int32_t *)(g_mem + 0x00A70C80u))
-#define globalData_00a70c84 (*(int32_t *)(g_mem + 0x00A70C84u))
-#define globalData_00a70c88 (*(int32_t *)(g_mem + 0x00A70C88u))
-#define globalData_00a70c8c (*(int32_t *)(g_mem + 0x00A70C8Cu))
-#define globalData_00a70c90 (*(int32_t *)(g_mem + 0x00A70C90u))
-#define globalData_00a70c94 (*(uint32_t *)(g_mem + 0x00A70C94u))
-#define globalData_00a70c98 (*(uint32_t *)(g_mem + 0x00A70C98u))
-#define globalData_00a70c9c (*(int32_t *)(g_mem + 0x00A70C9Cu))
-#define globalData_00a70ca0 (*(int32_t *)(g_mem + 0x00A70CA0u))
-#define globalData_00a70ca4 (*(int32_t *)(g_mem + 0x00A70CA4u))
-#define globalData_00a70ca8 (*(uint32_t *)(g_mem + 0x00A70CA8u))
-#define globalData_00a7186c (*(int32_t *)(g_mem + 0x00A7186Cu))
-#define globalData_00a71870 (*(int32_t *)(g_mem + 0x00A71870u))
-#define globalData_00a71874 (*(int32_t *)(g_mem + 0x00A71874u))
-#define globalData_00a71878 (*(int32_t *)(g_mem + 0x00A71878u))
-#define globalData_00a7187c (*(int32_t *)(g_mem + 0x00A7187Cu))
-#define globalData_00a71880 (*(int32_t *)(g_mem + 0x00A71880u))
-#define globalData_00a71884 (*(int32_t *)(g_mem + 0x00A71884u))
-#define globalData_00a71888 (*(int32_t *)(g_mem + 0x00A71888u))
-#define globalData_00a7188c (*(int32_t *)(g_mem + 0x00A7188Cu))
+#define g_screen_grab_single (*(uint32_t *)(g_mem + 0x00A70C5Au))
+#define globalData_00a70c5a g_screen_grab_single
+#define g_screen_grab_recording (*(uint32_t *)(g_mem + 0x00A70C5Bu))
+#define globalData_00a70c5b g_screen_grab_recording
+#define g_screen_grab_params (*(uint32_t *)(g_mem + 0x00A70C60u))
+#define globalData_00a70c60 g_screen_grab_params
+#define g_screen_grab_frame (*(int32_t *)(g_mem + 0x00A70C64u))
+#define globalData_00a70c64 g_screen_grab_frame
+#define g_param_real32x3 (*(int32_t *)(g_mem + 0x00A70C68u))
+#define globalData_00a70c68 g_param_real32x3
+#define g_param_real32x9 (*(int32_t *)(g_mem + 0x00A70C6Cu))
+#define globalData_00a70c6c g_param_real32x9
+#define g_param_drop_down_combo (*(int32_t *)(g_mem + 0x00A70C70u))
+#define globalData_00a70c70 g_param_drop_down_combo
+#define g_level_script_line (*(int32_t *)(g_mem + 0x00A70C74u))
+#define globalData_00a70c74 g_level_script_line
+#define g_param_int16 (*(int32_t *)(g_mem + 0x00A70C78u))
+#define globalData_00a70c78 g_param_int16
+#define g_param_int32 (*(int32_t *)(g_mem + 0x00A70C7Cu))
+#define globalData_00a70c7c g_param_int32
+#define g_param_graph_envelope (*(int32_t *)(g_mem + 0x00A70C80u))
+#define globalData_00a70c80 g_param_graph_envelope
+#define g_param_angle (*(int32_t *)(g_mem + 0x00A70C84u))
+#define globalData_00a70c84 g_param_angle
+#define g_param_object_pos (*(int32_t *)(g_mem + 0x00A70C88u))
+#define globalData_00a70c88 g_param_object_pos
+#define g_param_script_file (*(int32_t *)(g_mem + 0x00A70C8Cu))
+#define globalData_00a70c8c g_param_script_file
+#define g_param_bool8 (*(int32_t *)(g_mem + 0x00A70C90u))
+#define globalData_00a70c90 g_param_bool8
+#define g_level_models (*(uint32_t *)(g_mem + 0x00A70C94u))
+#define globalData_00a70c94 g_level_models
+#define g_level_script_file (*(uint32_t *)(g_mem + 0x00A70C98u))
+#define globalData_00a70c98 g_level_script_file
+#define g_param_var_string (*(int32_t *)(g_mem + 0x00A70C9Cu))
+#define globalData_00a70c9c g_param_var_string
+#define g_param_graph (*(int32_t *)(g_mem + 0x00A70CA0u))
+#define globalData_00a70ca0 g_param_graph
+#define g_param_degrees (*(int32_t *)(g_mem + 0x00A70CA4u))
+#define globalData_00a70ca4 g_param_degrees
+#define g_task_notes (*(uint32_t *)(g_mem + 0x00A70CA8u))
+#define globalData_00a70ca8 g_task_notes
+#define g_param_string256 (*(int32_t *)(g_mem + 0x00A7186Cu))
+#define globalData_00a7186c g_param_string256
+#define g_param_real32 (*(int32_t *)(g_mem + 0x00A71870u))
+#define globalData_00a71870 g_param_real32
+#define g_param_real64 (*(int32_t *)(g_mem + 0x00A71874u))
+#define globalData_00a71874 g_param_real64
+#define g_param_quat32 (*(int32_t *)(g_mem + 0x00A71878u))
+#define globalData_00a71878 g_param_quat32
+#define g_param_pitch_graph (*(int32_t *)(g_mem + 0x00A7187Cu))
+#define globalData_00a7187c g_param_pitch_graph
+#define g_param_rgb (*(int32_t *)(g_mem + 0x00A71880u))
+#define globalData_00a71880 g_param_rgb
+#define g_param_string16 (*(int32_t *)(g_mem + 0x00A71884u))
+#define globalData_00a71884 g_param_string16
+#define g_param_string32 (*(int32_t *)(g_mem + 0x00A71888u))
+#define globalData_00a71888 g_param_string32
+#define g_param_level_expression (*(int32_t *)(g_mem + 0x00A7188Cu))
+#define globalData_00a7188c g_param_level_expression
 #define globalData_00a71890 (*(uint32_t *)(g_mem + 0x00A71890u))
-#define globalData_00a75890 (*(int32_t *)(g_mem + 0x00A75890u))
-#define globalData_00a75894 (*(int32_t *)(g_mem + 0x00A75894u))
-#define globalData_00a75898 (*(int32_t *)(g_mem + 0x00A75898u))
-#define globalData_00a758a0 (*(int32_t *)(g_mem + 0x00A758A0u))
-#define globalData_00a758a4 (*(uint32_t *)(g_mem + 0x00A758A4u))
-#define globalData_00a758a8 (*(uint32_t *)(g_mem + 0x00A758A8u))
-#define globalData_00a758ac (*(uint32_t *)(g_mem + 0x00A758ACu))
-#define globalData_00a758b0 (*(uint32_t *)(g_mem + 0x00A758B0u))
-#define globalData_00a758bc (*(uint8_t *)(g_mem + 0x00A758BCu))
-#define globalData_00a758bd (*(uint8_t *)(g_mem + 0x00A758BDu))
-#define globalData_00a758be (*(uint8_t *)(g_mem + 0x00A758BEu))
-#define globalData_00a758c8 (*(uint8_t *)(g_mem + 0x00A758C8u))
-#define globalData_00a758e0 (*(uint8_t *)(g_mem + 0x00A758E0u))
+#define g_param_real64x3 (*(int32_t *)(g_mem + 0x00A75890u))
+#define globalData_00a75890 g_param_real64x3
+#define g_param_q_task_note (*(int32_t *)(g_mem + 0x00A75894u))
+#define globalData_00a75894 g_param_q_task_note
+#define g_param_push_button (*(int32_t *)(g_mem + 0x00A75898u))
+#define globalData_00a75898 g_param_push_button
+#define g_param_bitfield (*(int32_t *)(g_mem + 0x00A758A0u))
+#define globalData_00a758a0 g_param_bitfield
+#define g_level (*(uint32_t *)(g_mem + 0x00A758A4u))
+#define globalData_00a758a4 g_level
+#define g_level_first_task (*(uint32_t *)(g_mem + 0x00A758A8u))
+#define globalData_00a758a8 g_level_first_task
+#define g_level_dynamic (*(uint32_t *)(g_mem + 0x00A758ACu))
+#define globalData_00a758ac g_level_dynamic
+#define g_level_static (*(uint32_t *)(g_mem + 0x00A758B0u))
+#define globalData_00a758b0 g_level_static
+#define g_level_insert_head (*(uint32_t *)(g_mem + 0x00A758BCu))
+#define globalData_00a758bc g_level_insert_head
+#define g_level_paused (*(uint32_t *)(g_mem + 0x00A758BDu))
+#define globalData_00a758bd g_level_paused
+#define g_level_force_running (*(uint32_t *)(g_mem + 0x00A758BEu))
+#define globalData_00a758be g_level_force_running
+#define globalData_00a758c8 (*(uint32_t *)(g_mem + 0x00A758C8u))
+#define globalData_00a758e0 (*(uint32_t *)(g_mem + 0x00A758E0u))
 #define globalData_00a758e4 (*(uint32_t *)(g_mem + 0x00A758E4u))
 #define globalData_00a758e8 (*(uint8_t *)(g_mem + 0x00A758E8u))
 #define globalData_00a75928 (*(uint32_t *)(g_mem + 0x00A75928u))
-#define globalData_00a76be0 (*(uint32_t *)(g_mem + 0x00A76BE0u))
-#define globalData_00a76be8 (*(uint32_t *)(g_mem + 0x00A76BE8u))
-#define globalData_00a76bf0 (*(uint32_t *)(g_mem + 0x00A76BF0u))
-#define globalData_00a76bfc (*(int32_t *)(g_mem + 0x00A76BFCu))
-#define globalData_00a76c00 (*(uint8_t *)(g_mem + 0x00A76C00u))
-#define globalData_00a76c01 (*(uint8_t *)(g_mem + 0x00A76C01u))
-#define globalData_00a76c02 (*(uint8_t *)(g_mem + 0x00A76C02u))
-#define globalData_00a76c03 (*(uint8_t *)(g_mem + 0x00A76C03u))
-#define globalData_00a76c04 (*(int32_t *)(g_mem + 0x00A76C04u))
-#define globalData_00a76c08 (*(uint8_t *)(g_mem + 0x00A76C08u))
-#define globalData_00a76c09 (*(uint8_t *)(g_mem + 0x00A76C09u))
-#define globalData_00a76c10 (*(uint32_t *)(g_mem + 0x00A76C10u))
-#define globalData_00a76c14 (*(uint32_t *)(g_mem + 0x00A76C14u))
-#define globalData_00a76c28 (*(uint32_t *)(g_mem + 0x00A76C28u))
+#define g_weapon_select_event (*(int32_t *)(g_mem + 0x00A76BFCu))
+#define globalData_00a76bfc g_weapon_select_event
+#define g_weapon_trigger_event (*(uint32_t *)(g_mem + 0x00A76C00u))
+#define globalData_00a76c00 g_weapon_trigger_event
+#define g_weapon_use_ammo_event (*(uint32_t *)(g_mem + 0x00A76C01u))
+#define globalData_00a76c01 g_weapon_use_ammo_event
+#define g_weapon_slots_event (*(uint32_t *)(g_mem + 0x00A76C02u))
+#define globalData_00a76c02 g_weapon_slots_event
+#define g_weapon_state_event (*(uint32_t *)(g_mem + 0x00A76C03u))
+#define globalData_00a76c03 g_weapon_state_event
+#define g_weapon_deselect_event (*(int32_t *)(g_mem + 0x00A76C04u))
+#define globalData_00a76c04 g_weapon_deselect_event
+#define g_weapon_drop_event (*(uint32_t *)(g_mem + 0x00A76C08u))
+#define globalData_00a76c08 g_weapon_drop_event
+#define g_weapon_move_event (*(uint32_t *)(g_mem + 0x00A76C09u))
+#define globalData_00a76c09 g_weapon_move_event
+#define g_weapon_ammo_event (*(uint32_t *)(g_mem + 0x00A76C10u))
+#define globalData_00a76c10 g_weapon_ammo_event
+#define g_edit_rigid_obj_params (*(uint32_t *)(g_mem + 0x00A76C14u))
+#define globalData_00a76c14 g_edit_rigid_obj_params
+#define g_anim_tasks (*(uint32_t *)(g_mem + 0x00A76C28u))
+#define globalData_00a76c28 g_anim_tasks
 #define globalData_00a76c2c (*(uint32_t *)(g_mem + 0x00A76C2Cu))
-#define globalData_00a76c3c (*(uint32_t *)(g_mem + 0x00A76C3Cu))
-#define globalData_00a76c40 (*(uint32_t *)(g_mem + 0x00A76C40u))
-#define globalData_00a76c48 (*(uint32_t *)(g_mem + 0x00A76C48u))
-#define globalData_00a76c58 (*(uint32_t *)(g_mem + 0x00A76C58u))
+#define g_anim_task_params (*(uint32_t *)(g_mem + 0x00A76C3Cu))
+#define globalData_00a76c3c g_anim_task_params
+#define g_vehicles (*(uint32_t *)(g_mem + 0x00A76C40u))
+#define globalData_00a76c40 g_vehicles
+#define g_vehicle_criteria (*(uint32_t *)(g_mem + 0x00A76C48u))
+#define globalData_00a76c48 g_vehicle_criteria
+#define g_cut_scene_params (*(uint32_t *)(g_mem + 0x00A76C58u))
+#define globalData_00a76c58 g_cut_scene_params
 #define globalData_00a76c60 (*(uint32_t *)(g_mem + 0x00A76C60u))
-#define globalData_00a76c68 (*(uint16_t *)(g_mem + 0x00A76C68u))
+#define g_cut_scene_type (*(uint32_t *)(g_mem + 0x00A76C68u))
+#define globalData_00a76c68 g_cut_scene_type
 #define globalData_00a76c68_2 (*(uint32_t *)(g_mem + 0x00A76C6Au))
 #define globalData_00a76c70 (*(uint32_t *)(g_mem + 0x00A76C70u))
-#define globalData_00a76c7c (*(uint32_t *)(g_mem + 0x00A76C7Cu))
-#define globalData_00a76c80 (*(uint32_t *)(g_mem + 0x00A76C80u))
-#define globalData_00a76c88 (*(int32_t *)(g_mem + 0x00A76C88u))
-#define globalData_00a76c8c (*(int32_t *)(g_mem + 0x00A76C8Cu))
+#define g_cut_scene_camera (*(uint32_t *)(g_mem + 0x00A76C7Cu))
+#define globalData_00a76c7c g_cut_scene_camera
+#define g_cut_scene_filter_parent (*(uint32_t *)(g_mem + 0x00A76C80u))
+#define globalData_00a76c80 g_cut_scene_filter_parent
+#define g_rain_visible_cubes (*(int32_t *)(g_mem + 0x00A76C88u))
+#define globalData_00a76c88 g_rain_visible_cubes
+#define g_rain_line_id (*(int32_t *)(g_mem + 0x00A76C8Cu))
+#define globalData_00a76c8c g_rain_line_id
 #define globalData_00a76c90 (*(uint32_t *)(g_mem + 0x00A76C90u))
-#define globalData_00a76c9c (*(int32_t *)(g_mem + 0x00A76C9Cu))
+#define g_rain_memory (*(int32_t *)(g_mem + 0x00A76C9Cu))
+#define globalData_00a76c9c g_rain_memory
 #define globalData_00a76ca4 (*(uint32_t *)(g_mem + 0x00A76CA4u))
-#define globalData_00a76cc4 (*(CodePointer *)(g_mem + 0x00A76CC4u))
-#define globalData_00a76ccc (*(uint32_t *)(g_mem + 0x00A76CCCu))
+#define g_rain_callback (*(CodePointer *)(g_mem + 0x00A76CC4u))
+#define globalData_00a76cc4 g_rain_callback
+#define g_rain_params (*(uint32_t *)(g_mem + 0x00A76CCCu))
+#define globalData_00a76ccc g_rain_params
 #define globalData_00a76cd0 (*(uint32_t *)(g_mem + 0x00A76CD0u))
-#define globalData_00a76cdc (*(uint16_t *)(g_mem + 0x00A76CDCu))
-#define globalData_00a76d04 (*(uint32_t *)(g_mem + 0x00A76D04u))
-#define globalData_00a76d10 (*(uint32_t *)(g_mem + 0x00A76D10u))
-#define globalData_00a76d18 (*(uint32_t *)(g_mem + 0x00A76D18u))
+#define g_terrain_light_map_type (*(uint32_t *)(g_mem + 0x00A76CDCu))
+#define globalData_00a76cdc g_terrain_light_map_type
+#define g_terrain_light_map_params (*(uint32_t *)(g_mem + 0x00A76D04u))
+#define globalData_00a76d04 g_terrain_light_map_params
+#define g_graph_params (*(uint32_t *)(g_mem + 0x00A76D10u))
+#define globalData_00a76d10 g_graph_params
+#define g_stream_handlers_free (*(uint32_t *)(g_mem + 0x00A76D18u))
+#define globalData_00a76d18 g_stream_handlers_free
 #define globalData_00a76d1c (*(uint32_t *)(g_mem + 0x00A76D1Cu))
-#define globalData_00a76d24 (*(int32_t *)(g_mem + 0x00A76D24u))
 #define globalData_00a76d28 (*(uint32_t *)(g_mem + 0x00A76D28u))
-#define globalData_00a77228 (*(uint16_t *)(g_mem + 0x00A77228u))
+#define globalData_00a77228 (*(uint32_t *)(g_mem + 0x00A77228u))
 #define globalData_00a7722c (*(uint32_t *)(g_mem + 0x00A7722Cu))
-#define globalData_00a77248 (*(uint32_t *)(g_mem + 0x00A77248u))
+#define g_graph_refs (*(uint32_t *)(g_mem + 0x00A77248u))
+#define globalData_00a77248 g_graph_refs
 #define globalData_00a7724c (*(uint32_t *)(g_mem + 0x00A7724Cu))
-#define globalData_00a77254 (*(int32_t *)(g_mem + 0x00A77254u))
-#define globalData_00a77258 (*(int32_t *)(g_mem + 0x00A77258u))
-#define globalData_00a77260 (*(uint32_t *)(g_mem + 0x00A77260u))
-#define globalData_00a77268 (*(uint32_t *)(g_mem + 0x00A77268u))
-#define globalData_00a77280 (*(uint32_t *)(g_mem + 0x00A77280u))
-#define globalData_00a77284 (*(uint32_t *)(g_mem + 0x00A77284u))
-#define globalData_00a77294 (*(uint32_t *)(g_mem + 0x00A77294u))
 #define globalData_00a77398 (*(uint32_t *)(g_mem + 0x00A77398u))
-#define globalData_00a774a0 (*(uint32_t *)(g_mem + 0x00A774A0u))
+#define g_stream_handlers (*(uint32_t *)(g_mem + 0x00A774A0u))
+#define globalData_00a774a0 g_stream_handlers
 #define globalData_00a774a4 (*(uint32_t *)(g_mem + 0x00A774A4u))
-#define globalData_00a774b0 (*(uint16_t *)(g_mem + 0x00A774B0u))
+#define g_physics_obj_type (*(uint32_t *)(g_mem + 0x00A774B0u))
+#define globalData_00a774b0 g_physics_obj_type
 #define globalData_00a774c0 (*(uint8_t *)(g_mem + 0x00A774C0u))
 #define globalData_00a774d8 (*(uint8_t *)(g_mem + 0x00A774D8u))
 #define globalData_00a7a4c0 (*(uint32_t *)(g_mem + 0x00A7A4C0u))
-#define globalData_00a7a4d0 (*(int32_t *)(g_mem + 0x00A7A4D0u))
-#define globalData_00a7a4d4 (*(int32_t *)(g_mem + 0x00A7A4D4u))
-#define globalData_00a7a4d8 (*(int32_t *)(g_mem + 0x00A7A4D8u))
-#define globalData_00a7a4dc (*(uint32_t *)(g_mem + 0x00A7A4DCu))
-#define globalData_00a7a4e0 (*(uint16_t *)(g_mem + 0x00A7A4E0u))
-#define globalData_00a7a4e4 (*(uint32_t *)(g_mem + 0x00A7A4E4u))
-#define globalData_00a7a4e8 (*(uint16_t *)(g_mem + 0x00A7A4E8u))
-#define globalData_00a7a4ec (*(uint32_t *)(g_mem + 0x00A7A4ECu))
-#define globalData_00a7a4f0 (*(uint32_t *)(g_mem + 0x00A7A4F0u))
-#define globalData_00a7a4f4 (*(uint32_t *)(g_mem + 0x00A7A4F4u))
-#define globalData_00a7a4f8 (*(uint32_t *)(g_mem + 0x00A7A4F8u))
-#define globalData_00a7a4fc (*(uint16_t *)(g_mem + 0x00A7A4FCu))
-#define globalData_00a7a4fe (*(uint16_t *)(g_mem + 0x00A7A4FEu))
-#define globalData_00a7a500 (*(uint32_t *)(g_mem + 0x00A7A500u))
-#define globalData_00a7a508 (*(uint32_t *)(g_mem + 0x00A7A508u))
+#define g_particle2_d_mem (*(int32_t *)(g_mem + 0x00A7A4D0u))
+#define globalData_00a7a4d0 g_particle2_d_mem
+#define g_particle2_d_mem_max (*(int32_t *)(g_mem + 0x00A7A4D4u))
+#define globalData_00a7a4d4 g_particle2_d_mem_max
+#define g_particle2_d_trail_idx (*(int32_t *)(g_mem + 0x00A7A4D8u))
+#define globalData_00a7a4d8 g_particle2_d_trail_idx
+#define g_particle2_d_timer (*(uint32_t *)(g_mem + 0x00A7A4DCu))
+#define globalData_00a7a4dc g_particle2_d_timer
+#define g_tag_item_real32_type (*(uint32_t *)(g_mem + 0x00A7A4E0u))
+#define globalData_00a7a4e0 g_tag_item_real32_type
+#define g_tag_item_string16_params (*(uint32_t *)(g_mem + 0x00A7A4E4u))
+#define globalData_00a7a4e4 g_tag_item_string16_params
+#define g_tag_item_string256_type (*(uint32_t *)(g_mem + 0x00A7A4E8u))
+#define globalData_00a7a4e8 g_tag_item_string256_type
+#define g_tag_item_params (*(uint32_t *)(g_mem + 0x00A7A4ECu))
+#define globalData_00a7a4ec g_tag_item_params
+#define g_tag_item_real32_params (*(uint32_t *)(g_mem + 0x00A7A4F0u))
+#define globalData_00a7a4f0 g_tag_item_real32_params
+#define g_tag_item_event (*(uint32_t *)(g_mem + 0x00A7A4F4u))
+#define globalData_00a7a4f4 g_tag_item_event
+#define g_tag_item_int32_params (*(uint32_t *)(g_mem + 0x00A7A4F8u))
+#define globalData_00a7a4f8 g_tag_item_int32_params
+#define g_tag_item_type (*(uint32_t *)(g_mem + 0x00A7A4FCu))
+#define globalData_00a7a4fc g_tag_item_type
+#define g_tag_item_string16_type (*(uint32_t *)(g_mem + 0x00A7A4FEu))
+#define globalData_00a7a4fe g_tag_item_string16_type
+#define g_tag_item_string256_params (*(uint32_t *)(g_mem + 0x00A7A500u))
+#define globalData_00a7a500 g_tag_item_string256_params
+#define g_spline_obj_waypoint_params (*(uint32_t *)(g_mem + 0x00A7A508u))
+#define globalData_00a7a508 g_spline_obj_waypoint_params
 #define globalData_00a7a50c (*(uint32_t *)(g_mem + 0x00A7A50Cu))
-#define globalData_00a7a610 (*(uint32_t *)(g_mem + 0x00A7A610u))
-#define globalData_00a7a618 (*(uint16_t *)(g_mem + 0x00A7A618u))
-#define globalData_00a7a61c (*(uint32_t *)(g_mem + 0x00A7A61Cu))
-#define globalData_00a7a620 (*(uint16_t *)(g_mem + 0x00A7A620u))
-#define globalData_00a7a628 (*(uint16_t *)(g_mem + 0x00A7A628u))
-#define globalData_00a7a62a (*(uint16_t *)(g_mem + 0x00A7A62Au))
+#define g_spline_obj_segment_range (*(uint32_t *)(g_mem + 0x00A7A610u))
+#define globalData_00a7a610 g_spline_obj_segment_range
+#define g_spline_obj_type (*(uint32_t *)(g_mem + 0x00A7A618u))
+#define globalData_00a7a618 g_spline_obj_type
+#define g_spline_obj_params (*(uint32_t *)(g_mem + 0x00A7A61Cu))
+#define globalData_00a7a61c g_spline_obj_params
+#define g_spline_obj_waypoint_type (*(uint32_t *)(g_mem + 0x00A7A620u))
+#define globalData_00a7a620 g_spline_obj_waypoint_type
+#define g_simpoint_obj_container_type (*(uint32_t *)(g_mem + 0x00A7A628u))
+#define globalData_00a7a628 g_simpoint_obj_container_type
+#define g_simpoint_obj_type (*(uint32_t *)(g_mem + 0x00A7A62Au))
+#define globalData_00a7a62a g_simpoint_obj_type
 #define globalData_00a7a630 (*(uint32_t *)(g_mem + 0x00A7A630u))
-#define globalData_00a7a640 (*(uint8_t *)(g_mem + 0x00A7A640u))
-#define globalData_00a7a644 (*(uint32_t *)(g_mem + 0x00A7A644u))
-#define globalData_00a7a648 (*(uint32_t *)(g_mem + 0x00A7A648u))
-#define globalData_00a7a7b4 (*(uint32_t *)(g_mem + 0x00A7A7B4u))
-#define globalData_00a7a7bc (*(uint16_t *)(g_mem + 0x00A7A7BCu))
-#define globalData_00a7a8ec (*(uint32_t *)(g_mem + 0x00A7A8ECu))
-#define globalData_00a7a8f0 (*(uint32_t *)(g_mem + 0x00A7A8F0u))
+#define g_area_activate_params (*(uint32_t *)(g_mem + 0x00A7A7B4u))
+#define globalData_00a7a7b4 g_area_activate_params
+#define g_container_type (*(uint32_t *)(g_mem + 0x00A7A7BCu))
+#define globalData_00a7a7bc g_container_type
+#define g_tex_mod_params (*(uint32_t *)(g_mem + 0x00A7A8ECu))
+#define globalData_00a7a8ec g_tex_mod_params
+#define g_tex_mod_type (*(uint32_t *)(g_mem + 0x00A7A8F0u))
+#define globalData_00a7a8f0 g_tex_mod_type
 #define globalData_00a7a8f4 (*(uint8_t *)(g_mem + 0x00A7A8F4u))
 #define globalData_00a7acf8 (*(uint32_t *)(g_mem + 0x00A7ACF8u))
-#define globalData_00a7ad08 (*(int32_t *)(g_mem + 0x00A7AD08u))
-#define globalData_00a7ad0c (*(uint8_t *)(g_mem + 0x00A7AD0Cu))
+#define g_tex_mod_count (*(int32_t *)(g_mem + 0x00A7AD08u))
+#define globalData_00a7ad08 g_tex_mod_count
 #define globalData_00a7ad10 (*(uint8_t *)(g_mem + 0x00A7AD10u))
 #define globalData_00a7b138 (*(uint32_t *)(g_mem + 0x00A7B138u))
-#define globalData_00a7b244 (*(uint32_t *)(g_mem + 0x00A7B244u))
-#define globalData_00a7b248 (*(uint16_t *)(g_mem + 0x00A7B248u))
-#define globalData_00a7b250 (*(int32_t *)(g_mem + 0x00A7B250u))
-#define globalData_00a7b254 (*(uint8_t *)(g_mem + 0x00A7B254u))
-#define globalData_00a7b260 (*(uint16_t *)(g_mem + 0x00A7B260u))
+#define g_height_map_params (*(uint32_t *)(g_mem + 0x00A7B244u))
+#define globalData_00a7b244 g_height_map_params
+#define g_height_map_type (*(uint32_t *)(g_mem + 0x00A7B248u))
+#define globalData_00a7b248 g_height_map_type
+#define g_height_map_count (*(int32_t *)(g_mem + 0x00A7B250u))
+#define globalData_00a7b250 g_height_map_count
+#define g_controller_event (*(uint32_t *)(g_mem + 0x00A7B254u))
+#define globalData_00a7b254 g_controller_event
+#define g_edit_camera_type (*(uint32_t *)(g_mem + 0x00A7B260u))
+#define globalData_00a7b260 g_edit_camera_type
 #define globalData_00a7b260_2 (*(uint32_t *)(g_mem + 0x00A7B262u))
 #define globalData_00a7b268 (*(uint32_t *)(g_mem + 0x00A7B268u))
-#define globalData_00a7b278 (*(uint32_t *)(g_mem + 0x00A7B278u))
+#define g_edit_camera_params (*(uint32_t *)(g_mem + 0x00A7B278u))
+#define globalData_00a7b278 g_edit_camera_params
 #define globalData_00a7b280 (*(uint32_t *)(g_mem + 0x00A7B280u))
 #define globalData_00a7b288 (*(uint32_t *)(g_mem + 0x00A7B288u))
-#define globalData_00a7b298 (*(uint16_t *)(g_mem + 0x00A7B298u))
+#define g_sync_type (*(uint32_t *)(g_mem + 0x00A7B298u))
+#define globalData_00a7b298 g_sync_type
 #define globalData_00a7b2a8 (*(uint32_t *)(g_mem + 0x00A7B2A8u))
 #define globalData_00a7b2b8 (*(uint32_t *)(g_mem + 0x00A7B2B8u))
-#define globalData_00a7b2cc (*(uint32_t *)(g_mem + 0x00A7B2CCu))
-#define globalData_00a7b2d0 (*(int32_t *)(g_mem + 0x00A7B2D0u))
-#define globalData_00a7b2d4 (*(int32_t *)(g_mem + 0x00A7B2D4u))
-#define globalData_00a7b2d8 (*(int32_t *)(g_mem + 0x00A7B2D8u))
+#define g_ai_graph_params (*(uint32_t *)(g_mem + 0x00A7B2CCu))
+#define globalData_00a7b2cc g_ai_graph_params
+#define g_criteria_door (*(int32_t *)(g_mem + 0x00A7B2D0u))
+#define globalData_00a7b2d0 g_criteria_door
+#define g_criteria_view (*(int32_t *)(g_mem + 0x00A7B2D4u))
+#define globalData_00a7b2d4 g_criteria_view
+#define g_criteria_stair (*(int32_t *)(g_mem + 0x00A7B2D8u))
+#define globalData_00a7b2d8 g_criteria_stair
 #define globalData_00a7b2e0 (*(uint8_t *)(g_mem + 0x00A7B2E0u))
 #define globalData_00a7b2f0 (*(uint8_t *)(g_mem + 0x00A7B2F0u))
 #define globalData_00a7b430 (*(uint32_t *)(g_mem + 0x00A7B430u))
-#define globalData_00a7b440 (*(uint8_t *)(g_mem + 0x00A7B440u))
+#define globalData_00a7b440 (*(uint32_t *)(g_mem + 0x00A7B440u))
 #define globalData_00a7b4e0 (*(uint8_t *)(g_mem + 0x00A7B4E0u))
-#define globalData_00a7b4f0 (*(uint32_t *)(g_mem + 0x00A7B4F0u))
+#define g_joy_di (*(uint32_t *)(g_mem + 0x00A7B4F0u))
+#define globalData_00a7b4f0 g_joy_di
 #define globalData_00a7b4f8 (*(uint8_t *)(g_mem + 0x00A7B4F8u))
-#define globalData_00a7b638 (*(int32_t *)(g_mem + 0x00A7B638u))
+#define g_joy_count (*(int32_t *)(g_mem + 0x00A7B638u))
+#define globalData_00a7b638 g_joy_count
 #define globalData_00a7b6e8 (*(uint32_t *)(g_mem + 0x00A7B6E8u))
-#define globalData_00a7c128 (*(uint32_t *)(g_mem + 0x00A7C128u))
+#define g_tex_pool (*(uint32_t *)(g_mem + 0x00A7C128u))
+#define globalData_00a7c128 g_tex_pool
 #define globalData_00a7c12c ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x00A7C12Cu))))
 #define globalData_00a7c130 (*(uint32_t *)(g_mem + 0x00A7C130u))
 #define globalData_00a7c138 (*(uint32_t *)(g_mem + 0x00A7C138u))
@@ -2524,22 +3386,34 @@ extern uint8_t *g_mem;
 #define globalData_00a7c178 (*(uint8_t *)(g_mem + 0x00A7C178u))
 #define globalData_00a7c17c (*(uint8_t *)(g_mem + 0x00A7C17Cu))
 #define globalData_00a7c180 (*(uint32_t *)(g_mem + 0x00A7C180u))
-#define globalData_00a7ceac (*(int32_t *)(g_mem + 0x00A7CEACu))
-#define globalData_00a7ceb0 (*(int32_t *)(g_mem + 0x00A7CEB0u))
-#define globalData_00a7ceb4 (*(int32_t *)(g_mem + 0x00A7CEB4u))
-#define globalData_00a7ceb8 (*(int32_t *)(g_mem + 0x00A7CEB8u))
-#define globalData_00a7cebc (*(int32_t *)(g_mem + 0x00A7CEBCu))
-#define globalData_00a7cec0 (*(uint32_t *)(g_mem + 0x00A7CEC0u))
+#define g_active_tmu (*(int32_t *)(g_mem + 0x00A7CEACu))
+#define globalData_00a7ceac g_active_tmu
+#define g_tex_lod (*(int32_t *)(g_mem + 0x00A7CEB0u))
+#define globalData_00a7ceb0 g_tex_lod
+#define g_tex_count (*(int32_t *)(g_mem + 0x00A7CEB4u))
+#define globalData_00a7ceb4 g_tex_count
+#define g_tex_bytes (*(int32_t *)(g_mem + 0x00A7CEB8u))
+#define globalData_00a7ceb8 g_tex_bytes
+#define g_tex_format_count (*(int32_t *)(g_mem + 0x00A7CEBCu))
+#define globalData_00a7cebc g_tex_format_count
+#define g_tex_release_time (*(uint32_t *)(g_mem + 0x00A7CEC0u))
+#define globalData_00a7cec0 g_tex_release_time
 #define globalData_00a7cec4 (*(uint32_t *)(g_mem + 0x00A7CEC4u))
-#define globalData_00a7cec8 (*(uint32_t *)(g_mem + 0x00A7CEC8u))
-#define globalData_00a7ced8 (*(int32_t *)(g_mem + 0x00A7CED8u))
+#define g_qv_texture_states_index (*(int32_t *)(g_mem + 0x00A7CED8u))
+#define globalData_00a7ced8 g_qv_texture_states_index
 #define globalData_00a7cedc (*(uint32_t *)(g_mem + 0x00A7CEDCu))
-#define globalData_00a7d9f4 (*(int32_t *)(g_mem + 0x00A7D9F4u))
-#define globalData_00a7d9f8 (*(int32_t *)(g_mem + 0x00A7D9F8u))
-#define globalData_00a7da00 (*(uint32_t *)(g_mem + 0x00A7DA00u))
-#define globalData_00a7da04 (*(uint32_t *)(g_mem + 0x00A7DA04u))
-#define globalData_00a7da08 (*(int32_t *)(g_mem + 0x00A7DA08u))
-#define globalData_00a7da18 (*(uint32_t *)(g_mem + 0x00A7DA18u))
+#define g_qv_render_states_index (*(int32_t *)(g_mem + 0x00A7D9F4u))
+#define globalData_00a7d9f4 g_qv_render_states_index
+#define g_qv_blend_states_index (*(int32_t *)(g_mem + 0x00A7D9F8u))
+#define globalData_00a7d9f8 g_qv_blend_states_index
+#define g_qv_last_flags (*(uint32_t *)(g_mem + 0x00A7DA00u))
+#define globalData_00a7da00 g_qv_last_flags
+#define g_qv_last_texture (*(uint32_t *)(g_mem + 0x00A7DA04u))
+#define globalData_00a7da04 g_qv_last_texture
+#define g_clip_depth (*(int32_t *)(g_mem + 0x00A7DA08u))
+#define globalData_00a7da08 g_clip_depth
+#define g_terrain_fog_scale (*(uint32_t *)(g_mem + 0x00A7DA18u))
+#define globalData_00a7da18 g_terrain_fog_scale
 #define globalData_00a7da70 (*(uint8_t *)(g_mem + 0x00A7DA70u))
 #define globalData_00a7da78 (*(uint8_t *)(g_mem + 0x00A7DA78u))
 #define globalData_00a7da80 (*(uint32_t *)(g_mem + 0x00A7DA80u))
@@ -2566,35 +3440,49 @@ extern uint8_t *g_mem;
 #define globalData_00a7db40 (*(uint32_t *)(g_mem + 0x00A7DB40u))
 #define globalData_00a7db70 (*(uint32_t *)(g_mem + 0x00A7DB70u))
 #define globalData_00a7dba0 (*(uint32_t *)(g_mem + 0x00A7DBA0u))
-#define globalData_00a7dbd8 (*(int32_t *)(g_mem + 0x00A7DBD8u))
+#define g_glow_read_prim (*(int32_t *)(g_mem + 0x00A7DBD8u))
+#define globalData_00a7dbd8 g_glow_read_prim
 #define globalData_00a7dbe0 (*(uint32_t *)(g_mem + 0x00A7DBE0u))
-#define globalData_00a7dc60 (*(int32_t *)(g_mem + 0x00A7DC60u))
+#define g_glow_instance_prim (*(int32_t *)(g_mem + 0x00A7DC60u))
+#define globalData_00a7dc60 g_glow_instance_prim
 #define globalData_00a7dc64 (*(uint8_t *)(g_mem + 0x00A7DC64u))
-#define globalData_00a7e068 (*(uint32_t *)(g_mem + 0x00A7E068u))
-#define globalData_00a7e070 (*(int32_t *)(g_mem + 0x00A7E070u))
-#define globalData_00a7e078 (*(int32_t *)(g_mem + 0x00A7E078u))
-#define globalData_00a7e080 (*(uint8_t *)(g_mem + 0x00A7E080u))
-#define globalData_00a7f860 (*(uint32_t *)(g_mem + 0x00A7F860u))
-#define globalData_00a7f878 (*(uint32_t *)(g_mem + 0x00A7F878u))
+#define g_terrain_fog_color_d3_d (*(uint32_t *)(g_mem + 0x00A7E068u))
+#define globalData_00a7e068 g_terrain_fog_color_d3_d
+#define g_clip_count (*(int32_t *)(g_mem + 0x00A7E070u))
+#define globalData_00a7e070 g_clip_count
+#define g_terr_vert_count (*(int32_t *)(g_mem + 0x00A7E078u))
+#define globalData_00a7e078 g_terr_vert_count
+#define g_chunk_hash (*(uint8_t *)(g_mem + 0x00A7E080u))
+#define globalData_00a7e080 g_chunk_hash
+#define g_terr_viewport (*(uint32_t *)(g_mem + 0x00A7F860u))
+#define globalData_00a7f860 g_terr_viewport
+#define g_terrain_chunk_pool (*(uint32_t *)(g_mem + 0x00A7F878u))
+#define globalData_00a7f878 g_terrain_chunk_pool
 #define globalData_00a7f87c ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x00A7F87Cu))))
 #define globalData_00a7f880 (*(uint32_t *)(g_mem + 0x00A7F880u))
 #define globalData_00a7f884 (*(uint32_t *)(g_mem + 0x00A7F884u))
 #define globalData_00a7f888 (*(uint32_t *)(g_mem + 0x00A7F888u))
 #define globalData_00a7f88c (*(uint32_t *)(g_mem + 0x00A7F88Cu))
-#define globalData_00a7f890 (*(uint32_t *)(g_mem + 0x00A7F890u))
-#define globalData_00a7f89c (*(uint32_t *)(g_mem + 0x00A7F89Cu))
-#define globalData_00a800bc (*(int32_t *)(g_mem + 0x00A800BCu))
-#define globalData_00a800c0 (*(uint8_t *)(g_mem + 0x00A800C0u))
+#define g_terrain_vb (*(uint32_t *)(g_mem + 0x00A7F890u))
+#define globalData_00a7f890 g_terrain_vb
+#define g_terr_vb_data (*(uint32_t *)(g_mem + 0x00A7F89Cu))
+#define globalData_00a7f89c g_terr_vb_data
+#define g_view_slot_current (*(int32_t *)(g_mem + 0x00A800BCu))
+#define globalData_00a800bc g_view_slot_current
+#define globalData_00a800c0 (*(uint32_t *)(g_mem + 0x00A800C0u))
 #define globalData_00a800c1 (*(uint8_t *)(g_mem + 0x00A800C1u))
-#define globalData_00a800d0 (*(uint32_t *)(g_mem + 0x00A800D0u))
-#define globalData_00a800ec (*(int32_t *)(g_mem + 0x00A800ECu))
-#define globalData_00a800f8 (*(uint8_t *)(g_mem + 0x00A800F8u))
+#define g_flare_pool (*(uint32_t *)(g_mem + 0x00A800D0u))
+#define globalData_00a800d0 g_flare_pool
+#define g_glow_count (*(int32_t *)(g_mem + 0x00A800ECu))
+#define globalData_00a800ec g_glow_count
 #define globalData_00a800fc (*(uint32_t *)(g_mem + 0x00A800FCu))
-#define globalData_00a801fc (*(uint32_t *)(g_mem + 0x00A801FCu))
+#define g_graph_node_params (*(uint32_t *)(g_mem + 0x00A801FCu))
+#define globalData_00a801fc g_graph_node_params
 #define globalData_00a80200 (*(uint32_t *)(g_mem + 0x00A80200u))
-#define globalData_00a80300 (*(int32_t *)(g_mem + 0x00A80300u))
-#define globalData_00a80304 (*(uint32_t *)(g_mem + 0x00A80304u))
-#define globalData_00a80308 (*(uint8_t *)(g_mem + 0x00A80308u))
+#define g_water_level_type (*(int32_t *)(g_mem + 0x00A80300u))
+#define globalData_00a80300 g_water_level_type
+#define g_water_params (*(uint32_t *)(g_mem + 0x00A80304u))
+#define globalData_00a80304 g_water_params
 #define globalData_00a80408 (*(uint32_t *)(g_mem + 0x00A80408u))
 #define globalData_00a80410 (*(uint32_t *)(g_mem + 0x00A80410u))
 #define globalData_00a80414 (*(uint32_t *)(g_mem + 0x00A80414u))
@@ -2603,92 +3491,141 @@ extern uint8_t *g_mem;
 #define globalData_00a80420 (*(uint32_t *)(g_mem + 0x00A80420u))
 #define globalData_00a80424 (*(uint32_t *)(g_mem + 0x00A80424u))
 #define globalData_00a80430 (*(uint32_t *)(g_mem + 0x00A80430u))
-#define globalData_00a81014 (*(uint16_t *)(g_mem + 0x00A81014u))
-#define globalData_00a8101c (*(int32_t *)(g_mem + 0x00A8101Cu))
-#define globalData_00a81020 (*(int32_t *)(g_mem + 0x00A81020u))
+#define g_water_type (*(uint32_t *)(g_mem + 0x00A81014u))
+#define globalData_00a81014 g_water_type
+#define g_water_count (*(int32_t *)(g_mem + 0x00A8101Cu))
+#define globalData_00a8101c g_water_count
+#define g_water_depth (*(int32_t *)(g_mem + 0x00A81020u))
+#define globalData_00a81020 g_water_depth
 #define globalData_00a81028 (*(uint32_t *)(g_mem + 0x00A81028u))
-#define globalData_00a83744 (*(uint32_t *)(g_mem + 0x00A83744u))
-#define globalData_00a8374c (*(uint32_t *)(g_mem + 0x00A8374Cu))
-#define globalData_00a83750 (*(uint32_t *)(g_mem + 0x00A83750u))
-#define globalData_00a83754 (*(uint32_t *)(g_mem + 0x00A83754u))
-#define globalData_00a83760 (*(uint32_t *)(g_mem + 0x00A83760u))
-#define globalData_00a83764 (*(uint16_t *)(g_mem + 0x00A83764u))
+#define g_shadow_task_params (*(uint32_t *)(g_mem + 0x00A83744u))
+#define globalData_00a83744 g_shadow_task_params
+#define g_spline_path_node_params (*(uint32_t *)(g_mem + 0x00A8374Cu))
+#define globalData_00a8374c g_spline_path_node_params
+#define g_spline_path_params (*(uint32_t *)(g_mem + 0x00A83750u))
+#define globalData_00a83750 g_spline_path_params
+#define g_spline_path_guide_params (*(uint32_t *)(g_mem + 0x00A83754u))
+#define globalData_00a83754 g_spline_path_guide_params
+#define g_spline_path_guides (*(uint32_t *)(g_mem + 0x00A83760u))
+#define globalData_00a83760 g_spline_path_guides
+#define g_anim_sound_type (*(uint32_t *)(g_mem + 0x00A83764u))
+#define globalData_00a83764 g_anim_sound_type
 #define globalData_00a83764_2 (*(uint32_t *)(g_mem + 0x00A83766u))
-#define globalData_00a8376c (*(uint16_t *)(g_mem + 0x00A8376Cu))
+#define g_editor_magic_obj_type (*(uint32_t *)(g_mem + 0x00A8376Cu))
+#define globalData_00a8376c g_editor_magic_obj_type
 #define globalData_00a8376c_2 (*(uint32_t *)(g_mem + 0x00A8376Eu))
-#define globalData_00a83774 (*(uint16_t *)(g_mem + 0x00A83774u))
+#define g_level_timer_type (*(uint32_t *)(g_mem + 0x00A83774u))
+#define globalData_00a83774 g_level_timer_type
 #define globalData_00a83774_2 (*(uint32_t *)(g_mem + 0x00A83776u))
-#define globalData_00a83778 (*(uint32_t *)(g_mem + 0x00A83778u))
-#define globalData_00a83780 (*(uint32_t *)(g_mem + 0x00A83780u))
+#define g_level_timer_params (*(uint32_t *)(g_mem + 0x00A83778u))
+#define globalData_00a83778 g_level_timer_params
+#define g_sound_manager_params (*(uint32_t *)(g_mem + 0x00A83780u))
+#define globalData_00a83780 g_sound_manager_params
 #define globalData_00a83788 (*(uint32_t *)(g_mem + 0x00A83788u))
-#define globalData_00a83790 (*(uint32_t *)(g_mem + 0x00A83790u))
+#define g_mip_map_params (*(uint32_t *)(g_mem + 0x00A83790u))
+#define globalData_00a83790 g_mip_map_params
 #define globalData_00a83798 (*(uint32_t *)(g_mem + 0x00A83798u))
-#define globalData_00a837a0 (*(uint16_t *)(g_mem + 0x00A837A0u))
+#define g_smooth_type (*(uint32_t *)(g_mem + 0x00A837A0u))
+#define globalData_00a837a0 g_smooth_type
 #define globalData_00a837a0_2 (*(uint32_t *)(g_mem + 0x00A837A2u))
-#define globalData_00a837a4 (*(uint32_t *)(g_mem + 0x00A837A4u))
+#define g_smooth_params (*(uint32_t *)(g_mem + 0x00A837A4u))
+#define globalData_00a837a4 g_smooth_params
 #define globalData_00a837ac (*(uint8_t *)(g_mem + 0x00A837ACu))
-#define globalData_00a837cc (*(uint16_t *)(g_mem + 0x00A837CCu))
+#define g_move_rigid_obj_type (*(uint32_t *)(g_mem + 0x00A837CCu))
+#define globalData_00a837cc g_move_rigid_obj_type
 #define globalData_00a837cc_2 (*(uint32_t *)(g_mem + 0x00A837CEu))
-#define globalData_00a837d0 (*(uint32_t *)(g_mem + 0x00A837D0u))
+#define g_move_rigid_obj_params (*(uint32_t *)(g_mem + 0x00A837D0u))
+#define globalData_00a837d0 g_move_rigid_obj_params
 #define globalData_00a837d4 (*(uint8_t *)(g_mem + 0x00A837D4u))
 #define globalData_00a837f4 (*(uint8_t *)(g_mem + 0x00A837F4u))
 #define globalData_00a83814 (*(uint8_t *)(g_mem + 0x00A83814u))
-#define globalData_00a83838 (*(uint16_t *)(g_mem + 0x00A83838u))
+#define g_noise_q_task_type (*(uint32_t *)(g_mem + 0x00A83838u))
+#define globalData_00a83838 g_noise_q_task_type
 #define globalData_00a83838_2 (*(uint32_t *)(g_mem + 0x00A8383Au))
-#define globalData_00a8383c (*(uint32_t *)(g_mem + 0x00A8383Cu))
+#define g_noise_q_task_params (*(uint32_t *)(g_mem + 0x00A8383Cu))
+#define globalData_00a8383c g_noise_q_task_params
 #define globalData_00a83840 (*(uint32_t *)(g_mem + 0x00A83840u))
-#define globalData_00a83850 (*(uint32_t *)(g_mem + 0x00A83850u))
-#define globalData_00a83854 (*(uint16_t *)(g_mem + 0x00A83854u))
+#define g_origo_params (*(uint32_t *)(g_mem + 0x00A83850u))
+#define globalData_00a83850 g_origo_params
+#define g_origo_type (*(uint32_t *)(g_mem + 0x00A83854u))
+#define globalData_00a83854 g_origo_type
 #define globalData_00a83860 (*(uint32_t *)(g_mem + 0x00A83860u))
 #define globalData_00a83888 (*(uint32_t *)(g_mem + 0x00A83888u))
-#define globalData_00a83894 (*(uint16_t *)(g_mem + 0x00A83894u))
-#define globalData_00a83898 (*(int32_t *)(g_mem + 0x00A83898u))
-#define globalData_00a8389c (*(uint32_t *)(g_mem + 0x00A8389Cu))
+#define g_lensflare_type (*(uint32_t *)(g_mem + 0x00A83894u))
+#define globalData_00a83894 g_lensflare_type
+#define g_range_real32_type (*(int32_t *)(g_mem + 0x00A83898u))
+#define globalData_00a83898 g_range_real32_type
+#define g_lensflare_params (*(uint32_t *)(g_mem + 0x00A8389Cu))
+#define globalData_00a8389c g_lensflare_params
 #define globalData_00a838b0 (*(uint32_t *)(g_mem + 0x00A838B0u))
-#define globalData_00a83968 (*(uint16_t *)(g_mem + 0x00A83968u))
-#define globalData_00a83970 (*(uint32_t *)(g_mem + 0x00A83970u))
-#define globalData_00a83978 (*(int32_t *)(g_mem + 0x00A83978u))
-#define globalData_00a8397c (*(uint8_t *)(g_mem + 0x00A8397Cu))
+#define g_lensflare_item_type (*(uint32_t *)(g_mem + 0x00A83968u))
+#define globalData_00a83968 g_lensflare_item_type
+#define g_lensflare_item_params (*(uint32_t *)(g_mem + 0x00A83970u))
+#define globalData_00a83970 g_lensflare_item_params
+#define g_lightmap_file_found (*(int32_t *)(g_mem + 0x00A83978u))
+#define globalData_00a83978 g_lightmap_file_found
+#define g_light_source_trace_event (*(uint32_t *)(g_mem + 0x00A8397Cu))
+#define globalData_00a8397c g_light_source_trace_event
 #define globalData_00a83980 (*(uint32_t *)(g_mem + 0x00A83980u))
-#define globalData_00a839cc (*(uint32_t *)(g_mem + 0x00A839CCu))
-#define globalData_00a839d0 (*(uint32_t *)(g_mem + 0x00A839D0u))
-#define globalData_00a839f0 (*(uint32_t *)(g_mem + 0x00A839F0u))
-#define globalData_00a839f4 (*(int32_t *)(g_mem + 0x00A839F4u))
-#define globalData_00a83a00 (*(uint32_t *)(g_mem + 0x00A83A00u))
+#define g_lightmap_buf_d (*(uint32_t *)(g_mem + 0x00A839CCu))
+#define globalData_00a839cc g_lightmap_buf_d
+#define g_lightmap_buf_a (*(uint32_t *)(g_mem + 0x00A839D0u))
+#define globalData_00a839d0 g_lightmap_buf_a
+#define g_lightmap_buf_b (*(uint32_t *)(g_mem + 0x00A839F0u))
+#define globalData_00a839f0 g_lightmap_buf_b
+#define g_lightmap_flagged_texel_count (*(int32_t *)(g_mem + 0x00A839F4u))
+#define globalData_00a839f4 g_lightmap_flagged_texel_count
+#define g_lightmap_info_pool (*(uint32_t *)(g_mem + 0x00A83A00u))
+#define globalData_00a83a00 g_lightmap_info_pool
 #define globalData_00a83a04 (*(uint32_t *)(g_mem + 0x00A83A04u))
 #define globalData_00a83a08 (*(uint32_t *)(g_mem + 0x00A83A08u))
 #define globalData_00a83a10 (*(uint32_t *)(g_mem + 0x00A83A10u))
 #define globalData_00a83a14 (*(uint32_t *)(g_mem + 0x00A83A14u))
-#define globalData_00a83a18 (*(uint8_t *)(g_mem + 0x00A83A18u))
+#define g_light_source_is_event (*(uint32_t *)(g_mem + 0x00A83A18u))
+#define globalData_00a83a18 g_light_source_is_event
 #define globalData_00a83a20 (*(uint32_t *)(g_mem + 0x00A83A20u))
-#define globalData_00a83b24 (*(uint32_t *)(g_mem + 0x00A83B24u))
-#define globalData_00a83b28 (*(uint32_t *)(g_mem + 0x00A83B28u))
+#define g_lightmap_scan_name (*(uint32_t *)(g_mem + 0x00A83B24u))
+#define globalData_00a83b24 g_lightmap_scan_name
+#define g_lightmap_buffer (*(uint32_t *)(g_mem + 0x00A83B28u))
+#define globalData_00a83b28 g_lightmap_buffer
 #define globalData_00a83b30 (*(uint32_t *)(g_mem + 0x00A83B30u))
-#define globalData_00a83b3c (*(uint32_t *)(g_mem + 0x00A83B3Cu))
-#define globalData_00a83b44 (*(uint8_t *)(g_mem + 0x00A83B44u))
-#define globalData_00a83b4c (*(int32_t *)(g_mem + 0x00A83B4Cu))
-#define globalData_00a83b54 (*(uint32_t *)(g_mem + 0x00A83B54u))
-#define globalData_00a83c54 (*(uint32_t *)(g_mem + 0x00A83C54u))
+#define g_lightmap_info_params (*(uint32_t *)(g_mem + 0x00A83B3Cu))
+#define globalData_00a83b3c g_lightmap_info_params
+#define g_light_source_vertex_event (*(uint32_t *)(g_mem + 0x00A83B44u))
+#define globalData_00a83b44 g_light_source_vertex_event
+#define g_lightmap_texel_count (*(int32_t *)(g_mem + 0x00A83B4Cu))
+#define globalData_00a83b4c g_lightmap_texel_count
+#define g_lightmap_buf_c (*(uint32_t *)(g_mem + 0x00A83C54u))
+#define globalData_00a83c54 g_lightmap_buf_c
 #define globalData_00a83c58 (*(uint32_t *)(g_mem + 0x00A83C58u))
-#define globalData_00a83cf8 (*(uint32_t *)(g_mem + 0x00A83CF8u))
+#define g_light_source_pool (*(uint32_t *)(g_mem + 0x00A83CF8u))
+#define globalData_00a83cf8 g_light_source_pool
 #define globalData_00a83cfc ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x00A83CFCu))))
 #define globalData_00a83d00 (*(uint32_t *)(g_mem + 0x00A83D00u))
 #define globalData_00a83d08 (*(uint32_t *)(g_mem + 0x00A83D08u))
 #define globalData_00a83d0c (*(uint32_t *)(g_mem + 0x00A83D0Cu))
-#define globalData_00a83d30 (*(uint32_t *)(g_mem + 0x00A83D30u))
-#define globalData_00a83d34 (*(uint16_t *)(g_mem + 0x00A83D34u))
+#define g_dirlight_params (*(uint32_t *)(g_mem + 0x00A83D30u))
+#define globalData_00a83d30 g_dirlight_params
+#define g_dirlight_type (*(uint32_t *)(g_mem + 0x00A83D34u))
+#define globalData_00a83d34 g_dirlight_type
 #define globalData_00a83d38 (*(uint32_t *)(g_mem + 0x00A83D38u))
-#define globalData_00a83d48 (*(uint32_t *)(g_mem + 0x00A83D48u))
-#define globalData_00a83d4c (*(uint16_t *)(g_mem + 0x00A83D4Cu))
-#define globalData_00a83d54 (*(uint32_t *)(g_mem + 0x00A83D54u))
+#define g_dirlight_keyframe_params (*(uint32_t *)(g_mem + 0x00A83D48u))
+#define globalData_00a83d48 g_dirlight_keyframe_params
+#define g_dirlight_keyframe_type (*(uint32_t *)(g_mem + 0x00A83D4Cu))
+#define globalData_00a83d4c g_dirlight_keyframe_type
+#define g_dirlight_keyframe_changing (*(uint32_t *)(g_mem + 0x00A83D54u))
+#define globalData_00a83d54 g_dirlight_keyframe_changing
 #define globalData_00a83d60 (*(uint8_t *)(g_mem + 0x00A83D60u))
 #define globalData_00a83e00 (*(uint8_t *)(g_mem + 0x00A83E00u))
 #define globalData_00a83ea4 (*(uint8_t *)(g_mem + 0x00A83EA4u))
-#define globalData_00a83f44 (*(uint32_t *)(g_mem + 0x00A83F44u))
+#define g_keyframe_params (*(uint32_t *)(g_mem + 0x00A83F44u))
+#define globalData_00a83f44 g_keyframe_params
 #define globalData_00a83f48 (*(uint8_t *)(g_mem + 0x00A83F48u))
 #define globalData_00a83fe8 (*(uint8_t *)(g_mem + 0x00A83FE8u))
-#define globalData_00a84088 (*(uint32_t *)(g_mem + 0x00A84088u))
-#define globalData_00a8408c (*(uint16_t *)(g_mem + 0x00A8408Cu))
+#define g_global_light_params (*(uint32_t *)(g_mem + 0x00A84088u))
+#define globalData_00a84088 g_global_light_params
+#define g_global_light_type (*(uint32_t *)(g_mem + 0x00A8408Cu))
+#define globalData_00a8408c g_global_light_type
 #define globalData_00a84090 (*(uint8_t *)(g_mem + 0x00A84090u))
 #define globalData_00a84130 (*(uint32_t *)(g_mem + 0x00A84130u))
 #define globalData_00a84150 (*(uint32_t *)(g_mem + 0x00A84150u))
@@ -2701,64 +3638,99 @@ extern uint8_t *g_mem;
 #define globalData_00a841bc (*(uint8_t *)(g_mem + 0x00A841BCu))
 #define globalData_00a842d0 (*(uint32_t *)(g_mem + 0x00A842D0u))
 #define globalData_00a842d4 (*(uint8_t *)(g_mem + 0x00A842D4u))
-#define globalData_00a84374 (*(uint16_t *)(g_mem + 0x00A84374u))
-#define globalData_00a8437c (*(uint32_t *)(g_mem + 0x00A8437Cu))
-#define globalData_00a84380 (*(uint32_t *)(g_mem + 0x00A84380u))
-#define globalData_00a84388 (*(uint32_t *)(g_mem + 0x00A84388u))
-#define globalData_00a84394 (*(uint32_t *)(g_mem + 0x00A84394u))
-#define globalData_00a84398 (*(uint16_t *)(g_mem + 0x00A84398u))
-#define globalData_00a8439c (*(uint32_t *)(g_mem + 0x00A8439Cu))
-#define globalData_00a843a4 (*(uint32_t *)(g_mem + 0x00A843A4u))
-#define globalData_00a843a8 (*(uint16_t *)(g_mem + 0x00A843A8u))
+#define g_keyframe_type (*(uint32_t *)(g_mem + 0x00A84374u))
+#define globalData_00a84374 g_keyframe_type
+#define g_current_global_light (*(uint32_t *)(g_mem + 0x00A8437Cu))
+#define globalData_00a8437c g_current_global_light
+#define g_changed_keyframe (*(uint32_t *)(g_mem + 0x00A84380u))
+#define globalData_00a84380 g_changed_keyframe
+#define g_anim_cam_params (*(uint32_t *)(g_mem + 0x00A84388u))
+#define globalData_00a84388 g_anim_cam_params
+#define g_anim_scale_task_params (*(uint32_t *)(g_mem + 0x00A84394u))
+#define globalData_00a84394 g_anim_scale_task_params
+#define g_edit_haze_layer_type (*(uint32_t *)(g_mem + 0x00A84398u))
+#define globalData_00a84398 g_edit_haze_layer_type
+#define g_edit_haze_layer_params (*(uint32_t *)(g_mem + 0x00A8439Cu))
+#define globalData_00a8439c g_edit_haze_layer_params
+#define g_cube_modifier_params (*(uint32_t *)(g_mem + 0x00A843A4u))
+#define globalData_00a843a4 g_cube_modifier_params
+#define g_cube_modifier_type (*(uint32_t *)(g_mem + 0x00A843A8u))
+#define globalData_00a843a8 g_cube_modifier_type
 #define globalData_00a843ac (*(uint32_t *)(g_mem + 0x00A843ACu))
-#define globalData_00a84540 (*(uint16_t *)(g_mem + 0x00A84540u))
-#define globalData_00a84544 (*(uint32_t *)(g_mem + 0x00A84544u))
-#define globalData_00a8454c (*(uint16_t *)(g_mem + 0x00A8454Cu))
-#define globalData_00a84550 (*(uint32_t *)(g_mem + 0x00A84550u))
-#define globalData_00a84558 (*(uint32_t *)(g_mem + 0x00A84558u))
-#define globalData_00a84564 (*(uint32_t *)(g_mem + 0x00A84564u))
-#define globalData_00a84568 (*(uint32_t *)(g_mem + 0x00A84568u))
-#define globalData_00a84578 (*(int32_t *)(g_mem + 0x00A84578u))
-#define globalData_00a8457c (*(int32_t *)(g_mem + 0x00A8457Cu))
+#define g_discard_area_type (*(uint32_t *)(g_mem + 0x00A84540u))
+#define globalData_00a84540 g_discard_area_type
+#define g_discard_area_params (*(uint32_t *)(g_mem + 0x00A84544u))
+#define globalData_00a84544 g_discard_area_params
+#define g_discard_terrain_type (*(uint32_t *)(g_mem + 0x00A8454Cu))
+#define globalData_00a8454c g_discard_terrain_type
+#define g_discard_terrain_params (*(uint32_t *)(g_mem + 0x00A84550u))
+#define globalData_00a84550 g_discard_terrain_params
+#define g_sky_task_params (*(uint32_t *)(g_mem + 0x00A84558u))
+#define globalData_00a84558 g_sky_task_params
+#define g_level_script_params (*(uint32_t *)(g_mem + 0x00A84564u))
+#define globalData_00a84564 g_level_script_params
+#define g_sky_dome (*(uint32_t *)(g_mem + 0x00A84568u))
+#define globalData_00a84568 g_sky_dome
+#define g_water_primitive (*(int32_t *)(g_mem + 0x00A84578u))
+#define globalData_00a84578 g_water_primitive
+#define g_water_unused_node_count (*(int32_t *)(g_mem + 0x00A8457Cu))
+#define globalData_00a8457c g_water_unused_node_count
 #define globalData_00a84584 (*(uint32_t *)(g_mem + 0x00A84584u))
 #define globalData_00a845d8 (*(uint8_t *)(g_mem + 0x00A845D8u))
-#define globalData_00a845e0 (*(uint8_t *)(g_mem + 0x00A845E0u))
-#define globalData_00a845e1 (*(uint8_t *)(g_mem + 0x00A845E1u))
-#define globalData_00a845ec (*(uint8_t *)(g_mem + 0x00A845ECu))
-#define globalData_00a845f8 (*(uint32_t *)(g_mem + 0x00A845F8u))
-#define globalData_00a84608 (*(uint16_t *)(g_mem + 0x00A84608u))
-#define globalData_00a84630 (*(uint32_t *)(g_mem + 0x00A84630u))
+#define g_engine_unused_event0 (*(uint32_t *)(g_mem + 0x00A845E0u))
+#define globalData_00a845e0 g_engine_unused_event0
+#define g_engine_unused_event1 (*(uint32_t *)(g_mem + 0x00A845E1u))
+#define globalData_00a845e1 g_engine_unused_event1
+#define g_flash_task_ready (*(uint32_t *)(g_mem + 0x00A845ECu))
+#define globalData_00a845ec g_flash_task_ready
+#define g_sprite_particle_system_type (*(uint32_t *)(g_mem + 0x00A84608u))
+#define globalData_00a84608 g_sprite_particle_system_type
+#define g_trans_count (*(uint32_t *)(g_mem + 0x00A84630u))
+#define globalData_00a84630 g_trans_count
 #define globalData_00a84640 (*(uint32_t *)(g_mem + 0x00A84640u))
-#define globalData_00a84a40 (*(int32_t *)(g_mem + 0x00A84A40u))
-#define globalData_00a84a44 (*(int32_t *)(g_mem + 0x00A84A44u))
-#define globalData_00a84a48 (*(int32_t *)(g_mem + 0x00A84A48u))
-#define globalData_00a84a4c (*(int32_t *)(g_mem + 0x00A84A4Cu))
-#define globalData_00a84a50 (*(uint32_t *)(g_mem + 0x00A84A50u))
-#define globalData_00a84a54 (*(int32_t *)(g_mem + 0x00A84A54u))
-#define globalData_00a84a58 (*(uint32_t *)(g_mem + 0x00A84A58u))
+#define g_de_alloc_palette (*(int32_t *)(g_mem + 0x00A84A40u))
+#define globalData_00a84a40 g_de_alloc_palette
+#define g_download_palette (*(int32_t *)(g_mem + 0x00A84A44u))
+#define globalData_00a84a44 g_download_palette
+#define g_alloc_palette (*(int32_t *)(g_mem + 0x00A84A48u))
+#define globalData_00a84a48 g_alloc_palette
+#define g_sort_active (*(int32_t *)(g_mem + 0x00A84A4Cu))
+#define globalData_00a84a4c g_sort_active
+#define g_q_vertex_texture (*(uint32_t *)(g_mem + 0x00A84A50u))
+#define globalData_00a84a50 g_q_vertex_texture
+#define g_q_vertex_strip (*(int32_t *)(g_mem + 0x00A84A54u))
+#define globalData_00a84a54 g_q_vertex_strip
+#define g_q_vertex_palette (*(uint32_t *)(g_mem + 0x00A84A58u))
+#define globalData_00a84a58 g_q_vertex_palette
 #define globalData_00a8ca60 (*(uint32_t *)(g_mem + 0x00A8CA60u))
-#define globalData_00a94a64 (*(int32_t *)(g_mem + 0x00A94A64u))
-#define globalData_00a94a80 (*(uint32_t *)(g_mem + 0x00A94A80u))
-#define globalData_00a94a84 (*(uint8_t *)(g_mem + 0x00A94A84u))
-#define globalData_00a94e80 (*(uint32_t *)(g_mem + 0x00A94E80u))
+#define g_render_mode_index (*(int32_t *)(g_mem + 0x00A94A64u))
+#define globalData_00a94a64 g_render_mode_index
 #define globalData_00a94e84 (*(uint32_t *)(g_mem + 0x00A94E84u))
-#define globalData_00a950a0 (*(uint8_t *)(g_mem + 0x00A950A0u))
+#define globalData_00a950a0 (*(uint32_t *)(g_mem + 0x00A950A0u))
 #define globalData_00a950a4 (*(uint32_t *)(g_mem + 0x00A950A4u))
-#define globalData_00a952a4 (*(uint8_t *)(g_mem + 0x00A952A4u))
-#define globalData_00a960e0 (*(int32_t *)(g_mem + 0x00A960E0u))
-#define globalData_00a960f0 (*(uint32_t *)(g_mem + 0x00A960F0u))
+#define g_mem_mode_top (*(int32_t *)(g_mem + 0x00A960E0u))
+#define globalData_00a960e0 g_mem_mode_top
+#define g_mem_list (*(uint32_t *)(g_mem + 0x00A960F0u))
+#define globalData_00a960f0 g_mem_list
 #define globalData_00a960f4 (*(uint32_t *)(g_mem + 0x00A960F4u))
 #define globalData_00a96108 (*(uint8_t *)(g_mem + 0x00A96108u))
-#define globalData_00a96598 (*(int32_t *)(g_mem + 0x00A96598u))
-#define globalData_00a9659c (*(int32_t *)(g_mem + 0x00A9659Cu))
-#define globalData_00a965a0 (*(int32_t *)(g_mem + 0x00A965A0u))
-#define globalData_00a965a4 (*(int32_t *)(g_mem + 0x00A965A4u))
-#define globalData_00a965a8 (*(int32_t *)(g_mem + 0x00A965A8u))
+#define g_script_warning_level (*(int32_t *)(g_mem + 0x00A96598u))
+#define globalData_00a96598 g_script_warning_level
+#define g_script_warning_sp (*(int32_t *)(g_mem + 0x00A9659Cu))
+#define globalData_00a9659c g_script_warning_sp
+#define g_script_break_enabled (*(int32_t *)(g_mem + 0x00A965A0u))
+#define globalData_00a965a0 g_script_break_enabled
+#define g_script_break (*(int32_t *)(g_mem + 0x00A965A4u))
+#define globalData_00a965a4 g_script_break
+#define g_script_error (*(int32_t *)(g_mem + 0x00A965A8u))
+#define globalData_00a965a8 g_script_error
 #define globalData_00a965c0 (*(uint8_t *)(g_mem + 0x00A965C0u))
-#define globalData_00a969c0 (*(int32_t *)(g_mem + 0x00A969C0u))
-#define globalData_00a969c4 (*(int32_t *)(g_mem + 0x00A969C4u))
+#define g_script_max_args (*(int32_t *)(g_mem + 0x00A969C0u))
+#define globalData_00a969c0 g_script_max_args
+#define g_script_line_size (*(int32_t *)(g_mem + 0x00A969C4u))
+#define globalData_00a969c4 g_script_line_size
 #define globalData_00a969e0 (*(uint8_t *)(g_mem + 0x00A969E0u))
-#define globalData_00a96ae0 (*(uint8_t *)(g_mem + 0x00A96AE0u))
+#define globalData_00a96ae0 (*(uint32_t *)(g_mem + 0x00A96AE0u))
 #define globalData_00a970e0 (*(uint8_t *)(g_mem + 0x00A970E0u))
 #define globalData_00a976e0 (*(uint8_t *)(g_mem + 0x00A976E0u))
 #define globalData_00a97ce0 (*(uint8_t *)(g_mem + 0x00A97CE0u))
@@ -2773,7 +3745,7 @@ extern uint8_t *g_mem;
 #define globalData_00a9cae0 (*(uint8_t *)(g_mem + 0x00A9CAE0u))
 #define globalData_00af5ee0 (*(uint32_t *)(g_mem + 0x00AF5EE0u))
 #define globalData_00af5ee4 (*(uint8_t *)(g_mem + 0x00AF5EE4u))
-#define globalData_00af5ee8 (*(uint16_t *)(g_mem + 0x00AF5EE8u))
+#define globalData_00af5ee8 (*(uint32_t *)(g_mem + 0x00AF5EE8u))
 #define globalData_00af5eec (*(uint8_t *)(g_mem + 0x00AF5EECu))
 #define globalData_00af5ef0 (*(uint8_t *)(g_mem + 0x00AF5EF0u))
 #define globalData_00af5ef4 (*(uint8_t *)(g_mem + 0x00AF5EF4u))
@@ -2781,40 +3753,46 @@ extern uint8_t *g_mem;
 #define globalData_00af5efc (*(uint8_t *)(g_mem + 0x00AF5EFCu))
 #define globalData_00af5f00 (*(uint8_t *)(g_mem + 0x00AF5F00u))
 #define globalData_00af5f04 (*(uint8_t *)(g_mem + 0x00AF5F04u))
-#define globalData_00af5f05 (*(uint8_t *)(g_mem + 0x00AF5F05u))
-#define globalData_00af5f08 (*(uint16_t *)(g_mem + 0x00AF5F08u))
+#define globalData_00af5f05 (*(uint32_t *)(g_mem + 0x00AF5F05u))
+#define globalData_00af5f08 (*(uint32_t *)(g_mem + 0x00AF5F08u))
 #define globalData_00af5f0c (*(uint8_t *)(g_mem + 0x00AF5F0Cu))
 #define globalData_00afa6dc (*(uint8_t *)(g_mem + 0x00AFA6DCu))
 #define globalData_00afa6e0 (*(uint32_t *)(g_mem + 0x00AFA6E0u))
-#define globalData_00afa7e0 (*(int32_t *)(g_mem + 0x00AFA7E0u))
-#define globalData_00afa800 (*(uint32_t *)(g_mem + 0x00AFA800u))
+#define g_task_stack_top (*(int32_t *)(g_mem + 0x00AFA7E0u))
+#define globalData_00afa7e0 g_task_stack_top
+#define g_point_light_pool (*(uint32_t *)(g_mem + 0x00AFA800u))
+#define globalData_00afa800 g_point_light_pool
 #define globalData_00afa804 (*(uint32_t *)(g_mem + 0x00AFA804u))
 #define globalData_00afa808 (*(uint32_t *)(g_mem + 0x00AFA808u))
 #define globalData_00afa810 (*(uint32_t *)(g_mem + 0x00AFA810u))
 #define globalData_00afa814 (*(uint32_t *)(g_mem + 0x00AFA814u))
-#define globalData_00afa820 (*(uint32_t *)(g_mem + 0x00AFA820u))
-#define globalData_00afa844 (*(uint32_t *)(g_mem + 0x00AFA844u))
-#define globalData_00b015a0 (*(uint32_t *)(g_mem + 0x00B015A0u))
+#define g_spot_light_pool (*(uint32_t *)(g_mem + 0x00AFA820u))
+#define globalData_00afa820 g_spot_light_pool
+#define g_glow_pool (*(uint32_t *)(g_mem + 0x00B015A0u))
+#define globalData_00b015a0 g_glow_pool
 #define globalData_00b015a4 (*(uint32_t *)(g_mem + 0x00B015A4u))
 #define globalData_00b015a8 (*(uint32_t *)(g_mem + 0x00B015A8u))
 #define globalData_00b015b0 (*(uint32_t *)(g_mem + 0x00B015B0u))
 #define globalData_00b015b4 (*(uint32_t *)(g_mem + 0x00B015B4u))
-#define globalData_00b015c8 (*(uint8_t *)(g_mem + 0x00B015C8u))
-#define globalData_00b015e0 (*(uint8_t *)(g_mem + 0x00B015E0u))
-#define globalData_00b017e0 (*(uint8_t *)(g_mem + 0x00B017E0u))
-#define globalData_00b019e0 (*(uint32_t *)(g_mem + 0x00B019E0u))
+#define g_q_cube_event (*(uint32_t *)(g_mem + 0x00B015C8u))
+#define globalData_00b015c8 g_q_cube_event
+#define globalData_00b015e0 (*(uint32_t *)(g_mem + 0x00B015E0u))
+#define globalData_00b017e0 (*(uint32_t *)(g_mem + 0x00B017E0u))
+#define g_cell_mask_pool (*(uint32_t *)(g_mem + 0x00B019E0u))
+#define globalData_00b019e0 g_cell_mask_pool
 #define globalData_00b019e4 (*(uint32_t *)(g_mem + 0x00B019E4u))
 #define globalData_00b019e8 (*(uint32_t *)(g_mem + 0x00B019E8u))
 #define globalData_00b019f0 (*(uint32_t *)(g_mem + 0x00B019F0u))
 #define globalData_00b019f4 (*(uint32_t *)(g_mem + 0x00B019F4u))
-#define globalData_00b01a00 (*(uint8_t *)(g_mem + 0x00B01A00u))
-#define globalData_00b03df0 (*(int32_t *)(g_mem + 0x00B03DF0u))
+#define g_light_stack_count (*(int32_t *)(g_mem + 0x00B03DF0u))
+#define globalData_00b03df0 g_light_stack_count
 #define globalData_00b03e00 (*(uint8_t *)(g_mem + 0x00B03E00u))
 #define globalData_00b03e18 (*(uint8_t *)(g_mem + 0x00B03E18u))
 #define globalData_00b03e1c (*(uint8_t *)(g_mem + 0x00B03E1Cu))
 #define globalData_00b03e20 (*(uint8_t *)(g_mem + 0x00B03E20u))
 #define globalData_00b03e24 (*(uint8_t *)(g_mem + 0x00B03E24u))
-#define globalData_00b03f90 (*(int32_t *)(g_mem + 0x00B03F90u))
+#define g_light_nest (*(int32_t *)(g_mem + 0x00B03F90u))
+#define globalData_00b03f90 g_light_nest
 #define globalData_00b03fa0 (*(uint8_t *)(g_mem + 0x00B03FA0u))
 #define globalData_00b03fb8 (*(uint8_t *)(g_mem + 0x00B03FB8u))
 #define globalData_00b03fbc (*(uint8_t *)(g_mem + 0x00B03FBCu))
@@ -2824,15 +3802,19 @@ extern uint8_t *g_mem;
 #define globalData_00b03fcc (*(uint8_t *)(g_mem + 0x00B03FCCu))
 #define globalData_00b03fd0 (*(uint8_t *)(g_mem + 0x00B03FD0u))
 #define globalData_00b03fd4 (*(uint8_t *)(g_mem + 0x00B03FD4u))
-#define globalData_00b041d0 (*(int32_t *)(g_mem + 0x00B041D0u))
-#define globalData_00b041e0 (*(uint32_t *)(g_mem + 0x00B041E0u))
+#define g_light_frame_used (*(int32_t *)(g_mem + 0x00B041D0u))
+#define globalData_00b041d0 g_light_frame_used
+#define g_light_pool (*(uint32_t *)(g_mem + 0x00B041E0u))
+#define globalData_00b041e0 g_light_pool
 #define globalData_00b041e4 ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x00B041E4u))))
 #define globalData_00b041e8 (*(uint32_t *)(g_mem + 0x00B041E8u))
 #define globalData_00b041f0 (*(uint32_t *)(g_mem + 0x00B041F0u))
 #define globalData_00b041f4 (*(uint32_t *)(g_mem + 0x00B041F4u))
 #define globalData_00b04200 (*(uint32_t *)(g_mem + 0x00B04200u))
-#define globalData_00b0425c (*(int32_t *)(g_mem + 0x00B0425Cu))
-#define globalData_00b04260 (*(int32_t *)(g_mem + 0x00B04260u))
+#define g_spot_count (*(int32_t *)(g_mem + 0x00B0425Cu))
+#define globalData_00b0425c g_spot_count
+#define g_point_count (*(int32_t *)(g_mem + 0x00B04260u))
+#define globalData_00b04260 g_point_count
 #define globalData_00b04280 (*(uint32_t *)(g_mem + 0x00B04280u))
 #define globalData_00b04284 (*(uint32_t *)(g_mem + 0x00B04284u))
 #define globalData_00b04288 (*(uint32_t *)(g_mem + 0x00B04288u))
@@ -2844,36 +3826,47 @@ extern uint8_t *g_mem;
 #define globalData_00b04354 (*(uint32_t *)(g_mem + 0x00B04354u))
 #define globalData_00b04358 (*(uint32_t *)(g_mem + 0x00B04358u))
 #define globalData_00b12340 (*(uint32_t *)(g_mem + 0x00B12340u))
-#define globalData_00b12b60 (*(uint32_t *)(g_mem + 0x00B12B60u))
+#define g_q_cube_pool0 (*(uint32_t *)(g_mem + 0x00B12B60u))
+#define globalData_00b12b60 g_q_cube_pool0
 #define globalData_00b12b64 (*(uint32_t *)(g_mem + 0x00B12B64u))
 #define globalData_00b12b68 (*(uint32_t *)(g_mem + 0x00B12B68u))
 #define globalData_00b12b6c (*(uint32_t *)(g_mem + 0x00B12B6Cu))
 #define globalData_00b12b70 (*(uint32_t *)(g_mem + 0x00B12B70u))
 #define globalData_00b12b74 (*(uint32_t *)(g_mem + 0x00B12B74u))
 #define globalData_00b12b78 (*(uint32_t *)(g_mem + 0x00B12B78u))
-#define globalData_00b12bb8 (*(int32_t *)(g_mem + 0x00B12BB8u))
+#define g_q_cube_skip_cells (*(int32_t *)(g_mem + 0x00B12BB8u))
+#define globalData_00b12bb8 g_q_cube_skip_cells
 #define globalData_00b12bc0 (*(uint32_t *)(g_mem + 0x00B12BC0u))
 #define globalData_00b12bc4 (*(uint32_t *)(g_mem + 0x00B12BC4u))
 #define globalData_00b12bc8 (*(uint32_t *)(g_mem + 0x00B12BC8u))
 #define globalData_00b12be0 (*(uint32_t *)(g_mem + 0x00B12BE0u))
-#define globalData_00b12c20 (*(int32_t *)(g_mem + 0x00B12C20u))
-#define globalData_00b12c40 (*(uint32_t *)(g_mem + 0x00B12C40u))
+#define g_q_cube_count (*(int32_t *)(g_mem + 0x00B12C20u))
+#define globalData_00b12c20 g_q_cube_count
+#define g_q_cube_pool1 (*(uint32_t *)(g_mem + 0x00B12C40u))
+#define globalData_00b12c40 g_q_cube_pool1
 #define globalData_00b12c44 (*(uint32_t *)(g_mem + 0x00B12C44u))
 #define globalData_00b12c48 (*(uint32_t *)(g_mem + 0x00B12C48u))
 #define globalData_00b12c4c (*(uint32_t *)(g_mem + 0x00B12C4Cu))
 #define globalData_00b12c50 (*(uint32_t *)(g_mem + 0x00B12C50u))
 #define globalData_00b12c54 (*(uint32_t *)(g_mem + 0x00B12C54u))
-#define globalData_00b12c58 (*(uint32_t *)(g_mem + 0x00B12C58u))
+#define g_q_cube_out (*(uint32_t *)(g_mem + 0x00B12C58u))
+#define globalData_00b12c58 g_q_cube_out
 #define globalData_00b12c5c (*(uint8_t *)(g_mem + 0x00B12C5Cu))
 #define globalData_00b12c60 (*(uint32_t *)(g_mem + 0x00B12C60u))
 #define globalData_00b16c60 (*(uint32_t *)(g_mem + 0x00B16C60u))
-#define globalData_00b16c68 (*(int32_t *)(g_mem + 0x00B16C68u))
-#define globalData_00b16c6c (*(int32_t *)(g_mem + 0x00B16C6Cu))
+#define g_q_cube_unused_count (*(int32_t *)(g_mem + 0x00B16C68u))
+#define globalData_00b16c68 g_q_cube_unused_count
+#define g_q_cube_min_size (*(int32_t *)(g_mem + 0x00B16C6Cu))
+#define globalData_00b16c6c g_q_cube_min_size
 #define globalData_00b16c80 (*(uint32_t *)(g_mem + 0x00B16C80u))
-#define globalData_00b16c98 (*(uint32_t *)(g_mem + 0x00B16C98u))
-#define globalData_00b16c9c (*(int32_t *)(g_mem + 0x00B16C9Cu))
-#define globalData_00b16ca4 (*(int32_t *)(g_mem + 0x00B16CA4u))
-#define globalData_00b16cc0 (*(uint32_t *)(g_mem + 0x00B16CC0u))
+#define g_q_cube_list (*(uint32_t *)(g_mem + 0x00B16C98u))
+#define globalData_00b16c98 g_q_cube_list
+#define g_terrain_mesh_count (*(int32_t *)(g_mem + 0x00B16C9Cu))
+#define globalData_00b16c9c g_terrain_mesh_count
+#define g_terrain_cell_count (*(int32_t *)(g_mem + 0x00B16CA4u))
+#define globalData_00b16ca4 g_terrain_cell_count
+#define g_q_cube_pool2 (*(uint32_t *)(g_mem + 0x00B16CC0u))
+#define globalData_00b16cc0 g_q_cube_pool2
 #define globalData_00b16cc4 (*(uint32_t *)(g_mem + 0x00B16CC4u))
 #define globalData_00b16cc8 (*(uint32_t *)(g_mem + 0x00B16CC8u))
 #define globalData_00b16ccc (*(uint32_t *)(g_mem + 0x00B16CCCu))
@@ -2881,32 +3874,40 @@ extern uint8_t *g_mem;
 #define globalData_00b16cd4 (*(uint32_t *)(g_mem + 0x00B16CD4u))
 #define globalData_00b16ce0 (*(uint32_t *)(g_mem + 0x00B16CE0u))
 #define globalData_00b16d10 (*(uint32_t *)(g_mem + 0x00B16D10u))
-#define globalData_00b46ce0 (*(int32_t *)(g_mem + 0x00B46CE0u))
+#define g_draw_spline_mesh_method (*(int32_t *)(g_mem + 0x00B46CE0u))
+#define globalData_00b46ce0 g_draw_spline_mesh_method
 #define globalData_00b46d00 (*(uint32_t *)(g_mem + 0x00B46D00u))
-#define globalData_00b46d04 (*(uint32_t *)(g_mem + 0x00B46D04u))
-#define globalData_00b46d14 (*(int32_t *)(g_mem + 0x00B46D14u))
+#define g_fog_density (*(uint32_t *)(g_mem + 0x00B46D04u))
+#define globalData_00b46d04 g_fog_density
+#define g_draw_rigid_mesh_method (*(int32_t *)(g_mem + 0x00B46D14u))
+#define globalData_00b46d14 g_draw_rigid_mesh_method
 #define globalData_00b46d40 (*(uint32_t *)(g_mem + 0x00B46D40u))
 #define globalData_00b816c0 (*(uint8_t *)(g_mem + 0x00B816C0u))
 #define globalData_00b816c4 (*(uint8_t *)(g_mem + 0x00B816C4u))
 #define globalData_00b816c8 (*(uint8_t *)(g_mem + 0x00B816C8u))
 #define globalData_00b81700 (*(uint32_t *)(g_mem + 0x00B81700u))
-#define globalData_00b8170c (*(int32_t *)(g_mem + 0x00B8170Cu))
+#define g_render_mode_uv_from_generic_uv_method (*(int32_t *)(g_mem + 0x00B8170Cu))
+#define globalData_00b8170c g_render_mode_uv_from_generic_uv_method
 #define globalData_00b81720 (*(uint8_t *)(g_mem + 0x00B81720u))
 #define globalData_00b81724 (*(uint8_t *)(g_mem + 0x00B81724u))
 #define globalData_00b81728 (*(uint8_t *)(g_mem + 0x00B81728u))
 #define globalData_00b81760 (*(uint8_t *)(g_mem + 0x00B81760u))
 #define globalData_00b81764 (*(uint8_t *)(g_mem + 0x00B81764u))
 #define globalData_00b81768 (*(uint8_t *)(g_mem + 0x00B81768u))
-#define globalData_00b817a0 (*(int32_t *)(g_mem + 0x00B817A0u))
+#define g_generic_uv_from_render_mode_uv_method (*(int32_t *)(g_mem + 0x00B817A0u))
+#define globalData_00b817a0 g_generic_uv_from_render_mode_uv_method
 #define globalData_00b817c0 (*(uint32_t *)(g_mem + 0x00B817C0u))
-#define globalData_00b81880 (*(int32_t *)(g_mem + 0x00B81880u))
-#define globalData_00b818a0 (*(uint8_t *)(g_mem + 0x00B818A0u))
+#define g_draw_bone_mesh_method (*(int32_t *)(g_mem + 0x00B81880u))
+#define globalData_00b81880 g_draw_bone_mesh_method
+#define g_ambient (*(uint8_t *)(g_mem + 0x00B818A0u))
+#define globalData_00b818a0 g_ambient
 #define globalData_00b818a4 (*(uint8_t *)(g_mem + 0x00B818A4u))
 #define globalData_00b818a8 (*(uint8_t *)(g_mem + 0x00B818A8u))
 #define globalData_00b818ac (*(uint32_t *)(g_mem + 0x00B818ACu))
 #define globalData_00b818b0 (*(uint32_t *)(g_mem + 0x00B818B0u))
 #define globalData_00b818b4 (*(uint32_t *)(g_mem + 0x00B818B4u))
-#define globalData_00b818dc (*(int32_t *)(g_mem + 0x00B818DCu))
+#define g_draw_lightmap_mesh_method (*(int32_t *)(g_mem + 0x00B818DCu))
+#define globalData_00b818dc g_draw_lightmap_mesh_method
 #define globalData_00b818e0 (*(uint8_t *)(g_mem + 0x00B818E0u))
 #define globalData_00b818e4 (*(uint8_t *)(g_mem + 0x00B818E4u))
 #define globalData_00b818e8 (*(uint8_t *)(g_mem + 0x00B818E8u))
@@ -2919,47 +3920,62 @@ extern uint8_t *g_mem;
 #define globalData_00b81b24 (*(uint32_t *)(g_mem + 0x00B81B24u))
 #define globalData_00b81b28 (*(uint8_t *)(g_mem + 0x00B81B28u))
 #define globalData_00b97b1c (*(uint8_t *)(g_mem + 0x00B97B1Cu))
-#define globalData_00b97b20 (*(uint8_t *)(g_mem + 0x00B97B20u))
+#define globalData_00b97b20 (*(uint32_t *)(g_mem + 0x00B97B20u))
 #define globalData_00b97c20 (*(uint32_t *)(g_mem + 0x00B97C20u))
-#define globalData_00b97d20 (*(int32_t *)(g_mem + 0x00B97D20u))
-#define globalData_00b97d24 (*(int32_t *)(g_mem + 0x00B97D24u))
-#define globalData_00b97d40 (*(uint8_t *)(g_mem + 0x00B97D40u))
+#define g_coll_walk_tasks (*(int32_t *)(g_mem + 0x00B97D20u))
+#define globalData_00b97d20 g_coll_walk_tasks
+#define g_visible_light_map_count (*(int32_t *)(g_mem + 0x00B97D24u))
+#define globalData_00b97d24 g_visible_light_map_count
+#define globalData_00b97d40 (*(uint32_t *)(g_mem + 0x00B97D40u))
 #define globalData_00b97d80 (*(uint32_t *)(g_mem + 0x00B97D80u))
 #define globalData_00b97d84 (*(uint32_t *)(g_mem + 0x00B97D84u))
 #define globalData_00b97d88 (*(uint32_t *)(g_mem + 0x00B97D88u))
 #define globalData_00b97d8c (*(uint32_t *)(g_mem + 0x00B97D8Cu))
 #define globalData_00b97d90 (*(uint32_t *)(g_mem + 0x00B97D90u))
 #define globalData_00b97da0 (*(uint8_t *)(g_mem + 0x00B97DA0u))
-#define globalData_00b97df4 (*(int32_t *)(g_mem + 0x00B97DF4u))
-#define globalData_00b97df8 (*(int32_t *)(g_mem + 0x00B97DF8u))
+#define g_coll_bump_depth (*(int32_t *)(g_mem + 0x00B97DF4u))
+#define globalData_00b97df4 g_coll_bump_depth
+#define g_coll_hole_count (*(int32_t *)(g_mem + 0x00B97DF8u))
+#define globalData_00b97df8 g_coll_hole_count
 #define globalData_00b97e00 (*(uint8_t *)(g_mem + 0x00B97E00u))
 #define globalData_00b97e10 (*(uint8_t *)(g_mem + 0x00B97E10u))
-#define globalData_00b97e20 (*(uint16_t *)(g_mem + 0x00B97E20u))
+#define globalData_00b97e20 (*(uint32_t *)(g_mem + 0x00B97E20u))
 #define globalData_00b97e24 (*(uint32_t *)(g_mem + 0x00B97E24u))
-#define globalData_00ba1e00 (*(uint32_t *)(g_mem + 0x00BA1E00u))
+#define g_dirlight_pool (*(uint32_t *)(g_mem + 0x00BA1E00u))
+#define globalData_00ba1e00 g_dirlight_pool
 #define globalData_00ba1e04 (*(uint32_t *)(g_mem + 0x00BA1E04u))
 #define globalData_00ba1e08 (*(uint32_t *)(g_mem + 0x00BA1E08u))
 #define globalData_00ba1e10 (*(uint32_t *)(g_mem + 0x00BA1E10u))
 #define globalData_00ba1e14 (*(uint32_t *)(g_mem + 0x00BA1E14u))
 #define globalData_00ba1e20 (*(uint32_t *)(g_mem + 0x00BA1E20u))
-#define globalData_00ba1fdc (*(uint16_t *)(g_mem + 0x00BA1FDCu))
-#define globalData_00ba1fde (*(uint16_t *)(g_mem + 0x00BA1FDEu))
-#define globalData_00ba1fe0 (*(uint32_t *)(g_mem + 0x00BA1FE0u))
-#define globalData_00ba1fe4 (*(uint32_t *)(g_mem + 0x00BA1FE4u))
-#define globalData_00ba2000 (*(uint32_t *)(g_mem + 0x00BA2000u))
-#define globalData_00ba2018 (*(uint16_t *)(g_mem + 0x00BA2018u))
-#define globalData_00ba201c (*(uint32_t *)(g_mem + 0x00BA201Cu))
-#define globalData_00ba2020 (*(uint16_t *)(g_mem + 0x00BA2020u))
-#define globalData_00ba2024 (*(uint32_t *)(g_mem + 0x00BA2024u))
-#define globalData_00ba2028 (*(uint16_t *)(g_mem + 0x00BA2028u))
+#define g_flat_sky_layer_type (*(uint32_t *)(g_mem + 0x00BA1FDCu))
+#define globalData_00ba1fdc g_flat_sky_layer_type
+#define g_flat_sky_type (*(uint32_t *)(g_mem + 0x00BA1FDEu))
+#define globalData_00ba1fde g_flat_sky_type
+#define g_flat_sky_layer_params (*(uint32_t *)(g_mem + 0x00BA1FE0u))
+#define globalData_00ba1fe0 g_flat_sky_layer_params
+#define g_flat_sky_params (*(uint32_t *)(g_mem + 0x00BA1FE4u))
+#define globalData_00ba1fe4 g_flat_sky_params
+#define g_flat_water_layer_type (*(uint32_t *)(g_mem + 0x00BA2018u))
+#define globalData_00ba2018 g_flat_water_layer_type
+#define g_flat_water_params (*(uint32_t *)(g_mem + 0x00BA201Cu))
+#define globalData_00ba201c g_flat_water_params
+#define g_flat_water_type (*(uint32_t *)(g_mem + 0x00BA2020u))
+#define globalData_00ba2020 g_flat_water_type
+#define g_flat_water_layer_params (*(uint32_t *)(g_mem + 0x00BA2024u))
+#define globalData_00ba2024 g_flat_water_layer_params
+#define g_gfx_caps_viewer_type (*(uint32_t *)(g_mem + 0x00BA2028u))
+#define globalData_00ba2028 g_gfx_caps_viewer_type
 #define globalData_00ba2030 (*(uint32_t *)(g_mem + 0x00BA2030u))
 #define globalData_00ba2034 (*(uint32_t *)(g_mem + 0x00BA2034u))
 #define globalData_00ba2038 (*(uint32_t *)(g_mem + 0x00BA2038u))
 #define globalData_00ba203c (*(uint8_t *)(g_mem + 0x00BA203Cu))
-#define globalData_00ba2040 (*(uint8_t *)(g_mem + 0x00BA2040u))
+#define g_water_level (*(uint8_t *)(g_mem + 0x00BA2040u))
+#define globalData_00ba2040 g_water_level
 #define globalData_00ba2048 (*(uint8_t *)(g_mem + 0x00BA2048u))
 #define globalData_00ba2050 (*(uint8_t *)(g_mem + 0x00BA2050u))
-#define globalData_00ba2058 (*(int32_t *)(g_mem + 0x00BA2058u))
+#define g_coll_bump_top (*(int32_t *)(g_mem + 0x00BA2058u))
+#define globalData_00ba2058 g_coll_bump_top
 #define globalData_00ba2060 (*(uint8_t *)(g_mem + 0x00BA2060u))
 #define globalData_00ba2064 (*(uint8_t *)(g_mem + 0x00BA2064u))
 #define globalData_00ba206c (*(uint8_t *)(g_mem + 0x00BA206Cu))
@@ -2969,7 +3985,8 @@ extern uint8_t *g_mem;
 #define globalData_00ba2088 (*(uint8_t *)(g_mem + 0x00BA2088u))
 #define globalData_00ba5050 (*(uint8_t *)(g_mem + 0x00BA5050u))
 #define globalData_00ba505c (*(uint8_t *)(g_mem + 0x00BA505Cu))
-#define globalData_00ba5060 (*(uint32_t *)(g_mem + 0x00BA5060u))
+#define g_coll_hole_bits (*(uint32_t *)(g_mem + 0x00BA5060u))
+#define globalData_00ba5060 g_coll_hole_bits
 #define globalData_00ba5068 (*(uint8_t *)(g_mem + 0x00BA5068u))
 #define globalData_00ba5070 (*(uint8_t *)(g_mem + 0x00BA5070u))
 #define globalData_00ba5078 (*(uint8_t *)(g_mem + 0x00BA5078u))
@@ -2980,9 +3997,10 @@ extern uint8_t *g_mem;
 #define globalData_00ba5098 (*(uint8_t *)(g_mem + 0x00BA5098u))
 #define globalData_00ba50a0 (*(uint8_t *)(g_mem + 0x00BA50A0u))
 #define globalData_00ba50a8 (*(uint8_t *)(g_mem + 0x00BA50A8u))
-#define globalData_00ba8080 (*(uint32_t *)(g_mem + 0x00BA8080u))
-#define globalData_00ba8084 (*(uint16_t *)(g_mem + 0x00BA8084u))
-#define globalData_00ba80a4 (*(uint8_t *)(g_mem + 0x00BA80A4u))
+#define g_attached_to_bone_params (*(uint32_t *)(g_mem + 0x00BA8080u))
+#define globalData_00ba8080 g_attached_to_bone_params
+#define g_attached_to_bone_type (*(uint32_t *)(g_mem + 0x00BA8084u))
+#define globalData_00ba8084 g_attached_to_bone_type
 #define globalData_00ba80b0 (*(uint8_t *)(g_mem + 0x00BA80B0u))
 #define globalData_00ba80b4 (*(uint8_t *)(g_mem + 0x00BA80B4u))
 #define globalData_00ba80b8 (*(uint8_t *)(g_mem + 0x00BA80B8u))
@@ -2990,21 +4008,14 @@ extern uint8_t *g_mem;
 #define globalData_00ba80c8 (*(uint8_t *)(g_mem + 0x00BA80C8u))
 #define globalData_00bc009c (*(uint8_t *)(g_mem + 0x00BC009Cu))
 #define globalData_00bc00a0 (*(uint32_t *)(g_mem + 0x00BC00A0u))
-#define globalData_00bc1e24 (*(uint8_t *)(g_mem + 0x00BC1E24u))
 #define globalData_00bc1e28 (*(uint8_t *)(g_mem + 0x00BC1E28u))
-#define globalData_00bc1e2c (*(uint8_t *)(g_mem + 0x00BC1E2Cu))
-#define globalData_00bc1e30 (*(uint8_t *)(g_mem + 0x00BC1E30u))
-#define globalData_00bc1e34 (*(uint8_t *)(g_mem + 0x00BC1E34u))
-#define globalData_00bc1e38 (*(uint8_t *)(g_mem + 0x00BC1E38u))
-#define globalData_00bc1e3c (*(uint8_t *)(g_mem + 0x00BC1E3Cu))
-#define globalData_00bc1e43 (*(uint8_t *)(g_mem + 0x00BC1E43u))
 #define globalData_00bc2044 (*(uint8_t *)(g_mem + 0x00BC2044u))
 #define globalData_00bc2048 (*(uint8_t *)(g_mem + 0x00BC2048u))
 #define globalData_00bc204c (*(uint8_t *)(g_mem + 0x00BC204Cu))
 #define globalData_00bc2050 (*(uint8_t *)(g_mem + 0x00BC2050u))
-#define globalData_00bc2054 (*(uint8_t *)(g_mem + 0x00BC2054u))
-#define globalData_00bc2055 (*(uint8_t *)(g_mem + 0x00BC2055u))
-#define globalData_00bc2056 (*(uint8_t *)(g_mem + 0x00BC2056u))
+#define globalData_00bc2054 (*(uint32_t *)(g_mem + 0x00BC2054u))
+#define globalData_00bc2055 (*(uint32_t *)(g_mem + 0x00BC2055u))
+#define globalData_00bc2056 (*(uint32_t *)(g_mem + 0x00BC2056u))
 #define globalData_00bc20a0 (*(uint32_t *)(g_mem + 0x00BC20A0u))
 #define globalData_00bc20a4 (*(uint8_t *)(g_mem + 0x00BC20A4u))
 #define globalData_00bc20a8 (*(uint8_t *)(g_mem + 0x00BC20A8u))
@@ -3026,19 +4037,24 @@ extern uint8_t *g_mem;
 #define globalData_00bc20e8 (*(uint8_t *)(g_mem + 0x00BC20E8u))
 #define globalData_00bc20ec (*(uint8_t *)(g_mem + 0x00BC20ECu))
 #define globalData_00bc20f0 (*(uint8_t *)(g_mem + 0x00BC20F0u))
-#define globalData_00bc20f4 (*(uint32_t *)(g_mem + 0x00BC20F4u))
-#define globalData_00bc20f8 (*(uint32_t *)(g_mem + 0x00BC20F8u))
-#define globalData_00bc210c (*(uint32_t *)(g_mem + 0x00BC210Cu))
+#define g_mouse_dx (*(uint32_t *)(g_mem + 0x00BC20F4u))
+#define globalData_00bc20f4 g_mouse_dx
+#define g_mouse_dy (*(uint32_t *)(g_mem + 0x00BC20F8u))
+#define globalData_00bc20f8 g_mouse_dy
+#define g_controls (*(uint32_t *)(g_mem + 0x00BC210Cu))
+#define globalData_00bc210c g_controls
 #define globalData_00bc2150 (*(uint32_t *)(g_mem + 0x00BC2150u))
-#define globalData_00bc2358 (*(uint8_t *)(g_mem + 0x00BC2358u))
-#define globalData_00bc235c (*(uint8_t *)(g_mem + 0x00BC235Cu))
-#define globalData_00bc2360 (*(uint32_t *)(g_mem + 0x00BC2360u))
-#define globalData_00bc2364 (*(int32_t *)(g_mem + 0x00BC2364u))
-#define globalData_00bc2380 (*(int32_t *)(g_mem + 0x00BC2380u))
-#define globalData_00bc2384 (*(int32_t *)(g_mem + 0x00BC2384u))
+#define g_level_flow (*(uint32_t *)(g_mem + 0x00BC2360u))
+#define globalData_00bc2360 g_level_flow
+#define g_afterburner_prim (*(int32_t *)(g_mem + 0x00BC2364u))
+#define globalData_00bc2364 g_afterburner_prim
+#define g_profile_count (*(int32_t *)(g_mem + 0x00BC2380u))
+#define globalData_00bc2380 g_profile_count
+#define g_active_profile (*(int32_t *)(g_mem + 0x00BC2384u))
+#define globalData_00bc2384 g_active_profile
 #define globalData_00bc2388 (*(uint8_t *)(g_mem + 0x00BC2388u))
 #define globalData_00bc238c (*(uint8_t *)(g_mem + 0x00BC238Cu))
-#define globalData_00bc2390 (*(uint8_t *)(g_mem + 0x00BC2390u))
+#define globalData_00bc2390 (*(uint32_t *)(g_mem + 0x00BC2390u))
 #define globalData_00bc2394 (*(uint8_t *)(g_mem + 0x00BC2394u))
 #define globalData_00bc2398 (*(uint32_t *)(g_mem + 0x00BC2398u))
 #define globalData_00bc239c (*(uint32_t *)(g_mem + 0x00BC239Cu))
@@ -3048,40 +4064,41 @@ extern uint8_t *g_mem;
 #define globalData_00bc25ac (*(uint8_t *)(g_mem + 0x00BC25ACu))
 #define globalData_00bc25b0 (*(uint8_t *)(g_mem + 0x00BC25B0u))
 #define globalData_00bc25b4 (*(uint8_t *)(g_mem + 0x00BC25B4u))
-#define globalData_00bc25b8 (*(uint8_t *)(g_mem + 0x00BC25B8u))
-#define globalData_00bc25b9 (*(uint8_t *)(g_mem + 0x00BC25B9u))
-#define globalData_00bc25ba (*(uint8_t *)(g_mem + 0x00BC25BAu))
-#define globalData_00bc25bb (*(uint8_t *)(g_mem + 0x00BC25BBu))
+#define globalData_00bc25b8 (*(uint32_t *)(g_mem + 0x00BC25B8u))
+#define globalData_00bc25b9 (*(uint32_t *)(g_mem + 0x00BC25B9u))
+#define globalData_00bc25ba (*(uint32_t *)(g_mem + 0x00BC25BAu))
+#define globalData_00bc25bb (*(uint32_t *)(g_mem + 0x00BC25BBu))
 #define globalData_00bc25bc (*(uint8_t *)(g_mem + 0x00BC25BCu))
-#define globalData_00bc25c0 (*(uint32_t *)(g_mem + 0x00BC25C0u))
-#define globalData_00bc25c4 (*(uint8_t *)(g_mem + 0x00BC25C4u))
 #define globalData_00bc28bc (*(uint8_t *)(g_mem + 0x00BC28BCu))
 #define globalData_00bc28c0 (*(uint8_t *)(g_mem + 0x00BC28C0u))
 #define globalData_00bc28c4 (*(uint8_t *)(g_mem + 0x00BC28C4u))
 #define globalData_00bc28c8 (*(uint8_t *)(g_mem + 0x00BC28C8u))
 #define globalData_00bc28e8 (*(uint8_t *)(g_mem + 0x00BC28E8u))
-#define globalData_00bc79c8 (*(uint8_t *)(g_mem + 0x00BC79C8u))
-#define globalData_00bc79e8 (*(uint32_t *)(g_mem + 0x00BC79E8u))
-#define globalData_00bc79ec (*(int8_t *)(g_mem + 0x00BC79ECu))
-#define globalData_00bc79ed (*(uint8_t *)(g_mem + 0x00BC79EDu))
-#define globalData_00bc7a00 (*(uint32_t *)(g_mem + 0x00BC7A00u))
-#define globalData_00bc8a00 (*(uint8_t *)(g_mem + 0x00BC8A00u))
-#define globalData_00bcaa00 (*(uint8_t *)(g_mem + 0x00BCAA00u))
-#define globalData_00bcaa01 (*(uint8_t *)(g_mem + 0x00BCAA01u))
-#define globalData_00bcaa03 (*(uint8_t *)(g_mem + 0x00BCAA03u))
-#define globalData_00bcaa04 (*(uint8_t *)(g_mem + 0x00BCAA04u))
-#define globalData_00bcaa07 (*(uint8_t *)(g_mem + 0x00BCAA07u))
+#define globalData_00bc79c8 (*(uint32_t *)(g_mem + 0x00BC79C8u))
+#define g_mip_map_unused_bias (*(uint32_t *)(g_mem + 0x00BC79E8u))
+#define globalData_00bc79e8 g_mip_map_unused_bias
+#define g_render_mip_map_mode (*(uint32_t *)(g_mem + 0x00BC79ECu))
+#define globalData_00bc79ec g_render_mip_map_mode
+#define g_mip_map_unused_flag (*(uint32_t *)(g_mem + 0x00BC79EDu))
+#define globalData_00bc79ed g_mip_map_unused_flag
+#define globalData_00bcaa00 (*(uint32_t *)(g_mem + 0x00BCAA00u))
+#define globalData_00bcaa01 (*(uint32_t *)(g_mem + 0x00BCAA01u))
+#define globalData_00bcaa03 (*(uint32_t *)(g_mem + 0x00BCAA03u))
+#define globalData_00bcaa04 (*(uint32_t *)(g_mem + 0x00BCAA04u))
+#define globalData_00bcaa07 (*(uint32_t *)(g_mem + 0x00BCAA07u))
 #define globalData_00bcaa08 (*(uint32_t *)(g_mem + 0x00BCAA08u))
 #define globalData_00bcaa0c (*(uint32_t *)(g_mem + 0x00BCAA0Cu))
 #define globalData_00bcaa18 (*(uint32_t *)(g_mem + 0x00BCAA18u))
 #define globalData_00bcaa1c (*(uint32_t *)(g_mem + 0x00BCAA1Cu))
 #define globalData_00bcaa20 (*(uint32_t *)(g_mem + 0x00BCAA20u))
-#define globalData_00bcaaa0 (*(uint32_t *)(g_mem + 0x00BCAAA0u))
+#define g_offscreen_target (*(uint32_t *)(g_mem + 0x00BCAAA0u))
+#define globalData_00bcaaa0 g_offscreen_target
 #define globalData_00bcaaa4 (*(uint32_t *)(g_mem + 0x00BCAAA4u))
 #define globalData_00bcaaa8 (*(uint32_t *)(g_mem + 0x00BCAAA8u))
 #define globalData_00bcaac0 (*(uint32_t *)(g_mem + 0x00BCAAC0u))
 #define globalData_00bcaac4 (*(uint32_t *)(g_mem + 0x00BCAAC4u))
-#define globalData_00bcaae0 (*(uint32_t *)(g_mem + 0x00BCAAE0u))
+#define g_trans_context (*(uint32_t *)(g_mem + 0x00BCAAE0u))
+#define globalData_00bcaae0 g_trans_context
 #define globalData_00bcaae4 (*(uint32_t *)(g_mem + 0x00BCAAE4u))
 #define globalData_00bcaaf8 (*(uint32_t *)(g_mem + 0x00BCAAF8u))
 #define globalData_00bcaafc (*(uint32_t *)(g_mem + 0x00BCAAFCu))
@@ -3093,7 +4110,8 @@ extern uint8_t *g_mem;
 #define globalData_00bcab28 (*(uint32_t *)(g_mem + 0x00BCAB28u))
 #define globalData_00bcab2c (*(uint32_t *)(g_mem + 0x00BCAB2Cu))
 #define globalData_00bcab38 (*(uint32_t *)(g_mem + 0x00BCAB38u))
-#define globalData_00bcaba0 (*(uint32_t *)(g_mem + 0x00BCABA0u))
+#define g_scene (*(uint32_t *)(g_mem + 0x00BCABA0u))
+#define globalData_00bcaba0 g_scene
 #define globalData_00bcabb8 (*(uint32_t *)(g_mem + 0x00BCABB8u))
 #define globalData_00bcabbc (*(uint32_t *)(g_mem + 0x00BCABBCu))
 #define globalData_00bcabd0 (*(uint32_t *)(g_mem + 0x00BCABD0u))
@@ -3102,9 +4120,12 @@ extern uint8_t *g_mem;
 #define globalData_00bcabdc (*(uint32_t *)(g_mem + 0x00BCABDCu))
 #define globalData_00bcabe0 (*(uint32_t *)(g_mem + 0x00BCABE0u))
 #define globalData_00bcabe4 (*(uint32_t *)(g_mem + 0x00BCABE4u))
-#define globalData_00bcabec (*(uint32_t *)(g_mem + 0x00BCABECu))
-#define globalData_00bcabf0 (*(uint32_t *)(g_mem + 0x00BCABF0u))
-#define globalData_00bcac00 (*(uint32_t *)(g_mem + 0x00BCAC00u))
+#define g_world_scale (*(uint32_t *)(g_mem + 0x00BCABECu))
+#define globalData_00bcabec g_world_scale
+#define g_layer0_min_z (*(uint32_t *)(g_mem + 0x00BCABF0u))
+#define globalData_00bcabf0 g_layer0_min_z
+#define g_d3_d_device_desc (*(uint32_t *)(g_mem + 0x00BCAC00u))
+#define globalData_00bcac00 g_d3_d_device_desc
 #define globalData_00bcac5c (*(uint32_t *)(g_mem + 0x00BCAC5Cu))
 #define globalData_00bcac7c (*(uint32_t *)(g_mem + 0x00BCAC7Cu))
 #define globalData_00bcac80 (*(uint32_t *)(g_mem + 0x00BCAC80u))
@@ -3112,43 +4133,68 @@ extern uint8_t *g_mem;
 #define globalData_00bcac88 (*(uint32_t *)(g_mem + 0x00BCAC88u))
 #define globalData_00bcac90 (*(uint32_t *)(g_mem + 0x00BCAC90u))
 #define globalData_00bcacb8 (*(uint32_t *)(g_mem + 0x00BCACB8u))
-#define globalData_00bcacec (*(int32_t *)(g_mem + 0x00BCACECu))
-#define globalData_00bcacf0 (*(uint32_t *)(g_mem + 0x00BCACF0u))
-#define globalData_00bcacf4 (*(int32_t *)(g_mem + 0x00BCACF4u))
-#define globalData_00bcad00 (*(uint32_t *)(g_mem + 0x00BCAD00u))
+#define g_d3_d_clipping_on_index (*(int32_t *)(g_mem + 0x00BCACECu))
+#define globalData_00bcacec g_d3_d_clipping_on_index
+#define g_layer0_max_z (*(uint32_t *)(g_mem + 0x00BCACF0u))
+#define globalData_00bcacf0 g_layer0_max_z
+#define g_d3_d_found_hal (*(int32_t *)(g_mem + 0x00BCACF4u))
+#define globalData_00bcacf4 g_d3_d_found_hal
+#define g_vbtl (*(uint32_t *)(g_mem + 0x00BCAD00u))
+#define globalData_00bcad00 g_vbtl
 #define globalData_00bcad04 (*(uint32_t *)(g_mem + 0x00BCAD04u))
 #define globalData_00bcad08 (*(uint32_t *)(g_mem + 0x00BCAD08u))
-#define globalData_00bcad20 (*(uint8_t *)(g_mem + 0x00BCAD20u))
-#define globalData_00bcad24 (*(uint32_t *)(g_mem + 0x00BCAD24u))
-#define globalData_00bcad74 (*(int32_t *)(g_mem + 0x00BCAD74u))
-#define globalData_00bcad78 (*(uint32_t *)(g_mem + 0x00BCAD78u))
-#define globalData_00bcad7c (*(uint32_t *)(g_mem + 0x00BCAD7Cu))
-#define globalData_00bcad80 (*(uint32_t *)(g_mem + 0x00BCAD80u))
+#define globalData_00bcad20 (*(uint32_t *)(g_mem + 0x00BCAD20u))
+#define g_d3_d_tn_l (*(int32_t *)(g_mem + 0x00BCAD74u))
+#define globalData_00bcad74 g_d3_d_tn_l
+#define g_d3_dz_enable (*(uint32_t *)(g_mem + 0x00BCAD78u))
+#define globalData_00bcad78 g_d3_dz_enable
+#define g_d3_d_blend_states (*(uint32_t *)(g_mem + 0x00BCAD7Cu))
+#define globalData_00bcad7c g_d3_d_blend_states
+#define g_vb_lit (*(uint32_t *)(g_mem + 0x00BCAD80u))
+#define globalData_00bcad80 g_vb_lit
 #define globalData_00bcad84 (*(uint32_t *)(g_mem + 0x00BCAD84u))
 #define globalData_00bcad88 (*(uint32_t *)(g_mem + 0x00BCAD88u))
-#define globalData_00bcad8c (*(uint32_t *)(g_mem + 0x00BCAD8Cu))
-#define globalData_00bcad90 (*(uint32_t *)(g_mem + 0x00BCAD90u))
+#define g_layer1_max_z (*(uint32_t *)(g_mem + 0x00BCAD8Cu))
+#define globalData_00bcad8c g_layer1_max_z
+#define g_vb_normal (*(uint32_t *)(g_mem + 0x00BCAD90u))
+#define globalData_00bcad90 g_vb_normal
 #define globalData_00bcad94 (*(uint32_t *)(g_mem + 0x00BCAD94u))
 #define globalData_00bcad98 (*(uint32_t *)(g_mem + 0x00BCAD98u))
-#define globalData_00bcad9c (*(uint32_t *)(g_mem + 0x00BCAD9Cu))
-#define globalData_00bcada0 (*(uint32_t *)(g_mem + 0x00BCADA0u))
-#define globalData_00bcada4 (*(int32_t *)(g_mem + 0x00BCADA4u))
-#define globalData_00bcadac (*(uint32_t *)(g_mem + 0x00BCADACu))
-#define globalData_00bcadb4 (*(uint32_t *)(g_mem + 0x00BCADB4u))
-#define globalData_00bcadc0 (*(uint32_t *)(g_mem + 0x00BCADC0u))
-#define globalData_00bcadc4 (*(uint32_t *)(g_mem + 0x00BCADC4u))
-#define globalData_00bcadc8 (*(uint32_t *)(g_mem + 0x00BCADC8u))
-#define globalData_00bcadcc (*(uint32_t *)(g_mem + 0x00BCADCCu))
-#define globalData_00bcaddc (*(uint32_t *)(g_mem + 0x00BCADDCu))
-#define globalData_00bcade0 (*(int32_t *)(g_mem + 0x00BCADE0u))
-#define globalData_00bcade4 (*(uint32_t *)(g_mem + 0x00BCADE4u))
-#define globalData_00bcade8 (*(uint32_t *)(g_mem + 0x00BCADE8u))
-#define globalData_00bcadec (*(uint32_t *)(g_mem + 0x00BCADECu))
+#define g_layer2_max_z (*(uint32_t *)(g_mem + 0x00BCAD9Cu))
+#define globalData_00bcad9c g_layer2_max_z
+#define g_d3_d_min_z (*(uint32_t *)(g_mem + 0x00BCADA0u))
+#define globalData_00bcada0 g_d3_d_min_z
+#define g_d3_dz24 (*(int32_t *)(g_mem + 0x00BCADA4u))
+#define globalData_00bcada4 g_d3_dz24
+#define g_d3_d_render_states (*(uint32_t *)(g_mem + 0x00BCADACu))
+#define globalData_00bcadac g_d3_d_render_states
+#define g_layer1_min_z (*(uint32_t *)(g_mem + 0x00BCADB4u))
+#define globalData_00bcadb4 g_layer1_min_z
+#define g_near_plane (*(uint32_t *)(g_mem + 0x00BCADC0u))
+#define globalData_00bcadc0 g_near_plane
+#define g_d3_d_clip_states (*(uint32_t *)(g_mem + 0x00BCADC4u))
+#define globalData_00bcadc4 g_d3_d_clip_states
+#define g_d3_d_max_z (*(uint32_t *)(g_mem + 0x00BCADC8u))
+#define globalData_00bcadc8 g_d3_d_max_z
+#define g_far_z (*(uint32_t *)(g_mem + 0x00BCADCCu))
+#define globalData_00bcadcc g_far_z
+#define g_near_z (*(uint32_t *)(g_mem + 0x00BCADDCu))
+#define globalData_00bcaddc g_near_z
+#define g_d3_d_clipping_off_index (*(int32_t *)(g_mem + 0x00BCADE0u))
+#define globalData_00bcade0 g_d3_d_clipping_off_index
+#define g_layer2_min_z (*(uint32_t *)(g_mem + 0x00BCADE4u))
+#define globalData_00bcade4 g_layer2_min_z
+#define g_d3_d_texture_states (*(uint32_t *)(g_mem + 0x00BCADE8u))
+#define globalData_00bcade8 g_d3_d_texture_states
+#define g_display_set_mode_callbacks (*(uint32_t *)(g_mem + 0x00BCADECu))
+#define globalData_00bcadec g_display_set_mode_callbacks
 #define globalData_00bcadf0 (*(uint32_t *)(g_mem + 0x00BCADF0u))
 #define globalData_00bcadf4 (*(uint32_t *)(g_mem + 0x00BCADF4u))
 #define globalData_00bcadf8 (*(uint32_t *)(g_mem + 0x00BCADF8u))
-#define globalData_00bcadfc (*(uint32_t *)(g_mem + 0x00BCADFCu))
-#define globalData_00bcae00 (*(uint32_t *)(g_mem + 0x00BCAE00u))
+#define g_display_end_frame_callbacks (*(uint32_t *)(g_mem + 0x00BCADFCu))
+#define globalData_00bcadfc g_display_end_frame_callbacks
+#define g_display_frame_callbacks (*(uint32_t *)(g_mem + 0x00BCAE00u))
+#define globalData_00bcae00 g_display_frame_callbacks
 #define globalData_00bcae20 (*(uint8_t *)(g_mem + 0x00BCAE20u))
 #define globalData_00bcae24 (*(uint32_t *)(g_mem + 0x00BCAE24u))
 #define globalData_00bcae28 (*(uint32_t *)(g_mem + 0x00BCAE28u))
@@ -3157,106 +4203,122 @@ extern uint8_t *g_mem;
 #define globalData_00bcae38 (*(uint32_t *)(g_mem + 0x00BCAE38u))
 #define globalData_00bcae3c (*(uint8_t *)(g_mem + 0x00BCAE3Cu))
 #define globalData_00bcaebc (*(uint8_t *)(g_mem + 0x00BCAEBCu))
-#define globalData_00c10380 (*(int32_t *)(g_mem + 0x00C10380u))
-#define globalData_00c10384 (*(int32_t *)(g_mem + 0x00C10384u))
-#define globalData_00c28a44 (*(uint32_t *)(g_mem + 0x00C28A44u))
-#define globalData_00c28b40 (*(uint32_t *)(g_mem + 0x00C28B40u))
+#define g_display_frame (*(int32_t *)(g_mem + 0x00C10380u))
+#define globalData_00c10380 g_display_frame
+#define g_display_mode_count (*(int32_t *)(g_mem + 0x00C10384u))
+#define globalData_00c10384 g_display_mode_count
+#define g_display_mode (*(uint32_t *)(g_mem + 0x00C28B40u))
+#define globalData_00c28b40 g_display_mode
 #define globalData_00c28b44 (*(uint32_t *)(g_mem + 0x00C28B44u))
 #define globalData_00c28b48 (*(uint32_t *)(g_mem + 0x00C28B48u))
 #define globalData_00c28b50 (*(uint32_t *)(g_mem + 0x00C28B50u))
-#define globalData_00c28b56 (*(uint8_t *)(g_mem + 0x00C28B56u))
+#define globalData_00c28b56 (*(uint32_t *)(g_mem + 0x00C28B56u))
 #define globalData_00c28b58 (*(uint32_t *)(g_mem + 0x00C28B58u))
 #define globalData_00c28b5c (*(uint32_t *)(g_mem + 0x00C28B5Cu))
-#define globalData_00c28c5c (*(int32_t *)(g_mem + 0x00C28C5Cu))
-#define globalData_00c28c60 (*(uint8_t *)(g_mem + 0x00C28C60u))
-#define globalData_00c28c61 (*(uint8_t *)(g_mem + 0x00C28C61u))
+#define g_flow_frames (*(int32_t *)(g_mem + 0x00C28C5Cu))
+#define globalData_00c28c5c g_flow_frames
+#define g_keyboard_blocked (*(uint32_t *)(g_mem + 0x00C28C60u))
+#define globalData_00c28c60 g_keyboard_blocked
+#define g_keyboard_present (*(uint32_t *)(g_mem + 0x00C28C61u))
+#define globalData_00c28c61 g_keyboard_present
 #define globalData_00c28c62 (*(uint8_t *)(g_mem + 0x00C28C62u))
-#define globalData_00c28c66 (*(uint8_t *)(g_mem + 0x00C28C66u))
-#define globalData_00c28c67 (*(uint8_t *)(g_mem + 0x00C28C67u))
-#define globalData_00c28c68 (*(uint8_t *)(g_mem + 0x00C28C68u))
-#define globalData_00c28c69 (*(uint8_t *)(g_mem + 0x00C28C69u))
-#define globalData_00c28c6a (*(uint8_t *)(g_mem + 0x00C28C6Au))
-#define globalData_00c28c6b (*(uint8_t *)(g_mem + 0x00C28C6Bu))
-#define globalData_00c28c6c (*(uint8_t *)(g_mem + 0x00C28C6Cu))
-#define globalData_00c28c6d (*(uint8_t *)(g_mem + 0x00C28C6Du))
-#define globalData_00c28c72 (*(uint8_t *)(g_mem + 0x00C28C72u))
-#define globalData_00c28c74 (*(uint8_t *)(g_mem + 0x00C28C74u))
-#define globalData_00c28c75 (*(uint8_t *)(g_mem + 0x00C28C75u))
-#define globalData_00c28c7a (*(uint8_t *)(g_mem + 0x00C28C7Au))
-#define globalData_00c28c7e (*(uint8_t *)(g_mem + 0x00C28C7Eu))
-#define globalData_00c28c7f (*(uint8_t *)(g_mem + 0x00C28C7Fu))
-#define globalData_00c28c80 (*(uint8_t *)(g_mem + 0x00C28C80u))
-#define globalData_00c28c83 (*(uint8_t *)(g_mem + 0x00C28C83u))
-#define globalData_00c28c84 (*(uint8_t *)(g_mem + 0x00C28C84u))
-#define globalData_00c28c87 (*(uint8_t *)(g_mem + 0x00C28C87u))
-#define globalData_00c28c88 (*(uint8_t *)(g_mem + 0x00C28C88u))
-#define globalData_00c28c8b (*(uint8_t *)(g_mem + 0x00C28C8Bu))
-#define globalData_00c28c8c (*(uint8_t *)(g_mem + 0x00C28C8Cu))
-#define globalData_00c28c8e (*(uint8_t *)(g_mem + 0x00C28C8Eu))
-#define globalData_00c28c8f (*(uint8_t *)(g_mem + 0x00C28C8Fu))
-#define globalData_00c28c90 (*(uint8_t *)(g_mem + 0x00C28C90u))
-#define globalData_00c28c91 (*(uint8_t *)(g_mem + 0x00C28C91u))
-#define globalData_00c28c92 (*(uint8_t *)(g_mem + 0x00C28C92u))
-#define globalData_00c28c93 (*(uint8_t *)(g_mem + 0x00C28C93u))
-#define globalData_00c28c94 (*(uint8_t *)(g_mem + 0x00C28C94u))
-#define globalData_00c28c98 (*(uint8_t *)(g_mem + 0x00C28C98u))
-#define globalData_00c28c9a (*(uint8_t *)(g_mem + 0x00C28C9Au))
-#define globalData_00c28c9b (*(uint8_t *)(g_mem + 0x00C28C9Bu))
-#define globalData_00c28ca8 (*(uint8_t *)(g_mem + 0x00C28CA8u))
-#define globalData_00c28cff (*(uint8_t *)(g_mem + 0x00C28CFFu))
-#define globalData_00c28d17 (*(uint8_t *)(g_mem + 0x00C28D17u))
-#define globalData_00c28d2a (*(uint8_t *)(g_mem + 0x00C28D2Au))
-#define globalData_00c28d2d (*(uint8_t *)(g_mem + 0x00C28D2Du))
-#define globalData_00c28d2f (*(uint8_t *)(g_mem + 0x00C28D2Fu))
-#define globalData_00c28d32 (*(uint8_t *)(g_mem + 0x00C28D32u))
+#define globalData_00c28c66 (*(uint32_t *)(g_mem + 0x00C28C66u))
+#define globalData_00c28c67 (*(uint32_t *)(g_mem + 0x00C28C67u))
+#define globalData_00c28c68 (*(uint32_t *)(g_mem + 0x00C28C68u))
+#define globalData_00c28c69 (*(uint32_t *)(g_mem + 0x00C28C69u))
+#define globalData_00c28c6a (*(uint32_t *)(g_mem + 0x00C28C6Au))
+#define globalData_00c28c6b (*(uint32_t *)(g_mem + 0x00C28C6Bu))
+#define globalData_00c28c6c (*(uint32_t *)(g_mem + 0x00C28C6Cu))
+#define globalData_00c28c6d (*(uint32_t *)(g_mem + 0x00C28C6Du))
+#define globalData_00c28c72 (*(uint32_t *)(g_mem + 0x00C28C72u))
+#define globalData_00c28c74 (*(uint32_t *)(g_mem + 0x00C28C74u))
+#define globalData_00c28c75 (*(uint32_t *)(g_mem + 0x00C28C75u))
+#define globalData_00c28c7a (*(uint32_t *)(g_mem + 0x00C28C7Au))
+#define globalData_00c28c7e (*(uint32_t *)(g_mem + 0x00C28C7Eu))
+#define globalData_00c28c7f (*(uint32_t *)(g_mem + 0x00C28C7Fu))
+#define globalData_00c28c80 (*(uint32_t *)(g_mem + 0x00C28C80u))
+#define globalData_00c28c83 (*(uint32_t *)(g_mem + 0x00C28C83u))
+#define globalData_00c28c84 (*(uint32_t *)(g_mem + 0x00C28C84u))
+#define globalData_00c28c87 (*(uint32_t *)(g_mem + 0x00C28C87u))
+#define globalData_00c28c88 (*(uint32_t *)(g_mem + 0x00C28C88u))
+#define globalData_00c28c8b (*(uint32_t *)(g_mem + 0x00C28C8Bu))
+#define globalData_00c28c8c (*(uint32_t *)(g_mem + 0x00C28C8Cu))
+#define globalData_00c28c8e (*(uint32_t *)(g_mem + 0x00C28C8Eu))
+#define globalData_00c28c8f (*(uint32_t *)(g_mem + 0x00C28C8Fu))
+#define globalData_00c28c90 (*(uint32_t *)(g_mem + 0x00C28C90u))
+#define globalData_00c28c91 (*(uint32_t *)(g_mem + 0x00C28C91u))
+#define globalData_00c28c92 (*(uint32_t *)(g_mem + 0x00C28C92u))
+#define globalData_00c28c93 (*(uint32_t *)(g_mem + 0x00C28C93u))
+#define globalData_00c28c94 (*(uint32_t *)(g_mem + 0x00C28C94u))
+#define globalData_00c28c98 (*(uint32_t *)(g_mem + 0x00C28C98u))
+#define globalData_00c28c9a (*(uint32_t *)(g_mem + 0x00C28C9Au))
+#define globalData_00c28c9b (*(uint32_t *)(g_mem + 0x00C28C9Bu))
+#define globalData_00c28ca8 (*(uint32_t *)(g_mem + 0x00C28CA8u))
+#define globalData_00c28cff (*(uint32_t *)(g_mem + 0x00C28CFFu))
+#define globalData_00c28d17 (*(uint32_t *)(g_mem + 0x00C28D17u))
+#define globalData_00c28d2a (*(uint32_t *)(g_mem + 0x00C28D2Au))
+#define globalData_00c28d2d (*(uint32_t *)(g_mem + 0x00C28D2Du))
+#define globalData_00c28d2f (*(uint32_t *)(g_mem + 0x00C28D2Fu))
+#define globalData_00c28d32 (*(uint32_t *)(g_mem + 0x00C28D32u))
 #define globalData_00c28d62 (*(uint8_t *)(g_mem + 0x00C28D62u))
-#define globalData_00c28d66 (*(uint8_t *)(g_mem + 0x00C28D66u))
-#define globalData_00c28d6a (*(uint8_t *)(g_mem + 0x00C28D6Au))
-#define globalData_00c28d6b (*(uint8_t *)(g_mem + 0x00C28D6Bu))
-#define globalData_00c28d6c (*(uint8_t *)(g_mem + 0x00C28D6Cu))
-#define globalData_00c28d6d (*(uint8_t *)(g_mem + 0x00C28D6Du))
-#define globalData_00c28d72 (*(uint8_t *)(g_mem + 0x00C28D72u))
-#define globalData_00c28d75 (*(uint8_t *)(g_mem + 0x00C28D75u))
-#define globalData_00c28d7e (*(uint8_t *)(g_mem + 0x00C28D7Eu))
-#define globalData_00c28d80 (*(uint8_t *)(g_mem + 0x00C28D80u))
-#define globalData_00c28d83 (*(uint8_t *)(g_mem + 0x00C28D83u))
-#define globalData_00c28d84 (*(uint8_t *)(g_mem + 0x00C28D84u))
-#define globalData_00c28d87 (*(uint8_t *)(g_mem + 0x00C28D87u))
-#define globalData_00c28d88 (*(uint8_t *)(g_mem + 0x00C28D88u))
-#define globalData_00c28d8b (*(uint8_t *)(g_mem + 0x00C28D8Bu))
-#define globalData_00c28d90 (*(uint8_t *)(g_mem + 0x00C28D90u))
-#define globalData_00c28d91 (*(uint8_t *)(g_mem + 0x00C28D91u))
-#define globalData_00c28d92 (*(uint8_t *)(g_mem + 0x00C28D92u))
-#define globalData_00c28d93 (*(uint8_t *)(g_mem + 0x00C28D93u))
-#define globalData_00c28d94 (*(uint8_t *)(g_mem + 0x00C28D94u))
-#define globalData_00c28d9b (*(uint8_t *)(g_mem + 0x00C28D9Bu))
-#define globalData_00c28da8 (*(uint8_t *)(g_mem + 0x00C28DA8u))
-#define globalData_00c28e17 (*(uint8_t *)(g_mem + 0x00C28E17u))
-#define globalData_00c28e80 (*(uint8_t *)(g_mem + 0x00C28E80u))
-#define globalData_00c28f80 (*(uint8_t *)(g_mem + 0x00C28F80u))
-#define globalData_00c28f81 (*(uint8_t *)(g_mem + 0x00C28F81u))
+#define globalData_00c28d66 (*(uint32_t *)(g_mem + 0x00C28D66u))
+#define globalData_00c28d6a (*(uint32_t *)(g_mem + 0x00C28D6Au))
+#define globalData_00c28d6b (*(uint32_t *)(g_mem + 0x00C28D6Bu))
+#define globalData_00c28d6c (*(uint32_t *)(g_mem + 0x00C28D6Cu))
+#define globalData_00c28d6d (*(uint32_t *)(g_mem + 0x00C28D6Du))
+#define globalData_00c28d72 (*(uint32_t *)(g_mem + 0x00C28D72u))
+#define globalData_00c28d75 (*(uint32_t *)(g_mem + 0x00C28D75u))
+#define globalData_00c28d7e (*(uint32_t *)(g_mem + 0x00C28D7Eu))
+#define globalData_00c28d80 (*(uint32_t *)(g_mem + 0x00C28D80u))
+#define globalData_00c28d83 (*(uint32_t *)(g_mem + 0x00C28D83u))
+#define globalData_00c28d84 (*(uint32_t *)(g_mem + 0x00C28D84u))
+#define globalData_00c28d87 (*(uint32_t *)(g_mem + 0x00C28D87u))
+#define globalData_00c28d88 (*(uint32_t *)(g_mem + 0x00C28D88u))
+#define globalData_00c28d8b (*(uint32_t *)(g_mem + 0x00C28D8Bu))
+#define globalData_00c28d90 (*(uint32_t *)(g_mem + 0x00C28D90u))
+#define globalData_00c28d91 (*(uint32_t *)(g_mem + 0x00C28D91u))
+#define globalData_00c28d92 (*(uint32_t *)(g_mem + 0x00C28D92u))
+#define globalData_00c28d93 (*(uint32_t *)(g_mem + 0x00C28D93u))
+#define globalData_00c28d94 (*(uint32_t *)(g_mem + 0x00C28D94u))
+#define globalData_00c28d9b (*(uint32_t *)(g_mem + 0x00C28D9Bu))
+#define globalData_00c28da8 (*(uint32_t *)(g_mem + 0x00C28DA8u))
+#define globalData_00c28e17 (*(uint32_t *)(g_mem + 0x00C28E17u))
+#define globalData_00c28e80 (*(uint32_t *)(g_mem + 0x00C28E80u))
+#define g_mouse (*(uint32_t *)(g_mem + 0x00C28F80u))
+#define globalData_00c28f80 g_mouse
+#define globalData_00c28f81 (*(uint32_t *)(g_mem + 0x00C28F81u))
 #define globalData_00c28f88 (*(uint32_t *)(g_mem + 0x00C28F88u))
 #define globalData_00c28f8c (*(uint32_t *)(g_mem + 0x00C28F8Cu))
-#define globalData_00c28f90 (*(int32_t *)(g_mem + 0x00C28F90u))
-#define globalData_00c28f94 (*(int32_t *)(g_mem + 0x00C28F94u))
-#define globalData_00c28f98 (*(uint16_t *)(g_mem + 0x00C28F98u))
-#define globalData_00c28fa0 (*(uint32_t *)(g_mem + 0x00C28FA0u))
-#define globalData_00c28fbc (*(int32_t *)(g_mem + 0x00C28FBCu))
-#define globalData_00c28fc0 (*(uint32_t *)(g_mem + 0x00C28FC0u))
+#define g_trans_primitive (*(int32_t *)(g_mem + 0x00C28F90u))
+#define globalData_00c28f90 g_trans_primitive
+#define g_trans_start_primitive (*(int32_t *)(g_mem + 0x00C28F94u))
+#define globalData_00c28f94 g_trans_start_primitive
+#define g_sprite3_d_type (*(uint32_t *)(g_mem + 0x00C28F98u))
+#define globalData_00c28f98 g_sprite3_d_type
+#define g_terr_mesh_total (*(int32_t *)(g_mem + 0x00C28FBCu))
+#define globalData_00c28fbc g_terr_mesh_total
+#define g_morph_scale (*(uint32_t *)(g_mem + 0x00C28FC0u))
+#define globalData_00c28fc0 g_morph_scale
 #define globalData_00c28fe0 (*(uint8_t *)(g_mem + 0x00C28FE0u))
 #define globalData_00c28fe4 (*(uint8_t *)(g_mem + 0x00C28FE4u))
 #define globalData_00c28fe8 (*(uint8_t *)(g_mem + 0x00C28FE8u))
 #define globalData_00c28ff0 (*(uint8_t *)(g_mem + 0x00C28FF0u))
 #define globalData_00c28ff8 (*(uint8_t *)(g_mem + 0x00C28FF8u))
-#define globalData_00c30060 (*(int32_t *)(g_mem + 0x00C30060u))
-#define globalData_00c30064 (*(uint16_t *)(g_mem + 0x00C30064u))
-#define globalData_00c30080 (*(uint8_t *)(g_mem + 0x00C30080u))
-#define globalData_00c3108c (*(uint8_t *)(g_mem + 0x00C3108Cu))
-#define globalData_00c31090 (*(int32_t *)(g_mem + 0x00C31090u))
+#define g_terrain_textures (*(int32_t *)(g_mem + 0x00C30060u))
+#define globalData_00c30060 g_terrain_textures
+#define g_q_cube_never_set_type (*(uint32_t *)(g_mem + 0x00C30064u))
+#define globalData_00c30064 g_q_cube_never_set_type
+#define globalData_00c30080 (*(uint32_t *)(g_mem + 0x00C30080u))
+#define g_terrain_unused_view_slot (*(uint32_t *)(g_mem + 0x00C3108Cu))
+#define globalData_00c3108c g_terrain_unused_view_slot
+#define g_terrain_unused_cell_total (*(int32_t *)(g_mem + 0x00C31090u))
+#define globalData_00c31090 g_terrain_unused_cell_total
 #define globalData_00c310a0 (*(uint32_t *)(g_mem + 0x00C310A0u))
 #define globalData_00c310a8 (*(uint32_t *)(g_mem + 0x00C310A8u))
-#define globalData_00c311bc (*(int32_t *)(g_mem + 0x00C311BCu))
-#define globalData_00c311c0 (*(uint16_t *)(g_mem + 0x00C311C0u))
+#define g_poly_list_prim (*(int32_t *)(g_mem + 0x00C311BCu))
+#define globalData_00c311bc g_poly_list_prim
+#define g_rain_type (*(uint32_t *)(g_mem + 0x00C311C0u))
+#define globalData_00c311c0 g_rain_type
 #define globalData_00c311d0 (*(uint32_t *)(g_mem + 0x00C311D0u))
 #define globalData_00c311dc (*(uint32_t *)(g_mem + 0x00C311DCu))
 #define globalData_00c321e0 (*(uint32_t *)(g_mem + 0x00C321E0u))
@@ -3272,7 +4334,7 @@ extern uint8_t *g_mem;
 #define globalData_00c32214 (*(uint32_t *)(g_mem + 0x00C32214u))
 #define globalData_00c32218 (*(uint32_t *)(g_mem + 0x00C32218u))
 #define globalData_00c3221c (*(uint32_t *)(g_mem + 0x00C3221Cu))
-#define globalData_00c32220 (*(uint8_t *)(g_mem + 0x00C32220u))
+#define globalData_00c32220 (*(uint32_t *)(g_mem + 0x00C32220u))
 #define globalData_00c32320 (*(uint8_t *)(g_mem + 0x00C32320u))
 #define globalData_00c32424 (*(uint32_t *)(g_mem + 0x00C32424u))
 #define globalData_00c32428 (*(uint32_t *)(g_mem + 0x00C32428u))
@@ -3320,7 +4382,6 @@ extern uint8_t *g_mem;
 #define globalPointer_globalData_0054406c (*(uint32_t *)(g_mem + 0x0054406Cu))
 #define globalPointer_globalData_00544070 ((uint8_t *)igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x00544070u))))
 #define globalPointer_globalData_00546840 (*(uint32_t *)(g_mem + 0x00546840u))
-#define globalPointer_globalData_00546f04 (*(uint32_t *)(g_mem + 0x00546F04u))
 #define globalPointer_globalData_00547a48 (*(uint32_t *)(g_mem + 0x00547A48u))
 #define globalPointer_globalData_00547c50 (*(uint32_t *)(g_mem + 0x00547C50u))
 #define globalPointer_globalData_00547c54 (*(uint32_t *)(g_mem + 0x00547C54u))
@@ -3348,8 +4409,6 @@ extern uint8_t *g_mem;
 #define globalPointer_string_INTROSCREEN_outro_avi_00539408 (*(uint32_t *)(g_mem + 0x00539408u))
 #define globalPointer_string_Innerloop_00541d68 (*(uint32_t *)(g_mem + 0x00541D68u))
 #define globalPointer_string_PATROLPATHCOMMAND_NONE_0053e2a0 (*(uint32_t *)(g_mem + 0x0053E2A0u))
-#define globalPointer_string_Play_animation_parameter_is_pre_0053dfd8 (*(uint32_t *)(g_mem + 0x0053DFD8u))
-#define globalPointer_string_Plays_predefined_animation_d_0053dfdc (*(uint32_t *)(g_mem + 0x0053DFDCu))
 #define globalPointer_string_STATUSSCREEN_action_searchcab_sp_00540b70 (*(uint32_t *)(g_mem + 0x00540B70u))
 #define globalPointer_string_STATUSSCREEN_anya_spr_00540b60 (*(uint32_t *)(g_mem + 0x00540B60u))
 #define globalPointer_string_SetMode_0054f1a0 (*(uint32_t *)(g_mem + 0x0054F1A0u))
@@ -3486,7 +4545,6 @@ extern uint8_t *g_mem;
 #define string_AMMODISPLAYTYPE_NONE_005392c8 (*( char (*)[256] )(g_mem + 0x005392C8u))
 #define string_AMMODISPLAYTYPE_NORMAL_005392b0 (*( char (*)[256] )(g_mem + 0x005392B0u))
 #define string_AMMODISPLAYTYPE_SHELL_00539268 (*( char (*)[256] )(g_mem + 0x00539268u))
-#define string_AMMO_ID_005408ec (*( char (*)[256] )(g_mem + 0x005408ECu))
 #define string_AMMO_ID_M203_00538e0c (*( char (*)[256] )(g_mem + 0x00538E0Cu))
 #define string_AMMO_ID_MEDIPACK_00538e2c (*( char (*)[256] )(g_mem + 0x00538E2Cu))
 #define string_ASSIGN_00547c68 (*( char (*)[256] )(g_mem + 0x00547C68u))
@@ -3933,7 +4991,6 @@ extern uint8_t *g_mem;
 #define string_DeAllocTexture_00547054 (*( char (*)[256] )(g_mem + 0x00547054u))
 #define string_DeathZone_0053f514 (*( char (*)[256] )(g_mem + 0x0053F514u))
 #define string_DebugText_0054d968 (*( char (*)[256] )(g_mem + 0x0054D968u))
-#define string_Default_0054f418 (*( char (*)[256] )(g_mem + 0x0054F418u))
 #define string_DefineAmmoType_005408d0 (*( char (*)[256] )(g_mem + 0x005408D0u))
 #define string_DefineAnimTrigger_0054db84 (*( char (*)[256] )(g_mem + 0x0054DB84u))
 #define string_DefineComputerLimit_0053f550 (*( char (*)[256] )(g_mem + 0x0053F550u))
@@ -4064,7 +5121,6 @@ extern uint8_t *g_mem;
 #define string_Failed_to_lock_framebuffer_005438bc (*( char (*)[256] )(g_mem + 0x005438BCu))
 #define string_Failed_to_obtain_interface_0054e998 (*( char (*)[256] )(g_mem + 0x0054E998u))
 #define string_Failed_to_open_file_s_for_wri_0054775c (*( char (*)[256] )(g_mem + 0x0054775Cu))
-#define string_Failed_to_register_WinProc_callb_00541d70 (*( char (*)[256] )(g_mem + 0x00541D70u))
 #define string_Failed_to_unlock_framebuffer_00543880 (*( char (*)[256] )(g_mem + 0x00543880u))
 #define string_Fall_flat_d_00541c7c (*( char (*)[256] )(g_mem + 0x00541C7Cu))
 #define string_Female_Combat_Stand_0054176c (*( char (*)[256] )(g_mem + 0x0054176Cu))
@@ -4127,7 +5183,6 @@ extern uint8_t *g_mem;
 #define string_GlowTask_0054da54 (*( char (*)[256] )(g_mem + 0x0054DA54u))
 #define string_GraphEnvelope_0054df38 (*( char (*)[256] )(g_mem + 0x0054DF38u))
 #define string_GraphNode_0054ed0c (*( char (*)[256] )(g_mem + 0x0054ED0Cu))
-#define string_GraphStream_collision_in_hash_f_0054e3e8 (*( char (*)[256] )(g_mem + 0x0054E3E8u))
 #define string_Graph_0054df48 (*( char (*)[256] )(g_mem + 0x0054DF48u))
 #define string_Grenade_005406c4 (*( char (*)[256] )(g_mem + 0x005406C4u))
 #define string_Grenade_Explosion_damage_facto_005406cc (*( char (*)[256] )(g_mem + 0x005406CCu))
@@ -4495,7 +5550,6 @@ extern uint8_t *g_mem;
 #define string_Proximitymine_Explosion_radius_00540564 (*( char (*)[256] )(g_mem + 0x00540564u))
 #define string_Proximitymine_Time_before_armi_005405e8 (*( char (*)[256] )(g_mem + 0x005405E8u))
 #define string_PushButton_0054dee8 (*( char (*)[256] )(g_mem + 0x0054DEE8u))
-#define string_QTASK_TYPE_UNDEFINED_0053614c (*( char (*)[256] )(g_mem + 0x0053614Cu))
 #define string_QTaskList_is_full_00547ef4 (*( char (*)[256] )(g_mem + 0x00547EF4u))
 #define string_QTaskNote_0054df58 (*( char (*)[256] )(g_mem + 0x0054DF58u))
 #define string_QTask_00536164 (*( char (*)[256] )(g_mem + 0x00536164u))
@@ -4540,7 +5594,6 @@ extern uint8_t *g_mem;
 #define string_Right_ecco_2f_2f_2f_2f_0053c0c0 (*( char (*)[256] )(g_mem + 0x0053C0C0u))
 #define string_RigidDynCubeObj_00547f6c (*( char (*)[256] )(g_mem + 0x00547F6Cu))
 #define string_RigidDynCubeObj_ParseConfigFile_00547f7c (*( char (*)[256] )(g_mem + 0x00547F7Cu))
-#define string_Rigid_Object_00547f4c (*( char (*)[256] )(g_mem + 0x00547F4Cu))
 #define string_RocketPod_0053bb54 (*( char (*)[256] )(g_mem + 0x0053BB54u))
 #define string_Roof_0053f4bc (*( char (*)[256] )(g_mem + 0x0053F4BCu))
 #define string_RotatingObject_0053c1f4 (*( char (*)[256] )(g_mem + 0x0053C1F4u))
@@ -4655,7 +5708,6 @@ extern uint8_t *g_mem;
 #define string_SplinePathNodeQTask_0054ed54 (*( char (*)[256] )(g_mem + 0x0054ED54u))
 #define string_SplinePathNode_0054ed68 (*( char (*)[256] )(g_mem + 0x0054ED68u))
 #define string_SpotlightDynCubeObj_0054f804 (*( char (*)[256] )(g_mem + 0x0054F804u))
-#define string_Spotlight_0054f83c (*( char (*)[256] )(g_mem + 0x0054F83Cu))
 #define string_Sprite3D_0054f874 (*( char (*)[256] )(g_mem + 0x0054F874u))
 #define string_SpriteParticleSystemDynCubeObj_0054f7e0 (*( char (*)[256] )(g_mem + 0x0054F7E0u))
 #define string_Stack_overflow_00547c00 (*( char (*)[256] )(g_mem + 0x00547C00u))
@@ -4799,8 +5851,6 @@ extern uint8_t *g_mem;
 #define string_Unable_to_allocate_task_type_005361c4 (*( char (*)[256] )(g_mem + 0x005361C4u))
 #define string_Unable_to_create_HumanAIConfig_t_00538428 (*( char (*)[256] )(g_mem + 0x00538428u))
 #define string_Unable_to_open_s_for_reading_0054e410 (*( char (*)[256] )(g_mem + 0x0054E410u))
-#define string_Unable_to_register_AreaActivate_c_0054e6bc (*( char (*)[256] )(g_mem + 0x0054E6BCu))
-#define string_Unable_to_register_NodeCriteria_0054ecdb (*( char (*)[256] )(g_mem + 0x0054ECDBu))
 #define string_Unable_to_remove_WinProc_callbac_00541d98 (*( char (*)[256] )(g_mem + 0x00541D98u))
 #define string_Unable_to_remove_symbol_s_no_00547e48 (*( char (*)[256] )(g_mem + 0x00547E48u))
 #define string_Undefined_GraphNodeDataSize_0054e390 (*( char (*)[256] )(g_mem + 0x0054E390u))
@@ -4850,7 +5900,6 @@ extern uint8_t *g_mem;
 #define string_WEAPON_ID_MEDIPACK_0053ff10 (*( char (*)[256] )(g_mem + 0x0053FF10u))
 #define string_WEAPON_ID_MP5SD_0054050c (*( char (*)[256] )(g_mem + 0x0054050Cu))
 #define string_WEAPON_ID_PROXIMITYMINE_00538df4 (*( char (*)[256] )(g_mem + 0x00538DF4u))
-#define string_WEAPON_ID_SPAS12_00540394 (*( char (*)[256] )(g_mem + 0x00540394u))
 #define string_WORLD_METER_00539664 (*( char (*)[256] )(g_mem + 0x00539664u))
 #define string_Waiting_for_kneel_state_005417e8 (*( char (*)[256] )(g_mem + 0x005417E8u))
 #define string_Waiting_for_liedown_state_00541828 (*( char (*)[256] )(g_mem + 0x00541828u))
@@ -4889,6 +5938,7 @@ extern uint8_t *g_mem;
 #define string_camera_beep_s_0053c618 (*( char (*)[256] )(g_mem + 0x0053C618u))
 #define string_camera_move_0053c628 (*( char (*)[256] )(g_mem + 0x0053C628u))
 #define string_cdaudio_005439e4 (*( char (*)[256] )(g_mem + 0x005439E4u))
+extern char string_char;
 #define string_concrete1_spr_0053c1a4 (*( char (*)[256] )(g_mem + 0x0053C1A4u))
 #define string_concrete2_spr_0053c194 (*( char (*)[256] )(g_mem + 0x0053C194u))
 #define string_d_005383bc (*( char (*)[256] )(g_mem + 0x005383BCu))
@@ -4932,6 +5982,7 @@ extern uint8_t *g_mem;
 #define string_isExists_0054e0cc (*( char (*)[256] )(g_mem + 0x0054E0CCu))
 #define string_johan_0053c918 (*( char (*)[256] )(g_mem + 0x0053C918u))
 #define string_jump_1_00538d6c (*( char (*)[256] )(g_mem + 0x00538D6Cu))
+extern char string_length;
 #define string_liedown_throw_grenade_00541810 (*( char (*)[256] )(g_mem + 0x00541810u))
 #define string_lightmaps_0054f064 (*( char (*)[256] )(g_mem + 0x0054F064u))
 #define string_lightmaps_res_0054f080 (*( char (*)[256] )(g_mem + 0x0054F080u))
@@ -5106,7 +6157,7 @@ extern uint8_t *g_mem;
 #define string_s_zData_0053b668 (*( char (*)[256] )(g_mem + 0x0053B668u))
 #define string_sanims_s_iff_0054834c (*( char (*)[256] )(g_mem + 0x0054834Cu))
 #define string_shadow1_tex_0053f3bc (*( char (*)[256] )(g_mem + 0x0053F3BCu))
-#define string_slidevert_0053b6f0 (*( char (*)[256] )(g_mem + 0x0053B6F0u))
+extern char string_slot;
 #define string_smodels_s_mef_00548310 (*( char (*)[256] )(g_mem + 0x00548310u))
 #define string_smodels_s_res_00548270 (*( char (*)[256] )(g_mem + 0x00548270u))
 #define string_smoke1_spr_0053c13c (*( char (*)[256] )(g_mem + 0x0053C13Cu))
@@ -5115,6 +6166,7 @@ extern uint8_t *g_mem;
 #define string_snipersight_x_spr_005403bc (*( char (*)[256] )(g_mem + 0x005403BCu))
 #define string_snipersight_y_spr_005403a8 (*( char (*)[256] )(g_mem + 0x005403A8u))
 #define string_snow_tex_0053c08c (*( char (*)[256] )(g_mem + 0x0053C08Cu))
+extern char *string_source;
 #define string_spalettes_s_pal_00548338 (*( char (*)[256] )(g_mem + 0x00548338u))
 #define string_ssounds_qsc_00548898 (*( char (*)[256] )(g_mem + 0x00548898u))
 #define string_stab_01_0053f2f0 (*( char (*)[256] )(g_mem + 0x0053F2F0u))
@@ -5123,6 +6175,7 @@ extern uint8_t *g_mem;
 #define string_switch_0053c6ec (*( char (*)[256] )(g_mem + 0x0053C6ECu))
 #define string_tNodePosition_0054e48c (*( char (*)[256] )(g_mem + 0x0054E48Cu))
 #define string_t_n_r_00547928 (*( char (*)[256] )(g_mem + 0x00547928u))
+extern char *string_target;
 #define string_text_00547914 (*( char (*)[256] )(g_mem + 0x00547914u))
 #define string_text_00547970 (*( char (*)[256] )(g_mem + 0x00547970u))
 #define string_train_loop_1_0053bd34 (*( char (*)[256] )(g_mem + 0x0053BD34u))
@@ -5140,7 +6193,6 @@ extern uint8_t *g_mem;
 #define string_weaponpickup_1_0053f410 (*( char (*)[256] )(g_mem + 0x0053F410u))
 #define string_weapons_strings_Binoculars_range_005402d8 (*( char (*)[256] )(g_mem + 0x005402D8u))
 #define string_weapons_strings_s_00540820 (*( char (*)[256] )(g_mem + 0x00540820u))
-#define string_while_00547dd4 (*( char (*)[256] )(g_mem + 0x00547DD4u))
 #define string_wire_drag_d_00538dd4 (*( char (*)[256] )(g_mem + 0x00538DD4u))
 #define string_wire_slide_1_00538dc4 (*( char (*)[256] )(g_mem + 0x00538DC4u))
 #define string_ymbe_afp_00536328 (*( char (*)[256] )(g_mem + 0x00536328u))

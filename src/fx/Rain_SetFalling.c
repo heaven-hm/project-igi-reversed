@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Rain_SetFalling(int32_t result, uint8_t enabled)
 {
   rt_native_method_enter(0x00499F90u, "Rain_SetFalling", 2u, (uint64_t)(uint32_t)(result), (uint64_t)(uint32_t)(enabled));
-  *((uint8_t *)igi_ptr((uintptr_t)((result + 0x56ac)))) = enabled;
+  GuestRain *rain = (GuestRain *)igi_ptr((uintptr_t)(result));
+  rain->isFalling = enabled;
   return;
 }
