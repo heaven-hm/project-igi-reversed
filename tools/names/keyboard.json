@@ -41,7 +41,7 @@
           "name": "guid_data4"
         }
       ],
-      "body_digest": "a032456dc53715e10df89c1496c57d42bc367457664c10544004c08af9817da2"
+      "body_digest": "936d64a1a4dbcd33305a0f5e91f73d04c866807a19d2d37a00e13f828981166c"
     },
     "Keyboard_Update": {
       "address": "00490230",
@@ -59,7 +59,7 @@
           "name": "destination_cursor"
         }
       ],
-      "body_digest": "110646a1701ac9c09c20c9d4007ec5149d2e3cb3a7028a206846cd77c852a7d6"
+      "body_digest": "7f2511f3e5556a407fceece5841d25b86a935bfeb851a7e81fd08e3a0850a041"
     },
     "Keyboard_WinProcCB": {
       "address": "00490120",
@@ -71,7 +71,7 @@
           "name": "scan_code"
         }
       ],
-      "body_digest": "7ccff01f86fa9d507275616992d45499daffc6f1ff3203ec5fa1668a9d3b9699"
+      "body_digest": "d04022522641c455d65f9d4b6b71ef3dc8e1777bfb06ba9c0b88034e2d60c334"
     }
   }
 }

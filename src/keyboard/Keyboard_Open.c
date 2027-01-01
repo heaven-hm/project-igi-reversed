@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "keyboard.h"
+#include "../us_guest_types.h"
 
 void Keyboard_Open(void)
 {
@@ -47,21 +48,23 @@ void Keyboard_Open(void)
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_di)) + 0xc)))(g_keyboard_di,&hInstance,&g_keyboard_dev,0);
+  GuestComObject *directInput = (GuestComObject *)igi_ptr((uintptr_t)g_keyboard_di);
+  result = (**(CodePointer **)(uintptr_t)(int64_t)((directInput->vtable + 0xc)))(g_keyboard_di,&hInstance,&g_keyboard_dev,0);
   if (result != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_create_DirectInput_dev_00542244));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x2c)))(g_keyboard_dev,&globalData_005348c8);
+  GuestComObject *keyboardDevice = (GuestComObject *)igi_ptr((uintptr_t)g_keyboard_dev);
+  result = (**(CodePointer **)(uintptr_t)(int64_t)((keyboardDevice->vtable + 0x2c)))(g_keyboard_dev,&globalData_005348c8);
   if (result != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_set_data_format_for_ke_0054221c));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev));
+  result = keyboardDevice->vtable;
   hWnd = AppContext_GethWnd(6);
   result = (**(CodePointer **)(result + 0x34))(g_keyboard_dev,hWnd);
   if (result != 0) {
@@ -70,7 +73,7 @@ void Keyboard_Open(void)
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x1c)))(g_keyboard_dev);
+  result = (**(CodePointer **)(uintptr_t)(int64_t)((keyboardDevice->vtable + 0x1c)))(g_keyboard_dev);
   if (result == 0) {
     g_keyboard_acquired = 1;
   }

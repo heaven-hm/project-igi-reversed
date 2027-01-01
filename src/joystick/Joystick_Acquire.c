@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "joystick.h"
+#include "../us_guest_types.h"
 int Joystick_Acquire(int intValue)
 {
   rt_native_method_enter(0x00509CC0u, "Joystick_Acquire", 1u, (uint64_t)(uint32_t)(intValue));
@@ -22,7 +23,8 @@ int Joystick_Acquire(int intValue)
     return (int)0;
   }
   uint32_t object = *(uint32_t *)igi_ptr(0x00a7b2e0u + (uint32_t)index * 4u);
-  uint32_t vtable = *(uint32_t *)igi_ptr((uintptr_t)object);
+  GuestComObject *device = (GuestComObject *)igi_ptr((uintptr_t)object);
+  uint32_t vtable = device->vtable;
   GuestCodePointer handler = igi_guest_code_pointer(vtable + 0x1cu);
   uint32_t arguments[1] = { object };
   int32_t result = (int32_t)igi_call_guest(handler, 1u, arguments);
