@@ -55,6 +55,7 @@ typedef struct RtVmSection {
     int hud_health;                  /* [hud] health: health percent */
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
     char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
+    int level;                       /* kind = game: the mission the playable mode boots (0 = none) */
     int width;
     int height;
     int frames;                      /* frames to draw (0 = the viewer default, 30) */
@@ -96,6 +97,9 @@ void rt_vm_set_frames(int frames);
 
 /* --script <path>: override the section's own script image. */
 void rt_vm_set_script(const char *path);
+
+/* --level <n>: override the playable section's mission number. */
+void rt_vm_set_level(int level);
 
 /* The ini file the last successful rt_vm_load_file read ("" when none). */
 const char *rt_vm_ini_path(void);

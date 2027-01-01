@@ -79,6 +79,7 @@ static char g_cli_ini_path[CLI_PATH_MAX];
 static char g_cli_shadow[CLI_PATH_MAX];
 static char g_cli_script[CLI_PATH_MAX];
 static int g_cli_frames;
+static int g_cli_level;
 static int g_cli_logs;
 static int g_cli_game_mode;
 static int g_cli_requested;
@@ -318,6 +319,7 @@ typedef struct RuntimeCliOptions {
     char shadow[CLI_PATH_MAX];
     char script[CLI_PATH_MAX];
     int frames;
+    int level;        /* --level N: the playable section's mission override */
     int game_mode;
     int mode_given;   /* runtime-cli / runtime-game was named explicitly */
 } RuntimeCliOptions;
@@ -709,6 +711,8 @@ int runtime_cli_apply_section(const char *resolved_game_dir)
         rt_vm_set_frames(g_cli_frames);
     if (g_cli_script[0])
         rt_vm_set_script(g_cli_script);
+    if (g_cli_level > 0)
+        rt_vm_set_level(g_cli_level);
     return 0;
 }
 
@@ -820,13 +824,17 @@ static int runtime_cli_list(const char *game_dir, const char *ini_path)
         script_extra[0] = '\0';
         if (section->script[0])
             snprintf(script_extra, sizeof(script_extra), " script=%s", section->script);
-        printf("  %-12s kind=%-8s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d%s %s%s\n",
+        char level_extra[32];
+        level_extra[0] = '\0';
+        if (section->level > 0)
+            snprintf(level_extra, sizeof(level_extra), " level=%d", section->level);
+        printf("  %-12s kind=%-8s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d%s%s %s%s\n",
                section->name,
                section->kind[0] ? section->kind : "-",
                section->asset[0] ? section->asset : "-",
                section->capture[0] ? section->capture : "-",
                section->width, section->height, section->frames, section->seconds,
-               script_extra, state, strcmp(active, section->name) == 0 ? " (default)" : "");
+               script_extra, level_extra, state, strcmp(active, section->name) == 0 ? " (default)" : "");
     }
     return 0;
 }
@@ -1146,6 +1154,11 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
         child_args[child_count++] = "--script";
         child_args[child_count++] = options->script;
     }
+    if (options->level > 0) {
+        snprintf(frames_text, sizeof(frames_text), "%d", options->level);
+        child_args[child_count++] = "--level";
+        child_args[child_count++] = frames_text;
+    }
     child_args[child_count++] = "--logs";
     child_args[child_count] = NULL;
 
@@ -1276,6 +1289,15 @@ static void runtime_cli_usage(FILE *stream)
         "Viewer (single process, foreground):\n"
         "  igi1 <game path> --viewer <name> [--capture out.png] [--frames N] [--logs]\n"
         "\n"
+        "Section kinds (the runtime picks the view from the section's kind):\n"
+        "  model   3D view of the model, free camera, no HUD\n"
+        "  hud     the game's health bar and weapon/ammo, no 3D view\n"
+        "  human   the player model, shown as a model view\n"
+        "  sound   play the sound, nothing drawn\n"
+        "  status  the status message\n"
+        "  script  run the section's script, then show its asset\n"
+        "  game    the playable game: level, input, the game's own 30 fps loop\n"
+        "\n"
         "Options:\n"
         "  --frames N        frame budget; the runtime exits on its own after N frames\n"
         "  --capture FILE    save the last presented frame (PNG; .png is implied)\n"
@@ -1283,8 +1305,9 @@ static void runtime_cli_usage(FILE *stream)
         "  --game-dir DIR    game folder (default: IGI_PATH / IGI_DIR)\n"
         "  --ini FILE        the igi1vm.ini to read the runtime sections from\n"
         "  --shadow DIR      script shadow directory: an edited copy of a game file\n"
-        "  --script FILE     compiled script the viewer runs before its frame loop\n"
         "                    at the same relative path wins over the install's copy\n"
+        "  --script FILE     compiled script the viewer runs before its frame loop\n"
+        "  --level N         kind = game: the mission to play (overrides the section's level)\n"
         "  --runtime-cli     run the runtime in its own window (default)\n"
         "  --runtime-game    run it in the game's windowed mode\n"
         "\n"
@@ -1464,6 +1487,8 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
             cli_copy(options.shadow, sizeof(options.shadow), value);
         } else if (cli_take_value(argv, argc, &index, "--script", &value)) {
             cli_copy(options.script, sizeof(options.script), value);
+        } else if (cli_take_value(argv, argc, &index, "--level", &value)) {
+            options.level = atoi(value);
         } else if (cli_take_value(argv, argc, &index, "--mode", &value)) {
             options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
             options.mode_given = 1;
@@ -1591,6 +1616,12 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
         }
         if (cli_take_value(argv, argc, &index, "--script", &value)) {
             cli_copy(g_cli_script, sizeof(g_cli_script), value);
+            continue;
+        }
+        if (cli_take_value(argv, argc, &index, "--level", &value)) {
+            g_cli_level = atoi(value);
+            if (g_cli_level < 0)
+                g_cli_level = 0;
             continue;
         }
         if (cli_take_value(argv, argc, &index, "--mode", &value)) {
