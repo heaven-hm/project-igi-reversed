@@ -6,9 +6,10 @@
  * creates the Direct3D device), then a frame loop draws whatever the `[viewer]`
  * section asks for and presents it. No intro, no menu, no level.
  *
- * CLI:  igi1 <gamedir> --viewer [--capture out.png] [--frames N] [--model NAME]
- *       igi1 <gamedir> --runtime <section>
- * Config: [viewer] section of igi-mods.ini / igi1vm.ini (or --ini <path>).
+ * CLI:  igi1 <gamedir> --viewer <name> [--capture out.png] [--frames N] [--logs]
+ *       igi1vm start runtime-cli <name> [--frames N] [--logs]
+ * Config: the [<name>] block of igi1vm.ini (runtime/include/runtime_vm.h), read
+ * through runtime/src/runtime_cli.c.
  */
 #ifndef IGI_VIEWER_H
 #define IGI_VIEWER_H
@@ -23,22 +24,17 @@ typedef struct ViewerConfig {
     const char *ini_path;   /* the ini the section was read from ("" when none) */
     const char *section;    /* the ini section used ("viewer" by default) */
     int frames;             /* --frames <n>; 0 = viewer default */
+    int width;              /* the section's display width (0 = the game's own) */
+    int height;             /* the section's display height */
 } ViewerConfig;
 
 /* Set when the run asked for the viewer (`--viewer` / `--runtime <section>`). */
 int viewer_requested(void);
 
-/* The resolved configuration (valid once viewer_requested() is true; the ini
- * section is applied when the run starts, see viewer_load_config). */
+/* The resolved configuration (valid once viewer_requested() is true): the
+ * igi1vm.ini section resolved by runtime_cli_apply_section plus the CLI's
+ * --frames and --capture. */
 const ViewerConfig *viewer_config(void);
-
-/* Parse the viewer CLI options. Returns 1 when argv[*index] was a viewer
- * option (the index is advanced past its value, if any). */
-int viewer_cli_option(char **argv, int *index, int argc);
-
-/* Apply the ini `[section]` (and the CLI overrides) to the configuration.
- * `game_dir` is where the ini file is looked for. */
-void viewer_load_config(const char *game_dir);
 
 /* The Game Runtime entry point, installed as the recompiled `Game_Start`
  * (0x00401000) entry hook. Returns 1 when the viewer handled the call (the

@@ -13,6 +13,17 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **Game Runtime CLI (`igi1vm`)**: `igi1vm start runtime-cli <name> [--frames N] [--logs]
+  [--capture out.png]` starts the Game Runtime as a detached process recorded under
+  `$TMPDIR/igi1vm-runtime/<name>.json`; `ps`, `pause`, `resume`, `stop`, `restart` act on that
+  instance from another shell (SIGSTOP/SIGCONT/SIGTERM on POSIX), `--logs` follows the runtime log
+  on stdout, and `runtime list` / `--list-viewer` prints the `igi1vm.ini` sections with their
+  asset and state. A run names its section (`start runtime-cli <name>`, `--viewer <name>`) or
+  falls back to the `[runtime] active` key; without either the loader reports `no runtime named`.
+  `--frames N` bounds the loop so the run exits by itself; `--capture` writes
+  PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
+  and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
+  viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
 - **Game Runtime viewer bring-up (`--viewer`)**: a viewer run boots the game but replaces
   `Game_Start` (0x00401000) so the flow screen never starts — `Flow_New`/`Flow_SetRequest`
   are not reached, so there is no intro, menu or level. The bring-up runs the engine's own
