@@ -18,7 +18,9 @@ claims are not made here — see the release notes and the ledgers named below.
   `$TMPDIR/igi1vm-runtime/<name>.json`; `ps`, `pause`, `resume`, `stop`, `restart` act on that
   instance from another shell (SIGSTOP/SIGCONT/SIGTERM on POSIX), `--logs` follows the runtime log
   on stdout, and `runtime list` / `--list-viewer` prints the `igi1vm.ini` sections with their
-  asset and state. `--frames N` bounds the loop so the run exits by itself; `--capture` writes
+  asset and state. A run names its section (`start runtime-cli <name>`, `--viewer <name>`) or
+  falls back to the `[runtime] active` key; without either the loader reports `no runtime named`.
+  `--frames N` bounds the loop so the run exits by itself; `--capture` writes
   PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
   and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
   viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
