@@ -121,7 +121,7 @@ def test_a_viewer_script_that_boots_a_level_is_still_refused() -> None:
         assert f'"{command}"' in source, f"the viewer script guard no longer refuses {command}"
     run_body = _function_body(source, "int viewer_script_run(")
     refused_check = run_body.index("script_refused_command(host")
-    script_run = run_body.index("guest_call(c, VIEWER_SCRIPT_RUN")
+    script_run = run_body.index('"Script_Run"')
     assert refused_check < script_run, (
         "the viewer runs the section's script before checking it for level-boot commands"
     )
