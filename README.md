@@ -402,6 +402,7 @@ build/igi1vm runtime list                                 # what the ini offers 
 | `--logs` (`--logs--info`, `--info`) | Follow the runtime log on stdout until it exits |
 | `--capture <file>` | Save the last presented frame (PNG unless the path ends in `.bmp`) |
 | `--ini <path>`, `--game-dir <dir>` | The ini / game folder to use |
+| `--shadow <dir>` | Script shadow directory: an edited copy of a game file at the same relative path wins over the install's |
 | `ps` | List instances: mode, state (running / paused / stopped / exited), pid |
 | `pause`, `resume`, `stop`, `restart` | Act on a running instance: `pause runtime-cli human` (SIGSTOP/SIGCONT on POSIX) |
 | `runtime list`, `--list-viewer` | List the `igi1vm.ini` sections with their asset and state |
@@ -439,6 +440,38 @@ seconds = 0
 `Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
 calls `Core_Init`/`Engine_Init` afterwards, so the game's own
 `Display can only be opened once!` guard cannot fire.
+
+### Script shadow directory: an edited file wins
+
+A runtime can read a shadow directory that mirrors the game folder. When the
+game asks for a file — a script image (`MISSION.QVM`, `config.qvm`), a model
+container, any game resource — the copy at the same relative path in the shadow
+directory is read instead of the install's copy:
+
+```sh
+mkdir -p ~/IGI-edits/MISSIONS/location0/LEVEL3
+cp ~/Downloads/IGI/MISSIONS/location0/LEVEL3/MISSION.QVM ~/IGI-edits/MISSIONS/location0/LEVEL3/
+# edit ~/IGI-edits/MISSIONS/location0/LEVEL3/MISSION.QVM (e.g. decompile, edit, recompile)
+build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --logs
+build/igi1 /path/to/IGI --viewer mapcomputer --shadow ~/IGI-edits --frames 2 --capture out.bmp
+```
+
+- The option is `--shadow <dir>`; in `igi1vm.ini` a section can carry
+  `shadow = <dir>` (relative paths there resolve against the game folder), and
+  `[runtime] shadow = <dir>` is the default for every section. The environment
+  variable `IGI_SCRIPT_SHADOW` (alias `IGI_SHADOW`) is the fallback. `--shadow`
+  wins over the ini.
+- Every read is looked up case-insensitively per path segment, so a Windows-cased
+  game path matches an edited copy on a case-sensitive file system.
+- Writes go under the shadow directory too (parent folders created on demand,
+  an update copies the install's file in first), and deletes only touch the
+  shadow copy — a shadowed run never modifies the game folder.
+- Each shadowed read is logged: `shadow: C:\IGI\MISSIONS\...\mission.qvm -> /path/to/shadow/MISSIONS/.../mission.qvm`.
+- Directory scans (`FindFirstFileA`) list the shadow directory's entries first,
+  so a shadowed file's size and modification time are the edited copy's (the
+  game's own script timestamp check then sees the edit).
+- The shadow directory must exist; a path that does not is a configuration error
+  at start-up.
 
 ### Drawing a model: the model asset fields
 
