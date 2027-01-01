@@ -42,6 +42,11 @@ SCENE_INI_KEYS = (
     "light_dir",
     "light_color",
     "light",
+    "input",
+    "move_speed",
+    "turn_speed",
+    "fast_scale",
+    "zoom_step",
 )
 
 
