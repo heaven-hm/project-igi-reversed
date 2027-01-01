@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Game_SetDisplayMode(void)
 {
   char charValue1;
   int32_t active;
+  GuestPlayerProfile *profile;
   char * charPtr3;
   char * charPtr4;
   int32_t intValue5;
@@ -34,6 +36,7 @@ void Game_SetDisplayMode(void)
   char localVar_80 [128];
 
   active = Profile_GetActive();
+  profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)active);
   uintPtr8 = localVar_11c;
   for (intValue5 = 0x47; intValue5 != 0; intValue5 = intValue5 + -1) {
     *uintPtr8 = 0;
@@ -41,13 +44,13 @@ void Game_SetDisplayMode(void)
   }
   renderMode = Direct3D_GetRenderMode();
   localVar_106 = 1;
-  localVar_11c[1] = *(uint32_t *)(active + 0xc);
-  localVar_11c[2] = *(uint32_t *)(active + 0x10);
+  localVar_11c[1] = (uint32_t)profile->width;
+  localVar_11c[2] = (uint32_t)profile->height;
   localVar_108 = 1;
-  localVar_11c[4] = *(uint32_t *)(active + 0x14);
+  localVar_11c[4] = (uint32_t)profile->depth;
   localVar_11c[3] = 1;
   renderMode = Direct3D_GetRenderMode();
-  charPtr3 = (char *)(active + 0x11f);
+  charPtr3 = profile->deviceDesc;
   localVar_106 = 1;
   if (charPtr3 == (char *)0x0) {
     charPtr3 = &globalData_00567c74;
@@ -69,7 +72,7 @@ void Game_SetDisplayMode(void)
     charPtr3 = charPtr3 + 4;
     charPtr9 = charPtr9 + 4;
   }
-  charPtr4 = (char *)(active + 0x1f);
+  charPtr4 = profile->device;
   for (uintValue6 = uintValue6 & 3; uintValue6 != 0; uintValue6 = uintValue6 - 1) {
     *charPtr9 = *charPtr3;
     charPtr3 = charPtr3 + 1;

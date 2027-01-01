@@ -14,47 +14,39 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Game_ResetState(void)
 {
-  int32_t intValue1;
   int32_t byId;
+  uint32_t player_ref;
   uint32_t uintValue3;
   long double musicVolume;
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)g_game);
 
-  Random_Init((Random *)(uintptr_t)(g_game + 0x2c));
-  Random_Init((Random *)(uintptr_t)(g_game + 0x38));
-  Random_Seed((Random *)(uintptr_t)(g_game + 0x2c), (unsigned int)(0x19111911));
-  Random_Seed((Random *)(uintptr_t)(g_game + 0x38), (unsigned int)(0x19111911));
-  *(uint8_t *)(g_game + 0xe0) = 0;
-  *(uint8_t *)(g_game + 0xe1) = 0;
-  byId = 0xc0;
-  do {
-    intValue1 = byId + 4;
-    *(uint32_t *)(byId + g_game) = 0;
-    byId = intValue1;
-  } while (intValue1 < 0xd0);
-  byId = 0xd0;
-  do {
-    intValue1 = byId + 4;
-    *(uint32_t *)(byId + g_game) = 0;
-    byId = intValue1;
-  } while (intValue1 < 0xe0);
+  Random_Init((Random *)&game->random1);
+  Random_Init((Random *)&game->random2);
+  Random_Seed((Random *)&game->random1, (unsigned int)(0x19111911));
+  Random_Seed((Random *)&game->random2, (unsigned int)(0x19111911));
+  game->paused = 0;
+  game->healthMode = 0;
+  for (int32_t index = 0; index < 4; index++) {
+    game->players[index] = 0;
+    game->unkD0[index] = 0;
+  }
   byId = Task_FindById((int)(0));
-  if (*(int32_t *)(g_game + 0xc0) != 0) {
-    TaskRef_Remove((Task **)(uintptr_t)(*(int32_t *)(g_game + 0xc0)));
-    *(uint32_t *)(g_game + 0xc0) = 0;
+  if (game->players[0] != 0) {
+    TaskRef_Remove((Task **)igi_ptr((uintptr_t)game->players[0]));
+    game->players[0] = 0;
   }
   if (byId != 0) {
-    uintValue3 = TaskRef_Add((Task *)(uintptr_t)(byId));
-    *(uint32_t *)(g_game + 0xc0) = uintValue3;
+    game->players[0] = TaskRef_Add((Task *)(uintptr_t)byId);
   }
-  uintValue3 = **(uint32_t **)(g_game + 0x54);
-  *(uint32_t *)(g_game + 0x58) = 0;
-  uintValue3 = HumanCamera_New((void *)(uintptr_t)(uintValue3), (void *)(uintptr_t)(g_game + 0x60));
-  *(uint32_t *)(g_game + 0x5c) = uintValue3;
+  player_ref = *(uint32_t *)igi_ptr((uintptr_t)game->ref54);
+  game->unk58 = 0;
+  game->camera = HumanCamera_New((void *)(uintptr_t)player_ref, (void *)&game->unk60);
   if (byId != 0) {
-    HumanCamera_SetHuman((HumanCamera *)(uintptr_t)(*(uint32_t *)(g_game + 0x5c)), (Task *)(uintptr_t)(byId));
+    HumanCamera_SetHuman((HumanCamera *)igi_ptr((uintptr_t)game->camera), (Task *)(uintptr_t)byId);
   }
   musicVolume = (long double)Profile_GetMusicVolume();
   musicVolume = (long double)Profile_GetMusicVolume();

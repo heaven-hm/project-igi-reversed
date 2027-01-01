@@ -14,27 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Game_ClearPlayers(void)
 {
-  int32_t get;
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)g_game);
+  GuestStatusScreen *status = (GuestStatusScreen *)igi_ptr((uintptr_t)StatusScreen_Get());
 
-  get = StatusScreen_Get();
-  if (get != 0) {
-    get = StatusScreen_Get();
-    StatusMessageScreen_Clear(*(uint32_t *)(uintptr_t)(int64_t)((get + 0x4e4)));
+  if (status != (GuestStatusScreen *)0) {
+    StatusMessageScreen_Clear(status->messages);
   }
-  if (**(int32_t **)(g_game + 0x54) != 0) {
-    Task_DeleteChildren((Task *)(uintptr_t)(**(int32_t **)(g_game + 0x54)));
+  if (*(uint32_t *)igi_ptr((uintptr_t)game->ref54) != 0) {
+    Task_DeleteChildren((Task *)(uintptr_t)(*(uint32_t *)igi_ptr((uintptr_t)game->ref54)));
   }
-  get = 0xc0;
-  do {
-    if (*(int32_t *)(get + g_game) != 0) {
-      TaskRef_Remove((Task **)(uintptr_t)(*(int32_t *)(get + g_game)));
-      *(uint32_t *)(get + g_game) = 0;
+  for (int32_t index = 0; index < 4; index++) {
+    if (game->players[index] != 0) {
+      TaskRef_Remove((Task **)igi_ptr((uintptr_t)game->players[index]));
+      game->players[index] = 0;
     }
-    get = get + 4;
-  } while (get < 0xd0);
+  }
   return;
 
 }

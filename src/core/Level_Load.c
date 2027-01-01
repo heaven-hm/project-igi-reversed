@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Level_Load(const char * text, int intValue)
 {
   uint32_t path = (uint32_t)igi_guest_addr((const void *)(text));
   int32_t fps = (int32_t)(intValue);
+  GuestLevel *level = (GuestLevel *)igi_ptr((uintptr_t)g_level);
   int32_t intValue1;
   uint32_t changedEvent;
   uint32_t inECX;
@@ -43,10 +45,10 @@ void Level_Load(const char * text, int intValue)
     stackUint_4 = ((uint32_t)(((uint64_t)(1) << 24) | ((uint64_t)((uint32_t)stackUint_4) & 0xFFFFFFULL)));
     changedEvent = Param_GetChangedEvent((int32_t)&stackUint_4 + 3);
     Task_Broadcast((Task *)(uintptr_t)((Task *)(g_level)), (uint8_t)((uint8_t)(changedEvent)), (void *)(uintptr_t)((void *)0));
-    *(uint32_t *)(g_level + 0x24) = 0;
-    *(uint32_t *)(g_level + 0x28) = 0;
-    *(int32_t *)(g_level + 0x2c) = fps;
-    *(int32_t *)(g_level + 0x30) = (int32_t)(1000 / (int64_t)fps);
+    level->time = 0;
+    level->tick = 0;
+    level->fps = fps;
+    level->msPerTick = (int32_t)(1000 / (int64_t)fps);
     return;
   }
   Error_Show((const char *)(uintptr_t)(string_Level_Load_Couldn_t_load_scri_0054e068), path);

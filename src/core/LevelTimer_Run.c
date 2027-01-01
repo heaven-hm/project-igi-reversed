@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void LevelTimer_Run(LevelTimer * levelTimer)
 {
   int32_t timeValue = (int32_t)igi_guest_addr((const void *)(levelTimer));
+  GuestLevelTimer *timer = (GuestLevelTimer *)igi_ptr((uintptr_t)timeValue);
   int32_t * ptrVal1;
   char expr;
   uint32_t uintValue3;
@@ -25,7 +27,7 @@ void LevelTimer_Run(LevelTimer * levelTimer)
   long double floatValue5;
   uint8_t stackUint_8;
 
-  uintPtr4 = *(uint32_t **)(timeValue + 8);
+  uintPtr4 = (uint32_t *)igi_ptr((uintptr_t)timer->task.head);
   if ((*uintPtr4 != 0) && (uintPtr4 != (uint32_t *)0x0)) {
     do {
       ptrVal1 = (int32_t *)*uintPtr4;
@@ -44,19 +46,19 @@ void LevelTimer_Run(LevelTimer * levelTimer)
       g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr4 != (uint32_t *)0x0);
   }
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(timeValue + 0x6c));
+  expr = VarString_HasExpr((VarString *)(uintptr_t)igi_guest_addr(timer->timeVarString));
   if (expr != '\0') {
-    floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(timeValue + 0x6c), (Task *)(uintptr_t)(timeValue));
+    floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)igi_guest_addr(timer->timeVarString), (Task *)(uintptr_t)(timeValue));
     stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue5);
-    *(uint8_t *)(timeValue + 0x60) = stackUint_8;
+    timer->running = stackUint_8;
   }
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(timeValue + 0xbc));
+  expr = VarString_HasExpr((VarString *)(uintptr_t)igi_guest_addr(timer->limitVarString));
   if ((expr != '\0') &&
-     (floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(timeValue + 0xbc), (Task *)(uintptr_t)(timeValue)), floatValue5 != (long double)0.0)) {
-    *(uint32_t *)(timeValue + 100) = 0;
+     (floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)igi_guest_addr(timer->limitVarString), (Task *)(uintptr_t)(timeValue)), floatValue5 != (long double)0.0)) {
+    timer->ticks = 0;
   }
-  if (*(char *)(timeValue + 0x60) != '\0') {
-    *(int32_t *)(timeValue + 100) = *(int32_t *)(timeValue + 100) + 1;
+  if (timer->running != 0) {
+    timer->ticks = timer->ticks + 1;
   }
   return;
 

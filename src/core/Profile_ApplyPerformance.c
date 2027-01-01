@@ -14,23 +14,23 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Profile_ApplyPerformance(void)
 {
   uint32_t uintValue1;
-  int32_t active;
   uint32_t uintValue3;
   uint32_t localVar_4;
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
 
-  active = Profile_GetActive();
-  uintValue1 = *(uint32_t *)(active + 0x18);
+  uintValue1 = (uint32_t)profile->perfFlags;
   if ((uintValue1 & 1) == 0) {
     localVar_4 = uintValue1 & 2;
   }
   else {
     localVar_4 = 1;
   }
-  active = Texture_GetSetLODId();
+  int32_t active = Texture_GetSetLODId();
   (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[active]))(&localVar_4);
   AppContext_SetTerrainLightmapsUsed((char)(~uintValue1 >> 2 & 1));
   AppContext_SetLightmapsUsed((char)(~uintValue1 >> 3 & 1));
