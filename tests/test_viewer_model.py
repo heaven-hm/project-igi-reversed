@@ -24,6 +24,7 @@ import pytest
 pytestmark = pytest.mark.retail
 
 MODEL_NAME = "mapcomputer"
+LIGHTMAPPED_MODEL = "switch"
 MODEL_DIR = "LOCAL:MISSIONS/location0/COMMON/"
 MODEL_FILE = "location0"
 
@@ -138,19 +139,23 @@ def test_viewer_capture_size_does_not_resize_the_display(tmp_path: Path) -> None
     assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"
 
 
-def test_viewer_lightmapped_model_loads_and_draws_without_a_fault(tmp_path: Path) -> None:
-    """A type-3 (lightmapped) mesh model draws through the game's own fallback.
+def test_viewer_draws_lightmapped_model(tmp_path: Path) -> None:
+    """A type-3 (lightmapped) mesh draws a visible surface in the capture.
 
-    `switch` has a type-3 mesh and no lightmap set (`obj+0xdc == 0`); the game
-    draws it with its no-lightmap path (`Direct3DRender_UploadLightmapMesh`
-    returns because the mesh batch is already flushed). The run must not fault.
+    `switch` has a type-3 mesh and no lightmap set (`obj+0xdc == 0`), so the
+    game draws it through its no-lightmap path (`Direct3DRender_UploadLightmapMesh`
+    returns because the mesh batch is already flushed). Its bounding radius is
+    large (about 1212), so the viewer's auto-framed camera is what makes the
+    mesh visible: the run must not fault and the frame must carry a shaded
+    surface, not only the flat clear colour.
     """
-    proc, capture = _run_viewer(tmp_path, 3, model="switch")
+    proc, capture = _run_viewer(tmp_path, 3, model=LIGHTMAPPED_MODEL)
     output = proc.stdout + proc.stderr
     assert proc.returncode == 0, output[-4000:]
-    assert "viewer: model 'switch' loaded" in output
+    assert f"viewer: model '{LIGHTMAPPED_MODEL}' loaded" in output
     assert "viewer: done (3 frames)" in output
     assert "CRASH sig=" not in output
     assert "fault_signal" not in output
     assert capture.is_file(), output[-4000:]
     assert capture.stat().st_size > 54
+    assert _bmp_distinct_colours(capture) > 16, "the type-3 model drew no visible surface"
