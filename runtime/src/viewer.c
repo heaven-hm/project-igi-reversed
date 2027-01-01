@@ -6,10 +6,13 @@
  * `Flow_SetRequest`), which is what begins the intro, the menus and the level.
  *
  * A viewer run replaces `Game_Start` (0x00401000) with `rt_viewer_game_start`:
- * it runs `Modules_Open` and `Game_SetDisplayMode` (the display mode creates the
- * Direct3D device and the renderer), then runs a frame loop that draws what the
- * `[viewer]` section asks for and presents it. `Flow_New`/`Flow_SetRequest` are
- * never reached, so no flow screen starts and no level loads.
+ * it runs `Game_Start`'s own preamble (`AppContext_SetName` and
+ * `AppContext_SetQvmOnly`), then `Modules_Open`, the config load
+ * (`Config_Read`, the first call `Flow_CreateHandler` makes) and
+ * `Game_SetDisplayMode` (the display mode creates the Direct3D device and the
+ * renderer), then runs a frame loop that draws what the `[viewer]` section asks
+ * for and presents it. `Flow_New`/`Flow_SetRequest` are never reached, so no
+ * flow screen starts and no level loads.
  *
  * `Modules_Open` is the one owner of `Display_Open` (through
  * AllTaskTypes_Open -> TaskTypes_Open -> Engine_Init -> ... -> Core_Init):
@@ -48,6 +51,16 @@
 #define ADDR_DISPLAY_SWAP_BUFFERS 0x00491CC0u
 #define ADDR_APP_MAIN_WINMAIN 0x0048F530u
 
+/* Game_Start's own preamble and Flow_CreateHandler's config load: the viewer
+ * takes Game_Start's place, so it calls the same natives with the same
+ * arguments the game pushes (the app name string at 0x00536144 and the
+ * "LOCAL:config.qsc" string at 0x005362F4). */
+#define ADDR_APP_CONTEXT_SET_NAME 0x0048F100u
+#define ADDR_APP_CONTEXT_SET_QVM_ONLY 0x0048F330u
+#define ADDR_CONFIG_READ 0x00405850u
+#define ADDR_APP_NAME 0x00536144u        /* "IGI", the string Game_Start passes */
+#define ADDR_GAME_CONFIG_PATH 0x005362F4u /* "LOCAL:config.qsc" */
+
 /* Default frame budget: 30 frames so a status message (shown from its second
  * frame) and the model are on screen when the last frame is captured. */
 #define VIEWER_DEFAULT_FRAMES 30
@@ -56,20 +69,12 @@ static ViewerConfig g_viewer;
 static char g_viewer_model[RT_VM_ASSET_MAX];
 static char g_viewer_sound[RT_VM_ASSET_MAX];
 static char g_viewer_message[RT_VM_ASSET_MAX];
+static char g_viewer_hud_weapon[RT_VM_ASSET_MAX];
 static char g_viewer_script[RT_VM_CAPTURE_MAX];
 
 /* shim/src/render_gl.c: save the next presented frame as a width x height image
  * (0 keeps the game's render size). */
 void render_request_capture(const char *path, int width, int height);
-
-/* Writes a NUL-terminated string into guest memory (a profile field). */
-static void viewer_write_text(uint32_t address, const char *text)
-{
-    uint32_t index = 0;
-    for (; text[index] != '\0'; index++)
-        WR8(address + index, (uint32_t)(uint8_t)text[index]);
-    WR8(address + index, 0u);
-}
 
 static void viewer_print(const char *fmt, ...)
 {
@@ -92,6 +97,11 @@ int viewer_requested(void)
 const ViewerConfig *viewer_config(void)
 {
     const RtVmSection *section = rt_vm_section();
+    g_viewer.hud = 0;
+    g_viewer.hud_weapon = "";
+    g_viewer.hud_ammo = 0;
+    g_viewer.hud_mag = 0;
+    g_viewer.hud_health = 0;
     g_viewer.model = "";
     g_viewer.model_dir = "";
     g_viewer.model_file = "";
@@ -106,7 +116,14 @@ const ViewerConfig *viewer_config(void)
     g_viewer.height = 0;
     if (section) {
         g_viewer.section = section->name;
-        if (strcmp(section->kind, "sound") == 0) {
+        if (strcmp(section->kind, "hud") == 0) {
+            g_viewer.hud = 1;
+            snprintf(g_viewer_hud_weapon, sizeof(g_viewer_hud_weapon), "%s", section->hud_weapon);
+            g_viewer.hud_weapon = g_viewer_hud_weapon;
+            g_viewer.hud_ammo = section->hud_ammo;
+            g_viewer.hud_mag = section->hud_mag;
+            g_viewer.hud_health = section->hud_health;
+        } else if (strcmp(section->kind, "sound") == 0) {
             snprintf(g_viewer_sound, sizeof(g_viewer_sound), "%s", section->asset);
             g_viewer.sound = g_viewer_sound;
         } else if (strcmp(section->kind, "status") == 0 || strcmp(section->kind, "message") == 0) {
@@ -157,6 +174,14 @@ __attribute__((weak)) void viewer_features_frame(void)
 {
 }
 
+__attribute__((weak)) void viewer_hud_start(void)
+{
+}
+
+__attribute__((weak)) void viewer_hud_frame(void)
+{
+}
+
 /* ---- Game Runtime bring-up ---------------------------------------------- */
 
 int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_t *ret)
@@ -172,28 +197,28 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
                  config->model ? config->model : "", config->sound ? config->sound : "",
                  config->message ? config->message : "", config->frames);
 
+    /* Game_Start's own preamble, before Modules_Open: the application name the
+     * window carries and the qvm-only script load flag. */
+    uint32_t app_name = ADDR_APP_NAME;
+    guest_call(c, ADDR_APP_CONTEXT_SET_NAME, 1, &app_name);
+    uint32_t qvm_only = 1u;
+    guest_call(c, ADDR_APP_CONTEXT_SET_QVM_ONLY, 1, &qvm_only);
+
     /* The engine and renderer bring-up: Modules_Open opens the display exactly
      * once (Core_Init -> Display_Open) and initialises Direct3D and the render
      * modules. This is the only Display_Open of the run. */
     viewer_print("viewer: Modules_Open (window + display + renderer)");
     guest_call(c, ADDR_MODULES_OPEN, 0, NULL);
-    /* The display mode is where the Direct3D device and its texture formats are
-     * created.  Game_SetDisplayMode takes the resolution and the DirectDraw
-     * driver name from the active profile, which the menu flow normally loads
-     * from disk; with no flow, 640x480x16 and the all-zero DirectDraw driver
-     * GUID stand in for it.  Retail's Display_EnumDriverCB accepts only a driver
-     * whose description is exactly that GUID string, so the shim enumerates the
-     * single driver under that description. */
-    uint32_t profile = guest_call(c, ADDR_PROFILE_ACTIVE, 0, NULL);
-    WR32(profile + 0x0Cu, 640u);
-    WR32(profile + 0x10u, 480u);
-    WR32(profile + 0x14u, 16u);
-    viewer_write_text(profile + 0x1Fu, "{00000000-0000-0000-0000-000000000000}");
-    viewer_write_text(profile + 0x11Fu, "{00000000-0000-0000-0000-000000000000}");
+    /* The active profile's resolution, render device and language: the game's
+     * own config loader, the first call Flow_CreateHandler makes, reads them
+     * from the game folder's config.qvm and applies the language alias. */
+    uint32_t config_path = ADDR_GAME_CONFIG_PATH;
+    guest_call(c, ADDR_CONFIG_READ, 1, &config_path);
     viewer_print("viewer: Game_SetDisplayMode (Direct3D device)");
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
     viewer_print("viewer: display mode set w %u h %u", RD32(ADDR_DISPLAY_MODE + 0x04u),
                  RD32(ADDR_DISPLAY_MODE + 0x08u));
+
     /* The section's width/height are the capture size, not the render size: the
      * game keeps its own display mode. Resizing the window to the section size
      * doubled the window again (the window is opened at twice the game mode
@@ -220,10 +245,14 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         viewer_print("viewer: model '%s' %s", config->model, loaded ? "loaded" : "not loaded");
     }
     viewer_features_start();
+    if (config->hud)
+        viewer_hud_start();
 
     int frames = config->frames > 0 ? config->frames : VIEWER_DEFAULT_FRAMES;
     for (int frame = 0; frame < frames; frame++) {
         guest_call(c, ADDR_DISPLAY_CLEAR, 0, NULL);
+        if (config->hud)
+            viewer_hud_frame();
         viewer_model_frame();
         viewer_features_frame();
         if (frame == frames - 1 && config->capture && config->capture[0])
