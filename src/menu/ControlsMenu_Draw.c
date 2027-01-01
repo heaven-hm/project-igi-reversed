@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ControlsMenu_Draw(ControlsMenu * controlsMenu)
 {
@@ -22,8 +23,10 @@ void ControlsMenu_Draw(ControlsMenu * controlsMenu)
   uint16_t type;
   int32_t fade;
 
+  GuestMenuWindow *menu_window = (GuestMenuWindow *)igi_ptr((uintptr_t)(int32_t)cameraMode);
+
   intValue1 = (int32_t)cameraMode;
-  fade = MenuManager_GetFade((MenuManager *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)cameraMode + 0x44))));
+  fade = MenuManager_GetFade((MenuManager *)igi_ptr((uintptr_t)menu_window->menu));
   cameraMode = (float)(fade + -8) * 0.125;
   if (cameraMode <= 0.0) {
     cameraMode = 0.0;

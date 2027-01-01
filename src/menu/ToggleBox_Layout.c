@@ -14,47 +14,49 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ToggleBox_Layout(ToggleBox * toggleBox)
 {
+  GuestToggleBox *self = (GuestToggleBox *)igi_ptr((uintptr_t)toggleBox);
   int32_t textBox = (int32_t)igi_guest_addr((const void *)(toggleBox));
-  int32_t * ptrVal1;
   char expr;
   int32_t loadEvent;
   uint32_t string;
   uint32_t string2;
-  uint32_t uintValue6;
-  uint32_t * uintPtr7;
+  GuestTask *node;
 
-  string2 = *(uint32_t *)(textBox + 0x44);
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(textBox + 0xac));
+  string2 = self->window.menu;
+  expr = VarString_HasExpr((VarString *)&self->value);
   if (expr != '\0') {
     loadEvent = MenuExpr_Eval(textBox + 0xac,textBox);
-    *(uint32_t *)(textBox + 0xa4) = (uint32_t)(loadEvent != 0);
+    self->isOn = (loadEvent != 0);
   }
-  string = MenuManager_GetString((MenuManager *)(uintptr_t)(string2), (const char *)(uintptr_t)(&globalPointer_globalData_0053b688));
-  Text_SetString((Text *)(uintptr_t)(*(uint32_t *)(textBox + 0x9c)), (const char *)(uintptr_t)(string));
-  string2 = MenuManager_GetString((MenuManager *)(uintptr_t)(string2), (const char *)(uintptr_t)(&globalData_0053b684));
-  Text_SetString((Text *)(uintptr_t)(*(uint32_t *)(textBox + 0xa0)), (const char *)(uintptr_t)(string2));
-  uintPtr7 = *(uint32_t **)(textBox + 8);
-  if ((*uintPtr7 != 0) && (uintPtr7 != (uint32_t *)0x0)) {
+  string = MenuManager_GetString((MenuManager *)igi_ptr((uintptr_t)string2), (const char *)(uintptr_t)(&globalPointer_globalData_0053b688));
+  Text_SetString((Text *)igi_ptr((uintptr_t)self->yes), (const char *)(uintptr_t)(string));
+  string2 = MenuManager_GetString((MenuManager *)igi_ptr((uintptr_t)string2), (const char *)(uintptr_t)(&globalData_0053b684));
+  Text_SetString((Text *)igi_ptr((uintptr_t)self->no), (const char *)(uintptr_t)(string2));
+  node = (GuestTask *)igi_ptr((uintptr_t)self->window.task.head);
+  if (node != NULL && node->next != 0u) {
+    uint32_t *task_stack = (uint32_t *)igi_ptr((uintptr_t)US_TASK_STACK_BASE);
     do {
-      ptrVal1 = (int32_t *)*uintPtr7;
-      if (ptrVal1 == (int32_t *)0x0) {
-        uintValue6 = 0;
+      uint32_t value = 0u;
+      if (node->next != 0u) {
+        GuestTask *next_task = (GuestTask *)igi_ptr((uintptr_t)node->next);
+        if (next_task->next != 0u)
+          value = node->next;
       }
-      else {
-        uintValue6 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
-      }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue6;
+      task_stack[globalData_00afa7e0] = value;
       globalData_00afa7e0 = globalData_00afa7e0 + 1;
       loadEvent = MenuWindow_GetLoadEvent();
-      if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]] != (CodePointer *)0x0) {
-        (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]])(uintPtr7);
+      GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + ((uint32_t)loadEvent * 0x180u + (uint32_t)node->type) * 4u);
+      if (handler != 0u) {
+        uint32_t arguments[1] = { (uint32_t)igi_guest_addr(node) };
+        (void)igi_call_guest(handler, 1u, arguments);
       }
       globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr7 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
-    } while (uintPtr7 != (uint32_t *)0x0);
+      node = (GuestTask *)igi_ptr((uintptr_t)task_stack[globalData_00afa7e0]);
+    } while (node != NULL);
   }
   return;
 

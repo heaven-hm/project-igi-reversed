@@ -658,3 +658,64 @@ StationaryGun_RunHandler	0x00474190	missing	inactive native (bridge rejects it a
 Switch_DeleteHandler	0x00445270	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
 Switch_OnEvent	0x00445730	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
 Switch_ParamsChanged	0x004452F0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ComputerMap_LookAtTask	0x00469CC0	missing	no recording session has run for this native
+ComputerMap_SetFov	0x00469FE0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ComputerMenu_OpenScreen	0x0046AFB0	missing	inactive native (bridge rejects it at tail-call), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ControlsMenu_Draw	0x004238B0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+DialogWindow_Delete	0x00419C20	missing	no recording session has run for this native
+Direct3DRender_ExcludeObject	0x0049FEB0	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Direct3DRender_SetObjectFog	0x0049CBE0	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Direct3D_ClipWindow	0x00493CA0	missing	inactive native (bridge rejects it at stack-struct-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Direct3D_ZBufferCapsCB	0x00492B70	missing	inactive native (bridge rejects it at stdcall-ret-imm), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Display_FindModes	0x00491980	missing	inactive native (bridge rejects it at narrow-stack-param), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Display_GetAspect	0x00491D40	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Display_RunCallbacks	0x00491CA0	missing	no recording session has run for this native
+Display_SetMode	0x00491A90	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Grid_Clear	0x004B7C40	missing	no recording session has run for this native
+Grid_Height	0x004B7C20	missing	no recording session has run for this native
+Grid_New	0x004B7630	missing	inactive native (bridge rejects it at narrow-stack-param), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Grid_Print	0x004B77F0	missing	no recording session has run for this native
+Grid_Set	0x004B76F0	missing	no recording session has run for this native
+Grid_Width	0x004B7BF0	missing	no recording session has run for this native
+ListBox_AddItem	0x0041F2D0	missing	no recording session has run for this native
+MenuButton_Changed	0x00421550	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuButton_Create	0x00421510	missing	inactive native (bridge rejects it at weak-verification), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuButton_LoadParameters	0x00421600	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_Draw	0x004226D0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_DrawColumn	0x004229A0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_OnEvent	0x00422640	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_Update	0x004225F0	missing	no recording session has run for this native
+MenuManager_ArrangeWindow	0x00417660	missing	no recording session has run for this native
+MenuManager_FindPic	0x00418D80	missing	inactive native (bridge rejects it at host-width-type), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuManager_ForceUpdateWindow	0x00417880	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuTextConditional_Action	0x00420500	missing	inactive native (bridge rejects it at weak-verification), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuWindow_Draw	0x00424280	missing	no recording session has run for this native
+MenuWindow_DrawEnd	0x00424980	missing	inactive native (bridge rejects it at stack-struct-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuWindow_ForwardLoad	0x00424300	missing	no recording session has run for this native
+MenuWindow_ForwardSave	0x0041A120	missing	no recording session has run for this native
+MenuWindow_ForwardUpdateText	0x00424380	missing	no recording session has run for this native
+MenuWindow_HitTest	0x004248A0	missing	inactive native (bridge rejects it at narrow-stack-param), so no replayable vector exists; it changed only in the typed-struct readability refactor
+OffscreenBuffer_New	0x00498380	missing	inactive native (bridge rejects it at gate-fail), so no replayable vector exists; it changed only in the typed-struct readability refactor
+PolyList_New	0x0049A450	missing	inactive native (bridge rejects it at too-many-params), so no replayable vector exists; it changed only in the typed-struct readability refactor
+RenderMode_ForEach	0x004B0EE0	missing	inactive native (bridge rejects it at takes-host-stack-addr), so no replayable vector exists; it changed only in the typed-struct readability refactor
+RenderMode_Init	0x004B0DC0	missing	no recording session has run for this native
+RenderMode_Select	0x004B0F30	missing	no recording session has run for this native
+Scene_Init	0x00497570	missing	inactive native (bridge rejects it at local-stack-array), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Scene_Select	0x00497620	missing	no recording session has run for this native
+Scene_SetRect	0x00497680	missing	no recording session has run for this native
+SlideBar_Activate	0x004200C0	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_ClearMessages	0x00485AD0	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_Draw	0x00486020	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_DrawPlainLine	0x004865B0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_RemoveLine	0x00485D20	missing	no recording session has run for this native
+Text_DrawAlt	0x004B6F50	missing	inactive native (bridge rejects it at uses-float-double), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Text_GetHeight	0x004B7E00	missing	no recording session has run for this native
+Text_GetRect	0x004B6F90	missing	no recording session has run for this native
+Text_GetWidth	0x004B7DF0	missing	no recording session has run for this native
+Text_New	0x004B6EC0	missing	inactive native (bridge rejects it at float-param-converted-to-int), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Text_Render	0x004B7DB0	missing	inactive native (bridge rejects it at uses-float-double), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Changed	0x0041DF30	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Create	0x0041DDD0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Delete	0x0041DEB0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Layout	0x0041E420	missing	inactive native (bridge rejects it at untyped-global-arith), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Save	0x0041E500	missing	no recording session has run for this native

@@ -14,24 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ToggleBox_Delete(ToggleBox * toggleBox)
 {
+  GuestToggleBox *self = (GuestToggleBox *)igi_ptr((uintptr_t)toggleBox);
   int32_t textBox = (int32_t)igi_guest_addr((const void *)(toggleBox));
   int32_t deactivateEvent;
 
-  if (*(int32_t *)(textBox + 0x9c) != 0) {
-    Text_Free((Text *)(uintptr_t)(*(int32_t *)(textBox + 0x9c)));
+  if (self->yes != 0) {
+    Text_Free((Text *)igi_ptr((uintptr_t)self->yes));
   }
-  if (*(int32_t *)(textBox + 0xa0) != 0) {
-    Text_Free((Text *)(uintptr_t)(*(int32_t *)(textBox + 0xa0)));
+  if (self->no != 0) {
+    Text_Free((Text *)igi_ptr((uintptr_t)self->no));
   }
-  Task_Delete((Task *)(uintptr_t)(*(uint32_t *)(textBox + 0x94)));
-  Task_Delete((Task *)(uintptr_t)(*(uint32_t *)(textBox + 0x98)));
-  VarString_Free((VarString *)(uintptr_t)(textBox + 0xac));
-  VarString_Free((VarString *)(uintptr_t)(textBox + 0xfc));
+  Task_Delete((Task *)igi_ptr((uintptr_t)self->left));
+  Task_Delete((Task *)igi_ptr((uintptr_t)self->right));
+  VarString_Free((VarString *)&self->value);
+  VarString_Free((VarString *)&self->forward);
   deactivateEvent = Level_GetDeactivateEvent();
-  (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(textBox + 0x1c)])(textBox);
+  (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->window.task.type])(textBox);
   return;
 
 }

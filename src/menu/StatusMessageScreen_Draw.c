@@ -14,41 +14,42 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void StatusMessageScreen_Draw(StatusMessageScreen * statusMessageScreen)
 {
-  int32_t text = (int32_t)igi_guest_addr((const void *)(statusMessageScreen));
-  float floatValue1;
-  int32_t mode;
-  int32_t mode2;
-  char * charPtr4;
-  int32_t intValue5;
-  float stackFloat_10;
+  GuestStatusMessageScreen *screen = (GuestStatusMessageScreen *)igi_ptr((uintptr_t)statusMessageScreen);
+  float line_x;
+  GuestDisplayMode *display_mode;
+  GuestDisplayMode *display_mode2;
+  int32_t width;
+  int32_t height;
+  int32_t slot_index;
+  float line_y;
 
   Game_Get();
   Game_Get();
-  mode = Display_GetMode();
-  mode = *(int32_t *)(mode + 4);
-  mode2 = Display_GetMode();
-  mode2 = *(int32_t *)(mode2 + 8);
-  intValue5 = 0;
-  floatValue1 = (float)mode * 0.015625;
-  charPtr4 = (char *)(text + 0x40);
-  stackFloat_10 = (float)mode2 * 0.020833334;
+  display_mode = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  width = display_mode->width;
+  display_mode2 = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  height = display_mode2->height;
+  slot_index = 0;
+  line_x = (float)width * 0.015625;
+  line_y = (float)height * 0.020833334;
   do {
-    if (*charPtr4 != '\0') {
-      mode = StatusMessageScreen_GetMessage((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5));
-      if (*(char *)(mode + 0x1c6) == '\0') {
-        StatusMessageScreen_DrawLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)(stackFloat_10));
+    if (screen->lines[slot_index].used != 0) {
+      StatusMessage *message = StatusMessageScreen_GetMessage(statusMessageScreen, (int)(slot_index));
+      GuestStatusMessage *message_view = (GuestStatusMessage *)igi_ptr((uintptr_t)message);
+      if (message_view->plain == 0) {
+        StatusMessageScreen_DrawLine(statusMessageScreen, (int)(slot_index), (float)(line_x), (float)(line_y));
       }
       else {
-        StatusMessageScreen_DrawPlainLine((StatusMessageScreen *)(uintptr_t)(text), (int)(intValue5), (float)(floatValue1), (float)((float)mode2 * 0.8645833));
+        StatusMessageScreen_DrawPlainLine(statusMessageScreen, (int)(slot_index), (float)(line_x), (float)((float)height * 0.8645833));
       }
-      stackFloat_10 = stackFloat_10 + 42.0;
+      line_y = line_y + 42.0;
     }
-    intValue5 = intValue5 + 1;
-    charPtr4 = charPtr4 + 0x102c;
-  } while (intValue5 < 0x18);
+    slot_index = slot_index + 1;
+  } while (slot_index < 0x18);
   return;
 
 }

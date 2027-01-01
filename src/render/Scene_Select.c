@@ -14,21 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Scene_Select(Scene * scene, int intValue)
 {
   rt_native_method_enter(0x00497620u, "Scene_Select", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(scene)), (uint64_t)(uint32_t)(intValue));
-  uint32_t scene_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(scene))));
-  const uint32_t * source = (const uint32_t *)igi_ptr((uintptr_t)(scene_address));
-  uint32_t index;
+  GuestScene *self = (GuestScene *)igi_ptr((uintptr_t)(scene));
+  GuestScene *active_scene = (GuestScene *)igi_ptr((uintptr_t)(0x00BCABA0u));
+  uint32_t scene_address = (uint32_t)igi_guest_addr(self);
 
   globalData_00684110 = globalData_00684110 + 1;
-  for (index = 0; index < 0x13; index = index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(0x00bcaba0u + index * 4u)) = source[index];
-  }
+  *active_scene = *self;
   if (intValue != 0) {
-    *(uint32_t *)igi_ptr((uintptr_t)(scene_address)) = 0;
-    *(uint32_t *)igi_ptr((uintptr_t)(scene_address + 4u)) = 0;
+    self->next = 0;
+    self->prev = 0;
     List_AddTail(((List *)igi_ptr((uintptr_t)((&globalData_00684100)))), ((Node *)igi_ptr((uintptr_t)((scene_address)))));
   }
   return;

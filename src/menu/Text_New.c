@@ -14,35 +14,28 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 Text * Text_New(Sprite * sprite, float floatValue, float floatValue2, const char * str)
 {
-  uint32_t text = (uint32_t)igi_guest_addr((const void *)(sprite));
   uint32_t coordX = (uint32_t)(floatValue);
   uint32_t coordY = (uint32_t)(floatValue2);
-  uint32_t text2 = (uint32_t)igi_guest_addr((const void *)(str));
-  uint32_t * alloc;
+  GuestText *self;
   uint32_t uintValue2;
-  int32_t intValue3;
-  uint32_t * uintPtr4;
 
-  alloc = ((uint32_t *)igi_ptr((uintptr_t)(Mem_Alloc(0x28,4))));
-  uintPtr4 = alloc;
-  for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
-    *uintPtr4 = 0;
-    uintPtr4 = uintPtr4 + 1;
-  }
-  uintValue2 = Grid_New((int)(0x100), (int)(1), (Sprite *)(uintptr_t)(text));
-  *alloc = uintValue2;
-  alloc[5] = 0x43000000;
-  alloc[6] = 0x43000000;
-  alloc[7] = 0x43000000;
-  alloc[8] = 0;
-  alloc[9] = 0;
-  alloc[4] = 0x3f800000;
-  alloc[1] = coordX;
-  alloc[2] = coordY;
-  Text_SetString((Text *)(uintptr_t)(alloc), (const char *)(uintptr_t)(text2));
-  return (Text *)(alloc);
+  self = (GuestText *)igi_ptr((uintptr_t)(Mem_Alloc(0x28,4)));
+  memset(self, 0, sizeof *self);
+  uintValue2 = (uint32_t)(uintptr_t)Grid_New((int)(0x100), (int)(1), sprite);
+  self->grid = uintValue2;
+  self->color[0] = 0x43000000;
+  self->color[1] = 0x43000000;
+  self->color[2] = 0x43000000;
+  self->unk20 = 0;
+  self->flags = 0;
+  self->alpha = 0x3f800000;
+  self->x = coordX;
+  self->y = coordY;
+  Text_SetString((Text *)self, (const char *)igi_ptr((uintptr_t)str));
+  return (Text *)self;
 
 }
