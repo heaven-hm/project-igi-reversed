@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 extern uint32_t scratch_alloc(uint32_t size, uint32_t align);
 void AreaActivate_Run(AreaActivate * areaActivate)
 {
   rt_native_method_enter(0x005048A0u, "AreaActivate_Run", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(areaActivate)));
   int32_t valueA = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((areaActivate)))));
+  GuestAreaActivate *self = (GuestAreaActivate *)igi_ptr((uintptr_t)(areaActivate));
   uint32_t scratch = scratch_alloc(8u, 4u);
   *(int32_t *)igi_ptr((uintptr_t)scratch) = valueA;
-  *(uint32_t *)igi_ptr((uintptr_t)(valueA + 0xa8u)) = 0;
-  uint32_t flags = *(uint32_t *)igi_ptr((uintptr_t)(valueA + 0xacu));
+  self->nActive = 0;
+  uint32_t flags = self->mask;
   for (uint32_t index = 0; index < 31u; index++) {
     *(int32_t *)igi_ptr((uintptr_t)(scratch + 4u)) = 0;
     if ((flags & (1u << index)) != 0) {
@@ -32,11 +34,11 @@ void AreaActivate_Run(AreaActivate * areaActivate)
         (void)igi_call_guest(handler, 1u, arguments);
       }
       int32_t delta = *(int32_t *)igi_ptr((uintptr_t)(scratch + 4u));
-      int32_t total = *(int32_t *)igi_ptr((uintptr_t)(valueA + 0xa8u));
-      *(int32_t *)igi_ptr((uintptr_t)(valueA + 0xa8u)) = total + delta;
+      int32_t total = self->nActive;
+      self->nActive = total + delta;
     }
   }
-  uint32_t current = *(uint32_t *)igi_ptr((uintptr_t)(valueA + 8u));
+  uint32_t current = self->task.head;
   if (current != 0 && *(uint32_t *)igi_ptr((uintptr_t)current) != 0) {
     while (current != 0) {
       uint32_t child = *(uint32_t *)igi_ptr((uintptr_t)current);
@@ -46,7 +48,7 @@ void AreaActivate_Run(AreaActivate * areaActivate)
       uint32_t depth = g_task_stack_top;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + depth * 4u)) = value;
       g_task_stack_top = depth + 1u;
-      uint32_t event_type = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(current + 0x1cu));
+      uint32_t event_type = (uint16_t)((GuestTask *)igi_ptr((uintptr_t)current))->type;
       GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_type * 4u);
       if (handler != 0) {
         uint32_t arguments[1] = { current };

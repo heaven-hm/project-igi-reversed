@@ -14,14 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 long double LevelFlow_GetHour(void)
 {
-  int32_t intValue1;
+  GuestLevelFlow *flow = (GuestLevelFlow *)igi_ptr((uintptr_t)g_level_flow);
   int32_t fps;
 
-  intValue1 = *(int32_t *)(g_level_flow + 0x68);
   fps = Flow_GetFps();
-  return (long double)intValue1 / ((long double)fps * (long double)3600.0) +
-         (long double)*(float *)(g_level_flow + 0x6c);
+  return (long double)flow->nTick / ((long double)fps * (long double)3600.0) +
+         (long double)flow->startHour;
 }

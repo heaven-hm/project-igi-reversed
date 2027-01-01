@@ -14,31 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void TerrainLightMap_SetDrawInfo(TerrainLightMap * terrainLightMap)
 {
   rt_native_method_enter(0x004F8EF0u, "TerrainLightMap_SetDrawInfo", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(terrainLightMap)));
-  uint8_t * lightmap = (uint8_t *)igi_ptr((uintptr_t)terrainLightMap);
-  int32_t entryOffset = *((int32_t *)igi_ptr((uintptr_t)((lightmap + 0xd8)))) * 0x30;
+  GuestTerrainLightMap *self = (GuestTerrainLightMap *)igi_ptr((uintptr_t)terrainLightMap);
+  int32_t entryOffset = self->slot * 0x30;
+  GuestLightmapDrawInfo *info = (GuestLightmapDrawInfo *)igi_ptr(US_LIGHTMAP_DRAW_INFO_BASE + entryOffset);
   uint32_t shifted;
 
-  *(uint32_t *)igi_ptr((uintptr_t)(0x00BA80C8u + entryOffset)) = *((uint32_t *)igi_ptr((uintptr_t)((lightmap + 0x108))));
-  *(uint32_t *)igi_ptr((uintptr_t)(0x00BA80B0u + entryOffset)) = 0x3f800000;
-  int32_t shift = 0x17 - *((int32_t *)igi_ptr((uintptr_t)((lightmap + 0xb8))));
-  *(int32_t *)igi_ptr((uintptr_t)(0x00BA80A4u + entryOffset)) = shift;
+  info->texture = self->texture;
+  info->scale = 1.0f;
+  int32_t shift = 0x17 - self->shift;
+  info->shift = shift;
   shifted = 1u << (shift & 0x1f);
-  *(uint32_t *)igi_ptr((uintptr_t)(0x00BA80B0u + entryOffset)) =
-      igi_float_bits((__typeof__(1.0))1.0 / (__typeof__(1.0))(int32_t)shifted *
-                     (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(0x00BA80B0u + entryOffset))));
-  *(uint32_t *)igi_ptr((uintptr_t)(0x00BA80B4u + entryOffset)) =
-      igi_float_bits((__typeof__(1.0))256.0 / (__typeof__(1.0))*((int32_t *)igi_ptr((uintptr_t)((lightmap + 0xd4)))) * 0.5);
-  union { uint64_t bits; __typeof__(1.0) value; } source, result;
-  source.bits = *((uint64_t *)igi_ptr((uintptr_t)((lightmap + 0x20))));
-  result.value = source.value - (__typeof__(1.0))(int32_t)(0x40000000 >> ((uint8_t)*((uint32_t *)igi_ptr((uintptr_t)((lightmap + 0xb8)))) & 0x1f));
-  *(uint64_t *)igi_ptr((uintptr_t)(0x00BA80B8u + entryOffset)) = result.bits;
-  source.bits = *((uint64_t *)igi_ptr((uintptr_t)((lightmap + 0x28))));
-  result.value = source.value - (__typeof__(1.0))(int32_t)(0x40000000 >> ((uint8_t)*((uint32_t *)igi_ptr((uintptr_t)((lightmap + 0xb8)))) & 0x1f));
-  *(uint64_t *)igi_ptr((uintptr_t)(0x00BA80C0u + entryOffset)) = result.bits;
+  info->scale = 1.0f / (float)(int32_t)shifted * info->scale;
+  info->texelScale = 256.0f / (float)self->size * 0.5f;
+  double originX = self->originX - (double)(int32_t)(0x40000000 >> ((uint8_t)self->shift & 0x1f));
+  double originY = self->originY - (double)(int32_t)(0x40000000 >> ((uint8_t)self->shift & 0x1f));
+  memcpy(info->originWords, &originX, sizeof originX);
+  memcpy(info->originWords + 2, &originY, sizeof originY);
   return;
 
 }

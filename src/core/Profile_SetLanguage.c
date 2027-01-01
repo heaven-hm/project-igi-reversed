@@ -14,14 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
-void Profile_SetLanguage(int intValue)
+void Profile_SetLanguage(int language)
 {
-  uint32_t language = (uint32_t)(intValue);
-  int32_t active;
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
 
-  active = Profile_GetActive();
-  *(uint32_t *)(active + 4) = language;
+  profile->language = (int32_t)language;
   Config_Apply();
   return;
 

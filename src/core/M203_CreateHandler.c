@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void M203_CreateHandler(M203 * m203)
 {
   int32_t group = (int32_t)igi_guest_addr((const void *)(m203));
+  GuestM203 *self = (GuestM203 *)igi_ptr((uintptr_t)group);
   float floatValue1;
   uint32_t cutsceneList;
   long double radius;
@@ -46,28 +48,28 @@ void M203_CreateHandler(M203 * m203)
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(cutsceneList)), (void *)(uintptr_t)(m203));
   cutsceneList = Game_GetWorld(group,0);
   RigidDynCubeObj_Init(cutsceneList);
-  if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-    floatValue1 = *(float *)(group + 0xa0);
+  if (self->object.scale[1] <= self->object.scale[2]) {
+    floatValue1 = self->object.scale[2];
   }
   else {
-    floatValue1 = *(float *)(group + 0x9c);
+    floatValue1 = self->object.scale[1];
   }
-  if (*(float *)(group + 0x98) <= floatValue1) {
-    if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-      floatValue1 = *(float *)(group + 0xa0);
+  if (self->object.scale[0] <= floatValue1) {
+    if (self->object.scale[1] <= self->object.scale[2]) {
+      floatValue1 = self->object.scale[2];
     }
     else {
-      floatValue1 = *(float *)(group + 0x9c);
+      floatValue1 = self->object.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(group + 0x98);
+    floatValue1 = self->object.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(group + 0x6c),2);
+  radius = (long double)VirModel_GetRadius(self->object.model,2);
   cutsceneList = Game_GetWorld(group,&stackUint_18,(float)(radius * (long double)floatValue1));
   DynCube_Add(cutsceneList);
-  *(uint32_t *)(group + 0x114) = 0;
-  *(uint32_t *)(group + 0x118) = 0;
+  self->owner = 0;
+  self->other = 0;
   stackUint_24 = 0;
   stackUint_20 = 0;
   stackUint_1c = 0;
@@ -80,7 +82,7 @@ void M203_CreateHandler(M203 * m203)
                         0x3dcccccd,0,0x14,0);
   cutsceneList = Level_GetDynamic(cutsceneList);
   cutsceneList = Particle2D_New(cutsceneList);
-  *(uint32_t *)(group + 0x11c) = cutsceneList;
+  self->particle = cutsceneList;
   return;
 
 }

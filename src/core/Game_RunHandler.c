@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Game_RunHandler(Game * game)
 {
   int32_t group = (int32_t)igi_guest_addr((const void *)(game));
+  GuestGame *self = (GuestGame *)igi_ptr((uintptr_t)group);
   int32_t * ptrVal1;
   char complete;
   int32_t find;
@@ -33,7 +35,8 @@ void Game_RunHandler(Game * game)
     uintValue4 = LoadingScreen_New((int)(1));
     Mem_PopMode();
     find = Mission_Find((int)(g_mission));
-    g_mission = *(int32_t *)(find + 0x4a4);
+    GuestMission *mission = (GuestMission *)igi_ptr((uintptr_t)find);
+    g_mission = mission->next;
     find = File_Open(string_ymbe_afp_00536328,&globalData_00536298);
     if (find != 0) {
       Crt_FileSeek(find,0,0);
@@ -58,8 +61,8 @@ void Game_RunHandler(Game * game)
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  if ((*(char *)(group + 0xe0) == '\0') &&
-     ((uintPtr7 = *(uint32_t **)(group + 8), *uintPtr7 != 0 && (uintPtr7 != (uint32_t *)0x0)))) {
+  if ((self->paused == 0) &&
+     ((uintPtr7 = (uint32_t *)igi_ptr((uintptr_t)self->task.head), *uintPtr7 != 0 && (uintPtr7 != (uint32_t *)0x0)))) {
     do {
       ptrVal1 = (int32_t *)*uintPtr7;
       if (ptrVal1 == (int32_t *)0x0) {
@@ -78,10 +81,10 @@ void Game_RunHandler(Game * game)
     } while (uintPtr7 != (uint32_t *)0x0);
   }
   if (g_music_enabled == '\0') {
-    *(uint32_t *)(group + 0xf8) = 0;
+    self->music[2] = 0;
     return;
   }
-  SoundHandle_Play((SoundHandle *)(uintptr_t)(group + 0xf0));
+  SoundHandle_Play((SoundHandle *)&self->music[0]);
   return;
 
 }

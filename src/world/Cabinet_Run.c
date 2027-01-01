@@ -14,12 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Cabinet_Run(Cabinet * cabinet)
 {
   rt_native_method_enter(0x00444590u, "Cabinet_Run", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(cabinet)));
   uint32_t count = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((cabinet)))));
-  uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(count + 8u));
+  GuestCabinet *self = (GuestCabinet *)igi_ptr((uintptr_t)count);
+  uint32_t node = self->obj.task.head;
   if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
     do {
       uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);
@@ -28,7 +30,7 @@ void Cabinet_Run(Cabinet * cabinet)
         value = first;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u)) = value;
       g_task_stack_top = g_task_stack_top + 1u;
-      uint32_t event_index = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
+      uint32_t event_index = (uint16_t)((GuestTask *)igi_ptr((uintptr_t)node))->type;
       GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_index * 4u);
       if (handler != 0u) {
         uint32_t arguments[1] = { node };
@@ -38,19 +40,19 @@ void Cabinet_Run(Cabinet * cabinet)
       g_task_stack_top = g_task_stack_top - 1u;
     } while (node != 0u);
   }
-  uint32_t secondary = *(uint32_t *)igi_ptr((uintptr_t)(count + 0xe8u));
-  if (secondary != 0u && *(uint8_t *)igi_ptr((uintptr_t)(count + 0x130u)) != 0u) {
-    uint32_t event_index = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(secondary + 0x1cu));
+  uint32_t secondary = self->obj.attached;
+  if (secondary != 0u && self->moving != 0u) {
+    uint32_t event_index = (uint16_t)((GuestTask *)igi_ptr((uintptr_t)secondary))->type;
     GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_index * 4u);
     uint32_t arguments[1] = { secondary };
     (void)igi_call_guest(handler, 1u, arguments);
   }
   uint32_t world = *(uint32_t *)igi_ptr((uintptr_t)0x00BC2360u);
-  if (*(int32_t *)igi_ptr((uintptr_t)(count + 0x124u)) + 2 < *(int32_t *)igi_ptr((uintptr_t)(world + 0x68u))) {
-    *(uint8_t *)igi_ptr((uintptr_t)(count + 0x11fu)) = 0u;
-    *(uint8_t *)igi_ptr((uintptr_t)(count + 0x120u)) = *(uint8_t *)igi_ptr((uintptr_t)(count + 0x11fu));
+  if (self->useTick + 2 < *(int32_t *)igi_ptr((uintptr_t)(world + 0x68u))) {
+    self->inUse = 0u;
+    self->lastInUse = self->inUse;
     return;
   }
-  *(uint8_t *)igi_ptr((uintptr_t)(count + 0x120u)) = *(uint8_t *)igi_ptr((uintptr_t)(count + 0x11fu));
+  self->lastInUse = self->inUse;
   return;
 }
