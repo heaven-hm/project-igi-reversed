@@ -14,27 +14,29 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 void ConditionalSound_UpdatePlaying(ConditionalSound * conditionalSound)
 {
   rt_native_method_enter(0x004252E0u, "ConditionalSound_UpdatePlaying", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(conditionalSound)));
   uint32_t sound_address = igi_guest_addr((const void *)igi_ptr((uintptr_t)(conditionalSound)));
-  uint32_t play_flag = (uint32_t)*(uint8_t *)igi_ptr((uintptr_t)(sound_address + 0xa8u));
+  GuestConditionalSound *self = (GuestConditionalSound *)igi_ptr((uintptr_t)(conditionalSound));
+  uint32_t play_flag = self->isPlaying;
   if (play_flag != 0) {
     uint8_t playing = (uint8_t)SoundHandle_IsPlaying((const SoundHandle *)igi_ptr((uintptr_t)(sound_address + 0xb8u)));
-    *(uint8_t *)igi_ptr((uintptr_t)(sound_address + 0xb2u)) = playing;
+    self->playing = playing;
     if (playing != 0) {
       SoundHandle_Play((SoundHandle *)igi_ptr((uintptr_t)(sound_address + 0xb8u)));
     }
     return;
   }
-  uint32_t trigger = *(uint32_t *)igi_ptr((uintptr_t)(sound_address + 0x120u));
+  uint32_t trigger = self->trigger;
   if (trigger == 0) {
     return;
   }
   if (*(uint32_t *)igi_ptr((uintptr_t)(trigger)) != 0) {
-    *(uint8_t *)igi_ptr((uintptr_t)(sound_address + 0xb2u)) = 1;
+    self->playing = 1;
     return;
   }
-  *(uint8_t *)igi_ptr((uintptr_t)(sound_address + 0xb2u)) = 0;
+  self->playing = 0;
 }

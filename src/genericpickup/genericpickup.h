@@ -8,6 +8,7 @@
 #define IGI_GENERICPICKUP_GENERICPICKUP_H
 
 #include "../igi.h"
+#include "../us_guest_types.h"
 
 #ifdef __cplusplus
 extern "C" {

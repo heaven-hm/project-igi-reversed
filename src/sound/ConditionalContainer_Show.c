@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 void ConditionalContainer_Show(ConditionalContainer * conditionalContainer)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(conditionalContainer));
+  GuestConditionalContainer *self = (GuestConditionalContainer *)igi_ptr((uintptr_t)(conditionalContainer));
   int32_t * ptrVal1;
   uint32_t event0;
   uint32_t * uintPtr3;
@@ -25,10 +27,10 @@ void ConditionalContainer_Show(ConditionalContainer * conditionalContainer)
   uint32_t world;
   uint32_t stackUint_4;
 
-  if (*(char *)(count + 0x112) == '\0') {
+  if (self->shown == '\0') {
     stackUint_c = 0;
     world = Game_GetWorld();
-    uintPtr3 = *(uint32_t **)(count + 8);
+    uintPtr3 = (uint32_t *)(uintptr_t)self->task.head;
     stackUint_4 = 2;
     if ((*uintPtr3 != 0) && (uintPtr3 != (uint32_t *)0x0)) {
       do {
@@ -51,7 +53,7 @@ void ConditionalContainer_Show(ConditionalContainer * conditionalContainer)
         uintPtr3 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
       } while (uintPtr3 != (uint32_t *)0x0);
     }
-    *(uint8_t *)(count + 0x112) = 1;
+    self->shown = 1;
   }
   return;
 

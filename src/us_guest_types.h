@@ -691,16 +691,24 @@ _Static_assert(offsetof(GuestCabinetUseArg, close) == 0x24, "GuestCabinetUseArg.
 
 /* vehicle/condsound.c ConditionalSound guest layout (0x128). */
 typedef struct GuestConditionalSound {
-    uint8_t taskPrefix[0x20];
-    uint8_t cond[0x90];             /* VarString at 0x20; following name/state bytes are reserved */
+    GuestTask task;                 /* 0x00 */
+    uint8_t cond[0x88];             /* 0x20: VarString and reserved state */
+    uint8_t isPlaying;              /* 0xA8 */
+    uint8_t enabled;                /* 0xA9 */
+    uint8_t padAA[6];               /* 0xAA */
     uint8_t isRun;                  /* 0xB0 */
     uint8_t isLastRun;              /* 0xB1 */
-    uint8_t tail[0x128 - 0xB2];
+    uint8_t playing;                /* 0xB2 */
+    uint8_t tail[0x120 - 0xB3];
+    uint32_t trigger;               /* 0x120 */
+    uint8_t field124;               /* 0x124 */
+    uint8_t pad125[3];
 } GuestConditionalSound;
 _Static_assert(sizeof(GuestConditionalSound) == 0x128, "GuestConditionalSound");
 _Static_assert(offsetof(GuestConditionalSound, cond) == 0x20, "GuestConditionalSound.cond");
 _Static_assert(offsetof(GuestConditionalSound, isRun) == 0xB0, "GuestConditionalSound.isRun");
 _Static_assert(offsetof(GuestConditionalSound, isLastRun) == 0xB1, "GuestConditionalSound.isLastRun");
+_Static_assert(offsetof(GuestConditionalSound, trigger) == 0x120, "GuestConditionalSound.trigger");
 
 /* model/modeltypes.h ModelLod -> Mesh -> MeshHeader guest layouts. */
 typedef struct GuestModelLod {
@@ -1482,18 +1490,30 @@ _Static_assert(offsetof(GuestChunk, next) == 0x0C, "GuestChunk.next");
 _Static_assert(offsetof(GuestChunk, form) == 0x10, "GuestChunk.form");
 
 typedef struct GuestTerminal {
-    uint8_t prefix0[0x238];
-    uint8_t in_use;        /* 0x238 */
-    uint8_t last_in_use;   /* 0x239 */
-    uint8_t unk23A[2];     /* 0x23A */
-    uint32_t use_tick;    /* 0x23C */
-    uint8_t on;           /* 0x240 */
-    uint8_t hacked;       /* 0x241 */
-    uint8_t hacked_tick;  /* 0x242 */
-    uint8_t unk243;       /* 0x243 */
-    uint32_t hack_tick;   /* 0x244 */
+    GuestTask task;          /* 0x00 */
+    uint8_t pad20[0x6C - 0x20];
+    uint32_t model;          /* 0x6C */
+    uint8_t pad70[0x98 - 0x70];
+    float rangeA;            /* 0x98 */
+    float rangeB;            /* 0x9C */
+    float rangeC;            /* 0xA0 */
+    uint8_t padA4[0x238 - 0xA4];
+    uint8_t in_use;          /* 0x238 */
+    uint8_t last_in_use;     /* 0x239 */
+    uint8_t unk23A[2];       /* 0x23A */
+    uint32_t use_tick;       /* 0x23C */
+    uint8_t on;              /* 0x240 */
+    uint8_t hacked;          /* 0x241 */
+    uint8_t hacked_tick;     /* 0x242 */
+    uint8_t unk243;          /* 0x243 */
+    uint32_t hack_tick;      /* 0x244 */
+    uint8_t field248;        /* 0x248 */
+    uint8_t unk249[3];       /* 0x249 */
+    uint32_t field24c;       /* 0x24C */
+    uint8_t varString[0x50]; /* 0x250 */
 } GuestTerminal;
-_Static_assert(sizeof(GuestTerminal) == 0x248, "GuestTerminal");
+_Static_assert(sizeof(GuestTerminal) == 0x2A0, "GuestTerminal");
+_Static_assert(offsetof(GuestTerminal, model) == 0x6C, "GuestTerminal.model");
 _Static_assert(offsetof(GuestTerminal, in_use) == 0x238, "GuestTerminal.in_use");
 _Static_assert(offsetof(GuestTerminal, last_in_use) == 0x239, "GuestTerminal.last_in_use");
 _Static_assert(offsetof(GuestTerminal, use_tick) == 0x23C, "GuestTerminal.use_tick");
@@ -1501,6 +1521,7 @@ _Static_assert(offsetof(GuestTerminal, on) == 0x240, "GuestTerminal.on");
 _Static_assert(offsetof(GuestTerminal, hacked) == 0x241, "GuestTerminal.hacked");
 _Static_assert(offsetof(GuestTerminal, hacked_tick) == 0x242, "GuestTerminal.hacked_tick");
 _Static_assert(offsetof(GuestTerminal, hack_tick) == 0x244, "GuestTerminal.hack_tick");
+_Static_assert(offsetof(GuestTerminal, varString) == 0x250, "GuestTerminal.varString");
 
 /* core/coretypes.h RenderMode/RenderModeMethod, transctx Scene, animtrig LODSettings,
  * dxinit PolyList partial view. */
@@ -2158,6 +2179,31 @@ typedef struct GuestLevelRunFlags {
 _Static_assert(sizeof(GuestLevelRunFlags) == 0x02, "GuestLevelRunFlags");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBD) == 0x00, "GuestLevelRunFlags.flagBD");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBE) == 0x01, "GuestLevelRunFlags.flagBE");
+
+/* genericpickup/genericpickup.h GenericPickup view (0x120). */
+typedef struct GuestGenericPickup {
+    GuestTask task;                 /* 0x00 */
+    double posX;                    /* 0x20 */
+    double posY;                    /* 0x28 */
+    double posZ;                    /* 0x30 */
+    uint8_t pad38[0x6C - 0x38];
+    uint32_t model;                 /* 0x6C */
+    uint8_t pad70[0x98 - 0x70];
+    float rangeA;                   /* 0x98 */
+    float rangeB;                   /* 0x9C */
+    float rangeC;                   /* 0xA0 */
+    uint8_t padA4[0xF0 - 0xA4];
+    uint32_t bounds[6];             /* 0xF0 */
+    uint8_t modelPath[0x10];        /* 0x108 */
+    uint8_t pickedUp;               /* 0x118 */
+    uint8_t actionRequested;        /* 0x119 */
+    uint8_t active;                 /* 0x11A */
+    uint8_t pad11B[5];
+} GuestGenericPickup;
+_Static_assert(sizeof(GuestGenericPickup) == 0x120, "GuestGenericPickup");
+_Static_assert(offsetof(GuestGenericPickup, model) == 0x6C, "GuestGenericPickup.model");
+_Static_assert(offsetof(GuestGenericPickup, bounds) == 0xF0, "GuestGenericPickup.bounds");
+_Static_assert(offsetof(GuestGenericPickup, active) == 0x11A, "GuestGenericPickup.active");
 
 /* cutscene/cutscenetask.h CutScene (0x278) and CutKey (0x08) views. */
 typedef struct GuestCutKey {

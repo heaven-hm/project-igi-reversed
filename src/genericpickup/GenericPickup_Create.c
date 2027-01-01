@@ -18,47 +18,48 @@
 void GenericPickup_Create(GenericPickup * genericPickup)
 {
   int32_t task = (int32_t)igi_guest_addr((const void *)(genericPickup));
+  GuestGenericPickup * self = (GuestGenericPickup *)(uintptr_t)task;
   float floatValue1;
   uint32_t taskList2;
   long double radius;
 
   taskList2 = Game_GetTaskList2();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList2)), (void *)(uintptr_t)(genericPickup));
-  *(uint32_t *)(task + 0xf0) = 0;
-  *(uint32_t *)(task + 0xf8) = 0;
-  *(uint32_t *)(task + 0x100) = 0;
-  *(uint32_t *)(task + 0xf4) = 0;
-  *(uint32_t *)(task + 0xfc) = 0;
-  *(uint32_t *)(task + 0x104) = 0;
+  self->bounds[0] = 0;
+  self->bounds[2] = 0;
+  self->bounds[4] = 0;
+  self->bounds[1] = 0;
+  self->bounds[3] = 0;
+  self->bounds[5] = 0;
   taskList2 = Game_GetWorld(task,0);
   RigidDynCubeObj_Init(taskList2);
-  if (*(float *)(task + 0x9c) <= *(float *)(task + 0xa0)) {
-    floatValue1 = *(float *)(task + 0xa0);
+  if (self->rangeB <= self->rangeC) {
+    floatValue1 = self->rangeC;
   }
   else {
-    floatValue1 = *(float *)(task + 0x9c);
+    floatValue1 = self->rangeB;
   }
-  if (*(float *)(task + 0x98) <= floatValue1) {
-    if (*(float *)(task + 0x9c) <= *(float *)(task + 0xa0)) {
-      floatValue1 = *(float *)(task + 0xa0);
+  if (self->rangeA <= floatValue1) {
+    if (self->rangeB <= self->rangeC) {
+      floatValue1 = self->rangeC;
     }
     else {
-      floatValue1 = *(float *)(task + 0x9c);
+      floatValue1 = self->rangeB;
     }
   }
   else {
-    floatValue1 = *(float *)(task + 0x98);
+    floatValue1 = self->rangeA;
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(task + 0x6c),2);
+  radius = (long double)VirModel_GetRadius(self->model,2);
   taskList2 = Game_GetWorld(task,(uint32_t *)(task + 0xf0),(float)(radius * (long double)floatValue1));
   DynCube_Add(taskList2);
   taskList2 = DynCubeObj_GetPosition(task);
   taskList2 = Game_GetWorld(task,taskList2);
   Sector_AddObject(taskList2);
-  *(uint8_t *)(task + 0x118) = 0;
-  *(uint8_t *)(task + 0x119) = 0;
-  *(uint8_t *)(task + 0x11a) = 1;
-  *(uint8_t *)(task + 0x108) = 0;
+  self->pickedUp = 0;
+  self->actionRequested = 0;
+  self->active = 1;
+  self->modelPath[0] = 0;
   return;
 
 }
