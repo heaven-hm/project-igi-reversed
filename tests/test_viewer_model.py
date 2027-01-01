@@ -1,7 +1,8 @@
 """Game viewer: load a named model with the game's own loader and draw it.
 
-Drives the real `igi1` binary with `--viewer --model <name> --model-dir <dir>
---model-file <file> --frames <n> --capture <file>` against the US retail game folder.  The model is the
+Drives the real `igi1` binary with `--viewer <name> --ini <file> --frames <n>
+--capture <file>` against the US retail game folder; the `[<name>]` block names the
+model and the `.mtp` container it lives in (`model_dir`, `model_file`).  The model is the
 `mapcomputer` mesh inside the mission container `LOCAL:MISSIONS/location0/COMMON/location0`:
 a plain (non-lightmapped) model, so it draws through the shim's Direct3D path without
 needing a lightmap upload.
@@ -54,9 +55,16 @@ def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180):
     env["IGI_CONFIG"] = str(Path(__file__).resolve().parent / "fixtures" / "empty.ini")
     env.pop("IGI_HEADLESS", None)
     capture = tmp_path / "viewer.bmp"
+    ini = tmp_path / "igi1vm.ini"
+    ini.write_text(
+        f"[{MODEL_NAME}]\n"
+        "kind = model\n"
+        f"asset = {MODEL_NAME}\n"
+        f"model_dir = {MODEL_DIR}\n"
+        f"model_file = {MODEL_FILE}\n"
+    )
     proc = subprocess.run(
-        [str(igi1), str(exe.parent), "--viewer", "--model", MODEL_NAME,
-         "--model-dir", MODEL_DIR, "--model-file", MODEL_FILE,
+        [str(igi1), str(exe.parent), "--viewer", MODEL_NAME, "--ini", str(ini),
          "--frames", str(frames), "--capture", str(capture)],
         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=timeout)
     return proc, capture
@@ -67,7 +75,7 @@ def test_viewer_loads_named_model_and_captures_frame(tmp_path: Path) -> None:
     output = proc.stdout + proc.stderr
     assert proc.returncode == 0, output[-4000:]
     assert f"viewer: model '{MODEL_NAME}' loaded" in output
-    assert "viewer: Modules_Open (window + display + renderer)" in output
+    assert "viewer: Game_SetDisplayMode (Direct3D device)" in output
     assert "viewer: display mode set" in output
     assert f"viewer: ModelFile_Load('{MODEL_DIR}{MODEL_FILE}')" in output
     assert f"viewer: VirModel_Find('{MODEL_NAME}')" in output

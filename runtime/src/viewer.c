@@ -27,6 +27,10 @@
 #include "runtime.h"
 #include "native.h"
 #include "viewer.h"
+#include "runtime_cli.h"
+#include "runtime_vm.h"
+#include "platform.h"
+#include "ddraw_priv.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -47,18 +51,22 @@
  * frame) and the model are on screen when the last frame is captured. */
 #define VIEWER_DEFAULT_FRAMES 30
 
-static ViewerConfig g_viewer = { "", "", "", "", "", "", "", "viewer", 0 };
-static char g_ini_path[1100];
+static ViewerConfig g_viewer;
+static char g_viewer_model[RT_VM_ASSET_MAX];
+static char g_viewer_sound[RT_VM_ASSET_MAX];
+static char g_viewer_message[RT_VM_ASSET_MAX];
 
 /* shim/src/render_gl.c: save the next presented frame to a path. */
 void render_request_capture(const char *path);
-static int g_viewer_requested;
 
-/* CLI values override the ini section; they live for the whole run. */
-static char g_cli_model[256], g_cli_model_dir[512], g_cli_model_file[256], g_cli_sound[256],
-    g_cli_message[512], g_cli_capture[512];
-static char g_cli_ini[512], g_cli_section[128];
-static int g_cli_frames;
+/* Writes a NUL-terminated string into guest memory (a profile field). */
+static void viewer_write_text(uint32_t address, const char *text)
+{
+    uint32_t index = 0;
+    for (; text[index] != '\0'; index++)
+        WR8(address + index, (uint32_t)(uint8_t)text[index]);
+    WR8(address + index, 0u);
+}
 
 static void viewer_print(const char *fmt, ...)
 {
@@ -72,230 +80,51 @@ static void viewer_print(const char *fmt, ...)
 
 int viewer_requested(void)
 {
-    return g_viewer_requested;
+    return runtime_cli_requested();
 }
 
+/* The run's configuration is the igi1vm.ini block that runtime_vm.c resolved
+ * (runtime_cli_apply_section) with the CLI's --frames and --capture applied on
+ * top. `asset` is the model, the sound or the status message, by `kind`. */
 const ViewerConfig *viewer_config(void)
 {
+    const RtVmSection *section = rt_vm_section();
+    g_viewer.model = "";
+    g_viewer.model_dir = "";
+    g_viewer.model_file = "";
+    g_viewer.sound = "";
+    g_viewer.message = "";
+    g_viewer.capture = "";
+    g_viewer.ini_path = rt_vm_ini_path();
+    g_viewer.section = runtime_cli_section()[0] ? runtime_cli_section() : "viewer";
+    g_viewer.frames = VIEWER_DEFAULT_FRAMES;
+    g_viewer.width = 0;
+    g_viewer.height = 0;
+    if (section) {
+        g_viewer.section = section->name;
+        if (strcmp(section->kind, "sound") == 0) {
+            snprintf(g_viewer_sound, sizeof(g_viewer_sound), "%s", section->asset);
+            g_viewer.sound = g_viewer_sound;
+        } else if (strcmp(section->kind, "status") == 0 || strcmp(section->kind, "message") == 0) {
+            snprintf(g_viewer_message, sizeof(g_viewer_message), "%s", section->asset);
+            g_viewer.message = g_viewer_message;
+        } else {
+            snprintf(g_viewer_model, sizeof(g_viewer_model), "%s", section->asset);
+            g_viewer.model = g_viewer_model;
+        }
+        g_viewer.capture = section->capture;
+        g_viewer.model_dir = section->model_dir;
+        g_viewer.model_file = section->model_file;
+        if (section->frames > 0)
+            g_viewer.frames = section->frames;
+        g_viewer.width = section->width;
+        g_viewer.height = section->height;
+    }
+    if (runtime_cli_frames() > 0)
+        g_viewer.frames = runtime_cli_frames();
+    if (runtime_cli_capture()[0])
+        g_viewer.capture = runtime_cli_capture();
     return &g_viewer;
-}
-
-/* ---- CLI ---------------------------------------------------------------- */
-
-static int option_value(char **argv, int *index, int argc, const char *name, const char **value)
-{
-    const char *a = argv[*index];
-    size_t n = strlen(name);
-    if (strcmp(a, name) == 0) {
-        if (*index + 1 >= argc)
-            return 1;
-        *value = argv[++(*index)];
-        return 1;
-    }
-    if (strncmp(a, name, n) == 0 && a[n] == '=') {
-        *value = a + n + 1;
-        return 1;
-    }
-    return 0;
-}
-
-int viewer_cli_option(char **argv, int *index, int argc)
-{
-    const char *value = NULL;
-    if (strcmp(argv[*index], "--viewer") == 0) {
-        g_viewer_requested = 1;
-        /* `--viewer <section>` names the ini block; a path or the next flag is
-         * left alone (the ordinary `--viewer` alone picks [viewer]). */
-        if (*index + 1 < argc && argv[*index + 1][0] != '-' && !strchr(argv[*index + 1], '/') &&
-            !strchr(argv[*index + 1], '\\'))
-            snprintf(g_cli_section, sizeof(g_cli_section), "%s", argv[++(*index)]);
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--viewer", &value)) {
-        g_viewer_requested = 1;
-        if (value && *value)
-            snprintf(g_cli_section, sizeof(g_cli_section), "%s", value);
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--runtime", &value)) {
-        snprintf(g_cli_section, sizeof(g_cli_section), "%s", value ? value : "viewer");
-        g_viewer_requested = 1;
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--capture", &value)) {
-        snprintf(g_cli_capture, sizeof(g_cli_capture), "%s", value ? value : "");
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--model", &value)) {
-        snprintf(g_cli_model, sizeof(g_cli_model), "%s", value ? value : "");
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--model-dir", &value)) {
-        snprintf(g_cli_model_dir, sizeof(g_cli_model_dir), "%s", value ? value : "");
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--model-file", &value)) {
-        snprintf(g_cli_model_file, sizeof(g_cli_model_file), "%s", value ? value : "");
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--ini", &value)) {
-        snprintf(g_cli_ini, sizeof(g_cli_ini), "%s", value ? value : "");
-        return 1;
-    }
-    if (option_value(argv, index, argc, "--frames", &value)) {
-        g_cli_frames = value ? atoi(value) : 0;
-        if (g_cli_frames < 1)
-            g_cli_frames = VIEWER_DEFAULT_FRAMES;
-        return 1;
-    }
-    return 0;
-}
-
-/* ---- [viewer] ini section ----------------------------------------------- */
-
-static char *trim(char *s)
-{
-    while (*s && isspace((unsigned char)*s))
-        s++;
-    char *e = s + strlen(s);
-    while (e > s && isspace((unsigned char)e[-1]))
-        *--e = '\0';
-    return s;
-}
-
-static int file_exists(const char *path)
-{
-    FILE *f = fopen(path, "rb");
-    if (!f)
-        return 0;
-    fclose(f);
-    return 1;
-}
-
-/* Reads the `[section]` block of an ini file into `g_viewer`. Returns 1 when
- * the file was read (the section may still be missing from it). */
-static int viewer_read_section(const char *path, const char *section, ViewerConfig *config)
-{
-    FILE *f = fopen(path, "rb");
-    if (!f)
-        return 0;
-    char line[1024];
-    int in_section = 0;
-    while (fgets(line, sizeof(line), f)) {
-        char *text = trim(line);
-        if (!*text || *text == ';' || *text == '#')
-            continue;
-        if (*text == '[') {
-            char *end = strchr(text, ']');
-            if (end)
-                *end = '\0';
-            in_section = strcmp(trim(text + 1), section) == 0;
-            continue;
-        }
-        if (!in_section)
-            continue;
-        char *eq = strchr(text, '=');
-        if (!eq)
-            continue;
-        *eq = '\0';
-        char *key = trim(text);
-        char *value = trim(eq + 1);
-        /* A `key = value ; comment` keeps the value only. */
-        for (char *p = value; *p; p++) {
-            if (*p == ';' || *p == '#') {
-                *p = '\0';
-                break;
-            }
-        }
-        value = trim(value);
-        size_t len = strlen(value);
-        if (len >= 2 && ((value[0] == '"' && value[len - 1] == '"') || (value[0] == '\'' && value[len - 1] == '\''))) {
-            value[len - 1] = '\0';
-            value++;
-        }
-        if (strcmp(key, "model") == 0)
-            snprintf(g_cli_model, sizeof(g_cli_model), "%s", value);
-        else if (strcmp(key, "model_dir") == 0)
-            snprintf(g_cli_model_dir, sizeof(g_cli_model_dir), "%s", value);
-        else if (strcmp(key, "model_file") == 0)
-            snprintf(g_cli_model_file, sizeof(g_cli_model_file), "%s", value);
-        else if (strcmp(key, "sound") == 0)
-            snprintf(g_cli_sound, sizeof(g_cli_sound), "%s", value);
-        else if (strcmp(key, "message") == 0)
-            snprintf(g_cli_message, sizeof(g_cli_message), "%s", value);
-        else if (strcmp(key, "capture") == 0)
-            snprintf(g_cli_capture, sizeof(g_cli_capture), "%s", value);
-        else if (strcmp(key, "frames") == 0) {
-            g_cli_frames = atoi(value);
-            if (g_cli_frames < 1)
-                g_cli_frames = VIEWER_DEFAULT_FRAMES;
-        }
-        (void)config;
-    }
-    fclose(f);
-    return 1;
-}
-
-/* Where the viewer reads its section from: --ini, IGI_VIEWER_INI, then
- * igi-mods.ini / igi1vm.ini in the game folder and in the working directory. */
-static int viewer_find_ini(const char *game_dir, char *out, size_t out_size)
-{
-    if (g_cli_ini[0]) {
-        snprintf(out, out_size, "%s", g_cli_ini);
-        return 1;
-    }
-    const char *env = getenv("IGI_VIEWER_INI");
-    if (env && *env) {
-        snprintf(out, out_size, "%s", env);
-        return 1;
-    }
-    static const char *names[] = { "igi-mods.ini", "igi1vm.ini" };
-    char candidate[1100];
-    for (int i = 0; i < 2; i++) {
-        if (game_dir && *game_dir) {
-            snprintf(candidate, sizeof(candidate), "%s/%s", game_dir, names[i]);
-            if (file_exists(candidate)) {
-                snprintf(out, out_size, "%s", candidate);
-                return 1;
-            }
-        }
-        if (file_exists(names[i])) {
-            snprintf(out, out_size, "%s", names[i]);
-            return 1;
-        }
-    }
-    return 0;
-}
-
-/* Writes a NUL-terminated string into guest memory (a profile field). */
-static void viewer_write_text(uint32_t address, const char *text)
-{
-    uint32_t index = 0;
-    for (; text[index] != '\0'; index++)
-        WR8(address + index, (uint32_t)(uint8_t)text[index]);
-    WR8(address + index, 0u);
-}
-
-void viewer_load_config(const char *game_dir)
-{
-    char ini[1100];
-    const char *section = g_cli_section[0] ? g_cli_section : "viewer";
-    if (viewer_find_ini(game_dir, ini, sizeof(ini))) {
-        if (viewer_read_section(ini, section, &g_viewer)) {
-            snprintf(g_ini_path, sizeof(g_ini_path), "%s", ini);
-            g_viewer.ini_path = g_ini_path;
-        } else if (g_cli_ini[0]) {
-            viewer_print("viewer: warning: cannot read ini %s", ini);
-        }
-    }
-    g_viewer.model = g_cli_model;
-    g_viewer.model_dir = g_cli_model_dir;
-    g_viewer.model_file = g_cli_model_file;
-    g_viewer.sound = g_cli_sound;
-    g_viewer.message = g_cli_message;
-    g_viewer.capture = g_cli_capture;
-    g_viewer.section = section;
-    g_viewer.frames = g_cli_frames > 0 ? g_cli_frames : VIEWER_DEFAULT_FRAMES;
 }
 
 /* ---- feature hook defaults ----------------------------------------------
@@ -326,10 +155,10 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
 {
     (void)ecx;
     (void)eax;
-    if (!g_viewer_requested)
+    if (!viewer_requested())
         return 0;
 
-    const ViewerConfig *config = &g_viewer;
+    const ViewerConfig *config = viewer_config();
     viewer_print("viewer: section [%s]%s%s | model '%s' sound '%s' message '%s' frames %d",
                  config->section, config->ini_path[0] ? " from " : "", config->ini_path,
                  config->model ? config->model : "", config->sound ? config->sound : "",
@@ -357,6 +186,13 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
     viewer_print("viewer: display mode set w %u h %u", RD32(ADDR_DISPLAY_MODE + 0x04u),
                  RD32(ADDR_DISPLAY_MODE + 0x08u));
+    /* The section's own width/height pin the render size (and so the capture
+     * size); 0 keeps the game's configured display mode. */
+    if (config->width > 0 && config->height > 0) {
+        platform_set_video_mode(config->width, config->height);
+        render_init(config->width, config->height);
+        viewer_print("viewer: display mode %dx%d (section)", config->width, config->height);
+    }
 
     if (config->model && config->model[0]) {
         int loaded = viewer_model_init(config->model);

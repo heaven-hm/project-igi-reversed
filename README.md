@@ -447,21 +447,19 @@ A model is loaded through the game's own loader: the name is registered with
 `VirModel_Find` returns the record the renderer draws in a viewport of its own
 (`World_New`, `Camera_Init`, `Viewport_New`, a `TerraDraw` task and a
 `RigidDynCubeObj` holding the model). The container the name lives in is the
-asset's `model_dir` and `model_file` (`--model-dir` / `--model-file` on the
-command line):
-
-```sh
-build/igi1 /path/to/IGI --viewer \
-    --model mapcomputer \
-    --model-dir "LOCAL:MISSIONS/location0/COMMON/" --model-file location0 \
-    --frames 2 --capture out.bmp
-```
+section's `model_dir` and `model_file` keys:
 
 ```ini
-[viewer]
-model      = mapcomputer
+[mapcomputer]
+kind       = model
+asset      = mapcomputer
 model_dir  = LOCAL:MISSIONS/location0/COMMON/
 model_file = location0
+capture    = out.bmp
+```
+
+```sh
+build/igi1 /path/to/IGI --viewer mapcomputer --ini igi1vm.ini --frames 2 --capture out.bmp
 ```
 
 `mapcomputer` is a plain (non-lightmapped) mesh from the `location0` mission
