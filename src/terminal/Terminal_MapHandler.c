@@ -18,30 +18,31 @@
 void Terminal_MapHandler(RigidDynCubeObj * terminal_object, char * map_query)
 {
   int32_t object_address = (int32_t)igi_guest_addr((const void *)(terminal_object));
+  GuestTerminal * self = (GuestTerminal *)(uintptr_t)object_address;
   int32_t query_address = (int32_t)igi_guest_addr((const void *)(map_query));
   float marker_scale;
   long double model_radius;
 
   *(int32_t *)(query_address + 0xc) = object_address + 0x20;
   *(int32_t *)(query_address + 0x10) = object_address + 0x70;
-  if (*(float *)(object_address + 0x9c) <= *(float *)(object_address + 0xa0)) {
-    marker_scale = *(float *)(object_address + 0xa0);
+  if (self->rangeB <= self->rangeC) {
+    marker_scale = self->rangeC;
   }
   else {
-    marker_scale = *(float *)(object_address + 0x9c);
+    marker_scale = self->rangeB;
   }
-  if (*(float *)(object_address + 0x98) <= marker_scale) {
-    if (*(float *)(object_address + 0x9c) <= *(float *)(object_address + 0xa0)) {
-      marker_scale = *(float *)(object_address + 0xa0);
+  if (self->rangeA <= marker_scale) {
+    if (self->rangeB <= self->rangeC) {
+      marker_scale = self->rangeC;
     }
     else {
-      marker_scale = *(float *)(object_address + 0x9c);
+      marker_scale = self->rangeB;
     }
   }
   else {
-    marker_scale = *(float *)(object_address + 0x98);
+    marker_scale = self->rangeA;
   }
-  model_radius = (long double)VirModel_GetRadius(*(uint32_t *)(object_address + 0x6c));
+  model_radius = (long double)VirModel_GetRadius(self->model);
   *(float *)(query_address + 0x14) = (float)(model_radius * (long double)marker_scale);
   ComputerObject_DrawSprite((MapQuery *)(uintptr_t)(query_address));
   ComputerObject_DrawMarker((MapQuery *)(uintptr_t)(query_address));

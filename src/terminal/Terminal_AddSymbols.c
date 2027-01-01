@@ -18,13 +18,14 @@
 void Terminal_AddSymbols(Terminal * terminal)
 {
   int32_t task = (int32_t)igi_guest_addr((const void *)(terminal));
+  GuestTerminal * self = (GuestTerminal *)(uintptr_t)task;
   uint16_t type;
   int32_t activateEvent;
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(task + 0x248) == '\0') {
-    *(uint8_t *)(task + 0x248) = 1;
+  if (self->field248 == '\0') {
+    self->field248 = 1;
     type = ExplodeObject_GetType();
     activateEvent = Level_GetActivateEvent();
     (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)type + activateEvent * 0x180])(task);
