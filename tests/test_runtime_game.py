@@ -129,7 +129,7 @@ def test_the_viewer_sections_stay_level_less_and_log_their_presentation(tmp_path
         cwd=tmp_path, env=_env(game_dir), capture_output=True, text=True, timeout=300)
     output = proc.stdout + proc.stderr
     assert proc.returncode == 0, output[-4000:]
-    assert "kind hud (viewer)" in output
+    assert "kind hud -> HUD view" in output
     assert "runtime-game:" not in output
 
 
@@ -154,7 +154,7 @@ def test_the_playable_mode_boots_the_level_in_the_games_own_loop(tmp_path: Path,
     proc, output = _run_play(tmp_path, game_copy, ini, shadow, frames=60)
     assert proc.returncode == 0, output[-6000:]
     assert "viewer: section [level3]" in output
-    assert "kind playable (playable game)" in output
+    assert "kind game -> playable mode" in output
     assert "runtime-game: level 3" in output
     # The edited file in the shadow directory is the one the game loaded.
     assert "shadow: " in output and "weapon.qvm" in output.lower()

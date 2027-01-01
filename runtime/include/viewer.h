@@ -9,7 +9,10 @@
  * CLI:  igi1 <gamedir> --viewer <name> [--capture out.png] [--frames N] [--logs]
  *       igi1vm start runtime-cli <name> [--frames N] [--logs]
  * Config: the [<name>] block of igi1vm.ini (runtime/include/runtime_vm.h), read
- * through runtime/src/runtime_cli.c.
+ * through runtime/src/runtime_cli.c.  The block's `kind` selects the
+ * presentation (runtime/include/viewer_presentation.h): the one table that
+ * decides whether a run draws a 3D scene, a HUD, a sound, a status message, a
+ * script or the game's playable mode.
  *
  * A section may also name a compiled script (`script = <path>.qvm`, see
  * viewer_script.h): the viewer runs it in the game's script VM once the
@@ -20,21 +23,11 @@
 
 #include <stdint.h>
 
-/* The view a section's kind picks.  Each kind names one presentation and gets
- * nothing more: a model view has no HUD, a sound draws nothing, and the
- * playable game is the game's own loop instead of a viewer frame loop. */
-typedef enum ViewerPresentation {
-    VIEWER_PRESENT_MODEL = 0, /* kind = model: the model in a 3D view, free camera, no HUD */
-    VIEWER_PRESENT_HUD,       /* kind = hud: the game's health bar and weapon/ammo */
-    VIEWER_PRESENT_PLAYER,    /* kind = human: the player model, shown as a model view */
-    VIEWER_PRESENT_SOUND,     /* kind = sound: the sound, nothing drawn */
-    VIEWER_PRESENT_STATUS,    /* kind = status: the status message */
-    VIEWER_PRESENT_SCRIPT,    /* kind = script: the section's script, then its asset */
-    VIEWER_PRESENT_PLAYABLE,  /* kind = game: the game's own loop on the section's level */
-} ViewerPresentation;
+#include "viewer_presentation.h"
 
 typedef struct ViewerConfig {
-    ViewerPresentation presentation; /* the view the section's kind picked */
+    ViewerKind kind;                        /* the normalised section kind */
+    const ViewerPresentation *presentation; /* what `kind` presents (never NULL) */
     int hud;                /* [hud] section: draw the game's HUD with the values below */
     const char *hud_weapon; /* [hud] weapon: the weapon the HUD names */
     int hud_ammo;           /* [hud] ammo: rounds in the magazine */
@@ -61,12 +54,6 @@ int viewer_requested(void);
  * igi1vm.ini section resolved by runtime_cli_apply_section plus the CLI's
  * --frames and --capture. */
 const ViewerConfig *viewer_config(void);
-
-/* The view a section kind picks (the presentation selector): `model`, `hud`,
- * `human`, `sound`, `status`, `script`, `game`; anything else is the model
- * view.  The name is what the run logs. */
-ViewerPresentation viewer_presentation_for_kind(const char *kind);
-const char *viewer_presentation_name(ViewerPresentation presentation);
 
 /* The Game Runtime entry point, installed as the recompiled `Game_Start`
  * (0x00401000) entry hook. Returns 1 when the viewer handled the call (the

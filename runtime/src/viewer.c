@@ -91,56 +91,16 @@ int viewer_requested(void)
     return runtime_cli_requested();
 }
 
-/* The presentation selector: the view a section's kind names.  A kind that
- * asks for nothing (a sound, a status message) is not given a 3D view, and a
- * model view is not given a HUD. */
-ViewerPresentation viewer_presentation_for_kind(const char *kind)
-{
-    if (!kind)
-        return VIEWER_PRESENT_MODEL;
-    if (strcmp(kind, "hud") == 0)
-        return VIEWER_PRESENT_HUD;
-    if (strcmp(kind, "human") == 0 || strcmp(kind, "player") == 0)
-        return VIEWER_PRESENT_PLAYER;
-    if (strcmp(kind, "sound") == 0)
-        return VIEWER_PRESENT_SOUND;
-    if (strcmp(kind, "status") == 0 || strcmp(kind, "message") == 0)
-        return VIEWER_PRESENT_STATUS;
-    if (strcmp(kind, "script") == 0)
-        return VIEWER_PRESENT_SCRIPT;
-    if (strcmp(kind, "game") == 0)
-        return VIEWER_PRESENT_PLAYABLE;
-    return VIEWER_PRESENT_MODEL;
-}
-
-const char *viewer_presentation_name(ViewerPresentation presentation)
-{
-    switch (presentation) {
-    case VIEWER_PRESENT_HUD:
-        return "hud";
-    case VIEWER_PRESENT_PLAYER:
-        return "player";
-    case VIEWER_PRESENT_SOUND:
-        return "sound";
-    case VIEWER_PRESENT_STATUS:
-        return "status";
-    case VIEWER_PRESENT_SCRIPT:
-        return "script";
-    case VIEWER_PRESENT_PLAYABLE:
-        return "playable";
-    case VIEWER_PRESENT_MODEL:
-    default:
-        return "model";
-    }
-}
-
 /* The run's configuration is the igi1vm.ini block that runtime_vm.c resolved
  * (runtime_cli_apply_section) with the CLI's --frames and --capture applied on
- * top. `asset` is the model, the sound or the status message, by `kind`. */
+ * top. `kind` alone selects the presentation (viewer_presentation.c): the
+ * fields are filled only for what that presentation shows, so a section never
+ * draws a HUD, a model or a sound it did not select. */
 const ViewerConfig *viewer_config(void)
 {
     const RtVmSection *section = rt_vm_section();
-    g_viewer.presentation = VIEWER_PRESENT_MODEL;
+    g_viewer.presentation = viewer_presentation_for_kind(section ? section->kind : "");
+    g_viewer.kind = g_viewer.presentation->selection;
     g_viewer.hud = 0;
     g_viewer.hud_weapon = "";
     g_viewer.hud_ammo = 0;
@@ -160,39 +120,33 @@ const ViewerConfig *viewer_config(void)
     g_viewer.height = 0;
     if (section) {
         g_viewer.section = section->name;
-        g_viewer.presentation = viewer_presentation_for_kind(section->kind);
-        switch (g_viewer.presentation) {
-        case VIEWER_PRESENT_HUD:
+        if (g_viewer.presentation->shows_hud) {
             g_viewer.hud = 1;
             snprintf(g_viewer_hud_weapon, sizeof(g_viewer_hud_weapon), "%s", section->hud_weapon);
             g_viewer.hud_weapon = g_viewer_hud_weapon;
             g_viewer.hud_ammo = section->hud_ammo;
             g_viewer.hud_mag = section->hud_mag;
             g_viewer.hud_health = section->hud_health;
-            break;
-        case VIEWER_PRESENT_SOUND:
+        }
+        if (g_viewer.presentation->shows_sound) {
             snprintf(g_viewer_sound, sizeof(g_viewer_sound), "%s", section->asset);
             g_viewer.sound = g_viewer_sound;
-            break;
-        case VIEWER_PRESENT_STATUS:
+        }
+        if (g_viewer.presentation->shows_message) {
             snprintf(g_viewer_message, sizeof(g_viewer_message), "%s", section->asset);
             g_viewer.message = g_viewer_message;
-            break;
-        case VIEWER_PRESENT_PLAYABLE:
-            break;   /* the game itself: nothing is drawn or driven here */
-        case VIEWER_PRESENT_MODEL:
-        case VIEWER_PRESENT_PLAYER:
-        case VIEWER_PRESENT_SCRIPT:
-        default:
+        }
+        if (g_viewer.presentation->shows_scene) {
             snprintf(g_viewer_model, sizeof(g_viewer_model), "%s", section->asset);
             g_viewer.model = g_viewer_model;
-            break;
+            g_viewer.model_dir = section->model_dir;
+            g_viewer.model_file = section->model_file;
+        }
+        if (g_viewer.presentation->runs_script) {
+            snprintf(g_viewer_script, sizeof(g_viewer_script), "%s", section->script);
+            g_viewer.script = g_viewer_script;
         }
         g_viewer.capture = section->capture;
-        g_viewer.model_dir = section->model_dir;
-        g_viewer.model_file = section->model_file;
-        snprintf(g_viewer_script, sizeof(g_viewer_script), "%s", section->script);
-        g_viewer.script = g_viewer_script;
         if (section->frames > 0)
             g_viewer.frames = section->frames;
         g_viewer.width = section->width;
@@ -247,17 +201,20 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         return 0;
 
     const ViewerConfig *config = viewer_config();
-    viewer_print("viewer: section [%s]%s%s | kind %s (%s) | model '%s' sound '%s' message '%s' frames %d",
+    const ViewerPresentation *presentation = config->presentation;
+    viewer_print("viewer: section [%s]%s%s | kind %s -> %s | model '%s' sound '%s' message '%s' frames %d",
                  config->section, config->ini_path[0] ? " from " : "", config->ini_path,
-                 viewer_presentation_name(config->presentation),
-                 config->presentation == VIEWER_PRESENT_PLAYABLE ? "playable game" : "viewer",
+                 presentation->kind, presentation->label,
                  config->model ? config->model : "", config->sound ? config->sound : "",
                  config->message ? config->message : "", config->frames);
-    /* The playable mode is the game itself: decline the viewer's Game_Start so
-     * the guest's own Game_Start runs, requests the level the command line
-     * named and enters the game's own 30 fps loop (runtime_game.h). */
-    if (config->presentation == VIEWER_PRESENT_PLAYABLE)
+
+    /* kind = game: playable mode. The viewer owns nothing: returning 0 lets the
+     * game's own Game_Start body run, so the level, the player's input, the
+     * HUD and the game's own config are the real game's. */
+    if (presentation->playable) {
+        viewer_print("viewer: kind game -> playable mode (the game's own Game_Start runs)");
         return 0;
+    }
 
     /* Game_Start's own preamble, before Modules_Open: the application name the
      * window carries and the qvm-only script load flag. */
@@ -297,26 +254,29 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
      * display up and before the first frame; an edited copy in the shadow
      * directory is the one loaded. A script that would boot a level is refused
      * there (viewer_script.c). */
-    if (config->script && config->script[0]) {
+    if (presentation->runs_script && config->script && config->script[0]) {
         int ran = viewer_script_run(c, config->script);
         viewer_print("viewer: script '%s' %s", config->script, ran == 0 ? "ran" : "refused");
     }
 
-    if (config->model && config->model[0]) {
+    if (presentation->shows_scene && config->model && config->model[0]) {
         int loaded = viewer_model_init(config->model);
         viewer_print("viewer: model '%s' %s", config->model, loaded ? "loaded" : "not loaded");
     }
-    viewer_features_start();
-    if (config->hud)
+    if (presentation->shows_sound || presentation->shows_message)
+        viewer_features_start();
+    if (presentation->shows_hud)
         viewer_hud_start();
 
     int frames = config->frames > 0 ? config->frames : VIEWER_DEFAULT_FRAMES;
     for (int frame = 0; frame < frames; frame++) {
         guest_call(c, ADDR_DISPLAY_CLEAR, 0, NULL);
-        if (config->hud)
+        if (presentation->shows_hud)
             viewer_hud_frame();
-        viewer_model_frame();
-        viewer_features_frame();
+        if (presentation->shows_scene)
+            viewer_model_frame();
+        if (presentation->shows_sound || presentation->shows_message)
+            viewer_features_frame();
         if (frame == frames - 1 && config->capture && config->capture[0])
             render_request_capture(config->capture, capture_width, capture_height);
         guest_call(c, ADDR_DISPLAY_SWAP_BUFFERS, 0, NULL);
