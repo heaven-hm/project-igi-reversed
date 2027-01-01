@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_UpdateBody(Human * human2)
 {
   double human = (double)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   float floatValue1;
   int32_t intValue2;
   float floatValue3;
@@ -37,21 +39,21 @@ void Human_UpdateBody(Human * human2)
   int32_t localVar_4;
 
   floatValue4 = human;
-  intValue5 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x76c));
-  intValue2 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x4ec));
+  intValue5 = humanView->attach;
+  intValue2 = humanView->view;
   if (intValue5 == 0) {
     floatValue8 = (long double)fptan((long double)0.7853981852531433);
-    floatValue1 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x1b0));
+    floatValue1 = humanView->input[0];
     if (floatValue8 == (long double)*(float *)(uintptr_t)(int64_t)((intValue2 + 0x1e4))) {
-      floatValue1 = (floatValue1 + *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x110))) * 0.5;
+      floatValue1 = (floatValue1 + humanView->prevInput[0]) * 0.5;
     }
-    if (*(char *)(uintptr_t)(int64_t)(((int32_t)human + 0x510)) != '\0') {
+    if (humanView->frozenView != '\0') {
       floatValue1 = 0.0;
     }
-    *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x4fc)) = 0;
-    *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x4f8)) = 0;
-    *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x504)) = 0;
-    *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x500)) = 0;
+    humanView->baseX = 0;
+    humanView->rotX = 0;
+    humanView->baseY = 0;
+    humanView->rotY = 0;
     human = -(floatValue1 * 3.1415927) * *(float *)(uintptr_t)(int64_t)((intValue2 + 0x1e4));
     floatValue3 = floatValue1;
     if (floatValue1 < 0.0) {

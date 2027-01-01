@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanAIConfig_Apply(HumanAI * humanAI)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   int32_t intValue1;
   int32_t intValue2;
   int16_t type;
@@ -26,7 +28,7 @@ void HumanAIConfig_Apply(HumanAI * humanAI)
   uint32_t localVar_8;
 
   intValue2 = globalData_005690d0;
-  intValue1 = *(int32_t *)(aiState + 0x14);
+  intValue1 = aiStateView->task.parent;
   if (globalData_005690d0 == 0) {
     Warning_Show((const char *)(uintptr_t)(string_No_HumanAIConfig_task_found_005384a4));
     return;
@@ -36,19 +38,19 @@ void HumanAIConfig_Apply(HumanAI * humanAI)
     Warning_Show((const char *)(uintptr_t)(string_No_active_playerprofile_found_00538484));
     return;
   }
-  intValue2 = *(int32_t *)(intValue2 + (*ptrVal4 + (*(int32_t *)(aiState + 0x3d38) + 3) * 3) * 4);
+  intValue2 = *(int32_t *)(intValue2 + (*ptrVal4 + (aiStateView->aiType + 3) * 3) * 4);
   if (intValue2 == 0) {
-    name = AIType_GetName((int)((int)(*(int32_t *)(aiState + 0x3d38))));
+    name = AIType_GetName((int)((int)(aiStateView->aiType)));
     Warning_Show((const char *)(uintptr_t)(string_No_configuration_found_for_AITyp_0053844c), name);
     return;
   }
   localVar_8 = (uint32_t)(int64_t)ROUND(*(float *)(intValue2 + 0x230) * 30.0);
-  *(uint32_t *)(aiState + 0x3d48) = localVar_8;
+  aiStateView->unk3D48 = localVar_8;
   localVar_8 = (uint32_t)(int64_t)ROUND(*(float *)(intValue2 + 0x22c) * 30.0);
-  *(uint32_t *)(aiState + 0x3d44) = localVar_8;
-  *(uint32_t *)(aiState + 0x3d4c) = *(uint32_t *)(intValue2 + 0x228);
+  aiStateView->unk3D44 = localVar_8;
+  aiStateView->maxBurst = *(uint32_t *)(intValue2 + 0x228);
   localVar_8 = (uint32_t)(int64_t)ROUND(*(float *)(intValue2 + 0x268) * 30.0);
-  *(uint32_t *)(aiState + 0x3d50) = localVar_8;
+  aiStateView->maxTurns = localVar_8;
   *(uint32_t *)(aiState + 0x3d54) = *(uint32_t *)(intValue2 + 0x234);
   *(uint32_t *)(aiState + 0x3d58) = *(uint32_t *)(intValue2 + 0x238);
   *(uint32_t *)(aiState + 0x3d5c) = *(uint32_t *)(intValue2 + 0x23c);
@@ -64,17 +66,17 @@ void HumanAIConfig_Apply(HumanAI * humanAI)
   *(uint32_t *)(aiState + 0x3d84) = *(uint32_t *)(intValue2 + 0x264);
   *(uint32_t *)(aiState + 0x3d88) = *(uint32_t *)(intValue2 + 0x278);
   *(uint32_t *)(aiState + 0x3d8c) = *(uint32_t *)(intValue2 + 0x27c);
-  *(float *)(aiState + 0x3d90) = *(float *)(intValue2 + 0x280) * 4096.0;
-  *(float *)(aiState + 0x3d94) = *(float *)(intValue2 + 0x284) * 4096.0;
+  aiStateView->grenadeMin = *(float *)(intValue2 + 0x280) * 4096.0;
+  aiStateView->grenadeMax = *(float *)(intValue2 + 0x284) * 4096.0;
   *(uint32_t *)(aiState + 0x3d98) = *(uint32_t *)(intValue2 + 0x288);
   *(uint32_t *)(aiState + 0x3d9c) = *(uint32_t *)(intValue2 + 0x28c);
   *(uint32_t *)(aiState + 0x3da0) = *(uint32_t *)(intValue2 + 0x290);
   *(uint32_t *)(aiState + 0x3da4) = *(uint32_t *)(intValue2 + 0x294);
   *(uint32_t *)(aiState + 0x3da8) = *(uint32_t *)(intValue2 + 0x298);
   *(uint32_t *)(aiState + 0x3dac) = *(uint32_t *)(intValue2 + 0x29c);
-  *(double *)(aiState + 0x3dc0) = (double)(*(float *)(intValue2 + 0x270) * 4096.0);
-  *(double *)(aiState + 0x3db8) = (double)(*(float *)(intValue2 + 0x26c) * 4096.0);
-  *(double *)(aiState + 0x3dc8) = (double)*(float *)(intValue2 + 0x274);
+  aiStateView->coverRange = (double)(*(float *)(intValue2 + 0x270) * 4096.0);
+  aiStateView->fallFlatRange = (double)(*(float *)(intValue2 + 0x26c) * 4096.0);
+  aiStateView->aimSpeed = (double)*(float *)(intValue2 + 0x274);
   *(uint32_t *)(intValue1 + 600) = *(uint32_t *)(intValue2 + 0x2a0);
   type = Soldier_GetType();
   if (*(int16_t *)(intValue1 + 0x1c) == type) {

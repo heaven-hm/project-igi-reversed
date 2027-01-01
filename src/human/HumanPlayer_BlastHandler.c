@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast)
 {
   double human = (double)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t entry = (int32_t)igi_guest_addr((const void *)(humanBlast));
   float * floatPtr1;
   double * doublePtr2;
@@ -39,7 +41,7 @@ void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast
 
   intValue4 = (int32_t)human;
   floatPtr1 = (float *)(uintptr_t)(int64_t)(((int32_t)human + 0x254));
-  if (*(char *)(uintptr_t)(int64_t)(((int32_t)human + 0xcf6)) == '\0') {
+  if (humanView->human.active == '\0') {
     return;
   }
   ptrVal6 = (int32_t *)Profile_GetActive();
@@ -47,14 +49,14 @@ void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast
     Warning_Show((const char *)(uintptr_t)(string_No_active_playerprofile_found_00538484));
     return;
   }
-  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_18), (HumanView *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x4ec))));
+  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_18), (HumanView *)(uintptr_t)(humanView->human.view));
   doublePtr2 = *(double **)(entry + 4);
   stackDouble_30 = stackDouble_18 - *doublePtr2;
   stackDouble_28 = stackDouble_10 - doublePtr2[1];
   stackDouble_20 = stackDouble_8 - doublePtr2[2];
   floatValue8 = (long double)Vec3d_Length((const Vec3d *)(uintptr_t)(&stackDouble_30));
   if ((floatValue8 < ((long double)*(float *)(entry + 0x10) + (long double)*(float *)(entry + 0xc)) *
-               (long double)1.5) && (*(char *)(uintptr_t)(int64_t)(((int32_t)human + 0x52c)) == '\0')) {
+               (long double)1.5) && (humanView->human.exactMotion == '\0')) {
     floatValue9 = (long double)stackDouble_30;
     stackFloat_38 = (float)stackDouble_28;
     floatValue10 = (long double)stackDouble_20;
@@ -64,15 +66,15 @@ void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast
       floatValue9 = floatValue9 * floatValue10;
       stackFloat_38 = (float)((long double)stackFloat_38 * floatValue10);
     }
-    *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x678)) = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x678));
-    *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x670)) =
-         (float)(floatValue9 * (long double)758.5185 + (long double)*(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x670)));
-    *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x674)) = stackFloat_38 * 758.5185 + *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x674));
+    humanView->human.pushBits[2] = humanView->human.pushBits[2];
+    humanView->human.push[0] =
+         (float)(floatValue9 * (long double)758.5185 + (long double)humanView->human.push[0]);
+    humanView->human.push[1] = stackFloat_38 * 758.5185 + humanView->human.push[1];
   }
   if (floatValue8 < (long double)102400.0) {
-    *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0xdc8)) =
+    humanView->earLevel =
          (float)(((long double)1.0 - floatValue8 * (long double)9.765625e-06) +
-                (long double)*(float *)(uintptr_t)(int64_t)(((int32_t)human + 0xdc8)));
+                (long double)humanView->earLevel);
   }
   floatValue8 = floatValue8 - (long double)*(float *)(entry + 0xc) * (long double)3.0;
   if ((long double)0.0 <= floatValue8) {
@@ -82,18 +84,18 @@ void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast
   else {
     floatValue8 = (long double)1.0;
   }
-  HumanView_Shake(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x4ec)),(float)(floatValue8 * (long double)204.8),
+  HumanView_Shake(humanView->human.view,(float)(floatValue8 * (long double)204.8),
                   (float)(floatValue8 * (long double)0.01308997),*(uint32_t *)(entry + 0x14));
 label_00412b90:
-  *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x2e8)) = 0xd;
+  humanView->human.damage.hitZone = 0xd;
   HumanDamage_GetZone(floatPtr1,0xd);
   floatValue8 = (long double)Game_BlastFalloff(entry,human,(int32_t)human + 0x20,
-                                     *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0xa0)) * 0.33333334,1);
+                                     humanView->human.radius * 0.33333334,1);
   if (floatValue8 == (long double)0.0) {
     return;
   }
   intValue3 = *ptrVal6;
-  human = (float)(floatValue8 * (long double)*(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x2cc)));
+  human = (float)(floatValue8 * (long double)humanView->human.damage.part[13].mult);
   if (intValue3 == 0) {
     human = human * 0.75;
   }

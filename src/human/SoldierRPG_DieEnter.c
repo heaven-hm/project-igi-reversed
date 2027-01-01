@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierRPG_DieEnter(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   int32_t intValue1;
   int32_t intValue2;
   int32_t intValue3;
@@ -29,7 +31,7 @@ void SoldierRPG_DieEnter(SoldierSM * soldierStateMachine, Soldier * soldier)
   int32_t aiStack_8 [2];
 
   intValue3 = human;
-  intValue2 = *(int32_t *)(human + 0x800);
+  intValue2 = humanView->human.ai;
   intValue1 = human + 0x4c4;
   zone = human + 0x254;
   aiStack_8[0] = 0xe;

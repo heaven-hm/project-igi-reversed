@@ -76,8 +76,12 @@ _Static_assert(offsetof(GuestD3DCallback, fn) == 0x4, "GuestD3DCallback.fn");
 
 /* editcam/heightmap.c:52 (US 0x506DE0 offsets, size 0x100) */
 typedef struct GuestVec3d {
-    double x, y, z;
+    union { double x; uint32_t xBits[2]; };
+    union { double y; uint32_t yBits[2]; };
+    union { double z; uint32_t zBits[2]; };
 } GuestVec3d;
+_Static_assert(offsetof(GuestVec3d, yBits) == 0x08, "GuestVec3d.yBits");
+_Static_assert(offsetof(GuestVec3d, zBits) == 0x10, "GuestVec3d.zBits");
 _Static_assert(sizeof(GuestVec3d) == 0x18, "GuestVec3d");
 
 typedef struct GuestHeightMap {
@@ -1889,8 +1893,8 @@ typedef struct GuestHuman {
     float yaw;                      /* 0xF8 */
     int32_t team;                   /* 0xFC */
     uint8_t modelName[0x10];        /* 0x100 */
-    float prevInput[40];            /* 0x110 */
-    float input[40];                /* 0x1B0 */
+    union { float prevInput[40]; uint32_t prevInputBits[40]; }; /* 0x110 */
+    union { float input[40]; uint32_t inputBits[40]; };         /* 0x1B0 */
     uint8_t inputLocked;            /* 0x250 */
     uint8_t unk251[3];              /* 0x251 */
     GuestHumanDamage damage;        /* 0x254 */
@@ -1924,8 +1928,8 @@ typedef struct GuestHuman {
     float baseZ;                    /* 0x50C */
     uint8_t frozenView;             /* 0x510 */
     uint8_t unk511[3];
-    float boneOffset[3];            /* 0x514 */
-    float delta[3];                 /* 0x520 */
+    union { float boneOffset[3]; uint32_t boneOffsetBits[3]; }; /* 0x514 */
+    union { float delta[3]; uint32_t deltaBits[3]; };           /* 0x520 */
     uint8_t exactMotion;            /* 0x52C: reference label deltaScaled */
     uint8_t unk52D[3];
     float unk530;                   /* 0x530 */
@@ -1934,10 +1938,10 @@ typedef struct GuestHuman {
     uint8_t look;                   /* 0x64C */
     uint8_t unk64D[3];
     int32_t unk650[5];              /* 0x650 */
-    float vel[3];                   /* 0x664 */
-    float push[3];                  /* 0x670 */
-    float slide[3];                 /* 0x67C */
-    float outVel[3];                /* 0x688 */
+    union { float vel[3]; uint32_t velBits[3]; };               /* 0x664 */
+    union { float push[3]; uint32_t pushBits[3]; };             /* 0x670 */
+    union { float slide[3]; uint32_t slideBits[3]; };           /* 0x67C */
+    union { float outVel[3]; uint32_t outVelBits[3]; };         /* 0x688 */
     uint8_t collisionDisabled;      /* 0x694: 0 enabled, 1 disabled */
     uint8_t unk695;                 /* 0x695 */
     uint8_t unk696;                 /* 0x696 */

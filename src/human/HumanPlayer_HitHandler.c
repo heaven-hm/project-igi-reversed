@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_HitHandler(HumanPlayer * humanPlayer, HumanHit * humanHit)
 {
   double human = (double)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t * hit = (uint32_t *)igi_ptr((uintptr_t)(humanHit));
   float * floatPtr1;
   int32_t intValue2;
@@ -38,7 +40,7 @@ void HumanPlayer_HitHandler(HumanPlayer * humanPlayer, HumanHit * humanHit)
 
   intValue8 = (int32_t)human;
   floatPtr1 = (float *)(uintptr_t)(int64_t)(((int32_t)human + 0x254));
-  if (*(char *)(uintptr_t)(int64_t)(((int32_t)human + 0xcf6)) == '\0') {
+  if (humanView->human.active == '\0') {
     return;
   }
   ptrVal10 = (int32_t *)Profile_GetActive();
@@ -47,7 +49,7 @@ void HumanPlayer_HitHandler(HumanPlayer * humanPlayer, HumanHit * humanHit)
     return;
   }
   hitZone = Human_GetHitZone((Human *)(uintptr_t)(human), (HumanHit *)(uintptr_t)(hit));
-  *(int32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x2e8)) = hitZone;
+  humanView->human.damage.hitZone = hitZone;
   HumanDamage_GetZone(floatPtr1,hitZone);
   human = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x264 + hitZone * 8)) * (float)hit[1];
   intValue2 = *ptrVal10;

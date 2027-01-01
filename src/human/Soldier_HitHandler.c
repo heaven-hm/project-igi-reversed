@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Soldier_HitHandler(Human * human2, SoldierHit * soldierHit)
 {
   uint32_t human = (uint32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t * hit = (uint32_t *)igi_ptr((uintptr_t)(soldierHit));
   float * floatPtr1;
   char charValue2;
@@ -37,11 +39,11 @@ void Soldier_HitHandler(Human * human2, SoldierHit * soldierHit)
   uintPtr6 = hit;
   intValue5 = human;
   charValue2 = '\0';
-  hitZone = *(int32_t *)(human + 0x800);
+  hitZone = humanView->ai;
   floatPtr1 = (float *)(human + 0x254);
   if ((hitZone == 0) || (charValue2 = *(char *)(hitZone + 0x3abd), *(char *)(hitZone + 0x3abc) == '\0')) {
     hitZone = Human_GetHitZone((Human *)(uintptr_t)(human), (HumanHit *)(uintptr_t)(hit));
-    *(int32_t *)(uintptr_t)(int64_t)((human + 0x2e8)) = hitZone;
+    humanView->damage.hitZone = hitZone;
     HumanDamage_GetZone(floatPtr1,hitZone);
     if (((hitZone == 0xf) || (hitZone == 0x10)) && (charValue2 != '\0')) {
       hit = (uint32_t *)hit[1];
@@ -56,7 +58,7 @@ void Soldier_HitHandler(Human * human2, SoldierHit * soldierHit)
     floatValue4 = igi_pointer_float(hit) + *(float *)(human + 0xd08);
     uintValue3 = *(uint32_t *)(human + 0x2f4);
     *(float *)(human + 0xd08) = floatValue4;
-    if (*(float *)(human + 600) <= *floatPtr1) {
+    if (humanView->damage.max <= *floatPtr1) {
       *(double *)(human + 0xd20) = (double)(float)uintPtr6[2];
       *(double *)(human + 0xd28) = (double)(float)uintPtr6[3];
       *(double *)(human + 0xd30) = (double)(float)uintPtr6[4];
@@ -66,7 +68,7 @@ void Soldier_HitHandler(Human * human2, SoldierHit * soldierHit)
       else {
         *(uint32_t *)(human + 0xd1c) = 2;
       }
-      *(uint8_t *)(human + 0xcf5) = 1;
+      humanView->dead = 1;
       human = uintValue3 | 0x20000;
     }
     else {
