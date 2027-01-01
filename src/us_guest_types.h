@@ -2117,6 +2117,49 @@ _Static_assert(sizeof(GuestLevelRunFlags) == 0x02, "GuestLevelRunFlags");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBD) == 0x00, "GuestLevelRunFlags.flagBD");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBE) == 0x01, "GuestLevelRunFlags.flagBE");
 
+/* cutscene/cutscenetask.h CutScene (0x278) and CutKey (0x08) views. */
+typedef struct GuestCutKey {
+    int32_t editCamera;             /* 0x00 */
+    float time;                     /* 0x04 */
+} GuestCutKey;
+_Static_assert(sizeof(GuestCutKey) == 0x08, "GuestCutKey");
+_Static_assert(offsetof(GuestCutKey, editCamera) == 0x00, "GuestCutKey.editCamera");
+_Static_assert(offsetof(GuestCutKey, time) == 0x04, "GuestCutKey.time");
+
+typedef struct GuestCutScene {
+    GuestTask task;                 /* 0x00 */
+    uint32_t coordinate[6];         /* 0x20 */
+    uint32_t axes[0x0A];            /* 0x38 */
+    uint8_t show;                   /* 0x60 */
+    uint8_t skip;                   /* 0x61 */
+    uint8_t field62;                /* 0x62 */
+    uint8_t pad63;                  /* 0x63 */
+    int32_t field64;                /* 0x64 */
+    float field68;                  /* 0x68 */
+    uint32_t field6c;               /* 0x6C */
+    uint32_t field70;               /* 0x70 */
+    float field74;                  /* 0x74 */
+    float field78;                  /* 0x78 */
+    uint8_t variables[5][0x50];     /* 0x7C, five VarString slots */
+    int32_t currentKeyIndex;        /* 0x20C */
+    float defaultDuration;          /* 0x210 */
+    uint8_t pad214[0x258 - 0x214];
+    uint32_t field258;              /* 0x258 */
+    uint32_t field25c;              /* 0x25C */
+    uint32_t field260;              /* 0x260 */
+    uint32_t field264;              /* 0x264 */
+    uint32_t field268;              /* 0x268 */
+    uint8_t field26c;               /* 0x26C */
+    uint8_t field26d;               /* 0x26D */
+    uint8_t pad26e[2];
+    int32_t lastFrame;              /* 0x270 */
+    uint8_t pad274[4];
+} GuestCutScene;
+_Static_assert(sizeof(GuestCutScene) == 0x278, "GuestCutScene");
+_Static_assert(offsetof(GuestCutScene, variables) == 0x7C, "GuestCutScene.variables");
+_Static_assert(offsetof(GuestCutScene, currentKeyIndex) == 0x20C, "GuestCutScene.currentKeyIndex");
+_Static_assert(offsetof(GuestCutScene, lastFrame) == 0x270, "GuestCutScene.lastFrame");
+
 /* movie/Movie_IsPlaying: adjacent movie-state flag bytes. */
 #define US_MOVIE_PLAY_FLAGS_ADDR 0x005C8E70u
 typedef struct GuestMoviePlayFlags {

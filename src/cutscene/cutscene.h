@@ -8,6 +8,7 @@
 #define IGI_CUTSCENE_CUTSCENE_H
 
 #include "../igi.h"
+#include "../us_guest_types.h"
 
 #ifdef __cplusplus
 extern "C" {
