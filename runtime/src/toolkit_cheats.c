@@ -445,7 +445,12 @@ static void toolkit_alarm_discover_lights(Ctx *context)
         if (!light_type)
             return;
     }
-    uint32_t siren_name = scratch_strdup_permanent("Siren");
+    /* The alarm tick runs on every message pump, so the type name is allocated
+     * once: a permanent block per tick exhausted the scratch arena within
+     * minutes of switching the alarm off. */
+    static uint32_t siren_name;
+    if (!siren_name)
+        siren_name = scratch_strdup_permanent("Siren");
     uint32_t type_find = src_symbol_address("TaskType_Find");
     uint32_t siren_type_arguments[1] = { siren_name };
     uint16_t siren_type = 0u;
@@ -775,7 +780,9 @@ static void toolkit_weather_set_enabled(int enabled)
 
 static void toolkit_weather_broadcast(uint32_t task)
 {
-    uint32_t flag = scratch_strdup_permanent("1");
+    static uint32_t flag;
+    if (!flag)
+        flag = scratch_strdup_permanent("1");
     if (!flag)
         return;
     Guest_MemoryWriteU8(flag, 1u);

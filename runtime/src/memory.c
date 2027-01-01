@@ -108,12 +108,29 @@ void scratch_release(uint32_t mark)
         scratch_top = floor;
 }
 
+/* Out of arena: report it and fail the allocation with a 0 address (the arena
+ * starts at GUEST_SCRATCH_BASE, so 0 is never a live block) instead of ending
+ * the process.  The callers that check the result skip their work; a caller
+ * that does not faults on the guest null guard, which the fault reporter
+ * names.  The message is the only place the two allocators are told apart, so
+ * it names the permanent floor to point at a repeating host-lifetime block. */
+static void scratch_report_exhausted(uint32_t size)
+{
+    static unsigned reports;
+    if (reports++ >= 4u && reports % 4096u != 0u)
+        return;
+    fprintf(stderr,
+            "guest scratch area exhausted: %u bytes requested at %08X, arena ends at %08X "
+            "(permanent floor %08X, peak %08X, report %u)\n",
+            size, scratch_top, GUEST_SCRATCH_END, scratch_permanent_top, scratch_peak, reports);
+}
+
 static uint32_t scratch_bump(uint32_t size, uint32_t align)
 {
     uint32_t a = (scratch_top + align - 1u) & ~(align - 1u);
     if (a + size > GUEST_SCRATCH_END) {
-        fprintf(stderr, "guest scratch area exhausted\n");
-        exit(1);
+        scratch_report_exhausted(size);
+        return 0;
     }
     scratch_top = a + size;
     if (scratch_top > scratch_peak)
@@ -130,6 +147,8 @@ uint32_t scratch_alloc(uint32_t size, uint32_t align)
 uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
 {
     uint32_t a = scratch_bump(size, align);
+    if (!a)
+        return 0;
     scratch_permanent_top = scratch_top;
     return a;
 }
@@ -138,6 +157,8 @@ uint32_t scratch_strdup_permanent(const char *s)
 {
     uint32_t n = (uint32_t)strlen(s) + 1u;
     uint32_t a = scratch_alloc_permanent(n, 1);
+    if (!a)
+        return 0;
     memcpy(g_mem + a, s, n);
     return a;
 }

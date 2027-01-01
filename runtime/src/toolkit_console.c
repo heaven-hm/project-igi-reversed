@@ -279,8 +279,14 @@ static int toolkit_console_show_game_message(int is_error, int token_count, char
         toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s is not available", name);
         return -1;
     }
-    uint32_t format = scratch_strdup_permanent("%s");
-    uint32_t text = scratch_strdup_permanent(message);
+    static uint32_t format;
+    static uint32_t text;
+    if (!format)
+        format = scratch_strdup_permanent("%s");
+    if (!text)
+        text = scratch_alloc_permanent((uint32_t)sizeof(message), 1);
+    if (format && text)
+        memcpy(g_mem + text, message, strlen(message) + 1u);
     if (!format || !text) {
         toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s could not allocate the text", name);
         return -1;
@@ -501,7 +507,12 @@ static int toolkit_console_level_start(int mission)
     }
     char mission_text[16];
     snprintf(mission_text, sizeof(mission_text), "%d", mission);
-    uint32_t text = scratch_strdup_permanent(mission_text);
+    static uint32_t mission_text_buffer;
+    if (!mission_text_buffer)
+        mission_text_buffer = scratch_alloc_permanent((uint32_t)sizeof(mission_text), 1);
+    uint32_t text = mission_text_buffer;
+    if (text)
+        memcpy(g_mem + text, mission_text, strlen(mission_text) + 1u);
     if (!text) {
         toolkit_console_note(RT_LOG_WARN, "toolkit-console: level start could not allocate text");
         return -1;
