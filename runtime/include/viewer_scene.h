@@ -30,6 +30,12 @@
  *   light_dir     = X Y Z      direction from the scene towards the light
  *   light_color   = R G B      light colour, 0..255 per channel
  *   light         = 1|0        add the directional light (default 1)
+ *
+ * The camera look (viewer_camera.c) runs the player's own mouse input through
+ * the game's code; this key switches it off for a deterministic capture:
+ *
+ *   input         = 1|0        turn the camera from the player's input (default 1;
+ *                              0 keeps the camera where the scene placed it)
  */
 #ifndef IGI_VIEWER_SCENE_H
 #define IGI_VIEWER_SCENE_H
@@ -45,6 +51,7 @@ typedef struct ViewerSceneConfig {
     float light_dir[3];     /* from the scene towards the light (world) */
     int light_color[3];     /* light colour, 0..255 per channel */
     int light;              /* 1: add the directional light */
+    int input;              /* 1: the camera look reads the player's input */
 } ViewerSceneConfig;
 
 /* Built-in defaults (auto-frame on, 45 degree field of view, slate clear
@@ -65,6 +72,15 @@ int viewer_scene_init(const ViewerSceneConfig *config, uint32_t vir_model);
 uint32_t viewer_scene_world(void);    /* Terrain/World the object is added to */
 uint32_t viewer_scene_camera(void);   /* the camera record (guest address) */
 uint32_t viewer_scene_viewport(void); /* the viewport task (guest address) */
+
+/* The camera the viewport draws through: eye position, forward direction and
+ * vertical field of view (degrees). */
+void viewer_scene_camera_state(double eye[3], double forward[3], float *fov_degrees);
+
+/* Move that camera to a new eye/forward/field of view and re-submit it to the
+ * engine (`Camera_Set` for the current frame), so the next drawn frame looks
+ * from the new pose. */
+void viewer_scene_camera_move(const double eye[3], const double forward[3], float fov_degrees);
 
 /* Draw one frame through the viewport: Display_NextFrame, the viewport's own
  * draw handler (ViewportQTask_DrawHandler) and Display_EndFrame. */
