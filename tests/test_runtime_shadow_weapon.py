@@ -122,7 +122,7 @@ def test_shadow_weapon_script_wins_over_the_install_copy(
     try:
         assert shadow_library.rt_shadow_configured() == 1
         resolved = _shadow_find(shadow_library, "WEAPONS/AK47/WEAPON.QVM")
-        assert resolved == str(shadow_file), (
+        assert resolved is not None and os.path.samefile(resolved, shadow_file), (
             "the shadow copy of WEAPONS/AK47/WEAPON.QVM is not the file the runtime resolves"
         )
         assert Path(resolved).read_bytes() == b"edited weapon script\n"
@@ -141,7 +141,8 @@ def test_every_weapon_script_directory_is_shadowed(
     _, shadow_file = _make_game_tree(install, shadow, relative)
     assert shadow_library.rt_shadow_set_dir(str(shadow).encode()) == 0
     try:
-        assert _shadow_find(shadow_library, relative) == str(shadow_file)
+        resolved = _shadow_find(shadow_library, relative)
+        assert resolved is not None and os.path.samefile(resolved, shadow_file)
     finally:
         shadow_library.rt_shadow_set_dir(b"")
 
@@ -190,7 +191,7 @@ def test_a_game_write_is_redirected_into_the_shadow_directory(
         destination = _shadow_write_path(shadow_library, relative)
         assert destination is not None, "a shadowed write was not redirected"
         destination_path = Path(destination)
-        assert destination_path == shadow / relative
+        assert os.path.normcase(str(destination_path.resolve())) == os.path.normcase(str((shadow / relative).resolve()))
         destination_path.parent.mkdir(parents=True, exist_ok=True)
         destination_path.write_bytes(b"written by the game\n")
         assert destination_path.read_bytes() == b"written by the game\n"

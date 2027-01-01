@@ -108,8 +108,10 @@ static int shadow_walk(const char *relative, char *out, size_t size, int want_di
         char matched[256];
         if (!shadow_match_entry(current, segment, matched, sizeof(matched)))
             return 0;
-        if (snprintf(current, sizeof(current), "%s/%s", current, matched) >= (int)sizeof(current))
+        char matched_path[RT_SHADOW_PATH_MAX];
+        if (snprintf(matched_path, sizeof(matched_path), "%s/%s", current, matched) >= (int)sizeof(matched_path))
             return 0;
+        snprintf(current, sizeof(current), "%s", matched_path);
     }
     struct stat info;
     if (stat(current, &info) != 0)
@@ -175,8 +177,10 @@ int rt_shadow_write_path(const char *relative, char *out, size_t size)
         }
         char matched[256];
         if (shadow_match_entry(current, segment, matched, sizeof(matched))) {
-            if (snprintf(current, sizeof(current), "%s/%s", current, matched) >= (int)sizeof(current))
+            char matched_path[RT_SHADOW_PATH_MAX];
+            if (snprintf(matched_path, sizeof(matched_path), "%s/%s", current, matched) >= (int)sizeof(matched_path))
                 return 0;
+            snprintf(current, sizeof(current), "%s", matched_path);
             continue;
         }
         if (shadow_at_end(cursor)) {
