@@ -33,7 +33,7 @@ void ElevatorFloorIndicator_Create(ElevatorFloorIndicator * elevatorFloorIndicat
   stackUint_c = 0;
   stackUint_8 = 0;
   stackUint_4 = 0;
-  RigidDynCubeObj_Init(globalData_00a44344,filePtr,0);
+  RigidDynCubeObj_Init(g_terrain,filePtr,0);
   if (*(float *)(filePtr + 0x9c) <= *(float *)(filePtr + 0xa0)) {
     floatValue1 = *(float *)(filePtr + 0xa0);
   }
@@ -52,7 +52,7 @@ void ElevatorFloorIndicator_Create(ElevatorFloorIndicator * elevatorFloorIndicat
     floatValue1 = *(float *)(filePtr + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(filePtr + 0x6c),1);
-  DynCube_Add(globalData_00a44344,filePtr,&stackUint_18,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,filePtr,&stackUint_18,(float)(radius * (long double)floatValue1));
   *(uint32_t *)(filePtr + 0x70) = 0x3f800000;
   *(uint32_t *)(filePtr + 0x74) = 0;
   *(uint32_t *)(filePtr + 0x78) = 0;

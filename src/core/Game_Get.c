@@ -19,5 +19,5 @@ Game * Game_Get(void)
 {
   rt_native_method_enter(0x00416D40u, "Game_Get", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (Game *)igi_ptr((uintptr_t)globalData_0057babc);
+  return (Game *)igi_ptr((uintptr_t)g_game);
 }

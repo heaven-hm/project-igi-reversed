@@ -22,7 +22,7 @@ void HeightMap_Create(HeightMap * heightMap)
   GuestHeightMap *hmp = (GuestHeightMap *)igi_ptr((uintptr_t)(heightMap));
   hmp->lastHmp = -1;
   hmp->slot = -1;
-  hmp->world = globalData_00a44344;
+  hmp->world = g_terrain;
   hmp->moved = 1;
   hmp->dropToGround = 1;
   hmp->place.x = hmp->place.y = hmp->place.z = 0.0;

@@ -26,7 +26,7 @@ void Graph_ReadNodeMaterial(GraphStreamValue * graphStreamValue)
     globalData_00a77398 = 0;
     return;
   }
-  globalData_00a77398 = Terrain_GetMaterial((Terrain *)(uintptr_t)(globalData_00a44344), (int)(localVar_4));
+  globalData_00a77398 = Terrain_GetMaterial((Terrain *)(uintptr_t)(g_terrain), (int)(localVar_4));
   return;
 
 }

@@ -70,8 +70,8 @@ void WaterMesh_GetVertex(WaterMesh * waterMesh, WaterVertex * waterVertex, const
     *(float *)(out + 0x3c) = *(float *)(out + 0x3c) * floatValue3;
     *(float *)(out + 0x40) = floatValue2 * floatValue3;
   }
-  *(uint32_t *)(out + 0x4c) = *(uint32_t *)(globalData_00a44344 + 0xd64);
-  uintValue1 = *(uint32_t *)(globalData_00a44344 + 0xd3c);
+  *(uint32_t *)(out + 0x4c) = *(uint32_t *)(g_terrain + 0xd64);
+  uintValue1 = *(uint32_t *)(g_terrain + 0xd3c);
   *(uint32_t *)(out + 0x58) = 1;
   *(uint32_t *)(out + 0x50) = uintValue1;
   return;

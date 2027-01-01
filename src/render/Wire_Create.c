@@ -36,7 +36,7 @@ void Wire_Create(Wire * wire)
   localVar_c = 0;
   taskList0 = Game_GetTaskList0();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList0)), (void *)(uintptr_t)((void *)0));
-  RigidDynCubeObj_Init(globalData_00a44344,weight,0);
+  RigidDynCubeObj_Init(g_terrain,weight,0);
   if (*(float *)(weight + 0x9c) <= *(float *)(weight + 0xa0)) {
     floatValue1 = *(float *)(weight + 0xa0);
   }
@@ -55,7 +55,7 @@ void Wire_Create(Wire * wire)
     floatValue1 = *(float *)(weight + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(weight + 0x6c),1);
-  DynCube_Add(globalData_00a44344,weight,&localVar_20,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,weight,&localVar_20,(float)(radius * (long double)floatValue1));
   *(uint32_t *)(weight + 0xf0) = 0;
   *(uint32_t *)(weight + 0xf8) = 0;
   *(uint32_t *)(weight + 0x100) = 0;

@@ -251,8 +251,8 @@ void SplineObjWaypoint_Create(Waypoint * waypoint)
   *(uint8_t *)(weight + 0x1a4) = 0;
   *(uint8_t *)(weight + 0x1a0) = 0;
   find = VirModel_Find((const char *)(uintptr_t)(weight + 0x178));
-  RigidDynCubeObj_Init(globalData_00a44344,weight,find);
-  *(uint32_t *)(weight + 0x19c) = globalData_00a44344;
+  RigidDynCubeObj_Init(g_terrain,weight,find);
+  *(uint32_t *)(weight + 0x19c) = g_terrain;
   if (byteValue6) {
     next = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
     uintValue2 = *(uint16_t *)(next + 0x1c);

@@ -24,14 +24,14 @@ void Game_ClearPlayers(void)
     get = StatusScreen_Get();
     StatusMessageScreen_Clear(*(uint32_t *)(uintptr_t)(int64_t)((get + 0x4e4)));
   }
-  if (**(int32_t **)(globalData_0057babc + 0x54) != 0) {
-    Task_DeleteChildren((Task *)(uintptr_t)(**(int32_t **)(globalData_0057babc + 0x54)));
+  if (**(int32_t **)(g_game + 0x54) != 0) {
+    Task_DeleteChildren((Task *)(uintptr_t)(**(int32_t **)(g_game + 0x54)));
   }
   get = 0xc0;
   do {
-    if (*(int32_t *)(get + globalData_0057babc) != 0) {
-      TaskRef_Remove((Task **)(uintptr_t)(*(int32_t *)(get + globalData_0057babc)));
-      *(uint32_t *)(get + globalData_0057babc) = 0;
+    if (*(int32_t *)(get + g_game) != 0) {
+      TaskRef_Remove((Task **)(uintptr_t)(*(int32_t *)(get + g_game)));
+      *(uint32_t *)(get + g_game) = 0;
     }
     get = get + 4;
   } while (get < 0xd0);

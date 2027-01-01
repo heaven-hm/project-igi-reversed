@@ -52,11 +52,11 @@ void RainObj_ParamChangedHandler(RainObj * rainObj)
     RainObj_AllocDrops((RainObj *)(uintptr_t)(result));
     if (*(int32_t *)(result + 0x2cb0) == 0) goto label_004f7fde;
   }
-  DynCube_ListRemove((Terrain *)(uintptr_t)(globalData_00a44344), (DynCubeObj *)(uintptr_t)(result), (int)(0));
+  DynCube_ListRemove((Terrain *)(uintptr_t)(g_terrain), (DynCubeObj *)(uintptr_t)(result), (int)(0));
   *(uint32_t *)(result + 0x2cb0) = 0;
 label_004f7fde:
   DynCubeObj_ClearRenderData((DynCubeObj *)(uintptr_t)(result));
-  DynCube_ListAdd((Terrain *)(uintptr_t)(globalData_00a44344), (DynCubeObj *)(uintptr_t)(result), (int)(0));
+  DynCube_ListAdd((Terrain *)(uintptr_t)(g_terrain), (DynCubeObj *)(uintptr_t)(result), (int)(0));
   *(uint32_t *)(result + 0x2cb0) = 1;
   globalData_00a76c9c = globalData_00a76c9c + 0x4290;
   VarString_Bind((VarString *)(uintptr_t)(result + 0x2cb8), (Task *)(uintptr_t)(result));

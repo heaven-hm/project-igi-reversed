@@ -22,7 +22,7 @@ void SectorObject_Create(SectorObject * sectorObject)
   int32_t intValue1;
   uint32_t * uintPtr2;
 
-  RigidDynCubeObj_Init(globalData_00a44344,sectorObj,0);
+  RigidDynCubeObj_Init(g_terrain,sectorObj,0);
   *((uint32_t *)igi_ptr((uintptr_t)((sectorObj + 0x70)))) = 0x3f800000;
   *((uint32_t *)igi_ptr((uintptr_t)((sectorObj + 0x80)))) = 0x3f800000;
   *((uint32_t *)igi_ptr((uintptr_t)((sectorObj + 0x90)))) = 0x3f800000;

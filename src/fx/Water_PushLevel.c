@@ -24,7 +24,7 @@ void Water_PushLevel(Water * water)
 
   level.value = (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(water_address + 0x4c1c)));
   *(uint64_t *)igi_ptr((uintptr_t)(&_globalData_00ba2040)) = level.bits;
-  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)globalData_00a44344 + 0xdfc)) = 0x00ba2040u;
+  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)g_terrain + 0xdfc)) = 0x00ba2040u;
   weight = (uint32_t)globalData_00a81020 + 1u;
   globalData_00a81020 = (int32_t)weight;
   *(uint32_t *)igi_ptr((uintptr_t)(0x00a80308u + weight * 4u)) = water_address;

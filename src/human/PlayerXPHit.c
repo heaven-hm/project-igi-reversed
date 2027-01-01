@@ -19,7 +19,7 @@
 char PlayerXPHit(void)
 {
   rt_native_method_enter(0x00416D80u, "PlayerXPHit", 0u);
-  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)globalData_0057babc);
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)g_game);
   return (char)(game->healthMode);
 
 }

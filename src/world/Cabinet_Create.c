@@ -36,7 +36,7 @@ void Cabinet_Create(Cabinet * cabinet)
   localVar_c = 0;
   taskList0 = Game_GetTaskList0();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList0)), (void *)(uintptr_t)((void *)0));
-  RigidDynCubeObj_Init(globalData_00a44344,count,0);
+  RigidDynCubeObj_Init(g_terrain,count,0);
   if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
     floatValue1 = *(float *)(count + 0xa0);
   }
@@ -55,7 +55,7 @@ void Cabinet_Create(Cabinet * cabinet)
     floatValue1 = *(float *)(count + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(count + 0x6c),1);
-  DynCube_Add(globalData_00a44344,count,&localVar_20,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,count,&localVar_20,(float)(radius * (long double)floatValue1));
   taskList0 = DynCubeObj_GetPosition(count);
   Sector_AddObject(*(uint32_t *)(count + 0x68),count,taskList0);
   *(uint32_t *)(count + 0xf0) = 0;

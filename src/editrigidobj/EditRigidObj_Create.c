@@ -34,7 +34,7 @@ void EditRigidObj_Create(EditRigidObj * editRigidObj)
   localVar_14 = 0;
   localVar_10 = 0;
   localVar_c = 0;
-  RigidDynCubeObj_Init(globalData_00a44344,object,0);
+  RigidDynCubeObj_Init(g_terrain,object,0);
   if (*(float *)(object + 0x9c) <= *(float *)(object + 0xa0)) {
     floatValue1 = *(float *)(object + 0xa0);
   }
@@ -53,9 +53,9 @@ void EditRigidObj_Create(EditRigidObj * editRigidObj)
     floatValue1 = *(float *)(object + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(object + 0x6c),2);
-  DynCube_Add(globalData_00a44344,object,&localVar_20,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,object,&localVar_20,(float)(radius * (long double)floatValue1));
   position = DynCubeObj_GetPosition(object);
-  Sector_AddObject(globalData_00a44344,object,position);
+  Sector_AddObject(g_terrain,object,position);
   *(uint32_t *)(object + 0xf0) = 0;
   *(uint32_t *)(object + 0xf8) = 0;
   *(uint32_t *)(object + 0x100) = 0;

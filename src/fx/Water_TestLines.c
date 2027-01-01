@@ -53,11 +53,11 @@ void Water_TestLines(Water * water, WaterLineQuery * waterLineQuery)
         localVar_3c = 0;
         localVar_38 = 0x3f800000;
         floatValue1 = *(float *)(weight + 0x4b78) * 0.5 + *(float *)(weight + 0x4b8c);
-        localVar_28 = *(uint32_t *)(globalData_00a44344 + 0xd3c);
+        localVar_28 = *(uint32_t *)(g_terrain + 0xd3c);
         localVar_78[2] = *(uint32_t *)doublePtr4;
         localVar_60 = (double)floatValue1;
         floatValue2 = (float)doublePtr4[2] - floatValue1;
-        localVar_2c = *(uint32_t *)(globalData_00a44344 + 0xd64);
+        localVar_2c = *(uint32_t *)(g_terrain + 0xd64);
         localVar_68 = *(uint32_t *)(doublePtr4 + 1);
         localVar_78[3] = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr4 + 4));
         localVar_64 = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr4 + 0xc));

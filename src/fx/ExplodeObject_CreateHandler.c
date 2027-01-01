@@ -36,7 +36,7 @@ void ExplodeObject_CreateHandler(ExplodeObject * explodeObject)
   stackUint_4 = 0;
   taskList3 = Game_GetTaskList3();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList3)), (void *)(uintptr_t)(explodeObject));
-  RigidDynCubeObj_Init(globalData_00a44344,object,0);
+  RigidDynCubeObj_Init(g_terrain,object,0);
   if (*(float *)(object + 0x9c) <= *(float *)(object + 0xa0)) {
     floatValue1 = *(float *)(object + 0xa0);
   }
@@ -55,7 +55,7 @@ void ExplodeObject_CreateHandler(ExplodeObject * explodeObject)
     floatValue1 = *(float *)(object + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(object + 0x6c),2);
-  DynCube_Add(globalData_00a44344,object,&stackUint_18,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,object,&stackUint_18,(float)(radius * (long double)floatValue1));
   taskList3 = DynCubeObj_GetPosition(object);
   Sector_AddObject(*(uint32_t *)(object + 0x68),object,taskList3);
   *(uint32_t *)(object + 0x70) = 0x3f800000;

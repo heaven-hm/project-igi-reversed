@@ -68,7 +68,7 @@ void LightmapInfo_Create(LightmapInfo * lightmapInfo)
   *(uint32_t *)(listItem + 0xbc) = 0;
   *(uint32_t *)(listItem + 0xcc) = 1;
   *(uint32_t *)(listItem + 0xdc) = 0;
-  DynCube_ListAdd((Terrain *)(uintptr_t)(globalData_00a44344), (DynCubeObj *)(uintptr_t)(listItem), (int)(0));
+  DynCube_ListAdd((Terrain *)(uintptr_t)(g_terrain), (DynCubeObj *)(uintptr_t)(listItem), (int)(0));
   LightmapInfo_MakeName((LightmapInfo *)(uintptr_t)(listItem));
   return;
 

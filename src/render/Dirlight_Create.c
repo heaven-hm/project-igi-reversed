@@ -19,7 +19,7 @@ void Dirlight_Create(Dirlight * dirlight)
 {
   rt_native_method_enter(0x00527160u, "Dirlight_Create", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dirlight)));
   uint32_t light_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dirlight)))));
-  *((uint32_t *)igi_ptr((uintptr_t)(light_address + 0x20u))) = globalData_00a44344;
+  *((uint32_t *)igi_ptr((uintptr_t)(light_address + 0x20u))) = g_terrain;
   *((uint32_t *)igi_ptr((uintptr_t)(light_address + 0x24u))) = 0u;
   *((uint32_t *)igi_ptr((uintptr_t)(light_address + 0x28u))) = 0u;
   *((uint32_t *)igi_ptr((uintptr_t)(light_address + 0x30u))) = 0u;

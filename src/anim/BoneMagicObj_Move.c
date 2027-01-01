@@ -60,7 +60,7 @@ void BoneMagicObj_Move(BoneMagicObj * boneMagicObj, BoneMoveArgs * boneMoveArgs)
   stackDouble_18 = (double)*(float *)(object + 0x120) + stackUint_40 + *doublePtr2;
   stackDouble_10 = (double)(*(float *)(object + 0x124) + (float)(stackDouble_10 + doublePtr2[1]));
   stackDouble_8 = (double)*(float *)(object + 0x128) + stackDouble_8 + doublePtr2[2];
-  DynCube_Move(globalData_00a44344,object,&stackDouble_18,*(uint32_t *)(object + 0xa0));
+  DynCube_Move(g_terrain,object,&stackDouble_18,*(uint32_t *)(object + 0xa0));
   floatPtr1 = (float *)valueA[1];
   stackUint_40 = (double)((uint64_t)(((uint64_t)(*(float *)(object + 0x100) * floatPtr1[1] +
                                *(float *)(object + 0xf4) * *floatPtr1 +

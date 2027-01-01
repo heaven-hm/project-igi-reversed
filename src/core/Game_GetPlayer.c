@@ -37,8 +37,8 @@ uint32_t Game_GetPlayer(int32_t player_index)
     toolkit_ammo_applied = 0;
   }
 
-  /* The player table lives at globalData_0057babc + 0xc0, four bytes per slot; a null slot reads as 0. */
-  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)globalData_0057babc);
+  /* The player table lives at g_game + 0xc0, four bytes per slot; a null slot reads as 0. */
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)g_game);
   uint32_t player_slot = game->players[player_index];
   player_handle = 0;
   if (player_slot != 0u) {

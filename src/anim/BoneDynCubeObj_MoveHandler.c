@@ -23,7 +23,7 @@ void BoneDynCubeObj_MoveHandler(BoneDynCubeObj * boneDynCubeObj, char * text)
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
 
-  DynCube_Move(globalData_00a44344,object,arg,*(uint32_t *)(object + 0xa0));
+  DynCube_Move(g_terrain,object,arg,*(uint32_t *)(object + 0xa0));
   uintPtr2 = (uint32_t *)(arg + 0x18);
   uintPtr3 = (uint32_t *)(object + 0x78);
   for (intValue1 = 10; intValue1 != 0; intValue1 = intValue1 + -1) {

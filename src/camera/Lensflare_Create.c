@@ -20,7 +20,7 @@ void Lensflare_Create(Lensflare * lensflare)
 {
   rt_native_method_enter(0x00520EC0u, "Lensflare_Create", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(lensflare)));
   GuestLensflare *self = (GuestLensflare *)igi_ptr((uintptr_t)(lensflare));
-  self->world = globalData_00a44344;
+  self->world = g_terrain;
   self->dir[0] = 0;
   self->dir[1] = 0;
   self->dir[2] = 0x3F800000u;

@@ -38,7 +38,7 @@ void Switch_CreateHandler(Switch * switch2)
   stackUint_4 = 0;
   taskList0 = Game_GetTaskList0();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList0)), (void *)(uintptr_t)(switch2));
-  RigidDynCubeObj_Init(globalData_00a44344,text,0);
+  RigidDynCubeObj_Init(g_terrain,text,0);
   if (*(float *)(text + 0x9c) <= *(float *)(text + 0xa0)) {
     floatValue1 = *(float *)(text + 0xa0);
   }
@@ -57,7 +57,7 @@ void Switch_CreateHandler(Switch * switch2)
     floatValue1 = *(float *)(text + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(text + 0x6c),1);
-  DynCube_Add(globalData_00a44344,text,&stackUint_18,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,text,&stackUint_18,(float)(radius * (long double)floatValue1));
   taskList0 = DynCubeObj_GetPosition(text);
   Sector_AddObject(*(uint32_t *)(text + 0x68),text,taskList0);
   *(uint32_t *)(text + 0x70) = 0x3f800000;

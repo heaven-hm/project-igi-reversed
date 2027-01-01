@@ -24,12 +24,12 @@ uint32_t Water_PopLevel(void)
 
   globalData_00a81020 = weight;
   if (weight == 0) {
-    *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)globalData_00a44344 + 0xdfc)) = 0;
-    return globalData_00a44344;
+    *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)g_terrain + 0xdfc)) = 0;
+    return g_terrain;
   }
   water_address = *(uint32_t *)igi_ptr((uintptr_t)(0x00a80308u + (uint32_t)weight * 4u));
   level.value = (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(water_address + 0x4c1c)));
   *(uint64_t *)igi_ptr((uintptr_t)(&_globalData_00ba2040)) = level.bits;
-  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)globalData_00a44344 + 0xdfc)) = 0x00ba2040u;
+  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)g_terrain + 0xdfc)) = 0x00ba2040u;
   return (uint32_t)weight;
 }

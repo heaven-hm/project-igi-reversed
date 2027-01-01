@@ -25,6 +25,14 @@ from pathlib import Path
 
 # Names the decompiler gave to data. `label_` and `switchTable_*_caseD_*` are
 # code labels, not data, and are deliberately excluded.
+# Verified global address -> readable name overrides. Only globals whose purpose
+# is certain are listed; everything else keeps its decompiler globalData_<addr>
+# name. Keep the retail address on the emitted declaration.
+GLOBAL_NAME_OVERRIDES = {
+    "globalData_0057babc": "g_game",    # Game object pointer used by Game_GetPlayer
+    "globalData_00a44344": "g_terrain", # World/Terrain object pointer
+}
+
 SYMBOL = re.compile(
     r"\b((?:_?globalData|_?globalPointer|byteData|wordData|dwordData|qwordData"
     r"|unknownData|string_)[A-Za-z0-9_]*)\b"
@@ -170,15 +178,16 @@ def declaration(name: str, assigned: bool, indexed: bool, called: bool = False,
                 byte_arith: bool = False, bin_widths: set[int] | None = None,
                 max_span: int | None = None, ref_scalar: str | None = None) -> str:
     kind = prefix_of(name)
+    emit_name = GLOBAL_NAME_OVERRIDES.get(name, name)
     addr = parse_address(name)
     if addr is None:
         if called:
-            return f"extern uint32_t (*{name})();"
+            return f"extern uint32_t (*{emit_name})();"
         if assigned and indexed:
-            return f"extern {ARRAY[kind]} *{name};"
+            return f"extern {ARRAY[kind]} *{emit_name};"
         if indexed:
-            return f"extern {ARRAY[kind]} {name}[];"
-        return f"extern {SCALAR[kind]} {name};"
+            return f"extern {ARRAY[kind]} {emit_name}[];"
+        return f"extern {SCALAR[kind]} {emit_name};"
 
     base_scalar = SCALAR[kind]
     base_array = ARRAY[kind]
@@ -211,9 +220,9 @@ def declaration(name: str, assigned: bool, indexed: bool, called: bool = False,
         base_array = ref_scalar
 
     if called:
-        return f"#define {name} (*(CodePointer *)(g_mem + 0x{addr:08X}u))"
+        return f"#define {emit_name} (*(CodePointer *)(g_mem + 0x{addr:08X}u))"
     if kind == "string":
-        return f"#define {name} (*( {base_array} (*)[256] )(g_mem + 0x{addr:08X}u))"
+        return f"#define {emit_name} (*( {base_array} (*)[256] )(g_mem + 0x{addr:08X}u))"
     if indexed and not assigned:
         # A non-string indexed/global-dereferenced symbol is a 32-bit global
         # holding a guest pointer (pool free list, COM object, ctype mapping,
@@ -221,9 +230,9 @@ def declaration(name: str, assigned: bool, indexed: bool, called: bool = False,
         # value from g_mem and translate it to a host pointer.  gPointer tables
         # are indexed as byte offsets in the decompiled bodies.
         elem = "uint8_t" if kind == "globalPointer" else base_array
-        return (f"#define {name} (({elem} *)"
+        return (f"#define {emit_name} (({elem} *)"
                 f"igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x{addr:08X}u))))")
-    return f"#define {name} (*({base_scalar} *)(g_mem + 0x{addr:08X}u))"
+    return f"#define {emit_name} (*({base_scalar} *)(g_mem + 0x{addr:08X}u))"
 
 
 def pointer_global_names(seen, assigned, indexed, dereferenced, called):
@@ -347,6 +356,10 @@ def main() -> int:
     seen, assigned, indexed, dereferenced, called, byte_arith = scan(root)
     us_widths = scan_us_binary_widths(root)
     ref_scalars = reference_scalar_types(root)
+    for old_name in GLOBAL_NAME_OVERRIDES:
+        if old_name not in seen:
+            seen[old_name] = 1
+            assigned[old_name] = 1
     names = sorted(seen)
     lines = [
         "/*",
@@ -373,18 +386,19 @@ def main() -> int:
     }
     for name in names:
         addr = parse_address(name)
-        lines.append(
-            declaration(
-                name,
-                bool(assigned[name]),
-                bool(indexed[name]) or bool(dereferenced[name]),
-                bool(called[name]),
-                bool(byte_arith[name]),
-                us_widths.get(addr) if addr is not None else None,
-                next_gap.get(addr) if addr is not None else None,
-                ref_scalars.get(addr) if addr is not None else None,
-            )
+        line = declaration(
+            name,
+            bool(assigned[name]),
+            bool(indexed[name]) or bool(dereferenced[name]),
+            bool(called[name]),
+            bool(byte_arith[name]),
+            us_widths.get(addr) if addr is not None else None,
+            next_gap.get(addr) if addr is not None else None,
+            ref_scalars.get(addr) if addr is not None else None,
         )
+        if name in GLOBAL_NAME_OVERRIDES:
+            line += f"\n#define {name} {GLOBAL_NAME_OVERRIDES[name]}"
+        lines.append(line)
     lines += ["", "#endif", ""]
     (root / "src" / "globals.h").write_text("\n".join(lines))
     ptr_names = pointer_global_names(seen, assigned, indexed, dereferenced, called)

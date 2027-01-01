@@ -26,7 +26,7 @@ void AlarmLight_Create(AlarmLight * alarmLight)
   uint32_t * uintPtr6;
   long double radius;
 
-  RigidDynCubeObj_Init(globalData_00a44344,alphaAngle,0);
+  RigidDynCubeObj_Init(g_terrain,alphaAngle,0);
   *(uint32_t *)(alphaAngle + 0xf8) = 0;
   *(uint32_t *)(alphaAngle + 0x100) = 0;
   *(uint32_t *)(alphaAngle + 0xf0) = 0;
@@ -51,7 +51,7 @@ void AlarmLight_Create(AlarmLight * alarmLight)
     floatValue1 = *(float *)(alphaAngle + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(alphaAngle + 0x6c),1);
-  DynCube_Add(globalData_00a44344,alphaAngle,(uint32_t *)(alphaAngle + 0xf0),(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,alphaAngle,(uint32_t *)(alphaAngle + 0xf0),(float)(radius * (long double)floatValue1));
   position = DynCubeObj_GetPosition(alphaAngle);
   Sector_AddObject(*(uint32_t *)(alphaAngle + 0x68),alphaAngle,position);
   *(uint32_t *)(alphaAngle + 0x108) = 0x3f800000;

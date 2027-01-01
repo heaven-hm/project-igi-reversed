@@ -21,7 +21,7 @@ void SkyTask_Create(SkyTask * skyTask)
   rt_native_method_enter(0x0052C7C0u, "SkyTask_Create", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(skyTask)));
   GuestSkyTask *self = (GuestSkyTask *)igi_ptr((uintptr_t)skyTask);
   uint32_t task = (uint32_t)igi_guest_addr(skyTask);
-  self->world = globalData_00a44344;
+  self->world = g_terrain;
   self->field6c = 0;
   self->field70 = 0;
   DynCube_ListAdd(((Terrain *)igi_ptr((uintptr_t)self->world)), ((DynCubeObj *)igi_ptr((uintptr_t)task)), (int)(0));

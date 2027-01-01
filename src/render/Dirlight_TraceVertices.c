@@ -246,7 +246,7 @@ void Dirlight_TraceVertices(Dirlight * dirlight, TraceArg * traceArg)
               stackDouble_40 = (double)(stackFloat_150 + (float)stackDouble_104);
               stackDouble_38 = (double)(stackFloat_14c + (float)stackDouble_38);
               stackDouble_30 = (double)(floatValue5 * stackFloat_154 + (float)stackDouble_30);
-              Coll_LineOfSight(globalData_00a44344,&stackDouble_104,&stackDouble_40,0xff,0,0xffffffff,9,&stackFloat_b4);
+              Coll_LineOfSight(g_terrain,&stackDouble_104,&stackDouble_40,0xff,0,0xffffffff,9,&stackFloat_b4);
               if (0.0 < stackFloat_b4) {
                 for (floatPtr15 = stackFloatPtr_108; floatPtr1 <= floatPtr15; floatPtr15 = floatPtr15 + -1) {
                   if (floatValue17 == *floatPtr15) {
@@ -314,7 +314,7 @@ label_00525c05:
               stackDouble_58 = (double)(stackFloat_150 + (float)stackDouble_104);
               stackDouble_50 = (double)(stackFloat_14c + (float)stackDouble_50);
               stackDouble_48 = (double)(floatValue17 * stackFloat_154 + (float)stackDouble_48);
-              Coll_LineOfSight(globalData_00a44344,&stackDouble_104,&stackDouble_58,0xff,0,0xffffffff,9,afStack_b0);
+              Coll_LineOfSight(g_terrain,&stackDouble_104,&stackDouble_58,0xff,0,0xffffffff,9,afStack_b0);
               if (0.0 < afStack_b0[0]) {
                 for (floatPtr19 = floatPtr15; floatPtr1 <= floatPtr19; floatPtr19 = floatPtr19 + -1) {
                   if (stackFloat_138 == *floatPtr19) {

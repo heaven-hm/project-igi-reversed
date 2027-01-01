@@ -723,7 +723,7 @@ static inline int Human_SetHealth(Human * human, float damage, float max_damage)
  * PlayerXPHit (bullets, blasts, fences, vehicles) skips the damage. */
 static inline int Human_SetInvulnerable(int enabled)
 {
-  uint32_t game = globalData_0057babc;
+  uint32_t game = g_game;
   if (game == 0u)
     return 0;
   *((uint8_t *)igi_ptr((uintptr_t)(game + 0xe1u))) = (uint8_t)(enabled ? 1 : 0);
@@ -732,7 +732,7 @@ static inline int Human_SetInvulnerable(int enabled)
 
 static inline int Human_IsInvulnerable(void)
 {
-  uint32_t game = globalData_0057babc;
+  uint32_t game = g_game;
   if (game == 0u)
     return 0;
   return (*((uint8_t *)igi_ptr((uintptr_t)(game + 0xe1u))) != 0) ? 1 : 0;

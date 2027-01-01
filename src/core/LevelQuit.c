@@ -26,15 +26,15 @@ void LevelQuit(void)
   }
   Sound_StopAll();
   Level_Clear();
-  TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0x54)));
-  if (*(int32_t *)(globalData_0057babc + 0x48) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(globalData_0057babc + 0x48)));
+  TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(g_game + 0x54)));
+  if (*(int32_t *)(g_game + 0x48) != 0) {
+    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(g_game + 0x48)));
   }
-  Task_Delete((Task *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0x44)));
+  Task_Delete((Task *)(uintptr_t)(*(uint32_t *)(g_game + 0x44)));
   Game_FreeSprites();
-  Resource_Flush((void *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0xe8)));
+  Resource_Flush((void *)(uintptr_t)(*(uint32_t *)(g_game + 0xe8)));
   Game_FreeTextures();
-  Resource_Flush((void *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0xec)));
+  Resource_Flush((void *)(uintptr_t)(*(uint32_t *)(g_game + 0xec)));
   ComputerRes_Free();
   StatusMessages_Free();
   deinitMethod = Model_GetDeinitMethod();
@@ -46,11 +46,11 @@ void LevelQuit(void)
   SoundFree((const char *)(uintptr_t)(string_MISSION_sounds_00539728));
   SoundFree((const char *)(uintptr_t)(string_LOCAL_common_sounds_00539738));
   BoneObj_FreeAll();
-  ModelFile_Free((ModelFile *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0x24)));
-  World_Free((Terrain *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0x20)));
+  ModelFile_Free((ModelFile *)(uintptr_t)(*(uint32_t *)(g_game + 0x24)));
+  World_Free((Terrain *)(uintptr_t)(*(uint32_t *)(g_game + 0x20)));
   Debug_Log(0);
   Alias_Remove((const char *)(uintptr_t)(string_MISSION_00539770));
-  globalData_0057babc = 0;
+  g_game = 0;
   return;
 
 }

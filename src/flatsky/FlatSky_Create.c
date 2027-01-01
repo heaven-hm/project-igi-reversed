@@ -21,8 +21,8 @@ void FlatSky_Create(FlatSky * flatSky)
   int32_t text = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((flatSky)))));
   uint32_t uintValue1;
 
-  uintValue1 = globalData_00a44344;
-  *((uint32_t *)igi_ptr((uintptr_t)((text + 0x68)))) = globalData_00a44344;
+  uintValue1 = g_terrain;
+  *((uint32_t *)igi_ptr((uintptr_t)((text + 0x68)))) = g_terrain;
   *((uint32_t *)igi_ptr((uintptr_t)((text + 0x74)))) = 0x3f000000;
   *((uint32_t *)igi_ptr((uintptr_t)((text + 0x70)))) = 0x42c80000;
   *((uint32_t *)igi_ptr((uintptr_t)((text + 0x6c)))) = 0x40a00000;

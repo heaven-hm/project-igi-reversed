@@ -269,7 +269,7 @@ label_00501472:
         floatValue2 = *(float *)(weight + 0x98);
       }
       radius = (long double)VirModel_GetRadius(*(uint32_t *)(weight + 0x6c),1);
-      DynCube_Add(globalData_00a44344,weight,weight + 0xf8,(float)(radius * (long double)floatValue2));
+      DynCube_Add(g_terrain,weight,weight + 0xf8,(float)(radius * (long double)floatValue2));
       *(uint8_t *)(weight + 0x1a0) = 1;
     }
   }

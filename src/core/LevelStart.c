@@ -38,21 +38,21 @@ void LevelStart(Game * game)
   }
   Game_DataSymbolLoad(&globalData_0057b568,string_LOCAL_s_0053977c,find + 0x144);
   Alias_Set((const char *)(uintptr_t)(string_MISSION_00539770), (const char *)(uintptr_t)(&globalData_0057b568));
-  globalData_0057babc = group;
+  g_game = group;
   HumanMonitor_Reset();
-  Camera_Init((Camera *)(uintptr_t)(globalData_0057babc + 0x60));
+  Camera_Init((Camera *)(uintptr_t)(g_game + 0x60));
   Game_SetDisplayMode();
   Profile_ApplyPerformance();
   uintValue2 = LoadingScreen_New((int)(9));
   screen = World_New((int)(0xdac));
-  *(uint32_t *)(globalData_0057babc + 0x20) = screen;
-  *(uint32_t *)(globalData_0057babc + 0xe4) = 0;
-  GameMaterial_Attach((void *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0x20)));
-  globalData_00a44344 = *(uint32_t *)(globalData_0057babc + 0x20);
-  Debug_Log(*(uint32_t *)(globalData_0057babc + 0x20));
+  *(uint32_t *)(g_game + 0x20) = screen;
+  *(uint32_t *)(g_game + 0xe4) = 0;
+  GameMaterial_Attach((void *)(uintptr_t)(*(uint32_t *)(g_game + 0x20)));
+  g_terrain = *(uint32_t *)(g_game + 0x20);
+  Debug_Log(*(uint32_t *)(g_game + 0x20));
   Game_DataSymbolLoad(stackBytes_280,string_sterrain_terrain_0053975c,&globalData_0057b568);
-  World_LoadTextures((Terrain *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0x20)), (const char *)(uintptr_t)(stackBytes_280));
-  Terrain_Load((Terrain *)(uintptr_t)(*(uint32_t *)(globalData_0057babc + 0x20)), (const char *)(uintptr_t)(stackBytes_280));
+  World_LoadTextures((Terrain *)(uintptr_t)(*(uint32_t *)(g_game + 0x20)), (const char *)(uintptr_t)(stackBytes_280));
+  Terrain_Load((Terrain *)(uintptr_t)(*(uint32_t *)(g_game + 0x20)), (const char *)(uintptr_t)(stackBytes_280));
   Texture_SetActiveTMU((int)(0));
   Texture_BeginList(0x3f800000,0xdb840);
   VirModel_RestoreCount();
@@ -60,7 +60,7 @@ void LevelStart(Game * game)
   Model_SetDir((const char *)(uintptr_t)(stackBytes_200));
   Model_SetAnimDir((const char *)(uintptr_t)(string_LOCAL_common_0053974c));
   screen = ModelFile_Load((const char *)(uintptr_t)(find + 0x444));
-  *(uint32_t *)(globalData_0057babc + 0x24) = screen;
+  *(uint32_t *)(g_game + 0x24) = screen;
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue2), (int)(1));
   Game_DataSymbolLoad(stackBytes_100,string_LOCAL_s_0053977c,find + 0x344);
   Model_SetDir((const char *)(uintptr_t)(stackBytes_100));
@@ -78,11 +78,11 @@ void LevelStart(Game * game)
   SoundLoad((const char *)(uintptr_t)(string_MISSION_sounds_00539728));
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue2), (int)(1));
   screen = Resource_Load(string_LOCAL_common_sprites_sprites_res_00539704,0);
-  *(uint32_t *)(globalData_0057babc + 0xe8) = screen;
+  *(uint32_t *)(g_game + 0xe8) = screen;
   Game_LoadSprites();
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue2), (int)(1));
   screen = Resource_Load(string_LOCAL_common_textures_textures_r_005396e0,0);
-  *(uint32_t *)(globalData_0057babc + 0xec) = screen;
+  *(uint32_t *)(g_game + 0xec) = screen;
   Game_LoadTextures();
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue2), (int)(1));
   ComputerRes_Load();
@@ -91,10 +91,10 @@ void LevelStart(Game * game)
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue2), (int)(1));
   screen = Flow_GetScreen();
   screen = GameScreen_New((void *)(uintptr_t)(screen));
-  *(uint32_t *)(globalData_0057babc + 0x44) = screen;
+  *(uint32_t *)(g_game + 0x44) = screen;
   screen = Game_Get();
   screen = Level_New((Task *)(uintptr_t)(screen));
-  *(uint32_t *)(globalData_0057babc + 0x4c) = screen;
+  *(uint32_t *)(g_game + 0x4c) = screen;
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue2), (int)(1));
   Sound_SetUnusedByte(0);
   SoundSys_LoadDefs(group,string_LOCAL_common_sounds_005396c8);
@@ -103,11 +103,11 @@ void LevelStart(Game * game)
   screen = Game_Get();
   screen = CameraControl_New(screen);
   world = TaskRef_Add((Task *)(uintptr_t)(screen));
-  *(uint32_t *)(globalData_0057babc + 0x54) = world;
+  *(uint32_t *)(g_game + 0x54) = world;
   world = Game_GetWorld();
   screen = Game_Get();
   CameraControl_AddListener(screen);
-  *(uint32_t *)(globalData_0057babc + 0x48) = 0;
+  *(uint32_t *)(g_game + 0x48) = 0;
   BoneObj_SetFrameRate((float)(0x41f00000));
   if (globalData_00c28c61 != '\0') {
     screen = 0;
@@ -121,9 +121,9 @@ void LevelStart(Game * game)
     globalData_00bc20a0 = 1;
   }
   RainDynCubeObj_SetCallback(Game_SetRaining);
-  EnvironmentSound_SetListener((Listener *)(uintptr_t)(globalData_0057babc + 0x60));
+  EnvironmentSound_SetListener((Listener *)(uintptr_t)(g_game + 0x60));
   Lod_SendChanged();
-  CutScene_SetCamera((void *)(uintptr_t)(globalData_0057babc + 0x60));
+  CutScene_SetCamera((void *)(uintptr_t)(g_game + 0x60));
   CutScene_SetTicksPerSecond((int)(0x1e));
   find = Game_Get();
   screen = GameScreen_GetView(*(uint32_t *)(find + 0x44));
@@ -142,13 +142,13 @@ void LevelStart(Game * game)
     intValue5 = Crt_FileGetChar(find);
     Crt_FileClose(find);
     if (intValue5 == 0x5e) {
-      *(uint32_t *)(globalData_0057babc + 0xf8) = 0;
+      *(uint32_t *)(g_game + 0xf8) = 0;
       screen = Sound_HashBucket((char *)(uintptr_t)(string_game_music_00539690));
-      *(uint32_t *)(globalData_0057babc + 0xf0) = screen;
+      *(uint32_t *)(g_game + 0xf0) = screen;
       screen = Sound_HashName(string_game_music_00539690);
-      *(uint32_t *)(globalData_0057babc + 0xf4) = screen;
-      *(uint32_t *)(globalData_0057babc + 0xfc) = 0x30;
-      SoundParams_Init((SoundParams *)(uintptr_t)(globalData_0057babc + 0x100));
+      *(uint32_t *)(g_game + 0xf4) = screen;
+      *(uint32_t *)(g_game + 0xfc) = 0x30;
+      SoundParams_Init((SoundParams *)(uintptr_t)(g_game + 0x100));
       Mem_ClearMode();
       LoadingScreen_Delete((LoadingScreen *)(uintptr_t)(uintValue2));
       Flow_PauseEnd();

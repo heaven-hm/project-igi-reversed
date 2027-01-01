@@ -39,7 +39,7 @@ void Elevator_CreateHandler(Elevator * elevator)
   localVar_14 = 0;
   localVar_10 = 0;
   localVar_c = 0;
-  RigidDynCubeObj_Init(globalData_00a44344,entry,0);
+  RigidDynCubeObj_Init(g_terrain,entry,0);
   if (*(float *)(entry + 0x9c) <= *(float *)(entry + 0xa0)) {
     floatValue1 = *(float *)(entry + 0xa0);
   }
@@ -58,7 +58,7 @@ void Elevator_CreateHandler(Elevator * elevator)
     floatValue1 = *(float *)(entry + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(entry + 0x6c),2);
-  DynCube_Add(globalData_00a44344,entry,&localVar_20,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,entry,&localVar_20,(float)(radius * (long double)floatValue1));
   *(uint32_t *)(entry + 0xf0) = 0;
   *(uint32_t *)(entry + 0xf4) = 0;
   *(uint32_t *)(entry + 0xf8) = 0;

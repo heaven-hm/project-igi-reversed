@@ -38,7 +38,7 @@ int32_t HazeLayer_New(double * param1, double * param2, uint32_t * param3, uint3
   *(uint32_t *)(intValue1 + 0x78) = param7;
   *(uint32_t *)(intValue1 + 0x74) = param6;
   *(uint32_t *)(intValue1 + 0x7c) = param8;
-  *(uint32_t *)(intValue1 + 0x68) = globalData_00a44344;
+  *(uint32_t *)(intValue1 + 0x68) = g_terrain;
   *(uint32_t *)(intValue1 + 0x8c) = 0;
   localVar_20 = (*param2 - *param1) * 0.5 + *param1;
   localVar_18 = (param2[1] - param1[1]) * 0.5 + param1[1];

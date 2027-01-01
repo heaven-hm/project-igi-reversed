@@ -22,7 +22,7 @@ int32_t Shadow_New(uint32_t parent, uint32_t position, uint32_t visible, uint32_
   uint32_t uintValue3;
 
   intValue2 = Task_New(parent,globalData_00a5e36c,0);
-  *(uint32_t *)(intValue2 + 0x20) = globalData_00a44344;
+  *(uint32_t *)(intValue2 + 0x20) = g_terrain;
   *(uint32_t *)(intValue2 + 0x24) = position;
   *(uint32_t *)(intValue2 + 0x28) = visible;
   *(uint32_t *)(intValue2 + 0x2c) = enabled;

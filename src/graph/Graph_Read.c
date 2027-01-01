@@ -73,7 +73,7 @@ void Graph_Read(Graph * graph, GraphStream * graphStream)
         GraphStream_ReadInt((GraphStream *)(uintptr_t)(text), (int *)(uintptr_t)(&localVar_25c));
       }
       if (localVar_25c != -1) {
-        material = Terrain_GetMaterial((Terrain *)(uintptr_t)(globalData_00a44344), (int)(localVar_25c));
+        material = Terrain_GetMaterial((Terrain *)(uintptr_t)(g_terrain), (int)(localVar_25c));
       }
       GraphStream_ReadString(text,stackBytes_20c,0x100);
       intValue5 = Graph_AddNode

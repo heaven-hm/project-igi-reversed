@@ -21,7 +21,7 @@ void GraphNode_Create(GraphNodeTask * graphNodeTask, int * intPtr)
   int32_t num = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((graphNodeTask)))));
   uint32_t * itemId = (uint32_t *)igi_ptr((uintptr_t)(intPtr));
   *((uint32_t *)igi_ptr((uintptr_t)((num + 0x38)))) = *itemId;
-  *((uint32_t *)igi_ptr((uintptr_t)((num + 0x44)))) = globalData_00a44344;
+  *((uint32_t *)igi_ptr((uintptr_t)((num + 0x44)))) = g_terrain;
   *((uint8_t *)igi_ptr((uintptr_t)((num + 0x3c)))) = 0;
   return;
 

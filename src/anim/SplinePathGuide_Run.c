@@ -98,7 +98,7 @@ void SplinePathGuide_Run(SplinePathGuide * splinePathGuide)
       stackFloat_3c = (float)((long double)stackDouble_30 - (long double)*(double *)(intValue10 + 0x20));
       stackFloat_38 = (float)((long double)stackDouble_28 - (long double)*(double *)(intValue10 + 0x28));
       stackFloat_34 = (float)((long double)stackDouble_20 - (long double)*(double *)(intValue10 + 0x30));
-      DynCube_Move(globalData_00a44344,intValue10,&stackDouble_30,*(uint32_t *)(intValue10 + 0x44));
+      DynCube_Move(g_terrain,intValue10,&stackDouble_30,*(uint32_t *)(intValue10 + 0x44));
       if ((CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_0054ed52 * 0x180 + (uint32_t)*(uint16_t *)(intValue10 + 0x1c)] !=
           (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_0054ed52 * 0x180 + (uint32_t)*(uint16_t *)(intValue10 + 0x1c)])

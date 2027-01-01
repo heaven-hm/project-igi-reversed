@@ -73,7 +73,7 @@ void Game_UpdateCheats(void)
   }
   count = Game_CheatKeyPressed((int)((int)0));
   if (count != 0) {
-    *(uint8_t *)(globalData_0057babc + 0xe1) = *(uint8_t *)(globalData_0057babc + 0xe1) ^ 1;
+    *(uint8_t *)(g_game + 0xe1) = *(uint8_t *)(g_game + 0xe1) ^ 1;
   }
   return;
 

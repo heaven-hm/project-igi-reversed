@@ -106,11 +106,11 @@ void QCube_Walk(Terrain * terrain)
   int32_t localVar_408;
   uint32_t localVar_404;
 
-  if (*(double **)(globalData_00a44344 + 0xdfc) == (double *)0x0) {
+  if (*(double **)(g_terrain + 0xdfc) == (double *)0x0) {
     localVar_5bc = -0x20000000;
   }
   else {
-    localVar_634 = (int32_t)(int64_t)ROUND(**(double **)(globalData_00a44344 + 0xdfc));
+    localVar_634 = (int32_t)(int64_t)ROUND(**(double **)(g_terrain + 0xdfc));
     localVar_5bc = localVar_634;
   }
   localVar_5a8 = &globalData_00b16d10;

@@ -108,7 +108,7 @@ void RainObj_UpdateCells(RainObj * rainObj)
         if (intValue6 < 0x14) {
           intValue4 = intValue6;
         }
-        Coll_DropPointsMat(globalData_00a44344,localVar_7bc,localVar_7c0,intValue4,uintPtr5,0xff,0,0xffffffff);
+        Coll_DropPointsMat(g_terrain,localVar_7bc,localVar_7c0,intValue4,uintPtr5,0xff,0,0xffffffff);
         intValue6 = intValue6 + -0x13;
         uintPtr5 = uintPtr5 + 0x26;
         localVar_7c0 = localVar_7c0 + 0x1c8;

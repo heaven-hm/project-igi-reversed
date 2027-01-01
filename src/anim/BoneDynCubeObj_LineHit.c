@@ -510,10 +510,10 @@ label_004d8299:
                   entryOffset3 = (uint32_t)inStack000000c0[2] * 0xc;
                   uintValue12 = *(uint16_t *)(ptrVal35[6] + (uint32_t)inStack000000c0[3] * 0xc + 8);
                   if (uintValue12 == 0xffff) {
-                    uintValue39 = *(uint32_t *)(globalData_00a44344 + 0xd40);
+                    uintValue39 = *(uint32_t *)(g_terrain + 0xd40);
                   }
                   else {
-                    uintValue39 = *(uint32_t *)(globalData_00a44344 + 0xd3c + (uint32_t)uintValue12 * 4);
+                    uintValue39 = *(uint32_t *)(g_terrain + 0xd3c + (uint32_t)uintValue12 * 4);
                   }
                   floatValue40 = *(float *)((int32_t)register0x00000010 + entryOffset3 + 0x4148) -
                            *(float *)((int32_t)register0x00000010 + argLine + 0x4148);

@@ -43,7 +43,7 @@ void MoveRigidObj_Create(MoveRigidObj * moveRigidObj)
   *(uint32_t *)(task + 0xe8) = uintValue2;
   *(uint8_t *)(task + 0x180) = 0;
   VarString_Init((VarString *)(uintptr_t)(task + 0x1b4));
-  RigidDynCubeObj_Init(globalData_00a44344,task,0);
+  RigidDynCubeObj_Init(g_terrain,task,0);
   if (*(float *)(task + 0x9c) <= *(float *)(task + 0xa0)) {
     floatValue1 = *(float *)(task + 0xa0);
   }
@@ -62,7 +62,7 @@ void MoveRigidObj_Create(MoveRigidObj * moveRigidObj)
     floatValue1 = *(float *)(task + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(task + 0x6c),2);
-  DynCube_Add(globalData_00a44344,task,&localVar_20,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,task,&localVar_20,(float)(radius * (long double)floatValue1));
   uintPtr4 = (uint32_t *)(task + 0x158);
   uintPtr3 = (uint32_t *)(task + 0xf8);
   intValue5 = 2;

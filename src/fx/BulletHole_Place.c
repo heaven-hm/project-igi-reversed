@@ -242,10 +242,10 @@ void BulletHole_Place(const Vec3d * pos, const Matrix * matrix2, BulletHole * bu
   localVar_30 = (double)((float)localVar_e8 - floatValue9);
   localVar_28 = (double)((float)localVar_e0 - floatValue10);
   localVar_20 = (double)((float)localVar_d8 - floatValue11);
-  charValue13 = Coll_LineOfSight(globalData_00a44344,&localVar_78,&localVar_60,0xff,0,0xffffffff,0xffffffff,0);
-  charValue14 = Coll_LineOfSight(globalData_00a44344,&localVar_90,&localVar_18,0xff,0,0xffffffff,0xffffffff,0);
-  charValue15 = Coll_LineOfSight(globalData_00a44344,&localVar_a8,&localVar_48,0xff,0,0xffffffff,0xffffffff,0);
-  charValue16 = Coll_LineOfSight(globalData_00a44344,&localVar_e8,&localVar_30,0xff,0,0xffffffff,0xffffffff,0);
+  charValue13 = Coll_LineOfSight(g_terrain,&localVar_78,&localVar_60,0xff,0,0xffffffff,0xffffffff,0);
+  charValue14 = Coll_LineOfSight(g_terrain,&localVar_90,&localVar_18,0xff,0,0xffffffff,0xffffffff,0);
+  charValue15 = Coll_LineOfSight(g_terrain,&localVar_a8,&localVar_48,0xff,0,0xffffffff,0xffffffff,0);
+  charValue16 = Coll_LineOfSight(g_terrain,&localVar_e8,&localVar_30,0xff,0,0xffffffff,0xffffffff,0);
   if (((charValue13 != '\0' || charValue14 != '\0') || charValue15 != '\0') || charValue16 != '\0') {
     handle[0x12] = -NAN;
   }

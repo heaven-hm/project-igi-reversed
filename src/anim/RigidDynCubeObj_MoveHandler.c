@@ -43,7 +43,7 @@ void RigidDynCubeObj_MoveHandler(RigidDynCubeObj * rigidDynCubeObj, char * arg)
     floatValue1 = *(float *)(param1 + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(param1 + 0x6c));
-  DynCube_Move(globalData_00a44344,param1,param2,(float)(radius * (long double)floatValue1));
+  DynCube_Move(g_terrain,param1,param2,(float)(radius * (long double)floatValue1));
   uintPtr3 = (uint32_t *)(param2 + 0x18);
   uintPtr4 = (uint32_t *)(param1 + 0x70);
   for (intValue2 = 10; intValue2 != 0; intValue2 = intValue2 + -1) {

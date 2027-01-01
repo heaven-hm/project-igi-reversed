@@ -36,7 +36,7 @@ void SCamera_Create(SCamera * sCamera)
   localVar_10 = 0;
   localVar_c = 0;
   AIDetection_Add((void *)(uintptr_t)(count));
-  RigidDynCubeObj_Init(globalData_00a44344,count,0);
+  RigidDynCubeObj_Init(g_terrain,count,0);
   if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
     floatValue1 = *(float *)(count + 0xa0);
   }
@@ -55,7 +55,7 @@ void SCamera_Create(SCamera * sCamera)
     floatValue1 = *(float *)(count + 0x98);
   }
   radius = (long double)VirModel_GetRadius(*(uint32_t *)(count + 0x6c),1);
-  DynCube_Add(globalData_00a44344,count,&localVar_20,(float)(radius * (long double)floatValue1));
+  DynCube_Add(g_terrain,count,&localVar_20,(float)(radius * (long double)floatValue1));
   position = DynCubeObj_GetPosition(count);
   Sector_AddObject(*(uint32_t *)(count + 0x68),count,position);
   *(uint32_t *)(count + 0xf0) = 0;

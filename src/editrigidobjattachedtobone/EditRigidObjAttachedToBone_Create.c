@@ -46,7 +46,7 @@ uint32_t EditRigidObjAttachedToBone_Create(int32_t object)
   position_y_high = 0;
   position_z_low = 0;
   position_z_high = 0;
-  RigidDynCubeObj_Init(globalData_00a44344,object,0);
+  RigidDynCubeObj_Init(g_terrain,object,0);
   model_radius = (long double)VirModel_GetRadius(*(uint32_t *)(object + 0x6c),2);
   DynCube_Add(*(uint32_t *)(object + 0x68),object,&position_x_low,(float)model_radius);
   return 0;

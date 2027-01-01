@@ -23,7 +23,7 @@ void GlobalLight_Create(GlobalLight * globalLight)
   int32_t intValue2;
 
   intValue2 = 5;
-  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x20)))) = globalData_00a44344;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x20)))) = g_terrain;
   for (intValue2 = 0; intValue2 != 5; intValue2 = intValue2 + 1) {
     int32_t entry = group + 0x4c + intValue2 * 0x40;
     *((uint32_t *)igi_ptr((uintptr_t)((entry + 0x00)))) = 0;

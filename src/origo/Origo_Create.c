@@ -20,7 +20,7 @@ void Origo_Create(Origo * origo)
   int32_t object = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((origo)))));
   uint32_t find;
 
-  *((uint32_t *)igi_ptr((uintptr_t)((object + 0xf0)))) = globalData_00a44344;
+  *((uint32_t *)igi_ptr((uintptr_t)((object + 0xf0)))) = g_terrain;
   *((uint32_t *)igi_ptr((uintptr_t)((object + 0xf8)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((object + 0x100)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((object + 0x108)))) = 0;

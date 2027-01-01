@@ -29,7 +29,7 @@ void LightmapInfo_Delete(LightmapInfo * lightmapInfo)
 
   find = 0;
   ptrVal1 = *(int32_t **)(listItem + 0x88);
-  DynCube_ListRemove((Terrain *)(uintptr_t)(globalData_00a44344), (DynCubeObj *)(uintptr_t)(listItem), (int)(0));
+  DynCube_ListRemove((Terrain *)(uintptr_t)(g_terrain), (DynCubeObj *)(uintptr_t)(listItem), (int)(0));
   if (*(int32_t *)(listItem + 200) != 0) {
     VertexLights_Free((VertexLights *)(uintptr_t)(*(int32_t *)(listItem + 200)));
     *(uint32_t *)(listItem + 200) = 0;

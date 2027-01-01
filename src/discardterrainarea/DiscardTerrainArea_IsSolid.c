@@ -64,7 +64,7 @@ int DiscardTerrainArea_IsSolid(DiscardTerrainArea * discardTerrainArea, int intV
       localVar_cc = 0;
       if (0 < intValue3) {
         do {
-          Coll_DropPointsMat(globalData_00a44344,localVar_78,&localVar_bc,1,&localVar_a0,0xff,0,0x80000000);
+          Coll_DropPointsMat(g_terrain,localVar_78,&localVar_bc,1,&localVar_a0,0xff,0,0x80000000);
           if ((localVar_20 == 0) || (-localVar_a0 < localVar_18)) {
             return (int)(2);
           }
@@ -77,7 +77,7 @@ int DiscardTerrainArea_IsSolid(DiscardTerrainArea * discardTerrainArea, int intV
             uintPtr7 = uintPtr7 + 1;
           }
           localVar_80 = doubleValue2;
-          Coll_GetPointMaterials(globalData_00a44344,&localVar_a4,localVar_90,1,0xc,localVar_98,0xffffffff);
+          Coll_GetPointMaterials(g_terrain,&localVar_a4,localVar_90,1,0xc,localVar_98,0xffffffff);
           if (*(float *)(localVar_a4 + 0xc) == 0.0) {
             return (int)(2);
           }
