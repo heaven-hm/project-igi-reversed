@@ -8,6 +8,7 @@
 #include "runtime_shadow.h"
 #include "runtime_vm.h"
 #include "recomp.h"
+#include "../../src/typed_globals.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -18,10 +19,6 @@ extern uint32_t g_frame_serial;
 uint32_t win32_tick_count(void);
 /* shim/src/render_gl.c: save the next presented frame to a path. */
 void render_request_capture(const char *path, int width, int height);
-
-/* AppMain_WinMain's loop flag (src/globals.h: g_running / globalData_005c8de8).
- * Clearing it ends the game's own loop the way closing the window does. */
-#define GAME_RUNNING_FLAG 0x005C8DE8u
 
 static int g_game_active;
 static int g_game_level;
@@ -137,6 +134,8 @@ int rt_game_frame_tick(void)
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "runtime-game: done - %u frames presented in %.1f s, ending the run",
                    presented, (double)elapsed_ms / 1000.0);
-    WR8(GAME_RUNNING_FLAG, 0u);
+    /* AppMain_WinMain's loop flag (the recovered global gRunning): clearing it
+     * ends the game's own loop the way closing the window does. */
+    gRunning = 0;
     return 1;
 }

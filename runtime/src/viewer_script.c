@@ -11,13 +11,6 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* Recovered US retail addresses (IGI.EXE v1.0, SHA-256
- * dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01). */
-#define VIEWER_SCRIPT_LOAD           0x004B80B0u  /* Script_Load(const char *path) */
-#define VIEWER_SCRIPT_RUN            0x004B85B0u  /* Script_Run(Script *script) */
-#define VIEWER_SCRIPT_FREE           0x004B83D0u  /* Script_Free(Script *script) */
-#define VIEWER_SET_QVM_ONLY          0x0048F330u  /* AppContext_SetQvmOnly(int on) */
-
 /* Script commands that would boot a level, start a mission or drive the menu
  * flow.  The Game Runtime shows the section's asset and never starts the game,
  * so a script that names one of these is refused before the VM runs it. */
@@ -140,6 +133,19 @@ static int script_refused_command(const char *host_path, char *command_out, size
     return refused;
 }
 
+/* One recovered native by symbol name through the guest call path, so the
+ * viewer never carries a bare US retail address for it. */
+static uint32_t viewer_script_call(Ctx *context, const char *symbol_name,
+                                   int argument_count, const uint32_t *arguments)
+{
+    uint32_t address = src_symbol_address(symbol_name);
+    if (address == 0u) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR, "viewer: no recovered symbol named %s", symbol_name);
+        return 0u;
+    }
+    return guest_call(context, address, argument_count, arguments);
+}
+
 int viewer_script_run(Ctx *c, const char *path)
 {
     if (!path || !*path)
@@ -177,9 +183,9 @@ int viewer_script_run(Ctx *c, const char *path)
      * path names and never compiles a source script into the game folder (the
      * flag Game_Start sets for the same reason). */
     uint32_t qvm_only = 1u;
-    (void)guest_call(c, VIEWER_SET_QVM_ONLY, 1, &qvm_only);
+    (void)viewer_script_call(c, "AppContext_SetQvmOnly", 1, &qvm_only);
     uint32_t path_address = scratch_strdup_permanent(path);
-    uint32_t script = guest_call(c, VIEWER_SCRIPT_LOAD, 1, &path_address);
+    uint32_t script = viewer_script_call(c, "Script_Load", 1, &path_address);
     if (script == 0u) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
                        "viewer: script '%s' could not be loaded (run `igi1vm inspect %s`)",
@@ -187,9 +193,9 @@ int viewer_script_run(Ctx *c, const char *path)
         return -1;
     }
     uint32_t run_argument = script;
-    guest_call(c, VIEWER_SCRIPT_RUN, 1, &run_argument);
+    viewer_script_call(c, "Script_Run", 1, &run_argument);
     uint32_t free_argument = script;
-    guest_call(c, VIEWER_SCRIPT_FREE, 1, &free_argument);
+    viewer_script_call(c, "Script_Free", 1, &free_argument);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: script '%s' ran", path);
     return 0;
 }
