@@ -462,11 +462,11 @@ capture    = out.bmp
 build/igi1 /path/to/IGI --viewer mapcomputer --ini igi1vm.ini --frames 2 --capture out.bmp
 ```
 
-`mapcomputer` is a plain (non-lightmapped) mesh from the `location0` mission
-container; lightmapped meshes need a lightmap upload the viewer does not run.
-The camera sits one model radius in front of the origin (farther than the
-detail distance the LOD query draws at), the ambient is the model view box's
-0.5 grey and the viewport fog is off, since a level supplies neither there.
+The scene (world, camera, viewport, terra draw task, clear colour and the
+directional light) is `runtime/src/viewer_scene.c`; its `camera_pos`,
+`camera_target`, `auto_frame`, `camera_fov`, `clear_color`, `light_dir`,
+`light_color` and `light` keys go in the same section. `mapcomputer` and the
+lightmapped `switch` from the `location0` container both draw.
 
 ---
 
