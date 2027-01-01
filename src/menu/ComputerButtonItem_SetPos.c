@@ -14,14 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ComputerButtonItem_SetPos(ComputerButtonItem * computerButtonItem, float floatValue, float floatValue2)
 {
   rt_native_method_enter(0x0046B7D0u, "ComputerButtonItem_SetPos", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(computerButtonItem)), (uint64_t)(uint32_t)(floatValue), (uint64_t)(uint32_t)(floatValue2));
-  int32_t item = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((computerButtonItem)))));
-  *(uint32_t *)igi_ptr((uintptr_t)(item + 0x78)) = igi_float_bits(floatValue);
-  *(uint32_t *)igi_ptr((uintptr_t)(item + 0x7c)) = igi_float_bits(floatValue2);
-  *(uint32_t *)igi_ptr((uintptr_t)(item + 0x5c)) = igi_float_bits(floatValue);
-  *(uint32_t *)igi_ptr((uintptr_t)(item + 0x60)) = igi_float_bits(floatValue2);
+  GuestComputerButtonItem *item = (GuestComputerButtonItem *)igi_ptr((uintptr_t)(computerButtonItem));
+  item->labelX = floatValue;
+  item->labelY = floatValue2;
+  item->x = floatValue;
+  item->y = floatValue2;
   return;
 }

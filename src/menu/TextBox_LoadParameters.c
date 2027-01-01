@@ -14,31 +14,32 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 uint32_t TextBox_LoadParameters(int32_t param1)
 {
+  GuestTextBox *self = (GuestTextBox *)igi_ptr((uintptr_t)(param1));
   char expr;
-  int32_t intValue2;
+  int32_t index;
   uint32_t type;
-  int32_t * ptrVal4;
   long double floatValue5;
   int32_t stackInt_8;
 
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(param1 + 0x21f4));
+  expr = VarString_HasExpr((VarString *)&self->valueExpr);
   if (expr != '\0') {
-    floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(param1 + 0x21f4), (Task *)(uintptr_t)(param1));
+    floatValue5 = (long double)VarString_EvalReal((VarString *)&self->valueExpr, (Task *)(uintptr_t)(param1));
     stackInt_8 = (int32_t)(int64_t)ROUND(floatValue5);
-    intValue2 = 0;
-    if (0 < *(int32_t *)(param1 + 0x21a0)) {
-      ptrVal4 = (int32_t *)(param1 + 0x19c);
+    index = 0;
+    if (0 < self->count) {
+      GuestTextBoxItem *item = (GuestTextBoxItem *)self->items;
       do {
-        if (stackInt_8 == *ptrVal4) {
-          *(int32_t *)(param1 + 0x219c) = intValue2;
+        if (stackInt_8 == item->value) {
+          self->selected = index;
           break;
         }
-        intValue2 = intValue2 + 1;
-        ptrVal4 = ptrVal4 + 0x42;
-      } while (intValue2 < *(int32_t *)(param1 + 0x21a0));
+        index = index + 1;
+        item = item + 1;
+      } while (index < self->count);
     }
   }
   type = MenuWindow_GetType();

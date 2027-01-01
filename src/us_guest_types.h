@@ -3880,4 +3880,92 @@ typedef struct GuestMenuTextConditional {
 } GuestMenuTextConditional;
 _Static_assert(offsetof(GuestMenuTextConditional, enabled) == 0x214, "GuestMenuTextConditional.enabled");
 
+/* menu/menutypes.h MapQuery view shared by computer-map projection helpers. */
+typedef struct GuestMapQuery {
+    uint32_t from;                  /* 0x00: Vec3d * */
+    uint32_t orientation;           /* 0x04: Matrix * */
+    float fov;                      /* 0x08 */
+    uint32_t to;                    /* 0x0C: Vec3d * */
+    uint32_t rotation;              /* 0x10: Matrix * */
+    uint32_t limit;                 /* 0x14 */
+    uint32_t unk18;                 /* 0x18 */
+    int32_t markerIndex;            /* 0x1C: -1 disables the marker */
+    int32_t colorIndex;             /* 0x20 */
+    uint32_t label;                 /* 0x24: char * */
+} GuestMapQuery;
+_Static_assert(offsetof(GuestMapQuery, from) == 0x00, "GuestMapQuery.from");
+_Static_assert(offsetof(GuestMapQuery, orientation) == 0x04, "GuestMapQuery.orientation");
+_Static_assert(offsetof(GuestMapQuery, fov) == 0x08, "GuestMapQuery.fov");
+_Static_assert(offsetof(GuestMapQuery, to) == 0x0C, "GuestMapQuery.to");
+_Static_assert(offsetof(GuestMapQuery, rotation) == 0x10, "GuestMapQuery.rotation");
+_Static_assert(offsetof(GuestMapQuery, limit) == 0x14, "GuestMapQuery.limit");
+_Static_assert(offsetof(GuestMapQuery, markerIndex) == 0x1C, "GuestMapQuery.markerIndex");
+_Static_assert(offsetof(GuestMapQuery, colorIndex) == 0x20, "GuestMapQuery.colorIndex");
+_Static_assert(offsetof(GuestMapQuery, label) == 0x24, "GuestMapQuery.label");
+
+/* menu/ComputerButtonItem fields written by SetPos. */
+typedef struct GuestComputerButtonItem {
+    uint8_t prefix0[0x5C];
+    float x;                        /* 0x5C */
+    float y;                        /* 0x60 */
+    uint8_t pad64[0x14];
+    float labelX;                   /* 0x78 */
+    float labelY;                   /* 0x7C */
+} GuestComputerButtonItem;
+_Static_assert(offsetof(GuestComputerButtonItem, x) == 0x5C, "GuestComputerButtonItem.x");
+_Static_assert(offsetof(GuestComputerButtonItem, y) == 0x60, "GuestComputerButtonItem.y");
+_Static_assert(offsetof(GuestComputerButtonItem, labelX) == 0x78, "GuestComputerButtonItem.labelX");
+_Static_assert(offsetof(GuestComputerButtonItem, labelY) == 0x7C, "GuestComputerButtonItem.labelY");
+
+/* menu/PictureBox item table (0x48-byte entries). */
+typedef struct GuestPictureBoxItem {
+    int32_t value;                  /* 0x00 */
+    uint8_t rest[0x44];
+} GuestPictureBoxItem;
+_Static_assert(sizeof(GuestPictureBoxItem) == 0x48, "GuestPictureBoxItem");
+
+typedef struct GuestPictureBox {
+    uint8_t prefix0[0x94];
+    GuestPictureBoxItem items[31];   /* 0x94 */
+    uint8_t pad94C[8];              /* 0x94C */
+    int32_t selected;               /* 0x954 */
+    int32_t count;                  /* 0x958 */
+    uint8_t pad95C[0x50];           /* 0x95C */
+    uint8_t valueExpr[0x50];        /* 0x9AC: VarString */
+} GuestPictureBox;
+_Static_assert(offsetof(GuestPictureBox, items) == 0x94, "GuestPictureBox.items");
+_Static_assert(offsetof(GuestPictureBox, selected) == 0x954, "GuestPictureBox.selected");
+_Static_assert(offsetof(GuestPictureBox, count) == 0x958, "GuestPictureBox.count");
+_Static_assert(offsetof(GuestPictureBox, valueExpr) == 0x9AC, "GuestPictureBox.valueExpr");
+
+/* menu/TextBox item table (0x108-byte entries). */
+typedef struct GuestTextBoxItem {
+    int32_t value;                  /* 0x00 */
+    uint8_t rest[0x104];
+} GuestTextBoxItem;
+_Static_assert(sizeof(GuestTextBoxItem) == 0x108, "GuestTextBoxItem");
+
+typedef struct GuestTextBox {
+    uint8_t prefix0[0x19C];
+    uint8_t items[0x2000];          /* 0x19C: GuestTextBoxItem entries */
+    int32_t selected;               /* 0x219C */
+    int32_t count;                  /* 0x21A0 */
+    uint8_t pad21A4[0x50];          /* 0x21A4 */
+    uint8_t valueExpr[0x50];        /* 0x21F4: VarString */
+} GuestTextBox;
+_Static_assert(offsetof(GuestTextBox, items) == 0x19C, "GuestTextBox.items");
+_Static_assert(offsetof(GuestTextBox, selected) == 0x219C, "GuestTextBox.selected");
+_Static_assert(offsetof(GuestTextBox, count) == 0x21A0, "GuestTextBox.count");
+_Static_assert(offsetof(GuestTextBox, valueExpr) == 0x21F4, "GuestTextBox.valueExpr");
+
+/* render/ModelLod_RestoreTexAnims 0x14-byte animation entry. */
+typedef struct GuestTexAnim {
+    int32_t index;                  /* 0x00 */
+    uint32_t texture;               /* 0x04 */
+    uint8_t rest[0x0C];
+} GuestTexAnim;
+_Static_assert(sizeof(GuestTexAnim) == 0x14, "GuestTexAnim");
+_Static_assert(offsetof(GuestTexAnim, index) == 0x00, "GuestTexAnim.index");
+_Static_assert(offsetof(GuestTexAnim, texture) == 0x04, "GuestTexAnim.texture");
+
 #endif

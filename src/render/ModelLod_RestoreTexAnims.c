@@ -14,25 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void ModelLod_RestoreTexAnims(ModelLod * modelLod)
 {
-  int32_t length = (int32_t)igi_guest_addr((const void *)(modelLod));
-  int32_t * ptrVal1;
-  int32_t intValue2;
-  int32_t * ptrVal3;
-  int32_t intValue4;
+  GuestModelLod *lod = (GuestModelLod *)igi_ptr((uintptr_t)(modelLod));
+  GuestMesh *mesh = (GuestMesh *)igi_ptr((uintptr_t)lod->mesh);
+  uint32_t *textures = (uint32_t *)igi_ptr((uintptr_t)lod->textures);
+  int32_t count;
+  GuestTexAnim *anim;
 
-  intValue4 = *(int32_t *)(*(int32_t *)(length + 0xc) + 0x10);
-  if ((intValue4 != 0) && (0 < intValue4)) {
-    ptrVal3 = (int32_t *)(*(int32_t *)(*(int32_t *)(length + 0xc) + 0x14) + 8);
+  count = mesh->animCount;
+  if ((count != 0) && (0 < count)) {
+    anim = (GuestTexAnim *)igi_ptr((uintptr_t)(mesh->anims + 8));
     do {
-      intValue2 = *ptrVal3;
-      ptrVal1 = ptrVal3 + 1;
-      ptrVal3 = ptrVal3 + 5;
-      intValue4 = intValue4 + -1;
-      *(int32_t *)(*(int32_t *)(length + 0x10) + intValue2 * 4) = *ptrVal1;
-    } while (intValue4 != 0);
+      int32_t index = anim->index;
+      uint32_t texture = anim->texture;
+      anim = (GuestTexAnim *)((uintptr_t)anim + 0x14);
+      count = count + -1;
+      textures[index] = texture;
+    } while (count != 0);
   }
   return;
 

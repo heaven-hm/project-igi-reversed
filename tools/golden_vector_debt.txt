@@ -719,3 +719,9 @@ ToggleBox_Create	0x0041DDD0	missing	inactive native (bridge rejects it at uses-C
 ToggleBox_Delete	0x0041DEB0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
 ToggleBox_Layout	0x0041E420	missing	inactive native (bridge rejects it at untyped-global-arith), so no replayable vector exists; it changed only in the typed-struct readability refactor
 ToggleBox_Save	0x0041E500	missing	no recording session has run for this native
+ComputerObject_DrawMarker	0x00467F30	missing	inactive native (bridge rejects it at stack-struct-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ComputerObject_Project	0x004675B0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ComputerObject_ProjectPos	0x00467620	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+PictureBox_Run	0x0041B590	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+TextBox_LoadParameters	0x0041AE20	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ModelLod_RestoreTexAnims	0x004D0E20	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor

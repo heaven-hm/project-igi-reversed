@@ -14,31 +14,32 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void PictureBox_Run(PictureBox * pictureBox)
 {
+  GuestPictureBox *self = (GuestPictureBox *)igi_ptr((uintptr_t)(pictureBox));
   int32_t progressBar = (int32_t)igi_guest_addr((const void *)(pictureBox));
   char expr;
-  int32_t intValue2;
-  int32_t * ptrVal3;
+  int32_t index;
   long double floatValue4;
   int32_t stackInt_8;
 
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(progressBar + 0x9ac));
+  expr = VarString_HasExpr((VarString *)&self->valueExpr);
   if (expr != '\0') {
-    floatValue4 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(progressBar + 0x9ac), (Task *)(uintptr_t)(progressBar));
+    floatValue4 = (long double)VarString_EvalReal((VarString *)&self->valueExpr, (Task *)(uintptr_t)(progressBar));
     stackInt_8 = (int32_t)(int64_t)ROUND(floatValue4);
-    intValue2 = 0;
-    if (0 < *(int32_t *)(progressBar + 0x958)) {
-      ptrVal3 = (int32_t *)(progressBar + 0x94);
-      while (stackInt_8 != *ptrVal3) {
-        intValue2 = intValue2 + 1;
-        ptrVal3 = ptrVal3 + 0x12;
-        if (*(int32_t *)(progressBar + 0x958) <= intValue2) {
+    index = 0;
+    if (0 < self->count) {
+      GuestPictureBoxItem *item = &self->items[0];
+      while (stackInt_8 != item->value) {
+        index = index + 1;
+        item = item + 1;
+        if (self->count <= index) {
           return;
         }
       }
-      *(int32_t *)(progressBar + 0x954) = intValue2;
+      self->selected = index;
     }
   }
   return;

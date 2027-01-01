@@ -14,19 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ComputerObject_DrawMarker(MapQuery * mapQuery)
 {
-  uint32_t * quat = (uint32_t *)igi_ptr((uintptr_t)(mapQuery));
+  GuestMapQuery *query = (GuestMapQuery *)igi_ptr((uintptr_t)(mapQuery));
   int32_t entryOffset;
   float floatValue2;
   float floatValue3;
   float floatValue4;
-  int32_t intValue5;
-  double * doublePtr6;
-  double * doublePtr7;
-  float * floatPtr8;
-  uint32_t * uintPtr9;
+  int32_t markerIndex;
+  double * to;
+  double * from;
+  float * orientation;
+  uint32_t * limit;
   float localVar_34;
   uint8_t localVar_30 [4];
   uint8_t localVar_2c [4];
@@ -41,33 +42,32 @@ void ComputerObject_DrawMarker(MapQuery * mapQuery)
   float localVar_8;
   float localVar_4;
 
-  uintPtr9 = quat;
-  intValue5 = quat[7];
-  if (intValue5 != -1) {
-    quat = (uint32_t *)quat[5];
-    if (igi_pointer_float(quat) < 3072.0) {
-      quat = (uint32_t *)0x45400000;
+  markerIndex = query->markerIndex;
+  if (markerIndex != -1) {
+    limit = (uint32_t *)(uintptr_t)query->limit;
+    if (igi_pointer_float(limit) < 3072.0) {
+      limit = (uint32_t *)0x45400000;
     }
-    doublePtr6 = (double *)uintPtr9[3];
-    doublePtr7 = (double *)*uintPtr9;
-    floatValue2 = (float)((long double)*doublePtr6 - (long double)*doublePtr7);
-    floatValue3 = (float)((long double)doublePtr6[1] - (long double)doublePtr7[1]);
-    floatValue4 = (float)((long double)doublePtr6[2] - (long double)doublePtr7[2]);
-    floatPtr8 = (float *)uintPtr9[1];
-    localVar_18 = floatValue2 * *floatPtr8 + floatValue3 * floatPtr8[3] + floatValue4 * floatPtr8[6];
-    localVar_14 = floatValue2 * floatPtr8[1] + floatValue3 * floatPtr8[4] + floatValue4 * floatPtr8[7];
-    localVar_10 = floatValue2 * floatPtr8[2] + floatValue3 * floatPtr8[5] + floatValue4 * floatPtr8[8];
-    entryOffset = uintPtr9[8] * 0xc;
+    to = (double *)igi_ptr((uintptr_t)query->to);
+    from = (double *)igi_ptr((uintptr_t)query->from);
+    floatValue2 = (float)((long double)*to - (long double)*from);
+    floatValue3 = (float)((long double)to[1] - (long double)from[1]);
+    floatValue4 = (float)((long double)to[2] - (long double)from[2]);
+    orientation = (float *)igi_ptr((uintptr_t)query->orientation);
+    localVar_18 = floatValue2 * *orientation + floatValue3 * orientation[3] + floatValue4 * orientation[6];
+    localVar_14 = floatValue2 * orientation[1] + floatValue3 * orientation[4] + floatValue4 * orientation[7];
+    localVar_10 = floatValue2 * orientation[2] + floatValue3 * orientation[5] + floatValue4 * orientation[8];
+    entryOffset = query->colorIndex * 0xc;
     localVar_c = localVar_18;
     localVar_8 = localVar_14;
     localVar_4 = localVar_10;
-    ComputerObject_Project((float *)(uintptr_t)(&localVar_18), (float *)(uintptr_t)(&localVar_c), (MapQuery *)(uintptr_t)(uintPtr9));
-    localVar_28 = igi_pointer_float(quat);
-    localVar_24 = igi_pointer_float(quat);
+    ComputerObject_Project((float *)(uintptr_t)(&localVar_18), (float *)(uintptr_t)(&localVar_c), (MapQuery *)(uintptr_t)(query));
+    localVar_28 = igi_pointer_float(limit);
+    localVar_24 = igi_pointer_float(limit);
     TransContext_ScaleSize((float *)(uintptr_t)(&localVar_20), (const float *)(uintptr_t)(&localVar_28), (float)(localVar_4));
-    Matrix_GetEuler((const Matrix *)(uintptr_t)(uintPtr9[4]), (float *)(uintptr_t)(localVar_2c), (float *)(uintptr_t)(localVar_30), (float *)(uintptr_t)(&localVar_34));
+    Matrix_GetEuler((const Matrix *)igi_ptr((uintptr_t)query->rotation), (float *)(uintptr_t)(localVar_2c), (float *)(uintptr_t)(localVar_30), (float *)(uintptr_t)(&localVar_34));
     QVertex_DrawPolyline
-              ((const float *)(uintptr_t)((&globalPointer_globalData_0053f5f0)[intValue5 * 2]), (int)(*(uint32_t *)(&globalData_0053f5f4 + intValue5 * 8)), (float)(localVar_18), (float)(localVar_14), (float)(0x44051eb8), (float)(*(uint32_t *)(&globalData_0053f608 + entryOffset)), (float)(*(uint32_t *)(&globalData_0053f60c + entryOffset)), (float)(*(uint32_t *)(&globalData_0053f610 + entryOffset)), (float)(0x3f400000), (float)(-localVar_34), (float)(localVar_20), (float)(localVar_1c), (unsigned int)(0x400c0000), (int)(0xffffffff));
+              ((const float *)(uintptr_t)((&globalPointer_globalData_0053f5f0)[markerIndex * 2]), (int)(*(uint32_t *)(&globalData_0053f5f4 + markerIndex * 8)), (float)(localVar_18), (float)(localVar_14), (float)(0x44051eb8), (float)(*(uint32_t *)(&globalData_0053f608 + entryOffset)), (float)(*(uint32_t *)(&globalData_0053f60c + entryOffset)), (float)(*(uint32_t *)(&globalData_0053f610 + entryOffset)), (float)(0x3f400000), (float)(-localVar_34), (float)(localVar_20), (float)(localVar_1c), (unsigned int)(0x400c0000), (int)(0xffffffff));
   }
   return;
 
