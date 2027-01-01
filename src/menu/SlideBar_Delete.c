@@ -14,21 +14,23 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void SlideBar_Delete(SlideBar * slideBar2)
 {
+  GuestSlideBar *self = (GuestSlideBar *)igi_ptr((uintptr_t)slideBar2);
   int32_t slideBar = (int32_t)igi_guest_addr((const void *)(slideBar2));
   int32_t deactivateEvent;
 
-  VarString_Free((VarString *)(uintptr_t)(slideBar + 0xb8));
-  VarString_Free((VarString *)(uintptr_t)(slideBar + 0x108));
-  VarString_Free((VarString *)(uintptr_t)(slideBar + 0x158));
-  VarString_Free((VarString *)(uintptr_t)(slideBar + 0x1a8));
-  VarString_Free((VarString *)(uintptr_t)(slideBar + 0x1f8));
-  MenuManager_Free((void *)(uintptr_t)(*(uint32_t *)(slideBar + 0x98)));
-  MenuManager_Free((void *)(uintptr_t)(*(uint32_t *)(slideBar + 0x9c)));
+  VarString_Free((VarString *)&self->loadExpr);
+  VarString_Free((VarString *)&self->changeExpr);
+  VarString_Free((VarString *)&self->updateExpr);
+  VarString_Free((VarString *)&self->stepExpr);
+  VarString_Free((VarString *)&self->valueExpr);
+  MenuManager_Free((void *)(uintptr_t)self->minButton);
+  MenuManager_Free((void *)(uintptr_t)self->maxButton);
   deactivateEvent = Level_GetDeactivateEvent();
-  (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(slideBar + 0x1c)])(slideBar);
+  (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->task.type])(slideBar);
   return;
 
 }

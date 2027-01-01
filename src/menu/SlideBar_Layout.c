@@ -14,56 +14,56 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void SlideBar_Layout(SlideBar * slideBar2)
 {
+  GuestSlideBar *self = (GuestSlideBar *)igi_ptr((uintptr_t)slideBar2);
   int32_t slideBar = (int32_t)igi_guest_addr((const void *)(slideBar2));
-  int32_t * ptrVal1;
   char expr;
-  uint32_t uintValue3;
   int32_t loadEvent;
-  uint32_t * uintPtr5;
+  GuestTask *node;
+  uint32_t *taskStack;
   long double floatValue6;
   uint32_t stackUint_8;
 
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(slideBar + 0x1f8));
+  expr = VarString_HasExpr((VarString *)&self->valueExpr);
   if (expr != '\0') {
-    floatValue6 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(slideBar + 0x1f8), (Task *)(uintptr_t)(slideBar));
+    floatValue6 = (long double)VarString_EvalReal((VarString *)&self->valueExpr, (Task *)(uintptr_t)(slideBar));
     stackUint_8 = (uint32_t)(int64_t)ROUND(floatValue6);
-    *(uint32_t *)(slideBar + 0x248) = stackUint_8;
+    self->steps = stackUint_8;
   }
-  loadEvent = slideBar + 0xb8;
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(loadEvent));
+  expr = VarString_HasExpr((VarString *)&self->loadExpr);
   if (expr != '\0') {
-    if (*(int32_t *)(slideBar + 0x248) == 0) {
-      floatValue6 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(loadEvent), (Task *)(uintptr_t)(slideBar));
-      *(double *)(slideBar + 0xa0) = (double)floatValue6;
+    if (self->steps == 0) {
+      floatValue6 = (long double)VarString_EvalReal((VarString *)&self->loadExpr, (Task *)(uintptr_t)(slideBar));
+      self->value = (double)floatValue6;
     }
     else {
-      floatValue6 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(loadEvent), (Task *)(uintptr_t)(slideBar));
+      floatValue6 = (long double)VarString_EvalReal((VarString *)&self->loadExpr, (Task *)(uintptr_t)(slideBar));
       stackUint_8 = (uint32_t)(int64_t)ROUND(floatValue6);
       SlideBar_SetPos((SlideBar *)(uintptr_t)(slideBar), (int)(stackUint_8));
     }
   }
-  uintPtr5 = *(uint32_t **)(slideBar + 8);
-  if ((*uintPtr5 != 0) && (uintPtr5 != (uint32_t *)0x0)) {
+  node = (GuestTask *)igi_ptr((uintptr_t)self->task.head);
+  taskStack = (uint32_t *)igi_ptr((uintptr_t)US_TASK_STACK_BASE);
+  if (node != NULL && node->next != 0u) {
     do {
-      ptrVal1 = (int32_t *)*uintPtr5;
-      if (ptrVal1 == (int32_t *)0x0) {
-        uintValue3 = 0;
+      uint32_t value = 0u;
+      if (node->next != 0u) {
+        GuestTask *next_task = (GuestTask *)igi_ptr((uintptr_t)node->next);
+        if (next_task->next != 0u)
+          value = node->next;
       }
-      else {
-        uintValue3 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
-      }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue3;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      taskStack[globalData_00afa7e0] = value;
+      globalData_00afa7e0 = globalData_00afa7e0 + 1u;
       loadEvent = MenuWindow_GetLoadEvent();
-      if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]] != (CodePointer *)0x0) {
-        (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]])(uintPtr5);
+      if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)node->type] != (CodePointer *)0x0) {
+        (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)node->type])(node);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
-    } while (uintPtr5 != (uint32_t *)0x0);
+      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+      node = (GuestTask *)igi_ptr((uintptr_t)taskStack[globalData_00afa7e0]);
+    } while (node != NULL);
   }
   return;
 

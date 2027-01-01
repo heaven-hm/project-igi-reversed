@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "d3d.h"
+#include "../us_guest_types.h"
 void Direct3DRender_DeinitModels(void)
 {
   rt_native_method_enter(0x0049C800u, "Direct3DRender_DeinitModels", 0u);
@@ -25,13 +26,13 @@ void Direct3DRender_DeinitModels(void)
   int32_t count = globalData_0072350c;
   uint32_t entry_base = 0x007ac0a0u;
   for (intValue3 = 0; intValue3 < count; intValue3++) {
-    uint32_t entry = entry_base + (uint32_t)intValue3 * 36u;
-    uint32_t object = *(uint32_t *)igi_ptr(entry);
+    GuestDeinitModelEntry *entry = (GuestDeinitModelEntry *)igi_ptr((uintptr_t)(entry_base + (uint32_t)intValue3 * 36u));
+    uint32_t object = entry->object;
     uint32_t vtable = *(uint32_t *)igi_ptr(object);
     GuestCodePointer handler = igi_guest_code_pointer(vtable + 8u);
     uint32_t arguments[1] = { object };
     (void)igi_call_guest(handler, 1u, arguments);
-    *(uint32_t *)igi_ptr(entry) = 0;
+    entry->object = 0;
   }
   globalData_0072350c = 0;
   return;

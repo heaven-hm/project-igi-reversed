@@ -14,38 +14,39 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void StatusScreen_Run(StatusScreen * statusScreen)
 {
+  GuestStatusScreen *self = (GuestStatusScreen *)igi_ptr((uintptr_t)statusScreen);
   int32_t text = (int32_t)igi_guest_addr((const void *)(statusScreen));
-  int32_t * ptrVal1;
   float floatValue2;
-  uint32_t uintValue3;
-  uint32_t * uintPtr4;
+  GuestTask *node;
+  uint32_t *taskStack;
 
-  floatValue2 = *(float *)(uintptr_t)(int64_t)((text + 0x4e8)) + 0.06666667;
-  *(float *)(uintptr_t)(int64_t)((text + 0x4e8)) = floatValue2;
+  floatValue2 = self->animationTime + 0.06666667;
+  self->animationTime = floatValue2;
   if (2.0 < floatValue2) {
-    *(uint32_t *)(uintptr_t)(int64_t)((text + 0x4e8)) = 0;
+    self->animationTime = 0.0f;
   }
-  uintPtr4 = *(uint32_t **)(text + 8);
-  if ((*uintPtr4 != 0) && (uintPtr4 != (uint32_t *)0x0)) {
+  node = (GuestTask *)igi_ptr((uintptr_t)self->task.head);
+  taskStack = (uint32_t *)igi_ptr((uintptr_t)US_TASK_STACK_BASE);
+  if (node != NULL && node->next != 0u) {
     do {
-      ptrVal1 = (int32_t *)*uintPtr4;
-      if (ptrVal1 == (int32_t *)0x0) {
-        uintValue3 = 0;
+      uint32_t value = 0u;
+      if (node->next != 0u) {
+        GuestTask *next_task = (GuestTask *)igi_ptr((uintptr_t)node->next);
+        if (next_task->next != 0u)
+          value = node->next;
       }
-      else {
-        uintValue3 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
+      taskStack[globalData_00afa7e0] = value;
+      globalData_00afa7e0 = globalData_00afa7e0 + 1u;
+      if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)node->type * 4) != (CodePointer *)0x0) {
+        (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)node->type * 4))((uint32_t *)igi_ptr((uintptr_t)node));
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue3;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
-      if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr4[7] * 4) != (CodePointer *)0x0) {
-        (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr4[7] * 4))(uintPtr4);
-      }
-      uintPtr4 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-    } while (uintPtr4 != (uint32_t *)0x0);
+      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+      node = (GuestTask *)igi_ptr((uintptr_t)taskStack[globalData_00afa7e0]);
+    } while (node != NULL);
   }
   return;
 

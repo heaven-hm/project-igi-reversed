@@ -2997,10 +2997,13 @@ _Static_assert(offsetof(GuestStatusMessageScreen, lines) == 0x20, "GuestStatusMe
 
 /* mission/mission.h StatusScreen guest view holding the message screen pointer. */
 typedef struct GuestStatusScreen {
-    uint8_t prefix0[0x4E4];
+    GuestTask task;                 /* 0x00 */
+    uint8_t prefix20[0x4C4];
     uint32_t messages;              /* 0x4E4: StatusMessageScreen * */
+    float animationTime;            /* 0x4E8: wraps at 2.0 */
 } GuestStatusScreen;
 _Static_assert(offsetof(GuestStatusScreen, messages) == 0x4E4, "GuestStatusScreen.messages");
+_Static_assert(offsetof(GuestStatusScreen, animationTime) == 0x4E8, "GuestStatusScreen.animationTime");
 
 /* weapon/HumanPlayer_UpdateWeaponInput weapon pickup grant argument (8 bytes). */
 typedef struct GuestWeaponGrantArg {
@@ -3567,10 +3570,31 @@ _Static_assert(offsetof(GuestComputerMap, fov) == 0x70, "GuestComputerMap.fov");
 
 /* Partial menu/menutypes.h SlideBar view (value/activation flags). */
 typedef struct GuestSlideBar {
-    uint8_t prefix0[0xB5];
+    GuestTask task;                 /* 0x00: 0x1c is the event slot index */
+    uint8_t prefix20[0x78];
+    uint32_t minButton;             /* 0x98: MenuManager * */
+    uint32_t maxButton;             /* 0x9C: MenuManager * */
+    double value;                   /* 0xA0 */
+    uint8_t flagA8[0x0D];           /* 0xA8 */
     uint8_t activated;              /* 0xB5 */
+    uint8_t padB6[2];
+    uint8_t loadExpr[0x50];         /* 0xB8: VarString */
+    uint8_t changeExpr[0x50];       /* 0x108: VarString */
+    uint8_t updateExpr[0x50];       /* 0x158: VarString */
+    uint8_t stepExpr[0x50];         /* 0x1A8: VarString */
+    uint8_t valueExpr[0x50];        /* 0x1F8: VarString */
+    int32_t steps;                  /* 0x248 */
 } GuestSlideBar;
+_Static_assert(offsetof(GuestSlideBar, minButton) == 0x98, "GuestSlideBar.minButton");
+_Static_assert(offsetof(GuestSlideBar, maxButton) == 0x9C, "GuestSlideBar.maxButton");
+_Static_assert(offsetof(GuestSlideBar, value) == 0xA0, "GuestSlideBar.value");
 _Static_assert(offsetof(GuestSlideBar, activated) == 0xB5, "GuestSlideBar.activated");
+_Static_assert(offsetof(GuestSlideBar, loadExpr) == 0xB8, "GuestSlideBar.loadExpr");
+_Static_assert(offsetof(GuestSlideBar, changeExpr) == 0x108, "GuestSlideBar.changeExpr");
+_Static_assert(offsetof(GuestSlideBar, updateExpr) == 0x158, "GuestSlideBar.updateExpr");
+_Static_assert(offsetof(GuestSlideBar, stepExpr) == 0x1A8, "GuestSlideBar.stepExpr");
+_Static_assert(offsetof(GuestSlideBar, valueExpr) == 0x1F8, "GuestSlideBar.valueExpr");
+_Static_assert(offsetof(GuestSlideBar, steps) == 0x248, "GuestSlideBar.steps");
 
 /* core/game.h Game guest layout (0x158). */
 typedef struct GuestGame {
@@ -3828,6 +3852,25 @@ typedef struct GuestDisplayCallback {
 _Static_assert(sizeof(GuestDisplayCallback) == 0x08, "GuestDisplayCallback");
 _Static_assert(offsetof(GuestDisplayCallback, next) == 0x00, "GuestDisplayCallback.next");
 _Static_assert(offsetof(GuestDisplayCallback, callback) == 0x04, "GuestDisplayCallback.callback");
+
+/* render/ScreenGrab parameters read by ScreenGrab_ParamsChanged. */
+typedef struct GuestScreenGrab {
+    uint8_t prefix0[0x20];
+    uint32_t filter;                /* 0x20: allocated 11-byte filter state */
+    uint8_t enabled;                /* 0x24 */
+    uint8_t applied;                /* 0x25 */
+} GuestScreenGrab;
+_Static_assert(offsetof(GuestScreenGrab, filter) == 0x20, "GuestScreenGrab.filter");
+_Static_assert(offsetof(GuestScreenGrab, enabled) == 0x24, "GuestScreenGrab.enabled");
+_Static_assert(offsetof(GuestScreenGrab, applied) == 0x25, "GuestScreenGrab.applied");
+
+/* d3d/Direct3DRender_DeinitModels 0x24-byte model slot. */
+typedef struct GuestDeinitModelEntry {
+    uint32_t object;                /* 0x00 */
+    uint8_t rest[0x20];
+} GuestDeinitModelEntry;
+_Static_assert(sizeof(GuestDeinitModelEntry) == 0x24, "GuestDeinitModelEntry");
+_Static_assert(offsetof(GuestDeinitModelEntry, object) == 0x00, "GuestDeinitModelEntry.object");
 
 /* Partial render/offscreen buffer layout (0x0C). */
 typedef struct GuestOffscreenBuffer {

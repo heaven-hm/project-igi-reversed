@@ -719,3 +719,7 @@ ToggleBox_Create	0x0041DDD0	missing	inactive native (bridge rejects it at uses-C
 ToggleBox_Delete	0x0041DEB0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
 ToggleBox_Layout	0x0041E420	missing	inactive native (bridge rejects it at untyped-global-arith), so no replayable vector exists; it changed only in the typed-struct readability refactor
 ToggleBox_Save	0x0041E500	missing	no recording session has run for this native
+SlideBar_Delete	0x0041F6C0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+SlideBar_Layout	0x0041FF30	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusScreen_Run	0x00486CD0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Scene_DrawAll	0x00497700	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
