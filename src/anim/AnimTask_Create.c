@@ -13,11 +13,11 @@
  * reading aid for the original machine code, not the original source.
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
-#include "anim.h"
-#include "../us_guest_types.h"
-
 /* US global: head of the registered AnimTask list. */
 #define US_ANIM_TASK_LIST 0x00A76C28u
+
+#include "anim.h"
+#include "../us_guest_types.h"
 
 
 void AnimTask_Create(AnimTask * animTask)
