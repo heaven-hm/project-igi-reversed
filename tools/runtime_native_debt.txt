@@ -1,0 +1,108 @@
+# Runtime native policy debt register.
+#
+# Every finding of tools/check_runtime_natives.py that is not one of the documented
+# host-plumbing entries in tools/runtime_native_allowlist.json is pinned here so the
+# policy can land without hiding debt. The pinned count must equal the measured count:
+# a new occurrence fails, and a stale row (the count fell) must be lowered in the same
+# change. Adding a row is never a way to accept a new fake, mock or raw poke; remove
+# the offending code instead.
+#
+# Columns (tab separated): path, rule, pinned-count, one-line reason.
+runtime/include/native.h	hardcoded-game-data	1	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/include/native.h	raw-guest-poke	3	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/include/recomp.h	raw-guest-poke	10	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/capture.c	bare-recovered-address	1	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/capture.c	raw-guest-poke	4	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/crt_hle.c	bare-recovered-address	1	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/crt_hle.c	raw-guest-poke	1	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/crt_startup.c	bare-recovered-address	2	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/diag.c	bare-recovered-address	35	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/diag.c	raw-guest-poke	2	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/difftest.c	raw-guest-poke	10	differential oracle snapshot and argument access (guest-side comparison machinery)
+runtime/src/igi_fixes.c	bare-recovered-address	15	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/igi_fixes.c	hardcoded-game-data	5	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/igi_fixes.c	raw-guest-poke	17	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/main.c	bare-recovered-address	1	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/main.c	raw-guest-poke	9	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/memory.c	raw-guest-poke	3	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/native_adpcm.c	bare-recovered-address	3	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_adpcm.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_adpcm.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_adpcm.c	raw-guest-poke	10	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_bend.c	bare-recovered-address	11	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_bend.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_bend.c	hardcoded-game-data	2	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_bend.c	raw-guest-poke	20	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_bounds.c	bare-recovered-address	19	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_bounds.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_bounds.c	raw-guest-poke	32	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_common.c	bare-recovered-address	9	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_d3dstate.c	bare-recovered-address	22	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_d3dstate.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_d3dstate.c	raw-guest-poke	15	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_deform.c	bare-recovered-address	7	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_deform.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_deform.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_deform.c	raw-guest-poke	13	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_fog.c	bare-recovered-address	8	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_fog.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_fog.c	raw-guest-poke	19	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_mesh.c	bare-recovered-address	13	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_mesh.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_mesh.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_mesh.c	raw-guest-poke	32	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_objcull.c	bare-recovered-address	3	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_objcull.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_objcull.c	raw-guest-poke	18	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_patch.c	bare-recovered-address	20	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_patch.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_patch.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_poly2d.c	bare-recovered-address	25	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_poly2d.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_poly2d.c	raw-guest-poke	42	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_quadtree.c	bare-recovered-address	38	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_quadtree.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_quadtree.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_raycast.c	bare-recovered-address	9	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_raycast.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_raycast.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_raycast.c	raw-guest-poke	12	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_skin.c	bare-recovered-address	4	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_skin.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_skin.c	hardcoded-game-data	3	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_skin.c	raw-guest-poke	10	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_sphere.c	bare-recovered-address	12	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_sphere.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_sphere.c	raw-guest-poke	8	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_static.c	bare-recovered-address	32	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_static.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_static.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_static.c	raw-guest-poke	20	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_terrain.c	bare-recovered-address	53	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_terrain.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_terrain.c	raw-guest-poke	69	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_texture.c	bare-recovered-address	3	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_texture.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_texture.c	raw-guest-poke	5	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_tquad.c	bare-recovered-address	16	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_tquad.c	hand-written-game-native	1	legacy hand-decompiled runtime native; the recovered native in src/ is authoritative and this copy is retirement backlog
+runtime/src/native_tquad.c	hardcoded-game-data	1	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/native_tquad.c	raw-guest-poke	30	legacy hand-decompiled runtime native (same retirement backlog as its hand-written-game-native row)
+runtime/src/src_win32_bridge.c	raw-guest-poke	2	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/tick_rate.c	bare-recovered-address	6	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/tick_rate.c	hardcoded-game-data	1	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/tick_rate.c	raw-guest-poke	17	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
+runtime/src/viewer.c	bare-recovered-address	8	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer.c	hardcoded-game-data	2	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer.c	raw-guest-poke	5	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_audio_status.c	hardcoded-game-data	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_model.c	bare-recovered-address	11	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_model.c	hardcoded-game-data	2	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_model.c	raw-guest-poke	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_scene.c	bare-recovered-address	16	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_scene.c	hardcoded-game-data	4	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_scene.c	raw-guest-poke	6	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+shim/src/bench.c	bare-recovered-address	4	host Win32/SDL shim boundary; pre-existing direct guest-memory access outside the allowlisted entry points
+shim/src/bench.c	raw-guest-poke	2	host Win32/SDL shim boundary; pre-existing direct guest-memory access outside the allowlisted entry points
+shim/src/tick_test.c	bare-recovered-address	1	host Win32/SDL shim boundary; pre-existing direct guest-memory access outside the allowlisted entry points
+shim/src/tick_test.c	raw-guest-poke	4	host Win32/SDL shim boundary; pre-existing direct guest-memory access outside the allowlisted entry points

@@ -13,6 +13,17 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **Runtime native policy: no fakes, mocks or raw guest pokes in the Game Runtime.**
+  `tools/check_runtime_natives.py` scans `runtime/`, `shim/` and any viewer/HUD/sound/model
+  path for fake/mock/stub/dummy stand-ins, hand-written game functions that already have a
+  recovered native in `src/`, hard-coded game layout values and resource paths, raw
+  guest-memory pokes, and bare retail addresses where the recovered symbol has a name. Each
+  finding names its file, line and rule; `tests/test_runtime_native_policy.py` runs the check
+  in the portable pytest suite. Legitimate host plumbing is listed one entry at a time with a
+  required reason in `tools/runtime_native_allowlist.json`, and pre-existing violations are
+  pinned per file and rule in `tools/runtime_native_debt.txt` (counts may only fall). A lane
+  can run the check before pushing with `python3 tools/check_runtime_natives.py --base-ref
+  origin/develop`.
 - **Viewer: draw a named model with the game's own loader.** A section with
   `kind = model` and `asset = <name>` draws that model: its `model_dir` /
   `model_file` keys name the resource directory and the `.mtp` container it lives
