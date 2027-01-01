@@ -296,3 +296,54 @@ def test_stop_when_not_running_is_a_no_op(tmp_path: Path) -> None:
     proc = _run(tmp_path, ["stop", "runtime-cli", "human"])
     assert proc.returncode == 0
     assert "is not running" in proc.stdout
+
+
+def test_start_passes_the_shadow_directory_to_the_runtime(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    shadow = tmp_path / "shadow"
+    shadow.mkdir()
+    stub = _write_stub(tmp_path, sleep=0.2)
+    proc = _run(tmp_path, ["start", "runtime-cli", "human", "--frames", "1",
+                           "--shadow", str(shadow), "--logs"],
+                {"IGI1VM_RUNNER": str(stub)})
+    assert proc.returncode == 0, proc.stderr
+    assert f"shadow: {shadow}" in proc.stdout
+    # The child is launched with the resolved shadow directory.
+    runs_file = tmp_path / "state" / "human.runs"
+    assert runs_file.exists(), proc.stdout
+    assert f"--shadow {shadow}" in runs_file.read_text()
+
+
+def test_start_rejects_a_missing_shadow_directory(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    missing = tmp_path / "no-such-shadow"
+    proc = _run(tmp_path, ["start", "runtime-cli", "human", "--shadow", str(missing)],
+                {"IGI1VM_RUNNER": "/bin/true"})
+    assert proc.returncode == 2
+    assert "shadow directory not found" in proc.stderr
+    assert missing.name in proc.stderr
+
+
+def test_restart_reuses_the_recorded_shadow_directory(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    shadow = tmp_path / "shadow"
+    shadow.mkdir()
+    stub = _write_stub(tmp_path, sleep=30)
+    runner_env = {"IGI1VM_RUNNER": str(stub)}
+    try:
+        started = _run(tmp_path, ["start", "runtime-cli", "human", "--shadow", str(shadow)],
+                       runner_env)
+        assert started.returncode == 0, started.stderr
+        first_pid = _start_pid(started.stdout)
+        restarted = _run(tmp_path, ["restart", "runtime-cli", "human"], runner_env)
+        assert restarted.returncode == 0, restarted.stderr
+        assert f"shadow: {shadow}" in restarted.stdout
+        second_pid = _start_pid(restarted.stdout)
+    finally:
+        for candidate in (locals().get("first_pid"), locals().get("second_pid")):
+            if candidate:
+                try:
+                    os.kill(candidate, 9)
+                except OSError:
+                    pass
+        _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)

@@ -14,6 +14,7 @@
  */
 #include "runtime_cli.h"
 #include "runtime_vm.h"
+#include "runtime_shadow.h"
 
 #include <ctype.h>
 #include <errno.h>
@@ -75,6 +76,8 @@ static int g_cli_section_given;
 static char g_cli_capture[CLI_PATH_MAX];
 static char g_cli_game_dir[CLI_PATH_MAX];
 static char g_cli_ini_path[CLI_PATH_MAX];
+static char g_cli_shadow[CLI_PATH_MAX];
+static char g_cli_script[CLI_PATH_MAX];
 static int g_cli_frames;
 static int g_cli_logs;
 static int g_cli_game_mode;
@@ -90,6 +93,8 @@ int runtime_cli_frames(void) { return g_cli_frames; }
 int runtime_cli_logs(void) { return g_cli_logs; }
 int runtime_cli_game_mode(void) { return g_cli_game_mode; }
 const char *runtime_cli_game_dir(void) { return g_cli_game_dir; }
+const char *runtime_cli_shadow_dir(void) { return g_cli_shadow; }
+const char *runtime_cli_script(void) { return g_cli_script; }
 
 static void cli_copy(char *out, size_t size, const char *value)
 {
@@ -310,6 +315,8 @@ typedef struct RuntimeCliOptions {
     char capture[CLI_PATH_MAX];
     char game_dir[CLI_PATH_MAX];
     char ini_path[CLI_PATH_MAX];
+    char shadow[CLI_PATH_MAX];
+    char script[CLI_PATH_MAX];
     int frames;
     int game_mode;
     int mode_given;   /* runtime-cli / runtime-game was named explicitly */
@@ -324,6 +331,7 @@ typedef struct RuntimeInstance {
     char capture[CLI_PATH_MAX];
     char game_dir[CLI_PATH_MAX];
     char ini_path[CLI_PATH_MAX];
+    char shadow[CLI_PATH_MAX];
     long started;
 } RuntimeInstance;
 
@@ -371,6 +379,9 @@ static int instance_save(const RuntimeInstance *instance)
     fprintf(file, ",\n");
     fprintf(file, "  \"ini_path\": ");
     cli_json_string(file, instance->ini_path);
+    fprintf(file, ",\n");
+    fprintf(file, "  \"shadow\": ");
+    cli_json_string(file, instance->shadow);
     fprintf(file, ",\n");
     fprintf(file, "  \"started\": %ld\n", instance->started);
     fprintf(file, "}\n");
@@ -431,6 +442,8 @@ static void instance_read_field(RuntimeInstance *instance, char *line)
         cli_copy(instance->game_dir, sizeof(instance->game_dir), value);
     else if (strcmp(key, "ini_path") == 0)
         cli_copy(instance->ini_path, sizeof(instance->ini_path), value);
+    else if (strcmp(key, "shadow") == 0)
+        cli_copy(instance->shadow, sizeof(instance->shadow), value);
     else if (strcmp(key, "started") == 0)
         instance->started = strtol(value, NULL, 10);
 }
@@ -613,6 +626,45 @@ static void cli_game_dir_default(char *out, size_t size)
     cli_copy(out, size, value && *value ? value : ".");
 }
 
+/* Configures the script shadow directory for this run.  The sources are the
+ * --shadow option (already absolute), the selected ini block's `shadow` key
+ * (relative to the game folder), IGI_SCRIPT_SHADOW or IGI_SHADOW.  Returns 0 on
+ * success; a named directory that does not exist is a configuration error. */
+int runtime_cli_apply_shadow(const char *game_dir)
+{
+    const RtVmSection *section = rt_vm_section();
+    const char *shadow = NULL;
+    if (g_cli_shadow[0])
+        shadow = g_cli_shadow;
+    else if (section && section->shadow[0])
+        shadow = section->shadow;
+    else if (getenv("IGI_SCRIPT_SHADOW") && *getenv("IGI_SCRIPT_SHADOW"))
+        shadow = getenv("IGI_SCRIPT_SHADOW");
+    else if (getenv("IGI_SHADOW") && *getenv("IGI_SHADOW"))
+        shadow = getenv("IGI_SHADOW");
+    if (!shadow || !*shadow) {
+        rt_shadow_set_dir("");
+        return 0;
+    }
+    char resolved[CLI_PATH_MAX];
+    int absolute = shadow[0] == '/' || shadow[0] == '\\' ||
+                   (isalpha((unsigned char)shadow[0]) && shadow[1] == ':');
+    if (absolute)
+        cli_copy(resolved, sizeof(resolved), shadow);
+    else
+        snprintf(resolved, sizeof(resolved), "%s/%s", game_dir, shadow);
+    if (!cli_is_directory(resolved)) {
+        fprintf(stderr, "[runtime] ERROR: shadow directory not found: %s\n", resolved);
+        return -1;
+    }
+    if (rt_shadow_set_dir(resolved) != 0) {
+        fprintf(stderr, "[runtime] ERROR: shadow directory path is too long: %s\n", resolved);
+        return -1;
+    }
+    fprintf(stderr, "[runtime] shadow directory: %s\n", resolved);
+    return 0;
+}
+
 /* Resolves the [<name>] block the run asked for into runtime_vm's selected
  * section (runtime_cli_apply_section is called from the runtime start). */
 
@@ -655,6 +707,8 @@ int runtime_cli_apply_section(const char *resolved_game_dir)
         rt_vm_set_capture(g_cli_capture);
     if (g_cli_frames > 0)
         rt_vm_set_frames(g_cli_frames);
+    if (g_cli_script[0])
+        rt_vm_set_script(g_cli_script);
     return 0;
 }
 
@@ -762,13 +816,17 @@ static int runtime_cli_list(const char *game_dir, const char *ini_path)
             instance_refresh(&instance);
             state = instance.state;
         }
-        printf("  %-12s kind=%-8s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d %s%s\n",
+        char script_extra[RT_VM_CAPTURE_MAX + 24];
+        script_extra[0] = '\0';
+        if (section->script[0])
+            snprintf(script_extra, sizeof(script_extra), " script=%s", section->script);
+        printf("  %-12s kind=%-8s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d%s %s%s\n",
                section->name,
                section->kind[0] ? section->kind : "-",
                section->asset[0] ? section->asset : "-",
                section->capture[0] ? section->capture : "-",
                section->width, section->height, section->frames, section->seconds,
-               state, strcmp(active, section->name) == 0 ? " (default)" : "");
+               script_extra, state, strcmp(active, section->name) == 0 ? " (default)" : "");
     }
     return 0;
 }
@@ -1009,6 +1067,13 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     char capture_path[CLI_PATH_MAX];
     cli_absolute_path(options->capture, capture_path, sizeof(capture_path));
 
+    char shadow_path[CLI_PATH_MAX];
+    cli_absolute_path(options->shadow, shadow_path, sizeof(shadow_path));
+    if (shadow_path[0] && !cli_is_directory(shadow_path)) {
+        fprintf(stderr, "igi1vm: shadow directory not found: %s\n", shadow_path);
+        return 2;
+    }
+
     RtVmSection sections[RT_VM_MAX_SECTIONS];
     char active[CLI_NAME_MAX] = "";
     int section_count = rt_vm_scan(ini_path, sections, RT_VM_MAX_SECTIONS, active, sizeof(active));
@@ -1036,6 +1101,7 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     cli_copy(instance.capture, sizeof(instance.capture), capture_path);
     cli_copy(instance.game_dir, sizeof(instance.game_dir), game_dir);
     cli_copy(instance.ini_path, sizeof(instance.ini_path), ini_path);
+    cli_copy(instance.shadow, sizeof(instance.shadow), shadow_path);
     instance.frames = options->frames;
     instance.started = (long)time(NULL);
     if (instance_save(&instance) != 0) {
@@ -1052,7 +1118,7 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     char self[CLI_PATH_MAX];
     cli_self_path(self, sizeof(self));
     char frames_text[32];
-    const char *child_args[20];
+    const char *child_args[24];
     int child_count = 0;
     child_args[child_count++] = self;
     child_args[child_count++] = "__runtime-run";
@@ -1071,6 +1137,14 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     if (capture_path[0]) {
         child_args[child_count++] = "--capture";
         child_args[child_count++] = capture_path;
+    }
+    if (shadow_path[0]) {
+        child_args[child_count++] = "--shadow";
+        child_args[child_count++] = shadow_path;
+    }
+    if (options->script[0]) {
+        child_args[child_count++] = "--script";
+        child_args[child_count++] = options->script;
     }
     child_args[child_count++] = "--logs";
     child_args[child_count] = NULL;
@@ -1095,6 +1169,8 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
            options->name, child_pid, instance.mode, options->name, options->frames);
     if (capture_path[0])
         printf("  capture: %s\n", capture_path);
+    if (shadow_path[0])
+        printf("  shadow: %s\n", shadow_path);
     printf("  log: %s\n", log_path);
     fflush(stdout);
     if (!follow_logs)
@@ -1173,6 +1249,8 @@ static int runtime_cli_restart(RuntimeCliOptions *options, int follow_logs)
             cli_copy(options->game_dir, sizeof(options->game_dir), previous.game_dir);
         if (!options->ini_path[0])
             cli_copy(options->ini_path, sizeof(options->ini_path), previous.ini_path);
+        if (!options->shadow[0])
+            cli_copy(options->shadow, sizeof(options->shadow), previous.shadow);
         runtime_cli_stop(options->name);
     }
     return runtime_cli_start(options, follow_logs);
@@ -1204,6 +1282,9 @@ static void runtime_cli_usage(FILE *stream)
         "  --logs            follow the runtime log on stdout (--logs--info / --info)\n"
         "  --game-dir DIR    game folder (default: IGI_PATH / IGI_DIR)\n"
         "  --ini FILE        the igi1vm.ini to read the runtime sections from\n"
+        "  --shadow DIR      script shadow directory: an edited copy of a game file\n"
+        "  --script FILE     compiled script the viewer runs before its frame loop\n"
+        "                    at the same relative path wins over the install's copy\n"
         "  --runtime-cli     run the runtime in its own window (default)\n"
         "  --runtime-game    run it in the game's windowed mode\n"
         "\n"
@@ -1379,6 +1460,10 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
             cli_copy(options.game_dir, sizeof(options.game_dir), value);
         } else if (cli_take_value(argv, argc, &index, "--ini", &value)) {
             cli_copy(options.ini_path, sizeof(options.ini_path), value);
+        } else if (cli_take_value(argv, argc, &index, "--shadow", &value)) {
+            cli_copy(options.shadow, sizeof(options.shadow), value);
+        } else if (cli_take_value(argv, argc, &index, "--script", &value)) {
+            cli_copy(options.script, sizeof(options.script), value);
         } else if (cli_take_value(argv, argc, &index, "--mode", &value)) {
             options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
             options.mode_given = 1;
@@ -1498,6 +1583,14 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
         }
         if (cli_take_value(argv, argc, &index, "--ini", &value)) {
             cli_copy(g_cli_ini_path, sizeof(g_cli_ini_path), value);
+            continue;
+        }
+        if (cli_take_value(argv, argc, &index, "--shadow", &value)) {
+            cli_absolute_path(value, g_cli_shadow, sizeof(g_cli_shadow));
+            continue;
+        }
+        if (cli_take_value(argv, argc, &index, "--script", &value)) {
+            cli_copy(g_cli_script, sizeof(g_cli_script), value);
             continue;
         }
         if (cli_take_value(argv, argc, &index, "--mode", &value)) {
