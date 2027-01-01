@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void BoneObj_BlendTo(Bone * bone2, BlendNode * blendNode, float floatValue, int intValue)
 {
@@ -26,9 +27,10 @@ void BoneObj_BlendTo(Bone * bone2, BlendNode * blendNode, float floatValue, int 
   int32_t * ptrVal3;
   int32_t allocBlendSource;
   uint32_t uintValue5;
+  GuestBone *self = (GuestBone *)igi_ptr((uintptr_t)(bone2));
 
-  ptrVal1 = *(int32_t **)(bone + 0x80);
-  if ((ptrVal1 != (int32_t *)0x0) || (*(int32_t *)(bone + 0x74) != 0)) {
+  ptrVal1 = (int32_t *)igi_ptr((uintptr_t)(self->blend));
+  if ((ptrVal1 != (int32_t *)0x0) || (self->field74 != 0)) {
     if (1.0 <= duration) {
       allocFade = BoneObj_AllocFade();
       BoneObj_InitFade((Fade *)(uintptr_t)(allocFade), (float)(duration), (int)(result));
@@ -59,18 +61,18 @@ void BoneObj_BlendTo(Bone * bone2, BlendNode * blendNode, float floatValue, int 
       ptrVal3[4] = (int32_t)BoneObj_FadeFreeCB;
       ptrVal3[5] = (int32_t)BoneObj_FadeSelectCB;
       ptrVal3[6] = allocFade;
-      *(int32_t **)(bone + 0x80) = ptrVal3;
-      *(uint32_t *)(bone + 4) = *(uint32_t *)(bone + 4) | 0x10000;
+      self->blend = (uint32_t)igi_guest_addr(ptrVal3);
+      self->flags = self->flags | 0x10000;
       return;
     }
     if (ptrVal1 != (int32_t *)0x0) {
       BoneObj_DeleteBlendNode((BlendNode *)(uintptr_t)(ptrVal1));
     }
   }
-  uintValue5 = *(uint32_t *)(bone + 4) & 0xfffafeff;
-  *(int32_t *)(bone + 0x80) = node;
-  *(uint32_t *)(bone + 4) = uintValue5;
-  *(uint32_t *)(bone + 4) = uintValue5 | 0x10000;
+  uintValue5 = self->flags & 0xfffafeff;
+  self->blend = node;
+  self->flags = uintValue5;
+  self->flags = uintValue5 | 0x10000;
   return;
 
 }

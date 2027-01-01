@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void AnimData_Parse(AnimTask * animTask, TaskParseMsg * msg)
 {
@@ -26,16 +27,16 @@ void AnimData_Parse(AnimTask * animTask, TaskParseMsg * msg)
   int32_t intValue5;
   long double argReal;
   int32_t stackInt_8;
+  GuestAnimTask *self = (GuestAnimTask *)igi_ptr((uintptr_t)(animTask));
 
   intValue5 = *message + 1;
   argInt2 = Script_GetArgInt((ScriptArgs *)(uintptr_t)(message[1]), (int)(*message));
   intValue4 = 0;
-  *(int32_t *)(task + 0x20150) = argInt2;
+  self->field20150 = argInt2;
   if (0 < argInt2) {
-    floatPtr3 = (float *)(task + 0xf8);
     do {
       argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(message[1]), (int)(intValue5));
-      *(char *)(floatPtr3 + -1) = argInt;
+      self->keyRecords[intValue4].kind = (uint8_t)argInt;
       if (argInt == ' ') {
         argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(message[1]), (int)(intValue5 + 1));
         stackInt_8 = (int32_t)(int64_t)ROUND(argReal);
@@ -46,9 +47,8 @@ void AnimData_Parse(AnimTask * animTask, TaskParseMsg * msg)
       }
       intValue5 = intValue5 + 2;
       intValue4 = intValue4 + 1;
-      *floatPtr3 = (float)argReal;
-      floatPtr3 = floatPtr3 + 2;
-    } while (intValue4 < *(int32_t *)(task + 0x20150));
+      self->keyRecords[intValue4 - 1].value = (float)argReal;
+    } while (intValue4 < self->field20150);
   }
   *message = intValue5;
   return;

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_CollLineHandler(Human * human2, CollLineMsg * msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t * message = (uint32_t *)igi_ptr((uintptr_t)(msg));
   uint32_t uintValue1;
   uint32_t uintValue2;
@@ -28,10 +30,10 @@ void Human_CollLineHandler(Human * human2, CollLineMsg * msg)
   uintValue2 = message[1];
   if (((*(uint8_t *)(message + 2) != 0xff) &&
       ((CodePointer *)(&globalData_00a96ae0)
-               [(uint32_t)*(uint8_t *)(message + 2) * 0x180 + (uint32_t)*(uint16_t *)(human + 0x1c)] !=
+               [(uint32_t)*(uint8_t *)(message + 2) * 0x180 + (uint32_t)humanView->task.type] !=
        (CodePointer *)0x0)) &&
      ((*(CodePointer *)(&globalData_00a96ae0)
-                [(uint32_t)*(uint8_t *)(message + 2) * 0x180 + (uint32_t)*(uint16_t *)(human + 0x1c)])
+                [(uint32_t)*(uint8_t *)(message + 2) * 0x180 + (uint32_t)humanView->task.type])
                 (human,message[3]), *(char *)message[3] == '\0')) {
     return;
   }

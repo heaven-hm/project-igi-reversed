@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_HitHandler(Human * human2, int * msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t * message = (uint32_t *)igi_ptr((uintptr_t)(msg));
   float * floatPtr1;
   float floatValue2;
@@ -31,18 +33,18 @@ void Human_HitHandler(Human * human2, int * msg)
   if ((player != '\0') && (player = PlayerXPHit(), player != '\0')) {
     return;
   }
-  if (*(char *)(human + 0xcf6) != '\0') {
+  if (humanView->active != '\0') {
     hitZone = Human_GetHitZone((Human *)(uintptr_t)(human), (HumanHit *)(uintptr_t)(message));
-    *(int32_t *)(uintptr_t)(int64_t)((human + 0x2e8)) = hitZone;
+    humanView->damage.hitZone = hitZone;
     HumanDamage_GetZone(floatPtr1,hitZone);
     floatValue2 = *(float *)(human + 0x264 + hitZone * 8) * (float)message[1];
     *(float *)(human + 0x260 + hitZone * 8) = floatValue2 + *(float *)(human + 0x260 + hitZone * 8);
     floatValue2 = floatValue2 + *floatPtr1;
     *floatPtr1 = floatValue2;
     uintValue5 = *(uint32_t *)(human + 0x2f4);
-    if (*(float *)(human + 600) <= floatValue2) {
+    if (humanView->damage.max <= floatValue2) {
       uintValue5 = uintValue5 | 0x20000;
-      *(uint8_t *)(human + 0xcf5) = 1;
+      humanView->dead = 1;
     }
     *(uint32_t *)(human + 0x2f4) = uintValue5;
   }

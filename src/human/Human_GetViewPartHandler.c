@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_GetViewPartHandler(Human * human, double * out)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(human));
+  GuestHuman *param1View = (GuestHuman *)igi_ptr((uintptr_t)(param1));
   double * param2 = (double *)igi_ptr((uintptr_t)(out));
   int32_t intValue1;
   float floatValue2;
@@ -26,7 +28,7 @@ void Human_GetViewPartHandler(Human * human, double * out)
   uint32_t * uintPtr5;
   double * doublePtr6;
 
-  intValue1 = *(int32_t *)(param1 + 0x4ec);
+  intValue1 = param1View->view;
   if (*(char *)(intValue1 + 0xd9) != '\0') {
     intValue4 = *(int32_t *)(intValue1 + 0x70);
     floatValue2 = *(float *)(intValue4 + 0x1c78);

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_MapMarkerHandler(Human * human2, HumanSeeQuery * humanSeeQuery)
 {
   double human = (double)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t * quat = (uint32_t *)igi_ptr((uintptr_t)(humanSeeQuery));
   float floatValue1;
   float floatValue2;
@@ -46,17 +48,17 @@ void Human_MapMarkerHandler(Human * human2, HumanSeeQuery * humanSeeQuery)
       event0 = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0xa0));
       quat[7] = 1;
       quat[5] = event0;
-      if ((*(int32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0xfc)) == 0) || (*(int32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0xfc)) == 2)) {
+      if ((humanView->team == 0) || (humanView->team == 2)) {
         quat[8] = 3;
       }
       else {
         quat[8] = 0;
       }
-      if (*(char *)(uintptr_t)(int64_t)(((int32_t)human + 0xcf6)) != '\0') {
+      if (humanView->active != '\0') {
         doublePtr4 = (double *)*quat;
-        floatValue1 = (float)((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)human + 0x20)) - (long double)*doublePtr4);
-        floatValue2 = (float)((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)human + 0x28)) - (long double)doublePtr4[1]);
-        floatValue3 = (float)((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)human + 0x30)) - (long double)doublePtr4[2]);
+        floatValue1 = (float)((long double)humanView->pos.x - (long double)*doublePtr4);
+        floatValue2 = (float)((long double)humanView->pos.y - (long double)doublePtr4[1]);
+        floatValue3 = (float)((long double)humanView->pos.z - (long double)doublePtr4[2]);
         floatPtr5 = (float *)quat[1];
         stackFloat_1c = floatValue1 * *floatPtr5 + floatValue2 * floatPtr5[3] + floatValue3 * floatPtr5[6];
         stackFloat_18 = floatValue1 * floatPtr5[1] + floatValue2 * floatPtr5[4] + floatValue3 * floatPtr5[7];

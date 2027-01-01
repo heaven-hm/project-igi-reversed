@@ -14,17 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void BoneDynCubeObj_ActivateHandler(BoneDynCubeObj * boneDynCubeObj, int * intPtr)
 {
   int32_t object = (int32_t)igi_guest_addr((const void *)(boneDynCubeObj));
   int32_t * arg = (int32_t *)igi_ptr((uintptr_t)(intPtr));
+  GuestBoneDynCubeObj *self = (GuestBoneDynCubeObj *)igi_ptr((uintptr_t)(boneDynCubeObj));
   int32_t * ptrVal1;
   uint32_t event0;
   uint32_t * uintPtr3;
 
   if (*arg == 0) {
-    DynCube_Add(arg[1],object,object + 0x20,*(uint32_t *)(object + 0xa0),arg[2]);
+    DynCube_Add(arg[1],object,(uint32_t)igi_guest_addr(&self->pos),igi_float_bits(self->radius),arg[2]);
   }
   uintPtr3 = *(uint32_t **)(object + 8);
   if ((*uintPtr3 != 0) && (uintPtr3 != (uint32_t *)0x0)) {

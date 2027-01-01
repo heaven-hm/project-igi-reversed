@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_CrushHandler(Human * human2, void ** msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t * message = (int32_t *)igi_ptr((uintptr_t)(msg));
   float floatValue1;
   int32_t intValue2;
@@ -55,7 +57,7 @@ void Human_CrushHandler(Human * human2, void ** msg)
 
   position = (uint32_t *)DynCubeObj_GetPosition(human);
   intValue2 = *message;
-  player = *(char *)(human + 0xcf6);
+  player = humanView->active;
   doublePtr8 = &stackDouble_a0;
   for (intValue7 = 6; intValue7 != 0; intValue7 = intValue7 + -1) {
     *(uint32_t *)doublePtr8 = *position;
@@ -113,18 +115,18 @@ void Human_CrushHandler(Human * human2, void ** msg)
         if (50.0 <= SQRT(*floatPtr3 * *floatPtr3 + floatPtr3[2] * floatPtr3[2] + floatPtr3[1] * floatPtr3[1])) {
           stackFloat_e4 = 10000.0;
         }
-        *(uint32_t *)(uintptr_t)(int64_t)((human + 0x2e8)) = 0xd;
+        humanView->damage.hitZone = 0xd;
         player = Human_IsPlayer((Human *)(uintptr_t)(human));
         if ((player != '\0') && (player = PlayerXPHit(), player != '\0')) {
           return;
         }
-        if ((*(int32_t *)(human + 0x800) == 0) ||
-           (*(char *)(*(int32_t *)(human + 0x800) + 0x3abc) == '\0')) {
+        if ((humanView->ai == 0) ||
+           (*(char *)(humanView->ai + 0x3abc) == '\0')) {
           *(float *)(human + 0x2c8) = stackFloat_e4 + *(float *)(human + 0x2c8);
-          stackFloat_e4 = stackFloat_e4 + *(float *)(human + 0x254);
-          *(float *)(human + 0x254) = stackFloat_e4;
-          if (*(float *)(human + 600) <= stackFloat_e4) {
-            *(uint8_t *)(human + 0xcf5) = 1;
+          stackFloat_e4 = stackFloat_e4 + humanView->damage.total;
+          humanView->damage.total = stackFloat_e4;
+          if (humanView->damage.max <= stackFloat_e4) {
+            humanView->dead = 1;
             *(uint32_t *)(human + 0x2f4) = *(uint32_t *)(human + 0x2f4) | 0x20000;
           }
         }

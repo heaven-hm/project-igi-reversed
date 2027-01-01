@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_MoveOnPlatform(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   float floatValue1;
   float floatValue2;
   float floatValue3;
@@ -35,25 +37,25 @@ void Human_MoveOnPlatform(Human * human2)
   double localVar_10;
   double localVar_8;
 
-  intValue4 = *(int32_t *)(human + 0x76c);
+  intValue4 = humanView->attach;
   floatValue1 = *(float *)(intValue4 + 0x80);
   floatValue2 = *(float *)(intValue4 + 0x74);
   floatValue3 = *(float *)(intValue4 + 0x8c);
-  floatValue6 = *(float *)(human + 0x528) * *(float *)(intValue4 + 0x90) +
-          *(float *)(intValue4 + 0x78) * *(float *)(human + 0x520) +
-          *(float *)(human + 0x524) * *(float *)(intValue4 + 0x84);
+  floatValue6 = humanView->delta[2] * *(float *)(intValue4 + 0x90) +
+          *(float *)(intValue4 + 0x78) * humanView->delta[0] +
+          humanView->delta[1] * *(float *)(intValue4 + 0x84);
   localVar_28 = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_28), 4)) << 32) | ((uint64_t)(floatValue6) & 0xFFFFFFFFULL)));
-  floatValue5 = *(float *)(human + 0x528) * *(float *)(intValue4 + 0x88) +
-          *(float *)(human + 0x524) * *(float *)(intValue4 + 0x7c) +
-          *(float *)(intValue4 + 0x70) * *(float *)(human + 0x520) +
-          (float)*(double *)(human + 0x770);
-  *(double *)(human + 0x770) = (double)floatValue5;
-  floatValue1 = floatValue3 * *(float *)(human + 0x528) +
-          floatValue2 * *(float *)(human + 0x520) + *(float *)(human + 0x524) * floatValue1 +
-          (float)*(double *)(human + 0x778);
-  *(double *)(human + 0x778) = (double)floatValue1;
-  floatValue6 = floatValue6 + (float)*(double *)(human + 0x780);
-  *(double *)(human + 0x780) = (double)floatValue6;
+  floatValue5 = humanView->delta[2] * *(float *)(intValue4 + 0x88) +
+          humanView->delta[1] * *(float *)(intValue4 + 0x7c) +
+          *(float *)(intValue4 + 0x70) * humanView->delta[0] +
+          (float)humanView->attachPos.x;
+  humanView->attachPos.x = (double)floatValue5;
+  floatValue1 = floatValue3 * humanView->delta[2] +
+          floatValue2 * humanView->delta[0] + humanView->delta[1] * floatValue1 +
+          (float)humanView->attachPos.y;
+  humanView->attachPos.y = (double)floatValue1;
+  floatValue6 = floatValue6 + (float)humanView->attachPos.z;
+  humanView->attachPos.z = (double)floatValue6;
   localVar_18 = (double)(*(float *)(intValue4 + 0x78) * floatValue6 +
                      *(float *)(intValue4 + 0x70) * floatValue5 + *(float *)(intValue4 + 0x74) * floatValue1);
   localVar_10 = (double)(*(float *)(intValue4 + 0x80) * floatValue1 +

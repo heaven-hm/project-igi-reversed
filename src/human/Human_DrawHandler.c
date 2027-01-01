@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_DrawHandler(Human * human2, void * dataPtr)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   char mode;
   int32_t get;
@@ -44,11 +46,11 @@ void Human_DrawHandler(Human * human2, void * dataPtr)
   get = *(int32_t *)(get + 0x5c);
   currentCamera = Viewport_GetCurrentCamera();
   afStack_80[1] = 0.0;
-  if (*(int32_t *)(human + 0x74) != 0) {
+  if (humanView->unk74 != 0) {
     intValue4 = Mesh3D_ExcludeBone((BoneMeshObj *)(uintptr_t)(human), (void *)(uintptr_t)(afStack_80 + 1));
     if (intValue4 == 0) {
       renders = Flow_GetRenders();
-      *(uint32_t *)(human + 0x7c4) = renders;
+      humanView->unk7C4 = renders;
     }
   }
   if (((*(int32_t *)(currentCamera + 0x54) != get) || (**(int32_t **)(get + 0x68) != human)) ||
@@ -60,7 +62,7 @@ void Human_DrawHandler(Human * human2, void * dataPtr)
     if (get != 0) {
       stackBytes_48[0] = 0;
       type = Gun_GetEvent2();
-      (*(CodePointer *)(&globalData_00a96ae0)[(type & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(human + 0x1c)])
+      (*(CodePointer *)(&globalData_00a96ae0)[(type & 0xff) * 0x180 + (uint32_t)humanView->task.type])
                 (human,stackBytes_48);
       Weapon_Move((Task *)(uintptr_t)(get), (Vec3d *)(uintptr_t)(stackBytes_40), (Matrix *)(uintptr_t)(stackBytes_28));
       type = RigidDynCubeObj_GetType();
@@ -77,8 +79,8 @@ void Human_DrawHandler(Human * human2, void * dataPtr)
     TransContext_Project((float *)(uintptr_t)(&stackFloat_68), (float *)(uintptr_t)(afStack_80), (const double *)(uintptr_t)(stackBytes_60));
     if ((0.0 < afStack_80[0]) && (afStack_80[0] < 184320.0)) {
       ptrVal8 = (int32_t *)(human + 0x854);
-      if (*(int32_t *)(human + 0x854) != 0) {
-        get = Text_GetHeight((Text *)(uintptr_t)(*(int32_t *)(human + 0x854)));
+      if (humanView->texts[0] != 0) {
+        get = Text_GetHeight((Text *)(uintptr_t)(humanView->texts[0]));
         get = (get * 0x20) / 2;
         stackFloat_68 = stackFloat_68 - (float)get;
         igi_store_subpiece32((void *)&((__typeof__((const void *)&(lStack_78))){(const void *)&(lStack_78)}), 0, get);
