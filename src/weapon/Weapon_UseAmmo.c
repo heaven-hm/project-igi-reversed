@@ -3,7 +3,7 @@
  *
  * Name      : Weapon_UseAmmo
  * Module    : weapon
- * Signature : uint32_t Weapon_UseAmmo(int32_t weight, uint32_t full)
+ * Signature : uint32_t Weapon_UseAmmo(int32_t weight, char full)
  * Evidence  : CFG gate FAIL, structural score 1.0, confidence 4/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -15,9 +15,15 @@
  */
 #include "weapon.h"
 
-uint32_t Weapon_UseAmmo(int32_t weight, uint32_t full)
+uint32_t Weapon_UseAmmo(int32_t weight, char full)
 {
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00a76c01 * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])
-            (weight,&full);
-  return 0;
+  rt_native_method_enter(0x004F2350u, "Weapon_UseAmmo", 2u, (uint64_t)(uint32_t)(weight), (uint64_t)(uint32_t)(full));
+  uint32_t weapon = (uint32_t)igi_guest_addr((const void *)igi_ptr((uintptr_t)(weight)));
+  uint32_t full_slot = scratch_alloc(4u, 4u);
+  *(uint32_t *)igi_ptr((uintptr_t)full_slot) = (uint32_t)(uint8_t)full;
+  uint32_t event = (uint32_t)Weapon_GetEvent3() & 0xffu;
+  uint32_t type = (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(weapon + 0x1cu));
+  GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + (type + event * 0x180u) * 4u);
+  uint32_t arguments[2] = { weapon, full_slot };
+  return igi_call_guest(handler, 2u, arguments);
 }

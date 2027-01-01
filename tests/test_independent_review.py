@@ -118,3 +118,18 @@ def test_no_status_in_the_records_is_missing_from_the_summary() -> None:
         f"records carry {sorted(present)}, but the counters do not name: "
         f"{sorted(present - listed - set(data['summary_faults']) - set(data['summary_harness']))}"
     )
+
+def test_manual_st0_observation_marks_x87_return_compared() -> None:
+    record = {
+        "symbol": "VirModel_GetRadius",
+        "status": "INSUFFICIENT_EVIDENCE",
+        "return_type": "long double",
+        "automated_checks": _record()["automated_checks"],
+        "observable_comparison": {"x87_return_value": False},
+        "reasons": ["x87 return value in ST(0) is not compared by the harness"],
+    }
+    manual = {"functions": {"VirModel_GetRadius": _entry(
+        observables=["x87 ST(0) vs retail (double bits)"])}}
+    review.apply_manual(record, manual, "rev", "commit")
+    assert record["status"] == "VERIFIED"
+    assert record["observable_comparison"]["x87_return_value"] is True

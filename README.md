@@ -102,7 +102,7 @@ Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 
 | Independent review | Records | Share of active |
 | :----------------- | ------: | --------------: |
-| VERIFIED | **1,239** | 43.2% |
+| VERIFIED | **1,248** | 43.5% |
 | ENTRY_POINT_BLOCKED | **1** | 0.0% |
 | INSUFFICIENT_EVIDENCE | **1,391** | 48.5% |
 | BLOCKED | **0** | 0.0% |
@@ -237,6 +237,64 @@ uint8_t Human_IsDead(int32_t humanAddress)
   return self->dead;
 }
 ```
+
+---
+
+## 🎮 Reversed Mods
+
+Writing the game as C11 natives like this unlocks inbuilt mods, new features and bug fixes — this is the future of the repository.
+
+![Reversed Mods page](docs/reversed-mods-page.png)
+
+![Reversed Mods console](docs/reversed-mods-console.png)
+
+- Health
+- Ammo
+- Magz
+- Slow Motion
+- Teleport
+- Add Weapon
+- Anaconda Ammo fix
+- Alarm and Camera on/off
+- FPS limit
+- Debug Overlay
+- Console
+- Save Game / Load Game (F5/F6, off by default — set `state = true` under `[toolkit]` in `igi-mods.ini`)
+
+**Mods release `v0.2.0-mods`** — the mods build carries its own version line, separate from the reverse-engineering app ([release notes](https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.2.0-mods)).
+
+### What's new in 0.2.0
+
+- **Game State submenu** — Save Game and Load Game on a page of their own.
+- **Binary save state** — an `IGISTAT2` `.dat` with a "Reversed Mods Save State" header.
+- **Alarm and Camera on/off** — menu toggles and console commands (`alarm on|off`, `camera on|off`) that drive the game's own expressions and light path.
+- **Debug Overlay Dialogue fix** — the dialogue style draws from the HUD pass only, no more fatal crash.
+- **Controls** — mouse and keyboard toggles, jump/speed clamps and out-of-world fall recovery.
+- **Safer load** — save/load restores enemy animations without breaking live enemy state.
+
+Try it out on the [`reversed-mods` branch](https://github.com/heaven-hm/project-igi-reversed/tree/reversed-mods) or pick a build from the [mods releases page](https://github.com/heaven-hm/project-igi-reversed/releases).
+
+| Mod Name | Native Used | Functionality |
+| --- | --- | --- |
+| Health | [PlayerXPHit](src/human/PlayerXPHit.c#L18) | Sets the engine invulnerability flag the recovered damage handlers read |
+| Ammo | [HumanPlayer_WeaponPlaceRun](src/human/HumanPlayer_WeaponPlaceRun.c#L18), [HumanPlayer_WeaponReleaseRun](src/human/HumanPlayer_WeaponReleaseRun.c#L18) | Unlimited ammo pool through the engine's own cheat branch |
+| Magz | [Gun_FireHandler](src/weapon/Gun_FireHandler.c#L18), [Gun_Reload](src/weapon/Gun_Reload.c#L18) | Unlimited magazines |
+| Anaconda Ammo | [WeaponType_Find](src/weapon/WeaponType_Find.c#L31), [Gun_ParamChangedHandler](src/weapon/Gun_ParamChangedHandler.c#L18) | Anaconda draws from the .44 magnum ammo pool |
+| Slow Motion | [Timer_GetMs](src/qtask/Timer_GetMs.c#L18) | Scales the elapsed game clock |
+| FPS Limit | [FramesSet](src/misc/FramesSet.c#L18) | Sets the frame rate (30 / 60 / 120 / 240) |
+| Teleport | [Human_SendPosition](src/human/Human_SendPosition.c#L21) | Moves the player to the chosen X / Y / Z |
+| Weapon / Add Weapon | [HumanPlayer_UpdateWeaponInput](src/human/HumanPlayer_UpdateWeaponInput.c#L18) | Grants and equips the selected weapon with its ammo |
+| Jump | [HumanPlayer_LoadParameters](src/human/HumanPlayer_LoadParameters.c#L18), [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Sets and clamps the jump height, with out-of-world fall recovery |
+| Speed | [HumanPlayer_LoadParameters](src/human/HumanPlayer_LoadParameters.c#L18), [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Sets and clamps the movement speed, with out-of-world fall recovery |
+| Weather | [RainEffect_Create](src/fx/RainEffect_Create.c#L18), [Rain_Enable](src/fx/Rain_Enable.c#L18), [Rain_SetFalling](src/fx/Rain_SetFalling.c#L18) | Sets game weather to rain or snow |
+| Debug Overlay | [StatusMessageScreen_GetMessage](src/menu/StatusMessageScreen_GetMessage.c#L18), [StatusMessage_Delete](src/menu/StatusMessage_Delete.c#L18) | Draws the live status and dialogue lines from the HUD pass |
+| Alarm | [AlarmControl_Run](src/world/AlarmControl_Run.c#L18), [AlarmControl_IsAlarm](src/world/AlarmControl_IsAlarm.c#L19), [AlarmControl_IsLastAlarm](src/world/AlarmControl_IsLastAlarm.c#L19), [AlarmLight_Activate](src/world/AlarmLight_Activate.c#L21), [AlarmLight_Run](src/world/AlarmLight_Run.c#L18), [VarString_HasExpr](src/varstring/VarString_HasExpr.c#L44) | Alarm system on / off |
+| Camera | [SCamera_GetDetectInfo](src/scamera/SCamera_GetDetectInfo.c#L18), [SCamera_GetDetectMask](src/scamera/SCamera_GetDetectMask.c#L18), [SCameraLens_Run](src/scameralens/SCameraLens_Run.c#L18), [VarString_HasExpr](src/varstring/VarString_HasExpr.c#L44) | Security cameras on / off |
+| Save Game / Load Game | [Game_GetPlayer](src/core/Game_GetPlayer.c#L18), [Human_SetYaw](src/human/Human_SetYaw.c#L18), [Gun_New](src/weapon/Gun_New.c#L18), [AnimCam_SaveState](src/anim/AnimCam_SaveState.c#L18), [AnimCam_LoadState](src/anim/AnimCam_LoadState.c#L18) | Writes and restores the binary snapshot (F5 / F6) |
+| Console | [Flow_SetRequest](src/core/Flow_SetRequest.c#L19), [Game_ParseLevelArg](src/core/Game_ParseLevelArg.c#L18) | Command prompt (`~`) whose commands call the natives above |
+| Screenshots | — (runtime frame grab) | Saves a PNG of the frame to `screenshots/` (F12) |
+
+These are internal mods: each one lives in the recovered C11 native source of the game itself, so the engine owns the behaviour — the toolkit only sets a flag or calls the recovered native. There are no external hooks and no memory pokes, which is why the enhancements are native to the game.
 
 ---
 

@@ -4758,7 +4758,7 @@ address	name	signature	module	gate	confidence	verification	callgraph_score	catal
 004F2140	WeaponSlots_SelectNext	uint32_t WeaponSlots_SelectNext(int32_t owner, uint32_t slots, int32_t index)	weapon	PASS	5/6	callgraph	1.0	Script_CallNativeHandler_12	WeaponSlots_SelectNext	reference-placeholder-resolution
 004F2290	Weapon_DeleteAll	void Weapon_DeleteAll(Task * task)	weapon	PASS	5/6	callgraph	1.0	Script_EvaluateCondition_12	Weapon_DeleteAll	reference-placeholder-resolution
 004F2310	Weapon_Move	void Weapon_Move(Task * task, Vec3d * pos, Matrix * matrix2)	weapon	FAIL	4/6	callgraph	1.0	Script_FormatString_12	Weapon_Move	reference-placeholder-resolution
-004F2350	Weapon_UseAmmo	uint32_t Weapon_UseAmmo(int32_t weight, uint32_t full)	weapon	FAIL	4/6	callgraph	1.0	Script_SpawnNewTask_13	Weapon_UseAmmo	reference-placeholder-resolution
+004F2350	Weapon_UseAmmo	uint32_t Weapon_UseAmmo(int32_t weight, char full)	weapon	FAIL	4/6	callgraph	1.0	Script_SpawnNewTask_13	Weapon_UseAmmo	reference-placeholder-resolution
 004F2390	Weapon_Drop	int32_t Weapon_Drop(int32_t weight)	weapon	FAIL	4/6	callgraph	1.0	Script_ParseEnumInt32_13	Weapon_Drop	reference-placeholder-resolution
 004F23D0	Weapon_GetAmmo	void Weapon_GetAmmo(Task * task, int * intPtr)	weapon	FAIL	4/6	callgraph	1.0	Script_ParseEnumReal32_13	Weapon_GetAmmo	reference-placeholder-resolution
 004F2400	EditRigidObj_OnEvent	uint32_t EditRigidObj_OnEvent(int32_t param1, int32_t * param2)	editrigidobj	FAIL	4/6	catalog-only	0.667	EditRigidObj_OnEvent	EditRigidObj_Move	catalog
