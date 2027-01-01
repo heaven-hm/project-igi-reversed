@@ -14,14 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void * HumanAI_CanSeeTarget(HumanAI * humanAI)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   int32_t intValue1;
   uint32_t seen;
 
-  intValue1 = **(int32_t **)(*(int32_t *)(aiState + 0x3aa8) + 0xc);
+  intValue1 = **(int32_t **)(aiStateView->target + 0xc);
   if (intValue1 == 0) {
     return (void *)igi_guest_ptr((uint32_t)(0));
   }

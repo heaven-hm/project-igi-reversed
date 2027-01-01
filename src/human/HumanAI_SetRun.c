@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanAI_SetRun(HumanAI * humanAI)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   int32_t intValue1;
   char charValue2;
   int16_t type;
 
-  intValue1 = *(int32_t *)(aiState + 0x14);
+  intValue1 = aiStateView->task.parent;
   type = Soldier_GetType();
   if (*(int16_t *)(intValue1 + 0x1c) == type) {
     charValue2 = *(char *)(intValue1 + 0xd00);

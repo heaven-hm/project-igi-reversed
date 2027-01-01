@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 char HumanAI_TurnTo(HumanAI * humanAI, const Vec3d * pos, float floatValue, char character)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   uint32_t * position = (uint32_t *)igi_ptr((uintptr_t)(pos));
   double tol = (double)(floatValue);
   int32_t flat = (int32_t)(character);
@@ -50,19 +52,19 @@ char HumanAI_TurnTo(HumanAI * humanAI, const Vec3d * pos, float floatValue, char
     doublePtr10 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr10 + 4));
   }
   if (flat != '\0') {
-    localVar_10 = *(double *)(aiState + 0x48);
+    localVar_10 = aiStateView->view.eye.z;
   }
-  doubleValue4 = localVar_20 - *(double *)(aiState + 0x38);
-  doubleValue5 = localVar_18 - *(double *)(aiState + 0x40);
-  doubleValue6 = localVar_10 - *(double *)(aiState + 0x48);
-  localVar_20 = (double)*(float *)(aiState + 0x84) * doubleValue5 +
-             (double)*(float *)(aiState + 0x78) * doubleValue4 + (double)*(float *)(aiState + 0x90) * doubleValue6
+  doubleValue4 = localVar_20 - aiStateView->view.eye.x;
+  doubleValue5 = localVar_18 - aiStateView->view.eye.y;
+  doubleValue6 = localVar_10 - aiStateView->view.eye.z;
+  localVar_20 = (double)aiStateView->view.view[3] * doubleValue5 +
+             (double)aiStateView->view.view[0] * doubleValue4 + (double)aiStateView->view.view[6] * doubleValue6
   ;
-  localVar_18 = (double)*(float *)(aiState + 0x94) * doubleValue6 +
-             (double)*(float *)(aiState + 0x88) * doubleValue5 + (double)*(float *)(aiState + 0x7c) * doubleValue4
+  localVar_18 = (double)aiStateView->view.view[7] * doubleValue6 +
+             (double)aiStateView->view.view[4] * doubleValue5 + (double)aiStateView->view.view[1] * doubleValue4
   ;
-  localVar_10 = (double)*(float *)(aiState + 0x80) * doubleValue4 +
-             (double)*(float *)(aiState + 0x98) * doubleValue6 + (double)*(float *)(aiState + 0x8c) * doubleValue5
+  localVar_10 = (double)aiStateView->view.view[2] * doubleValue4 +
+             (double)aiStateView->view.view[8] * doubleValue6 + (double)aiStateView->view.view[5] * doubleValue5
   ;
   doublePtr10 = &localVar_20;
   charPtrPtr11 = apcStack_58;
@@ -91,9 +93,9 @@ label_00452453:
     localVar_30 = (float)floatValue12;
   }
   else {
-    localVar_20 = (double)*(float *)(aiState + 0x7c);
-    localVar_18 = (double)*(float *)(aiState + 0x88);
-    localVar_10 = (double)*(float *)(aiState + 0x94);
+    localVar_20 = (double)aiStateView->view.view[1];
+    localVar_18 = (double)aiStateView->view.view[4];
+    localVar_10 = (double)aiStateView->view.view[7];
     doublePtr10 = &localVar_20;
     charPtrPtr11 = apcStack_58;
     for (intValue9 = 6; intValue9 != 0; intValue9 = intValue9 + -1) {
@@ -118,16 +120,16 @@ label_00452453:
     }
   }
   floatValue7 = localVar_30;
-  floatValue3 = -*(float *)(aiState + 0x3ec8);
+  floatValue3 = -aiStateView->maxAlpha;
   if (floatValue3 <= localVar_30) {
-    if (localVar_30 <= *(float *)(aiState + 0x3ec8)) goto label_00452491;
-    floatValue3 = *(float *)(aiState + 0x3ec8);
+    if (localVar_30 <= aiStateView->maxAlpha) goto label_00452491;
+    floatValue3 = aiStateView->maxAlpha;
   }
   localVar_30 = floatValue3;
 label_00452491:
-  localVar_2c = -*(float *)(aiState + 0x3ecc);
-  if ((localVar_2c <= floatValue1) && (localVar_2c = floatValue1, *(float *)(aiState + 0x3ecc) < floatValue1)) {
-    localVar_2c = *(float *)(aiState + 0x3ecc);
+  localVar_2c = -aiStateView->maxGamma;
+  if ((localVar_2c <= floatValue1) && (localVar_2c = floatValue1, aiStateView->maxGamma < floatValue1)) {
+    localVar_2c = aiStateView->maxGamma;
   }
   localVar_48 = (double)localVar_2c;
   localVar_50 = (double)localVar_30;
@@ -139,8 +141,8 @@ label_00452491:
   apcStack_58[1] = string_A_f_G_f_0053dfa0;
   apcStack_58[0] = (char *)0xffffffff;
   Debug_Log(aiState);
-  *(float *)(aiState + 0x3c74) = localVar_2c * 0.31830987;
-  *(float *)(aiState + 0x3c78) = localVar_30 * 0.31830987;
+  aiStateView->ctrl[0] = localVar_2c * 0.31830987;
+  aiStateView->ctrl[1] = localVar_30 * 0.31830987;
   if (floatValue7 < 0.0) {
     floatValue7 = -floatValue7;
   }

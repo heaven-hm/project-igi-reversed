@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanAI_OnEvent(HumanAI * humanAI, AIMessage * aiMessage)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   int32_t * matrix = (int32_t *)igi_ptr((uintptr_t)(aiMessage));
   int32_t intValue1;
   bool byteValue2;
@@ -31,15 +33,15 @@ void HumanAI_OnEvent(HumanAI * humanAI, AIMessage * aiMessage)
 
   uintValue7 = matrix[2];
   byteValue2 = true;
-  team2 = *(int32_t *)(aiState + 0x14);
-  if (*(char *)(aiState + 0x3aba) != '\0') {
+  team2 = aiStateView->task.parent;
+  if (aiStateView->deadDone != '\0') {
     return;
   }
   active = Human_IsActive((Human *)(uintptr_t)(team2));
   if (active == '\0') {
     return;
   }
-  if (*(int32_t *)(aiState + 0x3c70) == 0) {
+  if (aiStateView->script == 0) {
     return;
   }
   if (team2 == matrix[6]) {
@@ -49,7 +51,7 @@ void HumanAI_OnEvent(HumanAI * humanAI, AIMessage * aiMessage)
     return;
   }
   intValue1 = *matrix;
-  if (*(char *)(aiState + 0x3d14) == '\0') {
+  if (aiStateView->started == '\0') {
     if (intValue1 != 0) {
       return;
     }
@@ -67,7 +69,7 @@ void HumanAI_OnEvent(HumanAI * humanAI, AIMessage * aiMessage)
   }
   if (((uintValue7 & 1) != 0) && (byteValue2)) {
     uintValue7 = uintValue7 & 0xfffffffe;
-    active = AIView_CanSee((AIView *)(uintptr_t)(aiState + 0x20), (const Vec3d *)(uintptr_t)(matrix[4]), (char)(*(uint8_t *)(aiState + 0x3abb)));
+    active = AIView_CanSee((AIView *)(uintptr_t)(aiState + 0x20), (const Vec3d *)(uintptr_t)(matrix[4]), (char)(aiStateView->alarmed));
     if (active == '\0') {
       byteValue2 = false;
     }

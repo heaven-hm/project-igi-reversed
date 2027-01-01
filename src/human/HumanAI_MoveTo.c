@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 char HumanAI_MoveTo(HumanAI * humanAI, int intValue, const Vec3d * pos, char character)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   int32_t dest = (int32_t)(intValue);
   uint32_t * position = (uint32_t *)igi_ptr((uintptr_t)(pos));
   int32_t replan = (int32_t)(character);
@@ -69,9 +71,9 @@ char HumanAI_MoveTo(HumanAI * humanAI, int intValue, const Vec3d * pos, char cha
 
 label_004518f2:
   do {
-    node3 = *(uint32_t *)(aiState + 0x3b6c);
+    node3 = aiStateView->graph;
     localVar_12c = -1;
-    if (*(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e30)) == dest) {
+    if (aiStateView->destNode == dest) {
       do {
         node2 = HumanAI_MoveStep((HumanAI *)(uintptr_t)(aiState));
         while (node2 != 0) {
@@ -80,56 +82,56 @@ label_004518f2:
           }
           if (node2 == 2) {
             HumanAI_ClearMove((HumanAI *)(uintptr_t)(aiState));
-            *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e30)) = 0xffffffff;
+            aiStateView->destNode = 0xffffffff;
             return (char)(1);
           }
         }
       } while( true );
     }
     if (replan != '\0') {
-      if (*(int32_t *)(aiState + 0x3ea0) != 0) {
-        NodeGrid_Release((NodeGrid *)(uintptr_t)(*(int32_t *)(aiState + 0x3ea0)), (int)(*(uint32_t *)(aiState + 0x3ea4)), (int)(*(uint32_t *)(aiState + 0x3ea4)));
-        *(uint32_t *)(aiState + 0x3ea0) = 0;
+      if (aiStateView->grid != 0) {
+        NodeGrid_Release((NodeGrid *)(uintptr_t)(aiStateView->grid), (int)(aiStateView->gridX), (int)(aiStateView->gridX));
+        aiStateView->grid = 0;
       }
       if (position == (uint32_t *)0x0) {
-        node = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(dest));
+        node = Graph_GetNode((Graph *)(uintptr_t)(aiStateView->graph), (int)(dest));
         Graph_GetNodePos((Vec3d *)(uintptr_t)(localVar_20), (GraphNode *)(uintptr_t)(node));
         node = NodeGrid_Place((int *)(uintptr_t)(aiState + 0x3ea4), (int *)(uintptr_t)(aiState + 0x3ea8), (double *)(uintptr_t)(aiState + 0x3eb0), (Graph *)(uintptr_t)(node3), (int)(dest), (const double *)(uintptr_t)(localVar_20));
       }
       else {
         node = NodeGrid_Place((int *)(uintptr_t)(aiState + 0x3ea4), (int *)(uintptr_t)(aiState + 0x3ea8), (double *)(uintptr_t)(aiState + 0x3eb0), (Graph *)(uintptr_t)(node3), (int)(dest), (const double *)(uintptr_t)(position));
       }
-      *(uint32_t *)(aiState + 0x3ea0) = node;
+      aiStateView->grid = node;
     }
-    if ((*(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c)) != -1) &&
-       (node2 = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(*(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c)))),
+    if ((aiStateView->node != -1) &&
+       (node2 = Graph_GetNode((Graph *)(uintptr_t)(aiStateView->graph), (int)(aiStateView->node)),
        node2 != 0)) {
-      node = DynCubeObj_GetPosition(*(uint32_t *)(aiState + 0x14),node2,0x33333333,0x3fd33333,0);
+      node = DynCubeObj_GetPosition(aiStateView->task.parent,node2,0x33333333,0x3fd33333,0);
       inNode = Graph_IsInNode(node);
       if (inNode == '\0') {
         Graph_GetNodePos((Vec3d *)(uintptr_t)(localVar_68), (GraphNode *)(uintptr_t)(node2));
-        node = DynCubeObj_GetPosition(*(uint32_t *)(aiState + 0x14));
+        node = DynCubeObj_GetPosition(aiStateView->task.parent);
         floatValue14 = (long double)Vec3d_Distance((const Vec3d *)(uintptr_t)(localVar_68), (const Vec3d *)(uintptr_t)(node));
-        localVar_12c = *(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c));
+        localVar_12c = aiStateView->node;
         position2 = *(uint32_t **)(aiState + 0xe0);
         for (uintPtr12 = (uint32_t *)**(uint32_t **)(aiState + 0xe0); uintPtr12 != (uint32_t *)0x0
             ; uintPtr12 = (uint32_t *)*uintPtr12) {
           if (position2[9] != localVar_12c) {
             node2 = position2[9];
             if ((node2 == -1) ||
-               (step = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(node2)), step == 0)) break;
+               (step = Graph_GetNode((Graph *)(uintptr_t)(aiStateView->graph), (int)(node2)), step == 0)) break;
             node = DynCubeObj_GetPosition
-                              (*(uint32_t *)(aiState + 0x14),step,0x33333333,0x3fd33333,0);
+                              (aiStateView->task.parent,step,0x33333333,0x3fd33333,0);
             inNode = Graph_IsInNode(node);
             if (inNode == '\0') {
               if (node2 == dest) {
                 Graph_GetNodePos((Vec3d *)(uintptr_t)(localVar_68), (GraphNode *)(uintptr_t)(step));
-                node = DynCubeObj_GetPosition(*(uint32_t *)(aiState + 0x14));
+                node = DynCubeObj_GetPosition(aiStateView->task.parent);
                 floatValue15 = (long double)Vec3d_Distance((const Vec3d *)(uintptr_t)(localVar_68), (const Vec3d *)(uintptr_t)(node));
                 if ((long double)(double)floatValue14 <= floatValue15) break;
               }
               else {
-                step = AIGraph_GetStep((AIGraph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(node2), (int)(dest));
+                step = AIGraph_GetStep((AIGraph *)(uintptr_t)(aiStateView->graph), (int)(node2), (int)(dest));
                 if (step == 0) {
                   Warning_Show((const char *)(uintptr_t)(string_ERROR_IN_ROUTENET_d_to_d_or_0053df78), localVar_12c, dest, node2, dest);
                   break;
@@ -145,16 +147,16 @@ label_004518f2:
       }
     }
     HumanAI_ClearMove((HumanAI *)(uintptr_t)(aiState));
-    *(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e30)) = dest;
+    aiStateView->destNode = dest;
     if (localVar_12c == -1) {
-      localVar_12c = *(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c));
+      localVar_12c = aiStateView->node;
     }
     else {
       node2 = HumanAI_NewMoveItem((HumanAI *)(uintptr_t)(aiState));
-      node = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(localVar_12c));
+      node = Graph_GetNode((Graph *)(uintptr_t)(aiStateView->graph), (int)(localVar_12c));
       if (node2 == 0) goto label_0045205d;
       Graph_GetNodePos((Vec3d *)(uintptr_t)(&localVar_98), (GraphNode *)(uintptr_t)(node));
-      position2 = (uint32_t *)DynCubeObj_GetPosition(*(uint32_t *)(aiState + 0x14));
+      position2 = (uint32_t *)DynCubeObj_GetPosition(aiStateView->task.parent);
       doublePtr11 = &localVar_38;
       for (step = 6; step != 0; step = step + -1) {
         *(uint32_t *)doublePtr11 = *position2;
@@ -172,7 +174,7 @@ label_004518f2:
     if (localVar_12c == dest) {
       if (position == (uint32_t *)0x0) {
         node2 = HumanAI_NewMoveItem((HumanAI *)(uintptr_t)(aiState));
-        node3 = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(dest));
+        node3 = Graph_GetNode((Graph *)(uintptr_t)(aiStateView->graph), (int)(dest));
         if (node2 != 0) {
           Graph_GetNodePos((Vec3d *)(uintptr_t)(node2 + 8), (GraphNode *)(uintptr_t)(node3));
           *(uint32_t *)(node2 + 0x20) = 0;
@@ -202,13 +204,13 @@ label_0045205d:
     do {
       ptrVal6 = (int32_t *)AIGraph_GetStep((AIGraph *)(uintptr_t)(node3), (int)(localVar_12c), (int)(dest));
       if (ptrVal6 == (int32_t *)0x0) {
-        Warning_Show((const char *)(uintptr_t)(string_Error_in_graph_d_routenet_Node_0053df4c), *(uint32_t *)(aiState + 0x3b68), localVar_12c, dest);
+        Warning_Show((const char *)(uintptr_t)(string_Error_in_graph_d_routenet_Node_0053df4c), aiStateView->graphId, localVar_12c, dest);
         return (char)(0);
       }
       node2 = Graph_GetNode((Graph *)(uintptr_t)(node3), (int)(localVar_12c));
       step = Graph_GetNode((Graph *)(uintptr_t)(node3), (int)(*ptrVal6));
       if (step == 0) {
-        Warning_Show((const char *)(uintptr_t)(string_Error_in_graph_d_nodenet_Node_0053df1c), *(uint32_t *)(aiState + 0x3b68), *ptrVal6);
+        Warning_Show((const char *)(uintptr_t)(string_Error_in_graph_d_nodenet_Node_0053df1c), aiStateView->graphId, *ptrVal6);
         return (char)(0);
       }
       if (*ptrVal6 == dest) {
@@ -272,7 +274,7 @@ label_0045205d:
         localVar_f8 = localVar_b0 - localVar_e0;
         localVar_f0 = localVar_a8 - localVar_d8;
         localVar_e8 = localVar_a0 - localVar_d0;
-        if (localVar_12c == *(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c))) {
+        if (localVar_12c == aiStateView->node) {
           inNode = Graph_IsInNode(aiState + 0x20,node2,0x33333333,0x3fd33333,0);
           if (inNode != '\0') {
             intValue7 = HumanAI_NewMoveItem((HumanAI *)(uintptr_t)(aiState));

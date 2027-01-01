@@ -600,20 +600,6 @@ _Static_assert(offsetof(GuestAITarget, humans) == 0x10, "GuestAITarget.humans");
 _Static_assert(offsetof(GuestAITarget, states) == 0x90, "GuestAITarget.states");
 _Static_assert(offsetof(GuestAITarget, count) == 0x128, "GuestAITarget.count");
 
-/* HumanAI begins with its Task; Task.parent is at 0x14. */
-typedef struct GuestHumanAI {
-    uint8_t taskPrefix[0x14];
-    uint32_t humanTask;             /* 0x14: Task *parent */
-    uint8_t fields18[0x3AA8 - 0x18];
-    uint32_t target;                /* 0x3AA8: AITarget * */
-    uint8_t pad3AAC[4];             /* 0x3AAC: targetSeen */
-    uint32_t claim;                 /* 0x3AB0: Claim * */
-    uint32_t alarmClaim;            /* 0x3AB4: Claim * */
-} GuestHumanAI;
-_Static_assert(offsetof(GuestHumanAI, humanTask) == 0x14, "GuestHumanAI.humanTask");
-_Static_assert(offsetof(GuestHumanAI, target) == 0x3AA8, "GuestHumanAI.target");
-_Static_assert(offsetof(GuestHumanAI, claim) == 0x3AB0, "GuestHumanAI.claim");
-_Static_assert(offsetof(GuestHumanAI, alarmClaim) == 0x3AB4, "GuestHumanAI.alarmClaim");
 
 /* binocular/binoculartypes.h AIStationaryGun/DetectQuery partial views. */
 typedef struct GuestAIStationaryGun {
@@ -2267,5 +2253,349 @@ typedef struct GuestBodyForce {
 } GuestBodyForce;
 _Static_assert(sizeof(GuestBodyForce) == 0x18, "GuestBodyForce");
 _Static_assert(offsetof(GuestBodyForce, point) == 0x0C, "GuestBodyForce.point");
+
+
+/* task/types.h Node and List guest layouts: the intrusive list used by the AI. */
+typedef struct GuestNode {
+    uint32_t next;                  /* 0x00 */
+    uint32_t prev;                  /* 0x04 */
+} GuestNode;
+_Static_assert(sizeof(GuestNode) == 0x08, "GuestNode");
+typedef struct GuestList {
+    uint32_t head;                  /* 0x00 */
+    uint32_t tail;                  /* 0x04 */
+    uint32_t tailpred;              /* 0x08 */
+} GuestList;
+_Static_assert(sizeof(GuestList) == 0x0C, "GuestList");
+
+/* humanai/humanaitypes.h AIView (0xC0): what the AI sees with — position, eye,
+ * body and view rotation, and the vision cone sizes. */
+typedef struct GuestAIView {
+    GuestVec3d pos;                 /* 0x00 */
+    GuestVec3d eye;                 /* 0x18 */
+    float body[10];                 /* 0x30 */
+    float view[10];                 /* 0x58 */
+    double alpha;                   /* 0x80 */
+    double gamma;                   /* 0x88 */
+    double length;                  /* 0x90 */
+    double alarmLength;             /* 0x98 */
+    double secAlpha;                /* 0xA0 */
+    double secGamma;                /* 0xA8 */
+    double secLength;               /* 0xB0 */
+    double secAlarmLength;          /* 0xB8 */
+} GuestAIView;
+_Static_assert(sizeof(GuestAIView) == 0xC0, "GuestAIView");
+_Static_assert(offsetof(GuestAIView, body) == 0x30, "GuestAIView.body");
+_Static_assert(offsetof(GuestAIView, view) == 0x58, "GuestAIView.view");
+_Static_assert(offsetof(GuestAIView, alpha) == 0x80, "GuestAIView.alpha");
+
+/* humanai/humanaitypes.h AIMessage (0x1C): a noise, a shot or a call. */
+typedef struct GuestAIMessage {
+    int32_t type;                   /* 0x00 */
+    int32_t team;                   /* 0x04 */
+    uint32_t flags;                 /* 0x08 */
+    float radius;                   /* 0x0C */
+    uint32_t pos;                   /* 0x10: guest pointer (Vec3d *) */
+    uint32_t from;                  /* 0x14: guest pointer (Task *) */
+    uint32_t about;                 /* 0x18: guest pointer (Task *) */
+} GuestAIMessage;
+_Static_assert(sizeof(GuestAIMessage) == 0x1C, "GuestAIMessage");
+_Static_assert(offsetof(GuestAIMessage, radius) == 0x0C, "GuestAIMessage.radius");
+_Static_assert(offsetof(GuestAIMessage, about) == 0x18, "GuestAIMessage.about");
+
+/* humanai/humanaitypes.h AIEvent (0x30): one pooled message for the AI. */
+typedef struct GuestAIEvent {
+    GuestNode node;                 /* 0x00 */
+    int32_t type;                   /* 0x08 */
+    int32_t team;                   /* 0x0C */
+    GuestVec3d pos;                 /* 0x10 */
+    uint32_t from;                  /* 0x28: guest pointer (Task **) */
+    uint32_t about;                 /* 0x2C: guest pointer (Task **) */
+} GuestAIEvent;
+_Static_assert(sizeof(GuestAIEvent) == 0x30, "GuestAIEvent");
+_Static_assert(offsetof(GuestAIEvent, type) == 0x08, "GuestAIEvent.type");
+_Static_assert(offsetof(GuestAIEvent, pos) == 0x10, "GuestAIEvent.pos");
+
+/* humanai/humanaitypes.h CombatData: the AIAction_Combat parameter block. */
+typedef struct GuestCombatData {
+    uint32_t events;                /* 0x00: guest pointer (List *) */
+    int32_t unk04;                  /* 0x04 */
+    double dist;                    /* 0x08 */
+    int32_t unk10;                  /* 0x10 */
+    int32_t timer;                  /* 0x14 */
+    int32_t count;                  /* 0x18 */
+    int32_t frame;                  /* 0x1C */
+    uint8_t first;                  /* 0x20 */
+    uint8_t spoke;                  /* 0x21 */
+    uint8_t unk22[6];               /* 0x22 */
+} GuestCombatData;
+_Static_assert(sizeof(GuestCombatData) == 0x28, "GuestCombatData");
+_Static_assert(offsetof(GuestCombatData, dist) == 0x08, "GuestCombatData.dist");
+_Static_assert(offsetof(GuestCombatData, count) == 0x18, "GuestCombatData.count");
+_Static_assert(offsetof(GuestCombatData, spoke) == 0x21, "GuestCombatData.spoke");
+
+/* humanai/humanaitypes.h AIParam (0x30): a list node plus the combat block. */
+typedef struct GuestAIParam {
+    GuestNode node;                 /* 0x00 */
+    GuestCombatData combat;         /* 0x08 */
+} GuestAIParam;
+_Static_assert(sizeof(GuestAIParam) == 0x30, "GuestAIParam");
+_Static_assert(offsetof(GuestAIParam, combat) == 0x08, "GuestAIParam.combat");
+
+/* humanai/humanaitypes.h AIAction (0x30): a queued action of a HumanAI. */
+typedef struct GuestAIAction {
+    GuestNode node;                 /* 0x00 */
+    int32_t event;                  /* 0x08 */
+    int32_t delay;                  /* 0x0C */
+    uint32_t flags;                 /* 0x10 */
+    uint32_t start;                 /* 0x14: start callback */
+    uint32_t update;                /* 0x18: update callback */
+    uint32_t resume;                /* 0x1C: resume callback */
+    uint32_t end;                   /* 0x20: end callback */
+    uint32_t step;                  /* 0x24: step callback */
+    uint32_t param;                 /* 0x28: parameter block (AIParam *) */
+    uint8_t used;                   /* 0x2C */
+    uint8_t unk2D[3];               /* 0x2D */
+} GuestAIAction;
+_Static_assert(sizeof(GuestAIAction) == 0x30, "GuestAIAction");
+_Static_assert(offsetof(GuestAIAction, start) == 0x14, "GuestAIAction.start");
+_Static_assert(offsetof(GuestAIAction, resume) == 0x1C, "GuestAIAction.resume");
+_Static_assert(offsetof(GuestAIAction, param) == 0x28, "GuestAIAction.param");
+
+/* humanai/humanaitypes.h AISeen (0x30): a task the detection knows of. */
+typedef struct GuestAISeen {
+    GuestNode node;                 /* 0x00 */
+    uint32_t ref;                   /* 0x08: guest pointer (Task **) */
+    uint8_t unk0C[0x1C];            /* 0x0C */
+    uint8_t unk28;                  /* 0x28 */
+    uint8_t visible;                /* 0x29 */
+    uint8_t valid;                  /* 0x2A */
+    uint8_t unk2B[5];               /* 0x2B */
+} GuestAISeen;
+_Static_assert(sizeof(GuestAISeen) == 0x30, "GuestAISeen");
+
+/* humanai/humanaitypes.h AIDetection (0x2430): the enemies and friends the
+ * detection lists; the per-task state is the large tail. */
+typedef struct GuestAIDetection {
+    uint8_t unk0[0x18];             /* 0x00 */
+    GuestList enemies;              /* 0x18: AISeen list */
+    GuestList friends;              /* 0x24 */
+    uint8_t unk30[0x2400];          /* 0x30 */
+} GuestAIDetection;
+_Static_assert(sizeof(GuestAIDetection) == 0x2430, "GuestAIDetection");
+
+/* humanai/humanaitypes.h AIDetectView (0x78): the view handed to the
+ * detection code each frame. */
+typedef struct GuestAIDetectView {
+    GuestVec3d eye;                 /* 0x00 */
+    float body[10];                 /* 0x18 */
+    double alpha;                   /* 0x40 */
+    double gamma;                   /* 0x48 */
+    double length;                  /* 0x50 */
+    double secAlpha;                /* 0x58 */
+    double secGamma;                /* 0x60 */
+    double secLength;               /* 0x68 */
+    uint8_t active;                 /* 0x70 */
+    uint8_t unk71[7];               /* 0x71 */
+} GuestAIDetectView;
+_Static_assert(sizeof(GuestAIDetectView) == 0x78, "GuestAIDetectView");
+_Static_assert(offsetof(GuestAIDetectView, body) == 0x18, "GuestAIDetectView.body");
+_Static_assert(offsetof(GuestAIDetectView, alpha) == 0x40, "GuestAIDetectView.alpha");
+_Static_assert(offsetof(GuestAIDetectView, active) == 0x70, "GuestAIDetectView.active");
+
+/* humanai/humanaitypes.h AnimEntry (0x10). */
+typedef struct GuestAnimEntry {
+    int32_t anim;                   /* 0x00 */
+    int32_t unk04;                  /* 0x04 */
+    double weight;                  /* 0x08 */
+} GuestAnimEntry;
+_Static_assert(sizeof(GuestAnimEntry) == 0x10, "GuestAnimEntry");
+_Static_assert(offsetof(GuestAnimEntry, weight) == 0x08, "GuestAnimEntry.weight");
+
+/* patrol/patroltypes.h PatrolRoute (0x1C). */
+typedef struct GuestPatrolRoute {
+    uint32_t path;                  /* 0x00: guest pointer (PatrolPath *) */
+    uint32_t cur;                   /* 0x04: guest pointer (PatrolCommand *) */
+    uint32_t end;                   /* 0x08 */
+    uint32_t move;                  /* 0x0C */
+    uint32_t prevMove;              /* 0x10 */
+    uint8_t crouch;                 /* 0x14 */
+    uint8_t walk;                   /* 0x15 */
+    uint8_t unk16[2];               /* 0x16 */
+    int32_t timer;                  /* 0x18 */
+} GuestPatrolRoute;
+_Static_assert(sizeof(GuestPatrolRoute) == 0x1C, "GuestPatrolRoute");
+_Static_assert(offsetof(GuestPatrolRoute, timer) == 0x18, "GuestPatrolRoute.timer");
+
+/* humanai/humanaitypes.h HumanAI (0x3ED0): the brain of an enemy, child task
+ * of its human. Offsets follow the retail layout; the anchors are dview
+ * 0x3A30, deathAnim 0x3AD0, ctrl 0x3C74, aiType 0x3D38, node 0x3E2C and cover
+ * 0x3EB0 (the stock pools place dview exactly there). */
+typedef struct GuestHumanAI {
+    GuestTask task;                 /* 0x000 */
+    GuestAIView view;               /* 0x020 */
+    GuestList moves;                /* 0x0E0 */
+    int32_t unkEC;                  /* 0x0EC */
+    GuestAIEvent eventPool[32];     /* 0x0F0 */
+    GuestList events[24];           /* 0x6F0 */
+    GuestList freeEvents;           /* 0x810 */
+    int32_t eventOrder[24];         /* 0x81C */
+    int32_t eventCounts[24];        /* 0x87C */
+    int32_t eventOrderCount;        /* 0x8DC */
+    int32_t eventCount;             /* 0x8E0 */
+    uint8_t eventEnabled[24];       /* 0x8E4 */
+    GuestList actions;              /* 0x8FC */
+    GuestAIAction actionPool[32];   /* 0x908 */
+    GuestAIParam paramPool[32];     /* 0xF08 */
+    GuestList freeParams;           /* 0x1508 */
+    int32_t routeCount;             /* 0x1514 */
+    GuestPatrolRoute routes[8];     /* 0x1518 */
+    GuestAIDetection detection;     /* 0x15F8 */
+    uint8_t detectionActive;        /* 0x3A28 */
+    uint8_t unk3A29[7];             /* 0x3A29 */
+    GuestAIDetectView dview;        /* 0x3A30 */
+    uint32_t target;                /* 0x3AA8: guest pointer (AITarget *) */
+    uint32_t targetSeen;            /* 0x3AAC */
+    uint32_t claim;                 /* 0x3AB0: guest pointer (Claim *) */
+    uint32_t alarmClaim;            /* 0x3AB4: guest pointer (Claim *) */
+    uint8_t symbolsAdded;           /* 0x3AB8 */
+    uint8_t isDetection;            /* 0x3AB9 */
+    uint8_t deadDone;               /* 0x3ABA */
+    uint8_t alarmed;                /* 0x3ABB */
+    uint8_t invulnerable;           /* 0x3ABC */
+    uint8_t noInstantDeath;         /* 0x3ABD */
+    uint8_t unk3ABE[2];             /* 0x3ABE */
+    int32_t alarmTriggerId;         /* 0x3AC0 */
+    int32_t alarmControlId;         /* 0x3AC4 */
+    int32_t statGunId;              /* 0x3AC8 */
+    int32_t alarmAccess;            /* 0x3ACC */
+    int32_t deathAnim;              /* 0x3AD0 */
+    int32_t scriptInts[5];          /* 0x3AD4 */
+    double scriptReals[2];          /* 0x3AE8 */
+    GuestAnimEntry anims[6];        /* 0x3AF8 */
+    int32_t animBase;               /* 0x3B58 */
+    int32_t animRandom;             /* 0x3B5C */
+    int32_t animTimer;              /* 0x3B60 */
+    int32_t animEnabled;            /* 0x3B64 */
+    int32_t graphId;                /* 0x3B68 */
+    uint32_t graph;                 /* 0x3B6C: guest pointer (Graph *) */
+    uint8_t scriptPath[0x100];      /* 0x3B70 */
+    uint32_t script;                /* 0x3C70: guest pointer */
+    float ctrl[0x28];               /* 0x3C74 */
+    uint8_t started;                /* 0x3D14 */
+    uint8_t aiTypeExpr[0x23];       /* 0x3D15 */
+    int32_t aiType;                 /* 0x3D38 */
+    int32_t unk3D3C;                /* 0x3D3C */
+    int32_t unk3D40;                /* 0x3D40 */
+    int32_t unk3D44;                /* 0x3D44 */
+    int32_t unk3D48;                /* 0x3D48 */
+    int32_t maxBurst;               /* 0x3D4C */
+    int32_t maxTurns;               /* 0x3D50 */
+    float evadeChance;              /* 0x3D54 */
+    float lieChance;                /* 0x3D58 */
+    float unk3D5C;                  /* 0x3D5C */
+    float rollChance;               /* 0x3D60 */
+    float unk3D64;                  /* 0x3D64 */
+    float errorNear;                /* 0x3D68 */
+    float errorFar;                 /* 0x3D6C */
+    float burstMin;                 /* 0x3D70 */
+    float burstRandom;              /* 0x3D74 */
+    float guardMin;                 /* 0x3D78 */
+    float guardRandom;              /* 0x3D7C */
+    float shotDelayMin;             /* 0x3D80 */
+    float shotDelayRandom;          /* 0x3D84 */
+    float grenadeChance;            /* 0x3D88 */
+    float grenadeChance2;           /* 0x3D8C */
+    float grenadeMin;               /* 0x3D90 */
+    float grenadeMax;               /* 0x3D94 */
+    float throwSpeedMin;            /* 0x3D98 */
+    float throwSpeedRange;          /* 0x3D9C */
+    float throwCountMin;            /* 0x3DA0 */
+    float throwCountRange;          /* 0x3DA4 */
+    float meleeChance;              /* 0x3DA8 */
+    float meleeDamage;              /* 0x3DAC */
+    double closeRange;              /* 0x3DB0 */
+    double fallFlatRange;           /* 0x3DB8 */
+    double coverRange;              /* 0x3DC0 */
+    double aimSpeed;                /* 0x3DC8 */
+    int32_t unk3DD0;                /* 0x3DD0 */
+    int32_t unk3DD4;                /* 0x3DD4 */
+    int32_t unk3DD8;                /* 0x3DD8 */
+    int32_t unk3DDC;                /* 0x3DDC */
+    int32_t unk3DE0;                /* 0x3DE0 */
+    uint32_t seen;                  /* 0x3DE4: guest pointer (AISeen *) */
+    int32_t followNode;             /* 0x3DE8 */
+    int32_t targetNode;             /* 0x3DEC */
+    uint8_t targetMoved;            /* 0x3DF0 */
+    uint8_t reloadToggle;           /* 0x3DF1 */
+    uint8_t unk3DF2[2];             /* 0x3DF2 */
+    int32_t rollDir;                /* 0x3DF4 */
+    int32_t nextEvade;              /* 0x3DF8 */
+    uint8_t hasGun;                 /* 0x3DFC */
+    uint8_t hasGrenade;             /* 0x3DFD */
+    uint8_t unk3DFE[2];             /* 0x3DFE */
+    int32_t gunId;                  /* 0x3E00 */
+    int32_t grenadeId;              /* 0x3E04 */
+    int32_t grenadeTime;            /* 0x3E08 */
+    int32_t unk3E0C;                /* 0x3E0C */
+    int32_t unk3E10;                /* 0x3E10 */
+    uint8_t unk3E14[0x14];          /* 0x3E14 */
+    int32_t unk3E28;                /* 0x3E28 */
+    int32_t node;                   /* 0x3E2C */
+    int32_t destNode;               /* 0x3E30 */
+    uint8_t unk3E34[8];             /* 0x3E34 */
+    int32_t unk3E3C;                /* 0x3E3C */
+    int32_t unk3E40;                /* 0x3E40 */
+    int32_t unk3E44;                /* 0x3E44 */
+    uint8_t unk3E48;                /* 0x3E48 */
+    uint8_t unk3E49;                /* 0x3E49 */
+    uint8_t doorWait;               /* 0x3E4A */
+    uint8_t unk3E4B;                /* 0x3E4B */
+    uint32_t door;                  /* 0x3E4C: guest pointer (Task **) */
+    int32_t unk3E50;                /* 0x3E50 */
+    int32_t shotsLeft;              /* 0x3E54 */
+    int32_t lastAmmo;               /* 0x3E58 */
+    int32_t unk3E5C;                /* 0x3E5C */
+    int32_t shotDelay;              /* 0x3E60 */
+    int32_t unk3E64;                /* 0x3E64 */
+    uint8_t unk3E68;                /* 0x3E68 */
+    uint8_t unk3E69;                /* 0x3E69 */
+    uint8_t unk3E6A;                /* 0x3E6A */
+    uint8_t unk3E6B;                /* 0x3E6B */
+    int32_t unk3E6C;                /* 0x3E6C */
+    GuestVec3d aim;                 /* 0x3E70 */
+    GuestVec3d aimTarget;           /* 0x3E88 */
+    uint32_t grid;                  /* 0x3EA0: guest pointer (NodeGrid *) */
+    int32_t gridX;                  /* 0x3EA4 */
+    int32_t gridY;                  /* 0x3EA8 */
+    uint8_t unk3EAC[4];             /* 0x3EAC */
+    GuestVec3d cover;               /* 0x3EB0 */
+    float maxAlpha;                 /* 0x3EC8 */
+    float maxGamma;                 /* 0x3ECC */
+} GuestHumanAI;
+_Static_assert(sizeof(GuestHumanAI) == 0x3ED0, "GuestHumanAI");
+_Static_assert(offsetof(GuestHumanAI, view) == 0x020, "GuestHumanAI.view");
+_Static_assert(offsetof(GuestHumanAI, moves) == 0x0E0, "GuestHumanAI.moves");
+_Static_assert(offsetof(GuestHumanAI, eventPool) == 0x0F0, "GuestHumanAI.eventPool");
+_Static_assert(offsetof(GuestHumanAI, events) == 0x6F0, "GuestHumanAI.events");
+_Static_assert(offsetof(GuestHumanAI, eventEnabled) == 0x8E4, "GuestHumanAI.eventEnabled");
+_Static_assert(offsetof(GuestHumanAI, actionPool) == 0x908, "GuestHumanAI.actionPool");
+_Static_assert(offsetof(GuestHumanAI, paramPool) == 0xF08, "GuestHumanAI.paramPool");
+_Static_assert(offsetof(GuestHumanAI, routeCount) == 0x1514, "GuestHumanAI.routeCount");
+_Static_assert(offsetof(GuestHumanAI, routes) == 0x1518, "GuestHumanAI.routes");
+_Static_assert(offsetof(GuestHumanAI, detection) == 0x15F8, "GuestHumanAI.detection");
+_Static_assert(offsetof(GuestHumanAI, dview) == 0x3A30, "GuestHumanAI.dview");
+_Static_assert(offsetof(GuestHumanAI, target) == 0x3AA8, "GuestHumanAI.target");
+_Static_assert(offsetof(GuestHumanAI, claim) == 0x3AB0, "GuestHumanAI.claim");
+_Static_assert(offsetof(GuestHumanAI, alarmClaim) == 0x3AB4, "GuestHumanAI.alarmClaim");
+_Static_assert(offsetof(GuestHumanAI, deathAnim) == 0x3AD0, "GuestHumanAI.deathAnim");
+_Static_assert(offsetof(GuestHumanAI, anims) == 0x3AF8, "GuestHumanAI.anims");
+_Static_assert(offsetof(GuestHumanAI, graph) == 0x3B6C, "GuestHumanAI.graph");
+_Static_assert(offsetof(GuestHumanAI, ctrl) == 0x3C74, "GuestHumanAI.ctrl");
+_Static_assert(offsetof(GuestHumanAI, aiType) == 0x3D38, "GuestHumanAI.aiType");
+_Static_assert(offsetof(GuestHumanAI, node) == 0x3E2C, "GuestHumanAI.node");
+_Static_assert(offsetof(GuestHumanAI, aim) == 0x3E70, "GuestHumanAI.aim");
+_Static_assert(offsetof(GuestHumanAI, cover) == 0x3EB0, "GuestHumanAI.cover");
+_Static_assert(offsetof(GuestHumanAI, maxGamma) == 0x3ECC, "GuestHumanAI.maxGamma");
 
 #endif

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanAI_LevelAim(HumanAI * humanAI)
 {
   double aiState = (double)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   float floatValue1;
   float floatValue2;
   int32_t intValue3;
@@ -26,10 +28,10 @@ void HumanAI_LevelAim(HumanAI * humanAI)
   intValue3 = (int32_t)aiState;
   pitch = (long double)AIView_GetPitch((AIView *)(uintptr_t)((AIView *)0));
   floatValue1 = (float)pitch;
-  floatValue2 = -*(float *)(uintptr_t)(int64_t)(((int32_t)aiState + 0x3ec8));
+  floatValue2 = -aiStateView->maxAlpha;
   if (floatValue2 <= floatValue1) {
-    if (floatValue1 <= *(float *)(uintptr_t)(int64_t)(((int32_t)aiState + 0x3ec8))) goto label_00451437;
-    floatValue2 = *(float *)(uintptr_t)(int64_t)(((int32_t)aiState + 0x3ec8));
+    if (floatValue1 <= aiStateView->maxAlpha) goto label_00451437;
+    floatValue2 = aiStateView->maxAlpha;
   }
   floatValue1 = floatValue2;
 label_00451437:

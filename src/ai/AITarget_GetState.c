@@ -21,7 +21,7 @@ int AITarget_GetState(AITarget * target, HumanAI * humanAI)
   rt_native_method_enter(0x00451230u, "AITarget_GetState", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(target)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanAI)));
   const GuestAITarget *self = (const GuestAITarget *)igi_ptr((uintptr_t)(target));
   const GuestHumanAI *aiView = (const GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
-  uint32_t aiHuman = aiView->humanTask;
+  uint32_t aiHuman = aiView->task.parent;
 
   /* First entry whose human matches wins; retail trusts count and does not
    * bound it against the fixed 32-entry arrays. */

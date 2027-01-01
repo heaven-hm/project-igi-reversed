@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 char HumanAI_RunScript(HumanAI * humanAI, int intValue, int intValue3)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   int32_t type = (int32_t)(intValue);
   uint32_t index = (uint32_t)(intValue3);
   int32_t * ptrVal1;
@@ -37,7 +39,7 @@ char HumanAI_RunScript(HumanAI * humanAI, int intValue, int intValue3)
   globalData_005bda58 = aiState;
   uintValue3 = 0;
   localVar_8 = 0;
-  Script_Run((Script *)(uintptr_t)(*(uint32_t *)(aiState + 0x3c70)));
+  Script_Run((Script *)(uintptr_t)(aiStateView->script));
   intValue2 = List_Count((List *)(uintptr_t)(&localVar_c));
   if (1 < intValue2) {
     HumanAI_StartActions((HumanAI *)(uintptr_t)(globalData_005bda58), (List *)(uintptr_t)(&localVar_c));

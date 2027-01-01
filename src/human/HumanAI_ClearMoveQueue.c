@@ -14,21 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanAI_ClearMoveQueue(HumanAI * humanAI)
 {
   rt_native_method_enter(0x0044FF80u, "HumanAI_ClearMoveQueue", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanAI)));
   uint32_t human_address = igi_guest_addr((const void *)igi_ptr((uintptr_t)(humanAI)));
-  uint32_t current_node = *(uint32_t *)igi_ptr((uintptr_t)(human_address + 0xe0u));
-  uint32_t next_node = *(uint32_t *)igi_ptr((uintptr_t)(current_node));
+  GuestHumanAI *human_addressView = (GuestHumanAI *)igi_ptr((uintptr_t)(human_address));
+  uint32_t current_node = human_addressView->moves.head;
+  GuestHumanAI *current_nodeView = (GuestHumanAI *)igi_ptr((uintptr_t)(current_node));
+  uint32_t next_node = current_nodeView->task.next;
+  GuestHumanAI *next_nodeView = (GuestHumanAI *)igi_ptr((uintptr_t)(next_node));
   if (next_node == 0) {
     return;
   }
   for (;;) {
-    uint32_t following_node = *(uint32_t *)igi_ptr((uintptr_t)(next_node));
+    uint32_t following_node = next_nodeView->task.next;
     List_Remove((Node *)igi_ptr((uintptr_t)(current_node)));
-    *(uint32_t *)igi_ptr((uintptr_t)(current_node + 4u)) = 0;
-    *(uint32_t *)igi_ptr((uintptr_t)(current_node)) = 0;
+    current_nodeView->task.prev = 0;
+    current_nodeView->task.next = 0;
     List_AddTail((List *)igi_ptr((uintptr_t)(0x0058A9C8u)), (Node *)igi_ptr((uintptr_t)(current_node)));
     current_node = next_node;
     next_node = following_node;

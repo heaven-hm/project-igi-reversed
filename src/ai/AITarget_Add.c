@@ -70,7 +70,7 @@ AITarget * AITarget_Add(HumanAI * humanAI, Task * task)
           slot->count = 1;
           slot->inUse = 1;
           slot->removed = 0;
-          humanTask = ((GuestHumanAI *)igi_ptr((uintptr_t)(aiState)))->humanTask;
+          humanTask = ((GuestHumanAI *)igi_ptr((uintptr_t)(aiState)))->task.parent;
           slot->states[0] = 0xffffffff;
           slot->humans[0] = humanTask;
           uint32_t *position = (uint32_t *)igi_ptr((uintptr_t)((uint32_t)DynCubeObj_GetPosition((int32_t)target)));
@@ -93,7 +93,7 @@ AITarget * AITarget_Add(HumanAI * humanAI, Task * task)
           (Human *)igi_ptr((uintptr_t)(*(int32_t *)igi_ptr((uintptr_t)(node->taskRef)))));
       int32_t taskIndex = Human_GetIndex((Human *)igi_ptr((uintptr_t)(target)));
       if (humanIndex == taskIndex) {
-        uint32_t humanTask = ((GuestHumanAI *)igi_ptr((uintptr_t)(aiState)))->humanTask;
+        uint32_t humanTask = ((GuestHumanAI *)igi_ptr((uintptr_t)(aiState)))->task.parent;
         node->states[node->count] = 0xffffffff;
         node->humans[node->count] = humanTask;
         node->count = node->count + 1;

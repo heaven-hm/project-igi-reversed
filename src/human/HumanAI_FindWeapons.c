@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanAI_FindWeapons(HumanAI * humanAI)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   float floatValue1;
   int32_t intValue2;
   int32_t * ptrVal3;
@@ -27,7 +29,7 @@ void HumanAI_FindWeapons(HumanAI * humanAI)
   int32_t find;
   uint32_t localVar_8;
 
-  intValue2 = *(int32_t *)(aiState + 0x14);
+  intValue2 = aiStateView->task.parent;
   ptrVal3 = *(int32_t **)(intValue2 + 8);
   if (*ptrVal3 != 0) {
     while (ptrVal3 != (int32_t *)0x0) {
@@ -43,17 +45,17 @@ void HumanAI_FindWeapons(HumanAI * humanAI)
           find = type2[0x184];
           if (-1 < find) {
             if (find < 3) {
-              *(uint8_t *)(aiState + 0x3dfc) = 1;
-              *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e00)) = *type2;
+              aiStateView->hasGun = 1;
+              aiStateView->gunId = *type2;
               WeaponSlots_Set((Task **)(uintptr_t)(intValue2 + 0x4c4), (int)(0), (Task *)(uintptr_t)(ptrVal3));
             }
             else if (find == 4) {
               find = PhysicsObjType_Find((const char *)(uintptr_t)(type2 + 0x187));
               floatValue1 = **(float **)(find + 0x2d4);
-              *(uint8_t *)(aiState + 0x3dfd) = 1;
+              aiStateView->hasGrenade = 1;
               localVar_8 = (uint32_t)(int64_t)ROUND(floatValue1 * 30.0);
-              *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e08)) = localVar_8;
-              *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e04)) = *type2;
+              aiStateView->grenadeTime = localVar_8;
+              aiStateView->grenadeId = *type2;
             }
           }
         }

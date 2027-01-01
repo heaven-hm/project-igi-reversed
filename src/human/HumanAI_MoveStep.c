@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 int HumanAI_MoveStep(HumanAI * humanAI)
 {
   int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   float floatValue1;
   float floatValue2;
   uint16_t uintValue3;
@@ -52,8 +54,8 @@ int HumanAI_MoveStep(HumanAI * humanAI)
     return (int)(2);
   }
   if (ptrVal4[8] == 1) {
-    if (*(char *)(uintptr_t)(int64_t)((aiState + 0x3e4a)) == '\0') {
-      stackUint_50 = (double)((uint64_t)(((uint64_t)(*(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c))) << 32) | ((uint64_t)(*(uint32_t *)(aiState + 0x3b6c)) & 0xFFFFFFFFULL)));
+    if (aiStateView->doorWait == '\0') {
+      stackUint_50 = (double)((uint64_t)(((uint64_t)(aiStateView->node) << 32) | ((uint64_t)(aiStateView->graph) & 0xFFFFFFFFULL)));
       stackUint_58 = (double)((uint64_t)(((uint64_t)(0x45159a) << 32) | ((uint64_t)((uint32_t)stackUint_58) & 0xFFFFFFFFULL)));
       node = Graph_GetNode((Graph *)(uintptr_t)((Graph *)0), (int)((int)0));
       stackUint_58 = (double)((uint64_t)(((uint64_t)(node) << 32) | ((uint64_t)(&localVar_30) & 0xFFFFFFFFULL)));
@@ -88,17 +90,17 @@ int HumanAI_MoveStep(HumanAI * humanAI)
           ptrVal10 = (int32_t *)Game_GetTaskList0();
         } while ((int32_t)localVar_38 < *ptrVal10);
       }
-      if (*(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e4c)) != 0) {
-        stackUint_50 = (double)((uint64_t)(((uint64_t)(*(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e4c))) << 32) | ((uint64_t)(0x451639) & 0xFFFFFFFFULL)));
+      if (aiStateView->door != 0) {
+        stackUint_50 = (double)((uint64_t)(((uint64_t)(aiStateView->door) << 32) | ((uint64_t)(0x451639) & 0xFFFFFFFFULL)));
         TaskRef_Remove((Task **)(uintptr_t)((Task **)0));
-        *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e4c)) = 0;
+        aiStateView->door = 0;
       }
       if (localVar_10 != 0) {
         stackUint_50 = (double)((uint64_t)(((uint64_t)(localVar_10) << 32) | ((uint64_t)(0x451650) & 0xFFFFFFFFULL)));
         node = TaskRef_Add((Task *)(uintptr_t)((Task *)0));
-        *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e4c)) = node;
+        aiStateView->door = node;
       }
-      *(uint8_t *)(uintptr_t)(int64_t)((aiState + 0x3e4a)) = 1;
+      aiStateView->doorWait = 1;
     }
     if ((*(int32_t **)(uintptr_t)(int64_t)((aiState + 0x3e4c)) != (int32_t *)0x0) &&
        (intValue14 = **(int32_t **)(uintptr_t)(int64_t)((aiState + 0x3e4c)), intValue14 != 0)) {
@@ -130,17 +132,17 @@ int HumanAI_MoveStep(HumanAI * humanAI)
     }
   }
 label_004516d5:
-  doubleValue6 = *(double *)(ptrVal4 + 2) - *(double *)(aiState + 0x20);
-  doubleValue8 = *(double *)(ptrVal4 + 4) - *(double *)(aiState + 0x28);
-  doubleValue7 = *(double *)(ptrVal4 + 6) - *(double *)(aiState + 0x30);
-  localVar_30 = (double)*(float *)(aiState + 0x50) * doubleValue6 +
-             (double)*(float *)(aiState + 0x5c) * doubleValue8 + (double)*(float *)(aiState + 0x68) * doubleValue7
+  doubleValue6 = *(double *)(ptrVal4 + 2) - aiStateView->view.pos.x;
+  doubleValue8 = *(double *)(ptrVal4 + 4) - aiStateView->view.pos.y;
+  doubleValue7 = *(double *)(ptrVal4 + 6) - aiStateView->view.pos.z;
+  localVar_30 = (double)aiStateView->view.body[0] * doubleValue6 +
+             (double)aiStateView->view.body[3] * doubleValue8 + (double)aiStateView->view.body[6] * doubleValue7
   ;
-  stackDouble_28 = (double)*(float *)(aiState + 0x54) * doubleValue6 +
-              (double)*(float *)(aiState + 0x60) * doubleValue8 +
-              (double)*(float *)(aiState + 0x6c) * doubleValue7;
-  stackDouble_20 = (double)*(float *)(aiState + 0x58) * doubleValue6 +
-              (double)*(float *)(aiState + 100) * doubleValue8 + (double)*(float *)(aiState + 0x70) * doubleValue7
+  stackDouble_28 = (double)aiStateView->view.body[1] * doubleValue6 +
+              (double)aiStateView->view.body[4] * doubleValue8 +
+              (double)aiStateView->view.body[7] * doubleValue7;
+  stackDouble_20 = (double)aiStateView->view.body[2] * doubleValue6 +
+              (double)aiStateView->view.body[5] * doubleValue8 + (double)aiStateView->view.body[8] * doubleValue7
   ;
   doublePtr13 = &localVar_30;
   ptrptrVal15 = &piStack_60;
@@ -158,13 +160,13 @@ label_004516d5:
   stackCharPtr_5c = string_A_f_G_f_0053decc;
   piStack_60 = (int32_t *)0xffffffff;
   Debug_Log(aiState);
-  localVar_38 = -*(float *)(aiState + 0x3ec8);
-  if ((localVar_38 <= floatValue2) && (localVar_38 = floatValue2, *(float *)(aiState + 0x3ec8) < floatValue2)) {
-    localVar_38 = *(float *)(aiState + 0x3ec8);
+  localVar_38 = -aiStateView->maxAlpha;
+  if ((localVar_38 <= floatValue2) && (localVar_38 = floatValue2, aiStateView->maxAlpha < floatValue2)) {
+    localVar_38 = aiStateView->maxAlpha;
   }
-  stackFloat_3c = -*(float *)(aiState + 0x3ecc);
-  if ((stackFloat_3c <= floatValue1) && (stackFloat_3c = floatValue1, *(float *)(aiState + 0x3ecc) < floatValue1)) {
-    stackFloat_3c = *(float *)(aiState + 0x3ecc);
+  stackFloat_3c = -aiStateView->maxGamma;
+  if ((stackFloat_3c <= floatValue1) && (stackFloat_3c = floatValue1, aiStateView->maxGamma < floatValue1)) {
+    stackFloat_3c = aiStateView->maxGamma;
   }
   stackUint_50 = (double)stackFloat_3c;
   stackUint_58 = (double)localVar_38;
@@ -181,7 +183,7 @@ label_004516d5:
       doubleValue6 = -stackDouble_28;
     }
     if (doubleValue6 <= 1228.8) {
-      *(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c)) = ptrVal4[9];
+      aiStateView->node = ptrVal4[9];
       igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_50))){(const void *)&(stackUint_50)}), 0, 0x451859);
       igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_50))){(const void *)&(stackUint_50)}), 4, (double *)ptrVal4);
       List_Remove((Node *)(uintptr_t)((Node *)0));
@@ -190,20 +192,20 @@ label_004516d5:
       *ptrVal4 = 0;
       stackUint_58 = 5.487745944090499e-307;
       List_AddTail((List *)(uintptr_t)((List *)0), (Node *)(uintptr_t)((Node *)0));
-      if (*(char *)(uintptr_t)(int64_t)((aiState + 0x3e4a)) != '\0') {
-        if (*(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e4c)) != 0) {
-          stackUint_50 = (double)((uint64_t)(((uint64_t)(*(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e4c))) << 32) | ((uint64_t)(0x451888) & 0xFFFFFFFFULL)));
+      if (aiStateView->doorWait != '\0') {
+        if (aiStateView->door != 0) {
+          stackUint_50 = (double)((uint64_t)(((uint64_t)(aiStateView->door) << 32) | ((uint64_t)(0x451888) & 0xFFFFFFFFULL)));
           TaskRef_Remove((Task **)(uintptr_t)((Task **)0));
-          *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e4c)) = 0;
+          aiStateView->door = 0;
         }
-        *(uint8_t *)(uintptr_t)(int64_t)((aiState + 0x3e4a)) = 0;
+        aiStateView->doorWait = 0;
       }
       return (int)(0);
     }
   }
   *(uint32_t *)(aiState + 0x3c84) = 0x3f800000;
-  *(float *)(aiState + 0x3c74) = stackFloat_3c * 0.31830987;
-  *(float *)(aiState + 0x3c78) = localVar_38 * 0.31830987;
+  aiStateView->ctrl[0] = stackFloat_3c * 0.31830987;
+  aiStateView->ctrl[1] = localVar_38 * 0.31830987;
   return (int)(1);
 
 }
