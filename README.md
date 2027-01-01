@@ -468,6 +468,38 @@ directional light) is `runtime/src/viewer_scene.c`; its `camera_pos`,
 `light_color` and `light` keys go in the same section. `mapcomputer` and the
 lightmapped `switch` from the `location0` container both draw.
 
+### Drawing the HUD: the hud section fields
+
+A section with `kind = hud` shows the game's own HUD for the values a player
+watches, so editing the section changes the picture:
+
+```ini
+[hud]
+kind   = hud
+weapon = m16          ; the weapon the HUD names and shows the icon of
+ammo   = 30           ; rounds in the magazine
+mag    = 120          ; rounds in reserve (0 = the count alone)
+health = 55           ; health percent
+capture =
+width  = 640
+height = 480
+frames = 3
+```
+
+The HUD is the game's own: `StatusScreen_New` creates the HUD task and its
+`StatusScreen_Create` loads the STATUSSCREEN sprites (the power bar, every
+weapon icon) and the HUD text grid. Each frame draws the health bar with
+`Draw_Sprite` + `QVertex_DrawQuadUV` (the two calls `Human_RenderHandler` makes)
+and the weapon name, icon and ammo count with `Text_SetString` + `Text_DrawAlt`
+at the anchors `Gun_HudHandler` / `Gun_DrawAmmoCount` compute. The two resources
+a level would already have loaded are loaded by the viewer first:
+`Config_Apply` (the LANGUAGE alias) and `ComputerRes_Load` (the HUD font).
+
+The game's own HUD entry points (`StatusScreen_Draw`, `Human_RenderHandler`,
+`Gun_HudHandler`) need the level's Game object, which a viewer run never
+creates, so the viewer drives the HUD's drawing natives directly. No host
+overlay is involved.
+
 ---
 
 ## 🏗️ Building

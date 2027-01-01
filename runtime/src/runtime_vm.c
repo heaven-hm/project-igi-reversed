@@ -97,6 +97,14 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             continue;
         if (strcmp(key, "kind") == 0)
             snprintf(current->kind, sizeof(current->kind), "%s", value);
+        else if (strcmp(key, "weapon") == 0)
+            snprintf(current->hud_weapon, sizeof(current->hud_weapon), "%s", value);
+        else if (strcmp(key, "ammo") == 0)
+            current->hud_ammo = atoi(value);
+        else if (strcmp(key, "mag") == 0)
+            current->hud_mag = atoi(value);
+        else if (strcmp(key, "health") == 0)
+            current->hud_health = atoi(value);
         else if (strcmp(key, "asset") == 0 || strcmp(key, "model") == 0)
             snprintf(current->asset, sizeof(current->asset), "%s", value);
         else if (strcmp(key, "model_dir") == 0)

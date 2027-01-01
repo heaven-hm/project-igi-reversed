@@ -17,6 +17,11 @@
 #include <stdint.h>
 
 typedef struct ViewerConfig {
+    int hud;                /* [hud] section: draw the game's HUD with the values below */
+    const char *hud_weapon; /* [hud] weapon: the weapon the HUD names */
+    int hud_ammo;           /* [hud] ammo: rounds in the magazine */
+    int hud_mag;            /* [hud] mag: rounds in reserve */
+    int hud_health;         /* [hud] health: health percent */
     const char *model;      /* [viewer] model: asset name to load and draw */
     const char *model_dir;  /* [viewer] model_dir: resource directory it lives in */
     const char *model_file; /* [viewer] model_file: .mtp container that holds it */
@@ -51,5 +56,7 @@ int viewer_model_init(const char *model);   /* load the named model; 0 = nothing
 void viewer_model_frame(void);              /* draw one frame of the model */
 void viewer_features_start(void);           /* once, before the first frame */
 void viewer_features_frame(void);           /* once per frame, before the capture */
+void viewer_hud_start(void);                /* once, before the first frame of a hud section */
+void viewer_hud_frame(void);                /* once per frame of a hud section */
 
 #endif
