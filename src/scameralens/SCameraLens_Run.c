@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_Run(SCameraLens * sCameraLens)
 {
   int32_t length = (int32_t)igi_guest_addr((const void *)(sCameraLens));
-  int32_t intValue1;
+  GuestSCameraLens *self = (GuestSCameraLens *)igi_ptr((uintptr_t)(sCameraLens));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)self->camera);
   int32_t * ptrVal2;
   float floatValue3;
   uint32_t find;
@@ -33,112 +35,105 @@ void SCameraLens_Run(SCameraLens * sCameraLens)
   double stackDouble_10;
   double stackDouble_8;
 
-  intValue1 = *(int32_t *)(length + 0x25d0);
-  if (*(int32_t *)(length + 0x25d4) == 0) {
-    *(uint32_t *)(length + 0x25d4) = 7;
-    *(uint32_t *)(length + 0x25d8) = *(uint32_t *)(length + 0x25d8) ^ 1;
+  if (self->blinkWait == 0) {
+    self->blinkWait = 7;
+    self->blink = self->blink ^ 1;
   }
   else {
-    *(int32_t *)(length + 0x25d4) = *(int32_t *)(length + 0x25d4) + -1;
+    self->blinkWait = self->blinkWait - 1;
   }
-  if (*(int32_t *)(length + 0x25dc) == 0) {
-    get = ComputerRes_Get();
-    intValue6 = *(int32_t *)(uintptr_t)(int64_t)((length + 0x25e0)) + 1;
-    *(uint32_t *)(length + 0x25dc) = 7;
-    *(int32_t *)(uintptr_t)(int64_t)((length + 0x25e0)) = intValue6;
-    if ((int32_t)(*(uint16_t *)(get + 0x4ac) - 1) < intValue6) {
-      *(uint32_t *)(uintptr_t)(int64_t)((length + 0x25e0)) = 0;
+  if (self->frameWait == 0) {
+    GuestComputerRes *computer_res = (GuestComputerRes *)igi_ptr((uintptr_t)ComputerRes_Get());
+    intValue6 = self->frame + 1;
+    self->frameWait = 7;
+    self->frame = intValue6;
+    if ((int32_t)(computer_res->frameCount - 1) < intValue6) {
+      self->frame = 0;
     }
   }
   else {
-    *(int32_t *)(length + 0x25dc) = *(int32_t *)(length + 0x25dc) + -1;
+    self->frameWait = self->frameWait - 1;
   }
-  *(uint8_t *)(intValue1 + 0x16a) = *(uint8_t *)(intValue1 + 0x169);
+  camera->lastDetect = camera->detect;
   /* Reversed Mods: Camera toggle.  While the security cameras are off the
    * lens takes the inactive path: it parks, stops its beeps and never runs
    * the AIDetector that spots the player. */
-  if (igi_scamera_mode() != 0 && *(char *)(intValue1 + 0x168) != '\0') {
-    if (*(float *)(intValue1 + 0x120) <= *(float *)(length + 0xf0)) {
-      if ((*(float *)(intValue1 + 0x120) < *(float *)(length + 0xf0)) &&
-         (floatValue3 = *(float *)(length + 0xf0) - 0.043633234, *(float *)(length + 0xf0) = floatValue3,
-         floatValue3 < *(float *)(intValue1 + 0x120))) {
-        *(uint32_t *)(length + 0xf0) = *(uint32_t *)(intValue1 + 0x120);
+  if (igi_scamera_mode() != 0 && camera->on != '\0') {
+    if (camera->pitch <= self->pitch) {
+      if ((camera->pitch < self->pitch) &&
+         (floatValue3 = self->pitch - 0.043633234, self->pitch = floatValue3,
+         floatValue3 < camera->pitch)) {
+        self->pitch = camera->pitch;
       }
     }
     else {
-      floatValue3 = *(float *)(length + 0xf0) + 0.043633234;
-      *(float *)(length + 0xf0) = floatValue3;
-      if (*(float *)(intValue1 + 0x120) < floatValue3) {
-        *(uint32_t *)(length + 0xf0) = *(uint32_t *)(intValue1 + 0x120);
+      floatValue3 = self->pitch + 0.043633234;
+      self->pitch = floatValue3;
+      if (camera->pitch < floatValue3) {
+        self->pitch = camera->pitch;
       }
     }
     Model_GetPoint((int *)(uintptr_t)(&stackDouble_18), (ModelTask *)(uintptr_t)(length), (int)(1));
-    stackDouble_18 = stackDouble_18 + *(double *)(length + 0x20);
-    stackDouble_10 = stackDouble_10 + *(double *)(length + 0x28);
-    stackDouble_8 = stackDouble_8 + *(double *)(length + 0x30);
+    stackDouble_18 = stackDouble_18 + self->object.pos.x;
+    stackDouble_10 = stackDouble_10 + self->object.pos.y;
+    stackDouble_8 = stackDouble_8 + self->object.pos.z;
     doublePtr9 = &stackDouble_18;
-    uintPtr10 = (uint32_t *)(length + 0x110);
+    uintPtr10 = self->eye.posWords;
     for (get = 6; get != 0; get = get + -1) {
       *uintPtr10 = *(uint32_t *)doublePtr9;
       doublePtr9 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr9 + 4));
       uintPtr10 = uintPtr10 + 1;
     }
-    uintPtr10 = (uint32_t *)(length + 0x70);
-    uintPtr11 = (uint32_t *)(length + 0x128);
-    for (get = 10; get != 0; get = get + -1) {
-      *uintPtr11 = *uintPtr10;
-      uintPtr10 = uintPtr10 + 1;
-      uintPtr11 = uintPtr11 + 1;
-    }
-    *(uint8_t *)(length + 0x180) = 0;
-    AIDetector_Update((AIDetector *)(uintptr_t)(length + 0x188), (DetectView *)(uintptr_t)(length + 0x110), (Task *)(uintptr_t)(*(uint32_t *)(length + 0x25d0)), (int)(1));
+    self->eye.matrix = self->object.matrix;
+    self->eye.unk180 = 0;
+    AIDetector_Update((AIDetector *)&self->detector, (DetectView *)&self->eye, (Task *)igi_ptr((uintptr_t)self->camera), (int)(1));
     SCameraLens_Track((SCameraLens *)(uintptr_t)(length));
     SCameraLens_UpdateSounds((SCameraLens *)(uintptr_t)(length));
     goto label_004419dd;
   }
-  if (-1.3089969 <= *(float *)(length + 0xf0)) {
-    if ((-1.3089969 < *(float *)(length + 0xf0)) &&
-       (floatValue3 = *(float *)(length + 0xf0) - 0.043633234, *(float *)(length + 0xf0) = floatValue3,
+  if (-1.3089969 <= self->pitch) {
+    if ((-1.3089969 < self->pitch) &&
+       (floatValue3 = self->pitch - 0.043633234, self->pitch = floatValue3,
        floatValue3 < -1.3089969)) goto label_0044186e;
   }
   else {
-    floatValue3 = *(float *)(length + 0xf0) + 0.043633234;
-    *(float *)(length + 0xf0) = floatValue3;
+    floatValue3 = self->pitch + 0.043633234;
+    self->pitch = floatValue3;
     if (-1.3089969 < floatValue3) {
 label_0044186e:
-      *(uint32_t *)(length + 0xf0) = 0xbfa78d36;
+      self->pitch = igi_bits_float(0xbfa78d36u);
     }
   }
-  *(uint8_t *)(intValue1 + 0x169) = 0;
-  if (*(int32_t *)(length + 0x25c0) != 0) {
-    Sound_Stop(*(int32_t *)(length + 0x25c0));
-    *(uint32_t *)(length + 0x25c0) = 0;
+  camera->detect = 0;
+  if (self->moveSound != 0) {
+    Sound_Stop((int32_t)self->moveSound);
+    self->moveSound = 0;
   }
-  if (*(int32_t **)(length + 0x25c4) != (int32_t *)0x0) {
-    get = **(int32_t **)(length + 0x25c4);
-    if (get != 0) {
-      Sound_Stop(get);
+  if (self->beep != 0) {
+    int32_t beep_value = *(int32_t *)igi_ptr((uintptr_t)self->beep);
+    if (beep_value != 0) {
+      Sound_Stop(beep_value);
     }
-    TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(length + 0x25c4)));
-    *(uint32_t *)(length + 0x25c4) = 0;
+    TaskRef_Remove((Task **)igi_ptr((uintptr_t)self->beep));
+    self->beep = 0;
   }
-  if (*(int32_t *)(length + 0x25c8) != 0) {
-    Sound_Stop(*(int32_t *)(length + 0x25c8));
-    *(uint32_t *)(length + 0x25c8) = 0;
+  if (self->beepLoop != 0) {
+    Sound_Stop((int32_t)self->beepLoop);
+    self->beepLoop = 0;
   }
 label_004419dd:
-  if (*(char *)(length + 0x25cc) != '\0') {
-    *(uint8_t *)(length + 0x25cc) = 0;
-    *(uint8_t *)(intValue1 + 0x170) = 1;
-    find = VirModel_Find((const char *)(uintptr_t)(intValue1 + 0x138));
-    RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(length), (void **)(uintptr_t)(find));
-    *(uint32_t *)(length + 0xdc) = 0;
+  if (self->explode != '\0') {
+    self->explode = 0;
+    camera->exploded = 1;
+    find = (uint32_t)VirModel_Find((const char *)igi_ptr((uintptr_t)igi_guest_addr(camera->brokenModel)));
+    RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(length), (void **)igi_ptr((uintptr_t)(find)));
+    self->object.lightmapRefs = 0;
     Explosion_Spawn(length + 0x20,1,0,0x3e800000,0x45000000,0,0,7,3,0,string_1009_01_1_0053bc88,
                  string_explo_camera_0053c5e8,0x15,2,0x47c80000,0);
   }
   Matrix_SetEuler
-            ((Matrix *)(uintptr_t)(length + 0x70), (float)(*(uint32_t *)(length + 0xf0)), (float)(0), (float)(*(float *)(length + 0xf4) + *(float *)(intValue1 + 0x108) + *(float *)(intValue1 + 0x124)));
-  uintPtr8 = *(uint32_t **)(length + 8);
+            ((Matrix *)&self->object.matrix, (float)igi_float_bits(self->pitch), (float)(0), (float)(self->yaw + camera->yaw + camera->yawOffset));
+  uintPtr8 = (uint32_t *)igi_ptr((uintptr_t)self->object.task.head);
   if ((*uintPtr8 != 0) && (uintPtr8 != (uint32_t *)0x0)) {
     do {
       ptrVal2 = (int32_t *)*uintPtr8;

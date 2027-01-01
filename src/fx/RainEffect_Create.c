@@ -14,21 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void RainEffect_Create(RainEffect * rainEffect)
 {
   rt_native_method_enter(0x00436950u, "RainEffect_Create", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(rainEffect)));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((rainEffect)))));
+  GuestRainEffect *self = (GuestRainEffect *)igi_ptr((uintptr_t)(rainEffect));
   /* Reversed Mods: Weather toggle.  A new effect defaults to the selected
    * precipitation (Is Rain 1 = rain, 0 = snow); the retail default is rain. */
   int32_t weather_mode = igi_weather_mode();
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x20)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((task + 0x24)))) = (uint8_t)(weather_mode != 2);
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x28)))) = 0x42480000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x2c)))) = 0x41a00000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x30)))) = 0x3ea00000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x34)))) = 0x3ea00000;
-  VarString_Init(((VarString *)igi_ptr((uintptr_t)((task + 0x38)))));
+  self->rain = 0;
+  self->isRain = (uint8_t)(weather_mode != 2);
+  self->extentX = igi_bits_float(0x42480000u);
+  self->extentY = igi_bits_float(0x41a00000u);
+  self->alpha = igi_bits_float(0x3ea00000u);
+  self->alphaApplied = igi_bits_float(0x3ea00000u);
+  VarString_Init(((void *)igi_ptr((uintptr_t)((VarString *)&self->condition))));
   return;
 
 }

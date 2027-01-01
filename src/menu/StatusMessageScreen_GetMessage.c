@@ -14,12 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 StatusMessage * StatusMessageScreen_GetMessage(StatusMessageScreen * statusMessageScreen, int slot_index)
 {
   rt_native_method_enter(0x00485D00u, "StatusMessageScreen_GetMessage", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(statusMessageScreen)), (uint64_t)(uint32_t)(slot_index));
-  int32_t text = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessageScreen)))));
-  uint32_t slot = *((uint32_t *)igi_ptr((uintptr_t)((text + 0x20 + slot_index * 0x102c))));
+  GuestStatusMessageScreen *screen = (GuestStatusMessageScreen *)igi_ptr((uintptr_t)(statusMessageScreen));
+  uint32_t slot = screen->lines[slot_index].msg;
   /* Reversed Mods: the status screen's Draw calls GetMessage for every live
    * entry, which is the one per-frame spot inside the HUD draw pass where the
    * debug overlay's Dialogue style can paint its own white lines at the
@@ -33,9 +34,9 @@ StatusMessage * StatusMessageScreen_GetMessage(StatusMessageScreen * statusMessa
   if (slot == 0) {
     return ((StatusMessage *)igi_ptr((uintptr_t)0));
   }
-  uint32_t message = *((uint32_t *)igi_ptr((uintptr_t)(slot)));
+  uint32_t message = *(uint32_t *)igi_ptr((uintptr_t)slot);
   if (message == 0) {
     return ((StatusMessage *)igi_ptr((uintptr_t)0));
   }
-  return ((StatusMessage *)igi_ptr((uintptr_t)(igi_guest_ptr(message))));
+  return ((StatusMessage *)igi_ptr((uintptr_t)message));
 }

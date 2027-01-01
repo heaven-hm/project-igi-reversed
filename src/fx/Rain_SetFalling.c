@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Rain_SetFalling(int32_t result, uint8_t enabled)
 {
   rt_native_method_enter(0x00499F90u, "Rain_SetFalling", 2u, (uint64_t)(uint32_t)(result), (uint64_t)(uint32_t)(enabled));
+  GuestRain *rain = (GuestRain *)igi_ptr((uintptr_t)(result));
   /* Reversed Mods: Weather toggle.  While a weather mode is selected the rain
    * object keeps falling, so the effect fades in instead of following the
    * level's Is Active expression.  The default path is unchanged. */
   if (igi_weather_mode() != 0)
     enabled = 1;
-  *((uint8_t *)igi_ptr((uintptr_t)((result + 0x56ac)))) = enabled;
+  rain->isFalling = enabled;
   return;
 }

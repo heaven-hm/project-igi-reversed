@@ -14,15 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 void SCamera_GetDetectInfo(SCamera * sCamera, char * text)
 {
   rt_native_method_enter(0x00442A30u, "SCamera_GetDetectInfo", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(sCamera)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)));
   uint32_t camera_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((sCamera)))));
-  uint32_t out_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((text)))));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
+  GuestCameraDetectRecord *record = (GuestCameraDetectRecord *)igi_ptr((uintptr_t)(text));
   uint32_t detect_mask;
   uint8_t hidden_flag;
-  int32_t word_index;
 
   /* Reversed Mods: Camera toggle.  While the security cameras are off the
    * camera publishes an empty detect record and the lens AIDetector's target
@@ -30,40 +31,43 @@ void SCamera_GetDetectInfo(SCamera * sCamera, char * text)
    * match the camera.  Turning the cameras back on restores the mask built
    * from the human and camera mask types. */
   if (igi_scamera_mode() == 0) {
-    uint32_t lens = *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x15c));
-    if (lens != 0) {
-      uint32_t previous_mask = *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c));
+    uint32_t lens_address = camera->lens;
+    if (lens_address != 0) {
+      GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)lens_address);
+      uint32_t previous_mask = lens->detector.targetMask;
       if (previous_mask != 0) {
-        *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) = 0;
-        igi_note_camera_mask(lens, previous_mask, 0);
+        lens->detector.targetMask = 0;
+        igi_note_camera_mask(lens_address, previous_mask, 0);
       }
     }
-    *(uint32_t *)igi_ptr((uintptr_t)(out_address)) = 0;
-    *(uint32_t *)igi_ptr((uintptr_t)(out_address + 0x20)) = 0;
-    *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x24)) = 0;
-    *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x25)) = 0;
-    for (word_index = 0; word_index < 6; word_index = word_index + 1)
-      *(uint32_t *)igi_ptr((uintptr_t)(out_address + 8 + word_index * 4)) = 0;
+    record->mask = 0;
+    record->hasTarget = 0;
+    record->visible = 0;
+    record->detected = 0;
+    for (int word_index = 0; word_index < 6; word_index++)
+      record->position[word_index] = 0;
     return;
   }
   {
-    uint32_t lens = *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x15c));
-    if (lens != 0 && *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) == 0) {
-      uint32_t restored_mask = Human_GetMaskType() | (uint32_t)SCamera_GetDetectMask();
-      *(uint32_t *)igi_ptr((uintptr_t)(lens + 0x19c)) = restored_mask;
-      igi_note_camera_mask(lens, 0, restored_mask);
+    uint32_t lens_address = camera->lens;
+    if (lens_address != 0) {
+      GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)lens_address);
+      if (lens->detector.targetMask == 0) {
+        uint32_t restored_mask = Human_GetMaskType() | (uint32_t)SCamera_GetDetectMask();
+        lens->detector.targetMask = restored_mask;
+        igi_note_camera_mask(lens_address, 0, restored_mask);
+      }
     }
   }
 
   detect_mask = SCamera_GetDetectMask();
-  *(uint32_t *)igi_ptr((uintptr_t)(out_address)) = detect_mask;
-  *(uint32_t *)igi_ptr((uintptr_t)(out_address + 0x20)) = 1;
-  hidden_flag = *(uint8_t *)igi_ptr((uintptr_t)(camera_address + 0x170));
-  *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x25)) = 1;
-  *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x24)) = (hidden_flag == 0) ? 1 : 0;
-  for (word_index = 0; word_index < 6; word_index = word_index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(out_address + 8 + word_index * 4)) =
-        *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x20 + word_index * 4));
+  record->mask = (int32_t)detect_mask;
+  record->hasTarget = 1;
+  hidden_flag = camera->exploded;
+  record->detected = 1;
+  record->visible = (hidden_flag == 0) ? 1 : 0;
+  for (int word_index = 0; word_index < 6; word_index++) {
+    record->position[word_index] = camera->object.posWords[word_index];
   }
   return;
 }

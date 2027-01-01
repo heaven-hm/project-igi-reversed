@@ -14,18 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_CheckDeath(HumanPlayer * humanPlayer)
 {
   rt_native_method_enter(0x00408420u, "HumanPlayer_CheckDeath", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayer)));
-  int32_t param = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
+  GuestHumanPlayer *self = (GuestHumanPlayer *)igi_ptr((uintptr_t)(humanPlayer));
   char charValue1;
 
-  if (igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((param + 600))))) <= igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((param + 0x254)))))) {
+  if (self->human.damageMax <= self->human.damageTotal) {
     charValue1 = PlayerXPHit();
     if (charValue1 == '\0') {
-      *((uint8_t *)igi_ptr((uintptr_t)((param + 0xcf5)))) = 1;
-      *((uint32_t *)igi_ptr((uintptr_t)((param + 0x2f4)))) = *((uint32_t *)igi_ptr((uintptr_t)((param + 0x2f4)))) | 0x20000;
+      self->human.dead = 1;
+      self->human.smBits = self->human.smBits | 0x20000;
     }
   }
   return;

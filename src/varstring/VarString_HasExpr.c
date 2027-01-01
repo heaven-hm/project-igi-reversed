@@ -31,13 +31,13 @@ static int igi_scamera_expression_off(VarString * varString)
   uint16_t scamera_type = globalData_0057c180;
   if (igi_scamera_mode() != 0 || scamera_type == 0 || address < 0x174u)
     return 0;
-  uint32_t camera = address - 0x174u;
-  uint16_t task_type = *(uint16_t *)igi_ptr((uintptr_t)(camera + 0x1cu));
-  if (task_type != scamera_type)
+  uint32_t camera_address = address - 0x174u;
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(camera_address));
+  if (camera->object.task.type != scamera_type)
     return 0;
-  uint32_t previous_active = *(uint8_t *)igi_ptr((uintptr_t)(camera + 0x168u));
-  *(uint8_t *)igi_ptr((uintptr_t)(camera + 0x168u)) = 0;
-  igi_note_camera_active(camera, previous_active, 0);
+  uint32_t previous_active = camera->on;
+  camera->on = 0;
+  igi_note_camera_active(camera_address, previous_active, 0);
   return 1;
 }
 

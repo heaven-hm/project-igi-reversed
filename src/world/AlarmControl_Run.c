@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void AlarmControl_Run(AlarmControl * alarmControl)
 {
   int32_t valueA = (int32_t)igi_guest_addr((const void *)(alarmControl));
+  GuestAlarmControl *self = (GuestAlarmControl *)igi_ptr((uintptr_t)(alarmControl));
   char expr;
   uint32_t type;
   uint32_t tick;
@@ -29,32 +31,32 @@ void AlarmControl_Run(AlarmControl * alarmControl)
   /* Reversed Mods: Alarm toggle.  While the alarm system is off the alarm
    * state stays cleared, so scripts and guard AI never see an active alarm. */
   if (igi_alarm_mode() == 0)
-    *(uint8_t *)(valueA + 0x2a1) = 0;
-  *(uint8_t *)(valueA + 0x2a2) = *(uint8_t *)(valueA + 0x2a1);
-  if ((*(char *)(valueA + 400) == '\0') && (*(char *)(valueA + 0x240) != '\0')) {
-    expr = VarString_HasExpr((VarString *)(uintptr_t)(valueA + 0x2ac));
+    self->isAlarm = 0;
+  self->lastAlarm = self->isAlarm;
+  if ((self->exploded == '\0') && (self->on != '\0')) {
+    expr = VarString_HasExpr((VarString *)&self->triggerExpr);
     if (expr != '\0') {
-      floatValue4 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(valueA + 0x2ac), (Task *)(uintptr_t)(valueA));
+      floatValue4 = (long double)VarString_EvalReal((VarString *)&self->triggerExpr, (Task *)igi_ptr((uintptr_t)(valueA)));
       stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue4);
-      *(uint8_t *)(valueA + 0x2a0) = stackUint_8;
+      self->isTrigger = stackUint_8;
     }
-    if (*(char *)(valueA + 0x2a0) != '\0') {
+    if (self->isTrigger != '\0') {
       tick = Level_GetTick();
-      *(uint32_t *)(valueA + 0x2a4) = tick;
+      self->nTriggerLastTick = (int32_t)tick;
     }
-    expr = VarString_HasExpr((VarString *)(uintptr_t)(valueA + 0x2fc));
+    expr = VarString_HasExpr((VarString *)&self->alarmExpr);
     if (expr != '\0') {
-      floatValue4 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(valueA + 0x2fc), (Task *)(uintptr_t)(valueA));
+      floatValue4 = (long double)VarString_EvalReal((VarString *)&self->alarmExpr, (Task *)igi_ptr((uintptr_t)(valueA)));
       stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue4);
-      *(uint8_t *)(valueA + 0x2a1) = stackUint_8;
+      self->isAlarm = stackUint_8;
       if (igi_alarm_mode() == 0)
-        *(uint8_t *)(valueA + 0x2a1) = 0;
+        self->isAlarm = 0;
       return;
     }
   }
   else {
-    *(uint8_t *)(valueA + 0x2a0) = 0;
-    *(uint8_t *)(valueA + 0x2a1) = 0;
+    self->isTrigger = 0;
+    self->isAlarm = 0;
   }
   return;
 

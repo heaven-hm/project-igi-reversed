@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 uint32_t Weapon_UseAmmo(int32_t weight, char full)
 {
@@ -22,7 +23,7 @@ uint32_t Weapon_UseAmmo(int32_t weight, char full)
   uint32_t full_slot = scratch_alloc(4u, 4u);
   *(uint32_t *)igi_ptr((uintptr_t)full_slot) = (uint32_t)(uint8_t)full;
   uint32_t event = (uint32_t)Weapon_GetEvent3() & 0xffu;
-  uint32_t type = (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(weapon + 0x1cu));
+  uint32_t type = (uint32_t)((GuestTask *)igi_ptr((uintptr_t)weapon))->type;
   GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + (type + event * 0x180u) * 4u);
   uint32_t arguments[2] = { weapon, full_slot };
   return igi_call_guest(handler, 2u, arguments);

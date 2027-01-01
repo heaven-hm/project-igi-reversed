@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Flow_RunHandler(Flow * flow2)
 {
-  int32_t flow = (int32_t)igi_guest_addr((const void *)(flow2));
-  int32_t intValue1;
+  GuestFlow *flow = (GuestFlow *)igi_ptr((uintptr_t)(flow2));
+  GuestFlow *globalFlow = (GuestFlow *)igi_ptr((uintptr_t)us_guest_read_u32_global(US_FLOW_PTR_ADDR));
+  int32_t frameCount;
   int32_t * ptrVal2;
   char playing;
   int32_t drawEvent;
@@ -31,22 +33,22 @@ void Flow_RunHandler(Flow * flow2)
   drawEvent = Timer_GetMs();
   if (((globalData_005c8e00 == '\0') && (playing = ScreenGrab_IsActive(), playing == '\0')) &&
      (playing = Movie_IsPlaying(), playing == '\0')) {
-    intValue1 = *(int32_t *)(globalData_00567c8c + 0x34);
+    frameCount = globalFlow->frames;
     stackInt_8 = (int32_t)(int64_t)
-                    ROUND((double)(*(int32_t *)(globalData_00567c8c + 0x50) + *(int32_t *)(globalData_00567c8c + 0x30)) +
-                          (1000.0 / (double)*(int32_t *)(globalData_00567c8c + 0x3c)) * (double)intValue1);
-    if (((stackInt_8 < drawEvent) && (*(int32_t *)(globalData_00567c8c + 0x40) < 0xb)) &&
-       ((*(char *)(globalData_00567c8c + 0x44) != '\0' || (2 < intValue1)))) {
+                    ROUND((double)(globalFlow->pauseAccum + globalFlow->startTime) +
+                          (1000.0 / (double)globalFlow->fps) * (double)frameCount);
+    if (((stackInt_8 < drawEvent) && (globalFlow->ticksSinceRender < 0xb)) &&
+       ((globalFlow->needRender != '\0' || (2 < frameCount)))) {
       globalData_00a4438c = 0;
       globalData_00a44390 = 0;
       globalData_00a44394 = 0;
       DebugText_Clear();
       DebugText_SetCursor((int)(0), (int)(0));
-      if (intValue1 < 2) {
+      if (frameCount < 2) {
         Flow_PauseBegin();
       }
-      Sound_SetSilent(intValue1 < 2);
-      uintPtr6 = *(uint32_t **)(flow + 8);
+      Sound_SetSilent(frameCount < 2);
+      uintPtr6 = (uint32_t *)igi_ptr((uintptr_t)flow->task.head);
       if ((*uintPtr6 != 0) && (uintPtr6 != (uint32_t *)0x0)) {
         do {
           ptrVal2 = (int32_t *)*uintPtr6;
@@ -65,7 +67,7 @@ void Flow_RunHandler(Flow * flow2)
           globalData_00afa7e0 = globalData_00afa7e0 + -1;
         } while (uintPtr6 != (uint32_t *)0x0);
       }
-      uintPtr6 = *(uint32_t **)(*(int32_t *)(globalData_00567c8c + 0x48) + 8);
+      uintPtr6 = (uint32_t *)igi_ptr(((GuestTask *)igi_ptr((uintptr_t)globalFlow->root))->head);
       if (*uintPtr6 != 0) {
         while (uintPtr6 != (uint32_t *)0x0) {
           ptrVal2 = (int32_t *)*uintPtr6;
@@ -85,18 +87,18 @@ void Flow_RunHandler(Flow * flow2)
           uintPtr6 = *(uint32_t **)(&globalData_00afa6dc + drawEvent);
         }
       }
-      if (intValue1 < 2) {
+      if (frameCount < 2) {
         Flow_PauseEnd();
       }
-      *(int32_t *)(globalData_00567c8c + 0x34) = *(int32_t *)(globalData_00567c8c + 0x34) + 1;
-      *(uint8_t *)(globalData_00567c8c + 0x44) = 0;
-      *(int32_t *)(globalData_00567c8c + 0x40) = *(int32_t *)(globalData_00567c8c + 0x40) + 1;
+      globalFlow->frames = globalFlow->frames + 1;
+      globalFlow->needRender = 0;
+      globalFlow->ticksSinceRender = globalFlow->ticksSinceRender + 1;
     }
-    else if (*(char *)(globalData_00567c8c + 0x44) == '\0') {
-      if (*(int32_t *)(globalData_00567c8c + 0x38) < 2) {
+    else if (globalFlow->needRender == '\0') {
+      if (globalFlow->renders < 2) {
         Flow_PauseBegin();
       }
-      uintPtr6 = *(uint32_t **)(flow + 8);
+      uintPtr6 = (uint32_t *)igi_ptr((uintptr_t)flow->task.head);
       if ((*uintPtr6 != 0) && (uintPtr6 != (uint32_t *)0x0)) {
         do {
           ptrVal2 = (int32_t *)*uintPtr6;
@@ -116,16 +118,16 @@ void Flow_RunHandler(Flow * flow2)
           uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
         } while (uintPtr6 != (uint32_t *)0x0);
       }
-      if (*(int32_t *)(globalData_00567c8c + 0x38) < 2) {
+      if (globalFlow->renders < 2) {
         Flow_PauseEnd();
       }
-      *(int32_t *)(globalData_00567c8c + 0x38) = *(int32_t *)(globalData_00567c8c + 0x38) + 1;
-      *(uint8_t *)(globalData_00567c8c + 0x44) = 1;
-      *(uint32_t *)(globalData_00567c8c + 0x40) = 0;
+      globalFlow->renders = globalFlow->renders + 1;
+      globalFlow->needRender = 1;
+      globalFlow->ticksSinceRender = 0;
     }
   }
   else {
-    uintPtr6 = *(uint32_t **)(flow + 8);
+    uintPtr6 = (uint32_t *)igi_ptr((uintptr_t)flow->task.head);
     if ((*uintPtr6 != 0) && (uintPtr6 != (uint32_t *)0x0)) {
       do {
         ptrVal2 = (int32_t *)*uintPtr6;
@@ -144,7 +146,7 @@ void Flow_RunHandler(Flow * flow2)
         globalData_00afa7e0 = globalData_00afa7e0 + -1;
       } while (uintPtr6 != (uint32_t *)0x0);
     }
-    uintPtr6 = *(uint32_t **)(*(int32_t *)(globalData_00567c8c + 0x48) + 8);
+    uintPtr6 = (uint32_t *)igi_ptr(((GuestTask *)igi_ptr((uintptr_t)globalFlow->root))->head);
     if (*uintPtr6 != 0) {
       while (uintPtr6 != (uint32_t *)0x0) {
         ptrVal2 = (int32_t *)*uintPtr6;
@@ -164,9 +166,9 @@ void Flow_RunHandler(Flow * flow2)
         uintPtr6 = *(uint32_t **)(&globalData_00afa6dc + drawEvent);
       }
     }
-    *(int32_t *)(globalData_00567c8c + 0x34) = *(int32_t *)(globalData_00567c8c + 0x34) + 1;
+    globalFlow->frames = globalFlow->frames + 1;
     playing = Movie_IsPlaying();
-    if (((playing == '\0') && (uintPtr6 = *(uint32_t **)(flow + 8), *uintPtr6 != 0)) &&
+    if (((playing == '\0') && (uintPtr6 = (uint32_t *)igi_ptr((uintptr_t)flow->task.head), *uintPtr6 != 0)) &&
        (uintPtr6 != (uint32_t *)0x0)) {
       do {
         ptrVal2 = (int32_t *)*uintPtr6;
@@ -186,14 +188,14 @@ void Flow_RunHandler(Flow * flow2)
         uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
       } while (uintPtr6 != (uint32_t *)0x0);
     }
-    *(int32_t *)(globalData_00567c8c + 0x38) = *(int32_t *)(globalData_00567c8c + 0x38) + 1;
+    globalFlow->renders = globalFlow->renders + 1;
     DebugText_Clear();
     DebugText_SetCursor((int)(0), (int)(0));
   }
-  drawEvent = *(int32_t *)(globalData_00567c8c + 0x2c);
+  drawEvent = globalFlow->request;
   if (drawEvent == 0) goto switchTable_00402651_default;
-  *(int32_t *)(globalData_00567c8c + 0x28) = drawEvent;
-  *(uint32_t *)(globalData_00567c8c + 0x2c) = 0;
+  globalFlow->event = drawEvent;
+  globalFlow->request = 0;
   switch(drawEvent) {
   case 1:
     Game_Quit();
@@ -203,18 +205,18 @@ void Flow_RunHandler(Flow * flow2)
     get = 0;
     goto label_004026d6;
   case 4:
-    Game_New(flow);
+    Game_New((uint32_t)igi_guest_addr((const void *)flow2));
     FramesSet((int)(0x1e));
     break;
   case 5:
     LevelRestart();
     FramesSet((int)(0x1e));
-    *(uint32_t *)(globalData_00567c8c + 0x28) = 4;
+    globalFlow->event = 4;
     break;
   case 6:
     get = Game_Get();
     Task_Delete((Task *)(uintptr_t)(get));
-    *(uint32_t *)(globalData_00567c8c + 0x28) = 3;
+    globalFlow->event = 3;
   case 3:
     get = Flow_GetScreen();
     MenuManager_New(get);
@@ -231,12 +233,12 @@ label_004026d6:
     IntroScreen_New(get);
   }
 switchTable_00402651_default:
-  globalData_00c28c5c = *(uint32_t *)(globalData_00567c8c + 0x34);
-  *(int32_t *)(globalData_00567c8c + 0x30) = *(int32_t *)(globalData_00567c8c + 0x30) + *(int32_t *)(globalData_00567c8c + 0x4c);
+  globalData_00c28c5c = (int32_t)globalFlow->frames;
+  globalFlow->startTime = globalFlow->startTime + globalFlow->timeAdjust;
   drawEvent = Game_CheatKeyPressed((int)(0x43));
   if (drawEvent != 0) {
-    drawEvent = Profile_GetActive();
-    *(uint32_t *)(drawEvent + 0x560) = 0xe;
+    GuestActiveProfile *profile = (GuestActiveProfile *)igi_ptr((uintptr_t)(uint32_t)drawEvent);
+    profile->activeMission = 0xe;
   }
   return;
 

@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void StatusMessage_Delete(StatusMessage * statusMessage)
 {
   rt_native_method_enter(0x004856D0u, "StatusMessage_Delete", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(statusMessage)));
-  int32_t matrix = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessage)))));
+  uint32_t matrix = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessage)))));
+  GuestStatusMessage *self = (GuestStatusMessage *)igi_ptr((uintptr_t)(statusMessage));
   int32_t deactivateEvent;
 
   /* Reversed Mods - Code below here updated to add mods to original game:
@@ -28,18 +30,19 @@ void StatusMessage_Delete(StatusMessage * statusMessage)
    * before the task is freed. Only flagged entries are inspected; unused
    * slots hold arbitrary data. */
   if (igi_status_message_cleanup()) {
-    uint32_t status_screen = (uint32_t)igi_guest_addr((const void *)StatusScreen_Get());
-    if (status_screen != 0) {
-      uint32_t message_screen = *((uint32_t *)igi_ptr((uintptr_t)(status_screen + 0x4e4)));
+    uint32_t status_screen_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(StatusScreen_Get()))));
+    if (status_screen_address != 0) {
+      GuestStatusScreen *status_screen = (GuestStatusScreen *)igi_ptr((uintptr_t)status_screen_address);
+      uint32_t message_screen = status_screen->messages;
       if (message_screen != 0) {
+        GuestStatusMessageScreen *screen = (GuestStatusMessageScreen *)igi_ptr((uintptr_t)message_screen);
         int32_t slot_index = 0;
         while (slot_index < 0x18) {
-          uint32_t entry_flag = (uint32_t)*((uint8_t *)igi_ptr((uintptr_t)(message_screen + 0x40 + slot_index * 0x102c)));
-          if (entry_flag != 0) {
-            uint32_t task_ref = *((uint32_t *)igi_ptr((uintptr_t)(message_screen + 0x20 + slot_index * 0x102c)));
+          if (screen->lines[slot_index].used != 0) {
+            uint32_t task_ref = screen->lines[slot_index].msg;
             if (task_ref != 0 &&
-                *((uint32_t *)igi_ptr((uintptr_t)(task_ref))) == (uint32_t)matrix) {
-              StatusMessageScreen_RemoveLine((StatusMessageScreen *)(uintptr_t)message_screen, slot_index);
+                *(uint32_t *)igi_ptr((uintptr_t)task_ref) == matrix) {
+              StatusMessageScreen_RemoveLine(((StatusMessageScreen *)igi_ptr((uintptr_t)(screen))), slot_index);
               break;
             }
           }
@@ -49,17 +52,19 @@ void StatusMessage_Delete(StatusMessage * statusMessage)
     }
   }
 
-  deactivateEvent = Task_GetId(((Task *)igi_ptr((uintptr_t)((matrix)))));
+  deactivateEvent = Task_GetId(((Task *)igi_ptr((uintptr_t)(self))));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if (igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)*((uint16_t *)igi_ptr((uintptr_t)((matrix + 0x1c))))) * 4u)) != 0u) {
-      { GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)*((uint16_t *)igi_ptr((uintptr_t)((matrix + 0x1c))))) * 4u)); uint32_t arguments[1] = { matrix }; (void)igi_call_guest(handler, 1u, arguments); }
+    if (igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)self->task.type) * 4u)) != 0u) {
+      GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)self->task.type) * 4u));
+      uint32_t arguments[1] = { matrix };
+      (void)igi_call_guest(handler, 1u, arguments);
     }
   }
-  VarString_Free(((VarString *)igi_ptr((uintptr_t)((matrix + 0x60)))));
-  if (*((int32_t *)igi_ptr((uintptr_t)((matrix + 0xb0)))) != 0) {
-    Mem_Free(((void *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((matrix + 0xb0)))))))));
-    *((uint32_t *)igi_ptr((uintptr_t)((matrix + 0xb0)))) = 0;
+  VarString_Free(((VarString *)igi_ptr((uintptr_t)(self->condition))));
+  if (self->text != 0) {
+    Mem_Free(((void *)igi_ptr((uintptr_t)self->text)));
+    self->text = 0;
   }
   return;
 

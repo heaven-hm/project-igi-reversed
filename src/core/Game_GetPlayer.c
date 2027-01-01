@@ -14,11 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 uint32_t Game_GetPlayer(int32_t player_index)
 {
   rt_native_method_enter(0x00416A70u, "Game_GetPlayer", 1u, (uint64_t)(uint32_t)(player_index));
-  uint32_t * player_slot;
   uint32_t player_handle;
   static int toolkit_ammo_applied = 0;
 
@@ -38,37 +38,40 @@ uint32_t Game_GetPlayer(int32_t player_index)
   }
 
   /* The player table lives at globalData_0057babc + 0xc0, four bytes per slot; a null slot reads as 0. */
-  player_slot = (uint32_t *)igi_ptr((uintptr_t)(*((uint32_t *)igi_ptr((uintptr_t)((globalData_0057babc + 0xc0 + player_index * 4))))));
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)globalData_0057babc);
+  uint32_t player_slot = game->players[player_index];
   player_handle = 0;
-  if (player_slot != (uint32_t *)0x0) {
-    player_handle = *player_slot;
+  if (player_slot != 0u) {
+    player_handle = *(uint32_t *)igi_ptr((uintptr_t)player_slot);
   }
   /* Reversed Mods: Magz. The player handle is where the weapon slots live
    * (+0x4c4); keep the loaded magazine at the weapon type capacity (+0x648). */
   if (player_handle != 0 && igi_magz_mode()) {
-    uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(player_handle + 0x4c4)));
+    GuestHumanPlayer *player = (GuestHumanPlayer *)igi_ptr((uintptr_t)player_handle);
+    uint32_t weapon = player->human.weapons[0];
     if (weapon != 0) {
-      int32_t type = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x128)));
+      GuestGun *gun = (GuestGun *)igi_ptr((uintptr_t)weapon);
+      uint32_t type = gun->wt;
       if (type != 0) {
-        int32_t capacity = *((int32_t *)igi_ptr((uintptr_t)(type + 0x648)));
-        int32_t magazine = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144)));
-        if ((capacity > 0) && (magazine < capacity))
-          *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144))) = capacity;
+        GuestWeaponType *weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)type);
+        int32_t capacity = weapon_type->clipSize;
+        if ((capacity > 0) && (gun->rounds < capacity))
+          gun->rounds = capacity;
       }
     }
   }
   if (player_handle != 0) {
-    uint32_t weapon = *((uint32_t *)igi_ptr((uintptr_t)(player_handle + 0x4c4)));
+    GuestHumanPlayer *player = (GuestHumanPlayer *)igi_ptr((uintptr_t)player_handle);
+    uint32_t weapon = player->human.weapons[0];
     if (weapon != 0) {
-      int32_t loaded = *((int32_t *)igi_ptr((uintptr_t)(weapon + 0x144)));
+      GuestGun *gun = (GuestGun *)igi_ptr((uintptr_t)weapon);
+      int32_t loaded = gun->rounds;
       int32_t reserve = 0;
-      uint32_t ammo_type = *((uint32_t *)igi_ptr((uintptr_t)(weapon + 300)));
-      uint32_t ammo_list = (uint32_t)(player_handle + 0x340);
-      uint32_t ammo_count = *((uint32_t *)igi_ptr((uintptr_t)ammo_list));
-      for (uint32_t index = 0; index < ammo_count; index++) {
-        uint32_t entry = ammo_list + 4u + index * 12u;
-        if (*((uint32_t *)igi_ptr((uintptr_t)entry)) == ammo_type) {
-          reserve = *((int32_t *)igi_ptr((uintptr_t)(entry + 4u)));
+      uint32_t ammo_type = gun->ammoType;
+      for (int32_t index = 0; index < player->human.ammoList.count; index++) {
+        GuestAmmoEntry *entry = &player->human.ammoList.entries[index];
+        if ((uint32_t)entry->id == ammo_type) {
+          reserve = entry->count;
           break;
         }
       }

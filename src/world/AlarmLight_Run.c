@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void AlarmLight_Run(AlarmLight * alarmLight)
 {
   int32_t alphaAngle = (int32_t)igi_guest_addr((const void *)(alarmLight));
+  GuestAlarmLight *self = (GuestAlarmLight *)igi_ptr((uintptr_t)(alarmLight));
   char charValue1;
   int32_t * ptrVal2;
   char expr;
@@ -29,51 +31,51 @@ void AlarmLight_Run(AlarmLight * alarmLight)
   uint8_t stackUint_8;
   char alarm_was_on;
 
-  charValue1 = *(char *)(alphaAngle + 0x1a0);
+  charValue1 = self->isOn;
   alarm_was_on = charValue1;
   /* Reversed Mods: Alarm toggle.  While the alarm system is off the light
    * never starts its siren and falls back to the off model. */
   if (igi_alarm_mode() == 0)
     charValue1 = 0;
-  if ((charValue1 == '\0') || (*(char *)(alphaAngle + 0x1a1) != '\0')) {
-    if (*(int32_t *)(alphaAngle + 500) != 0) {
-      Task_Delete((Task *)(uintptr_t)(*(int32_t *)(alphaAngle + 500)));
-      *(uint32_t *)(alphaAngle + 500) = 0;
+  if ((charValue1 == '\0') || (self->isDestroyed != '\0')) {
+    if (self->sound != 0) {
+      Task_Delete((Task *)igi_ptr((uintptr_t)self->sound));
+      self->sound = 0;
     }
   }
-  else if (*(int32_t *)(alphaAngle + 500) == 0) {
+  else if (self->sound == 0) {
     find = Sound_Play(alphaAngle,alphaAngle + 0x160);
-    *(uint32_t *)(alphaAngle + 500) = find;
+    self->sound = find;
   }
-  if (*(char *)(alphaAngle + 0x1a1) != '\0') {
+  if (self->isDestroyed != '\0') {
     return;
   }
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(alphaAngle + 0x1a4));
+  expr = VarString_HasExpr((VarString *)&self->condition);
   if (expr != '\0') {
-    floatValue7 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(alphaAngle + 0x1a4), (Task *)(uintptr_t)(alphaAngle));
+    floatValue7 = (long double)VarString_EvalReal((VarString *)&self->condition, (Task *)igi_ptr((uintptr_t)(alphaAngle)));
     stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue7);
-    *(uint8_t *)(alphaAngle + 0x1a0) = stackUint_8;
+    self->isOn = stackUint_8;
   }
   if (igi_alarm_mode() == 0) {
-    *(uint8_t *)(alphaAngle + 0x1a0) = 0;
+    self->isOn = 0;
     if (alarm_was_on != '\0') {
-      find = VirModel_Find((const char *)(uintptr_t)(alphaAngle + 0x130));
-      RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(alphaAngle), (void **)(uintptr_t)(find));
+      find = (uint32_t)VirModel_Find((const char *)igi_ptr((uintptr_t)(alphaAngle + 0x130)));
+      RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(alphaAngle), (void **)igi_ptr((uintptr_t)(find)));
     }
     goto label_0043a337;
   }
   if (charValue1 == '\0') {
-    if (*(char *)(alphaAngle + 0x1a0) == '\0') goto label_0043a337;
+    if (self->isOn == '\0') goto label_0043a337;
     intValue8 = alphaAngle + 0x140;
   }
   else {
-    if (*(char *)(alphaAngle + 0x1a0) != '\0') goto label_0043a337;
+    if (self->isOn != '\0') goto label_0043a337;
     intValue8 = alphaAngle + 0x130;
   }
-  find = VirModel_Find((const char *)(uintptr_t)(intValue8));
-  RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(alphaAngle), (void **)(uintptr_t)(find));
+  find = (uint32_t)VirModel_Find((const char *)igi_ptr((uintptr_t)(intValue8)));
+  RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(alphaAngle), (void **)igi_ptr((uintptr_t)(find)));
 label_0043a337:
-  uintPtr6 = *(uint32_t **)(alphaAngle + 8);
+  uintPtr6 = (uint32_t *)igi_ptr((uintptr_t)self->object.task.head);
   if ((*uintPtr6 != 0) && (uintPtr6 != (uint32_t *)0x0)) {
     do {
       ptrVal2 = (int32_t *)*uintPtr6;
@@ -92,9 +94,9 @@ label_0043a337:
       globalData_00afa7e0 = globalData_00afa7e0 + -1;
     } while (uintPtr6 != (uint32_t *)0x0);
   }
-  intValue8 = *(int32_t *)(alphaAngle + 0xe8);
+  intValue8 = (int32_t)self->object.attached;
   if (intValue8 != 0) {
-    (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)*(uint16_t *)(intValue8 + 0x1c) * 4))(intValue8);
+    (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)((GuestTask *)igi_ptr((uintptr_t)intValue8))->type * 4))(intValue8);
   }
   return;
 
