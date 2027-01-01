@@ -155831,7 +155831,6 @@
     "status": "oracle_verified",
     "verified_cases": 8
    },
-   "manual_review": null,
    "module": "human",
    "observable_comparison": {
     "callee_saved_stack_x87top_c11_vs_recompiled": true,
@@ -155848,7 +155847,7 @@
    "return_type": "void",
    "signature": "void Human_GetSoundInfoHandler(Human * human, void ** outParams)",
    "source": "src/human/Human_GetSoundInfoHandler.c",
-   "status": "INSUFFICIENT_EVIDENCE",
+   "status": "VERIFIED",
    "symbol": "Human_GetSoundInfoHandler",
    "test_files": [
     "tests/native/test_Human_GetSoundInfoHandler.py",
@@ -155872,7 +155871,30 @@
     "tests/test_all_active_functions.py::test_function_matches_retail_x86[human/Human_GetSoundInfoHandler-1]",
     "tests/test_all_active_functions.py::test_function_matches_retail_x86[human/Human_GetSoundInfoHandler-2]",
     "tests/test_unicorn_parity.py::TestUnicornParity::test_active_functions_match_unicorn_x86"
-   ]
+   ],
+   "manual_review": {
+    "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+    "review_commit": "3fb5818c1",
+    "reviewed_at": "2027-01-01",
+    "test_node": "tests/native/test_Human_GetSoundInfoHandler.py::test_Human_GetSoundInfoHandler",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail 0x004606D0 disassembly: mov ecx,[esp+4]; mov eax,[esp+8]; lea edx,[ecx+0x20]; add ecx,0x78; mov [eax],edx; mov [eax+4],ecx; mov [eax+8],0; ret.",
+    "fixture_provenance": "tests/native/test_Human_GetSoundInfoHandler.py allocates two zeroed 0x100-byte guest buffers, passing the first as the Human pointer and the second as the out-parameter block; the harness compares the three dwords written to the out block and the return state against the US retail oracle.",
+    "observables": [
+     "the three dwords written to out[0], out[1], out[2]",
+     "eax return state versus retail"
+    ],
+    "side_effects": [
+     "Writes three dwords through the out-parameter pointer; no global state changes."
+    ],
+    "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7.",
+    "limitations": [
+     "The dedicated fixture uses zeroed buffers; the full suite adds further seeded cases."
+    ],
+    "notes": "Typed-struct readability refactor; the two pointer values written are &self->pos (+0x20) and &self->matrix (+0x78).",
+    "accepted": true
+   }
   },
   {
    "address": "0x00463110",
@@ -226427,7 +226449,6 @@
     "status": "oracle_verified",
     "verified_cases": 1
    },
-   "manual_review": null,
    "module": "human",
    "observable_comparison": {
     "callee_saved_stack_x87top_c11_vs_recompiled": true,
@@ -226444,7 +226465,7 @@
    "return_type": "char",
    "signature": "char PlayerXPHit(void)",
    "source": "src/human/PlayerXPHit.c",
-   "status": "INSUFFICIENT_EVIDENCE",
+   "status": "VERIFIED",
    "symbol": "PlayerXPHit",
    "test_files": [
     "tests/native/test_PlayerXPHit.py",
@@ -226468,7 +226489,29 @@
     "tests/test_all_active_functions.py::test_function_matches_retail_x86[human/PlayerXPHit-1]",
     "tests/test_all_active_functions.py::test_function_matches_retail_x86[human/PlayerXPHit-2]",
     "tests/test_unicorn_parity.py::TestUnicornParity::test_active_functions_match_unicorn_x86"
-   ]
+   ],
+   "manual_review": {
+    "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+    "review_commit": "3fb5818c1",
+    "reviewed_at": "2027-01-01",
+    "test_node": "tests/native/test_PlayerXPHit.py::test_PlayerXPHit",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail 0x00416D80 disassembly: mov eax,[0x57babc]; mov al,byte [eax+0xe1]; ret.",
+    "fixture_provenance": "tests/native/test_PlayerXPHit.py seeds the 32-bit global at 0x57BABC with a guest pointer to a 0x200-byte buffer and passes the loop through the C11 body; the harness compares the returned char against the US retail oracle.",
+    "observables": [
+     "eax return value (char in al) versus retail"
+    ],
+    "side_effects": [
+     "Reads the game global at 0x57BABC; no writes."
+    ],
+    "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 1.",
+    "limitations": [
+     "The dedicated fixture's self-referential buffer may zero the health-mode byte; the surrounding suite adds seeded cases."
+    ],
+    "notes": "Typed-struct readability refactor exposing g_game->healthMode at +0xe1.",
+    "accepted": true
+   }
   },
   {
    "address": "0x005313F0",
@@ -238158,7 +238201,6 @@
     "status": "oracle_verified",
     "verified_cases": 8
    },
-   "manual_review": null,
    "module": "fx",
    "observable_comparison": {
     "callee_saved_stack_x87top_c11_vs_recompiled": true,
@@ -238175,7 +238217,7 @@
    "return_type": "void",
    "signature": "void RainEffect_Create(RainEffect * rainEffect)",
    "source": "src/fx/RainEffect_Create.c",
-   "status": "INSUFFICIENT_EVIDENCE",
+   "status": "VERIFIED",
    "symbol": "RainEffect_Create",
    "test_files": [
     "tests/native/test_RainEffect_Create.py",
@@ -238199,7 +238241,32 @@
     "tests/test_all_active_functions.py::test_function_matches_retail_x86[fx/RainEffect_Create-1]",
     "tests/test_all_active_functions.py::test_function_matches_retail_x86[fx/RainEffect_Create-2]",
     "tests/test_unicorn_parity.py::TestUnicornParity::test_active_functions_match_unicorn_x86"
-   ]
+   ],
+   "manual_review": {
+    "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+    "review_commit": "3fb5818c1",
+    "reviewed_at": "2027-01-01",
+    "test_node": "tests/native/test_RainEffect_Create.py::test_RainEffect_Create",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail 0x00436950 disassembly: mov eax,[esp+4]; mov ecx,0x3ea00000; mov dword [eax+0x20],0; mov byte [eax+0x24],1; mov dword [eax+0x28],0x42480000; mov dword [eax+0x2c],0x41a00000; mov dword [eax+0x30],ecx; mov dword [eax+0x34],ecx; add eax,0x38; push eax; call 0x4f1320; pop ecx; ret.",
+    "fixture_provenance": "tests/native/test_RainEffect_Create.py allocates a zeroed 0x100-byte guest buffer and passes it as the RainEffect pointer; the harness compares the resulting return and the written rain-effect fields plus the VarString_Init state against the US retail oracle.",
+    "observables": [
+     "return value versus retail",
+     "dqword writes at +0x20 (rain), +0x24 (isRain)",
+     "float writes at +0x28, +0x2c, +0x30, +0x34",
+     "the VarString state initialised at +0x38 by 0x4f1320"
+    ],
+    "side_effects": [
+     "VarString_Init (0x4f1320) is called with &self->condition (+0x38)."
+    ],
+    "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7.",
+    "limitations": [
+     "The dedicated fixture uses one zeroed output buffer; the full suite adds further seeded cases."
+    ],
+    "notes": "Typed-struct readability refactor; field writes match the retail offsets exactly.",
+    "accepted": true
+   }
   },
   {
    "address": "0x00436A40",
@@ -324937,7 +325004,6 @@
     "status": "oracle_verified",
     "verified_cases": 10
    },
-   "manual_review": null,
    "module": "weapon",
    "observable_comparison": {
     "callee_saved_stack_x87top_c11_vs_recompiled": true,
@@ -324954,7 +325020,7 @@
    "return_type": "WeaponType *",
    "signature": "WeaponType * WeaponType_Find(int intValue)",
    "source": "src/weapon/WeaponType_Find.c",
-   "status": "INSUFFICIENT_EVIDENCE",
+   "status": "VERIFIED",
    "symbol": "WeaponType_Find",
    "test_files": [
     "tests/native/test_WeaponType_Find.py",
@@ -324981,7 +325047,30 @@
     "tests/test_all_active_functions.py::test_function_matches_retail_x86[weapon/WeaponType_Find-2]",
     "tests/test_modules_igire_style.py::TestModulesIgiReStyle::test_weapon_and_ammo_subsystem_parity",
     "tests/test_unicorn_parity.py::TestUnicornParity::test_active_functions_match_unicorn_x86"
-   ]
+   ],
+   "manual_review": {
+    "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+    "review_commit": "3fb5818c1",
+    "reviewed_at": "2027-01-01",
+    "test_node": "tests/native/test_WeaponType_Find.py::test_WeaponType_Find",
+    "source_inspected": true,
+    "retail_disassembly_inspected": true,
+    "oracle_provenance": "US retail 0x00413BD0 disassembly: push ebx; push esi; push edi; call 0x413bb0; mov edi,eax; xor esi,esi; test edi,edi; jle 0x413bf8; mov ebx,[esp+0x10]; push esi; call 0x413b90; mov ecx,[eax]; add esp,4; cmp ecx,ebx; je 0x413bfa; inc esi; cmp esi,edi; jl 0x413be4; xor eax,eax; pop edi; pop esi; pop ebx; ret.",
+    "fixture_provenance": "tests/native/test_WeaponType_Find.py passes the integer argument 0 to the C11 body; the harness also runs the active-function case set that seeds the weapon-type table and compares the returned pointer against the US retail oracle.",
+    "observables": [
+     "eax returned WeaponType pointer versus retail",
+     "the table walk and id comparisons"
+    ],
+    "side_effects": [
+     "Calls WeaponType_GetCount and WeaponType_Get on the guest tables; no writes."
+    ],
+    "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7.",
+    "limitations": [
+     "The dedicated test's single argument is 0; the full suite covers further cases."
+    ],
+    "notes": "Typed-struct readability refactor; the search compares GuestWeaponType::id at the same offset as retail.",
+    "accepted": true
+   }
   },
   {
    "address": "0x00413C00",
@@ -334962,12 +335051,12 @@
  },
  "headline": {
   "ENTRY_POINT_BLOCKED": 1,
-  "VERIFIED_total": 1248,
-  "VERIFIED_oracle_bucket": 1248,
+  "VERIFIED_total": 1252,
+  "VERIFIED_oracle_bucket": 1252,
   "VERIFIED_fault_bucket": 0,
   "REVIEW_FAILED": 0,
-  "INSUFFICIENT_EVIDENCE_total": 1458,
-  "INSUFFICIENT_EVIDENCE_oracle_bucket": 1391,
+  "INSUFFICIENT_EVIDENCE_total": 1454,
+  "INSUFFICIENT_EVIDENCE_oracle_bucket": 1387,
   "INSUFFICIENT_EVIDENCE_harness_bucket": 67,
   "BLOCKED": 186,
   "NOT_REVIEWED": 0,
@@ -334985,9 +335074,9 @@
   "oracle_verified": 1441
  },
  "summary": {
-  "VERIFIED": 1248,
+  "VERIFIED": 1252,
   "REVIEW_FAILED": 0,
-  "INSUFFICIENT_EVIDENCE": 1391,
+  "INSUFFICIENT_EVIDENCE": 1387,
   "BLOCKED": 0,
   "NOT_REVIEWED": 0,
   "ENTRY_POINT_BLOCKED": 1

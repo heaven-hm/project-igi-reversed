@@ -4107,3 +4107,163 @@ Members (1):
   remains rejected, so no claim about its retail behaviour is made.
 
 - **Stage:** stack-frame-pseudo-locals
+
+## Flow_RunHandler — 0x00402260 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/core/Flow_RunHandler.c`.
+- **Why:** the source bridge rejects this function at the `crt-or-reserved` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Flow_RunHandler'])"`
+- **Phase:** BLOCKED at `crt-or-reserved`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** crt-or-reserved
+
+## HumanPlayer_WeaponPlaceRun — 0x0040F950 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/human/HumanPlayer_WeaponPlaceRun.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'HumanPlayer_WeaponPlaceRun'])"`
+- **Phase:** BLOCKED at `stack-frame-pseudo-locals`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** stack-frame-pseudo-locals
+
+## HumanPlayer_WeaponReleaseRun — 0x0040F640 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/human/HumanPlayer_WeaponReleaseRun.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'HumanPlayer_WeaponReleaseRun'])"`
+- **Phase:** BLOCKED at `stack-frame-pseudo-locals`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** stack-frame-pseudo-locals
+
+## FramesSet — 0x00402820 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/misc/FramesSet.c`.
+- **Why:** the source bridge rejects this function at the `crt-or-reserved` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'FramesSet'])"`
+- **Phase:** BLOCKED at `crt-or-reserved`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** crt-or-reserved
+
+## SCameraLens_Run — 0x00441770 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/scameralens/SCameraLens_Run.c`.
+- **Why:** the source bridge rejects this function at the `crt-or-reserved` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'SCameraLens_Run'])"`
+- **Phase:** BLOCKED at `crt-or-reserved`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** crt-or-reserved
+
+## Gun_FireHandler — 0x00478BA0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/weapon/Gun_FireHandler.c`.
+- **Why:** the source bridge rejects this function at the `stack-frame-pseudo-locals` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Gun_FireHandler'])"`
+- **Phase:** BLOCKED at `stack-frame-pseudo-locals`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** stack-frame-pseudo-locals
+
+## Gun_ParamChangedHandler — 0x004789C0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/weapon/Gun_ParamChangedHandler.c`.
+- **Why:** the source bridge rejects this function at the `activation-hold` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Gun_ParamChangedHandler'])"`
+- **Phase:** BLOCKED at `activation-hold`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** activation-hold
+
+## Gun_Reload — 0x004798C0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/weapon/Gun_Reload.c`.
+- **Why:** the source bridge rejects this function at the `weak-verification` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'Gun_Reload'])"`
+- **Phase:** BLOCKED at `weak-verification`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** weak-verification
+
+## AlarmControl_Run — 0x004408A0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/AlarmControl_Run.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'AlarmControl_Run'])"`
+- **Phase:** BLOCKED at `uses-x87`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** uses-x87
+
+## AlarmLight_Run — 0x0043A270 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison of it exists.
+- **Source:** `src/world/AlarmLight_Run.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime's differential engine can only reach bridged
+  functions. The typed-struct readability rewrite in this change keeps the recovered
+  addresses and field offsets but is not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in
+  json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] ==
+  'AlarmLight_Run'])"`
+- **Phase:** BLOCKED at `uses-x87`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** uses-x87

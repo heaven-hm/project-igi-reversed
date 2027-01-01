@@ -617,3 +617,13 @@ RenderMode_Push	0x004B0FD0	missing	no recording session has run for this native
 Script_DeleteSymbol	0x004BAB30	missing	the fixture allocates the symbol-table nodes through Mem_Alloc (0x004B0C60), so the comparison runs through Emu.diff against the recompiled retail guest; the Unicorn oracle's HeapAlloc stub returns a different guest address for the same block and only that pointer differs
 SymbolTable_Remove	0x004C0460	missing	the fixture seeds the symbol table with Mem_Alloc nodes and compares through Emu.diff against the recompiled retail guest; a Harness.check vector would need the oracle to share the same allocator
 ComputerMap_Create	0x00469740	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only to pass the recovered Viewport call arguments
+Flow_RunHandler	0x00402260	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+HumanPlayer_WeaponPlaceRun	0x0040F950	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+HumanPlayer_WeaponReleaseRun	0x0040F640	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+FramesSet	0x00402820	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+SCameraLens_Run	0x00441770	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Gun_FireHandler	0x00478BA0	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Gun_ParamChangedHandler	0x004789C0	missing	inactive native (bridge rejects it at activation-hold), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Gun_Reload	0x004798C0	missing	inactive native (bridge rejects it at weak-verification), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmControl_Run	0x004408A0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmLight_Run	0x0043A270	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
