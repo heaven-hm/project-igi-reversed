@@ -279,6 +279,61 @@ void toolkit_cheat_note_camera_active(uint32_t camera, uint32_t previous_active,
                    (unsigned)camera, (unsigned)previous_active, (unsigned)new_active);
 }
 
+/* The alarm toggle stops the level's own alarm expression from firing.  The
+ * guest AlarmControl_Run evaluates the Trigger Expression (control+0x2AC) and
+ * the Alarm Expression (control+0x2FC) through VarString_HasExpr every frame;
+ * hiding those two VarStrings keeps them from writing isTrigger/isAlarm, so
+ * the stored alarm stays clear alongside the IsAlarm/IsLastAlarm gates.
+ * Driving AlarmControl_Deactivate instead is wrong here: it removes the
+ * script symbol AlarmControl_<id>.isAlarm and a mission script that reads it
+ * aborts with "Unknown identifier". */
+#define TOOLKIT_ALARM_CONTROL_MAX 16
+static uint32_t toolkit_alarm_controls[TOOLKIT_ALARM_CONTROL_MAX];
+static int toolkit_alarm_control_count;
+
+void toolkit_cheat_note_alarm_control(uint32_t control)
+{
+    if (control == 0u)
+        return;
+    for (int index = 0; index < toolkit_alarm_control_count; index++)
+        if (toolkit_alarm_controls[index] == control)
+            return;
+    if (toolkit_alarm_control_count >= TOOLKIT_ALARM_CONTROL_MAX)
+        return;
+    toolkit_alarm_controls[toolkit_alarm_control_count++] = control;
+}
+
+int toolkit_cheat_alarm_expr_hidden(uint32_t varstring)
+{
+    if (toolkit_alarm_enabled || varstring == 0u)
+        return 0;
+    for (int index = 0; index < toolkit_alarm_control_count; index++) {
+        uint32_t control = toolkit_alarm_controls[index];
+        if (control != 0u &&
+            (varstring == control + 0x2ACu || varstring == control + 0x2FCu)) {
+            static uint32_t reported[TOOLKIT_ALARM_CONTROL_MAX * 2];
+            static int reported_count;
+            int seen = 0;
+            for (int slot = 0; slot < reported_count; slot++)
+                if (reported[slot] == varstring)
+                    seen = 1;
+            if (!seen && reported_count < TOOLKIT_ALARM_CONTROL_MAX * 2) {
+                reported[reported_count++] = varstring;
+                rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                               "toolkit-cheat: alarm control %08X expression %08X hidden",
+                               (unsigned)control, (unsigned)varstring);
+            }
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void toolkit_alarm_level_reset(void)
+{
+    toolkit_alarm_control_count = 0;
+}
+
 int toolkit_cheat_slow(int percent)
 {
     if (percent > 100)

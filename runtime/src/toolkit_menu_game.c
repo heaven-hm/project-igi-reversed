@@ -3130,6 +3130,7 @@ void toolkit_release_level_tasks(void)
         return;
     toolkit_overlay_reset();
     toolkit_weather_level_reset();
+    toolkit_alarm_level_reset();
 }
 
 void toolkit_shutdown(void)
