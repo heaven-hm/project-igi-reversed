@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierRPG_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   uint32_t * hit = (uint32_t *)igi_ptr((uintptr_t)(soldierHit));
   float * floatPtr1;
   float floatValue2;
@@ -33,11 +35,11 @@ void SoldierRPG_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
   uint32_t stackUint_4;
 
   charValue3 = '\0';
-  hitZone = *(int32_t *)(human + 0x800);
+  hitZone = humanView->human.ai;
   floatPtr1 = (float *)(human + 0x254);
   if ((hitZone == 0) || (charValue3 = *(char *)(hitZone + 0x3abd), *(char *)(hitZone + 0x3abc) == '\0')) {
     hitZone = Human_GetHitZone((Human *)(uintptr_t)(human), (HumanHit *)(uintptr_t)(hit));
-    *(int32_t *)(uintptr_t)(int64_t)((human + 0x2e8)) = hitZone;
+    humanView->human.damage.hitZone = hitZone;
     HumanDamage_GetZone(floatPtr1,hitZone);
     if (((hitZone == 0xf) || (hitZone == 0x10)) && (charValue3 != '\0')) {
       floatValue2 = (float)hit[1];
@@ -48,7 +50,7 @@ void SoldierRPG_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
     *(float *)(human + 0x260 + hitZone * 8) = floatValue2 + *(float *)(human + 0x260 + hitZone * 8);
     *floatPtr1 = floatValue2 + *floatPtr1;
     Human_Bleed(human,hit + 2,*hit);
-    if (*(float *)(human + 600) <= *floatPtr1) {
+    if (humanView->human.damage.max <= *floatPtr1) {
       *(double *)(human + 0xd10) = (double)(float)hit[2];
       *(double *)(human + 0xd18) = (double)(float)hit[3];
       *(double *)(human + 0xd20) = (double)(float)hit[4];
@@ -59,7 +61,7 @@ void SoldierRPG_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
         *(uint32_t *)(human + 0xd08) = 2;
       }
       uintValue5 = *(uint32_t *)(human + 0x2f4) | 0x20000;
-      *(uint8_t *)(human + 0xcf5) = 1;
+      humanView->human.dead = 1;
     }
     else {
       uintValue5 = *(uint32_t *)(human + 0x2f4) | 0x10000;
@@ -73,7 +75,7 @@ void SoldierRPG_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
   stackUint_18 = 1;
   stackUint_14 = 0;
   stackUint_4 = stackUint_8;
-  HumanAI_Send((Task *)(uintptr_t)(*(uint32_t *)(human + 0x800)), (AIMessage *)(uintptr_t)(&stackUint_1c));
+  HumanAI_Send((Task *)(uintptr_t)(humanView->human.ai), (AIMessage *)(uintptr_t)(&stackUint_1c));
   return;
 
 }

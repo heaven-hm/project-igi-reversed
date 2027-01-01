@@ -2155,4 +2155,75 @@ _Static_assert(offsetof(GuestHumanPlayer, hitFlash) == 0xDCC, "GuestHumanPlayer.
 _Static_assert(offsetof(GuestHumanPlayer, fenceTimer) == 0xDE0, "GuestHumanPlayer.fenceTimer");
 _Static_assert(offsetof(GuestHumanPlayer, savedWeapon) == 0xDE4, "GuestHumanPlayer.savedWeapon");
 
+
+/* soldier/soldiertypes.h Soldier guest layout (0xD04): the human a soldier
+ * command drives plus its model index and spawn state. The soldier types below
+ * extend it; the layouts follow soldier/soldiertypes.h. */
+
+#pragma pack(push, 4)
+/* soldier/soldiertypes.h Soldier guest layout (0xD04): the human a soldier
+ * command drives plus its model index and spawn state. Packed to 4 bytes like
+ * the retail struct: the double fields below do not pad the tail to 8. */
+typedef struct GuestSoldier {
+    GuestHuman human;               /* 0x000 */
+    int32_t model;                  /* 0xCF8 */
+    int32_t idleAnim;               /* 0xCFC */
+    uint8_t run;                    /* 0xD00 */
+    uint8_t spawned;                /* 0xD01 */
+    uint8_t unkD02[2];              /* 0xD02 */
+} GuestSoldier;
+_Static_assert(sizeof(GuestSoldier) == 0xD04, "GuestSoldier");
+_Static_assert(offsetof(GuestSoldier, human) == 0x000, "GuestSoldier.human");
+_Static_assert(offsetof(GuestSoldier, model) == 0xCF8, "GuestSoldier.model");
+_Static_assert(offsetof(GuestSoldier, idleAnim) == 0xCFC, "GuestSoldier.idleAnim");
+_Static_assert(offsetof(GuestSoldier, run) == 0xD00, "GuestSoldier.run");
+_Static_assert(offsetof(GuestSoldier, spawned) == 0xD01, "GuestSoldier.spawned");
+
+/* HumanSoldier and HumanSoldierPistol, 0xD50 bytes. */
+typedef struct GuestHumanSoldier {
+    GuestSoldier soldier;           /* 0x000 */
+    float hitLimit;                 /* 0xD04 */
+    float hitSum;                   /* 0xD08 */
+    int32_t scriptAnim;             /* 0xD0C */
+    int32_t useTarget;              /* 0xD10 */
+    int32_t hitFrames;              /* 0xD14 */
+    uint8_t thrown;                 /* 0xD18 */
+    uint8_t meleeDone;              /* 0xD19 */
+    uint8_t unkD1A[2];              /* 0xD1A */
+    int32_t deathKind;              /* 0xD1C */
+    double deathDir[3];             /* 0xD20 */
+    double deathVel[3];             /* 0xD38 */
+} GuestHumanSoldier;
+_Static_assert(sizeof(GuestHumanSoldier) == 0xD50, "GuestHumanSoldier");
+_Static_assert(offsetof(GuestHumanSoldier, hitLimit) == 0xD04, "GuestHumanSoldier.hitLimit");
+_Static_assert(offsetof(GuestHumanSoldier, hitSum) == 0xD08, "GuestHumanSoldier.hitSum");
+_Static_assert(offsetof(GuestHumanSoldier, scriptAnim) == 0xD0C, "GuestHumanSoldier.scriptAnim");
+_Static_assert(offsetof(GuestHumanSoldier, useTarget) == 0xD10, "GuestHumanSoldier.useTarget");
+_Static_assert(offsetof(GuestHumanSoldier, hitFrames) == 0xD14, "GuestHumanSoldier.hitFrames");
+_Static_assert(offsetof(GuestHumanSoldier, thrown) == 0xD18, "GuestHumanSoldier.thrown");
+_Static_assert(offsetof(GuestHumanSoldier, deathKind) == 0xD1C, "GuestHumanSoldier.deathKind");
+_Static_assert(offsetof(GuestHumanSoldier, deathDir) == 0xD20, "GuestHumanSoldier.deathDir");
+_Static_assert(offsetof(GuestHumanSoldier, deathVel) == 0xD38, "GuestHumanSoldier.deathVel");
+
+/* HumanSoldierFemale, 0xD50 bytes. */
+typedef struct GuestSoldierFemale {
+    GuestSoldier soldier;           /* 0x000 */
+    float hitLimit;                 /* 0xD04 */
+    float hitSum;                   /* 0xD08 */
+    int32_t scriptAnim;             /* 0xD0C */
+    int32_t useTarget;              /* 0xD10 */
+    uint8_t unkD14[4];              /* 0xD14 */
+    int32_t deathKind;              /* 0xD18 */
+    uint8_t unkD1C[4];              /* 0xD1C */
+    double deathDir[3];             /* 0xD20 */
+    double deathVel[3];             /* 0xD38 */
+} GuestSoldierFemale;
+_Static_assert(sizeof(GuestSoldierFemale) == 0xD50, "GuestSoldierFemale");
+_Static_assert(offsetof(GuestSoldierFemale, hitLimit) == 0xD04, "GuestSoldierFemale.hitLimit");
+_Static_assert(offsetof(GuestSoldierFemale, scriptAnim) == 0xD0C, "GuestSoldierFemale.scriptAnim");
+_Static_assert(offsetof(GuestSoldierFemale, deathKind) == 0xD18, "GuestSoldierFemale.deathKind");
+_Static_assert(offsetof(GuestSoldierFemale, deathDir) == 0xD20, "GuestSoldierFemale.deathDir");
+_Static_assert(offsetof(GuestSoldierFemale, deathVel) == 0xD38, "GuestSoldierFemale.deathVel");
+#pragma pack(pop)
+
 #endif

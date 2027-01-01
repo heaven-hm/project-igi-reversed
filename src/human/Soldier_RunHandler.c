@@ -14,13 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Soldier_RunHandler(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t type;
 
-  switch(*(uint32_t *)(*(int32_t *)(human + 0x800) + 0x3d38)) {
+  switch(*(uint32_t *)(humanView->ai + 0x3d38)) {
   case 5:
     *(uint8_t **)(human + 0x338) = &globalData_0053ef70;
     break;

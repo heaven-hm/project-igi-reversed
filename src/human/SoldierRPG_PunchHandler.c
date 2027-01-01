@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierRPG_PunchHandler(Soldier * soldier, SoldierPunch * soldierPunch)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   float * param = (float *)igi_ptr((uintptr_t)(soldierPunch));
   float * floatPtr1;
   float floatValue2;
@@ -41,10 +43,10 @@ void SoldierRPG_PunchHandler(Soldier * soldier, SoldierPunch * soldierPunch)
   float stackFloat_4;
 
   floatPtr1 = (float *)(human + 0x254);
-  if ((*(int32_t *)(human + 0x800) == 0) || (*(char *)(*(int32_t *)(human + 0x800) + 0x3abc) == '\0')) {
-    stackDouble_34 = (double)(*(float *)(human + 0x7c) * 4096.0);
-    stackDouble_2c = (double)(*(float *)(human + 0x88) * 4096.0);
-    stackDouble_24 = (double)(*(float *)(human + 0x94) * 4096.0);
+  if ((humanView->human.ai == 0) || (*(char *)(humanView->human.ai + 0x3abc) == '\0')) {
+    stackDouble_34 = (double)(humanView->human.matrix.m[1] * 4096.0);
+    stackDouble_2c = (double)(humanView->human.matrix.m[4] * 4096.0);
+    stackDouble_24 = (double)(humanView->human.matrix.m[7] * 4096.0);
     position = (double *)DynCubeObj_GetPosition(human);
     doublePtr4 = (double *)(uintptr_t)(int64_t)(DynCubeObj_GetPosition(param[1]));
     stackDouble_4c = *position - *doublePtr4;
@@ -59,14 +61,14 @@ void SoldierRPG_PunchHandler(Soldier * soldier, SoldierPunch * soldierPunch)
     if (stackDouble_4c * stackDouble_34 + stackDouble_44 * stackDouble_2c + stackDouble_3c * stackDouble_24 < 0.0) {
       position2 = 0xd;
     }
-    *(int32_t *)(uintptr_t)(int64_t)((human + 0x2e8)) = position2;
+    humanView->human.damage.hitZone = position2;
     HumanDamage_GetZone(floatPtr1,position2);
     floatValue2 = *(float *)(human + 0x264 + position2 * 8) * *param;
     *(float *)(human + 0x260 + position2 * 8) = floatValue2 + *(float *)(human + 0x260 + position2 * 8);
     floatValue2 = floatValue2 + *floatPtr1;
     *floatPtr1 = floatValue2;
     uintValue7 = *(uint32_t *)(human + 0x2f4);
-    if (*(float *)(human + 600) <= floatValue2) {
+    if (humanView->human.damage.max <= floatValue2) {
       position = &stackDouble_4c;
       uintPtr8 = (uint32_t *)(human + 0xd10);
       for (position2 = 6; position2 != 0; position2 = position2 + -1) {
@@ -76,7 +78,7 @@ void SoldierRPG_PunchHandler(Soldier * soldier, SoldierPunch * soldierPunch)
       }
       uintValue7 = uintValue7 | 0x20000;
       *(uint32_t *)(human + 0xd08) = 2;
-      *(uint8_t *)(human + 0xcf5) = 1;
+      humanView->human.dead = 1;
     }
     else {
       uintValue7 = uintValue7 | 0x10000;
@@ -90,7 +92,7 @@ void SoldierRPG_PunchHandler(Soldier * soldier, SoldierPunch * soldierPunch)
   stackUint_18 = 1;
   stackUint_14 = 0;
   stackFloat_4 = stackFloat_8;
-  HumanAI_Send((Task *)(uintptr_t)(*(uint32_t *)(human + 0x800)), (AIMessage *)(uintptr_t)(&stackUint_1c));
+  HumanAI_Send((Task *)(uintptr_t)(humanView->human.ai), (AIMessage *)(uintptr_t)(&stackUint_1c));
   return;
 
 }

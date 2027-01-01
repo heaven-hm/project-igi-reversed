@@ -14,14 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Soldier_AnimEnter(HumanSM * humanStateMachine, Human * human2)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t intValue1;
 
-  *(uint8_t *)(human + 0x696) = 0;
+  humanView->unk696 = 0;
   if (*(int32_t *)(human + 0xd0c) == -1) {
     Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(2), (float)(0));
   }

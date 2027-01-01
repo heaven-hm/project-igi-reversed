@@ -14,14 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Soldier_CrouchEnter(HumanSM * humanStateMachine, Human * human)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanStateMachine));
+  GuestHumanPlayerSM *param1View = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(param1));
   int32_t param2 = (int32_t)igi_guest_addr((const void *)(human));
-  *(uint8_t *)(param2 + 0x33d) = 1;
-  *(uint8_t *)(param2 + 0x696) = 0;
-  Human_PlayAnimSlot((Human *)(uintptr_t)(param2), (int)(*(uint32_t *)(param1 + 0x10)), (float)(0));
+  GuestHuman *param2View = (GuestHuman *)igi_ptr((uintptr_t)(param2));
+  param2View->crouch = 1;
+  param2View->unk696 = 0;
+  Human_PlayAnimSlot((Human *)(uintptr_t)(param2), (int)(param1View->state), (float)(0));
   *(CodePointer **)(param1 + 0x14) = SoldierPistol_State19Update;
   return;
 

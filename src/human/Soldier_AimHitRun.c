@@ -14,27 +14,29 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Soldier_AimHitRun(HumanSM * humanStateMachine, Human * human2)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
   uint32_t uintValue1;
   CodePointer * charPtr2;
 
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
+  uintValue1 = stateMachineView->input;
   if ((uintValue1 & 4) == 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1d;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x74);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x1d;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x74);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 0x20000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x22;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x88);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x22;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x88);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
@@ -43,18 +45,18 @@ void Soldier_AimHitRun(HumanSM * humanStateMachine, Human * human2)
     *(int32_t *)(human + 0xd14) = *(int32_t *)(human + 0xd14) + 1;
   }
   else if ((uintValue1 & 0x10000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1f;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x7c);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x1f;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x7c);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 1) != 0) {
     Human_EnableLook((Human *)(uintptr_t)(human));
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1a;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x68);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x1a;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x68);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
   }

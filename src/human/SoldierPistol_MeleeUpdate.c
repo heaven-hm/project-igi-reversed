@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierPistol_MeleeUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   int32_t intValue2;
   CodePointer * charPtr3;
@@ -30,35 +33,35 @@ void SoldierPistol_MeleeUpdate(SoldierSM * soldierStateMachine, Soldier * soldie
   uint32_t stackUint_8;
   int32_t stackInt_4;
 
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
-  intValue2 = *(int32_t *)(human + 0x800);
+  uintValue1 = stateMachineView->input;
+  intValue2 = humanView->human.ai;
   if ((uintValue1 & 4) == 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1d;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x74);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x1d;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0x74);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 0x10000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1e;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x78);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x1e;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0x78);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 0x20000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x20;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x80);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x20;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0x80);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,human);
     return;
   }
-  if (*(int32_t *)(human + 0x538) == 0xc) {
+  if (humanView->human.animEvent.sound == 0xc) {
     intValue5 = Anim_GetId((BoneObj *)(uintptr_t)(human + 0x68), (int)(0));
-    if ((*(int32_t *)(human + 0x53c) == intValue5) && (*(char *)(human + 0xd19) == '\0')) {
+    if ((humanView->human.animEvent.anim == intValue5) && (*(char *)(human + 0xd19) == '\0')) {
       *(uint8_t *)(human + 0xd19) = 1;
       random = Game_GetRandom();
       floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
@@ -79,8 +82,8 @@ void SoldierPistol_MeleeUpdate(SoldierSM * soldierStateMachine, Soldier * soldie
     }
   }
   if ((uintValue1 & 1) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0;
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0;
     charPtr3 = (CodePointer *)**(uint32_t **)(stateMachine + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,human);

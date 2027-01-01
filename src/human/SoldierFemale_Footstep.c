@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierFemale_Footstep(Soldier * soldier)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   float floatValue1;
   int32_t intValue2;
   char crouching;
@@ -26,12 +28,12 @@ void SoldierFemale_Footstep(Soldier * soldier)
   long double floatValue6;
   uint8_t localVar_80 [128];
 
-  if (*(int32_t *)(human + 0x538) == 0x3f2) {
+  if (humanView->human.animEvent.sound == 0x3f2) {
     raining = Anim_GetId((BoneObj *)(uintptr_t)(human + 0x68), (int)(0));
-    if (*(int32_t *)(human + 0x53c) == raining) {
-      raining = *(int32_t *)(human + 0x6ec);
-      intValue2 = *(int32_t *)(&globalData_0053e470 + *(int32_t *)(human + 0x84c) * 4);
-      *(uint32_t *)(human + 0x84c) = (*(int32_t *)(human + 0x84c) + 1U) % 0xc;
+    if (humanView->human.animEvent.anim == raining) {
+      raining = humanView->human.ground.material;
+      intValue2 = *(int32_t *)(&globalData_0053e470 + humanView->human.footstep * 4);
+      humanView->human.footstep = (humanView->human.footstep + 1U) % 0xc;
       if (raining != 0) {
         random = Game_GetRandom();
         floatValue6 = (long double)Random_Float((Random *)(uintptr_t)(random));

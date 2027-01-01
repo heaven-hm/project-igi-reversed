@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Soldier_ThrowUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   float floatValue1;
   float floatValue2;
   uint32_t uintValue3;
@@ -35,50 +38,50 @@ void Soldier_ThrowUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
   double stackDouble_30;
   uint8_t stackBytes_28 [40];
 
-  uintValue3 = *(uint32_t *)(stateMachine + 8);
-  intValue4 = *(int32_t *)(human + 0x800);
+  uintValue3 = stateMachineView->input;
+  intValue4 = humanView->human.ai;
   if ((uintValue3 & 4) == 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1d;
-    charPtr5 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x74);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x1d;
+    charPtr5 = *(CodePointer **)(stateMachineView->states + 0x74);
     *(CodePointer **)(stateMachine + 0x14) = charPtr5;
     (*charPtr5)(stateMachine,human);
     return;
   }
   if ((uintValue3 & 0x10000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1e;
-    charPtr5 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x78);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x1e;
+    charPtr5 = *(CodePointer **)(stateMachineView->states + 0x78);
     *(CodePointer **)(stateMachine + 0x14) = charPtr5;
     (*charPtr5)(stateMachine,human);
     return;
   }
   if ((uintValue3 & 0x20000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x20;
-    charPtr5 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x80);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0x20;
+    charPtr5 = *(CodePointer **)(stateMachineView->states + 0x80);
     *(CodePointer **)(stateMachine + 0x14) = charPtr5;
     (*charPtr5)(stateMachine,human);
     return;
   }
   target = AI_HasTarget((HumanAI *)(uintptr_t)(intValue4));
-  if ((target == 1) && (*(int32_t *)(human + 0x538) == 0xb)) {
+  if ((target == 1) && (humanView->human.animEvent.sound == 0xb)) {
     target = Anim_GetId((BoneObj *)(uintptr_t)(human + 0x68), (int)(0));
-    if ((*(int32_t *)(human + 0x53c) == target) && (*(char *)(human + 0xd18) == '\0')) {
+    if ((humanView->human.animEvent.anim == target) && (*(char *)(human + 0xd18) == '\0')) {
       random = Game_GetRandom();
       floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
       floatValue1 = *(float *)(intValue4 + 0x3d9c);
       floatValue2 = *(float *)(intValue4 + 0x3d98);
       random = Game_GetRandom();
       floatValue9 = (long double)Random_Float((Random *)(uintptr_t)(random));
-      target = *(int32_t *)(human + 0x70);
+      target = humanView->human.motion;
       stackUint_54 = (uint32_t)
                   (int64_t)
                   ROUND(floatValue9 * (long double)*(float *)(intValue4 + 0x3da4) * (long double)30.0 +
                         (long double)*(float *)(intValue4 + 0x3da0));
-      stackDouble_40 = (double)(*(float *)(target + 0x858) + (float)*(double *)(human + 0x20));
-      stackDouble_38 = (double)(*(float *)(target + 0x85c) + (float)*(double *)(human + 0x28));
-      stackDouble_30 = (double)(*(float *)(target + 0x860) + (float)*(double *)(human + 0x30));
+      stackDouble_40 = (double)(*(float *)(target + 0x858) + (float)humanView->human.pos.x);
+      stackDouble_38 = (double)(*(float *)(target + 0x85c) + (float)humanView->human.pos.y);
+      stackDouble_30 = (double)(*(float *)(target + 0x860) + (float)humanView->human.pos.z);
       AI_AimThrow((Matrix *)(uintptr_t)(stackBytes_28), (float *)(uintptr_t)(stackBytes_4c), (ViewObj *)(uintptr_t)(intValue4), (const double *)(uintptr_t)(&stackDouble_40), (float)((float)(floatValue8 * (long double)floatValue1 + (long double)floatValue2)));
       random = WeaponType_Find((int)((int)(*(uint32_t *)(uintptr_t)(int64_t)((intValue4 + 0x3e04)))));
       random = Level_GetDynamic(human,&stackDouble_40,stackBytes_28,stackBytes_4c,random);
@@ -88,15 +91,15 @@ void Soldier_ThrowUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
   }
   if ((uintValue3 & 1) != 0) {
     if ((uintValue3 & 0x2000000) != 0) {
-      *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 10;
-      charPtr5 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x28);
+      stateMachineView->prev = stateMachineView->state;
+      stateMachineView->state = 10;
+      charPtr5 = *(CodePointer **)(stateMachineView->states + 0x28);
       *(CodePointer **)(stateMachine + 0x14) = charPtr5;
       (*charPtr5)(stateMachine,human);
       return;
     }
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0;
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0;
     charPtr5 = (CodePointer *)**(uint32_t **)(stateMachine + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr5;
     (*charPtr5)(stateMachine,human);

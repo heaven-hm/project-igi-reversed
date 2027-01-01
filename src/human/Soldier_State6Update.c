@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Soldier_State6Update(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
+  GuestHumanPlayerSM *param1View = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(param1));
   int32_t param2 = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *param2View = (GuestSoldier *)igi_ptr((uintptr_t)(param2));
   uint32_t uintValue1;
   CodePointer * charPtr2;
   uint32_t get;
@@ -27,45 +30,45 @@ void Soldier_State6Update(SoldierSM * soldierStateMachine, Soldier * soldier)
   get = WeaponSlots_Get((Task **)(uintptr_t)(param2 + 0x4c4), (int)(0));
   Weapon_GetType((void *)(uintptr_t)(get));
   Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(stackBytes_8));
-  uintValue1 = *(uint32_t *)(param1 + 8);
+  uintValue1 = param1View->input;
   if ((uintValue1 & 4) == 0) {
-    *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-    *(uint32_t *)(param1 + 0x10) = 0x1d;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x74);
+    param1View->prev = param1View->state;
+    param1View->state = 0x1d;
+    charPtr2 = *(CodePointer **)(param1View->states + 0x74);
     *(CodePointer **)(param1 + 0x14) = charPtr2;
     (*charPtr2)(param1,param2);
     return;
   }
   if ((uintValue1 & 0x10000) != 0) {
-    *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-    *(uint32_t *)(param1 + 0x10) = 0x1e;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x78);
+    param1View->prev = param1View->state;
+    param1View->state = 0x1e;
+    charPtr2 = *(CodePointer **)(param1View->states + 0x78);
     *(CodePointer **)(param1 + 0x14) = charPtr2;
     (*charPtr2)(param1,param2);
     return;
   }
   if ((uintValue1 & 0x20000) != 0) {
-    *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-    *(uint32_t *)(param1 + 0x10) = 0x20;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x80);
+    param1View->prev = param1View->state;
+    param1View->state = 0x20;
+    charPtr2 = *(CodePointer **)(param1View->states + 0x80);
     *(CodePointer **)(param1 + 0x14) = charPtr2;
     (*charPtr2)(param1,param2);
     return;
   }
-  if (*(float *)(param2 + 0x1c8) != 0.0) {
-    *(uint8_t *)(param2 + 0x4d1) = 1;
+  if (param2View->human.input[6] != 0.0) {
+    param2View->human.fire = 1;
   }
   if (((uintValue1 & 1) != 0) && ((uintValue1 & 0x200) == 0)) {
-    *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
+    param1View->prev = param1View->state;
     if ((uintValue1 & 0x2000000) != 0) {
-      *(uint32_t *)(param1 + 0x10) = 10;
-      charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x28);
+      param1View->state = 10;
+      charPtr2 = *(CodePointer **)(param1View->states + 0x28);
       *(CodePointer **)(param1 + 0x14) = charPtr2;
       (*charPtr2)(param1,param2);
       return;
     }
-    *(uint32_t *)(param1 + 0x10) = 0xc;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x30);
+    param1View->state = 0xc;
+    charPtr2 = *(CodePointer **)(param1View->states + 0x30);
     *(CodePointer **)(param1 + 0x14) = charPtr2;
     (*charPtr2)(param1,param2);
   }

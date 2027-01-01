@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierFemale_BlastHandler(Soldier * soldier, SoldierBlast * soldierBlast)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   int32_t entry = (int32_t)igi_guest_addr((const void *)(soldierBlast));
   float * floatPtr1;
   double doubleValue2;
@@ -32,13 +34,13 @@ void SoldierFemale_BlastHandler(Soldier * soldier, SoldierBlast * soldierBlast)
   double stackDouble_8;
 
   floatPtr1 = (float *)(human + 0x254);
-  if (*(char *)(human + 0xcf6) == '\0') {
+  if (humanView->human.active == '\0') {
     return;
   }
-  if ((*(int32_t *)(human + 0x800) != 0) && (*(char *)(*(int32_t *)(human + 0x800) + 0x3abc) != '\0')) {
+  if ((humanView->human.ai != 0) && (*(char *)(humanView->human.ai + 0x3abc) != '\0')) {
     return;
   }
-  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_30), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_30), (HumanView *)(uintptr_t)(humanView->human.view));
   doublePtr3 = *(double **)(entry + 4);
   stackDouble_18 = *doublePtr3 - stackDouble_30;
   stackDouble_10 = doublePtr3[1] - stackDouble_28;
@@ -52,13 +54,13 @@ void SoldierFemale_BlastHandler(Soldier * soldier, SoldierBlast * soldierBlast)
   else {
     floatValue5 = (long double)1.0;
   }
-  HumanView_Shake(*(uint32_t *)(human + 0x4ec),(float)(floatValue5 * (long double)204.8),
+  HumanView_Shake(humanView->human.view,(float)(floatValue5 * (long double)204.8),
                   (float)(floatValue5 * (long double)0.02617994),*(uint32_t *)(entry + 0x14));
 label_00455666:
-  *(uint32_t *)(uintptr_t)(int64_t)((human + 0x2e8)) = 0xd;
+  humanView->human.damage.hitZone = 0xd;
   HumanDamage_GetZone(floatPtr1,0xd);
   floatValue5 = (long double)Game_BlastFalloff(entry,human,(double *)(human + 0x20),
-                                     *(float *)(human + 0xa0) * 0.33333334,1);
+                                     humanView->human.radius * 0.33333334,1);
   if (floatValue5 == (long double)0.0) {
     return;
   }
@@ -68,15 +70,15 @@ label_00455666:
   uintValue4 = *(uint32_t *)(human + 0x2f4);
   floatValue5 = floatValue5 + (long double)*(float *)(human + 0xd08);
   *(float *)(human + 0xd08) = (float)floatValue5;
-  if (*(float *)(human + 600) <= *floatPtr1) {
+  if (humanView->human.damage.max <= *floatPtr1) {
     *(uint32_t *)(human + 0xd18) = 0;
     uintValue4 = uintValue4 | 0x20000;
-    *(double *)(human + 0xd20) = *(double *)(human + 0x20) - **(double **)(entry + 4);
+    *(double *)(human + 0xd20) = humanView->human.pos.x - **(double **)(entry + 4);
     *(double *)(human + 0xd28) =
-         *(double *)(human + 0x28) - *(double *)(*(int32_t *)(entry + 4) + 8);
+         humanView->human.pos.y - *(double *)(*(int32_t *)(entry + 4) + 8);
     doubleValue2 = *(double *)(*(int32_t *)(entry + 4) + 0x10);
-    *(uint8_t *)(human + 0xcf5) = 1;
-    *(double *)(human + 0xd30) = *(double *)(human + 0x30) - doubleValue2;
+    humanView->human.dead = 1;
+    *(double *)(human + 0xd30) = humanView->human.pos.z - doubleValue2;
   }
   else if ((long double)*(float *)(human + 0xd04) < floatValue5) {
     Human_SayTimed((Human *)(uintptr_t)(human), (const char *)(uintptr_t)(string_ai_xplhit_0053e698), (int)(3));

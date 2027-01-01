@@ -14,35 +14,37 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierFemale_HitUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   uint32_t human = (uint32_t)igi_guest_addr((const void *)(soldier));
   uint32_t uintValue1;
   CodePointer * charPtr2;
 
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
+  uintValue1 = stateMachineView->input;
   if ((uintValue1 & 4) == 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 8;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x20);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 8;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x20);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 0x20000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 10;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x28);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 10;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x28);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 1) != 0) {
     Human_EnableLook((Human *)(uintptr_t)(human));
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0;
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0;
     charPtr2 = (CodePointer *)**(uint32_t **)(stateMachine + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);

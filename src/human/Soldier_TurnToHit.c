@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 char Soldier_TurnToHit(Human * human2, double * dir)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t * direction = (uint32_t *)igi_ptr((uintptr_t)(dir));
   char zero;
   int32_t intValue2;
@@ -47,9 +49,9 @@ char Soldier_TurnToHit(Human * human2, double * dir)
   }
   stackUint_30 = 0x45dad9;
   Vec3d_Normalize((Vec3d *)(uintptr_t)((Vec3d *)0));
-  if (0.0 < (float)localVar_18 * *(float *)(human + 0x7c) +
-            (float)localVar_10 * *(float *)(human + 0x88) +
-            (float)localVar_8 * *(float *)(human + 0x94)) {
+  if (0.0 < (float)localVar_18 * humanView->matrix.m[1] +
+            (float)localVar_10 * humanView->matrix.m[4] +
+            (float)localVar_8 * humanView->matrix.m[7]) {
     doublePtr3 = &localVar_18;
     uintPtr4 = stackBytes_40;
     for (intValue2 = 6; intValue2 != 0; intValue2 = intValue2 + -1) {
@@ -58,7 +60,7 @@ char Soldier_TurnToHit(Human * human2, double * dir)
       uintPtr4 = uintPtr4 + 1;
     }
     Vec3d_YawAngle();
-    *(float *)(human + 0x50c) = (float)extraOutST0;
+    humanView->baseZ = (float)extraOutST0;
     return (char)(0);
   }
   doublePtr3 = &localVar_18;
@@ -69,7 +71,7 @@ char Soldier_TurnToHit(Human * human2, double * dir)
     uintPtr4 = uintPtr4 + 1;
   }
   Vec3d_YawAngle();
-  *(float *)(human + 0x50c) = (float)(extraOutST000 + (long double)3.1415927);
+  humanView->baseZ = (float)(extraOutST000 + (long double)3.1415927);
   return (char)(1);
 
 }

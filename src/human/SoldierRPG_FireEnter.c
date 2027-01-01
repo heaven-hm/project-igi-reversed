@@ -14,14 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierRPG_FireEnter(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
-  *(uint8_t *)(human + 0x33d) = 1;
-  *(uint8_t *)(human + 0x696) = 0;
-  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(*(uint32_t *)(stateMachine + 0x10)), (float)(0));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
+  humanView->human.crouch = 1;
+  humanView->human.unk696 = 0;
+  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(stateMachineView->state), (float)(0));
   *(CodePointer **)(stateMachine + 0x14) = SoldierRPG_FireUpdate;
   return;
 

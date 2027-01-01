@@ -14,79 +14,82 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierFemale_UpdateInput(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   int32_t weapon;
   uint32_t uintValue3;
   uint32_t uintValue4;
   uint32_t stackUint_8;
 
-  uintValue4 = *(uint32_t *)(stateMachine + 8) & 0xffc3e01c;
-  uintValue1 = *(uint32_t *)(*(int32_t *)(human + 0x70) + 4);
+  uintValue4 = stateMachineView->input & 0xffc3e01c;
+  uintValue1 = *(uint32_t *)(humanView->human.motion + 4);
   if ((uintValue1 & 0x100) != 0) {
     uintValue4 = uintValue4 | 1;
   }
   if ((uintValue1 & 0x10000) != 0) {
     uintValue4 = uintValue4 | 2;
   }
-  if (*(char *)(human + 0xd00) != '\0') {
+  if (humanView->run != '\0') {
     uintValue4 = uintValue4 | 0x40000;
   }
-  if (*(float *)(human + 0x1b8) != 0.0) {
+  if (humanView->human.input[2] != 0.0) {
     uintValue4 = uintValue4 | 0x20;
   }
-  if (*(float *)(human + 0x1bc) != 0.0) {
+  if (humanView->human.input[3] != 0.0) {
     uintValue4 = uintValue4 | 0x40;
   }
-  if (*(float *)(human + 0x1c0) != 0.0) {
+  if (humanView->human.input[4] != 0.0) {
     uintValue4 = uintValue4 | 0x80;
   }
-  if (*(float *)(human + 0x1c4) != 0.0) {
+  if (humanView->human.input[5] != 0.0) {
     uintValue4 = uintValue4 | 0x100;
   }
-  if (*(float *)(human + 0x1c8) != 0.0) {
+  if (humanView->human.input[6] != 0.0) {
     uintValue4 = uintValue4 | 0x200;
   }
-  if (*(float *)(human + 0x1cc) != 0.0) {
+  if (humanView->human.input[7] != 0.0) {
     uintValue4 = uintValue4 | 0x400;
   }
-  if (*(float *)(human + 0x1d0) != 0.0) {
+  if (humanView->human.input[8] != 0.0) {
     uintValue4 = uintValue4 | 0x800;
   }
-  if (*(float *)(human + 0x1d4) != 0.0) {
+  if (humanView->human.input[9] != 0.0) {
     uintValue4 = uintValue4 | 0x1000;
   }
-  if (*(float *)(human + 0x204) != 0.0) {
-    stackUint_8 = (uint32_t)(int64_t)ROUND(*(float *)(human + 0x204));
+  if (humanView->human.input[21] != 0.0) {
+    stackUint_8 = (uint32_t)(int64_t)ROUND(humanView->human.input[21]);
     uintValue4 = uintValue4 | 0x80000;
     *(uint32_t *)(human + 0xd0c) = stackUint_8;
   }
-  if (*(float *)(human + 0x208) != 0.0) {
-    stackUint_8 = (uint32_t)(int64_t)ROUND(*(float *)(human + 0x208));
+  if (humanView->human.input[22] != 0.0) {
+    stackUint_8 = (uint32_t)(int64_t)ROUND(humanView->human.input[22]);
     uintValue4 = uintValue4 | 0x100000;
     *(uint32_t *)(human + 0xd10) = stackUint_8;
     SoldierFemale_UseTarget((Soldier *)(uintptr_t)(human));
-    *(uint32_t *)(human + 0x208) = 0;
+    humanView->human.input[22] = 0;
   }
-  if (*(float *)(human + 0x20c) != 0.0) {
+  if (humanView->human.input[23] != 0.0) {
     uintValue4 = uintValue4 | 0x200000;
   }
-  if (*(float *)(human + 0x210) != 0.0) {
-    stackUint_8 = (uint32_t)(int64_t)ROUND(*(float *)(human + 0x210));
+  if (humanView->human.input[24] != 0.0) {
+    stackUint_8 = (uint32_t)(int64_t)ROUND(humanView->human.input[24]);
     weapon = Task_FindWeapon((void *)(uintptr_t)(human), (int)(stackUint_8));
     if (weapon != 0) {
       WeaponSlots_Set((Task **)(uintptr_t)(human + 0x4c4), (int)(0), (Task *)(uintptr_t)(weapon));
-      *(uint32_t *)(stateMachine + 8) = uintValue4;
+      stateMachineView->input = uintValue4;
       return;
     }
     uintValue3 = Task_GetId((Task *)(uintptr_t)((Task *)(human)));
     Warning_Show((const char *)(uintptr_t)(string_d_is_trying_to_change_to_inval_0053e660), uintValue3);
   }
-  *(uint32_t *)(stateMachine + 8) = uintValue4;
+  stateMachineView->input = uintValue4;
   return;
 
 }

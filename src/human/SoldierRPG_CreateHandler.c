@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierRPG_CreateHandler(Soldier * soldier, void * dataPtr)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t type;
 
@@ -27,10 +29,10 @@ void SoldierRPG_CreateHandler(Soldier * soldier, void * dataPtr)
                     &globalData_0053e718);
   *(uint8_t **)(human + 0x338) = &globalData_0053e720;
   Human_InitDamage((Human *)(uintptr_t)(human), (HitAnims *)(uintptr_t)(&globalData_0053e798));
-  *(uint32_t *)(human + 0xcf8) = 2;
-  *(uint32_t *)(human + 0xcfc) = 2;
-  *(uint8_t *)(human + 0xd00) = 1;
-  *(uint8_t *)(human + 0xd01) = 0;
+  humanView->model = 2;
+  humanView->idleAnim = 2;
+  humanView->run = 1;
+  humanView->spawned = 0;
   return;
 
 }

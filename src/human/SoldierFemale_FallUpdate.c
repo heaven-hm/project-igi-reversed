@@ -14,47 +14,50 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void SoldierFemale_FallUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(soldierStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(soldier));
+  GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   CodePointer * charPtr2;
   uint32_t dynamic;
   int32_t intValue4;
 
   Human_ApplyGravity((Human *)(uintptr_t)(human));
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
+  uintValue1 = stateMachineView->input;
   if ((uintValue1 & 0x10000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 9;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x24);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 9;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x24);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 0x20000) != 0) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 10;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x28);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 10;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 0x28);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
   }
   if ((uintValue1 & 4) != 0) {
-    if (*(int32_t *)(human + 0x6ec) != 0) {
-      dynamic = Level_GetDynamic(*(int32_t *)(human + 0x6ec) + 0x114);
+    if (humanView->human.ground.material != 0) {
+      dynamic = Level_GetDynamic(humanView->human.ground.material + 0x114);
       intValue4 = Sound_Play(dynamic);
       if (intValue4 != 0) {
         Sound_SetPos((Task *)(uintptr_t)(intValue4), (Vec3d *)(uintptr_t)(human + 0x6a8));
       }
     }
-    *(uint32_t *)(human + 0x664) = 0;
-    *(uint32_t *)(human + 0x668) = 0;
-    *(uint32_t *)(human + 0x66c) = 0;
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0;
+    humanView->human.vel[0] = 0;
+    humanView->human.vel[1] = 0;
+    humanView->human.vel[2] = 0;
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0;
     charPtr2 = (CodePointer *)**(uint32_t **)(stateMachine + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
