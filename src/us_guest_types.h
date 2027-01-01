@@ -1186,6 +1186,24 @@ _Static_assert(sizeof(GuestMenuButton) == 0x98, "GuestMenuButton");
 _Static_assert(offsetof(GuestMenuButton, sprite) == 0x54, "GuestMenuButton.sprite");
 _Static_assert(offsetof(GuestMenuButton, image) == 0x94, "GuestMenuButton.image");
 
+/* menu/menutypes.h Text guest layout (0x28). */
+typedef struct GuestText {
+    uint32_t grid;                  /* 0x00: Grid * */
+    float x;                        /* 0x04 */
+    float y;                        /* 0x08 */
+    float z;                        /* 0x0C */
+    float alpha;                    /* 0x10 */
+    float color[3];                 /* 0x14 */
+    int32_t unk20;                  /* 0x20 */
+    uint32_t flags;                 /* 0x24 */
+} GuestText;
+_Static_assert(sizeof(GuestText) == 0x28, "GuestText");
+_Static_assert(offsetof(GuestText, x) == 0x04, "GuestText.x");
+_Static_assert(offsetof(GuestText, alpha) == 0x10, "GuestText.alpha");
+_Static_assert(offsetof(GuestText, color) == 0x14, "GuestText.color");
+_Static_assert(offsetof(GuestText, unk20) == 0x20, "GuestText.unk20");
+_Static_assert(offsetof(GuestText, flags) == 0x24, "GuestText.flags");
+
 /* menu/menuscreen.h ChildSize guest layout (12 bytes). */
 typedef struct GuestChildSize {
     uint8_t kind;                   /* 0x00 */
@@ -1671,6 +1689,32 @@ _Static_assert(offsetof(GuestVarString, expanded) == 0x04, "GuestVarString.expan
 _Static_assert(offsetof(GuestVarString, expr) == 0x08, "GuestVarString.expr");
 _Static_assert(offsetof(GuestVarString, refs) == 0x0C, "GuestVarString.refs");
 _Static_assert(offsetof(GuestVarString, refCount) == 0x4C, "GuestVarString.refCount");
+
+/* menu/menutypes.h ToggleBox guest layout. */
+typedef struct GuestToggleBox {
+    GuestMenuWindow window;         /* 0x00 */
+    char label[0x40];               /* 0x54 */
+    uint32_t left;                  /* 0x94: MenuWindow * */
+    uint32_t right;                 /* 0x98: MenuWindow * */
+    uint32_t yes;                   /* 0x9C: Text * */
+    uint32_t no;                    /* 0xA0: Text * */
+    int32_t isOn;                   /* 0xA4 */
+    uint8_t registered;             /* 0xA8 */
+    uint8_t padA9[3];               /* 0xA9 */
+    GuestVarString value;           /* 0xAC */
+    GuestVarString forward;         /* 0xFC */
+} GuestToggleBox;
+_Static_assert(sizeof(GuestToggleBox) == 0x14C, "GuestToggleBox");
+_Static_assert(offsetof(GuestToggleBox, label) == 0x54, "GuestToggleBox.label");
+_Static_assert(offsetof(GuestToggleBox, left) == 0x94, "GuestToggleBox.left");
+_Static_assert(offsetof(GuestToggleBox, right) == 0x98, "GuestToggleBox.right");
+_Static_assert(offsetof(GuestToggleBox, yes) == 0x9C, "GuestToggleBox.yes");
+_Static_assert(offsetof(GuestToggleBox, no) == 0xA0, "GuestToggleBox.no");
+_Static_assert(offsetof(GuestToggleBox, isOn) == 0xA4, "GuestToggleBox.isOn");
+_Static_assert(offsetof(GuestToggleBox, registered) == 0xA8, "GuestToggleBox.registered");
+_Static_assert(offsetof(GuestToggleBox, value) == 0xAC, "GuestToggleBox.value");
+_Static_assert(offsetof(GuestToggleBox, forward) == 0xFC, "GuestToggleBox.forward");
+
 
 typedef struct GuestChunk {
     uint32_t id;                    /* 0x00 */
