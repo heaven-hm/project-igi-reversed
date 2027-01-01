@@ -34,29 +34,36 @@ Viewport * Viewport_New(void * dataPtr, float floatValue, float floatValue2, flo
 
   type = Viewport_GetType(0);
   intValue2 = Task_New(parent,type);
-  *(uint32_t *)(intValue2 + 0xc0) = 1;
-  *(uint32_t *)(intValue2 + 0xbc) = 1;
-  *(uint32_t *)(intValue2 + 0xb0) = 0x1010101;
-  *(uint32_t *)(intValue2 + 0xb4) = 0x1010101;
-  *(uint8_t *)(intValue2 + 0xb8) = 1;
+  GuestViewport *self = (GuestViewport *)igi_ptr((uintptr_t)intValue2);
+  self->world3d = 1;
+  self->fog = 1;
+  self->lists[0] = 1;
+  self->lists[1] = 1;
+  self->lists[2] = 1;
+  self->lists[3] = 1;
+  self->lists[4] = 1;
+  self->lists[5] = 1;
+  self->lists[6] = 1;
+  self->lists[7] = 1;
+  self->lists[8] = 1;
   ViewSlot_Alloc((int *)(uintptr_t)(intValue2 + 0xac));
   if (g_viewport_count == 0) {
     Debug_Log();
   }
   g_viewport_count = g_viewport_count + 1;
-  *(uint32_t *)(intValue2 + 0x24) = coordY;
-  *(uint32_t *)(intValue2 + 0x20) = coordX;
-  *(uint32_t *)(intValue2 + 0xa0) = unkA0;
-  *(uint32_t *)(intValue2 + 0x28) = weight;
-  *(uint32_t *)(intValue2 + 0x2c) = handle;
-  *(uint32_t *)(intValue2 + 0x30) = fovScale;
-  *(uint32_t *)(intValue2 + 0xa4) = unkA4;
-  *(uint32_t *)(intValue2 + 0xa8) = unkA8;
-  *(uint32_t *)(intValue2 + 0x4c) = world;
-  *(uint32_t *)(intValue2 + 0x50) = camera;
+  self->y = igi_bits_float(coordY);
+  self->x = igi_bits_float(coordX);
+  self->unkA0 = (int32_t)unkA0;
+  self->w = igi_bits_float(weight);
+  self->h = igi_bits_float(handle);
+  self->fovScale = igi_bits_float(fovScale);
+  self->unkA4 = (int32_t)unkA4;
+  self->unkA8 = (int32_t)unkA8;
+  self->world = world;
+  self->camera = camera;
   Scene_Init((Scene *)(uintptr_t)(intValue2 + 0x54), (int)(0x100));
   type = SortRender_NewList((int)(5000));
-  *(uint32_t *)(intValue2 + 0xc4) = type;
+  self->sortList = type;
   return (Viewport *)igi_guest_ptr((uint32_t)(intValue2));
 
 }

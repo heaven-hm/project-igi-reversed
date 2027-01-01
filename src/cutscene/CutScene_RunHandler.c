@@ -18,6 +18,7 @@
 void CutScene_RunHandler(CutScene * cutScene)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(cutScene));
+  GuestCutScene *self = (GuestCutScene *)(uintptr_t)count;
   int32_t * ptrVal1;
   char expr;
   uint32_t uintValue3;
@@ -27,7 +28,7 @@ void CutScene_RunHandler(CutScene * cutScene)
   long double floatValue7;
   int32_t stackInt_8;
 
-  uintPtr6 = *(uint32_t **)(count + 8);
+  uintPtr6 = (uint32_t *)(uintptr_t)self->task.head;
   if ((*uintPtr6 != 0) && (uintPtr6 != (uint32_t *)0x0)) {
     do {
       ptrVal1 = (int32_t *)*uintPtr6;
@@ -50,84 +51,84 @@ void CutScene_RunHandler(CutScene * cutScene)
   if (expr != '\0') {
     floatValue7 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(count + 0x7c), (Task *)(uintptr_t)(count));
     igi_store_subpiece8((void *)&((__typeof__((const void *)&(stackInt_8))){(const void *)&(stackInt_8)}), 0, (char)(int64_t)ROUND(floatValue7));
-    *(char *)(count + 0x60) = (char)stackInt_8;
+    self->show = (uint8_t)(char)stackInt_8;
   }
   expr = VarString_HasExpr((VarString *)(uintptr_t)(count + 0xcc));
   if (expr != '\0') {
     floatValue7 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(count + 0xcc), (Task *)(uintptr_t)(count));
     igi_store_subpiece8((void *)&((__typeof__((const void *)&(stackInt_8))){(const void *)&(stackInt_8)}), 0, (char)(int64_t)ROUND(floatValue7));
     if ((char)stackInt_8 != '\0') {
-      *(uint32_t *)(count + 100) = 0;
-      *(uint8_t *)(count + 0x61) = 0;
+      self->field64 = 0;
+      self->skip = 0;
     }
   }
-  if (*(char *)(count + 0x26d) == '\0') {
+  if (self->field26d == '\0') {
 label_004f52a8:
-    if (*(char *)(count + 0x60) != '\0') goto label_004f52ad;
+    if (self->show != '\0') goto label_004f52ad;
     frame2 = Screen_GetFrame();
-    if (*(int32_t *)(count + 0x270) != frame2) {
-      if (*(int32_t *)(count + 0x260) != 0) {
-        Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x260)));
-        *(uint32_t *)(count + 0x260) = 0;
+    if (self->lastFrame != frame2) {
+      if (self->field260 != 0) {
+        Task_Delete((Task *)(uintptr_t)self->field260);
+        self->field260 = 0;
       }
-      if (*(int32_t *)(count + 0x25c) != 0) {
-        Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x25c)));
-        *(uint32_t *)(count + 0x25c) = 0;
+      if (self->field25c != 0) {
+        Task_Delete((Task *)(uintptr_t)self->field25c);
+        self->field25c = 0;
       }
-      if (*(int32_t *)(count + 0x264) != 0) {
-        Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x264)));
-        *(uint32_t *)(count + 0x264) = 0;
+      if (self->field264 != 0) {
+        Task_Delete((Task *)(uintptr_t)self->field264);
+        self->field264 = 0;
       }
-      if (*(int32_t *)(count + 0x268) != 0) {
-        Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x268)));
-        *(uint32_t *)(count + 0x268) = 0;
+      if (self->field268 != 0) {
+        Task_Delete((Task *)(uintptr_t)self->field268);
+        self->field268 = 0;
       }
     }
   }
   else {
-    if (*(char *)(count + 0x60) == '\0') {
+    if (self->show == '\0') {
       frame = Screen_GetFrame();
-      *(uint32_t *)(count + 0x270) = frame;
+      self->lastFrame = (int32_t)frame;
       goto label_004f52a8;
     }
 label_004f52ad:
-    *(uint8_t *)(count + 0x26c) = 0;
+    self->field26c = 0;
     CutScene_Update((CutScene *)(uintptr_t)(count));
     expr = VarString_HasExpr((VarString *)(uintptr_t)(count + 0x11c));
     if (expr == '\0') {
-      *(int32_t *)(count + 100) = *(int32_t *)(count + 100) + 1;
+      self->field64 = self->field64 + 1;
     }
     else {
       floatValue7 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(count + 0x11c), (Task *)(uintptr_t)(count));
       stackInt_8 = (int32_t)(int64_t)ROUND(floatValue7 * (long double)_globalData_00a76c54);
-      stackInt_8 = *(int32_t *)(count + 100) + stackInt_8;
-      *(int32_t *)(count + 100) = stackInt_8;
+      stackInt_8 = self->field64 + stackInt_8;
+      self->field64 = stackInt_8;
       if (stackInt_8 < 0) {
-        *(uint32_t *)(count + 100) = 0;
+        self->field64 = 0;
       }
     }
   }
-  if (*(char *)(count + 0x26d) == '\0') {
-    if (*(char *)(count + 0x60) != '\0') {
+  if (self->field26d == '\0') {
+    if (self->show != '\0') {
       expr = VarString_HasExpr((VarString *)(uintptr_t)(count + 0x16c));
       if (expr != '\0') {
         VarString_EvalReal((VarString *)(uintptr_t)(count + 0x16c), (Task *)(uintptr_t)(count));
       }
     }
-    if (*(char *)(count + 0x26d) == '\0') goto label_004f53c1;
+    if (self->field26d == '\0') goto label_004f53c1;
   }
-  if (*(char *)(count + 0x60) != '\0') {
-    *(uint8_t *)(count + 0x26d) = *(uint8_t *)(count + 0x60);
+  if (self->show != '\0') {
+    self->field26d = self->show;
     return;
   }
   expr = VarString_HasExpr((VarString *)(uintptr_t)(count + 0x1bc));
   if (expr == '\0') {
-    *(uint8_t *)(count + 0x26d) = *(uint8_t *)(count + 0x60);
+    self->field26d = self->show;
     return;
   }
   VarString_EvalReal((VarString *)(uintptr_t)(count + 0x1bc), (Task *)(uintptr_t)(count));
 label_004f53c1:
-  *(uint8_t *)(count + 0x26d) = *(uint8_t *)(count + 0x60);
+  self->field26d = self->show;
   return;
 
 }

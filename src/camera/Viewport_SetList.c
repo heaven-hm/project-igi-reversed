@@ -18,6 +18,7 @@
 uint32_t Viewport_SetList(int32_t vector, int32_t index, uint8_t enabled)
 {
   rt_native_method_enter(0x004E8220u, "Viewport_SetList", 3u, (uint64_t)(uint32_t)(vector), (uint64_t)(uint32_t)(index), (uint64_t)(uint32_t)(enabled));
-  *((uint8_t *)igi_ptr((uintptr_t)((vector + 0xb1 + index)))) = enabled;
+  GuestViewport *self = (GuestViewport *)igi_ptr((uintptr_t)(vector));
+  self->lists[1 + index] = enabled;
   return (uint32_t)enabled;
 }

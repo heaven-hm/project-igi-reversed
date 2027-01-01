@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 void Config_FixDisplayModes(void)
 {
@@ -34,11 +35,10 @@ void Config_FixDisplayModes(void)
   bool byteValue15;
   int32_t localVar_14;
   int32_t localVar_10;
-  int32_t * localVar_c;
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)US_PROFILE_TABLE_BASE);
 
   localVar_10 = 0;
   if (0 < g_profile_count) {
-    localVar_c = &globalData_00bc2394;
     do {
       if (g_driver_count == 0) {
         Error_Show((const char *)(uintptr_t)(string_No_D3D_drivers_with_hardware_acc_005382e8));
@@ -50,7 +50,7 @@ void Config_FixDisplayModes(void)
       if (0 < g_driver_count) {
         bytePtr13 = &globalData_00567c98;
         do {
-          bytePtr3 = (uint8_t *)((int32_t)localVar_c + 0x13);
+          bytePtr3 = (uint8_t *)profile->gfx.device;
           bytePtr10 = bytePtr13;
           do {
             byteValue2 = *bytePtr3;
@@ -86,7 +86,7 @@ label_004059f0:
       } while (charValue1 != '\0');
       uintValue5 = ~uintValue5;
       charPtr11 = charPtr14 - uintValue5;
-      charPtr14 = (char *)((int32_t)localVar_c + 0x113);
+      charPtr14 = profile->gfx.deviceDesc;
       for (uintValue6 = uintValue5 >> 2; uintValue6 != 0; uintValue6 = uintValue6 - 1) {
         *(uint32_t *)charPtr14 = *(uint32_t *)charPtr11;
         charPtr11 = charPtr11 + 4;
@@ -109,7 +109,7 @@ label_004059f0:
       } while (charValue1 != '\0');
       uintValue5 = ~uintValue5;
       charPtr11 = charPtr14 - uintValue5;
-      charPtr14 = (char *)((int32_t)localVar_c + 0x13);
+      charPtr14 = profile->gfx.device;
       for (uintValue6 = uintValue5 >> 2; uintValue6 != 0; uintValue6 = uintValue6 - 1) {
         *(uint32_t *)charPtr14 = *(uint32_t *)charPtr11;
         charPtr11 = charPtr11 + 4;
@@ -128,12 +128,12 @@ label_00405a5c:
       localVar_14 = (&globalData_00568098)[localVar_14 * 0x101];
       if (0 < localVar_14) {
         do {
-          uintValue5 = ptrVal12[2] - localVar_c[2] >> 0x1f;
-          uintValue6 = ptrVal12[1] - localVar_c[1] >> 0x1f;
-          uintValue8 = *ptrVal12 - *localVar_c >> 0x1f;
-          intValue7 = ((ptrVal12[2] - localVar_c[2] ^ uintValue5) - uintValue5) * 0x1000000 +
-                  ((ptrVal12[1] - localVar_c[1] ^ uintValue6) - uintValue6) +
-                  ((*ptrVal12 - *localVar_c ^ uintValue8) - uintValue8);
+          uintValue5 = ptrVal12[2] - (uint32_t)profile->gfx.depth >> 0x1f;
+          uintValue6 = ptrVal12[1] - (uint32_t)profile->gfx.height >> 0x1f;
+          uintValue8 = *ptrVal12 - (uint32_t)profile->gfx.width >> 0x1f;
+          intValue7 = ((ptrVal12[2] - (uint32_t)profile->gfx.depth ^ uintValue5) - uintValue5) * 0x1000000 +
+                  ((ptrVal12[1] - (uint32_t)profile->gfx.height ^ uintValue6) - uintValue6) +
+                  ((*ptrVal12 - (uint32_t)profile->gfx.width ^ uintValue8) - uintValue8);
           if (intValue7 < intValue4) {
             ptrVal9 = ptrVal12;
             intValue4 = intValue7;
@@ -143,12 +143,12 @@ label_00405a5c:
         } while (localVar_14 != 0);
       }
       intValue4 = ptrVal9[1];
-      *localVar_c = *ptrVal9;
+      profile->gfx.width = *ptrVal9;
       intValue7 = ptrVal9[2];
-      localVar_c[1] = intValue4;
-      localVar_c[2] = intValue7;
+      profile->gfx.height = intValue4;
+      profile->gfx.depth = intValue7;
       localVar_10 = localVar_10 + 1;
-      localVar_c = localVar_c + 0x159;
+      profile = profile + 1;
     } while (localVar_10 < g_profile_count);
   }
   return;

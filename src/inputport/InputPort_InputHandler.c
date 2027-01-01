@@ -14,14 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "inputport.h"
+#include "../us_guest_types.h"
 
 void InputPort_InputHandler(InputState * inputState)
 {
   int32_t state_object = (int32_t)igi_guest_addr((const void *)(inputState));
+  GuestInputState *input = (GuestInputState *)igi_ptr((uintptr_t)state_object);
   float axis_value;
   uint32_t binding_kind;
-  int32_t entryOffset;
-  uint32_t * binding;
+  GuestInputBinding *binding;
+  GuestInputPort *port = (GuestInputPort *)igi_ptr((uintptr_t)(0x00BC20A0u + (uint32_t)g_input_port_index * 0xB0u));
   uint32_t pressed_mask;
   int32_t binding_count;
   float analog_w;
@@ -29,38 +31,37 @@ void InputPort_InputHandler(InputState * inputState)
   float analog_z;
   float analog_y;
 
-  entryOffset = g_input_port_index * 0xb0;
   pressed_mask = 0;
-  binding_count = *(int32_t *)(&globalData_00bc20a4 + entryOffset);
-  binding = *(uint32_t **)(&globalData_00bc20a8 + entryOffset);
+  binding_count = port->count;
+  binding = (GuestInputBinding *)igi_ptr((uintptr_t)port->bindings);
   analog_x = 0.0;
   analog_y = 0.0;
   analog_z = 0.0;
   if (0 < binding_count) {
     do {
-      binding_kind = binding[1];
+      binding_kind = (uint32_t)binding->device;
       if (binding_kind == 1) {
-        if ((*(uint8_t *)((int32_t)&globalData_00c28c62 + binding[2]) & 0x80) != 0) goto label_004ed081;
+        if ((((const uint8_t *)igi_ptr(0x00C28C62u))[binding->key] & 0x80) != 0) goto label_004ed081;
       }
       else {
         if (binding_kind == 2) {
-          binding_kind = binding[2] & (&globalData_00bcaa20)[g_input_port_index * 10];
+          binding_kind = binding->key & (&globalData_00bcaa20)[g_input_port_index * 10];
         }
         else {
           if (binding_kind != 3) goto label_004ed083;
-          binding_kind = binding[2] & globalData_00c28f8c;
+          binding_kind = binding->key & globalData_00c28f8c;
         }
         if (binding_kind != 0) {
 label_004ed081:
-          pressed_mask = pressed_mask | *binding;
+          pressed_mask = pressed_mask | binding->bits;
         }
       }
 label_004ed083:
-      binding = binding + 3;
+      binding = binding + 1;
       binding_count = binding_count + -1;
     } while (binding_count != 0);
   }
-  if (*(int32_t *)(&globalData_00bc20ac + entryOffset) == 2) {
+  if (port->analog == 2) {
     analog_x = (float)(&globalData_00bcaa0c)[g_input_port_index * 10];
     analog_y = (float)(&globalData_00bcaa18)[g_input_port_index * 10];
     analog_z = (float)(&globalData_00bcaa1c)[g_input_port_index * 10];
@@ -68,110 +69,110 @@ label_004ed083:
   }
   else {
     analog_w = 0.0;
-    if (*(int32_t *)(&globalData_00bc20ac + entryOffset) == 3) {
+    if (port->analog == 3) {
       analog_x = globalData_00c28f88;
       analog_w = _globalData_00c28f84;
     }
   }
   if ((pressed_mask & 0x10) == 0) {
     if ((pressed_mask & 0x20) == 0) {
-      if (0.0 <= *(float *)(&globalData_00bc20b0 + entryOffset)) {
-        if ((0.0 < *(float *)(&globalData_00bc20b0 + entryOffset)) &&
-           (axis_value = *(float *)(&globalData_00bc20b0 + entryOffset),
-           *(float *)(&globalData_00bc20b0 + entryOffset) = axis_value - *(float *)(&globalData_00bc20e0 + entryOffset),
-           axis_value - *(float *)(&globalData_00bc20e0 + entryOffset) < 0.0)) goto label_004ed26f;
+      if (0.0 <= port->axis[0]) {
+        if ((0.0 < port->axis[0]) &&
+           (axis_value = port->axis[0],
+           port->axis[0] = axis_value - port->ret[0],
+           axis_value - port->ret[0] < 0.0)) goto label_004ed26f;
       }
       else {
-        axis_value = *(float *)(&globalData_00bc20b0 + entryOffset);
-        *(float *)(&globalData_00bc20b0 + entryOffset) = *(float *)(&globalData_00bc20e0 + entryOffset) + axis_value;
-        if (0.0 < *(float *)(&globalData_00bc20e0 + entryOffset) + axis_value) {
+        axis_value = port->axis[0];
+        port->axis[0] = port->ret[0] + axis_value;
+        if (0.0 < port->ret[0] + axis_value) {
 label_004ed26f:
-          *(uint32_t *)(&globalData_00bc20b0 + entryOffset) = 0;
+          port->axis[0] = 0;
         }
       }
     }
-    else if (*(float *)(&globalData_00bc20c0 + entryOffset) <= *(float *)(&globalData_00bc20b0 + entryOffset)) {
-      if ((*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20b0 + entryOffset)) &&
-         (axis_value = *(float *)(&globalData_00bc20b0 + entryOffset),
-         *(float *)(&globalData_00bc20b0 + entryOffset) = axis_value - *(float *)(&globalData_00bc20d0 + entryOffset),
-         axis_value - *(float *)(&globalData_00bc20d0 + entryOffset) < *(float *)(&globalData_00bc20c0 + entryOffset))) {
-        *(uint32_t *)(&globalData_00bc20b0 + entryOffset) = *(uint32_t *)(&globalData_00bc20c0 + entryOffset);
+    else if (port->limit[0] <= port->axis[0]) {
+      if ((port->limit[0] < port->axis[0]) &&
+         (axis_value = port->axis[0],
+         port->axis[0] = axis_value - port->accel[0],
+         axis_value - port->accel[0] < port->limit[0])) {
+        port->axis[0] = port->limit[0];
       }
     }
     else {
-      axis_value = *(float *)(&globalData_00bc20b0 + entryOffset);
-      *(float *)(&globalData_00bc20b0 + entryOffset) = *(float *)(&globalData_00bc20d0 + entryOffset) + axis_value;
-      if (*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20d0 + entryOffset) + axis_value) {
-        *(uint32_t *)(&globalData_00bc20b0 + entryOffset) = *(uint32_t *)(&globalData_00bc20c0 + entryOffset);
+      axis_value = port->axis[0];
+      port->axis[0] = port->accel[0] + axis_value;
+      if (port->limit[0] < port->accel[0] + axis_value) {
+        port->axis[0] = port->limit[0];
       }
     }
   }
-  else if (-*(float *)(&globalData_00bc20c0 + entryOffset) <= *(float *)(&globalData_00bc20b0 + entryOffset)) {
-    if (-*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20b0 + entryOffset)) {
-      axis_value = *(float *)(&globalData_00bc20b0 + entryOffset);
-      *(float *)(&globalData_00bc20b0 + entryOffset) = axis_value - *(float *)(&globalData_00bc20d0 + entryOffset);
-      if (axis_value - *(float *)(&globalData_00bc20d0 + entryOffset) < -*(float *)(&globalData_00bc20c0 + entryOffset)) {
-        *(float *)(&globalData_00bc20b0 + entryOffset) = -*(float *)(&globalData_00bc20c0 + entryOffset);
+  else if (-port->limit[0] <= port->axis[0]) {
+    if (-port->limit[0] < port->axis[0]) {
+      axis_value = port->axis[0];
+      port->axis[0] = axis_value - port->accel[0];
+      if (axis_value - port->accel[0] < -port->limit[0]) {
+        port->axis[0] = -port->limit[0];
       }
     }
   }
   else {
-    axis_value = *(float *)(&globalData_00bc20b0 + entryOffset);
-    *(float *)(&globalData_00bc20b0 + entryOffset) = *(float *)(&globalData_00bc20d0 + entryOffset) + axis_value;
-    if (-*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20d0 + entryOffset) + axis_value) {
-      *(float *)(&globalData_00bc20b0 + entryOffset) = -*(float *)(&globalData_00bc20c0 + entryOffset);
+    axis_value = port->axis[0];
+    port->axis[0] = port->accel[0] + axis_value;
+    if (-port->limit[0] < port->accel[0] + axis_value) {
+      port->axis[0] = -port->limit[0];
     }
   }
   if ((pressed_mask & 0x40) == 0) {
     if ((pressed_mask & 0x80) == 0) {
-      if (0.0 <= *(float *)(&globalData_00bc20b4 + entryOffset)) {
-        if ((*(float *)(&globalData_00bc20b4 + entryOffset) <= 0.0) ||
-           (axis_value = *(float *)(&globalData_00bc20b4 + entryOffset),
-           *(float *)(&globalData_00bc20b4 + entryOffset) = axis_value - *(float *)(&globalData_00bc20e4 + entryOffset),
-           0.0 <= axis_value - *(float *)(&globalData_00bc20e4 + entryOffset))) goto label_004ed420;
+      if (0.0 <= port->axis[1]) {
+        if ((port->axis[1] <= 0.0) ||
+           (axis_value = port->axis[1],
+           port->axis[1] = axis_value - port->ret[1],
+           0.0 <= axis_value - port->ret[1])) goto label_004ed420;
       }
       else {
-        axis_value = *(float *)(&globalData_00bc20b4 + entryOffset);
-        *(float *)(&globalData_00bc20b4 + entryOffset) = *(float *)(&globalData_00bc20e4 + entryOffset) + axis_value;
-        if (*(float *)(&globalData_00bc20e4 + entryOffset) + axis_value <= 0.0) goto label_004ed420;
+        axis_value = port->axis[1];
+        port->axis[1] = port->ret[1] + axis_value;
+        if (port->ret[1] + axis_value <= 0.0) goto label_004ed420;
       }
-      *(uint32_t *)(&globalData_00bc20b4 + entryOffset) = 0;
+      port->axis[1] = 0;
     }
-    else if (*(float *)(&globalData_00bc20c0 + entryOffset) <= *(float *)(&globalData_00bc20b4 + entryOffset)) {
-      if ((*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20b4 + entryOffset)) &&
-         (axis_value = *(float *)(&globalData_00bc20b4 + entryOffset),
-         *(float *)(&globalData_00bc20b4 + entryOffset) = axis_value - *(float *)(&globalData_00bc20d4 + entryOffset),
-         axis_value - *(float *)(&globalData_00bc20d4 + entryOffset) < *(float *)(&globalData_00bc20c0 + entryOffset))) {
-        *(uint32_t *)(&globalData_00bc20b4 + entryOffset) = *(uint32_t *)(&globalData_00bc20c0 + entryOffset);
+    else if (port->limit[0] <= port->axis[1]) {
+      if ((port->limit[0] < port->axis[1]) &&
+         (axis_value = port->axis[1],
+         port->axis[1] = axis_value - port->accel[1],
+         axis_value - port->accel[1] < port->limit[0])) {
+        port->axis[1] = port->limit[0];
       }
     }
     else {
-      axis_value = *(float *)(&globalData_00bc20b4 + entryOffset);
-      *(float *)(&globalData_00bc20b4 + entryOffset) = *(float *)(&globalData_00bc20d4 + entryOffset) + axis_value;
-      if (*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20d4 + entryOffset) + axis_value) {
-        *(uint32_t *)(&globalData_00bc20b4 + entryOffset) = *(uint32_t *)(&globalData_00bc20c0 + entryOffset);
+      axis_value = port->axis[1];
+      port->axis[1] = port->accel[1] + axis_value;
+      if (port->limit[0] < port->accel[1] + axis_value) {
+        port->axis[1] = port->limit[0];
       }
     }
   }
-  else if (-*(float *)(&globalData_00bc20c0 + entryOffset) <= *(float *)(&globalData_00bc20b4 + entryOffset)) {
-    if (-*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20b4 + entryOffset)) {
-      axis_value = *(float *)(&globalData_00bc20b4 + entryOffset);
-      *(float *)(&globalData_00bc20b4 + entryOffset) = axis_value - *(float *)(&globalData_00bc20d4 + entryOffset);
-      if (axis_value - *(float *)(&globalData_00bc20d4 + entryOffset) < -*(float *)(&globalData_00bc20c0 + entryOffset)) {
-        *(float *)(&globalData_00bc20b4 + entryOffset) = -*(float *)(&globalData_00bc20c0 + entryOffset);
+  else if (-port->limit[0] <= port->axis[1]) {
+    if (-port->limit[0] < port->axis[1]) {
+      axis_value = port->axis[1];
+      port->axis[1] = axis_value - port->accel[1];
+      if (axis_value - port->accel[1] < -port->limit[0]) {
+        port->axis[1] = -port->limit[0];
       }
     }
   }
   else {
-    axis_value = *(float *)(&globalData_00bc20b4 + entryOffset);
-    *(float *)(&globalData_00bc20b4 + entryOffset) = *(float *)(&globalData_00bc20d4 + entryOffset) + axis_value;
-    if (-*(float *)(&globalData_00bc20c0 + entryOffset) < *(float *)(&globalData_00bc20d4 + entryOffset) + axis_value) {
-      *(float *)(&globalData_00bc20b4 + entryOffset) = -*(float *)(&globalData_00bc20c0 + entryOffset);
+    axis_value = port->axis[1];
+    port->axis[1] = port->accel[1] + axis_value;
+    if (-port->limit[0] < port->accel[1] + axis_value) {
+      port->axis[1] = -port->limit[0];
     }
   }
 label_004ed420:
-  analog_w = analog_w + *(float *)(&globalData_00bc20b0 + entryOffset);
-  analog_x = analog_x + *(float *)(&globalData_00bc20b4 + entryOffset);
+  analog_w = analog_w + port->axis[0];
+  analog_x = analog_x + port->axis[1];
   if (-1.0 <= analog_w) {
     if (1.0 < analog_w) {
       analog_w = 1.0;
@@ -188,8 +189,8 @@ label_004ed420:
   else {
     analog_x = -1.0;
   }
-  analog_y = analog_y + *(float *)(&globalData_00bc20b8 + entryOffset);
-  axis_value = *(float *)(&globalData_00bc20bc + entryOffset);
+  analog_y = analog_y + port->axis[2];
+  axis_value = port->axis[3];
   if (0.0 <= analog_y) {
     if (1.0 < analog_y) {
       analog_y = 1.0;
@@ -198,11 +199,11 @@ label_004ed420:
   else {
     analog_y = 0.0;
   }
-  *(float *)(state_object + 4) = analog_w;
-  *(uint32_t *)(state_object + 0x1c) = pressed_mask;
-  *(float *)(state_object + 0xc) = analog_y;
-  *(float *)(state_object + 8) = analog_x;
-  *(float *)(state_object + 0x10) = analog_z + axis_value;
+  input->x = analog_w;
+  input->bits = pressed_mask;
+  input->throttle = analog_y;
+  input->y = analog_x;
+  input->rudder = analog_z + axis_value;
   return;
 
 }

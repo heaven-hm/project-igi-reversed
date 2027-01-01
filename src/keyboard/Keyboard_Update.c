@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "keyboard.h"
+#include "../us_guest_types.h"
 
 void Keyboard_Update(void)
 {
   int32_t winInput;
   uint32_t * source_cursor;
   uint32_t * destination_cursor;
+  GuestComObject *keyboardDevice = (GuestComObject *)igi_ptr((uintptr_t)g_keyboard_dev);
 
   if (g_keyboard_acquired == 0) {
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x1c)))(g_keyboard_dev);
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)((keyboardDevice->vtable + 0x1c)))(g_keyboard_dev);
     if (winInput != 0) {
       return;
     }
@@ -47,13 +49,13 @@ void Keyboard_Update(void)
       }
       return;
     }
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x24)))(g_keyboard_dev,0x100,&globalData_00c28c62);
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)((keyboardDevice->vtable + 0x24)))(g_keyboard_dev,0x100,&globalData_00c28c62);
     if (winInput == 0) {
       return;
     }
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x1c)))(g_keyboard_dev);
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)((keyboardDevice->vtable + 0x1c)))(g_keyboard_dev);
     if ((winInput == 0) &&
-       (winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x24)))(g_keyboard_dev,0x100,&globalData_00c28c62), winInput == 0))
+       (winInput = (**(CodePointer **)(uintptr_t)(int64_t)((keyboardDevice->vtable + 0x24)))(g_keyboard_dev,0x100,&globalData_00c28c62), winInput == 0))
     {
       return;
     }

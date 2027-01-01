@@ -14,23 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_GraphicOptionsGetPerformanceFlags(ScriptValue * scriptValue)
 {
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(scriptValue));
-  int32_t graphicOptions;
+  GuestGraphicOptions *options;
   uint32_t * uintPtr2;
+  int32_t wordIndex;
   uint32_t stackBytes_18 [2];
   double stackDouble_10;
   uint8_t * stackUintPtr_8;
 
-  graphicOptions = Config_GetGraphicOptions();
-  stackBytes_18[0] = *(uint32_t *)(graphicOptions + 0xc);
-  graphicOptions = Config_GetGraphicOptions();
-  stackDouble_10 = (double)*(int32_t *)(graphicOptions + 0xc);
+  options = (GuestGraphicOptions *)Config_GetGraphicOptions();
+  stackBytes_18[0] = (uint32_t)options->perfFlags;
+  stackDouble_10 = (double)options->perfFlags;
   stackUintPtr_8 = &globalData_00567c74;
   uintPtr2 = stackBytes_18;
-  for (graphicOptions = 6; graphicOptions != 0; graphicOptions = graphicOptions + -1) {
+  for (wordIndex = 6; wordIndex != 0; wordIndex = wordIndex + -1) {
     *out = *uintPtr2;
     uintPtr2 = uintPtr2 + 1;
     out = out + 1;

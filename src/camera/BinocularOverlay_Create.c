@@ -17,12 +17,12 @@
 
 void BinocularOverlay_Create(BinocularOverlay * binocularOverlay)
 {
-  int32_t overlap = (int32_t)igi_guest_addr((const void *)(binocularOverlay));
+  GuestBinocularOverlay *self = (GuestBinocularOverlay *)igi_ptr((uintptr_t)(binocularOverlay));
+  uint32_t overlap = (uint32_t)igi_guest_addr((const void *)self);
   uint32_t uintValue1;
   uint16_t inCX;
   int32_t intValue2;
   int32_t get;
-  uint32_t * uintPtr4;
   uint32_t stackUint_4;
 
   stackUint_4 = (uint32_t)inCX;
@@ -35,43 +35,42 @@ void BinocularOverlay_Create(BinocularOverlay * binocularOverlay)
   } while (intValue2 != 0);
   get = ComputerRes_Get();
   uintValue1 = Text_New((Sprite *)(uintptr_t)((Sprite *)(*(uint32_t *)(get + 0x10))), (float)((float)0), (float)((float)0), (const char *)(uintptr_t)((const char *)0));
-  *(uint32_t *)(overlap + 0x20) = uintValue1;
+  self->text = uintValue1;
   get = ComputerRes_Get();
   uintValue1 = Text_New((Sprite *)(uintptr_t)((Sprite *)(*(uint32_t *)(get + 0x10))), (float)((float)0), (float)((float)0), (const char *)(uintptr_t)((const char *)0));
-  *(uint32_t *)(overlap + 0x34) = uintValue1;
+  self->unk34 = uintValue1;
   igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_4))){(const void *)&(stackUint_4)}), 0, ((uint32_t)(((uint64_t)(globalData_005402a8) << 16) | ((uint64_t)((uint16_t)stackUint_4) & 0xFFFFULL))));
   get = ComputerRes_Get();
   uintValue1 = Text_New((Sprite *)(uintptr_t)((Sprite *)(*(uint32_t *)(get + 0x10))), (float)((float)0), (float)((float)0), (const char *)(uintptr_t)((const char *)0));
-  *(uint32_t *)(overlap + 0x24) = uintValue1;
+  self->letters[0] = uintValue1;
   igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_4))){(const void *)&(stackUint_4)}), 0, ((uint32_t)(((uint64_t)(globalData_005402a9) << 16) | ((uint64_t)((uint16_t)stackUint_4) & 0xFFFFULL))));
   get = ComputerRes_Get();
   uintValue1 = Text_New((Sprite *)(uintptr_t)((Sprite *)(*(uint32_t *)(get + 0x10))), (float)((float)0), (float)((float)0), (const char *)(uintptr_t)((const char *)0));
-  *(uint32_t *)(overlap + 0x28) = uintValue1;
+  self->letters[1] = uintValue1;
   igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_4))){(const void *)&(stackUint_4)}), 0, ((uint32_t)(((uint64_t)(globalData_005402aa) << 16) | ((uint64_t)((uint16_t)stackUint_4) & 0xFFFFULL))));
   get = ComputerRes_Get();
   uintValue1 = Text_New((Sprite *)(uintptr_t)((Sprite *)(*(uint32_t *)(get + 0x10))), (float)((float)0), (float)((float)0), (const char *)(uintptr_t)((const char *)0));
-  *(uint32_t *)(overlap + 0x2c) = uintValue1;
+  self->letters[2] = uintValue1;
   igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_4))){(const void *)&(stackUint_4)}), 0, ((uint32_t)(((uint64_t)(globalData_005402ab) << 16) | ((uint64_t)((uint16_t)stackUint_4) & 0xFFFFULL))));
   get = ComputerRes_Get();
   uintValue1 = Text_New((Sprite *)(uintptr_t)((Sprite *)(*(uint32_t *)(get + 0x10))), (float)((float)0), (float)((float)0), (const char *)(uintptr_t)((const char *)0));
-  *(uint32_t *)(overlap + 0x60) = 0;
-  *(uint32_t *)(overlap + 0x68) = 0;
-  *(uint32_t *)(overlap + 0x70) = 0;
-  *(uint32_t *)(overlap + 0x30) = uintValue1;
-  *(uint32_t *)(overlap + 100) = 0;
-  *(uint32_t *)(overlap + 0x6c) = 0;
-  *(uint32_t *)(overlap + 0x74) = 0;
-  *(uint32_t *)(overlap + 0x7c) = 0x3f800000;
-  *(uint32_t *)(overlap + 0x80) = 0;
-  *(uint32_t *)(overlap + 0x84) = 0;
+  uint32_t *positionWords = (uint32_t *)&self->pos;
+  positionWords[0] = 0;
+  positionWords[2] = 0;
+  positionWords[4] = 0;
+  self->letters[3] = uintValue1;
+  positionWords[1] = 0;
+  positionWords[3] = 0;
+  positionWords[5] = 0;
+  self->dir[0] = 0x3f800000;
+  self->dir[1] = 0;
+  self->dir[2] = 0;
   Random_Init((Random *)(uintptr_t)(overlap + 0x138));
   BinocularOverlay_InitGrid((char *)(uintptr_t)(overlap + 0x14c), (int)(0x18));
-  *(uint32_t *)(overlap + 0x148) = 0;
-  *(uint32_t *)(overlap + 0x144) = 0;
-  uintPtr4 = (uint32_t *)(overlap + 0x2c44);
-  for (get = 0x6e; get != 0; get = get + -1) {
-    *uintPtr4 = 0;
-    uintPtr4 = uintPtr4 + 1;
+  self->field148 = 0;
+  self->field144 = 0;
+  for (get = 0; get < 0x6E; get = get + 1) {
+    self->targetSlots[get] = 0;
   }
   return;
 

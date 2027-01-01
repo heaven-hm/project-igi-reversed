@@ -14,10 +14,10 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "inputport.h"
+#include "../us_guest_types.h"
 
 void InputPort_Setup(int port_index, int binding_count, InputBinding * inputBinding, int analog_mode, float limit_x, float accel_x, float return_x, float limit_y, float accel_y, float return_y, float limit_z, float accel_z, float return_z, float limit_w, float accel_w, float return_w)
 {
-  int32_t port = (int32_t)(port_index);
   uint32_t count = (uint32_t)(binding_count);
   uint32_t bindings = (uint32_t)igi_guest_addr((const void *)(inputBinding));
   uint32_t analog = (uint32_t)(analog_mode);
@@ -33,26 +33,27 @@ void InputPort_Setup(int port_index, int binding_count, InputBinding * inputBind
   uint32_t limitW = (uint32_t)(limit_w);
   uint32_t accelW = (uint32_t)(accel_w);
   uint32_t retW = (uint32_t)(return_w);
-  port = port * 0xb0;
-  *(uint32_t *)(&globalData_00bc20a4 + port) = count;
-  *(uint32_t *)(&globalData_00bc20a8 + port) = bindings;
-  *(uint32_t *)(&globalData_00bc20ac + port) = analog;
-  *(uint32_t *)(&globalData_00bc20b0 + port) = 0;
-  *(uint32_t *)(&globalData_00bc20b4 + port) = 0;
-  *(uint32_t *)(&globalData_00bc20b8 + port) = 0;
-  *(uint32_t *)(&globalData_00bc20c0 + port) = limitX;
-  *(uint32_t *)(&globalData_00bc20c4 + port) = limitX;
-  *(uint32_t *)(&globalData_00bc20c8 + port) = limitZ;
-  *(uint32_t *)(&globalData_00bc20cc + port) = limitW;
-  *(uint32_t *)(&globalData_00bc20d0 + port) = accelX;
-  *(uint32_t *)(&globalData_00bc20d4 + port) = accelY;
-  *(uint32_t *)(&globalData_00bc20d8 + port) = accelZ;
-  *(uint32_t *)(&globalData_00bc20dc + port) = accelW;
-  *(uint32_t *)(&globalData_00bc20e0 + port) = retX;
-  *(uint32_t *)(&globalData_00bc20e4 + port) = retY;
-  *(uint32_t *)(&globalData_00bc20e8 + port) = retZ;
-  *(uint32_t *)(&globalData_00bc20ec + port) = retW;
-  Controller_Setup(&globalData_00bc20f0 + port,InputPort_InputHandler);
+  GuestInputPort *inputPort = (GuestInputPort *)igi_ptr((uintptr_t)(0x00BC20A0u + (uint32_t)port_index * 0xB0u));
+
+  inputPort->count = (int32_t)count;
+  inputPort->bindings = bindings;
+  inputPort->analog = (int32_t)analog;
+  inputPort->axis[0] = 0.0f;
+  inputPort->axis[1] = 0.0f;
+  inputPort->axis[2] = 0.0f;
+  inputPort->limit[0] = igi_bits_float(limitX);
+  inputPort->limit[1] = igi_bits_float(limitX);
+  inputPort->limit[2] = igi_bits_float(limitZ);
+  inputPort->limit[3] = igi_bits_float(limitW);
+  inputPort->accel[0] = igi_bits_float(accelX);
+  inputPort->accel[1] = igi_bits_float(accelY);
+  inputPort->accel[2] = igi_bits_float(accelZ);
+  inputPort->accel[3] = igi_bits_float(accelW);
+  inputPort->ret[0] = igi_bits_float(retX);
+  inputPort->ret[1] = igi_bits_float(retY);
+  inputPort->ret[2] = igi_bits_float(retZ);
+  inputPort->ret[3] = igi_bits_float(retW);
+  Controller_Setup((uint32_t *)&inputPort->state,InputPort_InputHandler);
   return;
 
 }

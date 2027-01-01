@@ -14,25 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_SoundOptionsGetMusicVolume(ScriptValue * scriptValue)
 {
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(scriptValue));
-  int32_t soundOptions;
+  GuestSoundOptions *options;
   uint32_t * uintPtr2;
+  int32_t wordIndex;
   uint32_t stackUint_20;
   uint32_t stackBytes_18 [2];
   double stackDouble_10;
   uint8_t * stackUintPtr_8;
 
-  soundOptions = Config_GetSoundOptions();
-  stackUint_20 = (uint32_t)(int64_t)ROUND(*(float *)(soundOptions + 4));
+  options = (GuestSoundOptions *)Config_GetSoundOptions();
+  stackUint_20 = (uint32_t)(int64_t)ROUND(options->musicVolume);
   stackBytes_18[0] = stackUint_20;
-  soundOptions = Config_GetSoundOptions();
   stackUintPtr_8 = &globalData_00567c74;
-  stackDouble_10 = (double)*(float *)(soundOptions + 4);
+  stackDouble_10 = (double)options->musicVolume;
   uintPtr2 = stackBytes_18;
-  for (soundOptions = 6; soundOptions != 0; soundOptions = soundOptions + -1) {
+  for (wordIndex = 6; wordIndex != 0; wordIndex = wordIndex + -1) {
     *out = *uintPtr2;
     uintPtr2 = uintPtr2 + 1;
     out = out + 1;
