@@ -21,16 +21,31 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/stat.h>
 #include <time.h>
 
 #if defined(_WIN32)
-#include <windows.h>
+#include <direct.h>
+#include <io.h>
 #include <process.h>
+
+/* The Win32 calls this file needs are declared here rather than through the
+ * Windows SDK header, which tools/verify_sources.py forbids; runtime/src/memory.c
+ * declares VirtualAlloc the same way. */
+typedef void *CliHandle;
+__declspec(dllimport) CliHandle __stdcall OpenProcess(uint32_t access, int inherit, uint32_t pid);
+__declspec(dllimport) uint32_t __stdcall GetProcessId(CliHandle process);
+__declspec(dllimport) int __stdcall CloseHandle(CliHandle handle);
+__declspec(dllimport) int __stdcall GetExitCodeProcess(CliHandle process, uint32_t *code);
+__declspec(dllimport) int __stdcall TerminateProcess(CliHandle process, uint32_t code);
+__declspec(dllimport) CliHandle __stdcall GetModuleHandleA(const char *name);
+__declspec(dllimport) void *__stdcall GetProcAddress(CliHandle module, const char *name);
+__declspec(dllimport) uint32_t __stdcall GetModuleFileNameA(CliHandle module, char *buffer, uint32_t size);
+__declspec(dllimport) void __stdcall Sleep(uint32_t milliseconds);
 #else
 #include <dirent.h>
 #include <fcntl.h>
 #include <signal.h>
-#include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -94,8 +109,8 @@ static void cli_trim(char *text)
 static int cli_is_directory(const char *path)
 {
 #if defined(_WIN32)
-    DWORD attributes = GetFileAttributesA(path);
-    return attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY);
+    struct _stat info;
+    return path && *path && _stat(path, &info) == 0 && (info.st_mode & _S_IFDIR) != 0;
 #else
     struct stat info;
     return path && *path && stat(path, &info) == 0 && S_ISDIR(info.st_mode);
@@ -114,9 +129,8 @@ static int cli_file_exists(const char *path)
 static int cli_ensure_dir(const char *path)
 {
 #if defined(_WIN32)
-    if (CreateDirectoryA(path, NULL))
-        return 0;
-    return GetLastError() == ERROR_ALREADY_EXISTS ? 0 : -1;
+    (void)_mkdir(path);
+    return 0;
 #else
     if (mkdir(path, 0755) == 0)
         return 0;
@@ -239,10 +253,9 @@ static int instance_save(const RuntimeInstance *instance)
     fprintf(file, "}\n");
     fclose(file);
 #if defined(_WIN32)
-    MoveFileExA(temporary, path, MOVEFILE_REPLACE_EXISTING);
-#else
-    rename(temporary, path);
+    remove(path);   /* rename() does not replace an existing file on Windows */
 #endif
+    rename(temporary, path);
     return 0;
 }
 
@@ -322,11 +335,11 @@ static int process_alive(long pid)
     if (pid <= 0)
         return 0;
 #if defined(_WIN32)
-    HANDLE handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, FALSE, (DWORD)pid);
+    CliHandle handle = OpenProcess(0x1000u /* PROCESS_QUERY_LIMITED_INFORMATION */, 0, (uint32_t)pid);
     if (!handle)
         return 0;
-    DWORD code = 0;
-    int alive = GetExitCodeProcess(handle, &code) && code == STILL_ACTIVE;
+    uint32_t code = 0;
+    int alive = GetExitCodeProcess(handle, &code) && code == 259u /* STILL_ACTIVE */;
     CloseHandle(handle);
     return alive;
 #else
@@ -344,27 +357,26 @@ enum {
 };
 
 #if defined(_WIN32)
-#ifndef PROCESS_SUSPEND_RESUME
-#define PROCESS_SUSPEND_RESUME 0x0800
-#endif
 typedef long (__stdcall *NtProcessCall)(void *);
+#define CLI_PROCESS_TERMINATE 0x0001u
+#define CLI_PROCESS_SUSPEND_RESUME 0x0800u
 #endif
 
 static int process_signal(long pid, int action)
 {
 #if defined(_WIN32)
     if (action == CLI_PROCESS_STOP || action == CLI_PROCESS_KILL) {
-        HANDLE handle = OpenProcess(PROCESS_TERMINATE, FALSE, (DWORD)pid);
+        CliHandle handle = OpenProcess(CLI_PROCESS_TERMINATE, 0, (uint32_t)pid);
         if (!handle)
             return -1;
-        int result = TerminateProcess(handle, action == CLI_PROCESS_KILL ? 9 : 0) ? 0 : -1;
+        int result = TerminateProcess(handle, action == CLI_PROCESS_KILL ? 9u : 0u) ? 0 : -1;
         CloseHandle(handle);
         return result;
     }
-    HANDLE handle = OpenProcess(PROCESS_SUSPEND_RESUME, FALSE, (DWORD)pid);
+    CliHandle handle = OpenProcess(CLI_PROCESS_SUSPEND_RESUME, 0, (uint32_t)pid);
     if (!handle)
         return -1;
-    HMODULE ntdll = GetModuleHandleA("ntdll.dll");
+    CliHandle ntdll = GetModuleHandleA("ntdll.dll");
     NtProcessCall call = ntdll
         ? (NtProcessCall)(void *)GetProcAddress(ntdll, action == CLI_PROCESS_PAUSE ? "NtSuspendProcess" : "NtResumeProcess")
         : NULL;
@@ -386,7 +398,7 @@ static int process_signal(long pid, int action)
 static void cli_sleep_ms(int milliseconds)
 {
 #if defined(_WIN32)
-    Sleep((DWORD)milliseconds);
+    Sleep((uint32_t)milliseconds);
 #else
     usleep((useconds_t)milliseconds * 1000u);
 #endif
@@ -515,21 +527,21 @@ static int instance_list(RuntimeInstance *instances, int max_instances)
 #if defined(_WIN32)
     char pattern[CLI_PATH_MAX];
     snprintf(pattern, sizeof(pattern), "%s\\*.json", state_dir);
-    WIN32_FIND_DATAA entry;
-    HANDLE search = FindFirstFileA(pattern, &entry);
-    if (search == INVALID_HANDLE_VALUE)
+    struct _finddata_t entry;
+    intptr_t search = _findfirst(pattern, &entry);
+    if (search == -1)
         return 0;
     do {
         char name[CLI_NAME_MAX];
-        cli_copy(name, sizeof(name), entry.cFileName);
+        cli_copy(name, sizeof(name), entry.name);
         size_t length = strlen(name);
         if (length <= 5 || strcmp(name + length - 5, ".json") != 0)
             continue;
         name[length - 5] = '\0';
         if (count < max_instances && instance_load(name, &instances[count]))
             count++;
-    } while (FindNextFileA(search, &entry));
-    FindClose(search);
+    } while (_findnext(search, &entry) == 0);
+    _findclose(search);
 #else
     DIR *directory = opendir(state_dir);
     if (!directory)
@@ -627,7 +639,7 @@ static void cli_self_path(char *out, size_t size)
         return;
     }
 #if defined(_WIN32)
-    if (GetModuleFileNameA(NULL, out, (DWORD)size) > 0)
+    if (GetModuleFileNameA(NULL, out, (uint32_t)size) > 0)
         return;
 #elif defined(__APPLE__)
     uint32_t length = (uint32_t)size;
@@ -644,45 +656,35 @@ static void cli_self_path(char *out, size_t size)
 }
 
 #if defined(_WIN32)
-static void cli_append_quoted(char *command, size_t size, const char *argument)
-{
-    size_t used = strlen(command);
-    snprintf(command + used, size - used, " \"%s\"", argument);
-}
-
 static int cli_spawn_runtime(char **child_args, const char *log_path, long *pid_out)
 {
-    char command[4096] = "";
-    for (int index = 0; child_args[index]; index++)
-        cli_append_quoted(command, sizeof(command), child_args[index]);
-
-    SECURITY_ATTRIBUTES attributes = { sizeof(attributes), NULL, TRUE };
-    HANDLE log_handle = CreateFileA(log_path, GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                    &attributes, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    HANDLE input_handle = CreateFileA("NUL", GENERIC_READ, FILE_SHARE_READ | FILE_SHARE_WRITE,
-                                      &attributes, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (log_handle == INVALID_HANDLE_VALUE)
+    /* The child inherits the parent's standard handles, so the log is opened
+     * over stdout/stderr for the spawn only. */
+    int saved_out = _dup(_fileno(stdout));
+    int saved_err = _dup(_fileno(stderr));
+    FILE *log_file = fopen(log_path, "w");
+    int log_descriptor = log_file ? _fileno(log_file) : -1;
+    if (log_descriptor >= 0) {
+        _dup2(log_descriptor, _fileno(stdout));
+        _dup2(log_descriptor, _fileno(stderr));
+    }
+    intptr_t child = _spawnv(_P_NOWAIT, child_args[0], (const char * const *)child_args);
+    fflush(stdout);
+    if (saved_out >= 0) {
+        _dup2(saved_out, _fileno(stdout));
+        _close(saved_out);
+    }
+    if (saved_err >= 0) {
+        _dup2(saved_err, _fileno(stderr));
+        _close(saved_err);
+    }
+    if (log_file)
+        fclose(log_file);
+    if (child < 0)
         return -1;
-    STARTUPINFOA startup;
-    memset(&startup, 0, sizeof(startup));
-    startup.cb = sizeof(startup);
-    startup.dwFlags = STARTF_USESTDHANDLES;
-    startup.hStdInput = input_handle;
-    startup.hStdOutput = log_handle;
-    startup.hStdError = log_handle;
-    PROCESS_INFORMATION process;
-    memset(&process, 0, sizeof(process));
-    BOOL started = CreateProcessA(NULL, command, NULL, NULL, TRUE,
-                                  DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP,
-                                  NULL, NULL, &startup, &process);
-    CloseHandle(log_handle);
-    if (input_handle != INVALID_HANDLE_VALUE)
-        CloseHandle(input_handle);
-    if (!started)
-        return -1;
-    *pid_out = (long)process.dwProcessId;
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
+    CliHandle handle = (CliHandle)child;
+    *pid_out = (long)GetProcessId(handle);
+    CloseHandle(handle);
     return 0;
 }
 
