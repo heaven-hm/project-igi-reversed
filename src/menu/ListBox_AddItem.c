@@ -14,30 +14,29 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ListBox_AddItem(const char * text2, int intValue)
 {
   rt_native_method_enter(0x0041F2D0u, "ListBox_AddItem", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text2)), (uint64_t)(uint32_t)(intValue));
   const char * text = (const char *)igi_ptr((uintptr_t)(text2));
   int32_t item_id = (int32_t)intValue;
-  uint32_t list_base = (uint32_t)g_list_box_filling;
-  int32_t * count = (int32_t *)igi_ptr((uintptr_t)(list_base + 0xbe0));
+  GuestListBox *list = (GuestListBox *)igi_ptr((uintptr_t)g_list_box_filling);
   int32_t index;
 
-  for (index = 0; index < *count; index = index + 1) {
-    int32_t * existing = (int32_t *)igi_ptr((uintptr_t)(list_base + 0xe0 + index * 0x2c));
-    if (existing[0] == item_id) return;
+  for (index = 0; index < list->count; index++) {
+    if (list->items[index].id == item_id) return;
   }
   {
-    int32_t * entry = (int32_t *)igi_ptr((uintptr_t)(list_base + 0xe0 + *count * 0x2c));
+    GuestListBoxItem *entry = &list->items[list->count];
     uint32_t name_index;
-    entry[0] = item_id;
+    entry->id = item_id;
     for (name_index = 0; ; name_index = name_index + 1) {
-      *(char *)(((char *)igi_ptr((uintptr_t)(entry))) + 4 + name_index) = text[name_index];
+      entry->text[name_index] = text[name_index];
       if (text[name_index] == '\0') break;
     }
   }
-  *count = *count + 1;
+  list->count = list->count + 1;
   return;
 
 }

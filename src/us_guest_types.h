@@ -4678,4 +4678,55 @@ typedef struct GuestNodeGrid {
 _Static_assert(offsetof(GuestNodeGrid, w) == 0x14, "GuestNodeGrid.w");
 _Static_assert(offsetof(GuestNodeGrid, h) == 0x18, "GuestNodeGrid.h");
 
+
+/* Partial render/offscreen buffer layout (0x0C). */
+typedef struct GuestOffscreenBuffer {
+    int32_t width;                  /* 0x00 */
+    int32_t height;                 /* 0x04 */
+    uint32_t pixels;                /* 0x08: pixel buffer guest pointer */
+} GuestOffscreenBuffer;
+_Static_assert(sizeof(GuestOffscreenBuffer) == 0x0C, "GuestOffscreenBuffer");
+_Static_assert(offsetof(GuestOffscreenBuffer, width) == 0x00, "GuestOffscreenBuffer.width");
+_Static_assert(offsetof(GuestOffscreenBuffer, height) == 0x04, "GuestOffscreenBuffer.height");
+_Static_assert(offsetof(GuestOffscreenBuffer, pixels) == 0x08, "GuestOffscreenBuffer.pixels");
+
+/* Partial menu/menutypes.h picture entry and its table in MenuManager (32 x 0x44). */
+typedef struct GuestMenuManagerElement {
+    char name[0x40];                /* 0x00 */
+    uint32_t text;                  /* 0x40: Text * */
+} GuestMenuManagerElement;
+_Static_assert(sizeof(GuestMenuManagerElement) == 0x44, "GuestMenuManagerElement");
+_Static_assert(offsetof(GuestMenuManagerElement, text) == 0x40, "GuestMenuManagerElement.text");
+
+typedef struct GuestMenuManagerPics {
+    uint8_t prefix0[0x1DE4];
+    GuestMenuManagerElement elements[32]; /* 0x1DE4 */
+    uint8_t pad2664[4];             /* 0x2664 */
+    int16_t count;                  /* 0x2668 */
+} GuestMenuManagerPics;
+_Static_assert(offsetof(GuestMenuManagerPics, elements) == 0x1DE4, "GuestMenuManagerPics.elements");
+_Static_assert(offsetof(GuestMenuManagerPics, count) == 0x2668, "GuestMenuManagerPics.count");
+
+/* Partial menu/menutypes.h list box layout (64 entries of 0x2C at 0xE0). */
+typedef struct GuestListBoxItem {
+    int32_t id;                     /* 0x00 */
+    char text[0x28];                /* 0x04 */
+} GuestListBoxItem;
+_Static_assert(sizeof(GuestListBoxItem) == 0x2C, "GuestListBoxItem");
+_Static_assert(offsetof(GuestListBoxItem, text) == 0x04, "GuestListBoxItem.text");
+
+typedef struct GuestListBox {
+    uint8_t prefix0[0xE0];
+    GuestListBoxItem items[64];     /* 0xE0 */
+    int32_t count;                  /* 0xBE0 */
+} GuestListBox;
+_Static_assert(offsetof(GuestListBox, items) == 0xE0, "GuestListBox.items");
+_Static_assert(offsetof(GuestListBox, count) == 0xBE0, "GuestListBox.count");
+
+/* Partial conditional menu-text view (enabled flag at 0x214). */
+typedef struct GuestMenuTextConditional {
+    uint8_t prefix0[0x214];
+    int32_t enabled;                /* 0x214 */
+} GuestMenuTextConditional;
+_Static_assert(offsetof(GuestMenuTextConditional, enabled) == 0x214, "GuestMenuTextConditional.enabled");
 #endif
