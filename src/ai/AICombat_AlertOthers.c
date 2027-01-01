@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AICombat_AlertOthers(HumanAI * humanAI)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   uint32_t uintValue1;
   uint32_t localVar_1c;
   uint32_t team;
@@ -30,10 +31,10 @@ void AICombat_AlertOthers(HumanAI * humanAI)
   localVar_1c = 5;
   localVar_14 = 0x26;
   localVar_10 = 0x46e00000;
-  uintValue1 = *(uint32_t *)(aiState + 0x14);
+  GuestTask *task = (GuestTask *)igi_ptr((uintptr_t)(ai->humanTask));
   team = Human_GetTeam((Human *)(uintptr_t)(uintValue1));
   position = DynCubeObj_GetPosition(uintValue1);
-  localVar_4 = **(uint32_t **)(*(int32_t *)(aiState + 0x3de4) + 8);
+  localVar_4 = **(uint32_t **)(*(int32_t *)((int32_t)igi_guest_addr(ai) + 0x3de4) + 8);
   localVar_8 = uintValue1;
   HumanAI_Broadcast((AIMessage *)(uintptr_t)(&localVar_1c));
   return;

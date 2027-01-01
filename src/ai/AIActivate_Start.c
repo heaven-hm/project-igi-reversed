@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIActivate_Start(HumanAI * humanAI, AIAction * aiAction)
 {
   int32_t * aiState = (int32_t *)igi_ptr((uintptr_t)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
+  int32_t valueA;
   bool byteValue1;
   int32_t * ptrVal2;
   char claimed;
@@ -28,9 +30,9 @@ void AIActivate_Start(HumanAI * humanAI, AIAction * aiAction)
   int32_t byId2;
 
   ptrVal2 = aiState;
-  intValue6 = *(int32_t *)(valueA + 0x28);
-  *(CodePointer **)(valueA + 0x18) = AIActivate_Update;
-  *(CodePointer **)(valueA + 0x20) = AIActivate_End;
+  intValue6 = self->param;
+  self->update = AIActivate_Update;
+  self->end = AIActivate_End;
   byteValue1 = false;
   byId2 = 0;
   if (*(int32_t *)(intValue6 + 8) == aiState[0xeb0]) {

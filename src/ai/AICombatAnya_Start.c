@@ -14,15 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AICombatAnya_Start(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
-  Patrol_CombatStart(aiState,valueA);
-  *(CodePointer **)(valueA + 0x18) = AICombatAnya_Enter;
-  *(uint32_t *)(aiState + 0x3db0) = 0;
-  *(uint32_t *)(aiState + 0x3db4) = 0;
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
+  Patrol_CombatStart((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self));
+  self->update = AICombatAnya_Enter;
+  ai->closeRangeLow = 0;
+  ai->closeRangeHigh = 0;
   return;
 
 }

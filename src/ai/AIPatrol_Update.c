@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIPatrol_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  uint32_t valueA = (uint32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t entryOffset;
   char charValue2;
   int32_t view;
@@ -27,13 +28,13 @@ void AIPatrol_Update(HumanAI * humanAI, AIAction * aiAction)
   char * charPtr6;
   uint8_t stackBytes_18 [24];
 
-  entryOffset = aiState + 0x14fc + *(int32_t *)(aiState + 0x1514) * 0x1c;
+  entryOffset = (int32_t)igi_guest_addr(ai) + 0x14fc + ai->routeCount * 0x1c;
   view = PatrolRoute_Current((PatrolRoute *)(uintptr_t)(entryOffset));
   if (*(char *)(entryOffset + 0x14) != '\0') {
-    HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(1), (float)(0x3f800000));
+    HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(1), (float)(0x3f800000));
   }
   if (*(char *)(entryOffset + 0x15) == '\0') {
-    HumanAI_SetRun((HumanAI *)(uintptr_t)(aiState));
+    HumanAI_SetRun((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
   }
   else {
     HumanAI_SetWalk((HumanAI *)(uintptr_t)((HumanAI *)0));
@@ -45,13 +46,13 @@ void AIPatrol_Update(HumanAI * humanAI, AIAction * aiAction)
   view = GameScreen_GetView(view);
   switch(type) {
   case 0:
-    Debug_Log(aiState,0xffffffff,string_Patrolling_Standaction_d_00541c44,view);
+    Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Patrolling_Standaction_d_00541c44,view);
     if (*(int32_t *)(entryOffset + 0x18) == -1) {
       *(uint32_t *)(entryOffset + 0x18) = 0;
-      HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(3), (float)((float)view));
+      HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(3), (float)((float)view));
       return;
     }
-    charValue2 = HumanAI_InPose((HumanAI *)(uintptr_t)(aiState), (int)(*(char *)(entryOffset + 0x14) != '\0'));
+    charValue2 = HumanAI_InPose((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(*(char *)(entryOffset + 0x14) != '\0'));
     break;
   case 1:
     if (*(int32_t *)(entryOffset + 0x18) == -1) {
@@ -60,7 +61,7 @@ void AIPatrol_Update(HumanAI * humanAI, AIAction * aiAction)
     }
     view = Flow_GetFrames();
     Debug_Log
-              (aiState,0xffffffff,string_Patrolling_Delay_d_00541c64,*(int32_t *)(entryOffset + 0x18) - view);
+              ((int32_t)igi_guest_addr(ai),0xffffffff,string_Patrolling_Delay_d_00541c64,*(int32_t *)(entryOffset + 0x18) - view);
     view = Flow_GetFrames();
     if (view <= *(int32_t *)(entryOffset + 0x18)) {
       return;
@@ -71,33 +72,33 @@ void AIPatrol_Update(HumanAI * humanAI, AIAction * aiAction)
     if (type == 2) {
       *(uint8_t *)(entryOffset + 0x14) = 0;
       *(uint8_t *)(entryOffset + 0x15) = 1;
-      node = *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c));
+      node = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(ai) + 0x3e2c));
       charPtr6 = string_Patrolling_Walkto_d_Cur_d_00541be8;
 label_0048ead6:
-      Debug_Log(aiState,0xffffffff,charPtr6,view,node);
+      Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,charPtr6,view,node);
     }
     else if (type == 3) {
       *(uint8_t *)(entryOffset + 0x14) = 0;
       *(uint8_t *)(entryOffset + 0x15) = 0;
-      node = *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c));
+      node = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(ai) + 0x3e2c));
       charPtr6 = string_Patrolling_Runto_d_Cur_d_00541c08;
       goto label_0048ead6;
     }
-    charValue2 = HumanAI_RunTo((HumanAI *)(uintptr_t)(aiState), (int)(view), (const Vec3d *)(uintptr_t)(0), (char)(1));
+    charValue2 = HumanAI_RunTo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(view), (const Vec3d *)(uintptr_t)(0), (char)(1));
     break;
   case 4:
     *(uint8_t *)(entryOffset + 0x14) = 1;
     goto label_0048eaf3;
   case 5:
-    Debug_Log(aiState,0xffffffff,string_Patrolling_LookAtNode_d_00541c28,view);
-    node = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(view));
+    Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Patrolling_LookAtNode_d_00541c28,view);
+    node = Graph_GetNode((Graph *)(uintptr_t)(ai->graph), (int)(view));
     Graph_GetNodePos((Vec3d *)(uintptr_t)(stackBytes_18), (GraphNode *)(uintptr_t)(node));
-    charValue2 = HumanAI_AimAt((HumanAI *)(uintptr_t)(aiState), (const Vec3d *)(uintptr_t)(stackBytes_18), (float)(0x3d567750), (char)(0));
+    charValue2 = HumanAI_AimAt((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (const Vec3d *)(uintptr_t)(stackBytes_18), (float)(0x3d567750), (char)(0));
     break;
   default:
     goto switchTable_0048e9a2_caseD_6;
   case 7:
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     return;
   }
   if (charValue2 != '\0') {

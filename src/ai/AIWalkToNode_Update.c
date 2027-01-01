@@ -14,24 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIWalkToNode_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   uint32_t uintValue2;
   char charValue3;
 
-  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((valueA + 0x28))));
+  intValue1 = self->param;
   Debug_Log
-            (aiState,0xffffffff,string_Walk_To_Node_d_00541c8c,*((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 8)))));
-  HumanAI_SetWalk((HumanAI *)(uintptr_t)(aiState));
+            ((int32_t)igi_guest_addr(ai),0xffffffff,string_Walk_To_Node_d_00541c8c,*((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 8)))));
+  HumanAI_SetWalk((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
   uintValue2 = *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 8))));
-  *(uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e30)) = uintValue2;
-  charValue3 = HumanAI_RunTo((HumanAI *)(uintptr_t)(aiState), (int)(uintValue2), (const Vec3d *)(uintptr_t)(0), (char)(1));
+  *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(ai) + 0x3e30)) = uintValue2;
+  charValue3 = HumanAI_RunTo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(uintValue2), (const Vec3d *)(uintptr_t)(0), (char)(1));
   if (charValue3 != '\0') {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   }
   return;
 

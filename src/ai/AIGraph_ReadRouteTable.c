@@ -14,17 +14,29 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
+
+/* GraphStreamValue guest layout (graphnode/graphnodetypes.h:11). */
+typedef struct GuestGraphStreamValue {
+    uint32_t stream;                /* 0x00 */
+    uint32_t graph;                 /* 0x04 */
+    uint32_t node;                  /* 0x08 */
+    uint32_t link;                  /* 0x0C */
+    int32_t type;                   /* 0x10 */
+} GuestGraphStreamValue;
+_Static_assert(sizeof(GuestGraphStreamValue) == 0x14, "GuestGraphStreamValue");
+_Static_assert(offsetof(GuestGraphStreamValue, graph) == 0x04, "GuestGraphStreamValue.graph");
 
 void AIGraph_ReadRouteTable(GraphStreamValue * graphStreamValue)
 {
-  int32_t vector = (int32_t)igi_guest_addr((const void *)(graphStreamValue));
+  GuestGraphStreamValue *self = (GuestGraphStreamValue *)igi_ptr((uintptr_t)(graphStreamValue));
   int32_t intValue1;
 
-  intValue1 = *(int32_t *)(vector + 4);
+  intValue1 = self->graph;
   AIGraph_AllocRoutes((AIGraph *)(uintptr_t)(intValue1));
   if (*(int32_t *)(intValue1 + 0xb8) != 0) {
     GraphStream_ReadValue
-              ((GraphStreamValue *)(uintptr_t)(vector), (void *)(uintptr_t)(*(int32_t *)(intValue1 + 0xb8)), (int)(*(int32_t *)(intValue1 + 0x58) * *(int32_t *)(intValue1 + 0x58) * 8));
+              ((GraphStreamValue *)(uintptr_t)((int32_t)igi_guest_addr(self)), (void *)(uintptr_t)(*(int32_t *)(intValue1 + 0xb8)), (int)(*(int32_t *)(intValue1 + 0x58) * *(int32_t *)(intValue1 + 0x58) * 8));
   }
   return;
 

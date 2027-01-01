@@ -14,40 +14,41 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AITarget_Remove(AITarget * aiTarget, HumanAI * humanAI, char character)
 {
   rt_native_method_enter(0x004512A0u, "AITarget_Remove", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(aiTarget)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanAI)), (uint64_t)(uint32_t)(character));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((aiTarget)))));
-  int32_t aiState = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanAI)))));
+  GuestAITarget *self = (GuestAITarget *)igi_ptr((uintptr_t)(aiTarget));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   int32_t count = (int32_t)(character);
   int32_t intValue1;
   int32_t intValue2;
   int32_t * ptrVal3;
 
-  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((task + 0x128))));
+  intValue1 = self->count;
   if (intValue1 == 1) {
-    *((uint32_t *)igi_ptr((uintptr_t)((task + 0x128)))) = 0;
-    AITarget_Free(((AITarget *)igi_ptr((uintptr_t)((task)))));
+    self->count = 0;
+    AITarget_Free(((AITarget *)self));
     return;
   }
   intValue2 = 0;
   if (0 < intValue1) {
-    ptrVal3 = ((int32_t *)igi_ptr((uintptr_t)((task + 0x10))));
-    while (*ptrVal3 != *((int32_t *)igi_ptr((uintptr_t)((aiState + 0x14))))) {
+    ptrVal3 = (int32_t *)igi_ptr((uintptr_t)((int32_t)igi_guest_addr(self) + 0x10));
+    while (*ptrVal3 != ai->humanTask) {
       intValue2 = intValue2 + 1;
       ptrVal3 = ptrVal3 + 1;
       if (intValue1 <= intValue2) {
         return;
       }
     }
-    *((int32_t *)igi_ptr((uintptr_t)((task + 0x128)))) = intValue1 + -1;
-    *((uint32_t *)igi_ptr((uintptr_t)((task + 0x10 + intValue2 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((task + 0x10 + (intValue1 + -1) * 4))))
+    self->count = intValue1 + -1;
+    *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x10 + intValue2 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x10 + (intValue1 + -1) * 4))))
     ;
-    *((uint32_t *)igi_ptr((uintptr_t)((task + 0x90 + intValue2 * 4)))) =
-         *((uint32_t *)igi_ptr((uintptr_t)((task + 0x90 + *((int32_t *)igi_ptr((uintptr_t)((task + 0x128)))) * 4))));
+    *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x90 + intValue2 * 4)))) =
+         *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x90 + self->count * 4))));
     if (count != '\0') {
-      *((int32_t *)igi_ptr((uintptr_t)((task + 300)))) = *((int32_t *)igi_ptr((uintptr_t)((task + 300)))) + 1;
+      self->removed = self->removed + 1;
     }
   }
   return;
