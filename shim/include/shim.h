@@ -14,6 +14,15 @@
 /* Translate a Windows path used by the game into a host path. */
 void win_path_to_host(const char *win, char *out, size_t out_size);
 
+/* The same for a read of a game file: the Game Runtime's shadow directory's
+ * copy of the file wins when one exists (see runtime_shadow.h). */
+void win_path_to_host_read(const char *win, char *out, size_t out_size);
+
+/* The same for a write of a game file: with a shadow directory configured the
+ * write lands under it so the install is never modified.  Returns 1 when the
+ * path was redirected to the shadow directory. */
+int win_path_to_host_write(const char *win, char *out, size_t out_size);
+
 /* Handle table shared by files, find handles, mutexes and events. */
 enum { H_FREE, H_FILE, H_FIND, H_MUTEX, H_STD, H_MODULE, H_HEAP, H_MISC };
 

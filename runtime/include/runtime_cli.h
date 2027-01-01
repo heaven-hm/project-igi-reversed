@@ -62,11 +62,23 @@ int runtime_cli_game_mode(void);
  * line ("" when the ordinary IGI_PATH/IGI_DIR lookup applies). */
 const char *runtime_cli_game_dir(void);
 
+/* --shadow <dir>: the script shadow directory the run was given ("" when
+ * unset).  A game file read is served from the same relative path under this
+ * directory when a copy exists there (see runtime_shadow.h). */
+const char *runtime_cli_shadow_dir(void);
+
 /* Internal: called by the runtime before the guest starts to resolve the ini
  * section through runtime_vm.c and apply the CLI overrides.  `game_dir` is the
  * already-resolved game folder the boot is using.  Returns 0 on success, -1
  * with the message on stderr on a configuration error. */
 int runtime_cli_apply_section(const char *game_dir);
+
+/* Configures the script shadow directory for the run: --shadow, the resolved
+ * runtime section's `shadow` key, IGI_SCRIPT_SHADOW or IGI_SHADOW (see
+ * runtime_shadow.h).  Called for every boot, viewer or ordinary game run, once
+ * the game folder is known.  Returns 0 on success; -1 with the message on
+ * stderr when the named directory does not exist. */
+int runtime_cli_apply_shadow(const char *game_dir);
 
 /* Internal: mark the running process's instance record as exited when the
  * viewer child returns on its own. */
