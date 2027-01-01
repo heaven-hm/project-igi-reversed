@@ -14,12 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 long double SplinePathNode_GetStepScale(SplinePathNode * splinePathNode, float floatValue)
 {
   int32_t num = (int32_t)igi_guest_addr((const void *)(splinePathNode));
   double unsignedValue = (double)(floatValue);
   int32_t localVar_8;
+  GuestSplinePathNode *self = (GuestSplinePathNode *)igi_ptr((uintptr_t)(splinePathNode));
 
   localVar_8 = (int32_t)(int64_t)ROUND(unsignedValue * 10.0);
   if (localVar_8 < 0) {
@@ -28,6 +30,6 @@ long double SplinePathNode_GetStepScale(SplinePathNode * splinePathNode, float f
   else if (9 < localVar_8) {
     localVar_8 = 9;
   }
-  return (long double)((long double)1.0 / ((long double)*(float *)(num + 0x9c + localVar_8 * 4) * (long double)10.0));
+  return (long double)((long double)1.0 / ((long double)self->stepScale[localVar_8] * (long double)10.0));
 
 }

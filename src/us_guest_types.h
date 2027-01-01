@@ -2536,6 +2536,11 @@ typedef struct GuestAnimTask {
             uint32_t fieldF8;   /* 0x00F8 */
         };
         uint32_t keys[0x8000];  /* 0x00F4: key frames */
+        struct {
+            uint8_t kind;           /* 0x00F4 */
+            uint8_t kindPad[3];
+            float value;            /* 0x00F8 */
+        } keyRecords[0x4000];
     };
     uint8_t isRun;              /* 0x200F4 */
     uint8_t registered;         /* 0x200F5 */
@@ -2562,12 +2567,15 @@ _Static_assert(offsetof(GuestAnimTask, cond) == 0x200F8, "GuestAnimTask.cond");
 typedef struct GuestBone {
     int32_t index;                  /* 0x00 */
     uint32_t flags;                 /* 0x04 */
-    uint8_t unk08[0x80 - 0x08];     /* 0x08 */
+    uint8_t unk08[0x74 - 0x08];     /* 0x08 */
+    uint32_t field74;               /* 0x74: non-zero when a blend source is attached */
+    uint8_t unk78[0x80 - 0x78];     /* 0x78 */
     uint32_t blend;                 /* 0x80: BlendNode * */
     uint8_t tail[0x84 - 0x84];      /* trailing pad */
 } GuestBone;
 _Static_assert(sizeof(GuestBone) == 0x84, "GuestBone");
 _Static_assert(offsetof(GuestBone, flags) == 0x04, "GuestBone.flags");
+_Static_assert(offsetof(GuestBone, field74) == 0x74, "GuestBone.field74");
 _Static_assert(offsetof(GuestBone, blend) == 0x80, "GuestBone.blend");
 
 /* nodereg/splinepath.h SplinePathNode guest layout (pos 0x20, matrix 0x38). */
@@ -2575,10 +2583,27 @@ typedef struct GuestSplinePathNode {
     GuestTask task;                 /* 0x00 */
     GuestVec3d pos;                 /* 0x20 */
     Matrix matrix;                  /* 0x38 */
-    uint8_t tail[0x60];             /* 0x60: quat, tangent, ... */
+    uint8_t tail[0x9C - 0x60];      /* 0x60: quat, tangent, ... */
+    float stepScale[10];            /* 0x9C: per-step segment scale */
 } GuestSplinePathNode;
 _Static_assert(offsetof(GuestSplinePathNode, pos) == 0x20, "GuestSplinePathNode.pos");
 _Static_assert(offsetof(GuestSplinePathNode, matrix) == 0x38, "GuestSplinePathNode.matrix");
+_Static_assert(offsetof(GuestSplinePathNode, stepScale) == 0x9C, "GuestSplinePathNode.stepScale");
+
+/* boneobj BoneDynCubeObj guest layout: model 0x74, matrix 0x78, radius 0xA0. */
+typedef struct GuestBoneDynCubeObj {
+    GuestTask task;                 /* 0x00 */
+    GuestVec3d pos;                 /* 0x20 */
+    uint8_t pad38[0x74 - 0x38];
+    int32_t model;                  /* 0x74: VirModel * */
+    Matrix matrix;                  /* 0x78 */
+    float radius;                   /* 0xA0 */
+    uint8_t padA4[0x18];            /* 0xA4 */
+} GuestBoneDynCubeObj;
+_Static_assert(offsetof(GuestBoneDynCubeObj, pos) == 0x20, "GuestBoneDynCubeObj.pos");
+_Static_assert(offsetof(GuestBoneDynCubeObj, model) == 0x74, "GuestBoneDynCubeObj.model");
+_Static_assert(offsetof(GuestBoneDynCubeObj, matrix) == 0x78, "GuestBoneDynCubeObj.matrix");
+_Static_assert(offsetof(GuestBoneDynCubeObj, radius) == 0xA0, "GuestBoneDynCubeObj.radius");
 
 /* boneobj/boneobjtypes.h OrientData guest layout: bone, mode, quat words. */
 typedef struct GuestOrientData {
@@ -4290,7 +4315,6 @@ _Static_assert(offsetof(GuestWater, level) == 0x4C1C, "GuestWater.level");
 _Static_assert(offsetof(GuestWater, id) == 0x4C20, "GuestWater.id");
 _Static_assert(offsetof(GuestWater, field4c44) == 0x4C44, "GuestWater.field4c44");
 
-#endif
 
 /* humanai/humanaitypes.h AIAction guest layout (0x30). */
 typedef struct GuestAIAction {
@@ -4419,3 +4443,5 @@ typedef struct GuestNodeGrid {
 } GuestNodeGrid;
 _Static_assert(offsetof(GuestNodeGrid, w) == 0x14, "GuestNodeGrid.w");
 _Static_assert(offsetof(GuestNodeGrid, h) == 0x18, "GuestNodeGrid.h");
+
+#endif
