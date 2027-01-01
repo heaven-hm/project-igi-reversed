@@ -18,23 +18,19 @@
 
 uint32_t MenuFrame_OnEvent(int32_t param1, uint32_t param2)
 {
+  GuestMenuFrame *menu_frame = (GuestMenuFrame *)igi_ptr((uintptr_t)param1);
   int32_t intValue1;
   uint32_t sprite;
   uint32_t changedEvent;
   uint32_t type;
-  uint32_t * uintPtr5;
   uint8_t stackBytes_40 [64];
 
-  if (*(int32_t *)(param1 + 0x44) != 0) {
-    intValue1 = 0;
-    uintPtr5 = (uint32_t *)(param1 + 0x94);
-    do {
-      intValue1 = intValue1 + 1;
-      Game_DataSymbolLoad(stackBytes_40,string_s_d_spr_0053b848,param1 + 0x54,intValue1);
-      sprite = MenuManager_FindSprite((MenuManager *)(uintptr_t)(*(uint32_t *)(param1 + 0x44)), (const char *)(uintptr_t)(stackBytes_40));
-      *uintPtr5 = sprite;
-      uintPtr5 = uintPtr5 + 1;
-    } while (intValue1 < 8);
+  if (menu_frame->window.menu != 0) {
+    for (intValue1 = 1; intValue1 <= 8; intValue1++) {
+      Game_DataSymbolLoad(stackBytes_40,string_s_d_spr_0053b848,(int32_t)(uintptr_t)menu_frame->label,intValue1);
+      sprite = (uint32_t)(uintptr_t)MenuManager_FindSprite((MenuManager *)igi_ptr((uintptr_t)menu_frame->window.menu), (const char *)(uintptr_t)(stackBytes_40));
+      menu_frame->sprites[intValue1 - 1] = sprite;
+    }
   }
   changedEvent = Param_GetChangedEvent();
   type = MenuWindow_GetType();

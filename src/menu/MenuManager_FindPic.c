@@ -14,26 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 Text * MenuManager_FindPic(MenuManager * menuManager, const char * text)
 {
-  int32_t minimap = (int32_t)igi_guest_addr((const void *)(menuManager));
+  GuestMenuManagerPics *pics = (GuestMenuManagerPics *)igi_ptr((uintptr_t)(menuManager));
   char * name = (char *)igi_ptr((uintptr_t)(text));
   int32_t intValue1;
-  int32_t intValue2;
-  char * _Str2;
+  int32_t index;
 
-  intValue2 = 0;
-  if (0 < *((int16_t *)igi_ptr((uintptr_t)((minimap + 0x2668))))) {
-    _Str2 = ((char *)igi_ptr((uintptr_t)((minimap + 0x1de4))));
-    do {
-      intValue1 = Crt_StringCompareInsensitive(name,_Str2);
-      if (intValue1 == 0) {
-        return (Text *)igi_guest_ptr((uint32_t)(*(uint32_t *)(uintptr_t)(int64_t)((minimap + 0x1e24 + intValue2 * 0x44))));
-      }
-      intValue2 = intValue2 + 1;
-      _Str2 = _Str2 + 0x44;
-    } while (intValue2 < *((int16_t *)igi_ptr((uintptr_t)((minimap + 0x2668)))));
+  for (index = 0; index < pics->count; index++) {
+    intValue1 = Crt_StringCompareInsensitive(name, pics->elements[index].name);
+    if (intValue1 == 0) {
+      return (Text *)igi_guest_ptr(pics->elements[index].text);
+    }
   }
   return (Text *)igi_guest_ptr((uint32_t)(0));
 
