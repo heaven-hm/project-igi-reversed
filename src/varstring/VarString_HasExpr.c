@@ -20,6 +20,11 @@ char VarString_HasExpr(VarString * varString)
 {
   rt_native_method_enter(0x004F16C0u, "VarString_HasExpr", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(varString)));
   GuestVarString *self = (GuestVarString *)igi_ptr((uintptr_t)(varString));
+  /* Reversed Mods: Alarm toggle.  With the alarm off, a live AlarmControl's
+   * Trigger and Alarm Expression read as absent so the guest Run cannot set
+   * isTrigger/isAlarm again. */
+  if (igi_alarm_expr_hidden((uint32_t)igi_guest_addr((const void *)(varString))))
+    return (char)(false);
   if (self->text == 0) {
     return (char)(false);
   }

@@ -62,6 +62,14 @@ int toolkit_cheat_scamera_enabled(void);
  * cleared, so a live run shows the toggle taking effect. */
 void toolkit_cheat_note_camera_mask(uint32_t lens, uint32_t previous_mask, uint32_t new_mask);
 void toolkit_cheat_note_alarm_state(uint32_t control, uint32_t cleared_alarm);
+/* Remember a live AlarmControl task so the alarm switch can hide its Trigger
+ * and Alarm Expression VarStrings while the alarm is off. */
+void toolkit_cheat_note_alarm_control(uint32_t control);
+/* 1 when the alarm is off and this VarString is a live AlarmControl's Trigger
+ * or Alarm Expression, so VarString_HasExpr reports no expression. */
+int toolkit_cheat_alarm_expr_hidden(uint32_t varstring);
+/* Drop the remembered AlarmControl tasks when the level tears down. */
+void toolkit_alarm_level_reset(void);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
 /* Drop the cached RainEffect task when the level tears its tasks down; the

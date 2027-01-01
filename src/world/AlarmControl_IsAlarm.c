@@ -20,6 +20,7 @@ char AlarmControl_IsAlarm(AlarmControl * control)
 {
   rt_native_method_enter(0x00440C00u, "AlarmControl_IsAlarm", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(control)));
   GuestAlarmControl *self = (GuestAlarmControl *)igi_ptr((uintptr_t)(control));
+  igi_note_alarm_control((uint32_t)igi_guest_addr((const void *)control));
   /* Reversed Mods: Alarm toggle.  Guard AI and the script status query read
    * the state through this body every frame; while the alarm is off the
    * stored isAlarm flag is cleared too, so scripts reading the registered

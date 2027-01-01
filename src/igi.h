@@ -338,6 +338,18 @@ static inline void igi_note_alarm_state(uint32_t control, uint32_t cleared_alarm
     if (IGI_GATE_PRESENT(toolkit_cheat_note_alarm_state))
         toolkit_cheat_note_alarm_state(control, cleared_alarm);
 }
+/* Report a live AlarmControl task so the runtime can drive the game's own
+ * AlarmControl_Deactivate / AlarmControl_Activate on it. */
+extern void toolkit_cheat_note_alarm_control(uint32_t control) IGI_GATE_WEAK;
+static inline void igi_note_alarm_control(uint32_t control) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_alarm_control))
+        toolkit_cheat_note_alarm_control(control);
+}
+extern int toolkit_cheat_alarm_expr_hidden(uint32_t varstring) IGI_GATE_WEAK;
+static inline int igi_alarm_expr_hidden(uint32_t varstring) {
+    return IGI_GATE_PRESENT(toolkit_cheat_alarm_expr_hidden) &&
+           toolkit_cheat_alarm_expr_hidden(varstring);
+}
 static inline int igi_health_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }
