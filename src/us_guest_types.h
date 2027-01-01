@@ -1186,6 +1186,16 @@ _Static_assert(sizeof(GuestMenuButton) == 0x98, "GuestMenuButton");
 _Static_assert(offsetof(GuestMenuButton, sprite) == 0x54, "GuestMenuButton.sprite");
 _Static_assert(offsetof(GuestMenuButton, image) == 0x94, "GuestMenuButton.image");
 
+/* menu/menutypes.h MenuFrame guest layout (0xB4). */
+typedef struct GuestMenuFrame {
+    GuestMenuWindow window;         /* 0x00 */
+    char label[0x40];               /* 0x54 */
+    uint32_t sprites[8];            /* 0x94: Sprite * */
+} GuestMenuFrame;
+_Static_assert(sizeof(GuestMenuFrame) == 0xB4, "GuestMenuFrame");
+_Static_assert(offsetof(GuestMenuFrame, label) == 0x54, "GuestMenuFrame.label");
+_Static_assert(offsetof(GuestMenuFrame, sprites) == 0x94, "GuestMenuFrame.sprites");
+
 /* menu/menutypes.h Text guest layout (0x28). */
 typedef struct GuestText {
     uint32_t grid;                  /* 0x00: Grid * */
