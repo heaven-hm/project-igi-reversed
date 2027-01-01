@@ -14,57 +14,59 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanCamera_ThirdPersonControlInput(HumanCamera * humanCamera)
 {
   rt_native_method_enter(0x00482C30u, "HumanCamera_ThirdPersonControlInput", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanCamera)));
   uint32_t camera = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanCamera)))));
+  GuestHumanCamera *cameraView = (GuestHumanCamera *)igi_ptr((uintptr_t)(camera));
   __typeof__(0.0L) distance;
   __typeof__(0.0L) pitch;
   __typeof__(0.0L) yaw;
 
   if (Game_CheatKeyDown(0x49) != 0) {
-    distance = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x110u)));
+    distance = (__typeof__(0.0L))igi_bits_float(cameraView->distBits);
     distance -= (__typeof__(0.0L))(__typeof__(0.0f))512.0;
     *(__typeof__(0.0f) *)igi_ptr((uintptr_t)(camera + 0x110u)) = (__typeof__(0.0f))distance;
   }
   if (Game_CheatKeyDown(0x51) != 0) {
-    distance = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x110u)));
+    distance = (__typeof__(0.0L))igi_bits_float(cameraView->distBits);
     distance += (__typeof__(0.0L))(__typeof__(0.0f))512.0;
     *(__typeof__(0.0f) *)igi_ptr((uintptr_t)(camera + 0x110u)) = (__typeof__(0.0f))distance;
   }
-  distance = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x110u)));
+  distance = (__typeof__(0.0L))igi_bits_float(cameraView->distBits);
   if ((__typeof__(0.0L))(__typeof__(0.0f))1024.0 <= distance) {
     if ((__typeof__(0.0L))(__typeof__(0.0f))409600.0 < distance) {
-      *(uint32_t *)igi_ptr((uintptr_t)(camera + 0x110u)) = 0x48c80000u;
+      cameraView->distBits = 0x48c80000u;
     }
   } else {
-    *(uint32_t *)igi_ptr((uintptr_t)(camera + 0x110u)) = 0x44800000u;
+    cameraView->distBits = 0x44800000u;
   }
   if (Game_CheatKeyDown(0x48) != 0) {
-    pitch = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x108u)));
+    pitch = (__typeof__(0.0L))igi_bits_float(cameraView->pitchBits);
     pitch -= (__typeof__(0.0L))(__typeof__(0.0f))0.08726647;
     *(__typeof__(0.0f) *)igi_ptr((uintptr_t)(camera + 0x108u)) = (__typeof__(0.0f))pitch;
   }
   if (Game_CheatKeyDown(0x50) != 0) {
-    pitch = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x108u)));
+    pitch = (__typeof__(0.0L))igi_bits_float(cameraView->pitchBits);
     pitch += (__typeof__(0.0L))(__typeof__(0.0f))0.08726647;
     *(__typeof__(0.0f) *)igi_ptr((uintptr_t)(camera + 0x108u)) = (__typeof__(0.0f))pitch;
   }
-  pitch = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x108u)));
+  pitch = (__typeof__(0.0L))igi_bits_float(cameraView->pitchBits);
   if (pitch < -(__typeof__(0.0L))(__typeof__(0.0f))1.553343) {
-    *(uint32_t *)igi_ptr((uintptr_t)(camera + 0x108u)) = 0xbfc6d3f2u;
+    cameraView->pitchBits = 0xbfc6d3f2u;
   }
   if ((__typeof__(0.0L))(__typeof__(0.0f))1.553343 < pitch) {
-    *(uint32_t *)igi_ptr((uintptr_t)(camera + 0x108u)) = 0x3fc6d3f2u;
+    cameraView->pitchBits = 0x3fc6d3f2u;
   }
   if (Game_CheatKeyDown(0x4b) != 0) {
-    yaw = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x10cu)));
+    yaw = (__typeof__(0.0L))igi_bits_float(cameraView->yawBits);
     yaw -= (__typeof__(0.0L))(__typeof__(0.0f))0.08726647;
     *(__typeof__(0.0f) *)igi_ptr((uintptr_t)(camera + 0x10cu)) = (__typeof__(0.0f))yaw;
   }
   if (Game_CheatKeyDown(0x4d) != 0) {
-    yaw = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(camera + 0x10cu)));
+    yaw = (__typeof__(0.0L))igi_bits_float(cameraView->yawBits);
     yaw += (__typeof__(0.0L))(__typeof__(0.0f))0.08726647;
     *(__typeof__(0.0f) *)igi_ptr((uintptr_t)(camera + 0x10cu)) = (__typeof__(0.0f))yaw;
   }

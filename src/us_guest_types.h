@@ -135,8 +135,8 @@ typedef struct GuestHumanCamera {
     uint8_t middle_prefix[0x98];
     union { float pitch; uint32_t pitchBits; };
     union { float yaw; uint32_t yawBits; };
-    float dist;
-    float target;
+    union { float dist; uint32_t distBits; };
+    union { float target; uint32_t targetBits; };
     int32_t index;
     int32_t savedIndex;
     uint32_t savedRef;      /* guest pointer (Task **) */

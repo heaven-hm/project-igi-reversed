@@ -29,14 +29,14 @@ void HumanCamera_DeathCameraControlInput(HumanCamera * humanCamera)
       if ((countView->target < countView->dist) &&
          (floatValue1 = countView->dist - 341.33334, countView->dist = floatValue1,
          floatValue1 < countView->target)) {
-        *(uint32_t *)(count + 0x110) = *(uint32_t *)(count + 0x114);
+        countView->distBits = countView->targetBits;
       }
     }
     else {
       floatValue1 = countView->dist + 341.33334;
       countView->dist = floatValue1;
       if (countView->target < floatValue1) {
-        *(uint32_t *)(count + 0x110) = *(uint32_t *)(count + 0x114);
+        countView->distBits = countView->targetBits;
       }
     }
     killer = Game_CheatKeyDown((int)(0x49));
@@ -49,11 +49,11 @@ void HumanCamera_DeathCameraControlInput(HumanCamera * humanCamera)
     }
     HumanCamera_DeathCameraCollide((HumanCamera *)(uintptr_t)(count), (float)(globalData_00bc20f8 * 0.69813174), (float)(globalData_00bc20f4 * 0.69813174));
     if (countView->pitch < -1.3089969) {
-      *(uint32_t *)(count + 0x108) = 0xbfa78d36;
+      countView->pitchBits = 0xbfa78d36;
       return;
     }
     if (1.3089969 < countView->pitch) {
-      *(uint32_t *)(count + 0x108) = 0x3fa78d36;
+      countView->pitchBits = 0x3fa78d36;
     }
   }
   return;

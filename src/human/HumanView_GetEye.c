@@ -14,19 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanView_GetEye(double * doublePtr, HumanView * humanView)
 {
   rt_native_method_enter(0x00465800u, "HumanView_GetEye", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(doublePtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanView)));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(doublePtr));
   uint32_t view = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanView)))));
+  GuestHumanView *viewView = (GuestHumanView *)igi_ptr((uintptr_t)(view));
 
-  out[0] = *(uint32_t *)igi_ptr((uintptr_t)(view + 0xe0));
-  out[1] = *(uint32_t *)igi_ptr((uintptr_t)(view + 0xe4));
-  out[2] = *(uint32_t *)igi_ptr((uintptr_t)(view + 0xe8));
-  out[3] = *(uint32_t *)igi_ptr((uintptr_t)(view + 0xec));
-  out[4] = *(uint32_t *)igi_ptr((uintptr_t)(view + 0xf0));
-  out[5] = *(uint32_t *)igi_ptr((uintptr_t)(view + 0xf4));
+  out[0] = viewView->eyeBits[0];
+  out[1] = viewView->eyeBits[1];
+  out[2] = viewView->eyeBits[2];
+  out[3] = viewView->eyeBits[3];
+  out[4] = viewView->eyeBits[4];
+  out[5] = viewView->eyeBits[5];
   return;
 
 }

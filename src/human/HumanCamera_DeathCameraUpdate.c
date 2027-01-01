@@ -96,7 +96,7 @@ void HumanCamera_DeathCameraUpdate(HumanCamera * humanCamera)
     return;
   }
   Matrix_SetEuler
-            ((Matrix *)(uintptr_t)(&localVar_174), (float)(*(uint32_t *)(count + 0x108)), (float)(0), (float)(*(uint32_t *)(count + 0x10c)));
+            ((Matrix *)(uintptr_t)(&localVar_174), (float)(countView->pitchBits), (float)(0), (float)(countView->yawBits));
   floatValue2 = -countView->target;
   floatValue3 = localVar_170 * floatValue2;
   uintPtr9 = (uint32_t *)(count + 0x70);

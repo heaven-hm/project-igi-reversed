@@ -25,12 +25,12 @@ void HumanView_SetCamera(HumanView * humanView, const double * pos, const Matrix
   uint32_t * rotation = (uint32_t *)igi_ptr((uintptr_t)(rot));
 
   viewView->camOverride = 1;
-  *(uint32_t *)igi_ptr((uintptr_t)(view + 0x140)) = position[0];
-  *(uint32_t *)igi_ptr((uintptr_t)(view + 0x144)) = position[1];
-  *(uint32_t *)igi_ptr((uintptr_t)(view + 0x148)) = position[2];
-  *(uint32_t *)igi_ptr((uintptr_t)(view + 0x14c)) = position[3];
-  *(uint32_t *)igi_ptr((uintptr_t)(view + 0x150)) = position[4];
-  *(uint32_t *)igi_ptr((uintptr_t)(view + 0x154)) = position[5];
+  viewView->camPosBits[0] = position[0];
+  viewView->camPosBits[1] = position[1];
+  viewView->camPosBits[2] = position[2];
+  viewView->camPosBits[3] = position[3];
+  viewView->camPosBits[4] = position[4];
+  viewView->camPosBits[5] = position[5];
   *(uint32_t *)igi_ptr((uintptr_t)(view + 0x158)) = rotation[0];
   *(uint32_t *)igi_ptr((uintptr_t)(view + 0x15c)) = rotation[1];
   *(uint32_t *)igi_ptr((uintptr_t)(view + 0x160)) = rotation[2];

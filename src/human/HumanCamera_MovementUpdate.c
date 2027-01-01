@@ -91,7 +91,7 @@ void HumanCamera_MovementUpdate(HumanCamera * humanCamera)
 
   uintValue1 = **(uint32_t **)(param1 + 0x68);
   Matrix_SetEuler
-            ((Matrix *)(uintptr_t)(&localVar_174), (float)(*(uint32_t *)(param1 + 0x108)), (float)(0), (float)(*(uint32_t *)(param1 + 0x10c)));
+            ((Matrix *)(uintptr_t)(&localVar_174), (float)(param1View->pitchBits), (float)(0), (float)(param1View->yawBits));
   floatValue2 = -param1View->target;
   floatValue3 = localVar_170 * floatValue2;
   uintPtr9 = (uint32_t *)(param1 + 0x70);

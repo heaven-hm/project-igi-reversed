@@ -129,7 +129,7 @@ void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue,
   localVar_3a0 = 0;
   localVar_39c = 0;
   Matrix_SetEuler
-            ((Matrix *)(uintptr_t)(&localVar_45c), (float)(*(uint32_t *)(count + 0x108)), (float)(0), (float)(*(uint32_t *)(count + 0x10c)));
+            ((Matrix *)(uintptr_t)(&localVar_45c), (float)(countView->pitchBits), (float)(0), (float)(countView->yawBits));
   intValue9 = 0;
   do {
     intValue7 = intValue9 + 0x18;
@@ -235,9 +235,9 @@ void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue,
         event8 = 0x45800000;
       }
       else {
-        event8 = *(uint32_t *)(count + 0x110);
+        event8 = countView->distBits;
       }
-      *(uint32_t *)(count + 0x110) = event8;
+      countView->distBits = event8;
       if (floatValue15 <= (long double)4096.0) {
         floatValue15 = (long double)4096.0;
       }
@@ -255,10 +255,10 @@ void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue,
     countView->target = countView->target + 341.33334;
   }
   if (countView->target < 10240.0) {
-    *(uint32_t *)(count + 0x114) = *(uint32_t *)(count + 0x114);
+    countView->targetBits = countView->targetBits;
     return;
   }
-  *(uint32_t *)(count + 0x114) = 0x46200000;
+  countView->targetBits = 0x46200000;
   return;
 
 }

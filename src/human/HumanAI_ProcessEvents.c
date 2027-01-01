@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanAI_ProcessEvents(HumanAI * humanAI)
 {
   int32_t * aiState = (int32_t *)igi_ptr((uintptr_t)(humanAI));
+  GuestHumanAI *aiStateView = (GuestHumanAI *)igi_ptr((uintptr_t)(aiState));
   int32_t intValue1;
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
@@ -30,14 +32,14 @@ void HumanAI_ProcessEvents(HumanAI * humanAI)
   intValue4 = (int32_t)aiState;
   localVar_4 = 0x18;
   localVar_5 = '\0';
-  if (*(int32_t *)igi_ptr((uintptr_t)((intptr_t)aiState + 0x3c70)) != 0) {
+  if (aiStateView->script != 0) {
     topAction = HumanAI_GetTopAction((HumanAI *)(uintptr_t)(aiState));
     if (topAction != 0) {
       topAction = HumanAI_GetTopAction((HumanAI *)(uintptr_t)(aiState));
       localVar_4 = *(int32_t *)(topAction + 8);
     }
     topAction = 0;
-    if (0 < *(int32_t *)igi_ptr((uintptr_t)((intptr_t)aiState + 0x8dc))) {
+    if (0 < aiStateView->eventOrderCount) {
       aiState = (int32_t *)((int32_t)aiState + 0x81c);
       do {
         intValue1 = *aiState;

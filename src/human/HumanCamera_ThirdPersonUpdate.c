@@ -95,7 +95,7 @@ void HumanCamera_ThirdPersonUpdate(HumanCamera * humanCamera)
   }
   else {
     Matrix_SetEuler
-              ((Matrix *)(uintptr_t)(&localVar_c4), (float)(*(uint32_t *)(param1 + 0x108)), (float)(0), (float)(*(uint32_t *)(param1 + 0x10c)));
+              ((Matrix *)(uintptr_t)(&localVar_c4), (float)(param1View->pitchBits), (float)(0), (float)(param1View->yawBits));
     floatValue4 = -param1View->dist;
     floatValue5 = localVar_c0 * floatValue4;
     localVar_70 = (double)floatValue5;
