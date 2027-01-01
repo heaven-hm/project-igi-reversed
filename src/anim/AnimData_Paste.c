@@ -14,22 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void AnimData_Paste(AnimTask * animTask, AnimData ** animDataPtr)
 {
   rt_native_method_enter(0x004F3670u, "AnimData_Paste", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(animTask)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(animDataPtr)));
-  uint32_t task = igi_addr(((const void *)igi_ptr((uintptr_t)((animTask)))));
+  GuestAnimTask *self = (GuestAnimTask *)igi_ptr((uintptr_t)animTask);
   uint32_t input = *(const uint32_t *)igi_ptr((uintptr_t)(animDataPtr));
-  uint32_t index;
 
-  *(uint32_t *)igi_ptr((uintptr_t)(task + 0x20150)) = *(const uint32_t *)igi_ptr((uintptr_t)input);
-  for (index = 0; index != 0x22; index = index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(task + 0x6c + index * 4)) =
-        *(const uint32_t *)igi_ptr((uintptr_t)(input + 4 + index * 4));
-  }
-  for (index = 0; index != 0x8000; index = index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(task + 0xf4 + index * 4)) =
-        *(const uint32_t *)igi_ptr((uintptr_t)(input + 0x8c + index * 4));
-  }
+  self->field20150 = *(const uint32_t *)igi_ptr((uintptr_t)input);
+  memcpy(self->channels, (const uint8_t *)igi_ptr((uintptr_t)(input + 4)), sizeof self->channels);
+  memcpy(self->keys, (const uint8_t *)igi_ptr((uintptr_t)(input + 0x8c)), sizeof self->keys);
   return;
 }

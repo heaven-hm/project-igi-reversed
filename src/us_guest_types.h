@@ -2315,6 +2315,59 @@ _Static_assert(sizeof(GuestAnimInst) == 0x34, "GuestAnimInst");
 _Static_assert(offsetof(GuestAnimInst, desc) == 0x0C, "GuestAnimInst.desc");
 _Static_assert(offsetof(GuestAnimInst, speed) == 0x28, "GuestAnimInst.speed");
 
+/* AnimTask guest layout (animation/animtypes.h): the fields AnimTask_Create
+ * initialises, with byte padding up to the 0x2015A-byte guest object. */
+typedef struct GuestAnimTask {
+    uint8_t task[0x20];         /* 0x0000: Task prefix */
+    uint32_t field20;           /* 0x0020 */
+    uint32_t field24;           /* 0x0024 */
+    uint32_t field28;           /* 0x0028 */
+    uint32_t field2C;           /* 0x002C */
+    uint32_t field30;           /* 0x0030 */
+    uint32_t field34;           /* 0x0034 */
+    uint32_t scale38;           /* 0x0038: float 1.0 */
+    uint32_t field3C;           /* 0x003C */
+    uint32_t field40;           /* 0x0040 */
+    uint32_t field44;           /* 0x0044 */
+    uint32_t scale48;           /* 0x0048: float 1.0 */
+    uint32_t field4C;           /* 0x004C */
+    uint32_t field50;           /* 0x0050 */
+    uint32_t field54;           /* 0x0054 */
+    uint32_t scale58;           /* 0x0058: float 1.0 */
+    uint32_t field5C;           /* 0x005C */
+    uint32_t listNode;          /* 0x0060: Node in the AnimTask list */
+    uint32_t field64;           /* 0x0064 */
+    int32_t self;               /* 0x0068: guest address of this task */
+    uint32_t channels[0x22];    /* 0x006C */
+    union {
+        struct {
+            uint8_t fieldF4;    /* 0x00F4 */
+            uint8_t padF5[3];   /* 0x00F5 */
+            uint32_t fieldF8;   /* 0x00F8 */
+        };
+        uint32_t keys[0x8000];  /* 0x00F4: key frames */
+    };
+    uint8_t isRun;              /* 0x200F4 */
+    uint8_t registered;         /* 0x200F5 */
+    uint8_t pad200F6[2];        /* 0x200F6 */
+    GuestVarString cond;        /* 0x200F8 */
+    uint32_t field20148;        /* 0x20148 */
+    uint32_t field2014C;        /* 0x2014C */
+    uint32_t field20150;        /* 0x20150 */
+    uint32_t field20154;        /* 0x20154 */
+    uint8_t field20158;         /* 0x20158 */
+    uint8_t field20159;         /* 0x20159 */
+} GuestAnimTask;
+_Static_assert(offsetof(GuestAnimTask, scale38) == 0x0038, "GuestAnimTask.scale38");
+_Static_assert(offsetof(GuestAnimTask, scale48) == 0x0048, "GuestAnimTask.scale48");
+_Static_assert(offsetof(GuestAnimTask, scale58) == 0x0058, "GuestAnimTask.scale58");
+_Static_assert(offsetof(GuestAnimTask, listNode) == 0x0060, "GuestAnimTask.listNode");
+_Static_assert(offsetof(GuestAnimTask, self) == 0x0068, "GuestAnimTask.self");
+_Static_assert(offsetof(GuestAnimTask, channels) == 0x006C, "GuestAnimTask.channels");
+_Static_assert(offsetof(GuestAnimTask, fieldF4) == 0x00F4, "GuestAnimTask.fieldF4");
+_Static_assert(offsetof(GuestAnimTask, isRun) == 0x200F4, "GuestAnimTask.isRun");
+_Static_assert(offsetof(GuestAnimTask, cond) == 0x200F8, "GuestAnimTask.cond");
+
 /* boneobj/boneobjtypes.h Bone guest layout (0x84). */
 typedef struct GuestBone {
     int32_t index;                  /* 0x00 */
@@ -2344,6 +2397,39 @@ typedef struct GuestOrientData {
     uint32_t quat[5];               /* 0x08 */
 } GuestOrientData;
 _Static_assert(offsetof(GuestOrientData, quat) == 0x08, "GuestOrientData.quat");
+
+/* splineobj/splineobjtypes.h SplineObj guest layout (0x5C+). */
+typedef struct GuestSplineObj {
+    GuestTask task;                 /* 0x00 */
+    int32_t unk20;                  /* 0x20 */
+    int32_t maxSegments;            /* 0x24 */
+    float length;                   /* 0x28 */
+    float pos[3];                   /* 0x2C */
+    float oldPos[3];                /* 0x38 */
+    float angle;                    /* 0x44 */
+    float oldAngle;                 /* 0x48 */
+    uint8_t snap;                   /* 0x4C */
+    uint8_t collide;                /* 0x4D */
+    uint8_t rigid;                  /* 0x4E */
+    uint8_t autoOrient;             /* 0x4F */
+} GuestSplineObj;
+_Static_assert(offsetof(GuestSplineObj, length) == 0x28, "GuestSplineObj.length");
+_Static_assert(offsetof(GuestSplineObj, pos) == 0x2C, "GuestSplineObj.pos");
+_Static_assert(offsetof(GuestSplineObj, snap) == 0x4C, "GuestSplineObj.snap");
+_Static_assert(offsetof(GuestSplineObj, collide) == 0x4D, "GuestSplineObj.collide");
+_Static_assert(offsetof(GuestSplineObj, rigid) == 0x4E, "GuestSplineObj.rigid");
+_Static_assert(offsetof(GuestSplineObj, autoOrient) == 0x4F, "GuestSplineObj.autoOrient");
+
+/* boneobj/boneobjtypes.h BlendNode guest layout (0x1C). */
+typedef struct GuestBlendNode {
+    uint8_t unk00[0x0C];            /* 0x00 */
+    uint32_t unk0C;                 /* 0x0C */
+    uint32_t freeFn;                /* 0x10: callback */
+    uint32_t unk14;                 /* 0x14 */
+    uint32_t data;                  /* 0x18 */
+} GuestBlendNode;
+_Static_assert(offsetof(GuestBlendNode, freeFn) == 0x10, "GuestBlendNode.freeFn");
+_Static_assert(offsetof(GuestBlendNode, data) == 0x18, "GuestBlendNode.data");
 
 /* DebugText text window; grid is the first field. */
 typedef struct GuestTextWin {
@@ -3617,8 +3703,18 @@ typedef struct GuestParticleSystem {
 _Static_assert(offsetof(GuestParticleSystem, list) == 0x7C, "GuestParticleSystem.list");
 _Static_assert(offsetof(GuestParticleSystem, world) == 0x80, "GuestParticleSystem.world");
 
+typedef struct GuestRainCell {
+    GuestVec3d pos;                 /* 0x00 */
+    uint8_t pad18[4];               /* 0x18 */
+    uint32_t visible;               /* 0x1C */
+} GuestRainCell;
+_Static_assert(sizeof(GuestRainCell) == 0x20, "GuestRainCell");
+_Static_assert(offsetof(GuestRainCell, visible) == 0x1C, "GuestRainCell.visible");
+
 typedef struct GuestRainObj {
-    uint8_t prefix0[0x2B48];
+    GuestTask task;                 /* 0x00 */
+    uint8_t pad20[0x68 - 0x20];     /* 0x20 */
+    GuestRainCell cells[343];       /* 0x68: 7x7x7 grid */
     uint32_t dropBuffer;            /* 0x2B48 */
     uint32_t drops[20];             /* 0x2B4C */
     uint8_t pad2b9c[4];
