@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIStationaryGun_Move(AIStationaryGun * aiStationaryGun, PartMoveArg * partMoveArg)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiStationaryGun));
+  GuestAIStationaryGun *self = (GuestAIStationaryGun *)igi_ptr((uintptr_t)(aiStationaryGun));
   uint32_t * valueA = (uint32_t *)igi_ptr((uintptr_t)(partMoveArg));
   float floatValue1;
   double * doublePtr2;
@@ -63,16 +64,16 @@ void AIStationaryGun_Move(AIStationaryGun * aiStationaryGun, PartMoveArg * partM
   int32_t stackInt_4;
 
   floatPtr13 = (float *)valueA[1];
-  stackUint_94 = (double)(*floatPtr13 * (float)*(double *)(group + 0xf0) +
-                      floatPtr13[1] * (float)*(double *)(group + 0xf8) +
-                      floatPtr13[2] * (float)*(double *)(group + 0x100));
-  stackUint_8c = (double)(floatPtr13[3] * (float)*(double *)(group + 0xf0) +
-                      floatPtr13[4] * (float)*(double *)(group + 0xf8) +
-                      floatPtr13[5] * (float)*(double *)(group + 0x100));
+  stackUint_94 = (double)(*floatPtr13 * (float)self->baseX +
+                      floatPtr13[1] * (float)self->baseY +
+                      floatPtr13[2] * (float)self->baseZ);
+  stackUint_8c = (double)(floatPtr13[3] * (float)self->baseX +
+                      floatPtr13[4] * (float)self->baseY +
+                      floatPtr13[5] * (float)self->baseZ);
   doublePtr2 = (double *)*valueA;
-  stackUint_84 = (double)(floatPtr13[6] * (float)*(double *)(group + 0xf0) +
-                      floatPtr13[7] * (float)*(double *)(group + 0xf8) +
-                      floatPtr13[8] * (float)*(double *)(group + 0x100));
+  stackUint_84 = (double)(floatPtr13[6] * (float)self->baseX +
+                      floatPtr13[7] * (float)self->baseY +
+                      floatPtr13[8] * (float)self->baseZ);
   uintPtr11 = &stackUint_94;
   doublePtr15 = &stackDouble_40;
   for (intValue10 = 6; intValue10 != 0; intValue10 = intValue10 + -1) {
@@ -83,51 +84,51 @@ void AIStationaryGun_Move(AIStationaryGun * aiStationaryGun, PartMoveArg * partM
   stackDouble_40 = stackUint_94 + *doublePtr2;
   stackDouble_38 = stackDouble_38 + doublePtr2[1];
   stackDouble_30 = stackDouble_30 + doublePtr2[2];
-  if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-    floatValue1 = *(float *)(group + 0xa0);
+  if (self->unk9C <= self->unkA0) {
+    floatValue1 = self->unkA0;
   }
   else {
-    floatValue1 = *(float *)(group + 0x9c);
+    floatValue1 = self->unk9C;
   }
-  if (*(float *)(group + 0x98) <= floatValue1) {
-    if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-      stackFloat_6c = *(float *)(group + 0xa0);
+  if (self->unk98 <= floatValue1) {
+    if (self->unk9C <= self->unkA0) {
+      stackFloat_6c = self->unkA0;
     }
     else {
-      stackFloat_6c = *(float *)(group + 0x9c);
+      stackFloat_6c = self->unk9C;
     }
   }
   else {
-    stackFloat_6c = *(float *)(group + 0x98);
+    stackFloat_6c = self->unk98;
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(group + 0x6c));
+  radius = (long double)VirModel_GetRadius(self->unk6C);
   DynCube_Move
-            (*(uint32_t *)(group + 0x68),group,&stackDouble_40,(float)(radius * (long double)stackFloat_6c)
+            (self->unk68,(int32_t)igi_guest_addr(self),&stackDouble_40,(float)(radius * (long double)stackFloat_6c)
             );
-  Matrix_SetRotZ((Matrix *)(uintptr_t)(afStack_68), (float)(*(uint32_t *)(group + 0x1c0)));
-  floatValue1 = afStack_68[3] * *(float *)(group + 0x10c) +
-          afStack_68[0] * *(float *)(group + 0x108) + stackFloat_50 * *(float *)(group + 0x110);
-  floatValue4 = stackFloat_58 * *(float *)(group + 0x10c) +
-          afStack_68[1] * *(float *)(group + 0x108) + stackFloat_4c * *(float *)(group + 0x110);
+  Matrix_SetRotZ((Matrix *)(uintptr_t)(afStack_68), (float)(*(uint32_t *)((int32_t)igi_guest_addr(self) + 0x1c0)));
+  floatValue1 = afStack_68[3] * self->baseM1 +
+          afStack_68[0] * self->baseM0 + stackFloat_50 * self->baseM2;
+  floatValue4 = stackFloat_58 * self->baseM1 +
+          afStack_68[1] * self->baseM0 + stackFloat_4c * self->baseM2;
   stackUint_94 = (double)((uint64_t)(((uint64_t)(floatValue4) << 32) | ((uint64_t)(floatValue1) & 0xFFFFFFFFULL)));
-  floatValue5 = stackFloat_54 * *(float *)(group + 0x10c) +
-          afStack_68[2] * *(float *)(group + 0x108) + stackFloat_48 * *(float *)(group + 0x110);
-  floatValue6 = afStack_68[3] * *(float *)(group + 0x118) +
-          afStack_68[0] * *(float *)(group + 0x114) + stackFloat_50 * *(float *)(group + 0x11c);
+  floatValue5 = stackFloat_54 * self->baseM1 +
+          afStack_68[2] * self->baseM0 + stackFloat_48 * self->baseM2;
+  floatValue6 = afStack_68[3] * self->baseM4 +
+          afStack_68[0] * self->baseM3 + stackFloat_50 * self->baseM5;
   stackUint_8c = (double)((uint64_t)(((uint64_t)(floatValue6) << 32) | ((uint64_t)(floatValue5) & 0xFFFFFFFFULL)));
-  floatValue7 = stackFloat_58 * *(float *)(group + 0x118) +
-          afStack_68[1] * *(float *)(group + 0x114) + stackFloat_4c * *(float *)(group + 0x11c);
-  floatValue8 = stackFloat_54 * *(float *)(group + 0x118) +
-          afStack_68[2] * *(float *)(group + 0x114) + stackFloat_48 * *(float *)(group + 0x11c);
+  floatValue7 = stackFloat_58 * self->baseM4 +
+          afStack_68[1] * self->baseM3 + stackFloat_4c * self->baseM5;
+  floatValue8 = stackFloat_54 * self->baseM4 +
+          afStack_68[2] * self->baseM3 + stackFloat_48 * self->baseM5;
   stackUint_84 = (double)((uint64_t)(((uint64_t)(floatValue8) << 32) | ((uint64_t)(floatValue7) & 0xFFFFFFFFULL)));
-  stackInt_70 = *(int32_t *)(group + 300) + 1 + stackInt_44;
+  stackInt_70 = self->unk12C + 1 + stackInt_44;
   floatPtr13 = (float *)valueA[1];
-  stackFloat_7c = afStack_68[3] * *(float *)(group + 0x124) +
-              afStack_68[0] * *(float *)(group + 0x120) + stackFloat_50 * *(float *)(group + 0x128);
-  stackFloat_78 = stackFloat_58 * *(float *)(group + 0x124) +
-              afStack_68[1] * *(float *)(group + 0x120) + stackFloat_4c * *(float *)(group + 0x128);
-  stackFloat_74 = stackFloat_54 * *(float *)(group + 0x124) +
-              afStack_68[2] * *(float *)(group + 0x120) + stackFloat_48 * *(float *)(group + 0x128);
+  stackFloat_7c = afStack_68[3] * self->baseM7 +
+              afStack_68[0] * self->baseM6 + stackFloat_50 * self->baseM8;
+  stackFloat_78 = stackFloat_58 * self->baseM7 +
+              afStack_68[1] * self->baseM6 + stackFloat_4c * self->baseM8;
+  stackFloat_74 = stackFloat_54 * self->baseM7 +
+              afStack_68[2] * self->baseM6 + stackFloat_48 * self->baseM8;
   floatPtr12 = (float *)&stackUint_94;
   floatPtr16 = afStack_68;
   for (intValue10 = 10; intValue10 != 0; intValue10 = intValue10 + -1) {
@@ -146,16 +147,16 @@ void AIStationaryGun_Move(AIStationaryGun * aiStationaryGun, PartMoveArg * partM
   stackFloat_c = floatValue4 * floatPtr13[6] + stackFloat_78 * floatPtr13[8] + floatValue7 * floatPtr13[7];
   stackFloat_8 = floatValue5 * floatPtr13[6] + stackFloat_74 * floatPtr13[8] + floatValue8 * floatPtr13[7];
   floatPtr13 = afStack_28;
-  floatPtr12 = (float *)(group + 0x70);
+  floatPtr12 = (float *)&self->pad70[0];
   for (intValue10 = 10; intValue10 != 0; intValue10 = intValue10 + -1) {
     *floatPtr12 = *floatPtr13;
     floatPtr13 = floatPtr13 + 1;
     floatPtr12 = floatPtr12 + 1;
   }
-  AIStationaryGun_PlaceWeapon((AIStationaryGun *)(uintptr_t)(group));
-  uintPtr14 = *(uint32_t **)(group + 8);
+  AIStationaryGun_PlaceWeapon((AIStationaryGun *)(uintptr_t)((int32_t)igi_guest_addr(self)));
+  uintPtr14 = *(uint32_t **)((int32_t)igi_guest_addr(self) + 8);
   if ((((*uintPtr14 != 0) && (uintPtr14 != (uint32_t *)0x0)) &&
-      (stackUint_94 = (double)((uint64_t)(((uint64_t)((float *)(group + 0x70)) << 32) | ((uint64_t)(group + 0x20) & 0xFFFFFFFFULL))), *uintPtr14 != 0)) &&
+      (stackUint_94 = (double)((uint64_t)(((uint64_t)((float *)&self->pad70[0]) << 32) | ((uint64_t)((int32_t)igi_guest_addr(self) + 0x20) & 0xFFFFFFFFULL))), *uintPtr14 != 0)) &&
      (uintPtr14 != (uint32_t *)0x0)) {
     do {
       ptrVal3 = (int32_t *)*uintPtr14;

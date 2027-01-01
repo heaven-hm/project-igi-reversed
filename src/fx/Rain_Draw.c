@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Rain_Draw(Rain * rain)
 {
   int32_t result = (int32_t)igi_guest_addr((const void *)(rain));
+  GuestRain *self = (GuestRain *)igi_ptr((uintptr_t)(rain));
   float floatValue1;
   float floatValue2;
   uint32_t uintValue3;
@@ -31,7 +33,7 @@ void Rain_Draw(Rain * rain)
   int32_t localVar_10;
   int32_t stackInt_c;
 
-  intValue7 = (*(int32_t *)(result + 0x5644) + 0x8b + *(int32_t *)(result + 0x5640) * 0x18) * 0x20 + result;
+  intValue7 = (self->cellY + 0x8b + self->cellX * 0x18) * 0x20 + result;
   floatValue9 = (long double)crt_floor((double)((_globalData_00bcab18 - 36864.0) * 4.0690104166666664e-05 + 0.5));
   doubleValue4 = (double)(floatValue9 * (long double)24576.0);
   Rain_FillVB((Rain *)(uintptr_t)(result));

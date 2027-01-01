@@ -14,25 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIPlaySound_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanAI)))));
-  int32_t valueA = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((aiAction)))));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   uint32_t dynamic;
   int32_t intValue2;
 
-  if (*((char *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((valueA + 0x28)))) + 0x28)))) != '\0') {
-    Sound_Play(*((uint32_t *)igi_ptr((uintptr_t)((aiState + 0x14)))));
-    HumanAI_EndAction(((HumanAI *)igi_ptr((uintptr_t)((aiState)))), ((AIAction *)igi_ptr((uintptr_t)((valueA)))));
+  if (*((char *)igi_ptr((uintptr_t)((*((int32_t *)&self->param) + 0x28)))) != '\0') {
+    Sound_Play(ai->humanTask);
+    HumanAI_EndAction(((HumanAI *)ai), ((AIAction *)self));
     return;
   }
-  dynamic = Level_GetDynamic(*((int32_t *)igi_ptr((uintptr_t)((valueA + 0x28)))) + 8);
+  dynamic = Level_GetDynamic(self->param + 8);
   intValue2 = Sound_Play(dynamic);
   if (intValue2 != 0) {
-    Sound_SetPos(((Task *)igi_ptr((uintptr_t)((intValue2)))), ((Vec3d *)igi_ptr((uintptr_t)((aiState + 0x20)))));
+    Sound_SetPos(((Task *)igi_ptr((uintptr_t)((intValue2)))), ((Vec3d *)&ai->viewPosX));
   }
-  HumanAI_EndAction(((HumanAI *)igi_ptr((uintptr_t)((aiState)))), ((AIAction *)igi_ptr((uintptr_t)((valueA)))));
+  HumanAI_EndAction(((HumanAI *)ai), ((AIAction *)self));
   return;
 
 }

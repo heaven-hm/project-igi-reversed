@@ -14,16 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIMoveToEvent_Start(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   uint32_t * valueA = (uint32_t *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
 
   intValue1 = valueA[10];
   valueA[6] = AIMoveToEvent_Update;
-  AIGraph_FindNearest(&valueA,*((uint32_t *)igi_ptr((uintptr_t)((aiState + 0x3b6c)))),intValue1 + 8);
+  AIGraph_FindNearest(&valueA,ai->graph,intValue1 + 8);
   *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x20)))) = *valueA;
   return;
 

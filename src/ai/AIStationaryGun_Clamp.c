@@ -14,36 +14,37 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIStationaryGun_Clamp(AIStationaryGun * aiStationaryGun)
 {
   rt_native_method_enter(0x0046F9D0u, "AIStationaryGun_Clamp", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(aiStationaryGun)));
-  uint8_t * group = (uint8_t *)igi_ptr((uintptr_t)aiStationaryGun);
-  uint8_t * limits = (uint8_t *)igi_ptr((uintptr_t)*((uint32_t *)igi_ptr((uintptr_t)((group + 0x1b8)))));
-  __typeof__(1.0) value = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((group + 0x1bc)))));
+  GuestAIStationaryGun *self = (GuestAIStationaryGun *)igi_ptr((uintptr_t)(aiStationaryGun));
+  uint8_t * limits = (uint8_t *)igi_ptr((uintptr_t)self->unk1B8);
+  __typeof__(1.0) value = igi_bits_float(*((uint32_t *)&self->unk1BC));
   __typeof__(1.0) low = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((limits + 0x20)))));
   __typeof__(1.0) high = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((limits + 0x24)))));
   int unordered = igi_nan_cmp(value) || igi_nan_cmp(low) || igi_nan_cmp(high);
 
   if (high <= value || unordered) {
     if (low < value || unordered) {
-      *((uint32_t *)igi_ptr((uintptr_t)((group + 0x1bc)))) = igi_float_bits(low);
+      *((uint32_t *)&self->unk1BC) = igi_float_bits(low);
     }
   }
   else {
-    *((uint32_t *)igi_ptr((uintptr_t)((group + 0x1bc)))) = igi_float_bits(high);
+    *((uint32_t *)&self->unk1BC) = igi_float_bits(high);
   }
   __typeof__(1.0) angle = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((limits + 0x28)))));
-  __typeof__(1.0) current = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((group + 0x1c0)))));
+  __typeof__(1.0) current = igi_bits_float(*((uint32_t *)&self->unk1C0));
   if (!((angle < 6.283185307179586) || igi_nan_cmp(angle))) {
     return;
   }
   if (current < -angle || igi_nan_cmp(current) || igi_nan_cmp(angle)) {
-    *((uint32_t *)igi_ptr((uintptr_t)((group + 0x1c0)))) = igi_float_bits(-angle);
+    *((uint32_t *)&self->unk1C0) = igi_float_bits(-angle);
     return;
   }
   if (angle < current || igi_nan_cmp(current) || igi_nan_cmp(angle)) {
-    *((uint32_t *)igi_ptr((uintptr_t)((group + 0x1c0)))) = igi_float_bits(angle);
+    *((uint32_t *)&self->unk1C0) = igi_float_bits(angle);
   }
   return;
 

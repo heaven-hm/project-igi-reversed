@@ -14,16 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 char AICombat_StandRollLeft(HumanAI * humanAI)
 {
-  int32_t aiState = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanAI)))));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   char charValue1;
 
-  Debug_Log(aiState,0xffffffff,string_Stand_Roll_left_005419f4);
-  *((uint32_t *)igi_ptr((uintptr_t)((aiState + 0x3c7c)))) = 0x3f800000;
-  *((uint32_t *)igi_ptr((uintptr_t)((aiState + 0x3df4)))) = 1;
-  charValue1 = HumanAI_InPose(((HumanAI *)igi_ptr((uintptr_t)((aiState)))), (int)(1));
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Stand_Roll_left_005419f4);
+  ai->ctrl2 = 0x3f800000;
+  ai->rollDir = 1;
+  charValue1 = HumanAI_InPose(((HumanAI *)ai), (int)(1));
   return (char)(charValue1 != '\0');
 
 }

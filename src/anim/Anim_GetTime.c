@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 long double Anim_GetTime(BoneObj * boneObj, int intValue)
 {
@@ -22,6 +23,6 @@ long double Anim_GetTime(BoneObj * boneObj, int intValue)
   int32_t inst;
 
   inst = Anim_GetInst((BoneObj *)(uintptr_t)(object), (int)(track));
-  return (long double)((long double)*(float *)(inst + 0x2c));
+  return (long double)((long double)((GuestAnimInst *)igi_ptr((uintptr_t)(inst)))->time);
 
 }

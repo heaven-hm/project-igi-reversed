@@ -14,13 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIGraph_LoadRoutes(AIGraph * aiGraph, GraphStream ** graphStreamPtr)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiGraph));
+  GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
   uint32_t * text = (uint32_t *)igi_ptr((uintptr_t)(graphStreamPtr));
   GraphStream_ReadBlob
-            ((GraphStream *)(uintptr_t)(*text), (void *)(uintptr_t)(*(uint32_t *)(group + 0xb8)), (int)(*(int32_t *)(group + 0x58) * *(int32_t *)(group + 0x58) * 8));
+            ((GraphStream *)(uintptr_t)(*text), (void *)(uintptr_t)(self->routes), (int)(self->graph.capacity * self->graph.capacity * 8));
   return;
 
 }

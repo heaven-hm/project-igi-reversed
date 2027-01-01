@@ -14,13 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardGenerator_WorldAdd(Task * obj, void * dataPtr)
 {
   rt_native_method_enter(0x00487D90u, "GuardGenerator_WorldAdd", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(obj)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
-  uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((obj)))));
+  GuestTask *self = (GuestTask *)igi_ptr((uintptr_t)(obj));
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(task + 8u));
+  uint32_t node = self->head;
   if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
     do {
       uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);

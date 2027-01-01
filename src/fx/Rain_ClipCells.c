@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Rain_ClipCells(Rain * rain, double doubleValue)
 {
   int32_t result = (int32_t)igi_guest_addr((const void *)(rain));
+  GuestRain *self = (GuestRain *)igi_ptr((uintptr_t)(rain));
   double coordZ = (double)(doubleValue);
   int32_t mode;
   int32_t mode2;
@@ -51,7 +53,7 @@ void Rain_ClipCells(Rain * rain, double doubleValue)
   double localVar_10;
 
   doublePtr8 = (double *)
-           ((*(int32_t *)(result + 0x5644) + 0x8b + *(int32_t *)(result + 0x5640) * 0x18) * 0x20 + result
+           ((self->cellY + 0x8b + self->cellX * 0x18) * 0x20 + result
            );
   mode = Display_GetMode();
   mode = *(int32_t *)(mode + 4);

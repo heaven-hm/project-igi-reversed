@@ -14,19 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardGenerator_Spawn(GuardGenerator * guardGenerator)
 {
   rt_native_method_enter(0x00488000u, "GuardGenerator_Spawn", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(guardGenerator)));
-  uint32_t group = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((guardGenerator)))));
+  GuestGuardGenerator *self = (GuestGuardGenerator *)igi_ptr((uintptr_t)(guardGenerator));
 
-  if (*(uint32_t *)igi_ptr((uintptr_t)(group + 0x7cu)) == 0u) {
+  if (self->tree == 0u) {
     return;
   }
   Mem_PushMode(1);
-  GuardTemplate_Spawn(((GuardTemplate *)igi_ptr((uintptr_t)(igi_guest_ptr(*(uint32_t *)igi_ptr((uintptr_t)(group + 0x7cu)))))),
-                      ((Task *)igi_ptr((uintptr_t)(igi_guest_ptr(group)))));
+  GuardTemplate_Spawn(((GuardTemplate *)igi_ptr((uintptr_t)(igi_guest_ptr(self->tree)))),
+                      ((Task *)igi_ptr((uintptr_t)(igi_guest_ptr((int32_t)igi_guest_addr(self))))));
   uint8_t changedEvent = Param_GetChangedEvent();
-  Task_BroadcastChildren(((Task *)igi_ptr((uintptr_t)(igi_guest_ptr(group)))), changedEvent, (void *)0);
+  Task_BroadcastChildren(((Task *)igi_ptr((uintptr_t)(igi_guest_ptr((int32_t)igi_guest_addr(self))))), changedEvent, (void *)0);
   Mem_PopMode();
 }

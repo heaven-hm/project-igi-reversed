@@ -14,16 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIGraph_SaveRoutes(AIGraph * aiGraph, GraphStream ** graphStreamPtr)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiGraph));
+  GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
   uint32_t * text = (uint32_t *)igi_ptr((uintptr_t)(graphStreamPtr));
-  if (*(int32_t *)(group + 0xb8) == 0) {
-    AIGraph_AllocRoutes((AIGraph *)(uintptr_t)(group));
+  if (self->routes == 0) {
+    AIGraph_AllocRoutes((AIGraph *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   }
   GraphStream_WriteValue
-            ((GraphStream *)(uintptr_t)(*text), (const char *)(uintptr_t)(string_RouteTable_0054e840), (int)(10), (const void *)(uintptr_t)(*(uint32_t *)(group + 0xb8)), (int)(*(int32_t *)(group + 0x58) * *(int32_t *)(group + 0x58) * 8));
+            ((GraphStream *)(uintptr_t)(*text), (const char *)(uintptr_t)(string_RouteTable_0054e840), (int)(10), (const void *)(uintptr_t)(self->routes), (int)(self->graph.capacity * self->graph.capacity * 8));
   return;
 
 }

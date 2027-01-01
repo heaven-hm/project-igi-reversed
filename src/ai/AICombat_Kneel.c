@@ -14,100 +14,101 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AICombat_Kneel(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   char charValue2;
   int32_t intValue3;
   uint32_t uintValue4;
   int32_t intValue5;
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
+  intValue1 = self->param;
   intValue5 = intValue1 + 8;
-  Debug_Log(aiState,0xffffffff,string_Combat_Kneel_00541800);
-  AICombat_Update((HumanAI *)(uintptr_t)(aiState), (CombatData *)(uintptr_t)(intValue5));
-  if (*(int32_t *)(aiState + 0x3de4) == 0) {
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Combat_Kneel_00541800);
+  AICombat_Update((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (CombatData *)(uintptr_t)(intValue5));
+  if (ai->seen == 0) {
 switchTable_0048c380_caseD_7:
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     return;
   }
-  HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(1), (float)(0x3f800000));
-  intValue3 = AICombat_ChooseEvade((HumanAI *)(uintptr_t)(aiState), (CombatData *)(uintptr_t)(intValue5));
+  HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(1), (float)(0x3f800000));
+  intValue3 = AICombat_ChooseEvade((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (CombatData *)(uintptr_t)(intValue5));
   if (intValue3 == 0) {
-    AIAction_SetStep(aiState,valueA,0x48c510,0);
+    AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),0x48c510,0);
   }
   else {
     if (intValue3 == 1) {
-      AIAction_SetStep(aiState,valueA,0,AICombat_KneelRollLeft);
-      *(uint32_t *)(aiState + 0x3c7c) = 0x3f800000;
-      *(uint32_t *)(aiState + 0x3df4) = 1;
+      AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),0,AICombat_KneelRollLeft);
+      ai->ctrl2 = 0x3f800000;
+      ai->rollDir = 1;
       return;
     }
     if (intValue3 == 2) {
-      AIAction_SetStep(aiState,valueA,0,AICombat_KneelRollRight);
-      *(uint32_t *)(aiState + 0x3c80) = 0x3f800000;
-      *(uint32_t *)(aiState + 0x3df4) = 0xffffffff;
+      AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),0,AICombat_KneelRollRight);
+      ai->ctrl3 = 0x3f800000;
+      ai->rollDir = 0xffffffff;
       return;
     }
-    if (*(CodePointer **)(valueA + 0x24) == (CodePointer *)0x0) {
-      charValue2 = HumanAI_InPose((HumanAI *)(uintptr_t)(aiState), (int)(1));
+    if (self->step == (CodePointer *)0x0) {
+      charValue2 = HumanAI_InPose((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(1));
       if (charValue2 == '\0') {
-        HumanAI_InPose((HumanAI *)(uintptr_t)(aiState), (int)(3));
-        Debug_Log(aiState,0xffffffff,string_Waiting_for_kneel_state_005417e8);
+        HumanAI_InPose((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(3));
+        Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Waiting_for_kneel_state_005417e8);
         return;
       }
-      if (*(double *)(aiState + 0x3db8) < 0.0) {
+      if (ai->fallFlatRange < 0.0) {
 switchTable_0048c380_caseD_3:
-        HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(1), (float)(0));
-        AIAction_SetStep(aiState,valueA,AICombat_EnterStand,0);
+        HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(1), (float)(0));
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombat_EnterStand,0);
         return;
       }
-      uintValue4 = AICombat_Decide((HumanAI *)(uintptr_t)(aiState), (CombatData *)(uintptr_t)(intValue5));
+      uintValue4 = AICombat_Decide((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (CombatData *)(uintptr_t)(intValue5));
       switch(uintValue4) {
       case 0:
-        AIAction_SetStep(aiState,valueA,0,AICombat_KneelReload);
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),0,AICombat_KneelReload);
         return;
       case 1:
-        Debug_Log(aiState,0xffffffff,string_Kneel_throw_grenade_005417d4);
+        Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Kneel_throw_grenade_005417d4);
         return;
       case 2:
-        HumanAI_GetTargetPos((Vec3d *)(uintptr_t)(aiState + 0x3e88), (HumanAI *)(uintptr_t)(aiState));
-        AICombat_StartBurst((HumanAI *)(uintptr_t)(aiState), (char)(*(uint8_t *)(intValue1 + 0x28)));
+        HumanAI_GetTargetPos((Vec3d *)(uintptr_t)((int32_t)igi_guest_addr(ai) + 0x3e88), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
+        AICombat_StartBurst((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (char)(*(uint8_t *)(intValue1 + 0x28)));
         *(uint8_t *)(intValue1 + 0x28) = 0;
-        AIAction_SetStep(aiState,valueA,0,AICombat_KneelFire);
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),0,AICombat_KneelFire);
         return;
       case 3:
         goto switchTable_0048c380_caseD_3;
       case 4:
-        HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(1), (float)(0));
-        AIAction_SetStep(aiState,valueA,AICombat_EnterStand,0);
-        AIAction_SetStep(aiState,valueA,AICombat_EnterReposition,0);
+        HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(1), (float)(0));
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombat_EnterStand,0);
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombat_EnterReposition,0);
         return;
       case 5:
-        HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(1), (float)(0));
-        AIAction_SetStep(aiState,valueA,AICombat_EnterStand,0);
-        AIAction_SetStep(aiState,valueA,AICombat_EnterFollow,0);
+        HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(1), (float)(0));
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombat_EnterStand,0);
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombat_EnterFollow,0);
         return;
       case 6:
-        HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(1), (float)(0));
-        AIAction_SetStep(aiState,valueA,AICombat_EnterStand,0);
-        AIAction_SetStep(aiState,valueA,AICombat_EnterLookForTarget,0);
+        HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(1), (float)(0));
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombat_EnterStand,0);
+        AIAction_SetStep((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self),AICombat_EnterLookForTarget,0);
         return;
       case 7:
         goto switchTable_0048c380_caseD_7;
       case 0xffffffff:
-        Debug_Log(aiState,0xffffffff,string_Waiting_for_patrol_command_00541738);
+        Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Waiting_for_patrol_command_00541738);
         return;
       default:
         goto switchTable_0048c380_default;
       }
     }
-    charValue2 = (**(CodePointer **)(valueA + 0x24))(aiState,valueA);
+    charValue2 = ((char (*)())(uintptr_t)(self->step))((int32_t)igi_guest_addr(ai),(int32_t)igi_guest_addr(self));
     if (charValue2 != '\0') {
-      *(uint32_t *)(valueA + 0x24) = 0;
+      self->step = 0;
       return;
     }
   }

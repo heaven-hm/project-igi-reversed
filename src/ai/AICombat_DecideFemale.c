@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 int AICombat_DecideFemale(HumanAI * humanAI, CombatData * combatData)
 {
   int32_t * aiState = (int32_t *)igi_ptr((uintptr_t)(humanAI));
-  int32_t cdDrive = (int32_t)igi_guest_addr((const void *)(combatData));
+  GuestCombatData *self = (GuestCombatData *)igi_ptr((uintptr_t)(combatData));
   int32_t intValue1;
   int32_t * ptrVal2;
   int32_t intValue3;
@@ -26,11 +27,11 @@ int AICombat_DecideFemale(HumanAI * humanAI, CombatData * combatData)
   uint32_t node;
   int32_t gunAmmo;
 
-  intValue3 = cdDrive;
+  intValue3 = (int32_t)igi_guest_addr(self);
   ptrVal2 = aiState;
   intValue1 = aiState[0xf79];
-  gunAmmo = *(int32_t *)(cdDrive + 0x18);
-  *(uint32_t *)(cdDrive + 0x18) = 0;
+  gunAmmo = self->count;
+  self->count = 0;
   AITarget_SetState((AITarget *)(uintptr_t)(aiState[0xeaa]), (HumanAI *)(uintptr_t)(aiState), (int)(0xffffffff));
   if (ptrVal2[0xf7a] == -1) {
     node = Graph_GetNode((Graph *)(uintptr_t)((Graph *)(ptrVal2[0xedb])), (int)((int)(ptrVal2[0xf8b])));

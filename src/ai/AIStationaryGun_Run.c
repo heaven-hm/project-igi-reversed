@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIStationaryGun_Run(AIStationaryGun * aiStationaryGun)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiStationaryGun));
+  GuestAIStationaryGun *self = (GuestAIStationaryGun *)igi_ptr((uintptr_t)(aiStationaryGun));
   float floatValue1;
   float floatValue2;
   uint32_t event2;
@@ -51,13 +52,13 @@ void AIStationaryGun_Run(AIStationaryGun * aiStationaryGun)
   float stackFloat_8;
 
   stackUintPtr_7c = (uint32_t *)0x0;
-  aiStack_90[4] = group + 0x1c4;
+  aiStack_90[4] = (int32_t)igi_guest_addr(self) + 0x1c4;
   stackFloat_64 = 0.0;
   stackFloat_68 = 0.0;
   charValue7 = '\0';
   aiStack_90[3] = 0x46f3bb;
   WeaponSlots_Get((Task **)(uintptr_t)((Task **)0), (int)((int)0));
-  position2 = *(int32_t *)(group + 0x130);
+  position2 = self->owner;
   stackInt_60 = 0;
   stackUintPtr_7c = (uint32_t *)0x46f3d1;
   event2 = AIDetection_GetEvent2();
@@ -71,7 +72,7 @@ void AIStationaryGun_Run(AIStationaryGun * aiStationaryGun)
   if (stackInt_60 == 0) {
     return;
   }
-  floatPtr8 = (float *)(*(int32_t *)(group + 0x130) + 0x70);
+  floatPtr8 = (float *)(self->owner + 0x70);
   floatPtr10 = afStack_28;
   for (position2 = 10; position2 != 0; position2 = position2 + -1) {
     *floatPtr10 = *floatPtr8;
@@ -87,15 +88,15 @@ label_0046f427:
     stackUintPtr_7c = *(uint32_t **)ptrVal9[2];
     aiStack_90[4] = 0x46f44e;
     position = (double *)DynCubeObj_GetPosition();
-    stackDouble_58 = *position - *(double *)(group + 0x20);
+    stackDouble_58 = *position - self->posX;
     aiStack_90[4] = *(uint32_t *)ptrVal9[2];
     aiStack_90[3] = 0x46f462;
     position2 = DynCubeObj_GetPosition();
-    stackDouble_50 = *(double *)(position2 + 8) - *(double *)(group + 0x28);
+    stackDouble_50 = *(double *)(position2 + 8) - self->posY;
     aiStack_90[3] = *(uint32_t *)ptrVal9[2];
     aiStack_90[2] = 0x46f477;
     position2 = DynCubeObj_GetPosition();
-    stackDouble_48 = *(double *)(position2 + 0x10) - *(double *)(group + 0x30);
+    stackDouble_48 = *(double *)(position2 + 0x10) - self->posZ;
     stackDouble_40 = (double)afStack_28[0] * stackDouble_58 +
                 (double)afStack_28[3] * stackDouble_50 + (double)stackFloat_10 * stackDouble_48;
     stackDouble_38 = (double)afStack_28[1] * stackDouble_58 +
@@ -140,29 +141,29 @@ label_0046f427:
     charValue7 = '\x01';
   }
 label_0046f59d:
-  if (*(char *)(group + 0x1d8) == '\0') {
+  if (self->unk1D8 == '\0') {
     if (charValue7 != '\0') goto label_0046f5bb;
   }
   else if (charValue7 == '\0') {
-    *(uint32_t *)(group + 0x1d4) = 0x5a;
+    self->unk1D4 = 0x5a;
   }
   else {
 label_0046f5bb:
-    *(uint32_t *)(group + 0x1d4) = 0;
+    self->unk1D4 = 0;
   }
-  *(char *)(group + 0x1d8) = charValue7;
-  if (*(int32_t *)(group + 0x1d4) == 0) {
-    *(float *)(group + 0x1dc) = stackFloat_64;
-    *(float *)(uintptr_t)(int64_t)((group + 0x1e0)) = stackFloat_68;
+  self->unk1D8 = charValue7;
+  if (self->unk1D4 == 0) {
+    self->unk1DC = stackFloat_64;
+    *(float *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(self) + 0x1e0)) = stackFloat_68;
   }
   else {
-    stackFloat_64 = *(float *)(group + 0x1dc);
-    stackFloat_68 = *(float *)(uintptr_t)(int64_t)((group + 0x1e0));
-    *(int32_t *)(group + 0x1d4) = *(int32_t *)(group + 0x1d4) + -1;
+    stackFloat_64 = self->unk1DC;
+    stackFloat_68 = *(float *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(self) + 0x1e0));
+    self->unk1D4 = self->unk1D4 + -1;
   }
-  position2 = *(int32_t *)(group + 0x1b8);
+  position2 = self->unk1B8;
   if (6.2831855 < *(float *)(position2 + 0x28)) {
-    floatValue1 = stackFloat_68 - *(float *)(group + 0x1c0);
+    floatValue1 = stackFloat_68 - self->unk1C0;
     if (floatValue1 < 0.0) {
       floatValue1 = -floatValue1;
     }
@@ -170,69 +171,69 @@ label_0046f5bb:
       stackFloat_68 = stackFloat_68 + 6.2831855;
     }
   }
-  if (stackFloat_64 <= *(float *)(group + 0x1bc)) {
-    if ((stackFloat_64 < *(float *)(group + 0x1bc)) &&
-       (floatValue1 = *(float *)(group + 0x1bc) - *(float *)(position2 + 0x30),
-       *(float *)(group + 0x1bc) = floatValue1, floatValue1 < stackFloat_64)) {
-      *(float *)(group + 0x1bc) = stackFloat_64;
+  if (stackFloat_64 <= self->unk1BC) {
+    if ((stackFloat_64 < self->unk1BC) &&
+       (floatValue1 = self->unk1BC - *(float *)(position2 + 0x30),
+       self->unk1BC = floatValue1, floatValue1 < stackFloat_64)) {
+      self->unk1BC = stackFloat_64;
     }
   }
   else {
-    floatValue1 = *(float *)(position2 + 0x30) + *(float *)(group + 0x1bc);
-    *(float *)(group + 0x1bc) = floatValue1;
+    floatValue1 = *(float *)(position2 + 0x30) + self->unk1BC;
+    self->unk1BC = floatValue1;
     if (stackFloat_64 < floatValue1) {
-      *(float *)(group + 0x1bc) = stackFloat_64;
+      self->unk1BC = stackFloat_64;
     }
   }
-  if (stackFloat_68 <= *(float *)(group + 0x1c0)) {
-    if ((stackFloat_68 < *(float *)(group + 0x1c0)) &&
-       (floatValue1 = *(float *)(group + 0x1c0) - *(float *)(position2 + 0x34),
-       *(float *)(group + 0x1c0) = floatValue1, floatValue1 < stackFloat_68)) {
-      *(float *)(group + 0x1c0) = stackFloat_68;
+  if (stackFloat_68 <= self->unk1C0) {
+    if ((stackFloat_68 < self->unk1C0) &&
+       (floatValue1 = self->unk1C0 - *(float *)(position2 + 0x34),
+       self->unk1C0 = floatValue1, floatValue1 < stackFloat_68)) {
+      self->unk1C0 = stackFloat_68;
     }
   }
   else {
-    floatValue1 = *(float *)(position2 + 0x34) + *(float *)(group + 0x1c0);
-    *(float *)(group + 0x1c0) = floatValue1;
+    floatValue1 = *(float *)(position2 + 0x34) + self->unk1C0;
+    self->unk1C0 = floatValue1;
     if (stackFloat_68 < floatValue1) {
-      *(float *)(group + 0x1c0) = stackFloat_68;
+      self->unk1C0 = stackFloat_68;
     }
   }
-  stackUintPtr_7c = (uint32_t *)group;
+  stackUintPtr_7c = (uint32_t *)self;
   aiStack_90[4] = 0x46f72e;
   AIStationaryGun_Clamp((AIStationaryGun *)(uintptr_t)((AIStationaryGun *)0));
-  floatValue1 = *(float *)(group + 0x1bc) - stackFloat_64;
+  floatValue1 = self->unk1BC - stackFloat_64;
   if (floatValue1 < 0.0) {
     floatValue1 = -floatValue1;
   }
-  floatValue2 = *(float *)(group + 0x1c0) - stackFloat_68;
+  floatValue2 = self->unk1C0 - stackFloat_68;
   if (floatValue2 < 0.0) {
     floatValue2 = -floatValue2;
   }
   if (charValue7 == '\0') {
     stackUintPtr_7c = (uint32_t *)0x0;
-    aiStack_90[4] = group;
+    aiStack_90[4] = (int32_t)igi_guest_addr(self);
     aiStack_90[3] = 0x46f7df;
     AIStationaryGun_Fire((AIStationaryGun *)(uintptr_t)((AIStationaryGun *)0), (char)((char)0));
   }
   else {
     if (((0.08726647 <= floatValue1) || (0.08726647 <= floatValue2)) ||
-       (floatValue1 = *(float *)(*(int32_t *)(group + 0x1b8) + 0x5c), stackFloat_5c <= floatValue1 * floatValue1)) {
+       (floatValue1 = *(float *)(*(int32_t *)((int32_t)igi_guest_addr(self) + 0x1b8) + 0x5c), stackFloat_5c <= floatValue1 * floatValue1)) {
       position2 = 0;
     }
     else {
       position2 = 1;
     }
-    aiStack_90[4] = group;
+    aiStack_90[4] = (int32_t)igi_guest_addr(self);
     aiStack_90[3] = 0x46f7b7;
     stackUintPtr_7c = (uint32_t *)position2;
     AIStationaryGun_Fire((AIStationaryGun *)(uintptr_t)((AIStationaryGun *)0), (char)((char)0));
     if (position2 != 0) {
-      *(float *)(uintptr_t)(int64_t)((group + 0x1e4)) =
-           *(float *)(*(int32_t *)(group + 0x1b8) + 0x58) + *(float *)(uintptr_t)(int64_t)((group + 0x1e4));
+      *(float *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(self) + 0x1e4)) =
+           *(float *)(*(int32_t *)((int32_t)igi_guest_addr(self) + 0x1b8) + 0x58) + *(float *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(self) + 0x1e4));
     }
   }
-  position2 = *(int32_t *)(group + 0x1b8);
+  position2 = self->unk1B8;
   if (*(float *)(position2 + 0x24) <= stackFloat_64) {
     if (*(float *)(position2 + 0x20) < stackFloat_64) {
       stackFloat_64 = *(float *)(position2 + 0x20);
@@ -250,38 +251,38 @@ label_0046f839:
     floatValue1 = *(float *)(position2 + 0x28);
     goto label_0046f839;
   }
-  stackFloat_64 = *(float *)(group + 0x1bc) - stackFloat_64;
+  stackFloat_64 = self->unk1BC - stackFloat_64;
   if (stackFloat_64 < 0.0) {
     stackFloat_64 = -stackFloat_64;
   }
-  stackFloat_68 = *(float *)(group + 0x1c0) - stackFloat_68;
+  stackFloat_68 = self->unk1C0 - stackFloat_68;
   if (stackFloat_68 < 0.0) {
     stackFloat_68 = -stackFloat_68;
   }
   if ((0.034906585 < stackFloat_64) || (0.034906585 < stackFloat_68)) {
-    aiStack_90[4] = *(int32_t *)(group + 0x1d0);
+    aiStack_90[4] = self->unk1D0;
     if (aiStack_90[4] == 0) {
       stackUintPtr_7c = (uint32_t *)(position2 + 0x38);
-      aiStack_90[4] = group;
+      aiStack_90[4] = (int32_t)igi_guest_addr(self);
       aiStack_90[3] = 0x46f8c2;
       aiStack_90[4] = Sound_Play();
-      *(int32_t *)(group + 0x1d0) = aiStack_90[4];
+      self->unk1D0 = aiStack_90[4];
       if (aiStack_90[4] == 0) goto label_0046f8e2;
     }
-    stackUintPtr_7c = (uint32_t *)(group + 0x20);
+    stackUintPtr_7c = (uint32_t *)&self->posX;
     aiStack_90[3] = 0x46f8df;
     Sound_SetPos((Task *)(uintptr_t)((Task *)0), (Vec3d *)(uintptr_t)((Vec3d *)0));
   }
   else {
-    stackUintPtr_7c = *(uint32_t **)(group + 0x1d0);
+    stackUintPtr_7c = self->unk1D0;
     if (stackUintPtr_7c != (uint32_t *)0x0) {
       aiStack_90[4] = 0x46f89d;
       Sound_Stop();
-      *(uint32_t *)(group + 0x1d0) = 0;
+      self->unk1D0 = 0;
     }
   }
 label_0046f8e2:
-  stackUintPtr_7c = *(uint32_t **)(group + 8);
+  stackUintPtr_7c = *(uint32_t **)((int32_t)igi_guest_addr(self) + 8);
   if ((*stackUintPtr_7c != 0) && (stackUintPtr_7c != (uint32_t *)0x0)) {
     do {
       ptrVal11 = (int32_t *)*stackUintPtr_7c;

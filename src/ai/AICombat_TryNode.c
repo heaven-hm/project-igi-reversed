@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, char character2)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   uint32_t * node = (uint32_t *)igi_ptr((uintptr_t)(graphNode));
   int32_t visible = (int32_t)(character);
   int32_t check = (int32_t)(character2);
@@ -65,41 +66,41 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
       return (char)(0);
     }
   }
-  step = NodeGrid_Find((int)(*(uint32_t *)(aiState + 0x3b68)), (int)(*node));
+  step = NodeGrid_Find((int)(ai->graphId), (int)(*node));
   if (step == 0) {
-    if ((check == '\0') || (charValue4 = AICombat_CanSeeFrom((GraphNode *)(uintptr_t)(node), (HumanAI *)(uintptr_t)(aiState)), charValue4 != '\0')) {
-      NodeGrid_GetSize((int *)(uintptr_t)(&localVar_74), (int *)(uintptr_t)(&localVar_6c), (Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(*node));
+    if ((check == '\0') || (charValue4 = AICombat_CanSeeFrom((GraphNode *)(uintptr_t)(node), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai))), charValue4 != '\0')) {
+      NodeGrid_GetSize((int *)(uintptr_t)(&localVar_74), (int *)(uintptr_t)(&localVar_6c), (Graph *)(uintptr_t)(ai->graph), (int)(*node));
       localVar_70 = (float)-((int32_t)localVar_74 / 2);
       localVar_68 = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_68), 4)) << 32) | ((uint64_t)(-(localVar_6c / 2)) & 0xFFFFFFFFULL)));
       Graph_GetNodeMatrix(&localVar_30,node,1);
       Graph_GetNodePos((Vec3d *)(uintptr_t)(&localVar_48), (GraphNode *)(uintptr_t)(node));
-      doublePtr1 = (double *)(aiState + 0x3eb0);
-      *(uint32_t *)(aiState + 0x3ec0) = 0;
-      *(uint32_t *)(aiState + 0x3ec4) = 0;
+      doublePtr1 = (double *)&ai->pad3EAC[4];
+      *(uint32_t *)((int32_t)igi_guest_addr(ai) + 0x3ec0) = 0;
+      *(uint32_t *)((int32_t)igi_guest_addr(ai) + 0x3ec4) = 0;
       floatValue2 = (float)(int32_t)localVar_70 * 8192.0;
       *doublePtr1 = (double)floatValue2;
       floatValue3 = (float)igi_subpiece32((const void *)&(localVar_68), 0) * 8192.0;
       localVar_68 = (double)floatValue3;
-      *(double *)(aiState + 0x3eb8) = (double)floatValue3;
+      ai->coverY = (double)floatValue3;
       localVar_70 = (float)node[9] * -4096.0;
       if ((floatValue2 < localVar_70) || (localVar_70 = (float)node[9] * 4096.0, localVar_70 < floatValue2)) {
         *doublePtr1 = (double)localVar_70;
       }
       if ((float)node[9] * -4096.0 <= floatValue3) {
         if ((float)node[9] * 4096.0 < floatValue3) {
-          *(double *)(aiState + 0x3eb8) = (double)((float)node[9] * 4096.0);
+          ai->coverY = (double)((float)node[9] * 4096.0);
         }
       }
       else {
-        *(double *)(aiState + 0x3eb8) = (double)((float)node[9] * -4096.0);
+        ai->coverY = (double)((float)node[9] * -4096.0);
       }
-      step = *(int32_t *)(aiState + 0x3ea0);
+      step = ai->grid;
       localVar_60 = (double)(localVar_30 * (float)*doublePtr1 +
-                         localVar_2c * (float)*(double *)(aiState + 0x3eb8));
+                         localVar_2c * (float)ai->coverY);
       localVar_58 = (double)(localVar_24 * (float)*doublePtr1 +
-                         localVar_20 * (float)*(double *)(aiState + 0x3eb8));
+                         localVar_20 * (float)ai->coverY);
       localVar_50 = (double)(localVar_18 * (float)*doublePtr1 +
-                         localVar_14 * (float)*(double *)(aiState + 0x3eb8));
+                         localVar_14 * (float)ai->coverY);
       doublePtr9 = &localVar_60;
       doublePtr10 = doublePtr1;
       for (step2 = 6; step2 != 0; step2 = step2 + -1) {
@@ -108,25 +109,25 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
         doublePtr10 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr10 + 4));
       }
       *doublePtr1 = localVar_48 + *doublePtr1;
-      *(double *)(aiState + 0x3eb8) = localVar_40 + *(double *)(aiState + 0x3eb8);
-      *(double *)(aiState + 0x3ec0) = localVar_38 + *(double *)(aiState + 0x3ec0);
+      ai->coverY = localVar_40 + ai->coverY;
+      ai->coverZ = localVar_38 + ai->coverZ;
       if (step != 0) {
-        NodeGrid_Release((NodeGrid *)(uintptr_t)(step), (int)(*(uint32_t *)(aiState + 0x3ea4)), (int)(*(uint32_t *)(aiState + 0x3ea8)));
-        *(uint32_t *)(aiState + 0x3ea0) = 0;
+        NodeGrid_Release((NodeGrid *)(uintptr_t)(step), (int)(ai->gridX), (int)(ai->gridY));
+        ai->grid = 0;
       }
-      uintValue8 = NodeGrid_Acquire((Graph *)(uintptr_t)(*(uint32_t *)(aiState + 0x3b6c)), (int)(*node), (int)(0), (int)(0));
-      *(uint32_t *)(aiState + 0x3ea0) = uintValue8;
-      *(uint32_t *)(aiState + 0x3ea4) = 0;
-      *(uint32_t *)(aiState + 0x3ea8) = 0;
+      uintValue8 = NodeGrid_Acquire((Graph *)(uintptr_t)(ai->graph), (int)(*node), (int)(0), (int)(0));
+      ai->grid = uintValue8;
+      ai->gridX = 0;
+      ai->gridY = 0;
       return (char)(1);
     }
   }
   else {
-    if (step == *(int32_t *)(aiState + 0x3ea0)) {
+    if (step == ai->grid) {
       return (char)(1);
     }
     if ((*(int32_t *)(step + 0x10) < *(int32_t *)(step + 0x18) * *(int32_t *)(step + 0x14)) &&
-       ((check == '\0' || (charValue4 = AICombat_CanSeeFrom((GraphNode *)(uintptr_t)(node), (HumanAI *)(uintptr_t)(aiState)), charValue4 != '\0')))) {
+       ((check == '\0' || (charValue4 = AICombat_CanSeeFrom((GraphNode *)(uintptr_t)(node), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai))), charValue4 != '\0')))) {
       g_cover_cell_order = g_cover_cell_order + 1;
       switch(g_cover_cell_order) {
       case 1:
@@ -135,7 +136,7 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
           do {
             localVar_70 = *(float *)(step + 0x14);
             while (localVar_70 = (float)((int32_t)localVar_70 + -1), -1 < (int32_t)localVar_70) {
-              charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)(aiState), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
+              charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
               if (charValue4 != '\0') {
                 return (char)(1);
               }
@@ -151,7 +152,7 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
           do {
             localVar_74 = *(uint32_t *)(step + 0x18);
             while (localVar_74 = localVar_74 - 1, -1 < (int32_t)localVar_74) {
-              charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)(aiState), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
+              charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
               if (charValue4 != '\0') {
                 return (char)(1);
               }
@@ -167,7 +168,7 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
           do {
             localVar_70 = *(float *)(step + 0x14);
             while (localVar_70 = (float)((int32_t)localVar_70 + -1), -1 < (int32_t)localVar_70) {
-              charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)(aiState), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
+              charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
               if (charValue4 != '\0') {
                 return (char)(1);
               }
@@ -186,7 +187,7 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
             localVar_74 = 0;
             if (0 < *(int32_t *)(step + 0x18)) {
               do {
-                charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)(aiState), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
+                charValue4 = AICombat_TryCell((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (NodeGrid *)(uintptr_t)(step), (GraphNode *)(uintptr_t)(node), (int)(localVar_70), (int)(localVar_74));
                 if (charValue4 != '\0') {
                   return (char)(1);
                 }

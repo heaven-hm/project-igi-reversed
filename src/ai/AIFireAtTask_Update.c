@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIFireAtTask_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   char charValue2;
   int32_t get;
@@ -28,22 +29,22 @@ void AIFireAtTask_Update(HumanAI * humanAI, AIAction * aiAction)
   uint32_t * uintPtr6;
   int32_t aiStack_8 [2];
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
+  intValue1 = self->param;
   uintPtr5 = (uint32_t *)(intValue1 + 8);
-  get = WeaponSlots_Get((Task **)(uintptr_t)(*(int32_t *)(aiState + 0x14) + 0x4c4), (int)(0));
+  get = WeaponSlots_Get((Task **)(uintptr_t)(ai->humanTask + 0x4c4), (int)(0));
   Debug_Log
-            (aiState,0xffffffff,string_Fire_At_Task_d_d_00541d2c,*uintPtr5,
+            ((int32_t)igi_guest_addr(ai),0xffffffff,string_Fire_At_Task_d_d_00541d2c,*uintPtr5,
              *(uint32_t *)(intValue1 + 0xc));
   byId = *(int32_t *)(intValue1 + 0xc);
   *(int32_t *)(intValue1 + 0xc) = byId + -1;
   if ((byId < 0) || (get == 0)) {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   }
   else {
     Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(aiStack_8));
     if (aiStack_8[0] == 0) {
       if (*(char *)(intValue1 + 0x18) != '\0') {
-        *(uint32_t *)(aiState + 0x3c94) = 0x3f800000;
+        ai->ctrl8 = 0x3f800000;
         return;
       }
       Weapon_UseAmmo(get,1);
@@ -52,25 +53,25 @@ void AIFireAtTask_Update(HumanAI * humanAI, AIAction * aiAction)
     byId = Task_FindById((int)(*uintPtr5));
     if (byId == 0) {
       Warning_Show((const char *)(uintptr_t)(string_HumanAI_FireAtTask_task_id_00541cfc), *uintPtr5);
-      HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+      HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
       return;
     }
     charValue2 = TaskType_IsA
                       ((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(*(uint16_t *)(byId + 0x1c)) & 0xFFFFULL)))), (uint16_t)(g_q_obj_type));
     if (charValue2 == '\0') {
       Warning_Show((const char *)(uintptr_t)(string_FireAtTask_target_not_based_on_q_00541ccc));
-      HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+      HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
       return;
     }
     uintPtr5 = (uint32_t *)(byId + 0x20);
-    uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((aiState + 0x3e88));
+    uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(ai) + 0x3e88));
     for (get = 6; get != 0; get = get + -1) {
       *uintPtr6 = *uintPtr5;
       uintPtr5 = uintPtr5 + 1;
       uintPtr6 = uintPtr6 + 1;
     }
     if (*(char *)(intValue1 + 0x19) == '\0') {
-      AICombat_StartBurst((HumanAI *)(uintptr_t)(aiState), (char)(0));
+      AICombat_StartBurst((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (char)(0));
       *(uint8_t *)(intValue1 + 0x19) = 1;
       if (*(char *)(intValue1 + 0x19) == '\0') {
         return;
@@ -80,7 +81,7 @@ void AIFireAtTask_Update(HumanAI * humanAI, AIAction * aiAction)
       *(int32_t *)(intValue1 + 0x14) = *(int32_t *)(intValue1 + 0x14) + -1;
       return;
     }
-    charValue2 = AICombat_Fire((HumanAI *)(uintptr_t)(aiState));
+    charValue2 = AICombat_Fire((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
     if (charValue2 != '\0') {
       *(uint8_t *)(intValue1 + 0x19) = 0;
       *(uint32_t *)(intValue1 + 0x14) = *(uint32_t *)(intValue1 + 0x10);

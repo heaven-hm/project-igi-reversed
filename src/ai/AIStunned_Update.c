@@ -14,18 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIStunned_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  uint32_t aiState = (uint32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   char charValue2;
   int32_t frames;
   int32_t stackInt_8;
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
-  Debug_Log(aiState,0xffffffff,string_Stunned_00541b58);
+  intValue1 = self->param;
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Stunned_00541b58);
   if (*(int32_t *)(intValue1 + 0xc) < 0) {
     frames = Flow_GetFrames();
     stackInt_8 = (int32_t)(int64_t)ROUND(*(float *)(intValue1 + 8) * -30.0);
@@ -33,12 +34,12 @@ void AIStunned_Update(HumanAI * humanAI, AIAction * aiAction)
   }
   frames = Flow_GetFrames();
   if (*(int32_t *)(intValue1 + 0xc) < frames) {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     return;
   }
-  charValue2 = HumanAI_InPose((HumanAI *)(uintptr_t)(aiState), (int)(3));
+  charValue2 = HumanAI_InPose((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(3));
   if (charValue2 == '\0') {
-    HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(3), (float)(0x42180000));
+    HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(3), (float)(0x42180000));
   }
   return;
 
