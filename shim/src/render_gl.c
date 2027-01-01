@@ -428,12 +428,12 @@ static void png_chunk(FILE *f, const char *type, const uint8_t *data, uint32_t l
 
 /* Writes the frame as PNG (8-bit RGB, stored deflate blocks) — the --capture
  * format of the viewer. `bgra` is GL_BGRA (bottom-up rows). */
-static void capture_write_png(const char *name, const uint8_t *bgra, int w, int h)
+static int capture_write_png(const char *name, const uint8_t *bgra, int w, int h)
 {
     size_t rows = (size_t)h * (1u + (size_t)w * 3u);
     uint8_t *raw = malloc(rows);
     if (!raw)
-        return;
+        return -1;
     uint8_t *p = raw;
     for (int y = h - 1; y >= 0; y--) {
         const uint8_t *src = bgra + (size_t)y * (size_t)w * 4u;
@@ -447,7 +447,7 @@ static void capture_write_png(const char *name, const uint8_t *bgra, int w, int 
     FILE *f = fopen(name, "wb");
     if (!f) {
         free(raw);
-        return;
+        return -1;
     }
     static const uint8_t sig[8] = { 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A };
     fwrite(sig, 1, 8, f);
@@ -462,6 +462,9 @@ static void capture_write_png(const char *name, const uint8_t *bgra, int w, int 
     png_chunk(f, "IHDR", ihdr, 13u);
     size_t zlen = 2u + rows + (rows / 65535u + 1u) * 5u + 4u;
     uint8_t *z = malloc(zlen);
+    int status = 0;
+    if (!z)
+        status = -1;
     if (z) {
         size_t n = 0;
         z[n++] = 0x78; z[n++] = 0x01;
@@ -485,15 +488,17 @@ static void capture_write_png(const char *name, const uint8_t *bgra, int w, int 
         free(z);
     }
     png_chunk(f, "IEND", NULL, 0u);
-    fclose(f);
+    if (fclose(f) != 0)
+        status = -1;
     free(raw);
+    return status;
 }
 
-static void capture_write_bmp(const char *name, const uint8_t *px, int w, int h)
+static int capture_write_bmp(const char *name, const uint8_t *px, int w, int h)
 {
     FILE *f = fopen(name, "wb");
     if (!f)
-        return;
+        return -1;
     uint32_t size = 54u + (uint32_t)w * (uint32_t)h * 4u;
     uint8_t hdr[54] = { 'B', 'M' };
     memcpy(hdr + 2, &size, 4);
@@ -506,18 +511,23 @@ static void capture_write_bmp(const char *name, const uint8_t *px, int w, int h)
     hdr[28] = 32;
     fwrite(hdr, 1, 54, f);
     fwrite(px, 4, (size_t)w * (size_t)h, f);
-    fclose(f);
+    return fclose(f) == 0 ? 0 : -1;
 }
 
 /* The viewer's --capture writes PNG unless the path explicitly asks for .bmp;
- * the debug/benchmark screenshots keep their .bmp names. */
-static void capture_write(const char *name, const uint8_t *px, int w, int h)
+ * the debug/benchmark screenshots keep their .bmp names.  Returns 0 when the
+ * image was written. */
+static int capture_write(const char *name, const uint8_t *px, int w, int h)
 {
     size_t n = strlen(name);
+    int status;
     if (n >= 4 && strcasecmp(name + n - 4, ".bmp") == 0)
-        capture_write_bmp(name, px, w, h);
+        status = capture_write_bmp(name, px, w, h);
     else
-        capture_write_png(name, px, w, h);
+        status = capture_write_png(name, px, w, h);
+    if (status != 0)
+        rt_log_cat(RT_CAT_RENDER, RT_LOG_ERROR, "capture: cannot write %s", name);
+    return status;
 }
 
 /* Resamples the letterboxed viewport area of the drawable (fb_w_ x fb_h_,
@@ -596,10 +606,17 @@ static void maybe_screenshot(void)
         snprintf(name, sizeof(name), "%s", capture_path);
         capture_path[0] = '\0';
         scaled = capture_resample_to_render_size(px, fb_w, fb_h);
-        if (scaled) {
-            out_w = rt_w;
-            out_h = rt_h;
+        if (!scaled) {
+            /* The capture is the render size or nothing: never silently write
+             * the drawable's unscaled (letterboxed) pixels. */
+            rt_log_cat(RT_CAT_RENDER, RT_LOG_ERROR,
+                       "capture: cannot resample %dx%d to %dx%d for %s",
+                       fb_w, fb_h, rt_w, rt_h, name);
+            free(px);
+            return;
         }
+        out_w = rt_w;
+        out_h = rt_h;
     } else if (tick_shot)
         snprintf(name, sizeof(name), "%s", tick_shot);
     else if (bench_shot >= 0)

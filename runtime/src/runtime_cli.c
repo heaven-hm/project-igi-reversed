@@ -26,8 +26,10 @@
 
 #if defined(_WIN32)
 #include <direct.h>
+#include <fcntl.h>
 #include <io.h>
 #include <process.h>
+#include <sys/locking.h>
 
 /* The Win32 calls this file needs are declared here rather than through the
  * Windows SDK header, which tools/verify_sources.py forbids; runtime/src/memory.c
@@ -46,6 +48,8 @@ __declspec(dllimport) void __stdcall Sleep(uint32_t milliseconds);
 #include <dirent.h>
 #include <fcntl.h>
 #include <signal.h>
+#include <sys/file.h>
+#include <sys/stat.h>
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <unistd.h>
@@ -132,37 +136,154 @@ static int cli_ensure_dir(const char *path)
     (void)_mkdir(path);
     return 0;
 #else
-    if (mkdir(path, 0755) == 0)
+    if (mkdir(path, 0700) == 0)
         return 0;
     return errno == EEXIST ? 0 : -1;
 #endif
 }
 
 /* $IGI1VM_STATE_DIR overrides the instance directory (tests, isolated runs);
- * otherwise $TMPDIR/igi1vm-runtime. */
-static void cli_state_dir(char *out, size_t size)
+ * otherwise $TMPDIR/igi1vm-runtime.  It holds the instance records and logs, so
+ * on POSIX it must be a real directory owned by this user and not writable by
+ * others: a pre-created entry in a shared temporary directory must not be able
+ * to shadow it.  Returns 0 on success, -1 after printing the reason. */
+static int cli_state_dir(char *out, size_t size)
 {
     const char *override = getenv("IGI1VM_STATE_DIR");
     if (override && *override) {
         cli_copy(out, size, override);
-        cli_ensure_dir(out);
-        return;
+    } else {
+        const char *base = getenv("TMPDIR");
+        if (!base || !*base)
+            base = "/tmp";
+        size_t length = strlen(base);
+        while (length > 1 && base[length - 1] == '/')
+            length--;
+        snprintf(out, size, "%.*s/igi1vm-runtime", (int)length, base);
     }
-    const char *base = getenv("TMPDIR");
-    if (!base || !*base)
-        base = "/tmp";
-    size_t length = strlen(base);
-    while (length > 1 && base[length - 1] == '/')
-        length--;
-    snprintf(out, size, "%.*s/igi1vm-runtime", (int)length, base);
-    cli_ensure_dir(out);
+    if (cli_ensure_dir(out) != 0) {
+        fprintf(stderr, "igi1vm: cannot create the state directory %s: %s\n", out, strerror(errno));
+        return -1;
+    }
+#if !defined(_WIN32)
+    struct stat info;
+    if (lstat(out, &info) != 0 || !S_ISDIR(info.st_mode) || info.st_uid != getuid() ||
+        (info.st_mode & (S_IWGRP | S_IWOTH)) != 0) {
+        fprintf(stderr, "igi1vm: the state directory %s must be a private directory owned by you\n", out);
+        return -1;
+    }
+#endif
+    return 0;
 }
 
-static void cli_instance_path(const char *name, const char *extension, char *out, size_t size)
+static int cli_instance_path(const char *name, const char *extension, char *out, size_t size)
 {
     char state_dir[CLI_PATH_MAX];
-    cli_state_dir(state_dir, sizeof(state_dir));
+    if (cli_state_dir(state_dir, sizeof(state_dir)) != 0)
+        return -1;
     snprintf(out, size, "%s/%s.%s", state_dir, name, extension);
+    return 0;
+}
+
+/* Reads a whole file path as an absolute path: realpath() when it exists,
+ * otherwise the resolved parent directory plus the file name (a capture file
+ * does not exist until the run writes it).  Safe when `path` and `out` alias. */
+static void cli_absolute_path(const char *path, char *out, size_t size)
+{
+    char original[CLI_PATH_MAX];
+    char result[CLI_PATH_MAX];
+    cli_copy(original, sizeof(original), path);
+    if (!original[0]) {
+        if (out && size)
+            out[0] = '\0';
+        return;
+    }
+#if defined(_WIN32)
+    if (!_fullpath(result, original, sizeof(result)))
+        cli_copy(result, sizeof(result), original);
+#else
+    char resolved[CLI_PATH_MAX];
+    if (realpath(original, resolved)) {
+        cli_copy(result, sizeof(result), resolved);
+    } else {
+        char directory[CLI_PATH_MAX];
+        cli_copy(directory, sizeof(directory), original);
+        char *slash = strrchr(directory, '/');
+        if (slash) {
+            *slash = '\0';
+            const char *base = original + (slash - directory) + 1;
+            if (realpath(directory[0] ? directory : "/", resolved))
+                snprintf(result, sizeof(result), "%s/%s", resolved, base);
+            else
+                cli_copy(result, sizeof(result), original);
+        } else {
+            cli_copy(result, sizeof(result), original);
+        }
+    }
+#endif
+    cli_copy(out, size, result);
+}
+
+/* ---- instance identity: the lock the running runtime holds -------------- */
+
+static int cli_lock_fd(int descriptor, int acquire)
+{
+#if defined(_WIN32)
+    return _locking(descriptor, acquire ? _LK_NBLCK : _LK_UNLCK, 1) == 0;
+#else
+    return flock(descriptor, acquire ? (LOCK_EX | LOCK_NB) : LOCK_UN) == 0;
+#endif
+}
+
+static void cli_close_fd(int descriptor)
+{
+#if defined(_WIN32)
+    _close(descriptor);
+#else
+    close(descriptor);
+#endif
+}
+
+/* The running instance holds an exclusive lock on <name>.lock for its lifetime.
+ * The lock is its identity: a pid the OS later hands to an unrelated process is
+ * not holding it, so it is never signalled.  Returns the descriptor to keep. */
+static int cli_lock_acquire(const char *name)
+{
+    char path[CLI_PATH_MAX];
+    if (cli_instance_path(name, "lock", path, sizeof(path)) != 0)
+        return -1;
+#if defined(_WIN32)
+    int descriptor = _open(path, _O_RDWR | _O_CREAT, _S_IREAD | _S_IWRITE);
+#else
+    int descriptor = open(path, O_RDWR | O_CREAT, 0600);
+#endif
+    if (descriptor < 0)
+        return -1;
+    if (!cli_lock_fd(descriptor, 1)) {
+        cli_close_fd(descriptor);
+        return -1;
+    }
+    return descriptor;
+}
+
+/* 1 when some process holds the instance lock. */
+static int cli_lock_held(const char *name)
+{
+    char path[CLI_PATH_MAX];
+    if (cli_instance_path(name, "lock", path, sizeof(path)) != 0)
+        return 0;
+#if defined(_WIN32)
+    int descriptor = _open(path, _O_RDWR, 0);
+#else
+    int descriptor = open(path, O_RDWR);
+#endif
+    if (descriptor < 0)
+        return 0;
+    int held = !cli_lock_fd(descriptor, 1);
+    if (!held)
+        cli_lock_fd(descriptor, 0);
+    cli_close_fd(descriptor);
+    return held;
 }
 
 static int cli_name_valid(const char *name)
@@ -191,6 +312,7 @@ typedef struct RuntimeCliOptions {
     char ini_path[CLI_PATH_MAX];
     int frames;
     int game_mode;
+    int mode_given;   /* runtime-cli / runtime-game was named explicitly */
 } RuntimeCliOptions;
 
 typedef struct RuntimeInstance {
@@ -223,7 +345,8 @@ static int instance_save(const RuntimeInstance *instance)
 {
     char path[CLI_PATH_MAX];
     char temporary[CLI_PATH_MAX + 8];
-    cli_instance_path(instance->name, "json", path, sizeof(path));
+    if (cli_instance_path(instance->name, "json", path, sizeof(path)) != 0)
+        return -1;
     snprintf(temporary, sizeof(temporary), "%s.tmp", path);
     FILE *file = fopen(temporary, "w");
     if (!file)
@@ -315,7 +438,8 @@ static void instance_read_field(RuntimeInstance *instance, char *line)
 static int instance_load(const char *name, RuntimeInstance *instance)
 {
     char path[CLI_PATH_MAX];
-    cli_instance_path(name, "json", path, sizeof(path));
+    if (cli_instance_path(name, "json", path, sizeof(path)) != 0)
+        return 0;
     FILE *file = fopen(path, "r");
     if (!file)
         return 0;
@@ -404,12 +528,18 @@ static void cli_sleep_ms(int milliseconds)
 #endif
 }
 
-/* A record whose process is gone is no longer running: state becomes exited. */
+/* A record whose process is gone is no longer running: state becomes exited.
+ * The pid alone is not enough -- it may have been reused by an unrelated
+ * process -- so the runtime must also still hold its instance lock. */
 static void instance_refresh(RuntimeInstance *instance)
 {
     if (strcmp(instance->state, "stopped") == 0 || strcmp(instance->state, "exited") == 0)
         return;
-    if (process_alive(instance->pid))
+    if (process_alive(instance->pid) && cli_lock_held(instance->name))
+        return;
+    /* The child takes its lock a moment after the spawn; a record that is
+     * seconds old and still has a live process is still starting. */
+    if (process_alive(instance->pid) && time(NULL) - instance->started < 5)
         return;
     cli_copy(instance->state, sizeof(instance->state), "exited");
     instance->pid = 0;
@@ -486,16 +616,27 @@ static void cli_game_dir_default(char *out, size_t size)
 /* Resolves the [<name>] block the run asked for into runtime_vm's selected
  * section (runtime_cli_apply_section is called from the runtime start). */
 
-int runtime_cli_apply_section(void)
+int runtime_cli_apply_section(const char *resolved_game_dir)
 {
     char ini_path[CLI_PATH_MAX];
     char game_dir[CLI_PATH_MAX];
-    cli_game_dir_default(game_dir, sizeof(game_dir));
-    if (g_cli_game_dir[0])
+    if (resolved_game_dir && *resolved_game_dir)
+        cli_copy(game_dir, sizeof(game_dir), resolved_game_dir);
+    else if (g_cli_game_dir[0])
         cli_copy(game_dir, sizeof(game_dir), g_cli_game_dir);
+    else
+        cli_game_dir_default(game_dir, sizeof(game_dir));
 
-    if (!cli_find_ini(game_dir, g_cli_ini_path, ini_path, sizeof(ini_path)))
+    if (g_cli_ini_path[0]) {
+        /* An explicitly named ini must be the one that is read. */
+        if (!cli_file_exists(g_cli_ini_path)) {
+            fprintf(stderr, "[runtime] ERROR: ini file not found: %s\n", g_cli_ini_path);
+            return -1;
+        }
+        cli_copy(ini_path, sizeof(ini_path), g_cli_ini_path);
+    } else if (!cli_find_ini(game_dir, NULL, ini_path, sizeof(ini_path))) {
         snprintf(ini_path, sizeof(ini_path), "%s/igi1vm.ini", game_dir);
+    }
 
     const char *section = g_cli_section_given ? g_cli_section : NULL;
     if (rt_vm_load_file(ini_path, section) != 0) {
@@ -522,7 +663,8 @@ int runtime_cli_apply_section(void)
 static int instance_list(RuntimeInstance *instances, int max_instances)
 {
     char state_dir[CLI_PATH_MAX];
-    cli_state_dir(state_dir, sizeof(state_dir));
+    if (cli_state_dir(state_dir, sizeof(state_dir)) != 0)
+        return 0;
     int count = 0;
 #if defined(_WIN32)
     char pattern[CLI_PATH_MAX];
@@ -578,8 +720,8 @@ static int runtime_cli_ps(void)
     }
     if (count == 0) {
         char state_dir[CLI_PATH_MAX];
-        cli_state_dir(state_dir, sizeof(state_dir));
-        printf("no runtime instances (state dir: %s)\n", state_dir);
+        if (cli_state_dir(state_dir, sizeof(state_dir)) == 0)
+            printf("no runtime instances (state dir: %s)\n", state_dir);
     }
     return 0;
 }
@@ -591,6 +733,10 @@ static int runtime_cli_list(const char *game_dir, const char *ini_path)
     cli_game_dir_default(directory, sizeof(directory));
     if (game_dir && *game_dir)
         cli_copy(directory, sizeof(directory), game_dir);
+    if (ini_path && *ini_path && !cli_file_exists(ini_path)) {
+        fprintf(stderr, "runtime list: ini file not found: %s\n", ini_path);
+        return 1;
+    }
     if (!cli_find_ini(directory, ini_path, found, sizeof(found))) {
         fprintf(stderr, "runtime list: no igi1vm.ini found (looked in %s and the working directory)\n", directory);
         return 1;
@@ -625,6 +771,29 @@ static int runtime_cli_list(const char *game_dir, const char *ini_path)
                state, strcmp(active, section->name) == 0 ? " (default)" : "");
     }
     return 0;
+}
+
+static int cli_take_value(char **argv, int argc, int *index, const char *name, const char **value);
+
+/* `runtime list [--ini PATH] [--game-dir DIR]` and `--list-viewer`. */
+static int cli_list_command(int argc, char **argv)
+{
+    char ini_path[CLI_PATH_MAX] = "";
+    char game_dir[CLI_PATH_MAX] = "";
+    for (int index = 2; index < argc; index++) {
+        const char *value = NULL;
+        if (cli_take_value(argv, argc, &index, "--ini", &value)) {
+            cli_copy(ini_path, sizeof(ini_path), value);
+        } else if (cli_take_value(argv, argc, &index, "--game-dir", &value)) {
+            cli_copy(game_dir, sizeof(game_dir), value);
+        } else if (cli_take_value(argv, argc, &index, "--dir", &value)) {
+            cli_copy(game_dir, sizeof(game_dir), value);
+        } else if (argv[index][0] == '-' && argv[index][1]) {
+            fprintf(stderr, "igi1vm: unknown option '%s'\n", argv[index]);
+            return 2;
+        }
+    }
+    return runtime_cli_list(game_dir[0] ? game_dir : NULL, ini_path[0] ? ini_path : NULL);
 }
 
 /* ---- start / stop / pause / resume / restart ---------------------------- */
@@ -703,6 +872,7 @@ static int cli_follow_log(const char *log_path, long pid)
         return 0;
     char buffer[4096];
     for (;;) {
+        clearerr(log_file);
         size_t got = fread(buffer, 1, sizeof(buffer), log_file);
         if (got > 0) {
             fwrite(buffer, 1, got, stdout);
@@ -710,6 +880,7 @@ static int cli_follow_log(const char *log_path, long pid)
         }
         if (!process_alive(pid)) {
             for (;;) {
+                clearerr(log_file);
                 got = fread(buffer, 1, sizeof(buffer), log_file);
                 if (got == 0)
                     break;
@@ -805,8 +976,10 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     }
     RuntimeInstance existing;
     if (instance_load(options->name, &existing)) {
+        int starting = strcmp(existing.state, "starting") == 0 &&
+                       time(NULL) - existing.started < 10;
         instance_refresh(&existing);
-        if (strcmp(existing.state, "running") == 0 || strcmp(existing.state, "paused") == 0) {
+        if (starting || strcmp(existing.state, "running") == 0 || strcmp(existing.state, "paused") == 0) {
             fprintf(stderr, "igi1vm: runtime '%s' is already running (pid %ld)\n",
                     options->name, existing.pid);
             return 1;
@@ -814,15 +987,27 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     }
 
     char game_dir[CLI_PATH_MAX];
-    cli_game_dir_default(game_dir, sizeof(game_dir));
     if (options->game_dir[0])
         cli_copy(game_dir, sizeof(game_dir), options->game_dir);
+    else
+        cli_game_dir_default(game_dir, sizeof(game_dir));
+    cli_absolute_path(game_dir, game_dir, sizeof(game_dir));
 
     char ini_path[CLI_PATH_MAX];
-    if (!cli_find_ini(game_dir, options->ini_path, ini_path, sizeof(ini_path))) {
+    if (options->ini_path[0]) {
+        if (!cli_file_exists(options->ini_path)) {
+            fprintf(stderr, "igi1vm: ini file not found: %s\n", options->ini_path);
+            return 2;
+        }
+        cli_copy(ini_path, sizeof(ini_path), options->ini_path);
+    } else if (!cli_find_ini(game_dir, NULL, ini_path, sizeof(ini_path))) {
         fprintf(stderr, "igi1vm: no igi1vm.ini in %s (or the working directory)\n", game_dir);
         return 2;
     }
+    cli_absolute_path(ini_path, ini_path, sizeof(ini_path));
+
+    char capture_path[CLI_PATH_MAX];
+    cli_absolute_path(options->capture, capture_path, sizeof(capture_path));
 
     RtVmSection sections[RT_VM_MAX_SECTIONS];
     char active[CLI_NAME_MAX] = "";
@@ -848,15 +1033,21 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     cli_copy(instance.name, sizeof(instance.name), options->name);
     cli_copy(instance.mode, sizeof(instance.mode), options->game_mode ? "runtime-game" : "runtime-cli");
     cli_copy(instance.state, sizeof(instance.state), "starting");
-    cli_copy(instance.capture, sizeof(instance.capture), options->capture);
+    cli_copy(instance.capture, sizeof(instance.capture), capture_path);
     cli_copy(instance.game_dir, sizeof(instance.game_dir), game_dir);
     cli_copy(instance.ini_path, sizeof(instance.ini_path), ini_path);
     instance.frames = options->frames;
     instance.started = (long)time(NULL);
-    instance_save(&instance);
+    if (instance_save(&instance) != 0) {
+        fprintf(stderr, "igi1vm: cannot write the instance record for '%s'\n", options->name);
+        return 1;
+    }
 
     char log_path[CLI_PATH_MAX];
-    cli_instance_path(options->name, "log", log_path, sizeof(log_path));
+    if (cli_instance_path(options->name, "log", log_path, sizeof(log_path)) != 0) {
+        fprintf(stderr, "igi1vm: cannot resolve the state directory\n");
+        return 1;
+    }
 
     char self[CLI_PATH_MAX];
     cli_self_path(self, sizeof(self));
@@ -877,9 +1068,9 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
         child_args[child_count++] = "--frames";
         child_args[child_count++] = frames_text;
     }
-    if (options->capture[0]) {
+    if (capture_path[0]) {
         child_args[child_count++] = "--capture";
-        child_args[child_count++] = options->capture;
+        child_args[child_count++] = capture_path;
     }
     child_args[child_count++] = "--logs";
     child_args[child_count] = NULL;
@@ -893,12 +1084,17 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     }
     instance.pid = child_pid;
     cli_copy(instance.state, sizeof(instance.state), "running");
-    instance_save(&instance);
+    if (instance_save(&instance) != 0) {
+        /* Ownership could not be recorded: the child would be unreachable. */
+        process_signal(child_pid, CLI_PROCESS_STOP);
+        fprintf(stderr, "igi1vm: cannot record the running instance for '%s'\n", options->name);
+        return 1;
+    }
 
     printf("runtime '%s' started (pid %ld, mode %s, section '%s', frames %d)\n",
            options->name, child_pid, instance.mode, options->name, options->frames);
-    if (options->capture[0])
-        printf("  capture: %s\n", options->capture);
+    if (capture_path[0])
+        printf("  capture: %s\n", capture_path);
     printf("  log: %s\n", log_path);
     fflush(stdout);
     if (!follow_logs)
@@ -914,7 +1110,7 @@ static int runtime_cli_stop(const char *name)
         return 0;
     }
     instance_refresh(&instance);
-    if (!process_alive(instance.pid)) {
+    if (instance.pid == 0 || !process_alive(instance.pid)) {
         printf("runtime '%s' is not running (last state: %s)\n", name, instance.state);
         return 0;
     }
@@ -942,7 +1138,7 @@ static int runtime_cli_pause(const char *name, int resume)
         return 1;
     }
     instance_refresh(&instance);
-    if (!process_alive(instance.pid)) {
+    if (instance.pid == 0 || !process_alive(instance.pid)) {
         fprintf(stderr, "igi1vm: runtime '%s' is not running\n", name);
         return 1;
     }
@@ -967,7 +1163,7 @@ static int runtime_cli_restart(RuntimeCliOptions *options, int follow_logs)
     int have_previous = instance_load(options->name, &previous);
     if (have_previous) {
         instance_refresh(&previous);
-        if (!options->game_mode && strcmp(previous.mode, "runtime-game") == 0)
+        if (!options->mode_given && strcmp(previous.mode, "runtime-game") == 0)
             options->game_mode = 1;
         if (options->frames == 0)
             options->frames = previous.frames;
@@ -1167,6 +1363,7 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
     if (index < argc && cli_flag_is_mode_word(argv[index])) {
         if (strcmp(argv[index], "runtime-game") == 0)
             options.game_mode = 1;
+        options.mode_given = 1;
         index++;
     }
     while (index < argc) {
@@ -1184,12 +1381,15 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
             cli_copy(options.ini_path, sizeof(options.ini_path), value);
         } else if (cli_take_value(argv, argc, &index, "--mode", &value)) {
             options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
+            options.mode_given = 1;
         } else if (cli_flag_is_logs(argument)) {
             follow_logs = 1;
         } else if (strcmp(argument, "--runtime-game") == 0 || strcmp(argument, "--game") == 0) {
             options.game_mode = 1;
+            options.mode_given = 1;
         } else if (strcmp(argument, "--runtime-cli") == 0 || strcmp(argument, "--cli") == 0) {
             options.game_mode = 0;
+            options.mode_given = 1;
         } else if (argument[0] == '-' && argument[1]) {
             fprintf(stderr, "igi1vm: unknown option '%s'\n", argument);
             return 2;
@@ -1204,13 +1404,18 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
         index++;
     }
 
-    if (!options.game_dir[0])
-        cli_game_dir_default(options.game_dir, sizeof(options.game_dir));
+    /* A restart inherits the recorded game directory, so only name the
+     * default here when the ini has to be read to resolve the instance name. */
+    char lookup_dir[CLI_PATH_MAX];
+    if (options.game_dir[0])
+        cli_copy(lookup_dir, sizeof(lookup_dir), options.game_dir);
+    else
+        cli_game_dir_default(lookup_dir, sizeof(lookup_dir));
 
     /* The name may be omitted when the ini has a [runtime] active default. */
     if (!options.name[0]) {
         char ini_path[CLI_PATH_MAX];
-        if (cli_find_ini(options.game_dir, options.ini_path, ini_path, sizeof(ini_path))) {
+        if (cli_find_ini(lookup_dir, options.ini_path, ini_path, sizeof(ini_path))) {
             RtVmSection sections[RT_VM_MAX_SECTIONS];
             char active[CLI_NAME_MAX] = "";
             if (rt_vm_scan(ini_path, sections, RT_VM_MAX_SECTIONS, active, sizeof(active)) > 0)
@@ -1345,10 +1550,10 @@ int runtime_cli_main(int *argc_io, char ***argv_io)
             strcmp(command, "resume") == 0)
             return cli_lifecycle(argc, argv, command);
         if (strcmp(command, "--list-viewer") == 0 || strcmp(command, "list-viewer") == 0)
-            return runtime_cli_list(NULL, NULL);
+            return cli_list_command(argc, argv);
         if (strcmp(command, "runtime") == 0) {
             if (argc >= 3 && strcmp(argv[2], "list") == 0)
-                return runtime_cli_list(NULL, NULL);
+                return cli_list_command(argc, argv);
             fprintf(stderr, "igi1vm: unknown command 'runtime %s' (did you mean 'runtime list' or "
                             "'start runtime-cli <name>'?)\n", argc >= 3 ? argv[2] : "");
             return 2;
@@ -1369,6 +1574,12 @@ int runtime_cli_main(int *argc_io, char ***argv_io)
         if (strcmp(command, "__runtime-run") == 0) {
             g_cli_requested = 1;
             cli_copy(g_cli_instance_name, sizeof(g_cli_instance_name), argc >= 3 ? argv[2] : "");
+            if (g_cli_instance_name[0]) {
+                /* Held until the process exits: the instance's identity. */
+                static int lock_descriptor = -1;
+                lock_descriptor = cli_lock_acquire(g_cli_instance_name);
+                (void)lock_descriptor;
+            }
             atexit(cli_child_atexit);
             /* Drop the internal marker and section name, then parse the rest as
              * the viewer's own options. */

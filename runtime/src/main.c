@@ -1018,7 +1018,7 @@ int main(int argc, char **argv)
     /* Game Runtime viewer: the [<name>] section is read from igi1vm.ini before
      * the guest starts, so the runtime the boot offers is already resolved by
      * the time Game_Start hands over. */
-    if (runtime_cli_requested() && runtime_cli_apply_section() != 0)
+    if (runtime_cli_requested() && runtime_cli_apply_section(g_game_dir) != 0)
         return 2;
     if (runtime_cli_logs()) {
         g_rt_config.log_enabled = 1;

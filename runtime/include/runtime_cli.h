@@ -63,9 +63,10 @@ int runtime_cli_game_mode(void);
 const char *runtime_cli_game_dir(void);
 
 /* Internal: called by the runtime before the guest starts to resolve the ini
- * section through runtime_vm.c and apply the CLI overrides.  Returns 0 on
- * success, -1 with the message on stderr on a configuration error. */
-int runtime_cli_apply_section(void);
+ * section through runtime_vm.c and apply the CLI overrides.  `game_dir` is the
+ * already-resolved game folder the boot is using.  Returns 0 on success, -1
+ * with the message on stderr on a configuration error. */
+int runtime_cli_apply_section(const char *game_dir);
 
 /* Internal: mark the running process's instance record as exited when the
  * viewer child returns on its own. */

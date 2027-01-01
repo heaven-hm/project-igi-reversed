@@ -19,7 +19,7 @@
  *     capture = out.png      ; frame to save (--capture overrides)
  *     width  = 1280          ; viewport size (0 = the ini's [runtime] default)
  *     height = 960
- *     frames = 0             ; frame budget (0 = until closed; --frames overrides)
+ *     frames = 0             ; frame budget (0 = the viewer's own default; --frames overrides)
  *     seconds = 0            ; run time (0 = until closed)
  *
  * The ini is a second file beside igi-mods.ini on purpose: igi-mods.ini is the
@@ -44,7 +44,7 @@ typedef struct RtVmSection {
     char capture[RT_VM_CAPTURE_MAX]; /* "" = no capture */
     int width;
     int height;
-    int frames;                      /* frames to draw (0 = until closed) */
+    int frames;                      /* frames to draw (0 = the viewer default, 30) */
     int seconds;
 } RtVmSection;
 

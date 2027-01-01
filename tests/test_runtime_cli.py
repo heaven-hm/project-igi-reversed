@@ -9,9 +9,11 @@ built binary, which is why the whole module is in the exe-gated suite.
 from __future__ import annotations
 
 import os
+import re
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -41,9 +43,18 @@ asset = ak47
 
 STUB_RUNNER = """\
 #!{python}
+import fcntl
+import os
 import sys
 import time
 
+name = sys.argv[2] if len(sys.argv) > 2 else "runtime"
+state_dir = os.environ.get("IGI1VM_STATE_DIR")
+if state_dir:
+    lock = open(os.path.join(state_dir, name + ".lock"), "w")
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    with open(os.path.join(state_dir, name + ".runs"), "a") as record:
+        record.write("%d %.3f %s\\n" % (os.getpid(), time.time(), " ".join(sys.argv[1:])))
 print("viewer: stub " + " ".join(sys.argv[1:]), flush=True)
 time.sleep({sleep})
 print("viewer: done", flush=True)
@@ -87,6 +98,36 @@ def _write_stub(tmp_path: Path, sleep: float) -> Path:
     stub.write_text(STUB_RUNNER.format(python=sys.executable, sleep=sleep))
     stub.chmod(0o755)
     return stub
+
+
+def _start_pid(output: str) -> int:
+    match = re.search(r"started \(pid (\d+)", output)
+    assert match, output
+    return int(match.group(1))
+
+
+def _process_alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _process_state(pid: int) -> str:
+    proc = subprocess.run(["ps", "-o", "stat=", "-p", str(pid)], capture_output=True, text=True)
+    return proc.stdout.strip()
+
+
+def _wait_gone(pid: int, timeout: float = 5.0) -> bool:
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        if not _process_alive(pid):
+            return True
+        time.sleep(0.05)
+    return not _process_alive(pid)
 
 
 def test_list_viewer_lists_the_ini_sections(tmp_path: Path) -> None:
@@ -164,6 +205,8 @@ def test_start_pause_resume_stop_lifecycle(tmp_path: Path) -> None:
         assert started.returncode == 0, started.stderr
         assert "runtime 'human' started (pid " in started.stdout
         assert "mode runtime-cli" in started.stdout
+        pid = _start_pid(started.stdout)
+        assert _process_alive(pid)
 
         running = _run(tmp_path, ["ps"], runner_env)
         assert running.returncode == 0, running.stderr
@@ -173,16 +216,24 @@ def test_start_pause_resume_stop_lifecycle(tmp_path: Path) -> None:
         paused = _run(tmp_path, ["pause", "runtime-cli", "human"], runner_env)
         assert paused.returncode == 0, paused.stderr
         assert "paused" in _run(tmp_path, ["ps"], runner_env).stdout
+        assert _process_state(pid).startswith("T"), _process_state(pid)
 
         resumed = _run(tmp_path, ["resume", "runtime-cli", "human"], runner_env)
         assert resumed.returncode == 0, resumed.stderr
         assert "running" in _run(tmp_path, ["ps"], runner_env).stdout
+        assert "T" not in _process_state(pid), _process_state(pid)
 
         stopped = _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
         assert stopped.returncode == 0, stopped.stderr
         assert "stopped" in stopped.stdout
         assert "stopped" in _run(tmp_path, ["ps"], runner_env).stdout
+        assert _wait_gone(pid), "the runtime process is still alive after stop"
     finally:
+        if "pid" in locals():
+            try:
+                os.kill(pid, 9)
+            except OSError:
+                pass
         _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
 
 
@@ -209,12 +260,35 @@ def test_restart_reuses_the_recorded_options(tmp_path: Path) -> None:
     stub = _write_stub(tmp_path, sleep=30)
     runner_env = {"IGI1VM_RUNNER": str(stub)}
     try:
-        assert _run(tmp_path, ["start", "runtime-cli", "human", "--frames", "3"], runner_env).returncode == 0
+        started = _run(tmp_path, ["start", "runtime-cli", "human", "--frames", "3"], runner_env)
+        assert started.returncode == 0, started.stderr
+        first_pid = _start_pid(started.stdout)
         restarted = _run(tmp_path, ["restart", "runtime-cli", "human"], runner_env)
         assert restarted.returncode == 0, restarted.stderr
         assert "frames 3" in restarted.stdout
+        second_pid = _start_pid(restarted.stdout)
+        assert _process_alive(second_pid)
         assert "running" in _run(tmp_path, ["ps"], runner_env).stdout
+        # The restarted child records its own pid and arguments; the first child
+        # may have been stopped before it could write its line.
+        runs_file = tmp_path / "state" / "human.runs"
+        deadline = time.time() + 5.0
+        runs: list[str] = []
+        while time.time() < deadline:
+            runs = runs_file.read_text().strip().splitlines() if runs_file.exists() else []
+            if runs and runs[-1].split(" ", 1)[0] == str(second_pid):
+                break
+            time.sleep(0.05)
+        assert runs and runs[-1].split(" ", 1)[0] == str(second_pid), runs
+        assert "--frames 3" in runs[-1], runs[-1]
+        assert _wait_gone(first_pid), "restart left the previous process alive"
     finally:
+        for candidate in (locals().get("first_pid"), locals().get("second_pid")):
+            if candidate:
+                try:
+                    os.kill(candidate, 9)
+                except OSError:
+                    pass
         _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
 
 
