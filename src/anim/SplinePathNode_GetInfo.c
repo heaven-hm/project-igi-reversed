@@ -14,24 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void SplinePathNode_GetInfo(SplinePathNode * splinePathNode, ObjInfo * objInfo)
 {
   rt_native_method_enter(0x005199D0u, "SplinePathNode_GetInfo", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(splinePathNode)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(objInfo)));
   int32_t num = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((splinePathNode)))));
+  GuestSplinePathNode *self = (GuestSplinePathNode *)igi_ptr((uintptr_t)splinePathNode);
   uint32_t * info = (uint32_t *)igi_ptr((uintptr_t)(objInfo));
   char * charPtr1;
-  int32_t intValue2;
 
-  for (intValue2 = 0; intValue2 < 6; intValue2 = intValue2 + 1) {
-    info[intValue2] = *(uint32_t *)igi_ptr((uintptr_t)(num + 0x20 + intValue2 * 4));
-  }
+  memcpy(&info[0], &self->pos, sizeof(GuestVec3d));
   info[6] = 0;
   info[7] = 0;
   info[8] = 0;
-  for (intValue2 = 0; intValue2 < 10; intValue2 = intValue2 + 1) {
-    info[9 + intValue2] = *(uint32_t *)igi_ptr((uintptr_t)(num + 0x38 + intValue2 * 4));
-  }
+  memcpy(&info[9], &self->matrix, sizeof(Matrix));
   info[0x13] = 0x46a00000;
   charPtr1 = ((char *)igi_ptr((uintptr_t)(info[0x14])));
   if (charPtr1 != (char *)0x0) {

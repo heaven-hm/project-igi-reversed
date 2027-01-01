@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void SkyDome_SetAngle(SkyDome * skyDome, float floatValue)
 {
   rt_native_method_enter(0x0052D350u, "SkyDome_SetAngle", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(skyDome)), (uint64_t)(uint32_t)(floatValue));
-  int32_t data = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((skyDome)))));
-  *(uint32_t *)igi_ptr((uintptr_t)(data + 0x48)) = igi_float_bits(floatValue);
+  GuestSkyDome *self = (GuestSkyDome *)igi_ptr((uintptr_t)skyDome);
+  self->angle = floatValue;
   return;
 }
