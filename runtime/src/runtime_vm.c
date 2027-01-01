@@ -99,6 +99,10 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             snprintf(current->kind, sizeof(current->kind), "%s", value);
         else if (strcmp(key, "asset") == 0 || strcmp(key, "model") == 0)
             snprintf(current->asset, sizeof(current->asset), "%s", value);
+        else if (strcmp(key, "model_dir") == 0)
+            snprintf(current->model_dir, sizeof(current->model_dir), "%s", value);
+        else if (strcmp(key, "model_file") == 0)
+            snprintf(current->model_file, sizeof(current->model_file), "%s", value);
         else if (strcmp(key, "capture") == 0 || strcmp(key, "capture_file") == 0)
             snprintf(current->capture, sizeof(current->capture), "%s", value);
         else if (strcmp(key, "width") == 0)

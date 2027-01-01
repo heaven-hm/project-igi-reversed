@@ -41,8 +41,8 @@
 #define ADDR_GAME_START 0x00401000u
 #define ADDR_MODULES_OPEN 0x00402930u
 #define ADDR_GAME_SET_DISPLAY_MODE 0x00416010u
-#define ADDR_CONFIG_READ 0x00405850u
-#define ADDR_CONFIG_QSC 0x005362F4u      /* "LOCAL:config.qsc" (the flow create handler reads it) */
+#define ADDR_PROFILE_ACTIVE 0x00406220u  /* Profile_GetActive(void) */
+#define ADDR_DISPLAY_MODE 0x00C28B40u    /* Display_GetMode(): the live DisplayMode record */
 #define ADDR_DISPLAY_CLEAR 0x00491A30u
 #define ADDR_DISPLAY_SWAP_BUFFERS 0x00491CC0u
 #define ADDR_APP_MAIN_WINMAIN 0x0048F530u
@@ -58,6 +58,15 @@ static char g_viewer_message[RT_VM_ASSET_MAX];
 
 /* shim/src/render_gl.c: save the next presented frame to a path. */
 void render_request_capture(const char *path);
+
+/* Writes a NUL-terminated string into guest memory (a profile field). */
+static void viewer_write_text(uint32_t address, const char *text)
+{
+    uint32_t index = 0;
+    for (; text[index] != '\0'; index++)
+        WR8(address + index, (uint32_t)(uint8_t)text[index]);
+    WR8(address + index, 0u);
+}
 
 static void viewer_print(const char *fmt, ...)
 {
@@ -81,6 +90,8 @@ const ViewerConfig *viewer_config(void)
 {
     const RtVmSection *section = rt_vm_section();
     g_viewer.model = "";
+    g_viewer.model_dir = "";
+    g_viewer.model_file = "";
     g_viewer.sound = "";
     g_viewer.message = "";
     g_viewer.capture = "";
@@ -102,6 +113,8 @@ const ViewerConfig *viewer_config(void)
             g_viewer.model = g_viewer_model;
         }
         g_viewer.capture = section->capture;
+        g_viewer.model_dir = section->model_dir;
+        g_viewer.model_file = section->model_file;
         if (section->frames > 0)
             g_viewer.frames = section->frames;
         g_viewer.width = section->width;
@@ -156,15 +169,23 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
      * modules. This is the only Display_Open of the run. */
     viewer_print("viewer: Modules_Open (window + display + renderer)");
     guest_call(c, ADDR_MODULES_OPEN, 0, NULL);
-    /* The flow task's create handler is what would normally read the profile
-     * configuration; with no flow, the viewer reads it, so the display mode
-     * below has the player's screen mode (and the sound/text settings). */
-    uint32_t config_path = ADDR_CONFIG_QSC;
-    viewer_print("viewer: Config_Read (profile display mode)");
-    guest_call(c, ADDR_CONFIG_READ, 1, &config_path);
-    /* The display mode creates the Direct3D device and sets the render size. */
+    /* The display mode is where the Direct3D device and its texture formats are
+     * created.  Game_SetDisplayMode takes the resolution and the DirectDraw
+     * driver name from the active profile, which the menu flow normally loads
+     * from disk; with no flow, 640x480x16 and the all-zero DirectDraw driver
+     * GUID stand in for it.  Retail's Display_EnumDriverCB accepts only a driver
+     * whose description is exactly that GUID string, so the shim enumerates the
+     * single driver under that description. */
+    uint32_t profile = guest_call(c, ADDR_PROFILE_ACTIVE, 0, NULL);
+    WR32(profile + 0x0Cu, 640u);
+    WR32(profile + 0x10u, 480u);
+    WR32(profile + 0x14u, 16u);
+    viewer_write_text(profile + 0x1Fu, "{00000000-0000-0000-0000-000000000000}");
+    viewer_write_text(profile + 0x11Fu, "{00000000-0000-0000-0000-000000000000}");
     viewer_print("viewer: Game_SetDisplayMode (Direct3D device)");
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
+    viewer_print("viewer: display mode set w %u h %u", RD32(ADDR_DISPLAY_MODE + 0x04u),
+                 RD32(ADDR_DISPLAY_MODE + 0x08u));
     /* The section's own width/height pin the render size (and so the capture
      * size); 0 keeps the game's configured display mode. */
     if (config->width > 0 && config->height > 0) {

@@ -134,5 +134,8 @@ int rq_passed(uint64_t mark);
 void rq_sync(void);
 /* Game thread: the diagnostic mode that decodes whole index ranges is on. */
 int render_pk_no_compact(void);
+/* Write the next presented frame to `path` (32-bit BMP, like IGI_SHOT) and
+ * clear the request (game viewer capture). */
+void render_request_capture(const char *path);
 
 #endif
