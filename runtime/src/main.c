@@ -5,6 +5,7 @@
 #include "runtime.h"
 #include "../../src/igi.h"
 #include "tick_rate.h"
+#include "runtime_vm.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -960,6 +961,8 @@ int main(int argc, char **argv)
     int trace_native = 0;
     const char *trace_filter = NULL;
     const char *config_path = NULL;
+    const char *vm_section = NULL;
+    const char *vm_capture = NULL;
     int have_dir_arg = 0;
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -985,6 +988,22 @@ int main(int argc, char **argv)
             config_path = a + 9;
             continue;
         }
+        if (strncmp(a, "--runtime=", 10) == 0) {
+            vm_section = a + 10;
+            continue;
+        }
+        if (strcmp(a, "--runtime") == 0 && i + 1 < argc) {
+            vm_section = argv[++i];
+            continue;
+        }
+        if (strncmp(a, "--capture=", 10) == 0) {
+            vm_capture = a + 10;
+            continue;
+        }
+        if (strcmp(a, "--capture") == 0 && i + 1 < argc) {
+            vm_capture = argv[++i];
+            continue;
+        }
         if (!have_dir_arg) {
             dir = a;
             have_dir_arg = 1;
@@ -1000,6 +1019,17 @@ int main(int argc, char **argv)
     if (rt_config_load(g_game_dir, config_path) != 0) {
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
+    }
+    /* Game Runtime host (igi1vm --runtime <section>): the section is read from
+     * igi1vm.ini before the guest starts, so the runtime the boot offers is
+     * already resolved by the time Game_Start hands over. */
+    if (vm_section) {
+        if (rt_vm_load(g_game_dir, vm_section[0] ? vm_section : NULL) != 0) {
+            fprintf(stderr, "[runtime] ERROR: %s\n", rt_vm_error());
+            return 2;
+        }
+        if (vm_capture && *vm_capture)
+            rt_vm_set_capture(vm_capture);
     }
     if (g_rt_config.log_enabled) {
         log_file = fopen("igi.log", "w");
@@ -1022,6 +1052,13 @@ int main(int argc, char **argv)
            g_rt_config.native_methods, g_rt_config.exclude_filter, g_rt_config.inventory,
            g_rt_config.inventory_file, g_rt_config.guest_calls_file);
 
+    if (rt_vm_active()) {
+        const RtVmSection *vm = rt_vm_section();
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "runtime: [%s] kind=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
+                       vm->name, vm->kind[0] ? vm->kind : "(unset)", vm->asset,
+                       vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
+    }
     mem_init();
     rt_log("guest memory base: %p (4 GiB aligned, %u MiB usable)",
            (void *)g_mem, g_guest_mem_size / (1024u * 1024u));
