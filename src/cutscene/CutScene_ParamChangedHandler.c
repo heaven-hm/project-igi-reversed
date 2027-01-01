@@ -18,22 +18,23 @@
 void CutScene_ParamChangedHandler(CutScene * cutScene, const char * text)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(cutScene));
+  GuestCutScene *self = (GuestCutScene *)(uintptr_t)count;
   char * arg = (char *)igi_ptr((uintptr_t)(text));
   int32_t * ptrVal1;
   uint32_t changedEvent;
   uint32_t * uintPtr3;
   uint32_t stackUint_8;
 
-  if (*(float *)(count + 0x74) < 0.0) {
-    *(uint32_t *)(count + 0x74) = 0;
+  if (self->field74 < 0.0f) {
+    self->field74 = 0.0f;
   }
-  if (*(float *)(count + 0x78) < 0.0) {
-    *(uint32_t *)(count + 0x78) = 0;
+  if (self->field78 < 0.0f) {
+    self->field78 = 0.0f;
   }
-  stackUint_8 = (uint32_t)(int64_t)ROUND((float)_globalData_00a76c54 * *(float *)(count + 0x68));
-  *(uint32_t *)(count + 100) = stackUint_8;
+  stackUint_8 = (uint32_t)(int64_t)ROUND((float)_globalData_00a76c54 * self->field68);
+  self->field64 = (int32_t)stackUint_8;
   if ((((arg == (char *)0x0) || (*arg == '\0')) &&
-      (uintPtr3 = *(uint32_t **)(count + 8), *uintPtr3 != 0)) && (uintPtr3 != (uint32_t *)0x0)) {
+      (uintPtr3 = (uint32_t *)(uintptr_t)self->task.head, *uintPtr3 != 0)) && (uintPtr3 != (uint32_t *)0x0)) {
     do {
       ptrVal1 = (int32_t *)*uintPtr3;
       if (ptrVal1 == (int32_t *)0x0) {

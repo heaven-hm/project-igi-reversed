@@ -17,15 +17,16 @@
 
 void BinocularHolder_Delete(BinocularHolder * binocularHolder)
 {
-  int32_t handle = (int32_t)igi_guest_addr((const void *)(binocularHolder));
+  GuestBinocularHolder *self = (GuestBinocularHolder *)igi_ptr((uintptr_t)(binocularHolder));
+  uint32_t handle = (uint32_t)igi_guest_addr((const void *)self);
   int32_t intValue1;
 
   VarString_Free((VarString *)(uintptr_t)(handle + 0x24));
-  if ((*(int32_t **)(handle + 0x20) != (int32_t *)0x0) && (intValue1 = **(int32_t **)(handle + 0x20), intValue1 != 0))
+  if ((self->overlay != 0) && (intValue1 = *(int32_t *)(uintptr_t)self->overlay, intValue1 != 0))
   {
     Task_Delete((Task *)(uintptr_t)(intValue1));
-    TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(handle + 0x20)));
-    *(uint32_t *)(handle + 0x20) = 0;
+    TaskRef_Remove((Task **)(uintptr_t)self->overlay);
+    self->overlay = 0;
   }
   return;
 

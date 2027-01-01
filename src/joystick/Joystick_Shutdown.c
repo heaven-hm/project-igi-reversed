@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "joystick.h"
+#include "../us_guest_types.h"
 void Joystick_Shutdown(void)
 {
   rt_native_method_enter(0x00509E90u, "Joystick_Shutdown", 0u);
@@ -25,7 +26,8 @@ void Joystick_Shutdown(void)
   for (int32_t index = 0; index < count; index++) {
     uint32_t object = *(uint32_t *)igi_ptr((uintptr_t)(0x00A7B4E0u + (uint32_t)index * 4u));
     if (object != 0) {
-      uint32_t vtable = *(uint32_t *)igi_ptr((uintptr_t)object);
+      GuestComObject *device = (GuestComObject *)igi_ptr((uintptr_t)object);
+      uint32_t vtable = device->vtable;
       GuestCodePointer handler20 = igi_guest_code_pointer(vtable + 0x20u);
       GuestCodePointer handler8 = igi_guest_code_pointer(vtable + 8u);
       uint32_t arguments[1] = { object };
@@ -35,7 +37,8 @@ void Joystick_Shutdown(void)
     }
   }
   uint32_t device = g_joy_di;
-  uint32_t vtable = *(uint32_t *)igi_ptr((uintptr_t)device);
+  GuestComObject *directInput = (GuestComObject *)igi_ptr((uintptr_t)device);
+  uint32_t vtable = directInput->vtable;
   GuestCodePointer handler8 = igi_guest_code_pointer(vtable + 8u);
   uint32_t arguments[1] = { device };
   (void)igi_call_guest(handler8, 1u, arguments);

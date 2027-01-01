@@ -14,25 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_GraphicOptionsGetGamma(ScriptValue * scriptValue)
 {
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(scriptValue));
-  int32_t graphicOptions;
+  GuestGraphicOptions *options;
   uint32_t * uintPtr2;
+  int32_t wordIndex;
   uint32_t stackUint_20;
   uint32_t stackBytes_18 [2];
   double stackDouble_10;
   uint8_t * stackUintPtr_8;
 
-  graphicOptions = Config_GetGraphicOptions();
-  stackUint_20 = (uint32_t)(int64_t)ROUND(*(float *)(graphicOptions + 0x214));
+  options = (GuestGraphicOptions *)Config_GetGraphicOptions();
+  stackUint_20 = (uint32_t)(int64_t)ROUND(options->gamma);
   stackBytes_18[0] = stackUint_20;
-  graphicOptions = Config_GetGraphicOptions();
   stackUintPtr_8 = &globalData_00567c74;
-  stackDouble_10 = (double)*(float *)(graphicOptions + 0x214);
+  stackDouble_10 = (double)options->gamma;
   uintPtr2 = stackBytes_18;
-  for (graphicOptions = 6; graphicOptions != 0; graphicOptions = graphicOptions + -1) {
+  for (wordIndex = 6; wordIndex != 0; wordIndex = wordIndex + -1) {
     *out = *uintPtr2;
     uintPtr2 = uintPtr2 + 1;
     out = out + 1;

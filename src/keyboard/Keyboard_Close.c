@@ -14,17 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "keyboard.h"
+#include "../us_guest_types.h"
 
 void Keyboard_Close(void)
 {
-  if (g_keyboard_di != (int32_t *)0x0) {
-    if (g_keyboard_dev != (int32_t *)0x0) {
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x20))(g_keyboard_dev);
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 8))(g_keyboard_dev);
-      g_keyboard_dev = (int32_t *)0x0;
+  if (g_keyboard_di != 0u) {
+    if (g_keyboard_dev != 0u) {
+      GuestComObject *keyboardDevice = (GuestComObject *)igi_ptr((uintptr_t)g_keyboard_dev);
+      (**(CodePointer **)(keyboardDevice->vtable + 0x20u))(g_keyboard_dev);
+      (**(CodePointer **)(keyboardDevice->vtable + 8u))(g_keyboard_dev);
+      g_keyboard_dev = 0u;
     }
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_di)) + 8))(g_keyboard_di);
-    g_keyboard_di = (int32_t *)0x0;
+    GuestComObject *directInput = (GuestComObject *)igi_ptr((uintptr_t)g_keyboard_di);
+    (**(CodePointer **)(directInput->vtable + 8u))(g_keyboard_di);
+    g_keyboard_di = 0u;
   }
   AppMain_RemoveWinProcCallback(Keyboard_WinProcCB);
   return;

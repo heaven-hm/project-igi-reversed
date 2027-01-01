@@ -18,8 +18,8 @@
 void Binocular_StopSound(Binocular * binocular)
 {
   rt_native_method_enter(0x00470800u, "Binocular_StopSound", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(binocular)));
-  uint32_t binocular_address = igi_guest_addr((const void *)igi_ptr((uintptr_t)(binocular)));
-  uint32_t sound_task = *(uint32_t *)igi_ptr((uintptr_t)(binocular_address + 0x1c4u));
+  GuestBinocular *self = (GuestBinocular *)igi_ptr((uintptr_t)(binocular));
+  uint32_t sound_task = self->soundRef;
   if (sound_task == 0) {
     return;
   }
@@ -28,5 +28,5 @@ void Binocular_StopSound(Binocular * binocular)
     Sound_Stop(sound_handle);
   }
   TaskRef_Remove((Task **)igi_ptr((uintptr_t)(sound_task)));
-  *(uint32_t *)igi_ptr((uintptr_t)(binocular_address + 0x1c4u)) = 0;
+  self->soundRef = 0;
 }

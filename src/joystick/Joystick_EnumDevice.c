@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "joystick.h"
+#include "../us_guest_types.h"
 
 uint32_t Joystick_EnumDevice(void)
 {
@@ -25,7 +26,8 @@ uint32_t Joystick_EnumDevice(void)
   uint32_t * stackUintPtr_5c;
   uint8_t stackBytes_4e [14];
 
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_joy_di)) + 0xc))();
+  GuestComObject *directInput = (GuestComObject *)igi_ptr((uintptr_t)g_joy_di);
+  intValue1 = (**(CodePointer **)((directInput->vtable + 0xc)))();
   if (intValue1 < 0) {
     Error_Show((const char *)(uintptr_t)(""));
     do {

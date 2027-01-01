@@ -23,7 +23,7 @@ void Profile_ApplyPerformance(void)
   uint32_t localVar_4;
   GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
 
-  uintValue1 = (uint32_t)profile->perfFlags;
+  uintValue1 = (uint32_t)profile->gfx.perfFlags;
   if ((uintValue1 & 1) == 0) {
     localVar_4 = uintValue1 & 2;
   }

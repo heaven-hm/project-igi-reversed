@@ -19,5 +19,5 @@
 float Profile_GetSfxVolume(void)
 {
   GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
-  return profile->fxVolume;
+  return profile->sound.fxVolume;
 }

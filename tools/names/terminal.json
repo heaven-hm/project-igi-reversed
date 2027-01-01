@@ -26,24 +26,30 @@
         },
         {
           "index": 1,
+          "original": "self",
+          "type": "GuestTerminal *",
+          "name": "self"
+        },
+        {
+          "index": 2,
           "original": "arg",
           "type": "int32_t",
           "name": "query_address"
         },
         {
-          "index": 2,
+          "index": 3,
           "original": "floatValue1",
           "type": "float",
           "name": "marker_scale"
         },
         {
-          "index": 3,
+          "index": 4,
           "original": "radius",
           "type": "long double",
           "name": "model_radius"
         }
       ],
-      "body_digest": "f871fa74320bfa4a33c7bca336aee335cb6c39fe6bbae161f22b2fb263e4b5d7"
+      "body_digest": "f5a120972d6cb68c9f28294d1416445cbc8f16f5b7975d2d00c815fac2a54ffd"
     },
     "Terminal_Open": {
       "address": "00443680",
@@ -216,30 +222,36 @@
         },
         {
           "index": 1,
+          "original": "self",
+          "type": "GuestTerminal *",
+          "name": "self"
+        },
+        {
+          "index": 2,
           "original": "expr",
           "type": "char",
           "name": "has_expression"
         },
         {
-          "index": 2,
+          "index": 3,
           "original": "type",
           "type": "uint32_t",
           "name": "object_type"
         },
         {
-          "index": 3,
+          "index": 4,
           "original": "floatValue3",
           "type": "long double",
           "name": "expression_value"
         },
         {
-          "index": 4,
+          "index": 5,
           "original": "stackUint_8",
           "type": "uint8_t",
           "name": "rounded_value"
         }
       ],
-      "body_digest": "3c54176fd6d20aa7c565c1a5d9b97baf88b5410f4897578ce269b99f2fdb9f1b"
+      "body_digest": "6d6e454d619933c6b54c1a99438df8c0469de4d3ee9cc4443c323d536a5b3aec"
     }
   }
 }

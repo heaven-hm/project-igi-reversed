@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_GraphicOptionsSetDevice(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2)
 {
@@ -22,7 +23,7 @@ ScriptValue * Config_GraphicOptionsSetDevice(ScriptValue * scriptValue, void * d
   uint32_t args = (uint32_t)igi_guest_addr((const void *)(dataPtr2));
   char charValue1;
   int32_t argInt;
-  int32_t graphicOptions;
+  GuestGraphicOptions *options;
   uint32_t uintValue4;
   uint32_t uintValue5;
   char * entryOffset;
@@ -31,7 +32,7 @@ ScriptValue * Config_GraphicOptionsSetDevice(ScriptValue * scriptValue, void * d
   uint8_t * stackPtrArray_18 [6];
 
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  graphicOptions = Config_GetGraphicOptions();
+  options = (GuestGraphicOptions *)Config_GetGraphicOptions();
   uintValue4 = 0xffffffff;
   entryOffset = &globalData_00567d18 + argInt * 0x404;
   do {
@@ -44,7 +45,7 @@ ScriptValue * Config_GraphicOptionsSetDevice(ScriptValue * scriptValue, void * d
   } while (charValue1 != '\0');
   uintValue4 = ~uintValue4;
   entryOffset = charPtr8 - uintValue4;
-  charPtr8 = ((char *)igi_ptr((uintptr_t)((graphicOptions + 0x113))));
+  charPtr8 = options->deviceDesc;
   for (uintValue5 = uintValue4 >> 2; uintValue5 != 0; uintValue5 = uintValue5 - 1) {
     *((uint32_t *)igi_ptr((uintptr_t)(charPtr8))) = *((uint32_t *)igi_ptr((uintptr_t)(entryOffset)));
     entryOffset = entryOffset + 4;
@@ -55,7 +56,7 @@ ScriptValue * Config_GraphicOptionsSetDevice(ScriptValue * scriptValue, void * d
     entryOffset = entryOffset + 1;
     charPtr8 = charPtr8 + 1;
   }
-  graphicOptions = Config_GetGraphicOptions();
+  options = (GuestGraphicOptions *)Config_GetGraphicOptions();
   uintValue4 = 0xffffffff;
   entryOffset = &globalData_00567c98 + argInt * 0x404;
   do {
@@ -70,7 +71,7 @@ ScriptValue * Config_GraphicOptionsSetDevice(ScriptValue * scriptValue, void * d
   stackPtrArray_18[0] = (uint8_t *)0x0;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   entryOffset = charPtr8 - uintValue4;
-  charPtr8 = ((char *)igi_ptr((uintptr_t)((graphicOptions + 0x13))));
+  charPtr8 = options->device;
   for (uintValue5 = uintValue4 >> 2; uintValue5 != 0; uintValue5 = uintValue5 - 1) {
     *((uint32_t *)igi_ptr((uintptr_t)(charPtr8))) = *((uint32_t *)igi_ptr((uintptr_t)(entryOffset)));
     entryOffset = entryOffset + 4;

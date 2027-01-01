@@ -18,12 +18,13 @@
 void CameraControl_Run(CameraControl * cameraControl)
 {
   int32_t callConv = (int32_t)igi_guest_addr((const void *)(cameraControl));
+  GuestCameraControl *self = (GuestCameraControl *)(uintptr_t)callConv;
   int32_t * ptrVal1;
   uint32_t uintValue2;
   uint32_t * uintPtr3;
 
   _globalData_00a5ebdc = callConv;
-  uintPtr3 = *(uint32_t **)(callConv + 8);
+  uintPtr3 = (uint32_t *)(uintptr_t)self->task.head;
   if ((*uintPtr3 != 0) && (uintPtr3 != (uint32_t *)0x0)) {
     do {
       ptrVal1 = (int32_t *)*uintPtr3;
@@ -43,9 +44,9 @@ void CameraControl_Run(CameraControl * cameraControl)
     } while (uintPtr3 != (uint32_t *)0x0);
   }
   _globalData_00a5ebdc = 0;
-  if (*(int32_t *)(callConv + 0x28) != 0) {
+  if (self->microphone != 0) {
     SoundSysMicrophone_Set
-              ((SoundSysMicrophone *)(uintptr_t)(*(int32_t *)(callConv + 0x28)), (float *)(uintptr_t)(*(int32_t *)(callConv + 0x20)), (double *)(uintptr_t)(*(int32_t *)(callConv + 0x20) + 0x28));
+              ((SoundSysMicrophone *)(uintptr_t)(self->microphone), (float *)(uintptr_t)(self->camera), (double *)(uintptr_t)(self->camera + 0x28));
   }
   return;
 

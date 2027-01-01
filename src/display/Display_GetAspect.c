@@ -14,14 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "display.h"
+#include "../us_guest_types.h"
 
 long double Display_GetAspect(void)
 {
-  int32_t mode;
-  int32_t mode2;
+  GuestDisplayMode *display_mode;
+  GuestDisplayMode *display_mode2;
 
-  mode = Display_GetMode();
-  mode = *(int32_t *)(mode + 4);
-  mode2 = Display_GetMode();
-  return ((long double)*(int32_t *)(mode2 + 8) * (long double)4.0) / ((long double)mode * (long double)3.0);
+  display_mode = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  int32_t width = display_mode->width;
+  display_mode2 = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  return ((long double)display_mode2->height * (long double)4.0) / ((long double)width * (long double)3.0);
 }

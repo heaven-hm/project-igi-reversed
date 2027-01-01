@@ -14,23 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "varstring.h"
+#include "../us_guest_types.h"
 
 long double VarString_EvalReal(VarString * varString, Task * task2)
 {
-  int32_t vector = (int32_t)igi_guest_addr((const void *)(varString));
   uint32_t task = (uint32_t)igi_guest_addr((const void *)(task2));
+  GuestVarString *self = (GuestVarString *)igi_ptr((uintptr_t)(varString));
   long double floatValue1;
 
-  if (*(int32_t *)(vector + 4) != 0) {
-    VarString_CheckRefs((VarString *)(uintptr_t)(vector));
-    if (*(int32_t *)(vector + 4) != 0) goto label_004f171d;
+  if (self->expanded != 0) {
+    VarString_CheckRefs(varString);
+    if (self->expanded != 0) goto label_004f171d;
   }
-  VarString_Bind((VarString *)(uintptr_t)(vector), (Task *)(uintptr_t)(task));
+  VarString_Bind(varString, task2);
 label_004f171d:
-  if (*(int32_t *)(vector + 8) == 0) {
+  if (self->expr == 0) {
     return (long double)((long double)0.0);
   }
-  floatValue1 = (long double)Expr_EvalReal((Expr *)(uintptr_t)(*(int32_t *)(vector + 8)));
+  floatValue1 = (long double)Expr_EvalReal((Expr *)igi_ptr((uintptr_t)self->expr));
   return (long double)(floatValue1);
 
 }

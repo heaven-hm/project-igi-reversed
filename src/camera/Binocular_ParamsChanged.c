@@ -17,7 +17,8 @@
 
 void Binocular_ParamsChanged(Binocular * binocular, void * dataPtr)
 {
-  int32_t valueB = (int32_t)igi_guest_addr((const void *)(binocular));
+  GuestBinocular *self = (GuestBinocular *)igi_ptr((uintptr_t)(binocular));
+  uint32_t valueB = (uint32_t)igi_guest_addr((const void *)self);
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t changedEvent;
   uint32_t type;
@@ -26,11 +27,11 @@ void Binocular_ParamsChanged(Binocular * binocular, void * dataPtr)
   changedEvent = Param_GetChangedEvent();
   type = Gun_GetType();
   (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (type & 0xffff)])(valueB,arg);
-  if (**(int32_t **)(valueB + 0x1c0) == 0) {
-    TaskRef_Remove((Task **)(uintptr_t)(*(int32_t **)(valueB + 0x1c0)));
+  if (*(uint32_t *)igi_ptr(self->overlayRef) == 0) {
+    TaskRef_Remove((Task **)igi_ptr(self->overlayRef));
     uintValue3 = BinocularOverlay_New((void *)(uintptr_t)(valueB));
     uintValue3 = TaskRef_Add((Task *)(uintptr_t)(uintValue3));
-    *(uint32_t *)(valueB + 0x1c0) = uintValue3;
+    self->overlayRef = uintValue3;
   }
   return;
 

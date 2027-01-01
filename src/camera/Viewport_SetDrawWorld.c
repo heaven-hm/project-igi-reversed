@@ -18,6 +18,7 @@
 uint32_t Viewport_SetDrawWorld(int32_t vector, int8_t enabled)
 {
   rt_native_method_enter(0x004E8250u, "Viewport_SetDrawWorld", 2u, (uint64_t)(uint32_t)(vector), (uint64_t)(uint32_t)(enabled));
-  *((int32_t *)igi_ptr((uintptr_t)((vector + 0xc0)))) = (int32_t)enabled;
+  GuestViewport *self = (GuestViewport *)igi_ptr((uintptr_t)(vector));
+  self->world3d = (int32_t)enabled;
   return (uint32_t)(int32_t)enabled;
 }

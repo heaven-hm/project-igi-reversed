@@ -18,6 +18,7 @@
 void Terminal_Run(Terminal * terminal_object)
 {
   int32_t terminal_address = (int32_t)igi_guest_addr((const void *)(terminal_object));
+  GuestTerminal * self = (GuestTerminal *)(uintptr_t)terminal_address;
   char has_expression;
   uint32_t object_type;
   long double expression_value;
@@ -25,23 +26,23 @@ void Terminal_Run(Terminal * terminal_object)
 
   object_type = ExplodeObject_GetType();
   (**(CodePointer **)(&globalData_00a970e0 + (object_type & 0xffff) * 4))(terminal_address);
-  if (*(char *)(terminal_address + 400) == '\0') {
+  if (self->field248 == '\0') {
     has_expression = VarString_HasExpr((VarString *)(uintptr_t)(terminal_address + 0x250));
     if (has_expression != '\0') {
       expression_value = (long double)VarString_EvalReal((VarString *)(uintptr_t)(terminal_address + 0x250), (Task *)(uintptr_t)(terminal_address));
       rounded_value = (uint8_t)(int64_t)ROUND(expression_value);
-      *(uint8_t *)(terminal_address + 0x240) = rounded_value;
+      self->on = rounded_value;
     }
   }
   else {
-    *(uint8_t *)(terminal_address + 0x240) = 0;
+    self->on = 0;
   }
-  if (*(int32_t *)(terminal_address + 0x23c) + 2 < *(int32_t *)(g_level_flow + 0x68)) {
-    *(uint8_t *)(terminal_address + 0x238) = 0;
+  if (self->use_tick + 2 < *(int32_t *)(g_level_flow + 0x68)) {
+    self->in_use = 0;
   }
-  *(uint8_t *)(terminal_address + 0x239) = *(uint8_t *)(terminal_address + 0x238);
-  if (*(int32_t *)(terminal_address + 0x244) + 2 < *(int32_t *)(g_level_flow + 0x68)) {
-    *(uint8_t *)(terminal_address + 0x242) = 0;
+  self->last_in_use = self->in_use;
+  if (self->hack_tick + 2 < *(int32_t *)(g_level_flow + 0x68)) {
+    self->hacked_tick = 0;
   }
   return;
 

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void StationaryGun_Event14(StatGun * statGun, int * intPtr)
 {
@@ -23,8 +24,9 @@ void StationaryGun_Event14(StatGun * statGun, int * intPtr)
   out[2] = 0u;
   out[1] = 0u;
   out[0] = 0u;
+  GuestTask *task = (GuestTask *)igi_ptr((uintptr_t)object);
   GuestCodePointer handler = igi_guest_code_pointer(
-      0x00A970E0u + (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(object + 0x1c)) * 4u);
+      0x00A970E0u + (uint32_t)task->type * 4u);
   uint32_t arguments[1] = { object };
   (void)igi_call_guest(handler, 1u, arguments);
   return;

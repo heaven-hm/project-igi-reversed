@@ -18,23 +18,18 @@
 void BinocularOverlay_InitGrid(char * text, int intValue)
 {
   rt_native_method_enter(0x00471280u, "BinocularOverlay_InitGrid", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)), (uint64_t)(uint32_t)(intValue));
-  uint32_t grid_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((text)))));
-  uint32_t template_address = 0x00534038;
-  uint32_t cell;
+  GuestBinocularGrid *grid = (GuestBinocularGrid *)igi_ptr((uintptr_t)(text));
+  uint32_t *template = (uint32_t *)igi_ptr((uintptr_t)0x00534038u);
   int32_t row_index;
   int32_t word_index;
 
   for (row_index = 0; row_index < 0x40; row_index = row_index + 1) {
-    cell = grid_address + 0xe00 + row_index * 0xe * 4;
-    for (word_index = 0; word_index < 0xe; word_index = word_index + 1) {
-      *(uint32_t *)igi_ptr((uintptr_t)(cell + 0xe00 + word_index * 4)) =
-          *(uint32_t *)igi_ptr((uintptr_t)(template_address + word_index * 4));
-      *(uint32_t *)igi_ptr((uintptr_t)(cell + word_index * 4)) =
-          *(uint32_t *)igi_ptr((uintptr_t)(template_address + word_index * 4));
-      *(uint32_t *)igi_ptr((uintptr_t)(cell - 0xe00 + word_index * 4)) =
-          *(uint32_t *)igi_ptr((uintptr_t)(template_address + word_index * 4));
+    for (word_index = 0; word_index < 0x0E; word_index = word_index + 1) {
+      grid->cells[2][row_index][word_index] = template[word_index];
+      grid->cells[1][row_index][word_index] = template[word_index];
+      grid->cells[0][row_index][word_index] = template[word_index];
     }
   }
-  *(uint32_t *)igi_ptr((uintptr_t)(grid_address + 0x2a00)) = (uint32_t)(intValue);
+  grid->mode = intValue;
   return;
 }

@@ -29,17 +29,15 @@ uint32_t BoneObj_GetEvents(uint32_t eventId, int32_t * object)
   }
   for (int32_t i = 0; i < count; i++) {
     uint32_t bone = boneObj->bones + (uint32_t)i * 0x84u;
-    uint32_t *blendField = (uint32_t *)igi_ptr((uintptr_t)(bone + 0x80u));
-    if (*blendField != 0) {
-      *((uint32_t *)igi_ptr((uintptr_t)(bone + 4u))) =
-          *((uint32_t *)igi_ptr((uintptr_t)(bone + 4u))) & 0xfffeffffu;
+    GuestBone *boneState = (GuestBone *)igi_ptr((uintptr_t)bone);
+    if (boneState->blend != 0) {
+      boneState->flags = boneState->flags & 0xfffeffffu;
       nodeEvents = BoneObj_GetNodeEvents(((BoneEvent *)igi_ptr((uintptr_t)(eventId))), (int)nodeEvents,
                                          ((Bone *)igi_ptr((uintptr_t)(bone))),
-                                         ((BlendNode *)igi_ptr((uintptr_t)(*blendField))));
+                                         ((BlendNode *)igi_ptr((uintptr_t)(boneState->blend))));
       BoneObj_PruneBone(((Bone *)igi_ptr((uintptr_t)(bone))));
-      if (*(uint32_t *)igi_ptr((uintptr_t)(bone + 0x80u)) == 0) {
-        *((uint32_t *)igi_ptr((uintptr_t)(bone + 4u))) =
-            *((uint32_t *)igi_ptr((uintptr_t)(bone + 4u))) & 0xfff87effu;
+      if (boneState->blend == 0) {
+        boneState->flags = boneState->flags & 0xfff87effu;
       }
     }
   }

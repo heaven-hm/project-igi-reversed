@@ -14,36 +14,38 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Building_ParamsChanged(Building * building)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(building));
+  GuestBuilding *self = (GuestBuilding *)igi_ptr((uintptr_t)(building));
   float floatValue1;
   uint32_t world;
   long double radius;
 
-  SectorObject_SetModel((SectorObject *)(uintptr_t)(valueB), (const char *)(uintptr_t)(valueB + 0x1c8));
-  if (*(float *)(valueB + 0x9c) <= *(float *)(valueB + 0xa0)) {
-    floatValue1 = *(float *)(valueB + 0xa0);
+  SectorObject_SetModel((SectorObject *)(uintptr_t)(valueB), (const char *)(uintptr_t)(self->model));
+  if (self->obj.scale[1] <= self->obj.scale[2]) {
+    floatValue1 = self->obj.scale[2];
   }
   else {
-    floatValue1 = *(float *)(valueB + 0x9c);
+    floatValue1 = self->obj.scale[1];
   }
-  if (*(float *)(valueB + 0x98) <= floatValue1) {
-    if (*(float *)(valueB + 0x9c) <= *(float *)(valueB + 0xa0)) {
-      floatValue1 = *(float *)(valueB + 0xa0);
+  if (self->obj.scale[0] <= floatValue1) {
+    if (self->obj.scale[1] <= self->obj.scale[2]) {
+      floatValue1 = self->obj.scale[2];
     }
     else {
-      floatValue1 = *(float *)(valueB + 0x9c);
+      floatValue1 = self->obj.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(valueB + 0x98);
+    floatValue1 = self->obj.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(valueB + 0x6c));
-  world = Game_GetWorld(valueB,valueB + 0x1d8,(float)(radius * (long double)floatValue1));
+  radius = (long double)VirModel_GetRadius(self->obj.model);
+  world = Game_GetWorld(valueB,(int64_t)(uintptr_t)&self->pos,(float)(radius * (long double)floatValue1));
   DynCube_Move(world);
-  SectorObject_SetMatrix((SectorObject *)(uintptr_t)(valueB), (const Matrix *)(uintptr_t)(valueB + 0x1a0));
+  SectorObject_SetMatrix((SectorObject *)(uintptr_t)(valueB), &self->matrix);
   SectorObject_Update((SectorObject *)(uintptr_t)(valueB));
   return;
 

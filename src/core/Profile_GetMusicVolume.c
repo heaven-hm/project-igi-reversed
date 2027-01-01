@@ -19,5 +19,5 @@
 float Profile_GetMusicVolume(void)
 {
   GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
-  return profile->musicVolume;
+  return profile->sound.musicVolume;
 }

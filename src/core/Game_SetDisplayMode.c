@@ -44,13 +44,13 @@ void Game_SetDisplayMode(void)
   }
   renderMode = Direct3D_GetRenderMode();
   localVar_106 = 1;
-  localVar_11c[1] = (uint32_t)profile->width;
-  localVar_11c[2] = (uint32_t)profile->height;
+  localVar_11c[1] = (uint32_t)profile->gfx.width;
+  localVar_11c[2] = (uint32_t)profile->gfx.height;
   localVar_108 = 1;
-  localVar_11c[4] = (uint32_t)profile->depth;
+  localVar_11c[4] = (uint32_t)profile->gfx.depth;
   localVar_11c[3] = 1;
   renderMode = Direct3D_GetRenderMode();
-  charPtr3 = profile->deviceDesc;
+  charPtr3 = profile->gfx.deviceDesc;
   localVar_106 = 1;
   if (charPtr3 == (char *)0x0) {
     charPtr3 = &globalData_00567c74;
@@ -72,7 +72,7 @@ void Game_SetDisplayMode(void)
     charPtr3 = charPtr3 + 4;
     charPtr9 = charPtr9 + 4;
   }
-  charPtr4 = profile->device;
+  charPtr4 = profile->gfx.device;
   for (uintValue6 = uintValue6 & 3; uintValue6 != 0; uintValue6 = uintValue6 - 1) {
     *charPtr9 = *charPtr3;
     charPtr3 = charPtr3 + 1;

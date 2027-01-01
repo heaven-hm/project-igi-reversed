@@ -19,8 +19,8 @@
 void StatusMessage_Delete(StatusMessage * statusMessage)
 {
   rt_native_method_enter(0x004856D0u, "StatusMessage_Delete", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(statusMessage)));
-  uint32_t matrix = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessage)))));
   GuestStatusMessage *self = (GuestStatusMessage *)igi_ptr((uintptr_t)(statusMessage));
+  uint32_t matrix = (uint32_t)igi_guest_addr(self);
   int32_t deactivateEvent;
 
   /* Reversed Mods - Code below here updated to add mods to original game:
@@ -39,11 +39,13 @@ void StatusMessage_Delete(StatusMessage * statusMessage)
         int32_t slot_index = 0;
         while (slot_index < 0x18) {
           if (screen->lines[slot_index].used != 0) {
-            uint32_t task_ref = screen->lines[slot_index].msg;
-            if (task_ref != 0 &&
-                *(uint32_t *)igi_ptr((uintptr_t)task_ref) == matrix) {
-              StatusMessageScreen_RemoveLine(((StatusMessageScreen *)igi_ptr((uintptr_t)(screen))), slot_index);
-              break;
+            uint32_t task_ref_address = screen->lines[slot_index].msg;
+            if (task_ref_address != 0) {
+              GuestTaskRef *task_ref = (GuestTaskRef *)igi_ptr((uintptr_t)task_ref_address);
+              if (task_ref->task == matrix) {
+                StatusMessageScreen_RemoveLine(((StatusMessageScreen *)igi_ptr((uintptr_t)(screen))), slot_index);
+                break;
+              }
             }
           }
           slot_index = slot_index + 1;

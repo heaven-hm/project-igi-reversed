@@ -14,19 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void RenderMode_Select(int intValue)
 {
   rt_native_method_enter(0x004B0F30u, "RenderMode_Select", 1u, (uint64_t)(uint32_t)(intValue));
   uint32_t mode = (uint32_t)(intValue);
-  int32_t word_index;
+  GuestRenderModeEntry *modes = (GuestRenderModeEntry *)igi_ptr((uintptr_t)US_RENDER_MODES_BASE);
+  GuestRenderModeEntry *current = (GuestRenderModeEntry *)igi_ptr((uintptr_t)US_RENDER_CURRENT_BASE);
 
-  if (mode != *(uint32_t *)igi_ptr((uintptr_t)(0x00a94a64))) {
-    *(uint32_t *)igi_ptr((uintptr_t)(0x00a94a64)) = mode;
-    for (word_index = 0; word_index < 0x82; word_index = word_index + 1) {
-      *(uint32_t *)igi_ptr((uintptr_t)(0x00a94e80 + word_index * 4)) =
-          *(uint32_t *)igi_ptr((uintptr_t)(0x00a950a0 + mode * 0x208 + word_index * 4));
-    }
+  if (mode != g_render_mode_index) {
+    g_render_mode_index = mode;
+    *current = modes[mode];
   }
   return;
 

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void StationaryGun_Fire(StatGun * statGun, char character)
 {
   int32_t object = (int32_t)igi_guest_addr((const void *)(statGun));
+  GuestStatGun *self = (GuestStatGun *)igi_ptr((uintptr_t)(statGun));
   uint32_t fire = (uint32_t)(character);
   int32_t get;
   uint32_t event0;
@@ -32,9 +34,9 @@ void StationaryGun_Fire(StatGun * statGun, char character)
   uint32_t localVar_8;
   int32_t localVar_4;
 
-  get = WeaponSlots_Get((Task **)(uintptr_t)(object + 0x20c), (int)(0));
+  get = WeaponSlots_Get((Task **)&self->slots[0], (int)(0));
   if (get != 0) {
-    localVar_4 = *(int32_t *)(object + 0x208);
+    localVar_4 = (int32_t)self->user;
     localVar_30 = fire;
     localVar_2f = 0;
     localVar_2c = 0;
@@ -47,13 +49,15 @@ void StationaryGun_Fire(StatGun * statGun, char character)
       localVar_8 = 0x3f800000;
     }
     else {
-      localVar_8 = *(uint32_t *)(localVar_4 + 0x4d4);
+      GuestHuman *user = (GuestHuman *)igi_ptr((uintptr_t)localVar_4);
+      localVar_8 = igi_float_bits(user->aimError);
     }
     event0 = Human_GetEvent0();
-    (*(CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])
+    GuestTask *weapon = (GuestTask *)igi_ptr((uintptr_t)get);
+    (*(CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)weapon->type])
               (get,&localVar_30);
-    *(uint32_t *)(object + 0x1f0) = localVar_10;
-    *(uint32_t *)(object + 500) = localVar_c;
+    memcpy(&self->recoilPitch, &localVar_10, sizeof(uint32_t));
+    memcpy(&self->recoilYaw, &localVar_c, sizeof(uint32_t));
   }
   return;
 

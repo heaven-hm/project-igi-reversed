@@ -21,8 +21,9 @@ uint32_t CameraControl_New(uint32_t parent, uint32_t camera)
   int32_t new_task;
 
   new_task = Task_New(parent,g_camera_control_type,0);
-  *((uint32_t *)igi_ptr((uintptr_t)((new_task + 0x20)))) = camera;
-  *((uint32_t *)igi_ptr((uintptr_t)((new_task + 0x24)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((new_task + 0x28)))) = 0;
+  GuestCameraControl *self = (GuestCameraControl *)igi_ptr((uintptr_t)new_task);
+  self->camera = camera;
+  self->listener = 0;
+  self->microphone = 0;
   return (uint32_t)new_task;
 }
