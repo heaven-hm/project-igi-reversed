@@ -18,6 +18,7 @@
 char Movie_Update(Movie * movie)
 {
   uint32_t * matrix = (uint32_t *)igi_ptr((uintptr_t)(movie));
+  GuestMovie *movieView = (GuestMovie *)matrix;
   char playing;
   char extraOutAL;
   uint32_t uintValue2;
@@ -28,41 +29,41 @@ char Movie_Update(Movie * movie)
   uint32_t uintValue5;
   uint8_t localVar_58 [88];
 
-  if (matrix[1] == 0) {
+  if (movieView->baseTime == 0) {
     uintValue2 = Timer_GetMs();
-    matrix[1] = uintValue2;
+    movieView->baseTime = (int32_t)uintValue2;
   }
   else {
     intValue3 = Timer_GetMs();
-    *matrix = (intValue3 - matrix[2]) - matrix[1];
+    movieView->currentTime = (intValue3 - movieView->startTime) - movieView->baseTime;
   }
-  if (matrix[0x56] != 0) {
-    playing = Voice_IsPlaying((Voice *)(uintptr_t)(matrix[0x56]));
-    *(char *)igi_ptr((uintptr_t)((intptr_t)matrix + 0x29)) = playing;
+  if (movieView->voice != 0) {
+    playing = Voice_IsPlaying((Voice *)(uintptr_t)(movieView->voice));
+    movieView->flag29 = playing;
     if (playing == '\0') {
-      Voice_Stop((Voice *)(uintptr_t)(matrix[0x56]));
-      Voice_Free((Voice *)(uintptr_t)(matrix[0x56]));
-      matrix[0x56] = 0;
+      Voice_Stop((Voice *)(uintptr_t)(movieView->voice));
+      Voice_Free((Voice *)(uintptr_t)(movieView->voice));
+      movieView->voice = 0;
     }
     else {
-      intValue3 = (*matrix * 0x3c) / 1000 - matrix[5];
+      intValue3 = ((uint32_t)movieView->currentTime * 0x3c) / 1000 - movieView->field14;
       if (intValue3 != 0) {
         do {
           SoundParams_Init((SoundParams *)(uintptr_t)(localVar_58));
-          Voice_SetParams((Voice *)(uintptr_t)(matrix[0x56]), (SoundParams *)(uintptr_t)(localVar_58));
+          Voice_SetParams((Voice *)(uintptr_t)(movieView->voice), (SoundParams *)(uintptr_t)(localVar_58));
           intValue3 = intValue3 + -1;
-          matrix[5] = matrix[5] + 1;
+          movieView->field14 = movieView->field14 + 1;
         } while (intValue3 != 0);
       }
     }
   }
   intValue3 = Timer_GetMs();
-  uintValue2 = matrix[3];
-  uintValue5 = (intValue3 - matrix[2]) - matrix[1];
-  *matrix = uintValue5;
+  uintValue2 = movieView->duration;
+  uintValue5 = (intValue3 - movieView->startTime) - movieView->baseTime;
+  movieView->currentTime = (int32_t)uintValue5;
   if (uintValue5 < uintValue2) {
-    uintValue2 = matrix[7];
-    uintValue5 = ((matrix[0x2e] / matrix[0x2d]) * uintValue5) / 1000;
+    uintValue2 = movieView->currentFrame;
+    uintValue5 = ((movieView->fieldB8 / movieView->fieldB4) * uintValue5) / 1000;
     if (uintValue2 != uintValue5) {
       if (uintValue2 == 0xffffffff) {
         intValue3 = Movie_ReadFrame(matrix,uintValue5,0);
@@ -81,7 +82,7 @@ char Movie_Update(Movie * movie)
           Movie_ReadFrame(matrix,uintValue2 + 1,0x80000000);
           uintValue4 = extraOutVar;
           if (extraOutAL == '\0') goto label_00490e80;
-          uintValue2 = matrix[7];
+          uintValue2 = movieView->currentFrame;
         } while (uintValue2 != uintValue5);
       }
       Movie_Draw((Movie *)(uintptr_t)(matrix));
@@ -90,10 +91,10 @@ char Movie_Update(Movie * movie)
     }
   }
   else {
-    *(uint8_t *)(matrix + 10) = 0;
+    movieView->flag28 = 0;
   }
   uintValue4 = (uint3)(uintValue2 >> 8);
-  if ((*(char *)igi_ptr((uintptr_t)((intptr_t)matrix + 0x29)) == '\0') && ((char)matrix[10] == '\0')) {
+  if ((movieView->flag29 == '\0') && ((char)movieView->flag28 == '\0')) {
 label_00490e80:
     return (char)((uint32_t)uintValue4 << 8);
   }

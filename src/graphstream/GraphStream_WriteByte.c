@@ -17,9 +17,10 @@
 
 uint32_t GraphStream_WriteByte(int32_t param1)
 {
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)param1;
   uint8_t localVar_2 [2];
 
-  File_Flush(*(uint32_t *)(param1 + 4));
-  File_Write(*(uint32_t *)(param1 + 4),localVar_2,2);
+  File_Flush(stream->file);
+  File_Write(stream->file,localVar_2,2);
   return 1;
 }

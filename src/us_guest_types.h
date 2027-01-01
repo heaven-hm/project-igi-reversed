@@ -595,20 +595,32 @@ typedef struct GuestGraph {
     uint8_t taskPrefix[0x1C];
     uint16_t taskType;              /* 0x1C */
     uint8_t taskTail[2];
-    uint8_t graphPrefix[0x58 - 0x20];
+    uint32_t field20[6];            /* 0x20 */
+    uint8_t pad38[0x50 - 0x38];
+    int32_t id;                     /* 0x50 */
+    int32_t field54;                /* 0x54 */
     int32_t capacity;               /* 0x58 */
     int32_t nodeCount;              /* 0x5C */
     int32_t linkCount;              /* 0x60 */
-    uint8_t flags[0x6C - 0x64];
+    uint8_t field64;                /* 0x64 */
+    uint8_t field65;                /* 0x65 */
+    uint8_t field66;                /* 0x66 */
+    uint8_t field67;                /* 0x67 */
+    uint8_t field68;                /* 0x68 */
+    uint8_t field69;                /* 0x69 */
+    uint8_t pad6A[2];
     uint32_t nodes;                 /* 0x6C: guest pointer */
-    uint8_t links[0x10];            /* 0x70: guest List */
+    uint32_t listPrev;              /* 0x70 */
+    uint32_t listNext;              /* 0x74 */
+    uint32_t listHead;              /* 0x78 */
+    uint32_t field7c;               /* 0x7C */
 } GuestGraph;
 _Static_assert(sizeof(GuestGraph) == 0x80, "GuestGraph");
 _Static_assert(offsetof(GuestGraph, taskType) == 0x1C, "GuestGraph.taskType");
 _Static_assert(offsetof(GuestGraph, capacity) == 0x58, "GuestGraph.capacity");
 _Static_assert(offsetof(GuestGraph, linkCount) == 0x60, "GuestGraph.linkCount");
 _Static_assert(offsetof(GuestGraph, nodes) == 0x6C, "GuestGraph.nodes");
-_Static_assert(offsetof(GuestGraph, links) == 0x70, "GuestGraph.links");
+_Static_assert(offsetof(GuestGraph, listPrev) == 0x70, "GuestGraph.listPrev");
 
 /* widget/widgettypes.h Cursor guest layout (0x40). */
 typedef struct GuestCursor {
@@ -2457,6 +2469,24 @@ _Static_assert(sizeof(GuestBone) == 0x84, "GuestBone");
 _Static_assert(offsetof(GuestBone, flags) == 0x04, "GuestBone.flags");
 _Static_assert(offsetof(GuestBone, blend) == 0x80, "GuestBone.blend");
 
+/* nodereg/splinepath.h SplinePathNode guest layout (pos 0x20, matrix 0x38). */
+typedef struct GuestSplinePathNode {
+    GuestTask task;                 /* 0x00 */
+    GuestVec3d pos;                 /* 0x20 */
+    Matrix matrix;                  /* 0x38 */
+    uint8_t tail[0x60];             /* 0x60: quat, tangent, ... */
+} GuestSplinePathNode;
+_Static_assert(offsetof(GuestSplinePathNode, pos) == 0x20, "GuestSplinePathNode.pos");
+_Static_assert(offsetof(GuestSplinePathNode, matrix) == 0x38, "GuestSplinePathNode.matrix");
+
+/* boneobj/boneobjtypes.h OrientData guest layout: bone, mode, quat words. */
+typedef struct GuestOrientData {
+    int32_t bone;                   /* 0x00 */
+    int32_t mode;                   /* 0x04 */
+    uint32_t quat[5];               /* 0x08 */
+} GuestOrientData;
+_Static_assert(offsetof(GuestOrientData, quat) == 0x08, "GuestOrientData.quat");
+
 /* DebugText text window; grid is the first field. */
 typedef struct GuestTextWin {
     uint32_t grid;         /* 0x00: Grid* */
@@ -2775,6 +2805,49 @@ _Static_assert(sizeof(GuestLevelRunFlags) == 0x02, "GuestLevelRunFlags");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBD) == 0x00, "GuestLevelRunFlags.flagBD");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBE) == 0x01, "GuestLevelRunFlags.flagBE");
 
+/* graph/graph.h GraphNode (0x240) view. */
+typedef struct GuestGraphNode {
+    int32_t itemId;                 /* 0x00 */
+    uint8_t pad04[4];
+    uint8_t position[0x18];         /* 0x08 */
+    int32_t gamma;                  /* 0x20 */
+    float radius;                   /* 0x24 */
+    float radius2;                  /* 0x28 */
+    int32_t field2c;                /* 0x2C */
+    int32_t expression;             /* 0x30 */
+    char criteria[0x100];           /* 0x34 */
+    uint32_t graph;                 /* 0x134 */
+    int32_t material;               /* 0x138 */
+    uint32_t field13c[0x40];        /* 0x13C */
+    uint8_t pad23c[4];
+} GuestGraphNode;
+_Static_assert(sizeof(GuestGraphNode) == 0x240, "GuestGraphNode");
+_Static_assert(offsetof(GuestGraphNode, radius) == 0x24, "GuestGraphNode.radius");
+_Static_assert(offsetof(GuestGraphNode, criteria) == 0x34, "GuestGraphNode.criteria");
+
+/* graphstream/graphstream.h GraphStream view (8 bytes). */
+typedef struct GuestGraphStream {
+    uint32_t field0;                /* 0x00 */
+    uint32_t file;                  /* 0x04: File * guest pointer */
+} GuestGraphStream;
+_Static_assert(sizeof(GuestGraphStream) == 0x08, "GuestGraphStream");
+_Static_assert(offsetof(GuestGraphStream, file) == 0x04, "GuestGraphStream.file");
+
+/* resource/lzss.c Lzss tree node (6 bytes) and tree (0x3006) views. */
+typedef struct GuestLzssNode {
+    int16_t parent;                 /* 0x00 */
+    int16_t left;                   /* 0x02 */
+    int16_t right;                  /* 0x04 */
+} GuestLzssNode;
+_Static_assert(sizeof(GuestLzssNode) == 6, "GuestLzssNode");
+typedef struct GuestLzssTree {
+    GuestLzssNode nodes[0x800];     /* 0x0000 */
+    uint16_t pad3000[2];            /* 0x3000 */
+    int16_t root;                   /* 0x3004 */
+} GuestLzssTree;
+_Static_assert(sizeof(GuestLzssTree) == 0x3006, "GuestLzssTree");
+_Static_assert(offsetof(GuestLzssTree, root) == 0x3004, "GuestLzssTree.root");
+
 /* genericpickup/genericpickup.h GenericPickup view (0x120). */
 typedef struct GuestGenericPickup {
     GuestTask task;                 /* 0x00 */
@@ -2842,6 +2915,112 @@ _Static_assert(sizeof(GuestCutScene) == 0x278, "GuestCutScene");
 _Static_assert(offsetof(GuestCutScene, variables) == 0x7C, "GuestCutScene.variables");
 _Static_assert(offsetof(GuestCutScene, currentKeyIndex) == 0x20C, "GuestCutScene.currentKeyIndex");
 _Static_assert(offsetof(GuestCutScene, lastFrame) == 0x270, "GuestCutScene.lastFrame");
+
+/* movie/movie.h Movie subtitle/def and top-level movie view (0x1150). */
+typedef struct GuestMovieSubtitleDef {
+    uint32_t filePath;              /* 0x00 */
+    uint32_t field04;               /* 0x04 */
+    int32_t x;                      /* 0x08 */
+    int32_t y;                      /* 0x0C */
+    uint32_t field10;               /* 0x10 */
+    uint32_t field14;               /* 0x14 */
+    uint32_t field18;               /* 0x18 */
+    uint32_t field1c;               /* 0x1C */
+    uint32_t field20;               /* 0x20 */
+    float start;                    /* 0x24 */
+    float end;                      /* 0x28 */
+    float fadeIn;                   /* 0x2C */
+    float fadeOut;                  /* 0x30 */
+    uint8_t align;                  /* 0x34 */
+    uint8_t pad35[3];
+} GuestMovieSubtitleDef;
+_Static_assert(sizeof(GuestMovieSubtitleDef) == 0x38, "GuestMovieSubtitleDef");
+
+typedef struct GuestMovieSubtitle {
+    uint32_t field00;               /* 0x00 */
+    int32_t x;                      /* 0x04 */
+    int32_t y;                      /* 0x08 */
+    uint32_t field0C;
+    int32_t field10;
+    int32_t startScaled;            /* 0x14 */
+    int32_t endScaled;              /* 0x18 */
+    int32_t fadeInScaled;           /* 0x1C */
+    int32_t fadeOutScaled;          /* 0x20 */
+    int32_t lineCount;              /* 0x24 */
+    int32_t colorR;                 /* 0x28 */
+    int32_t colorG;                 /* 0x2C */
+    int32_t colorB;                 /* 0x30 */
+    uint32_t textBuffer;            /* 0x34 */
+    uint32_t linePointers[6];       /* 0x38 */
+    uint8_t pad50[8];
+    uint32_t textHandles[6];        /* 0x58 */
+    uint8_t pad70[8];
+    uint8_t align;                  /* 0x78 */
+    uint8_t pad79[3];
+} GuestMovieSubtitle;
+_Static_assert(sizeof(GuestMovieSubtitle) == 0x7C, "GuestMovieSubtitle");
+
+typedef struct GuestMovieBitmapInfo {
+    uint32_t size;                  /* 0x00 */
+    int32_t width;                  /* 0x04 */
+    int32_t height;                 /* 0x08 */
+    uint16_t planes;                /* 0x0C */
+    uint16_t bitCount;              /* 0x0E */
+    uint32_t compression;           /* 0x10 */
+    uint32_t sizeImage;             /* 0x14 */
+    int32_t xPelsPerMeter;          /* 0x18 */
+    int32_t yPelsPerMeter;          /* 0x1C */
+    uint32_t clrUsed;               /* 0x20 */
+    uint32_t clrImportant;          /* 0x24 */
+} GuestMovieBitmapInfo;
+_Static_assert(sizeof(GuestMovieBitmapInfo) == 0x28, "GuestMovieBitmapInfo");
+
+typedef struct GuestMovie {
+    int32_t currentTime;            /* 0x00 */
+    int32_t baseTime;               /* 0x04 */
+    int32_t startTime;              /* 0x08 */
+    int32_t duration;               /* 0x0C */
+    int32_t field10;                /* 0x10 */
+    int32_t field14;                /* 0x14 */
+    uint8_t pad18[4];
+    int32_t currentFrame;           /* 0x1C */
+    int32_t displayedFrame;         /* 0x20 */
+    uint8_t pad24[4];
+    uint8_t flag28;                 /* 0x28 */
+    uint8_t flag29;                 /* 0x29 */
+    uint8_t pad2A[2];
+    uint32_t aviFile;               /* 0x2C */
+    uint32_t aviInfo0;              /* 0x30 */
+    uint32_t aviInfo1;              /* 0x34 */
+    uint32_t aviInfo2;              /* 0x38 */
+    int32_t streamCount;            /* 0x3C */
+    uint8_t aviInfoRest[0x9C - 0x40];
+    uint32_t videoStream;           /* 0x9C */
+    uint8_t aviStreamHead[4];       /* 0xA0 */
+    uint32_t fieldA4;               /* 0xA4 */
+    uint8_t aviStreamRest[0xB4 - 0xA8];
+    uint32_t fieldB4;               /* 0xB4 */
+    uint32_t fieldB8;               /* 0xB8 */
+    uint32_t fieldBC;               /* 0xBC */
+    uint32_t fieldC0;               /* 0xC0 */
+    uint8_t aviStreamTail[0x12C - 0xC4];
+    GuestMovieBitmapInfo bitmap;    /* 0x12C */
+    uint32_t videoFormat;           /* 0x154 */
+    uint32_t voice;                 /* 0x158 */
+    uint32_t field15c;              /* 0x15C */
+    uint32_t buffer;                /* 0x160 */
+    uint32_t palette;               /* 0x164 */
+    uint8_t showSubtitles;          /* 0x168 */
+    uint8_t pad169[3];
+    uint8_t scene[0x5C];            /* 0x16C */
+    GuestMovieSubtitle subtitles[32]; /* 0x1C8 */
+    int32_t subtitleCount;          /* 0x1148 */
+    int32_t currentSubtitle;        /* 0x114C */
+} GuestMovie;
+_Static_assert(sizeof(GuestMovie) == 0x1150, "GuestMovie");
+_Static_assert(offsetof(GuestMovie, bitmap) == 0x12C, "GuestMovie.bitmap");
+_Static_assert(offsetof(GuestMovie, subtitles) == 0x1C8, "GuestMovie.subtitles");
+_Static_assert(offsetof(GuestMovie, subtitleCount) == 0x1148, "GuestMovie.subtitleCount");
 
 /* movie/Movie_IsPlaying: adjacent movie-state flag bytes. */
 #define US_MOVIE_PLAY_FLAGS_ADDR 0x005C8E70u
@@ -3367,9 +3546,25 @@ _Static_assert(offsetof(GuestRainEffect, condition) == 0x38, "GuestRainEffect.co
 typedef struct GuestRain {
     uint8_t prefix0[0x56AC];
     uint8_t isFalling;              /* 0x56AC */
+    uint8_t pad56AD[0x56C8 - 0x56AD];
+    uint32_t color;                 /* 0x56C8: ARGB colour with alpha */
 } GuestRain;
 _Static_assert(offsetof(GuestRain, isFalling) == 0x56AC, "GuestRain.isFalling");
+_Static_assert(offsetof(GuestRain, color) == 0x56C8, "GuestRain.color");
 
+/* sky/skytypes.h SkyDome guest layout (0x48 angle field). */
+typedef struct GuestSkyDome {
+    uint8_t prefix0[0x48];
+    float angle;                    /* 0x48 */
+} GuestSkyDome;
+_Static_assert(offsetof(GuestSkyDome, angle) == 0x48, "GuestSkyDome.angle");
+
+/* watermesh/watermesh.h WaterMesh guest layout (light colour only). */
+typedef struct GuestWaterMesh {
+    uint8_t prefix0[0x4A54];
+    float lightColor[3];            /* 0x4A54 */
+} GuestWaterMesh;
+_Static_assert(offsetof(GuestWaterMesh, lightColor) == 0x4A54, "GuestWaterMesh.lightColor");
 /* mission/mission.h StatusMessage guest layout. */
 typedef struct GuestStatusMessage {
     GuestTask task;                 /* 0x00 */
@@ -3692,7 +3887,9 @@ typedef struct GuestParticle2DTask {
     double min[3];                  /* 0x88 */
     double max[3];                  /* 0xA0 */
     uint32_t dynObj;                /* 0xB8 */
-    uint8_t padBC[0x34];            /* 0xBC */
+    uint8_t padBC[0xDC - 0xBC];     /* 0xBC */
+    float lightScale;               /* 0xDC */
+    uint8_t padE0[0xF0 - 0xE0];     /* 0xE0 */
     uint32_t count;                 /* 0xF0 */
     uint32_t padF4;
     int32_t allocated;              /* 0xF8 */
@@ -3840,7 +4037,11 @@ typedef struct GuestWater {
     float field4b58;                /* 0x4B58 */
     float field4b5c;                /* 0x4B5C */
     float field4b60;                /* 0x4B60 */
-    uint8_t pad4b64[0x84];
+    uint8_t pad4b64[0x4B78 - 0x4B64];
+    float waveHeight;               /* 0x4B78 */
+    uint8_t pad4b7c[0x4B8C - 0x4B7C];
+    float baseHeight;               /* 0x4B8C */
+    uint8_t pad4b90[0x4BE8 - 0x4B90];
     double bounds[6];               /* 0x4BE8 */
     int32_t field4c18;              /* 0x4C18 */
     float level;                    /* 0x4C1C */
@@ -3858,6 +4059,8 @@ typedef struct GuestWater {
 _Static_assert(offsetof(GuestWater, pos) == 0x20, "GuestWater.pos");
 _Static_assert(offsetof(GuestWater, world) == 0xF0, "GuestWater.world");
 _Static_assert(offsetof(GuestWater, field4b4c) == 0x4B4C, "GuestWater.field4b4c");
+_Static_assert(offsetof(GuestWater, waveHeight) == 0x4B78, "GuestWater.waveHeight");
+_Static_assert(offsetof(GuestWater, baseHeight) == 0x4B8C, "GuestWater.baseHeight");
 _Static_assert(offsetof(GuestWater, bounds) == 0x4BE8, "GuestWater.bounds");
 _Static_assert(offsetof(GuestWater, level) == 0x4C1C, "GuestWater.level");
 _Static_assert(offsetof(GuestWater, id) == 0x4C20, "GuestWater.id");

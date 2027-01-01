@@ -18,6 +18,7 @@
 char GraphStream_WriteString(GraphStream * graphStream, const char * text)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(graphStream));
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)param1;
   char * param2 = (char *)igi_ptr((uintptr_t)(text));
   char charValue1;
   uint32_t uintValue2;
@@ -49,8 +50,8 @@ char GraphStream_WriteString(GraphStream * graphStream, const char * text)
     param2 = param2 + 1;
     charPtr4 = charPtr4 + 1;
   }
-  File_Flush(*(uint32_t *)(param1 + 4));
-  File_Write(*(uint32_t *)(param1 + 4),&localVar_104,uintValue2 + 2);
+  File_Flush(stream->file);
+  File_Write(stream->file,&localVar_104,uintValue2 + 2);
   return (char)(1);
 
 }
