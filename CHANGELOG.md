@@ -11,6 +11,15 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.4.1
 
+### Fixed
+
+- **The viewer's `width`/`height` no longer resize the renderer.** A 1280x960
+  section resized the window to 2560x1920 (the window is opened at twice the
+  game mode) and a Retina drawable doubled that to 5120x3840, so the first
+  model frame took tens of seconds. The section's size now sizes the capture:
+  the game keeps its own display mode (640x480) and the last presented frame is
+  resampled from the viewport onto the section's grid.
+
 ### Added
 
 - **Viewer: draw a named model with the game's own loader.** A section with

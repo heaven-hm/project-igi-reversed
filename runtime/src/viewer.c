@@ -56,8 +56,9 @@ static char g_viewer_model[RT_VM_ASSET_MAX];
 static char g_viewer_sound[RT_VM_ASSET_MAX];
 static char g_viewer_message[RT_VM_ASSET_MAX];
 
-/* shim/src/render_gl.c: save the next presented frame to a path. */
-void render_request_capture(const char *path);
+/* shim/src/render_gl.c: save the next presented frame as a width x height image
+ * (0 keeps the game's render size). */
+void render_request_capture(const char *path, int width, int height);
 
 /* Writes a NUL-terminated string into guest memory (a profile field). */
 static void viewer_write_text(uint32_t address, const char *text)
@@ -186,13 +187,17 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
     viewer_print("viewer: display mode set w %u h %u", RD32(ADDR_DISPLAY_MODE + 0x04u),
                  RD32(ADDR_DISPLAY_MODE + 0x08u));
-    /* The section's own width/height pin the render size (and so the capture
-     * size); 0 keeps the game's configured display mode. */
-    if (config->width > 0 && config->height > 0) {
-        platform_set_video_mode(config->width, config->height);
-        render_init(config->width, config->height);
-        viewer_print("viewer: display mode %dx%d (section)", config->width, config->height);
-    }
+    /* The section's width/height are the capture size, not the render size: the
+     * game keeps its own display mode. Resizing the window to the section size
+     * doubled the window again (the window is opened at twice the game mode
+     * for a readable size) and a Retina drawable doubled it once more, so a
+     * 1280x960 section rendered a 5120x3840 drawable and the first frame cost
+     * seconds. The capture is resampled from the viewport to this size. */
+    const int capture_width = config->width > 0 ? config->width : 0;
+    const int capture_height = config->height > 0 ? config->height : 0;
+    if (capture_width > 0 && capture_height > 0)
+        viewer_print("viewer: capture size %dx%d (section; display mode stays %ux%u)", capture_width,
+                     capture_height, RD32(ADDR_DISPLAY_MODE + 0x04u), RD32(ADDR_DISPLAY_MODE + 0x08u));
 
     if (config->model && config->model[0]) {
         int loaded = viewer_model_init(config->model);
@@ -206,7 +211,7 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         viewer_model_frame();
         viewer_features_frame();
         if (frame == frames - 1 && config->capture && config->capture[0])
-            render_request_capture(config->capture);
+            render_request_capture(config->capture, capture_width, capture_height);
         guest_call(c, ADDR_DISPLAY_SWAP_BUFFERS, 0, NULL);
         if (frame == 0 || frame == frames - 1)
             viewer_print("viewer: frame %d/%d presented", frame + 1, frames);

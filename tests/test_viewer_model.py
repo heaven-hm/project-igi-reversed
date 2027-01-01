@@ -45,29 +45,60 @@ def _bmp_distinct_colours(path: Path) -> int:
     return len(seen)
 
 
-def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180):
+def _find_game_dir(exe: Path) -> Path:
+    """The game folder that holds the data next to the retail executable.
+
+    The executable a build was configured with may live in a scratch folder
+    that carries no game data (the brief's `-DIGI_EXE=~/.capy/work/jam-exe/IGI.EXE`);
+    the viewer still needs the real data folder, so fall back to the usual
+    install locations.
+    """
+    candidates = [exe.parent]
+    for var in ("IGI_DIR", "IGI_PATH"):
+        value = os.environ.get(var)
+        if value:
+            candidates.append(Path(value))
+    candidates.append(Path.home() / "Downloads" / "IGI")
+    for folder in candidates:
+        if (folder / "MISSIONS").is_dir() and (folder / "IGI.EXE").is_file():
+            return folder
+    return exe.parent
+
+
+def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180, width: int = 0, height: int = 0):
     igi1 = find_igi1_binary()
     exe = find_retail_exe()
     verify_retail_sha256(exe)
+    game_dir = _find_game_dir(exe)
     env = dict(os.environ)
-    env["IGI_DIR"] = str(exe.parent)
-    env["IGI_EXE"] = str(exe)
+    env["IGI_DIR"] = str(game_dir)
+    env["IGI_EXE"] = str(game_dir / "IGI.EXE")
     env["IGI_CONFIG"] = str(Path(__file__).resolve().parent / "fixtures" / "empty.ini")
     env.pop("IGI_HEADLESS", None)
     capture = tmp_path / "viewer.bmp"
     ini = tmp_path / "igi1vm.ini"
-    ini.write_text(
+    section = (
         f"[{MODEL_NAME}]\n"
         "kind = model\n"
         f"asset = {MODEL_NAME}\n"
         f"model_dir = {MODEL_DIR}\n"
         f"model_file = {MODEL_FILE}\n"
     )
+    if width > 0 and height > 0:
+        section += f"width = {width}\nheight = {height}\n"
+    ini.write_text(section)
     proc = subprocess.run(
-        [str(igi1), str(exe.parent), "--viewer", MODEL_NAME, "--ini", str(ini),
+        [str(igi1), str(game_dir), "--viewer", MODEL_NAME, "--ini", str(ini),
          "--frames", str(frames), "--capture", str(capture)],
         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=timeout)
     return proc, capture
+
+
+def _bmp_size(path: Path) -> tuple[int, int]:
+    data = path.read_bytes()
+    width = int.from_bytes(data[18:22], "little", signed=True)
+    height = int.from_bytes(data[22:26], "little", signed=True)
+    return width, abs(height)
 
 
 def test_viewer_loads_named_model_and_captures_frame(tmp_path: Path) -> None:
@@ -82,4 +113,22 @@ def test_viewer_loads_named_model_and_captures_frame(tmp_path: Path) -> None:
     assert "Display can only be opened once" not in output, output[-4000:]
     assert capture.is_file(), output[-4000:]
     assert capture.stat().st_size > 54
+    assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"
+
+
+def test_viewer_capture_size_does_not_resize_the_display(tmp_path: Path) -> None:
+    """The section's width/height size the capture, not the renderer.
+
+    A 1280x960 section must keep the game's 640x480 display mode (resizing the
+    window doubled it to 5120x3840 on a Retina drawable and made the first frame
+    cost tens of seconds) and still produce a 1280x960 capture.
+    """
+    proc, capture = _run_viewer(tmp_path, 3, timeout=90, width=1280, height=960)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-4000:]
+    assert "viewer: display mode set w 640 h 480" in output
+    assert "viewer: capture size 1280x960 (section; display mode stays 640x480)" in output
+    assert "viewer: display mode 1280x960 (section)" not in output
+    assert capture.is_file(), output[-4000:]
+    assert _bmp_size(capture) == (1280, 960)
     assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"

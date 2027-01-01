@@ -379,15 +379,23 @@ void render_begin_frame(void)
 
 
 /* A capture asked for by the Game Runtime viewer (runtime/src/viewer.c): the
- * path is written for the next presented frame and the request is cleared. */
+ * path is written for the next presented frame, resampled to the requested
+ * image size (0 keeps the game's render size), and the request is cleared. */
 static char capture_path[640];
+static int capture_width;
+static int capture_height;
 
-void render_request_capture(const char *path)
+void render_request_capture(const char *path, int width, int height)
 {
-    if (!path)
+    if (!path) {
         capture_path[0] = '\0';
-    else
-        snprintf(capture_path, sizeof(capture_path), "%s", path);
+        capture_width = 0;
+        capture_height = 0;
+        return;
+    }
+    snprintf(capture_path, sizeof(capture_path), "%s", path);
+    capture_width = width > 0 ? width : 0;
+    capture_height = height > 0 ? height : 0;
 }
 
 static uint32_t png_crc_step(uint32_t crc, const uint8_t *d, size_t n)
@@ -531,11 +539,12 @@ static int capture_write(const char *name, const uint8_t *px, int w, int h)
 }
 
 /* Resamples the letterboxed viewport area of the drawable (fb_w_ x fb_h_,
- * bottom-up BGRA) onto the game's own render grid (rt_w x rt_h), so a capture
- * has the same pixel size on a 1x and a Retina display. */
-static uint8_t *capture_resample_to_render_size(const uint8_t *bgra, int fb_w_, int fb_h_)
+ * bottom-up BGRA) onto the requested capture grid (out_w_ x out_h_), so a
+ * capture has the same pixel size on a 1x and a Retina display and the
+ * section's width/height never change the game's render mode. */
+static uint8_t *capture_resample_to_size(const uint8_t *bgra, int fb_w_, int fb_h_, int out_w_, int out_h_)
 {
-    if (rt_w <= 0 || rt_h <= 0 || fb_w_ <= 0 || fb_h_ <= 0)
+    if (out_w_ <= 0 || out_h_ <= 0 || fb_w_ <= 0 || fb_h_ <= 0)
         return NULL;
     int left = vp_x, bottom = vp_y, width = vp_w, height = vp_h;
     if (left < 0) left = 0;
@@ -545,17 +554,17 @@ static uint8_t *capture_resample_to_render_size(const uint8_t *bgra, int fb_w_, 
     if (width <= 0 || height <= 0) {
         left = 0; bottom = 0; width = fb_w_; height = fb_h_;
     }
-    uint8_t *out = malloc((size_t)rt_w * (size_t)rt_h * 4u);
+    uint8_t *out = malloc((size_t)out_w_ * (size_t)out_h_ * 4u);
     if (!out)
         return NULL;
-    const double scale_x = (double)width / (double)rt_w;
-    const double scale_y = (double)height / (double)rt_h;
-    for (int y = 0; y < rt_h; y++) {
+    const double scale_x = (double)width / (double)out_w_;
+    const double scale_y = (double)height / (double)out_h_;
+    for (int y = 0; y < out_h_; y++) {
         int y0 = bottom + (int)(y * scale_y);
         int y1 = bottom + (int)((y + 1) * scale_y);
         if (y1 <= y0) y1 = y0 + 1;
         if (y1 > bottom + height) y1 = bottom + height;
-        for (int x = 0; x < rt_w; x++) {
+        for (int x = 0; x < out_w_; x++) {
             int x0 = left + (int)(x * scale_x);
             int x1 = left + (int)((x + 1) * scale_x);
             if (x1 <= x0) x1 = x0 + 1;
@@ -568,7 +577,7 @@ static uint8_t *capture_resample_to_render_size(const uint8_t *bgra, int fb_w_, 
                     count++;
                 }
             }
-            uint8_t *dst = out + ((size_t)y * (size_t)rt_w + (size_t)x) * 4u;
+            uint8_t *dst = out + ((size_t)y * (size_t)out_w_ + (size_t)x) * 4u;
             dst[0] = (uint8_t)(blue / count);
             dst[1] = (uint8_t)(green / count);
             dst[2] = (uint8_t)(red / count);
@@ -605,18 +614,22 @@ static void maybe_screenshot(void)
     if (requested) {
         snprintf(name, sizeof(name), "%s", capture_path);
         capture_path[0] = '\0';
-        scaled = capture_resample_to_render_size(px, fb_w, fb_h);
+        const int want_w = capture_width > 0 ? capture_width : rt_w;
+        const int want_h = capture_height > 0 ? capture_height : rt_h;
+        capture_width = 0;
+        capture_height = 0;
+        scaled = capture_resample_to_size(px, fb_w, fb_h, want_w, want_h);
         if (!scaled) {
-            /* The capture is the render size or nothing: never silently write
-             * the drawable's unscaled (letterboxed) pixels. */
+            /* The requested capture size or nothing: never silently write the
+             * drawable's unscaled (letterboxed) pixels. */
             rt_log_cat(RT_CAT_RENDER, RT_LOG_ERROR,
                        "capture: cannot resample %dx%d to %dx%d for %s",
-                       fb_w, fb_h, rt_w, rt_h, name);
+                       fb_w, fb_h, want_w, want_h, name);
             free(px);
             return;
         }
-        out_w = rt_w;
-        out_h = rt_h;
+        out_w = want_w;
+        out_h = want_h;
     } else if (tick_shot)
         snprintf(name, sizeof(name), "%s", tick_shot);
     else if (bench_shot >= 0)
