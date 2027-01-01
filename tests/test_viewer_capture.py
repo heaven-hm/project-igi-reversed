@@ -1,17 +1,17 @@
-"""Viewer verification: the game runtime draws a named model and the frame is provable.
+"""Viewer verification: the game runtime draws what it is asked to show and the frame is provable.
 
-Launches the built runtime viewer on the `[mapcomputer]` section of
-`tests/fixtures/viewer-capture.ini` (named model `mapcomputer`, render size
-640x480), lets it present the requested number of frames and capture the last
-one, then checks the result instead of trusting an exit status:
+Launches the built runtime viewer once per section of
+`tests/fixtures/viewer-capture.ini` (named model assets and the HUD), lets it
+present the requested number of frames and capture the last one, then checks
+the result instead of trusting an exit status:
 
   * the process presents exactly `--frames` frames, reports `viewer: done (N
     frames)` and exits 0 inside the timeout, with no fatal runtime output;
   * the capture file exists and parses as a valid PNG of the pinned render size
-    with real content -- lit pixels, many colours, not all black, not a flat
-    fill (a cleared frame with no model is rejected here);
+    with real content -- lit pixels, many colours, luminance, not all black and
+    not a flat fill (a frame holding only the clear colour fails here);
   * the capture matches the committed golden frame
-    `tests/golden/viewer/human.png` within a measured tolerance: mean
+    `tests/golden/viewer/<section>.png` within a measured tolerance: mean
     per-channel absolute error and the share of pixels differing beyond a
     per-channel threshold.
 
@@ -20,12 +20,12 @@ is reachable (it skips on a headless Linux leg) and only in the exe-gated suite
 (needs the retail IGI.EXE and a built `igi1`). The game folder is copied to
 scratch first, so a run never writes into the original game directory.
 
-Regenerating the golden after an intentional renderer change: run
+Regenerating a golden after an intentional renderer change: run
 
-    build/igi1 <game dir> --viewer mapcomputer --frames 3 \\
+    build/igi1 <game dir> --viewer <section> --frames 3 \\
         --ini tests/fixtures/viewer-capture.ini --capture /tmp/frame.png
 
-then convert or copy the capture to the golden path with
+then convert or copy the capture to `tests/golden/viewer/<section>.png` with
 `tests.viewer_image.write_png`, and commit it with the change that justifies it.
 """
 from __future__ import annotations
@@ -43,6 +43,7 @@ from tests.helpers.boot_sentinels import decode_output, find_fatal_lines
 from tests.viewer_image import (
     Image,
     ImageError,
+    crop,
     differing_pixel_fraction,
     image_stats,
     mean_absolute_difference,
@@ -54,15 +55,13 @@ from tests.viewer_image import (
 pytestmark = pytest.mark.retail
 
 FIXTURE_INI = Path(__file__).resolve().parent / "fixtures" / "viewer-capture.ini"
-VIEWER_SECTION = "mapcomputer"
-VIEWER_MODEL = "mapcomputer"
+VIEWER_SECTIONS = ("mapcomputer", "switch", "hud")
 VIEWER_FRAMES = 3
 VIEWER_WIDTH = 640
 VIEWER_HEIGHT = 480
 VIEWER_TIMEOUT_SECONDS = 180
 
 GOLDEN_DIR = Path(__file__).resolve().parent / "golden" / "viewer"
-GOLDEN_FRAME = GOLDEN_DIR / f"{VIEWER_MODEL}.png"
 
 MIN_NON_BLACK_FRACTION = 0.02
 MIN_DISTINCT_COLOURS = 16
@@ -70,6 +69,18 @@ MIN_MEAN_LUMINANCE = 2.0
 MAX_MEAN_ABSOLUTE_DIFFERENCE = 8.0
 PIXEL_DIFFERENCE_THRESHOLD = 24
 MAX_DIFFERING_PIXEL_FRACTION = 0.05
+
+# Regions a section must actually paint, so a HUD that draws only in the corners
+# cannot pass on the clear-colour middle: (label, box (x0, y0, x1, y1), minimum
+# distinct colours).
+REQUIRED_CONTENT_REGIONS = {
+    "hud": (
+        ("health bar (bottom-left)", (0, 380, 110, 480), 8),
+        ("weapon and ammo (bottom-right)", (500, 320, 640, 480), 8),
+    ),
+}
+
+_GAME_DATA_MARKERS = ("MISSIONS", "COMMON", "YMBE.AFP")
 
 _ENV_TO_CLEAR = (
     "IGI_HEADLESS",
@@ -88,9 +99,6 @@ _ENV_TO_CLEAR = (
 def _require_display() -> None:
     if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
         pytest.skip("the viewer opens a real window; no DISPLAY on this machine")
-
-
-_GAME_DATA_MARKERS = ("MISSIONS", "COMMON", "YMBE.AFP")
 
 
 def _find_game_dir() -> Path:
@@ -122,8 +130,8 @@ def _copy_game_dir(source: Path, target: Path) -> None:
 
 
 @pytest.fixture(scope="session")
-def viewer_run(tmp_path_factory: pytest.TempPathFactory) -> dict:
-    """Run the viewer once and return what it produced."""
+def viewer_environment(tmp_path_factory: pytest.TempPathFactory) -> dict:
+    """The built runtime, a scratch copy of the retail game folder and the run env."""
     _require_display()
     try:
         igi1 = find_igi1_binary()
@@ -136,7 +144,6 @@ def viewer_run(tmp_path_factory: pytest.TempPathFactory) -> dict:
     game_dir = scratch / "IGI"
     _copy_game_dir(game_source, game_dir)
 
-    capture = scratch / "viewer-frame.png"
     env = dict(os.environ)
     for key in list(env):
         if key in _ENV_TO_CLEAR or key.startswith("IGI_LOG_"):
@@ -148,11 +155,19 @@ def viewer_run(tmp_path_factory: pytest.TempPathFactory) -> dict:
             "IGI_CONFIG": str(Path(__file__).resolve().parent / "fixtures" / "empty.ini"),
         }
     )
+    return {"igi1": igi1, "game_dir": game_dir, "scratch": scratch, "env": env}
+
+
+@pytest.fixture(scope="session", params=VIEWER_SECTIONS)
+def viewer_run(request: pytest.FixtureRequest, viewer_environment: dict) -> dict:
+    """Run the viewer once for one section and return what it produced."""
+    section = request.param
+    capture = viewer_environment["scratch"] / f"viewer-frame-{section}.png"
     command = [
-        str(igi1),
-        str(game_dir),
+        str(viewer_environment["igi1"]),
+        str(viewer_environment["game_dir"]),
         "--viewer",
-        VIEWER_SECTION,
+        section,
         "--frames",
         str(VIEWER_FRAMES),
         "--capture",
@@ -165,8 +180,8 @@ def viewer_run(tmp_path_factory: pytest.TempPathFactory) -> dict:
     try:
         completed = subprocess.run(
             command,
-            cwd=scratch,
-            env=env,
+            cwd=viewer_environment["scratch"],
+            env=viewer_environment["env"],
             capture_output=True,
             text=True,
             errors="replace",
@@ -177,6 +192,7 @@ def viewer_run(tmp_path_factory: pytest.TempPathFactory) -> dict:
         timed_out = True
         output = decode_output(exc.stdout) + decode_output(exc.stderr)
     return {
+        "section": section,
         "command": command,
         "returncode": completed.returncode if completed is not None else None,
         "timed_out": timed_out,
@@ -229,31 +245,38 @@ def test_viewer_presents_requested_frames_and_exits_cleanly(viewer_run: dict) ->
     )
 
 
-def test_viewer_capture_is_a_valid_image_with_content(captured_frame: Image) -> None:
+def test_viewer_capture_is_a_valid_image_with_content(viewer_run: dict, captured_frame: Image) -> None:
     stats = image_stats(captured_frame)
     assert (stats.width, stats.height) == (VIEWER_WIDTH, VIEWER_HEIGHT), (
         f"captured frame is {stats.width}x{stats.height}, expected the pinned "
-        f"{VIEWER_WIDTH}x{VIEWER_HEIGHT} render size from igi1vm.ini"
+        f"{VIEWER_WIDTH}x{VIEWER_HEIGHT} render size from {FIXTURE_INI.name}"
     )
     assert stats.non_black_fraction >= MIN_NON_BLACK_FRACTION, (
         f"captured frame is all black: only {stats.non_black_fraction:.4f} of pixels are lit "
         f"(needs >= {MIN_NON_BLACK_FRACTION})"
     )
     assert stats.distinct_colours >= MIN_DISTINCT_COLOURS, (
-        f"captured frame is a flat fill: {stats.distinct_colours} distinct colour(s) "
-        f"(needs >= {MIN_DISTINCT_COLOURS})"
+        f"captured frame is a blank/clear fill: {stats.distinct_colours} distinct colour(s) "
+        f"(needs >= {MIN_DISTINCT_COLOURS}); the section '{viewer_run['section']}' drew nothing"
     )
     assert stats.mean_luminance >= MIN_MEAN_LUMINANCE, (
         f"captured frame is too dark: mean luminance {stats.mean_luminance:.2f} "
         f"(needs >= {MIN_MEAN_LUMINANCE})"
     )
+    for label, box, minimum in REQUIRED_CONTENT_REGIONS.get(viewer_run["section"], ()):
+        region = image_stats(crop(captured_frame, box))
+        assert region.distinct_colours >= minimum, (
+            f"section '{viewer_run['section']}' did not paint {label} box {box}: "
+            f"{region.distinct_colours} distinct colour(s) (needs >= {minimum})"
+        )
 
 
-def test_viewer_capture_matches_committed_golden(captured_frame: Image) -> None:
-    assert GOLDEN_FRAME.is_file(), (
-        f"missing committed golden capture {GOLDEN_FRAME}; the golden rides with the viewer"
+def test_viewer_capture_matches_committed_golden(viewer_run: dict, captured_frame: Image) -> None:
+    golden_frame = GOLDEN_DIR / f"{viewer_run['section']}.png"
+    assert golden_frame.is_file(), (
+        f"missing committed golden capture {golden_frame}; the golden rides with the viewer"
     )
-    golden = read_image(GOLDEN_FRAME)
+    golden = read_image(golden_frame)
     assert (captured_frame.width, captured_frame.height) == (golden.width, golden.height), (
         f"captured frame is {captured_frame.width}x{captured_frame.height} but the golden is "
         f"{golden.width}x{golden.height}"
