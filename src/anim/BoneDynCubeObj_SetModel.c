@@ -14,17 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void BoneDynCubeObj_SetModel(BoneDynCubeObj * boneDynCubeObj, void ** dataPtr)
 {
   int32_t object = (int32_t)igi_guest_addr((const void *)(boneDynCubeObj));
   int32_t model = (int32_t)igi_guest_addr((const void *)(dataPtr));
   long double radius;
+  GuestBoneDynCubeObj *self = (GuestBoneDynCubeObj *)igi_ptr((uintptr_t)(boneDynCubeObj));
 
   if (model != 0) {
-    *(int32_t *)(object + 0x74) = model;
+    self->model = model;
     radius = (long double)VirModel_GetRadius(model);
-    *(float *)(object + 0xa0) = (float)radius;
+    self->radius = (float)radius;
     return;
   }
   Error_Show((const char *)(uintptr_t)(string_VirModel_is_null_0054033c));

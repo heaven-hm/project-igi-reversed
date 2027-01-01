@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 ScriptValue * MenuManager_ForceUpdateWindow(ScriptValue * scriptValue, MenuManager * menuManager, void * dataPtr)
 {
@@ -29,9 +30,10 @@ ScriptValue * MenuManager_ForceUpdateWindow(ScriptValue * scriptValue, MenuManag
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
   byId = Task_FindById((int)(argInt));
   if (byId != 0) {
+    GuestTask *task = (GuestTask *)igi_ptr((uintptr_t)byId);
     loadEvent = MenuWindow_GetLoadEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)*(uint16_t *)(byId + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)*(uint16_t *)(byId + 0x1c)])(byId);
+    if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)task->type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)task->type])(byId);
     }
   }
   stackPtrArray_18[0] = (uint8_t *)0x1;

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void BoneDynCubeObj_MoveHandler(BoneDynCubeObj * boneDynCubeObj, char * text)
 {
@@ -22,10 +23,11 @@ void BoneDynCubeObj_MoveHandler(BoneDynCubeObj * boneDynCubeObj, char * text)
   int32_t intValue1;
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
+  GuestBoneDynCubeObj *self = (GuestBoneDynCubeObj *)igi_ptr((uintptr_t)(boneDynCubeObj));
 
-  DynCube_Move(g_terrain,object,arg,*(uint32_t *)(object + 0xa0));
+  DynCube_Move(g_terrain,object,arg,igi_float_bits(self->radius));
   uintPtr2 = (uint32_t *)(arg + 0x18);
-  uintPtr3 = (uint32_t *)(object + 0x78);
+  uintPtr3 = (uint32_t *)&self->matrix;
   for (intValue1 = 10; intValue1 != 0; intValue1 = intValue1 + -1) {
     *uintPtr3 = *uintPtr2;
     uintPtr2 = uintPtr2 + 1;

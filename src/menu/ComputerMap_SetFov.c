@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ComputerMap_SetFov(ComputerMap * computerMap, float floatValue)
 {
@@ -26,8 +27,9 @@ void ComputerMap_SetFov(ComputerMap * computerMap, float floatValue)
   uint32_t localVar_1c;
   uint32_t localVar_18;
 
-  if (fov != *(float *)(map + 0x70)) {
-    *(float *)(map + 0x70) = fov;
+  GuestComputerMap *computer_map = (GuestComputerMap *)igi_ptr((uintptr_t)map);
+  if (fov != igi_bits_float(computer_map->fov)) {
+    computer_map->fov = igi_float_bits((float)fov);
     random = Game_GetRandom();
     floatValue3 = (long double)Random_Float((Random *)(uintptr_t)(random));
     random = Game_GetRandom();
