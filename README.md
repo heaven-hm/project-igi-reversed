@@ -253,19 +253,25 @@ Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
 
 ![Reversed Mods console](docs/reversed-mods-console.png)
 
-- Health
-- Ammo
-- Magz
-- Slow Motion
-- Teleport
-- Add Weapon
-- Anaconda Ammo fix
-- Alarm On/Off
-- Camera On/Off
-- FPS Limit
-- Debug Overlay (text-only / green box)
-- Console
-- Save Game (F5/F6)
+| Mod Name | Native Used | Functionality |
+| --- | --- | --- |
+| Health | PlayerXPHit | Sets the engine invulnerability flag so damage handlers skip damage |
+| Ammo | HumanPlayer_SetUnlimitedAmmo | Turns on the retail unlimited-ammo cheat flag |
+| Magz | HumanPlayer_UpdateWeaponInput, Gun_Reload | Keeps the loaded magazine full and refills it without reserve |
+| Anaconda Ammo | WeaponType_Find | Points the Colt Anaconda at the .44 magnum ammo pool |
+| Slow Motion | Timer_GetMs | Scales the elapsed tick time through the toolkit clamp |
+| FPS Limit | FramesSet | Sets the game's frame rate (30/60/120/240) |
+| Teleport | Human_SendPosition | Writes the armed target position into the player |
+| Weapon/Add Weapon | HumanPlayer_UpdateWeaponInput | Grants a weapon and ammo through the game's own pickup path |
+| Jump | HumanPlayer_UpdateBodyInput | Applies the jump override captured when the player parameters load |
+| Speed | HumanPlayer_UpdateBodyInput | Applies the move-speed override captured when the player parameters load |
+| Weather | RainEffect_Create | Sets game weather to rain or snow |
+| Debug Overlay | StatusMessageScreen_GetMessage | Paints the overlay lines in the HUD draw pass |
+| Alarm | AlarmControl_IsAlarm, AlarmControl_IsLastAlarm, AlarmLight_Activate | Clears the alarm state and forces alarm lights and sirens off |
+| Camera | SCamera_GetDetectInfo, SCamera_GetDetectMask, VarString_HasExpr | Parks the security cameras so they stop detecting the player |
+| Save Game/Load Game | Game_GetPlayer, Flow_SetRequest | Writes and restores a binary snapshot of the mission state (F5/F6) |
+| Console | Flow_SetRequest, Game_ParseLevelArg | Runs level commands and any recovered native by name |
+| Screenshots | Host frame capture (no game native) | Saves the presented frame as a PNG (F12) |
 
 | Key | Action                   |
 |:--- |:------------------------ |
@@ -274,6 +280,8 @@ Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
 | F8  | Mods menu                |
 | F9  | Debug Overlay settings   |
 | F12 | Screenshot               |
+
+All of these are internal mods: every mod lives inside the recovered C11 native source of the game itself, gated behind toolkit flags, so the game engine owns the behaviour. Nothing here relies on external hooks, DLL injection or memory pokes, which is why the enhancements feel native and stay stable.
 
 ---
 
