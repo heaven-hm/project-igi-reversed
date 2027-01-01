@@ -22,11 +22,12 @@ void Human_DetectInfoHandler(Human * human2, int * msg)
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((human2)))));
   GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t message = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((msg)))));
+  GuestHumanPlayerSM *messageView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(message));
 
-  *(uint32_t *)igi_ptr((uintptr_t)message) = Human_GetMaskType();
-  *(uint32_t *)igi_ptr((uintptr_t)(message + 0x20u)) = humanView->team;
-  *(uint8_t *)igi_ptr((uintptr_t)(message + 0x24u)) = humanView->dead == 0u ? 1u : 0u;
-  *(uint8_t *)igi_ptr((uintptr_t)(message + 0x25u)) = humanView->active;
+  messageView->update = Human_GetMaskType();
+  messageView->combos = humanView->team;
+  messageView->comboProgress[0] = humanView->dead == 0u ? 1u : 0u;
+  messageView->comboProgress[1] = humanView->active;
   Human_GetEyePos((__typeof__(1.0) *)igi_ptr((uintptr_t)(message + 8u)), (Human *)igi_ptr((uintptr_t)human));
   return;
 

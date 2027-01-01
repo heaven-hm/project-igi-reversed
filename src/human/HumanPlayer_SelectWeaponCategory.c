@@ -22,6 +22,7 @@ void HumanPlayer_SelectWeaponCategory(HumanPlayer * humanPlayer)
   GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t intValue1;
   int32_t intValue2;
+  GuestHumanPlayer *intValue2View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(intValue2));
   int32_t weapon;
   int32_t intValue4;
 
@@ -65,23 +66,23 @@ void HumanPlayer_SelectWeaponCategory(HumanPlayer * humanPlayer)
   human = 0;
   if (0 < (int32_t)(&globalData_0056e0a0)[intValue4 * 9]) {
     while( true ) {
-      weapon = *(int32_t *)(intValue2 + 0xd54) + 1;
-      intValue1 = (&globalData_0056e0a4)[*(int32_t *)(intValue2 + 0xd54) + intValue4 * 9];
-      *(int32_t *)(intValue2 + 0xd54) = weapon;
+      weapon = intValue2View->weaponCycle + 1;
+      intValue1 = (&globalData_0056e0a4)[intValue2View->weaponCycle + intValue4 * 9];
+      intValue2View->weaponCycle = weapon;
       if ((int32_t)(&globalData_0056e0a0)[intValue4 * 9] <= weapon) {
-        *(uint32_t *)(intValue2 + 0xd54) = 0;
+        intValue2View->weaponCycle = 0;
       }
       weapon = Task_FindWeapon((void *)(uintptr_t)(intValue2), (int)(intValue1));
       if (weapon != 0) break;
       human = human + 1;
       if ((int32_t)(&globalData_0056e0a0)[intValue4 * 9] <= human) {
-        *(int32_t *)(intValue2 + 0xd50) = intValue4;
+        intValue2View->weaponCategory = intValue4;
         return;
       }
     }
-    *(float *)(uintptr_t)(int64_t)((intValue2 + 0x1e4)) = (float)intValue1;
+    intValue2View->human.input[13] = (float)intValue1;
   }
-  *(int32_t *)(intValue2 + 0xd50) = intValue4;
+  intValue2View->weaponCategory = intValue4;
   return;
 
 }

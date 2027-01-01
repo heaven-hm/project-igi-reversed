@@ -25,6 +25,7 @@ void SoldierPistol_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
   char charValue2;
   uint32_t uintValue3;
   int32_t intValue4;
+  GuestHumanSoldier *intValue4View = (GuestHumanSoldier *)igi_ptr((uintptr_t)(intValue4));
   uint32_t * uintPtr5;
   int32_t hitZone;
   uint8_t stackBytes_34 [24];
@@ -53,27 +54,27 @@ void SoldierPistol_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
     *(float *)(intValue4 + 0x260 + hitZone * 8) = human + *(float *)(intValue4 + 0x260 + hitZone * 8);
     *floatPtr1 = human + *floatPtr1;
     Human_Bleed(intValue4,hit + 2,*hit);
-    human = human + *(float *)(intValue4 + 0xd08);
-    uintValue3 = *(uint32_t *)(intValue4 + 0x2f4);
-    *(float *)(intValue4 + 0xd08) = human;
-    if (*(float *)(intValue4 + 600) <= *floatPtr1) {
-      *(double *)(intValue4 + 0xd20) = (double)(float)hit[2];
-      *(double *)(intValue4 + 0xd28) = (double)(float)hit[3];
-      *(double *)(intValue4 + 0xd30) = (double)(float)hit[4];
+    human = human + intValue4View->hitSum;
+    uintValue3 = intValue4View->soldier.human.sm.input;
+    intValue4View->hitSum = human;
+    if (intValue4View->soldier.human.damage.max <= *floatPtr1) {
+      intValue4View->deathDir[0] = (double)(float)hit[2];
+      intValue4View->deathDir[1] = (double)(float)hit[3];
+      intValue4View->deathDir[2] = (double)(float)hit[4];
       if (*(int32_t *)(hit[6] + 0x610) == 2) {
-        *(uint32_t *)(intValue4 + 0xd1c) = 1;
+        intValue4View->deathKind = 1;
       }
       else {
-        *(uint32_t *)(intValue4 + 0xd1c) = 2;
+        intValue4View->deathKind = 2;
       }
       hit = (uint32_t *)(uintValue3 | 0x20000);
-      *(uint8_t *)(intValue4 + 0xcf5) = 1;
+      intValue4View->soldier.human.dead = 1;
     }
     else {
       hit = (uint32_t *)uintValue3;
-      if (*(float *)(intValue4 + 0xd04) < human) {
+      if (intValue4View->hitLimit < human) {
         hit = (uint32_t *)(uintValue3 | 0x10000);
-        *(uint32_t *)(intValue4 + 0xd08) = 0;
+        intValue4View->hitSum = 0;
       }
       Human_SayTimed((Human *)(uintptr_t)(intValue4), (const char *)(uintptr_t)(string_ai_hit_0053e690), (int)(3));
     }
@@ -85,7 +86,7 @@ void SoldierPistol_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
   stackUint_18 = 1;
   stackUint_14 = 0;
   stackUint_4 = stackUint_8;
-  HumanAI_Send((Task *)(uintptr_t)(*(uint32_t *)(intValue4 + 0x800)), (AIMessage *)(uintptr_t)(&stackUint_1c));
+  HumanAI_Send((Task *)(uintptr_t)(intValue4View->soldier.human.ai), (AIMessage *)(uintptr_t)(&stackUint_1c));
   return;
 
 }

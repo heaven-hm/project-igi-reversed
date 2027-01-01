@@ -29,6 +29,7 @@ void HumanPlayer_HitHandler(HumanPlayer * humanPlayer, HumanHit * humanHit)
   float floatValue6;
   float floatValue7;
   int32_t intValue8;
+  GuestHumanPlayer *intValue8View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(intValue8));
   char charValue9;
   int32_t * ptrVal10;
   int32_t hitZone;
@@ -69,15 +70,15 @@ void HumanPlayer_HitHandler(HumanPlayer * humanPlayer, HumanHit * humanHit)
     *(float *)(intValue8 + 0x260 + hitZone * 8) = human + *(float *)(intValue8 + 0x260 + hitZone * 8);
     *floatPtr1 = human + *floatPtr1;
   }
-  if ((((*(float *)(intValue8 + 600) <= *floatPtr1) && (*(int32_t *)(intValue8 + 0xde8) == 0)) && (hit[5] != 0)
+  if ((((intValue8View->human.damage.max <= *floatPtr1) && (intValue8View->attacker == 0)) && (hit[5] != 0)
       ) && (charValue9 = TaskType_IsA
                               ((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(*(uint16_t *)(hit[5] + 0x1c)) & 0xFFFFULL)))), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00548638) & 0xFFFFULL))))), charValue9 != '\0')) {
     random = TaskRef_Add((Task *)(uintptr_t)(hit[5]));
-    *(uint32_t *)(intValue8 + 0xde8) = random;
+    intValue8View->attacker = random;
   }
   floatPtr1 = (float *)(hit + 2);
   Human_Bleed(intValue8,floatPtr1,*hit);
-  if (*(char *)(intValue8 + 0xcf5) == '\0') {
+  if (intValue8View->human.dead == '\0') {
     Human_SayTimed((Human *)(uintptr_t)(intValue8), (const char *)(uintptr_t)(string_player_hit_005390c0), (int)(4));
   }
   random = Game_GetRandom();
@@ -90,21 +91,21 @@ void HumanPlayer_HitHandler(HumanPlayer * humanPlayer, HumanHit * humanHit)
   else {
     floatValue13 = (long double)0.25;
   }
-  HumanView_Shake(*(uint32_t *)(intValue8 + 0x4ec),(float)(floatValue13 * (long double)204.8),
+  HumanView_Shake(intValue8View->human.view,(float)(floatValue13 * (long double)204.8),
                   (float)(floatValue13 * (long double)0.01308997),0xf);
   if (((*floatPtr1 == 0.0) && ((float)hit[3] == 0.0)) && ((float)hit[4] == 0.0)) {
     random = Game_GetRandom();
     floatValue13 = (long double)Random_Float((Random *)(uintptr_t)(random));
     floatValue13 = (floatValue13 + (long double)1.0) * (long double)0.4;
 label_00412622:
-    *(float *)(intValue8 + 0xdcc) = (float)floatValue13;
-    *(float *)(intValue8 + 0xdd0) = (float)floatValue13;
-    *(float *)(intValue8 + 0xdd4) = (float)floatValue13;
+    intValue8View->hitFlash[0] = (float)floatValue13;
+    intValue8View->hitFlash[1] = (float)floatValue13;
+    intValue8View->hitFlash[2] = (float)floatValue13;
   }
   else {
     random = Game_GetRandom();
     floatValue13 = (long double)Random_Float((Random *)(uintptr_t)(random));
-    intValue2 = *(int32_t *)(intValue8 + 0x4ec);
+    intValue2 = intValue8View->human.view;
     floatValue13 = (floatValue13 + (long double)1.0) * (long double)0.4;
     floatValue3 = *(float *)(intValue2 + 0x104) * (float)hit[3] +
             *(float *)(intValue2 + 0x110) * (float)hit[4] + *(float *)(intValue2 + 0xf8) * *floatPtr1;
@@ -131,15 +132,15 @@ label_00412622:
       }
       if (floatValue7 <= floatValue6) goto label_00412780;
       if (floatValue3 <= 0.0) {
-        *(float *)(intValue8 + 0xdcc) = (float)(floatValue13 * (long double)0.5);
-        *(float *)(intValue8 + 0xdd0) = (float)(floatValue13 * (long double)0.5);
-        *(float *)(intValue8 + 0xdd4) = (float)floatValue13;
+        intValue8View->hitFlash[0] = (float)(floatValue13 * (long double)0.5);
+        intValue8View->hitFlash[1] = (float)(floatValue13 * (long double)0.5);
+        intValue8View->hitFlash[2] = (float)floatValue13;
       }
       else {
-        *(float *)(intValue8 + 0xdcc) = (float)floatValue13;
-        *(float *)(intValue8 + 0xdd0) = (float)floatValue13;
+        intValue8View->hitFlash[0] = (float)floatValue13;
+        intValue8View->hitFlash[1] = (float)floatValue13;
         floatValue13 = floatValue13 * (long double)0.5;
-        *(float *)(intValue8 + 0xdd4) = (float)floatValue13;
+        intValue8View->hitFlash[2] = (float)floatValue13;
       }
     }
     else {
@@ -162,30 +163,30 @@ label_00412780:
         }
         if (floatValue7 <= floatValue3) {
           if (0.0 < floatValue4) {
-            *(float *)(intValue8 + 0xdcc) = (float)(floatValue13 * (long double)0.5);
-            *(float *)(intValue8 + 0xdd0) = (float)floatValue13;
-            *(float *)(intValue8 + 0xdd4) = (float)floatValue13;
-            *(float *)(intValue8 + 0xdd8) = (float)(floatValue13 * (long double)0.5);
+            intValue8View->hitFlash[0] = (float)(floatValue13 * (long double)0.5);
+            intValue8View->hitFlash[1] = (float)floatValue13;
+            intValue8View->hitFlash[2] = (float)floatValue13;
+            intValue8View->hitFlash[3] = (float)(floatValue13 * (long double)0.5);
             goto label_0041288a;
           }
           goto label_00412622;
         }
       }
       if (0.0 < floatValue5) {
-        *(float *)(intValue8 + 0xdcc) = (float)(floatValue13 * (long double)0.5);
-        *(float *)(intValue8 + 0xdd0) = (float)floatValue13;
-        *(float *)(intValue8 + 0xdd4) = (float)floatValue13;
-        *(float *)(intValue8 + 0xdd8) = (float)(floatValue13 * (long double)0.5);
+        intValue8View->hitFlash[0] = (float)(floatValue13 * (long double)0.5);
+        intValue8View->hitFlash[1] = (float)floatValue13;
+        intValue8View->hitFlash[2] = (float)floatValue13;
+        intValue8View->hitFlash[3] = (float)(floatValue13 * (long double)0.5);
         goto label_0041288a;
       }
-      *(float *)(intValue8 + 0xdcc) = (float)floatValue13;
-      *(float *)(intValue8 + 0xdd0) = (float)(floatValue13 * (long double)0.5);
-      *(float *)(intValue8 + 0xdd4) = (float)(floatValue13 * (long double)0.5);
+      intValue8View->hitFlash[0] = (float)floatValue13;
+      intValue8View->hitFlash[1] = (float)(floatValue13 * (long double)0.5);
+      intValue8View->hitFlash[2] = (float)(floatValue13 * (long double)0.5);
     }
   }
-  *(float *)(intValue8 + 0xdd8) = (float)floatValue13;
+  intValue8View->hitFlash[3] = (float)floatValue13;
 label_0041288a:
-  if ((*(char *)(intValue8 + 0x52c) == '\0') &&
+  if ((intValue8View->human.exactMotion == '\0') &&
      (((*floatPtr1 != 0.0 || ((float)hit[3] != 0.0)) || ((float)hit[4] != 0.0)))) {
     floatValue3 = *floatPtr1;
     stackFloat_8 = (float)hit[3];
@@ -195,9 +196,9 @@ label_0041288a:
       floatValue3 = floatValue3 * floatValue4;
       stackFloat_8 = stackFloat_8 * floatValue4;
     }
-    *(uint32_t *)(intValue8 + 0x678) = *(uint32_t *)(intValue8 + 0x678);
-    *(float *)(intValue8 + 0x670) = floatValue3 * 189.62962 + *(float *)(intValue8 + 0x670);
-    *(float *)(intValue8 + 0x674) = stackFloat_8 * 189.62962 + *(float *)(intValue8 + 0x674);
+    intValue8View->human.pushBits[2] = intValue8View->human.pushBits[2];
+    intValue8View->human.push[0] = floatValue3 * 189.62962 + intValue8View->human.push[0];
+    intValue8View->human.push[1] = stackFloat_8 * 189.62962 + intValue8View->human.push[1];
   }
   return;
 

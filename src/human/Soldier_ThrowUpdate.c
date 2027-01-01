@@ -26,6 +26,7 @@ void Soldier_ThrowUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
   float floatValue2;
   uint32_t uintValue3;
   int32_t intValue4;
+  GuestHumanAI *intValue4View = (GuestHumanAI *)igi_ptr((uintptr_t)(intValue4));
   CodePointer * charPtr5;
   int32_t target;
   uint32_t random;
@@ -70,20 +71,20 @@ void Soldier_ThrowUpdate(SoldierSM * soldierStateMachine, Soldier * soldier)
     if ((humanView->human.animEvent.anim == target) && (*(char *)(human + 0xd18) == '\0')) {
       random = Game_GetRandom();
       floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
-      floatValue1 = *(float *)(intValue4 + 0x3d9c);
-      floatValue2 = *(float *)(intValue4 + 0x3d98);
+      floatValue1 = intValue4View->throwSpeedRange;
+      floatValue2 = intValue4View->throwSpeedMin;
       random = Game_GetRandom();
       floatValue9 = (long double)Random_Float((Random *)(uintptr_t)(random));
       target = humanView->human.motion;
       stackUint_54 = (uint32_t)
                   (int64_t)
-                  ROUND(floatValue9 * (long double)*(float *)(intValue4 + 0x3da4) * (long double)30.0 +
-                        (long double)*(float *)(intValue4 + 0x3da0));
+                  ROUND(floatValue9 * (long double)intValue4View->throwCountRange * (long double)30.0 +
+                        (long double)intValue4View->throwCountMin);
       stackDouble_40 = (double)(*(float *)(target + 0x858) + (float)humanView->human.pos.x);
       stackDouble_38 = (double)(*(float *)(target + 0x85c) + (float)humanView->human.pos.y);
       stackDouble_30 = (double)(*(float *)(target + 0x860) + (float)humanView->human.pos.z);
       AI_AimThrow((Matrix *)(uintptr_t)(stackBytes_28), (float *)(uintptr_t)(stackBytes_4c), (ViewObj *)(uintptr_t)(intValue4), (const double *)(uintptr_t)(&stackDouble_40), (float)((float)(floatValue8 * (long double)floatValue1 + (long double)floatValue2)));
-      random = WeaponType_Find((int)((int)(*(uint32_t *)(uintptr_t)(int64_t)((intValue4 + 0x3e04)))));
+      random = WeaponType_Find((int)((int)(intValue4View->grenadeId)));
       random = Level_GetDynamic(human,&stackDouble_40,stackBytes_28,stackBytes_4c,random);
       Grenade_Throw(random);
       *(uint8_t *)(human + 0xd18) = 1;

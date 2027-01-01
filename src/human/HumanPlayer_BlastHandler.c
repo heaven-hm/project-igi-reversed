@@ -21,10 +21,12 @@ void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast
   double human = (double)igi_guest_addr((const void *)(humanPlayer));
   GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t entry = (int32_t)igi_guest_addr((const void *)(humanBlast));
+  GuestBody *entryView = (GuestBody *)igi_ptr((uintptr_t)(entry));
   float * floatPtr1;
   double * doublePtr2;
   int32_t intValue3;
   int32_t intValue4;
+  GuestHumanPlayer *intValue4View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(intValue4));
   char charValue5;
   int32_t * ptrVal6;
   uint32_t random;
@@ -55,7 +57,7 @@ void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast
   stackDouble_28 = stackDouble_10 - doublePtr2[1];
   stackDouble_20 = stackDouble_8 - doublePtr2[2];
   floatValue8 = (long double)Vec3d_Length((const Vec3d *)(uintptr_t)(&stackDouble_30));
-  if ((floatValue8 < ((long double)*(float *)(entry + 0x10) + (long double)*(float *)(entry + 0xc)) *
+  if ((floatValue8 < ((long double)entryView->invInertia[1] + (long double)entryView->invInertia[0]) *
                (long double)1.5) && (humanView->human.exactMotion == '\0')) {
     floatValue9 = (long double)stackDouble_30;
     stackFloat_38 = (float)stackDouble_28;
@@ -76,9 +78,9 @@ void HumanPlayer_BlastHandler(HumanPlayer * humanPlayer, HumanBlast * humanBlast
          (float)(((long double)1.0 - floatValue8 * (long double)9.765625e-06) +
                 (long double)humanView->earLevel);
   }
-  floatValue8 = floatValue8 - (long double)*(float *)(entry + 0xc) * (long double)3.0;
+  floatValue8 = floatValue8 - (long double)entryView->invInertia[0] * (long double)3.0;
   if ((long double)0.0 <= floatValue8) {
-    floatValue8 = (long double)1.0 - floatValue8 / ((long double)*(float *)(entry + 0xc) * (long double)6.0);
+    floatValue8 = (long double)1.0 - floatValue8 / ((long double)entryView->invInertia[0] * (long double)6.0);
     if ((floatValue8 < (long double)0.0) || (floatValue8 == (long double)0.0)) goto label_00412b90;
   }
   else {
@@ -109,24 +111,24 @@ label_00412b90:
   }
   charValue5 = PlayerXPHit();
   if (charValue5 == '\0') {
-    *(float *)(intValue4 + 0x2c8) = human + *(float *)(intValue4 + 0x2c8);
+    intValue4View->human.damage.part[13].damage = human + intValue4View->human.damage.part[13].damage;
     *floatPtr1 = human + *floatPtr1;
   }
-  if (*(char *)(intValue4 + 0xcf5) == '\0') {
+  if (intValue4View->human.dead == '\0') {
     Human_SayTimed((Human *)(uintptr_t)(intValue4), (const char *)(uintptr_t)(string_player_xplhit_005390ec), (int)(1));
   }
   random = Game_GetRandom();
   floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue4 + 0xdcc) = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
+  intValue4View->hitFlash[0] = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
   random = Game_GetRandom();
   floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue4 + 0xdd0) = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
+  intValue4View->hitFlash[1] = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
   random = Game_GetRandom();
   floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue4 + 0xdd4) = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
+  intValue4View->hitFlash[2] = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
   random = Game_GetRandom();
   floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue4 + 0xdd8) = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
+  intValue4View->hitFlash[3] = (float)((floatValue8 + (long double)1.0) * (long double)0.4);
   return;
 
 }

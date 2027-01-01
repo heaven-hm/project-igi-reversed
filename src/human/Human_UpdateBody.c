@@ -25,6 +25,7 @@ void Human_UpdateBody(Human * human2)
   float floatValue3;
   float floatValue4;
   int32_t intValue5;
+  GuestHumanAI *intValue5View = (GuestHumanAI *)igi_ptr((uintptr_t)(intValue5));
   float * floatPtr6;
   float * floatPtr7;
   long double floatValue8;
@@ -70,33 +71,33 @@ void Human_UpdateBody(Human * human2)
     *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue4 + 0x508)) = floatValue1 + *(float *)(intValue2 + 0x134);
   }
   else {
-    localVar_28[0] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x788)) * *(float *)(intValue5 + 0x70) +
-                  *(float *)(intValue5 + 0x74) * *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x794)) +
-                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a0)) * *(float *)(intValue5 + 0x78);
-    localVar_28[1] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x78c)) * *(float *)(intValue5 + 0x70) +
-                  *(float *)(intValue5 + 0x74) * *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x798)) +
-                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a4)) * *(float *)(intValue5 + 0x78);
-    localVar_28[2] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x790)) * *(float *)(intValue5 + 0x70) +
-                  *(float *)(intValue5 + 0x74) * *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x79c)) +
-                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a8)) * *(float *)(intValue5 + 0x78);
-    localVar_28[3] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x794)) * *(float *)(intValue5 + 0x80) +
-                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a0)) * *(float *)(intValue5 + 0x84) +
-                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x788)) * *(float *)(intValue5 + 0x7c);
-    localVar_18 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x798)) * *(float *)(intValue5 + 0x80) +
-               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a4)) * *(float *)(intValue5 + 0x84) +
-               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x78c)) * *(float *)(intValue5 + 0x7c);
-    localVar_14 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x79c)) * *(float *)(intValue5 + 0x80) +
-               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a8)) * *(float *)(intValue5 + 0x84) +
-               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x790)) * *(float *)(intValue5 + 0x7c);
-    localVar_10 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x788)) * *(float *)(intValue5 + 0x88) +
-               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x794)) * *(float *)(intValue5 + 0x8c) +
-               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a0)) * *(float *)(intValue5 + 0x90);
-    localVar_c = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x78c)) * *(float *)(intValue5 + 0x88) +
-              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x798)) * *(float *)(intValue5 + 0x8c) +
-              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a4)) * *(float *)(intValue5 + 0x90);
-    localVar_8 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x790)) * *(float *)(intValue5 + 0x88) +
-              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x79c)) * *(float *)(intValue5 + 0x8c) +
-              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a8)) * *(float *)(intValue5 + 0x90);
+    localVar_28[0] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x788)) * intValue5View->view.body[8] +
+                  intValue5View->view.body[9] * *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x794)) +
+                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a0)) * intValue5View->view.view[0];
+    localVar_28[1] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x78c)) * intValue5View->view.body[8] +
+                  intValue5View->view.body[9] * *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x798)) +
+                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a4)) * intValue5View->view.view[0];
+    localVar_28[2] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x790)) * intValue5View->view.body[8] +
+                  intValue5View->view.body[9] * *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x79c)) +
+                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a8)) * intValue5View->view.view[0];
+    localVar_28[3] = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x794)) * intValue5View->view.view[2] +
+                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a0)) * intValue5View->view.view[3] +
+                  *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x788)) * intValue5View->view.view[1];
+    localVar_18 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x798)) * intValue5View->view.view[2] +
+               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a4)) * intValue5View->view.view[3] +
+               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x78c)) * intValue5View->view.view[1];
+    localVar_14 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x79c)) * intValue5View->view.view[2] +
+               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a8)) * intValue5View->view.view[3] +
+               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x790)) * intValue5View->view.view[1];
+    localVar_10 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x788)) * intValue5View->view.view[4] +
+               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x794)) * intValue5View->view.view[5] +
+               *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a0)) * intValue5View->view.view[6];
+    localVar_c = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x78c)) * intValue5View->view.view[4] +
+              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x798)) * intValue5View->view.view[5] +
+              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a4)) * intValue5View->view.view[6];
+    localVar_8 = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x790)) * intValue5View->view.view[4] +
+              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x79c)) * intValue5View->view.view[5] +
+              *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x7a8)) * intValue5View->view.view[6];
     localVar_4 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x7ac)) + 1 + *(int32_t *)(intValue5 + 0x94);
     floatPtr6 = localVar_28;
     floatPtr7 = localVar_28;

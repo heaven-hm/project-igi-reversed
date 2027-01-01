@@ -24,6 +24,7 @@ void Human_MoveOnPlatform(Human * human2)
   float floatValue2;
   float floatValue3;
   int32_t intValue4;
+  GuestHumanAI *intValue4View = (GuestHumanAI *)igi_ptr((uintptr_t)(intValue4));
   float floatValue5;
   float floatValue6;
   uint32_t world;
@@ -38,16 +39,16 @@ void Human_MoveOnPlatform(Human * human2)
   double localVar_8;
 
   intValue4 = humanView->attach;
-  floatValue1 = *(float *)(intValue4 + 0x80);
-  floatValue2 = *(float *)(intValue4 + 0x74);
-  floatValue3 = *(float *)(intValue4 + 0x8c);
-  floatValue6 = humanView->delta[2] * *(float *)(intValue4 + 0x90) +
-          *(float *)(intValue4 + 0x78) * humanView->delta[0] +
-          humanView->delta[1] * *(float *)(intValue4 + 0x84);
+  floatValue1 = intValue4View->view.view[2];
+  floatValue2 = intValue4View->view.body[9];
+  floatValue3 = intValue4View->view.view[5];
+  floatValue6 = humanView->delta[2] * intValue4View->view.view[6] +
+          intValue4View->view.view[0] * humanView->delta[0] +
+          humanView->delta[1] * intValue4View->view.view[3];
   localVar_28 = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_28), 4)) << 32) | ((uint64_t)(floatValue6) & 0xFFFFFFFFULL)));
-  floatValue5 = humanView->delta[2] * *(float *)(intValue4 + 0x88) +
-          humanView->delta[1] * *(float *)(intValue4 + 0x7c) +
-          *(float *)(intValue4 + 0x70) * humanView->delta[0] +
+  floatValue5 = humanView->delta[2] * intValue4View->view.view[4] +
+          humanView->delta[1] * intValue4View->view.view[1] +
+          intValue4View->view.body[8] * humanView->delta[0] +
           (float)humanView->attachPos.x;
   humanView->attachPos.x = (double)floatValue5;
   floatValue1 = floatValue3 * humanView->delta[2] +
@@ -56,12 +57,12 @@ void Human_MoveOnPlatform(Human * human2)
   humanView->attachPos.y = (double)floatValue1;
   floatValue6 = floatValue6 + (float)humanView->attachPos.z;
   humanView->attachPos.z = (double)floatValue6;
-  localVar_18 = (double)(*(float *)(intValue4 + 0x78) * floatValue6 +
-                     *(float *)(intValue4 + 0x70) * floatValue5 + *(float *)(intValue4 + 0x74) * floatValue1);
-  localVar_10 = (double)(*(float *)(intValue4 + 0x80) * floatValue1 +
-                     *(float *)(intValue4 + 0x7c) * floatValue5 + *(float *)(intValue4 + 0x84) * floatValue6);
-  localVar_8 = (double)(*(float *)(intValue4 + 0x8c) * floatValue1 +
-                    *(float *)(intValue4 + 0x88) * floatValue5 + *(float *)(intValue4 + 0x90) * floatValue6);
+  localVar_18 = (double)(intValue4View->view.view[0] * floatValue6 +
+                     intValue4View->view.body[8] * floatValue5 + intValue4View->view.body[9] * floatValue1);
+  localVar_10 = (double)(intValue4View->view.view[2] * floatValue1 +
+                     intValue4View->view.view[1] * floatValue5 + intValue4View->view.view[3] * floatValue6);
+  localVar_8 = (double)(intValue4View->view.view[5] * floatValue1 +
+                    intValue4View->view.view[4] * floatValue5 + intValue4View->view.view[6] * floatValue6);
   doublePtr9 = &localVar_18;
   doublePtr10 = &localVar_30;
   for (intValue8 = 6; intValue8 != 0; intValue8 = intValue8 + -1) {
@@ -69,9 +70,9 @@ void Human_MoveOnPlatform(Human * human2)
     doublePtr9 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr9 + 4));
     doublePtr10 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr10 + 4));
   }
-  localVar_30 = localVar_18 + *(double *)(intValue4 + 0x20);
-  localVar_28 = localVar_28 + *(double *)(intValue4 + 0x28);
-  localVar_20 = localVar_20 + *(double *)(intValue4 + 0x30);
+  localVar_30 = localVar_18 + intValue4View->view.pos.x;
+  localVar_28 = localVar_28 + intValue4View->view.pos.y;
+  localVar_20 = localVar_20 + intValue4View->view.pos.z;
   world = Game_GetWorld(human,&localVar_30,humanView->radiusBits);
   DynCube_Move(world);
   return;

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_PicklockEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
@@ -26,6 +27,7 @@ void HumanPlayer_PicklockEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   float floatValue5;
   double doubleValue6;
   float floatValue7;
+  GuestHumanPlayer *floatValue7View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(floatValue7));
   uint32_t climbObject;
   long double pickTime;
   uint8_t stackBytes_60 [4];
@@ -48,26 +50,26 @@ void HumanPlayer_PicklockEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   Human_PlayAnim((Human *)(uintptr_t)(floatValue7), (int)(0x59), (int)(1), (float)(0));
   floatPtr1 = (float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x520));
   BoneObj_GetRootMotion((float *)(uintptr_t)((int32_t)floatValue7 + 0x514), (float *)(uintptr_t)(floatPtr1), (BoneObj *)(uintptr_t)((int32_t)floatValue7 + 0x68));
-  floatValue4 = *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x78)) * *floatPtr1 +
-          *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x7c)) * *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x524)) +
-          *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x80)) * *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x528));
-  floatValue5 = *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x84)) * *floatPtr1 +
-          *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x88)) * *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x524)) +
-          *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x8c)) * *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x528));
+  floatValue4 = floatValue7View->human.matrix.m[0] * *floatPtr1 +
+          floatValue7View->human.matrix.m[1] * floatValue7View->human.delta[1] +
+          floatValue7View->human.matrix.m[2] * floatValue7View->human.delta[2];
+  floatValue5 = floatValue7View->human.matrix.m[3] * *floatPtr1 +
+          floatValue7View->human.matrix.m[4] * floatValue7View->human.delta[1] +
+          floatValue7View->human.matrix.m[5] * floatValue7View->human.delta[2];
   stackUint_58 = (double)((uint64_t)(((uint64_t)(floatValue5) << 32) | ((uint64_t)(floatValue4) & 0xFFFFFFFFULL)));
-  floatValue2 = *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x524));
+  floatValue2 = floatValue7View->human.delta[1];
   floatValue3 = *floatPtr1;
   *floatPtr1 = floatValue4;
-  *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x524)) = floatValue5;
-  floatValue2 = *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x90)) * floatValue3 +
-          *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x94)) * floatValue2 +
-          *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x98)) * *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x528));
+  floatValue7View->human.delta[1] = floatValue5;
+  floatValue2 = floatValue7View->human.matrix.m[6] * floatValue3 +
+          floatValue7View->human.matrix.m[7] * floatValue2 +
+          floatValue7View->human.matrix.m[8] * floatValue7View->human.delta[2];
   stackDouble_50 = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(stackDouble_50), 4)) << 32) | ((uint64_t)(floatValue2) & 0xFFFFFFFFULL)));
-  *(float *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x528)) = floatValue2;
+  floatValue7View->human.delta[2] = floatValue2;
   Obj_GetUsePoint((RigidDynCubeObj *)(uintptr_t)(climbObject), (Vec3d *)(uintptr_t)(&stackDouble_40), (Matrix *)(uintptr_t)(&stackFloat_28));
-  if (0.0 <= (double)stackFloat_24 * (*(double *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x20)) - stackDouble_40) +
-             (double)stackFloat_18 * (*(double *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x28)) - stackDouble_38) +
-             (double)stackFloat_c * (*(double *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x30)) - stackDouble_30)) {
+  if (0.0 <= (double)stackFloat_24 * (floatValue7View->human.pos.x - stackDouble_40) +
+             (double)stackFloat_18 * (floatValue7View->human.pos.y - stackDouble_38) +
+             (double)stackFloat_c * (floatValue7View->human.pos.z - stackDouble_30)) {
     doubleValue6 = -409.6;
   }
   else {
@@ -85,18 +87,18 @@ void HumanPlayer_PicklockEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   human = human + 3.1415927;
   Human_SetYaw((Human *)(uintptr_t)(floatValue7), (float)(human));
   pickTime = (long double)Door_GetPickTime(climbObject);
-  *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0xd64)) = 0;
+  floatValue7View->actionFrame = 0;
   stackUint_58 = (double)(int64_t)ROUND(pickTime * (long double)30.0);
-  *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0xd60)) = (uint32_t)stackUint_58;
+  floatValue7View->actionFrames = (uint32_t)stackUint_58;
   HumanViewCam((Human *)(uintptr_t)(floatValue7), (int)(3));
   HumanPlayer_SetFlagD68((HumanPlayer *)(uintptr_t)(floatValue7));
   Human_SetExactMotion((Human *)(uintptr_t)(floatValue7));
-  HumanView_ClearAngles((HumanView *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x4ec))));
-  HumanView_LockPitch((HumanView *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0x4ec))));
+  HumanView_ClearAngles((HumanView *)(uintptr_t)(floatValue7View->human.view));
+  HumanView_LockPitch((HumanView *)(uintptr_t)(floatValue7View->human.view));
   Human_FreezeView((Human *)(uintptr_t)(floatValue7));
   HumanPlayer_SetFlagD44((HumanPlayer *)(uintptr_t)(floatValue7));
   climbObject = Sound_Play(floatValue7,string_picklock_loop_00538d74);
-  *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue7 + 0xd70)) = climbObject;
+  floatValue7View->actionSound = climbObject;
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_PicklockUpdate;
   return;
 

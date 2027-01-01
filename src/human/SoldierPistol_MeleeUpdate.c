@@ -24,6 +24,7 @@ void SoldierPistol_MeleeUpdate(SoldierSM * soldierStateMachine, Soldier * soldie
   GuestSoldier *humanView = (GuestSoldier *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   int32_t intValue2;
+  GuestHumanAI *intValue2View = (GuestHumanAI *)igi_ptr((uintptr_t)(intValue2));
   CodePointer * charPtr3;
   int32_t * ptrVal4;
   int32_t intValue5;
@@ -65,9 +66,9 @@ void SoldierPistol_MeleeUpdate(SoldierSM * soldierStateMachine, Soldier * soldie
       *(uint8_t *)(human + 0xd19) = 1;
       random = Game_GetRandom();
       floatValue8 = (long double)Random_Float((Random *)(uintptr_t)(random));
-      if ((floatValue8 <= (long double)*(float *)(intValue2 + 0x3da8)) &&
-         (((*(int32_t *)(intValue2 + 0x3aa8) != 0 &&
-           (ptrVal4 = *(int32_t **)(*(int32_t *)(intValue2 + 0x3aa8) + 0xc), ptrVal4 != (int32_t *)0x0)) &&
+      if ((floatValue8 <= (long double)intValue2View->meleeChance) &&
+         (((intValue2View->target != 0 &&
+           (ptrVal4 = *(int32_t **)(intValue2View->target + 0xc), ptrVal4 != (int32_t *)0x0)) &&
           (*ptrVal4 != 0)))) {
         stackUint_8 = *(uint32_t *)(intValue2 + 0x3dac);
         stackInt_4 = human;

@@ -21,6 +21,7 @@ void Human_SetPlatform(Human * human2, Task * task2)
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
   GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t task = (int32_t)igi_guest_addr((const void *)(task2));
+  GuestHumanAI *taskView = (GuestHumanAI *)igi_ptr((uintptr_t)(task));
   float floatValue1;
   float floatValue2;
   float floatValue3;
@@ -51,18 +52,18 @@ void Human_SetPlatform(Human * human2, Task * task2)
   int32_t localVar_4;
 
   humanView->attach = task;
-  doubleValue8 = humanView->pos.x - *(double *)(task + 0x20);
-  doubleValue10 = humanView->pos.y - *(double *)(task + 0x28);
-  doubleValue11 = humanView->pos.z - *(double *)(task + 0x30);
-  localVar_50 = (double)*(float *)(task + 0x70) * doubleValue8 +
-             (double)*(float *)(task + 0x88) * doubleValue11 +
-             (double)*(float *)(task + 0x7c) * doubleValue10;
-  doubleValue9 = (double)*(float *)(task + 0x74) * doubleValue8 +
-          (double)*(float *)(task + 0x8c) * doubleValue11 + (double)*(float *)(task + 0x80) * doubleValue10;
+  doubleValue8 = humanView->pos.x - taskView->view.pos.x;
+  doubleValue10 = humanView->pos.y - taskView->view.pos.y;
+  doubleValue11 = humanView->pos.z - taskView->view.pos.z;
+  localVar_50 = (double)taskView->view.body[8] * doubleValue8 +
+             (double)taskView->view.view[4] * doubleValue11 +
+             (double)taskView->view.view[1] * doubleValue10;
+  doubleValue9 = (double)taskView->view.body[9] * doubleValue8 +
+          (double)taskView->view.view[5] * doubleValue11 + (double)taskView->view.view[2] * doubleValue10;
   localVar_48 = doubleValue9;
-  localVar_40 = (double)*(float *)(task + 0x78) * doubleValue8 +
-             (double)*(float *)(task + 0x90) * doubleValue11 +
-             (double)*(float *)(task + 0x84) * doubleValue10;
+  localVar_40 = (double)taskView->view.view[0] * doubleValue8 +
+             (double)taskView->view.view[6] * doubleValue11 +
+             (double)taskView->view.view[3] * doubleValue10;
   uintPtr13 = &localVar_50;
   uintPtr15 = (uint32_t *)(human + 0x770);
   for (intValue12 = 6; intValue12 != 0; intValue12 = intValue12 + -1) {
@@ -70,20 +71,20 @@ void Human_SetPlatform(Human * human2, Task * task2)
     uintPtr13 = (uint64_t *)((int32_t)uintPtr13 + 4);
     uintPtr15 = uintPtr15 + 1;
   }
-  floatValue1 = *(float *)(task + 0x70);
-  floatValue2 = *(float *)(task + 0x74);
-  floatValue3 = *(float *)(task + 0x78);
-  floatValue4 = *(float *)(task + 0x7c);
+  floatValue1 = taskView->view.body[8];
+  floatValue2 = taskView->view.body[9];
+  floatValue3 = taskView->view.view[0];
+  floatValue4 = taskView->view.view[1];
   localVar_50 = (double)((uint64_t)(((uint64_t)(floatValue4) << 32) | ((uint64_t)(igi_subpiece64((const void *)&(localVar_50), 0)) & 0xFFFFFFFFULL)));
-  floatValue5 = *(float *)(task + 0x88);
+  floatValue5 = taskView->view.view[4];
   localVar_48 = (double)((uint64_t)(((uint64_t)((int32_t)((uint64_t)doubleValue9 >> 0x20)) << 32) | ((uint64_t)(floatValue5) & 0xFFFFFFFFULL)));
-  floatValue6 = *(float *)(task + 0x80);
-  floatValue7 = *(float *)(task + 0x8c);
+  floatValue6 = taskView->view.view[2];
+  floatValue7 = taskView->view.view[5];
   localVar_40 = (double)((uint64_t)(((uint64_t)(floatValue7) << 32) | ((uint64_t)(floatValue6) & 0xFFFFFFFFULL)));
-  localVar_34 = *(float *)(task + 0x84);
+  localVar_34 = taskView->view.view[3];
   localVar_28[0] = floatValue1 * humanView->matrix.m[0] +
                 floatValue3 * humanView->matrix.m[2] + floatValue2 * humanView->matrix.m[1];
-  localVar_30 = *(float *)(task + 0x90);
+  localVar_30 = taskView->view.view[6];
   localVar_28[1] = floatValue4 * humanView->matrix.m[0] +
                 localVar_34 * humanView->matrix.m[2] + floatValue6 * humanView->matrix.m[1];
   localVar_4 = *(int32_t *)(human + 0x9c) + 1 + *(int32_t *)(task + 0x94);

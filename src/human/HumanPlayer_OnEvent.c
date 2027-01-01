@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 uint32_t HumanPlayer_OnEvent(double param1, float * param2)
 {
   float * floatPtr1;
   int32_t intValue2;
+  GuestHumanPlayer *intValue2View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(intValue2));
   char charValue3;
   int32_t * ptrVal4;
   double * doublePtr5;
@@ -83,16 +85,16 @@ uint32_t HumanPlayer_OnEvent(double param1, float * param2)
     *(float *)(intValue2 + 0x260 + position * 8) = param1 + *(float *)(intValue2 + 0x260 + position * 8);
     *floatPtr1 = param1 + *floatPtr1;
   }
-  if (*(char *)(intValue2 + 0xcf5) == '\0') {
+  if (intValue2View->human.dead == '\0') {
     Human_SayTimed((Human *)(uintptr_t)(intValue2), (const char *)(uintptr_t)(string_player_hit_005390c0), (int)(4));
     random = Game_GetRandom();
     uintValue10 = Random_Next((Random *)(uintptr_t)(random));
     if ((uintValue10 & 1) == 0) {
-      random = *(uint32_t *)(intValue2 + 0x4ec);
+      random = intValue2View->human.view;
       charPtr12 = string_punched_02_005390fc;
     }
     else {
-      random = *(uint32_t *)(intValue2 + 0x4ec);
+      random = intValue2View->human.view;
       charPtr12 = string_punched_01_00539108;
     }
     Sound_Play(random,charPtr12);
@@ -107,19 +109,19 @@ uint32_t HumanPlayer_OnEvent(double param1, float * param2)
   else {
     floatValue11 = (long double)0.25;
   }
-  HumanView_Shake(*(uint32_t *)(intValue2 + 0x4ec),(float)(floatValue11 * (long double)204.8),
+  HumanView_Shake(intValue2View->human.view,(float)(floatValue11 * (long double)204.8),
                   (float)(floatValue11 * (long double)0.01308997),0xf);
   random = Game_GetRandom();
   floatValue11 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue2 + 0xdcc) = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
+  intValue2View->hitFlash[0] = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
   random = Game_GetRandom();
   floatValue11 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue2 + 0xdd0) = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
+  intValue2View->hitFlash[1] = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
   random = Game_GetRandom();
   floatValue11 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue2 + 0xdd4) = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
+  intValue2View->hitFlash[2] = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
   random = Game_GetRandom();
   floatValue11 = (long double)Random_Float((Random *)(uintptr_t)(random));
-  *(float *)(intValue2 + 0xdd8) = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
+  intValue2View->hitFlash[3] = (float)((floatValue11 + (long double)1.0) * (long double)0.4);
   return 0;
 }
