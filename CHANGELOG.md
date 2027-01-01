@@ -57,6 +57,14 @@ claims are not made here — see the release notes and the ledgers named below.
   PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
   and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
   viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
+- **Game Runtime script shadow directory** (`--shadow DIR`, ini `shadow = DIR`, or
+  `IGI_SCRIPT_SHADOW`): the shadow folder mirrors the game folder, and when the runtime reads a
+  game file — a script image, a model container, any game resource — the copy at the same
+  relative path in the shadow directory wins over the install's own copy, so an edited file is
+  the one the runtime loads. Writes and deletes go under the shadow directory too, so a
+  shadowed run never modifies the game folder. File lookups (`CreateFileA`, `FindFirstFileA`)
+  are case-insensitive per path segment and never leave the shadow directory. Each shadowed
+  read is logged as `shadow: <game path> -> <shadow path>`.
 - **Game Runtime viewer bring-up (`--viewer`)**: a viewer run boots the game but replaces
   `Game_Start` (0x00401000) so the flow screen never starts — `Flow_New`/`Flow_SetRequest`
   are not reached, so there is no intro, menu or level. The bring-up runs the engine's own
