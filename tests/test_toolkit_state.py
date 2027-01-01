@@ -821,6 +821,9 @@ static void set_enemy_state(void)
     memcpy(g_mem + FAKE_ENEMY + 0x33cu, &dead_state, 1u);
     memcpy(g_mem + FAKE_ENEMY + 0x33du, &crouching, 1u);
     memcpy(g_mem + FAKE_ENEMY + 0x50cu, &facing, 4u);
+    uint32_t stand_animation = 5u, anim_animation = 6u;
+    memcpy(g_mem + FAKE_ENEMY + 0xcfcu, &stand_animation, 4u);
+    memcpy(g_mem + FAKE_ENEMY + 0xd0cu, &anim_animation, 4u);
     set_enemy_ammo(1, 2, 30, 90);
     set_enemy_weapon(0, 6, 24, 9);
 }

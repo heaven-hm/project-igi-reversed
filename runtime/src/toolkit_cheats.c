@@ -489,13 +489,15 @@ void toolkit_alarm_tick(void)
             if (!toolkit_alarm_light_forced_off[index])
                 toolkit_alarm_force_light_off(context, light, index);
         } else if (toolkit_alarm_light_forced_off[index]) {
-            uint32_t activate_address = src_symbol_address("AlarmLight_Activate");
-            if (activate_address) {
-                uint32_t activate_arguments[1] = { light };
-                guest_call(context, activate_address, 1, activate_arguments);
-            }
+            /* Reactivating through AlarmLight_Activate re-registers its script
+             * symbols; the level's alarm lights all resolve to the same
+             * "AlarmLight_-1.isOn" name, and the second register faults with
+             * "already registered in hash table".  No level script reads an
+             * AlarmLight symbol, so leave the symbols removed and only clear
+             * the forced-off mark: the light's own Run re-triggers the alarm
+             * the normal way. */
             toolkit_alarm_light_forced_off[index] = 0;
-            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: alarm light %08X reactivated",
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: alarm light %08X released",
                            (unsigned)light);
         }
     }
