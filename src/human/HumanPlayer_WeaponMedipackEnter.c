@@ -14,20 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponMedipackEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t intValue1;
   uint32_t get;
   int32_t type;
 
-  intValue1 = *(int32_t *)(human + 0x4ec);
+  intValue1 = humanView->human.view;
   get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
   type = Weapon_GetType((void *)(uintptr_t)(get));
   Anim_Play(intValue1 + 0x68,0,*(uint32_t *)(type + 0x684),0,0);
-  *(uint32_t *)(human + 0xd6c) = 0;
+  humanView->medipackDelay = 0;
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponMedipackStartRun;
   return;
 

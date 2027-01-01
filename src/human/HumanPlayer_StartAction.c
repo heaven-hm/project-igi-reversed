@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_StartAction(HumanPlayer * humanPlayer, int intValue)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t action = (uint32_t)(intValue);
   int32_t intValue1;
   CodePointer * charPtr2;
@@ -28,7 +30,7 @@ void HumanPlayer_StartAction(HumanPlayer * humanPlayer, int intValue)
   attached = Human_GetAttached(human);
   Human_SetClimbObject(human,attached);
   Human_BeginUse((Human *)(uintptr_t)(human));
-  *(uint32_t *)(human + 0x7bc) = 0;
+  humanView->human.unk7BC = 0;
   switch(action) {
   case 1:
     attached = Human_GetClimbObject((Human *)(uintptr_t)(human));
@@ -93,16 +95,16 @@ label_0040cd8c:
     attached = Human_GetClimbObject((Human *)(uintptr_t)(human));
     locked = Wire_IsSloped((Wire *)(uintptr_t)(attached));
     if (locked == '\0') {
-      *(uint8_t *)(human + 0xd93) = 1;
+      humanView->wireEnter = 1;
       return;
     }
-    *(uint8_t *)(human + 0xda0) = 1;
+    humanView->ziplineEnter = 1;
     return;
   case 10:
-    *(uint8_t *)(human + 0xd78) = 1;
+    humanView->ladderEnter = 1;
     return;
   case 0xb:
-    *(uint8_t *)(human + 0xd90) = 1;
+    humanView->unkD90 = 1;
     break;
   case 0xc:
     *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);

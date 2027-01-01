@@ -14,61 +14,64 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_JumpUpdate(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *param1View = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(param1));
   int32_t param2 = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *param2View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(param2));
   uint32_t uintValue1;
   CodePointer * charPtr2;
   uint32_t dynamic;
   int32_t intValue4;
 
   HumanPlayer_UpdateFall((HumanPlayer *)(uintptr_t)(param2));
-  uintValue1 = *(uint32_t *)(param1 + 8);
+  uintValue1 = param1View->input;
   if ((uintValue1 & 4) != 0) {
-    if (*(int32_t *)(param2 + 0x6ec) != 0) {
-      dynamic = Level_GetDynamic(*(int32_t *)(param2 + 0x6ec) + 0x114);
+    if (param2View->human.ground.material != 0) {
+      dynamic = Level_GetDynamic(param2View->human.ground.material + 0x114);
       intValue4 = Sound_Play(dynamic);
       if (intValue4 != 0) {
         Sound_SetPos((Task *)(uintptr_t)(intValue4), (Vec3d *)(uintptr_t)(param2 + 0x6a8));
       }
     }
-    *(uint32_t *)(param2 + 0x664) = 0;
-    *(uint32_t *)(param2 + 0x668) = 0;
-    *(uint32_t *)(param2 + 0x66c) = 0;
-    *(uint32_t *)(param2 + 0x670) = 0;
-    *(uint32_t *)(param2 + 0x674) = 0;
-    *(uint32_t *)(param2 + 0x678) = 0;
-    if ((*(uint32_t *)(param1 + 8) & 0x40000) == 0) {
+    param2View->human.vel[0] = 0;
+    param2View->human.vel[1] = 0;
+    param2View->human.vel[2] = 0;
+    param2View->human.push[0] = 0;
+    param2View->human.push[1] = 0;
+    param2View->human.push[2] = 0;
+    if ((param1View->input & 0x40000) == 0) {
       if ((uintValue1 & 0x80) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 1;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 4);
+        param1View->prev = param1View->state;
+        param1View->state = 1;
+        charPtr2 = *(CodePointer **)(param1View->states + 4);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
       }
       if ((uintValue1 & 0x100) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 4;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x10);
+        param1View->prev = param1View->state;
+        param1View->state = 4;
+        charPtr2 = *(CodePointer **)(param1View->states + 0x10);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
       }
       if ((uintValue1 & 0x40) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 7;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x1c);
+        param1View->prev = param1View->state;
+        param1View->state = 7;
+        charPtr2 = *(CodePointer **)(param1View->states + 0x1c);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
       }
       if ((uintValue1 & 0x20) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 8;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x20);
+        param1View->prev = param1View->state;
+        param1View->state = 8;
+        charPtr2 = *(CodePointer **)(param1View->states + 0x20);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
@@ -76,40 +79,40 @@ void HumanPlayer_JumpUpdate(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer
     }
     else {
       if ((uintValue1 & 0x80) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 9;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x24);
+        param1View->prev = param1View->state;
+        param1View->state = 9;
+        charPtr2 = *(CodePointer **)(param1View->states + 0x24);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
       }
       if ((uintValue1 & 0x100) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 0xc;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x30);
+        param1View->prev = param1View->state;
+        param1View->state = 0xc;
+        charPtr2 = *(CodePointer **)(param1View->states + 0x30);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
       }
       if ((uintValue1 & 0x40) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 0xf;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x3c);
+        param1View->prev = param1View->state;
+        param1View->state = 0xf;
+        charPtr2 = *(CodePointer **)(param1View->states + 0x3c);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
       }
       if ((uintValue1 & 0x20) != 0) {
-        *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-        *(uint32_t *)(param1 + 0x10) = 0x10;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(param1 + 4) + 0x40);
+        param1View->prev = param1View->state;
+        param1View->state = 0x10;
+        charPtr2 = *(CodePointer **)(param1View->states + 0x40);
         *(CodePointer **)(param1 + 0x14) = charPtr2;
         (*charPtr2)(param1,param2);
         return;
       }
     }
-    *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-    *(uint32_t *)(param1 + 0x10) = 0;
+    param1View->prev = param1View->state;
+    param1View->state = 0;
     charPtr2 = (CodePointer *)**(uint32_t **)(param1 + 4);
     *(CodePointer **)(param1 + 0x14) = charPtr2;
     (*charPtr2)(param1,param2);

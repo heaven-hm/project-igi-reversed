@@ -14,12 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponComputerEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   rt_native_method_enter(0x0040FDA0u, "HumanPlayer_WeaponComputerEnter", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayerStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayer)));
   uint32_t stateMachine = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t inner = human + 0x2ECu;
 
   *(uint32_t *)igi_ptr((uintptr_t)(inner + 0xCu)) =
@@ -30,8 +33,8 @@ void HumanPlayer_WeaponComputerEnter(HumanPlayerSM * humanPlayerStateMachine, Hu
   *(uint32_t *)igi_ptr((uintptr_t)(inner + 0x14u)) = (uint32_t)handler;
   uint32_t arguments[2] = { inner, human };
   (void)igi_call_guest(handler, 2u, arguments);
-  *(uint8_t *)igi_ptr((uintptr_t)(human + 0x4D0u)) = 0u;
-  *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x14u)) =
+  humanView->human.weaponReady = 0u;
+  stateMachineView->run =
       igi_guest_function("HumanPlayer_WeaponComputerRun");
   return;
 }

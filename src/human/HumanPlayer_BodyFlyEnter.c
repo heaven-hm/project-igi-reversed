@@ -14,19 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_BodyFlyEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
-  *(uint8_t *)(human + 0x33d) = 0;
-  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(*(uint32_t *)(stateMachine + 0x10)), (float)(0x3e4ccccd));
-  *(uint32_t *)(human + 0x664) = 0;
-  *(uint32_t *)(human + 0x668) = 0;
-  *(uint32_t *)(human + 0x66c) = 0;
-  *(uint32_t *)(human + 0x670) = 0;
-  *(uint32_t *)(human + 0x674) = 0;
-  *(uint32_t *)(human + 0x678) = 0;
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
+  humanView->human.crouch = 0;
+  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(stateMachineView->state), (float)(0x3e4ccccd));
+  humanView->human.vel[0] = 0;
+  humanView->human.vel[1] = 0;
+  humanView->human.vel[2] = 0;
+  humanView->human.push[0] = 0;
+  humanView->human.push[1] = 0;
+  humanView->human.push[2] = 0;
   Human_LeaveGround((Human *)(uintptr_t)(human));
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_BodyFlyRun;
   return;

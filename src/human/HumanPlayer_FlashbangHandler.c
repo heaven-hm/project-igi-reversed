@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_FlashbangHandler(HumanPlayer * humanPlayer, HumanFlash * humanFlash)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t * entry = (uint32_t *)igi_ptr((uintptr_t)(humanFlash));
   double * doublePtr1;
   long double floatValue2;
@@ -28,7 +30,7 @@ void HumanPlayer_FlashbangHandler(HumanPlayer * humanPlayer, HumanFlash * humanF
   double stackDouble_10;
   double stackDouble_8;
 
-  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_30), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_30), (HumanView *)(uintptr_t)(humanView->human.view));
   doublePtr1 = (double *)*entry;
   stackDouble_18 = *doublePtr1 - stackDouble_30;
   stackDouble_10 = doublePtr1[1] - stackDouble_28;

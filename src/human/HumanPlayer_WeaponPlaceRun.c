@@ -14,25 +14,28 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponPlaceRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   CodePointer * charPtr1;
   uint32_t get;
   uint8_t stackBytes_8 [4];
   int32_t stackInt_4;
 
-  if (*(char *)(human + 0x4d3) == '\0') {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 1;
-    charPtr1 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 4);
+  if (humanView->human.fired == '\0') {
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 1;
+    charPtr1 = *(CodePointer **)(stateMachineView->states + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr1;
     (*charPtr1)(stateMachine,human);
     return;
   }
-  HumanView_SetWeaponAngles((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)), (float)(0xbf1c61aa), (float)(0xbeb2b8c3));
+  HumanView_SetWeaponAngles((HumanView *)(uintptr_t)(humanView->human.view), (float)(0xbf1c61aa), (float)(0xbeb2b8c3));
   get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
   Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(stackBytes_8));
   if ((stackInt_4 == 0) && (globalData_0056e214 == '\0')) {
@@ -41,7 +44,7 @@ void HumanPlayer_WeaponPlaceRun(HumanPlayerSM * humanPlayerStateMachine, HumanPl
     return;
   }
   Weapon_UseAmmo(get,globalData_0056e214);
-  HumanView_SetWeaponTarget((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)), (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
+  HumanView_SetWeaponTarget((HumanView *)(uintptr_t)(humanView->human.view), (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponRecoverRun;
   return;
 

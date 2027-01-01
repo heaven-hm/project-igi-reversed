@@ -14,21 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_State41Enter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   long double climbTime;
   uint32_t stackUint_8;
 
-  *(uint8_t *)(human + 0x33d) = 0;
-  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(*(uint32_t *)(stateMachine + 0x10)), (float)(0));
+  humanView->human.crouch = 0;
+  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(stateMachineView->state), (float)(0));
   HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(0));
   climbTime = (long double)Fence_GetClimbTime();
-  *(uint32_t *)(human + 0xd64) = 0;
+  humanView->actionFrame = 0;
   stackUint_8 = (uint32_t)(int64_t)ROUND(climbTime * (long double)30.0);
-  *(uint32_t *)(human + 0xd60) = stackUint_8;
+  humanView->actionFrames = stackUint_8;
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_State41Update;
   return;
 

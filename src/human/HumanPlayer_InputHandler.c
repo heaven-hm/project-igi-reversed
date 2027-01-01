@@ -14,16 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_InputHandler(HumanPlayer * humanPlayer, float ** msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t message = (int32_t)igi_guest_addr((const void *)(msg));
   int32_t intValue1;
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
 
-  if (*(char *)(human + 0x250) == '\0') {
+  if (humanView->human.inputLocked == '\0') {
     uintPtr2 = (uint32_t *)(human + 0x1b0);
     uintPtr3 = (uint32_t *)(human + 0x110);
     for (intValue1 = 0x28; intValue1 != 0; intValue1 = intValue1 + -1) {

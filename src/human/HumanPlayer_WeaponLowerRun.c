@@ -14,23 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponLowerRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   char charValue1;
   int32_t weapon;
 
-  charValue1 = HumanView_WeaponAtTarget((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  charValue1 = HumanView_WeaponAtTarget((HumanView *)(uintptr_t)(humanView->human.view));
   if (charValue1 != '\0') {
-    weapon = Task_FindWeapon((void *)(uintptr_t)(human), (int)(*(uint32_t *)(human + 0xd4c)));
+    weapon = Task_FindWeapon((void *)(uintptr_t)(human), (int)(humanView->nextWeapon));
     if (weapon != 0) {
       WeaponSlots_Set((Task **)(uintptr_t)(human + 0x4c4), (int)(0), (Task *)(uintptr_t)(weapon));
     }
-    *(uint32_t *)(human + 0xd4c) = 0xffffffff;
+    humanView->nextWeapon = 0xffffffff;
     HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(10));
-    HumanView_SetWeaponTarget((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)), (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
+    HumanView_SetWeaponTarget((HumanView *)(uintptr_t)(humanView->human.view), (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
     *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponRaiseRun;
   }
   return;

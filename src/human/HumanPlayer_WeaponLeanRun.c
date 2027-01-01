@@ -14,16 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponLeanRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t intValue1;
   CodePointer * charPtr2;
 
-  intValue1 = *(int32_t *)(human + 0x4ec);
-  if ((*(float *)(uintptr_t)(int64_t)((human + 0x1e0)) == 0.0) || ((*(uint32_t *)(stateMachine + 8) & 0x20000) != 0)) {
+  intValue1 = humanView->human.view;
+  if ((humanView->human.input[12] == 0.0) || ((stateMachineView->input & 0x20000) != 0)) {
     Human_EndUse((Human *)(uintptr_t)(human));
     *(uint32_t *)(intValue1 + 0x19c) = 0;
     *(uint32_t *)(intValue1 + 0x1a0) = 0;
@@ -33,10 +36,10 @@ void HumanPlayer_WeaponLeanRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
     charPtr2 = (CodePointer *)**(uint32_t **)(human + 0x2f0);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(human + 0x2ec,human);
-    HumanView_SetWeaponTarget((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)), (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 1;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 4);
+    HumanView_SetWeaponTarget((HumanView *)(uintptr_t)(humanView->human.view), (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 1;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
   }

@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_Use36Enter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   float * floatPtr1;
   float floatValue2;
   double doubleValue3;
@@ -62,29 +64,29 @@ void HumanPlayer_Use36Enter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer
   uint8_t stackBytes_28 [40];
 
   climbObject = Human_GetClimbObject((Human *)(uintptr_t)(human));
-  *(uint8_t *)(human + 0x33d) = 0;
+  humanView->human.crouch = 0;
   HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(0));
   anim = GenericTBA_GetAnim(climbObject,1,0);
   Human_PlayAnim((Human *)(uintptr_t)((Human *)(human)), (int)((int)((int32_t)anim)), (int)((int)0), (float)((float)0));
   floatPtr1 = (float *)(human + 0x520);
   BoneObj_GetRootMotion((float *)(uintptr_t)(human + 0x514), (float *)(uintptr_t)(floatPtr1), (BoneObj *)(uintptr_t)(human + 0x68));
-  igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_110))){(const void *)&(stackUint_110)}), 0, *(float *)(human + 0x78) * *floatPtr1 +
-       *(float *)(human + 0x7c) * *(float *)(human + 0x524) +
-       *(float *)(human + 0x80) * *(float *)(human + 0x528));
-  igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_110))){(const void *)&(stackUint_110)}), 4, *(float *)(human + 0x84) * *floatPtr1 +
-       *(float *)(human + 0x88) * *(float *)(human + 0x524) +
-       *(float *)(human + 0x8c) * *(float *)(human + 0x528));
-  byId = *(float *)(human + 0x524);
+  igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_110))){(const void *)&(stackUint_110)}), 0, humanView->human.matrix.m[0] * *floatPtr1 +
+       humanView->human.matrix.m[1] * humanView->human.delta[1] +
+       humanView->human.matrix.m[2] * humanView->human.delta[2]);
+  igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_110))){(const void *)&(stackUint_110)}), 4, humanView->human.matrix.m[3] * *floatPtr1 +
+       humanView->human.matrix.m[4] * humanView->human.delta[1] +
+       humanView->human.matrix.m[5] * humanView->human.delta[2]);
+  byId = humanView->human.delta[1];
   floatValue2 = *floatPtr1;
   *floatPtr1 = (float)stackUint_110;
-  *(float *)(human + 0x524) = igi_subpiece32((const void *)&(stackUint_110), 4);
-  stackFloat_108 = *(float *)(human + 0x90) * floatValue2 +
-               *(float *)(human + 0x94) * byId +
-               *(float *)(human + 0x98) * *(float *)(human + 0x528);
-  *(float *)(human + 0x528) = stackFloat_108;
+  humanView->human.delta[1] = igi_subpiece32((const void *)&(stackUint_110), 4);
+  stackFloat_108 = humanView->human.matrix.m[6] * floatValue2 +
+               humanView->human.matrix.m[7] * byId +
+               humanView->human.matrix.m[8] * humanView->human.delta[2];
+  humanView->human.delta[2] = stackFloat_108;
   GenericTBA_GetUsePos((GenericTBA *)(uintptr_t)(climbObject), (Vec3d *)(uintptr_t)(&stackDouble_104), (Matrix *)(uintptr_t)(stackBytes_28));
   stackInt_b8 = human;
-  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_d4), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  HumanView_GetEye((double *)(uintptr_t)(&stackDouble_d4), (HumanView *)(uintptr_t)(humanView->human.view));
   useTime = (long double)stackDouble_104;
   doublePtr11 = &stackDouble_104;
   uintPtr10 = stackBytes_b0;
@@ -165,16 +167,16 @@ void HumanPlayer_Use36Enter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer
   Human_SetYaw((Human *)(uintptr_t)(human), (float)(stackFloat_114));
   HumanPlayer_SetFlagD44((HumanPlayer *)(uintptr_t)(human));
   useTime = (long double)GenericTBA_GetUseTime(climbObject);
-  *(uint32_t *)(human + 0xd64) = 0;
+  humanView->actionFrame = 0;
   stackUint_110 = (int64_t)ROUND(useTime * (long double)30.0);
   *(float *)(human + 0xd60) = (float)stackUint_110;
   HumanViewCam((Human *)(uintptr_t)(human), (int)(3));
   HumanPlayer_SetFlagD68((HumanPlayer *)(uintptr_t)(human));
   Human_SetExactMotion((Human *)(uintptr_t)(human));
-  HumanView_ClearAngles((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
-  HumanView_LockPitch((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  HumanView_ClearAngles((HumanView *)(uintptr_t)(humanView->human.view));
+  HumanView_LockPitch((HumanView *)(uintptr_t)(humanView->human.view));
   Human_FreezeView((Human *)(uintptr_t)(human));
-  *(uint32_t *)(human + 0xd70) = 0;
+  humanView->actionSound = 0;
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_Use35Update;
   return;
 

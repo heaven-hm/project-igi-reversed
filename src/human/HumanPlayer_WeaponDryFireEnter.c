@@ -14,13 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponDryFireEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(1));
-  Sound_Play(*(uint32_t *)(human + 0x4ec),string_guns_dry_1_00538e58);
+  Sound_Play(humanView->human.view,string_guns_dry_1_00538e58);
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponDryFireRun;
   return;
 

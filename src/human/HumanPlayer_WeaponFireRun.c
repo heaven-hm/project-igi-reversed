@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponFireRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   CodePointer * charPtr2;
   uint32_t get;
@@ -29,22 +32,22 @@ void HumanPlayer_WeaponFireRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
   type = Weapon_GetType((void *)(uintptr_t)(get));
   Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(&stackInt_8));
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
-  if (*(char *)(human + 0xd44) != '\0') {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0;
+  uintValue1 = stateMachineView->input;
+  if (humanView->weaponLock != '\0') {
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0;
     charPtr2 = (CodePointer *)**(uint32_t **)(stateMachine + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
     return;
   }
-  if (*(float *)(human + 0x1c8) == 0.0) {
-    if ((((*(float *)(human + 0x1d0) != 0.0) || (stackInt_8 == 0)) && (stackInt_4 != 0)) &&
+  if (humanView->human.input[6] == 0.0) {
+    if ((((humanView->human.input[8] != 0.0) || (stackInt_8 == 0)) && (stackInt_4 != 0)) &&
        (stackInt_8 < *(int32_t *)(type + 0x648))) {
-      HumanTaskViewReset((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
-      *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 3;
-      charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0xc);
+      HumanTaskViewReset((HumanView *)(uintptr_t)(humanView->human.view));
+      stateMachineView->prev = stateMachineView->state;
+      stateMachineView->state = 3;
+      charPtr2 = *(CodePointer **)(stateMachineView->states + 0xc);
       *(CodePointer **)(stateMachine + 0x14) = charPtr2;
       (*charPtr2)(stateMachine,human);
       return;
@@ -52,22 +55,22 @@ void HumanPlayer_WeaponFireRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   }
   else {
     if ((stackInt_8 == 0) && ((uintValue1 & 1) != 0)) {
-      *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 0xc;
-      charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x30);
+      stateMachineView->prev = stateMachineView->state;
+      stateMachineView->state = 0xc;
+      charPtr2 = *(CodePointer **)(stateMachineView->states + 0x30);
       *(CodePointer **)(stateMachine + 0x14) = charPtr2;
       (*charPtr2)(stateMachine,human);
       return;
     }
-    *(uint8_t *)(human + 0x4d1) = 1;
+    humanView->human.fire = 1;
   }
-  if (*(char *)(human + 0x4d3) != '\0') {
+  if (humanView->human.fired != '\0') {
     HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(6));
   }
   if (((uintValue1 & 1) != 0) && ((uintValue1 & 0x200) == 0)) {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 1;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 4);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 1;
+    charPtr2 = *(CodePointer **)(stateMachineView->states + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,human);
   }

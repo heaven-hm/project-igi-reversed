@@ -14,28 +14,30 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponThrowEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   float floatValue1;
   uint32_t get;
   int32_t type;
   int32_t find;
   uint32_t stackUint_8;
 
-  find = *(int32_t *)(human + 0x4ec);
+  find = humanView->human.view;
   get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
   type = Weapon_GetType((void *)(uintptr_t)(get));
   Anim_Play(find + 0x68,0,*(uint32_t *)(type + 0x684),0,0);
   find = PhysicsObjType_Find((const char *)(uintptr_t)(type + 0x61c));
   floatValue1 = **(float **)(find + 0x2d4);
-  *(uint8_t *)(human + 0x4d8) = 0;
-  *(uint32_t *)(uintptr_t)(int64_t)((human + 0x4e0)) = 0;
-  *(uint32_t *)(uintptr_t)(int64_t)((human + 0x4e4)) = 0;
+  humanView->human.grenadeTicking = 0;
+  humanView->human.cookTime = 0;
+  humanView->human.grenadeSound = 0;
   stackUint_8 = (uint32_t)(int64_t)ROUND(floatValue1 * 30.0);
-  *(uint32_t *)(human + 0x4dc) = stackUint_8;
+  humanView->human.grenadeFuse = stackUint_8;
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponThrowRun;
   return;
 

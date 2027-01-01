@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_CreateHandler(HumanPlayer * humanPlayer, void * dataPtr)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t type;
   uint32_t world;
@@ -40,16 +42,16 @@ void HumanPlayer_CreateHandler(HumanPlayer * humanPlayer, void * dataPtr)
   type = Human_GetType();
   (*(CodePointer *)(&globalData_00a96ae0)[type & 0xffff])(human,arg);
   QTaskList_Add((QTaskList *)(uintptr_t)(globalData_0056e210), (void *)(uintptr_t)(human));
-  *(uint8_t *)(human + 0x695) = 1;
-  *(uint8_t *)(human + 0x696) = 1;
-  *(uint8_t *)(human + 0x697) = 1;
-  *(uint8_t *)(human + 0x698) = 1;
+  humanView->human.unk695 = 1;
+  humanView->human.unk696 = 1;
+  humanView->human.unk697 = 1;
+  humanView->human.unk698 = 1;
   world = Game_GetWorld(human,0,0);
   BoneDynCubeObj_Init_004D9620(world);
-  *(uint32_t *)(human + 0xcc) = 2;
+  humanView->human.unkCC = 2;
   Human_PlayAnim((Human *)(uintptr_t)(human), (int)(2), (int)(0), (float)(0));
   BoneObj_Update((const Matrix *)(uintptr_t)(human + 0x78), (BoneObj *)(uintptr_t)(human + 0x68));
-  uintPtr4 = (uint32_t *)(*(int32_t *)(human + 0x70) + 0x4c);
+  uintPtr4 = (uint32_t *)(humanView->human.motion + 0x4c);
   uintPtr5 = (uint32_t *)(human + 0x650);
   for (intValue3 = 5; intValue3 != 0; intValue3 = intValue3 + -1) {
     *uintPtr5 = *uintPtr4;
@@ -58,7 +60,7 @@ void HumanPlayer_CreateHandler(HumanPlayer * humanPlayer, void * dataPtr)
   }
   world = Game_GetWorld(human,&stackUint_18,*(uint32_t *)(human + 0xa0),2);
   DynCube_Add(world);
-  HumanView_AddToWorld((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  HumanView_AddToWorld((HumanView *)(uintptr_t)(humanView->human.view));
   intValue3 = 0;
   if (0 < globalData_0056df98) {
     uintPtr4 = &globalData_0056df9c;
@@ -75,39 +77,39 @@ void HumanPlayer_CreateHandler(HumanPlayer * humanPlayer, void * dataPtr)
   *(uint32_t *)(human + 600) = globalData_0056e204;
   StateMachine_Init(human + 0xcf8,HumanPlayer_UpdateWeaponInput,
                     &globalPointer_HumanPlayer_WeaponDisabledEnter_00538678,1,0,0);
-  *(uint8_t *)(human + 0xd44) = 0;
-  *(uint8_t *)(human + 0xd45) = 0;
-  *(uint32_t *)(human + 0xd48) = 0xffffffff;
-  *(uint32_t *)(human + 0xd4c) = 0xffffffff;
-  *(uint32_t *)(human + 0xd50) = 0xffffffff;
-  *(uint32_t *)(human + 0xd54) = 0;
-  *(uint32_t *)(human + 0xd58) = 0;
-  *(uint32_t *)(human + 0xd5c) = 0;
-  *(uint8_t *)(human + 0xd68) = 0;
-  *(uint8_t *)(human + 0xd78) = 0;
-  *(uint8_t *)(human + 0xd79) = 0;
-  *(uint8_t *)(human + 0xd7a) = 0;
-  *(uint32_t *)(human + 0xd8c) = 0;
-  *(uint8_t *)(human + 0xd90) = 0;
-  *(uint8_t *)(human + 0xd91) = 0;
-  *(uint8_t *)(human + 0xd92) = 0;
-  *(uint8_t *)(human + 0xd93) = 0;
-  *(uint8_t *)(human + 0xd94) = 0;
-  *(uint32_t *)(human + 0xd9c) = 0;
-  *(uint8_t *)(human + 0xda0) = 0;
-  *(uint8_t *)(human + 0xda1) = 0;
-  *(uint32_t *)(human + 0xdbc) = 0;
-  *(uint32_t *)(human + 0xdc0) = 0;
-  *(uint32_t *)(human + 0xdc4) = 0;
-  *(uint32_t *)(human + 0xdc8) = 0;
-  *(uint32_t *)(human + 0xdcc) = 0;
-  *(uint32_t *)(human + 0xdd0) = 0;
-  *(uint32_t *)(human + 0xdd4) = 0;
-  *(uint32_t *)(human + 0xdd8) = 0;
-  *(uint32_t *)(human + 0xddc) = 0;
-  *(uint32_t *)(human + 0xde0) = 0;
-  *(uint32_t *)(human + 0xde4) = 0;
-  *(uint32_t *)(human + 0xde8) = 0;
+  humanView->weaponLock = 0;
+  humanView->weaponToggle = 0;
+  humanView->cycleIndex = 0xffffffff;
+  humanView->nextWeapon = 0xffffffff;
+  humanView->weaponCategory = 0xffffffff;
+  humanView->weaponCycle = 0;
+  humanView->weaponAnim = 0;
+  humanView->weaponAnimReq = 0;
+  humanView->showBar = 0;
+  humanView->ladderEnter = 0;
+  humanView->onLadder = 0;
+  humanView->ladderLeave = 0;
+  humanView->ladderSound = 0;
+  humanView->unkD90 = 0;
+  humanView->unkD91 = 0;
+  humanView->unkD92 = 0;
+  humanView->wireEnter = 0;
+  humanView->onWire = 0;
+  humanView->wireSound = 0;
+  humanView->ziplineEnter = 0;
+  humanView->onZipline = 0;
+  humanView->unkDBC = 0;
+  humanView->earFade = 0;
+  humanView->earSound = 0;
+  humanView->earLevel = 0;
+  humanView->hitFlash[0] = 0;
+  humanView->hitFlash[1] = 0;
+  humanView->hitFlash[2] = 0;
+  humanView->hitFlash[3] = 0;
+  humanView->flash = 0;
+  humanView->fenceTimer = 0;
+  humanView->savedWeapon = 0;
+  humanView->attacker = 0;
   return;
 
 }

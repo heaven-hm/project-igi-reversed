@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponLeanEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   CodePointer * charPtr1;
 
   HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(1));
@@ -29,7 +31,7 @@ void HumanPlayer_WeaponLeanEnter(HumanPlayerSM * humanPlayerStateMachine, HumanP
   *(CodePointer **)(human + 0x300) = charPtr1;
   (*charPtr1)(human + 0x2ec,human);
   HumanView_SetWeaponTarget
-            ((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)), (float)(0xbf1c61aa), (float)(0xbeb2b8c3), (float)(0x3d6e4bae), (float)(0x3d082b3f));
+            ((HumanView *)(uintptr_t)(humanView->human.view), (float)(0xbf1c61aa), (float)(0xbeb2b8c3), (float)(0x3d6e4bae), (float)(0x3d082b3f));
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_WeaponLeanRun;
   return;
 

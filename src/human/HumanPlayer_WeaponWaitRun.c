@@ -14,20 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponWaitRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   rt_native_method_enter(0x0040FD70u, "HumanPlayer_WeaponWaitRun", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayerStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayer)));
   uint32_t stateMachine = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
 
   if ((*(uint8_t *)igi_ptr((uintptr_t)(stateMachine + 8u)) & 1u) != 0u) {
-    uint32_t previous = *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u));
-    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u)) = 1u;
-    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0xCu)) = previous;
-    uint32_t table = *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 4u));
+    uint32_t previous = stateMachineView->state;
+    stateMachineView->state = 1u;
+    stateMachineView->prev = previous;
+    uint32_t table = stateMachineView->states;
     GuestCodePointer handler = igi_guest_code_pointer(table + 4u);
-    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x14u)) = (uint32_t)handler;
+    stateMachineView->run = (uint32_t)handler;
     uint32_t arguments[2] = { stateMachine, human };
     (void)igi_call_guest(handler, 2u, arguments);
   }

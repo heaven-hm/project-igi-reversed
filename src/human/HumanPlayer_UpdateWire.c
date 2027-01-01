@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_UpdateWire(HumanPlayer * humanPlayer)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   double doubleValue1;
   double doubleValue2;
   bool byteValue3;
@@ -55,12 +57,12 @@ void HumanPlayer_UpdateWire(HumanPlayer * humanPlayer)
 
   climbObject = Human_GetClimbObject((Human *)(uintptr_t)(human));
   localVar_9c = climbObject;
-  if (*(char *)(human + 0xd93) != '\0') {
+  if (humanView->wireEnter != '\0') {
     Wire_GetMatrix((Matrix *)(uintptr_t)(&localVar_80), (Wire *)(uintptr_t)(climbObject));
     intValue4 = localVar_9c;
-    doubleValue1 = *(double *)(human + 0x20) - *(double *)(climbObject + 0x20);
-    localVar_38 = *(double *)(human + 0x28) - *(double *)(climbObject + 0x28);
-    doubleValue2 = *(double *)(human + 0x30) - *(double *)(climbObject + 0x30);
+    doubleValue1 = humanView->human.pos.x - *(double *)(climbObject + 0x20);
+    localVar_38 = humanView->human.pos.y - *(double *)(climbObject + 0x28);
+    doubleValue2 = humanView->human.pos.z - *(double *)(climbObject + 0x30);
     localVar_98 = (double)localVar_80 * doubleValue1 + (double)localVar_74 * localVar_38 + (double)localVar_68 * doubleValue2;
     localVar_90 = (double)localVar_7c * doubleValue1 + (double)localVar_70 * localVar_38 + (double)localVar_64 * doubleValue2;
     localVar_88 = (double)localVar_78 * doubleValue1 + (double)localVar_6c * localVar_38 + (double)localVar_60 * doubleValue2;
@@ -95,25 +97,25 @@ void HumanPlayer_UpdateWire(HumanPlayer * humanPlayer)
     localVar_20 = localVar_20 + *(double *)(localVar_9c + 0x28);
     localVar_18 = localVar_18 + *(double *)(localVar_9c + 0x30);
     Human_SetPosition((Human *)(uintptr_t)(human), (double *)(uintptr_t)(&localVar_28));
-    *(uint32_t *)(human + 0x664) = 0;
-    *(uint32_t *)(human + 0x668) = 0;
-    *(uint32_t *)(human + 0x66c) = 0;
-    *(uint32_t *)(human + 0x670) = 0;
-    *(uint32_t *)(human + 0x674) = 0;
-    *(uint32_t *)(human + 0x678) = 0;
+    humanView->human.vel[0] = 0;
+    humanView->human.vel[1] = 0;
+    humanView->human.vel[2] = 0;
+    humanView->human.push[0] = 0;
+    humanView->human.push[1] = 0;
+    humanView->human.push[2] = 0;
     Matrix_GetEuler((const Matrix *)(uintptr_t)(&localVar_80), (float *)(uintptr_t)(localVar_10), (float *)(uintptr_t)(localVar_c), (float *)(uintptr_t)(&localVar_a0));
     if (0.0 < localVar_38) {
       localVar_a0 = localVar_a0 + 3.1415927;
     }
     Human_SetYaw((Human *)(uintptr_t)(human), (float)(localVar_a0));
-    *(uint8_t *)(human + 0xd93) = 0;
-    *(uint8_t *)(human + 0xd94) = 1;
+    humanView->wireEnter = 0;
+    humanView->onWire = 1;
     Human_BeginUse((Human *)(uintptr_t)(human));
     Human_FreezeView((Human *)(uintptr_t)(human));
-    HumanView_LockPitch((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+    HumanView_LockPitch((HumanView *)(uintptr_t)(humanView->human.view));
     Human_DisableCollision((Human *)(uintptr_t)(human));
     Human_LeaveGround((Human *)(uintptr_t)(human));
-    HumanView_ClearAngles((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+    HumanView_ClearAngles((HumanView *)(uintptr_t)(humanView->human.view));
     Human_SetExactMotion((Human *)(uintptr_t)(human));
     HumanViewCam((Human *)(uintptr_t)(human), (int)(3));
     HumanPlayer_SetFlagD44((HumanPlayer *)(uintptr_t)(human));
@@ -127,20 +129,20 @@ void HumanPlayer_UpdateWire(HumanPlayer * humanPlayer)
   }
   byteValue3 = false;
   Wire_GetMatrix((Matrix *)(uintptr_t)(&localVar_80), (Wire *)(uintptr_t)(climbObject));
-  localVar_90 = (double)localVar_7c * (*(double *)(human + 0x20) - *(double *)(climbObject + 0x20)) +
-             (double)localVar_70 * (*(double *)(human + 0x28) - *(double *)(climbObject + 0x28)) +
-             (double)localVar_64 * (*(double *)(human + 0x30) - *(double *)(climbObject + 0x30));
+  localVar_90 = (double)localVar_7c * (humanView->human.pos.x - *(double *)(climbObject + 0x20)) +
+             (double)localVar_70 * (humanView->human.pos.y - *(double *)(climbObject + 0x28)) +
+             (double)localVar_64 * (humanView->human.pos.z - *(double *)(climbObject + 0x30));
   Model_GetLocalPoint((int *)(uintptr_t)(localVar_58), (ModelTask *)(uintptr_t)(climbObject), (int)(0));
   Model_GetLocalPoint((int *)(uintptr_t)(localVar_4c), (ModelTask *)(uintptr_t)(climbObject), (int)(1));
   if (((float)localVar_90 < localVar_54 + 3072.0) || (localVar_48 - 3072.0 < (float)localVar_90)) {
     byteValue3 = true;
   }
-  if ((((*(float *)(human + 0x1d4) != 0.0) && (*(float *)(human + 0x134) == 0.0)) || (byteValue3)) ||
+  if ((((humanView->human.input[9] != 0.0) && (humanView->human.prevInput[9] == 0.0)) || (byteValue3)) ||
      ((*(uint32_t *)(human + 0x2f4) & 0x20000) != 0)) {
-    *(uint8_t *)(human + 0xd94) = 0;
+    humanView->onWire = 0;
     Human_EndUse((Human *)(uintptr_t)(human));
     Human_UnfreezeView((Human *)(uintptr_t)(human));
-    HumanView_UnlockPitch((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+    HumanView_UnlockPitch((HumanView *)(uintptr_t)(humanView->human.view));
     Human_EnableCollision((Human *)(uintptr_t)(human));
     Human_ClearExactMotion((Human *)(uintptr_t)(human));
     HumanViewCam((Human *)(uintptr_t)(human), (int)(1));

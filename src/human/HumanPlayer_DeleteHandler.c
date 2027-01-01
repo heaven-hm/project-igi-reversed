@@ -14,16 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_DeleteHandler(HumanPlayer * humanPlayer)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t world;
   uint32_t type;
 
-  if (*(int32_t *)(human + 0xde8) != 0) {
-    TaskRef_Remove((Task **)(uintptr_t)(*(int32_t *)(human + 0xde8)));
-    *(uint32_t *)(human + 0xde8) = 0;
+  if (humanView->attacker != 0) {
+    TaskRef_Remove((Task **)(uintptr_t)(humanView->attacker));
+    humanView->attacker = 0;
   }
   QTaskList_Remove((QTaskList *)(uintptr_t)(globalData_0056e210), (void *)(uintptr_t)(human));
   BoneDynCubeObj_Deinit((BoneDynCubeObj *)(uintptr_t)(human));
@@ -31,8 +33,8 @@ void HumanPlayer_DeleteHandler(HumanPlayer * humanPlayer)
   DynCube_Remove(world);
   type = Human_GetType();
   (**(CodePointer **)(&globalData_00a976e0 + (type & 0xffff) * 4))(human);
-  if (*(int32_t *)(human + 0xdbc) != 0) {
-    TaskRef_Remove((Task **)(uintptr_t)(*(int32_t *)(human + 0xdbc)));
+  if (humanView->unkDBC != 0) {
+    TaskRef_Remove((Task **)(uintptr_t)(humanView->unkDBC));
   }
   return;
 

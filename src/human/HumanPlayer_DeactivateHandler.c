@@ -14,18 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_DeactivateHandler(HumanPlayer * humanPlayer, void * dataPtr)
 {
   rt_native_method_enter(0x00410900u, "HumanPlayer_DeactivateHandler", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanPlayer)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t argument = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
 
   if (Computer_Get() != (Computer *)0) {
     Computer_Delete();
   }
-  if (*(char *)igi_ptr((uintptr_t)(human + 0xCF6u)) != '\0') {
-    *(uint8_t *)igi_ptr((uintptr_t)(human + 0xCF6u)) = 0u;
+  if (humanView->human.active != '\0') {
+    humanView->human.active = 0u;
     uint32_t event1 = (uint32_t)World_GetEvent1();
     uint32_t type = (uint32_t)BoneDynCubeObj_GetType();
     uint32_t slotAddress = 0x00A96AE0u +

@@ -14,34 +14,37 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WireDragUpdate(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   int32_t intValue2;
   uint8_t stackBytes_20 [32];
 
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
-  if ((*(int32_t *)(human + 0x538) == 8) &&
-     (*(float *)(human + 0x540) != *(float *)(human + 0xd98))) {
+  uintValue1 = stateMachineView->input;
+  if ((humanView->human.animEvent.sound == 8) &&
+     (humanView->human.animEvent.param != humanView->wireStep)) {
     Anim_SetSpeed((BoneObj *)(uintptr_t)(human + 0x68), (int)(0), (float)(0));
     *(uint32_t *)(human + 0xd98) = *(uint32_t *)(human + 0x540);
-    *(uint32_t *)(human + 0xd84) = 0;
+    humanView->ladderDir = 0;
   }
-  if (*(int32_t *)(human + 0xd84) == 0) {
+  if (humanView->ladderDir == 0) {
     if ((uintValue1 & 0x80) != 0) {
-      *(uint32_t *)(human + 0xd84) = 1;
+      humanView->ladderDir = 1;
       Anim_SetSpeed((BoneObj *)(uintptr_t)(human + 0x68), (int)(0), (float)(0x3f800000));
     }
     if ((uintValue1 & 0x100) != 0) {
-      *(uint32_t *)(human + 0xd84) = 0xffffffff;
+      humanView->ladderDir = 0xffffffff;
       Anim_SetSpeed((BoneObj *)(uintptr_t)(human + 0x68), (int)(0), (float)(0xbf800000));
     }
-    if (*(int32_t *)(human + 0xd84) != 0) {
-      intValue2 = *(int32_t *)(&globalData_00538c48 + *(int32_t *)(human + 0xd9c) * 4);
-      *(uint32_t *)(human + 0xd9c) = *(int32_t *)(human + 0xd9c) - 1U & 1;
+    if (humanView->ladderDir != 0) {
+      intValue2 = *(int32_t *)(&globalData_00538c48 + humanView->wireSound * 4);
+      humanView->wireSound = humanView->wireSound - 1U & 1;
       Game_DataSymbolLoad(stackBytes_20,string_wire_drag_d_00538dd4,intValue2 + 1);
       Sound_Play(human,stackBytes_20);
     }

@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_LadderOffTopUpdate(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *param1View = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(param1));
   int32_t param2 = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *param2View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(param2));
   uint32_t uintValue1;
   CodePointer * charPtr2;
   uint32_t dynamic;
@@ -32,19 +35,19 @@ void HumanPlayer_LadderOffTopUpdate(HumanPlayerSM * humanPlayerStateMachine, Hum
   int32_t stackInt_24;
   uint8_t stackBytes_20 [32];
 
-  uintValue1 = *(uint32_t *)(param1 + 8);
-  if ((*(int32_t *)(param2 + 0x538) == 8) &&
-     (*(float *)(param2 + 0x540) != *(float *)(param2 + 0xd88))) {
+  uintValue1 = param1View->input;
+  if ((param2View->human.animEvent.sound == 8) &&
+     (param2View->human.animEvent.param != param2View->ladderStep)) {
     *(uint32_t *)(param2 + 0xd88) = *(uint32_t *)(param2 + 0x540);
-    intValue4 = *(int32_t *)(&globalData_00538c18 + *(int32_t *)(param2 + 0xd8c) * 4);
-    *(uint32_t *)(param2 + 0xd8c) = (*(int32_t *)(param2 + 0xd8c) + 1U) % 0xc;
+    intValue4 = *(int32_t *)(&globalData_00538c18 + param2View->ladderSound * 4);
+    param2View->ladderSound = (param2View->ladderSound + 1U) % 0xc;
     Game_DataSymbolLoad(stackBytes_20,string_walk_ladder_d_00538db4,intValue4 + 1);
     dynamic = Level_GetDynamic(stackBytes_20);
     intValue4 = Sound_Play(dynamic);
     if (intValue4 != 0) {
       Sound_SetPos((Task *)(uintptr_t)(intValue4), (Vec3d *)(uintptr_t)(param2 + 0x20));
     }
-    stackUint_38 = *(uint32_t *)(param2 + 0xfc);
+    stackUint_38 = param2View->human.team;
     stackUint_3c = 0xe;
     stackUint_34 = 0x46;
     stackUint_30 = 0x46a00000;
@@ -54,16 +57,16 @@ void HumanPlayer_LadderOffTopUpdate(HumanPlayerSM * humanPlayerStateMachine, Hum
     HumanAI_Broadcast((AIMessage *)(uintptr_t)(&stackUint_3c));
   }
   if ((uintValue1 & 1) != 0) {
-    *(uint8_t *)(param2 + 0xd7a) = 1;
-    *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-    *(uint32_t *)(param1 + 0x10) = 0;
+    param2View->ladderLeave = 1;
+    param1View->prev = param1View->state;
+    param1View->state = 0;
     charPtr2 = (CodePointer *)**(uint32_t **)(param1 + 4);
     *(CodePointer **)(param1 + 0x14) = charPtr2;
     (*charPtr2)(param1,param2);
     return;
   }
   if ((uintValue1 & 0x20000) != 0) {
-    *(uint8_t *)(param2 + 0xd7a) = 1;
+    param2View->ladderLeave = 1;
   }
   return;
 

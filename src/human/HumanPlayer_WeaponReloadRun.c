@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponReloadRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t intValue1;
   uint32_t uintValue2;
   CodePointer * charPtr3;
@@ -32,9 +35,9 @@ void HumanPlayer_WeaponReloadRun(HumanPlayerSM * humanPlayerStateMachine, HumanP
   char stackChar_4;
   uint8_t stackUint_3;
 
-  intValue1 = *(int32_t *)(human + 0x4ec);
+  intValue1 = humanView->human.view;
   get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
-  *(uint8_t *)(human + 0x4d0) = 0;
+  humanView->human.weaponReady = 0;
   stackInt_24 = human;
   uintPtr7 = (uint32_t *)(intValue1 + 0x208);
   uintPtr8 = stackBytes_20;
@@ -48,11 +51,11 @@ void HumanPlayer_WeaponReloadRun(HumanPlayerSM * humanPlayerStateMachine, HumanP
   (*(CodePointer *)(&globalData_00a96ae0)[(event1 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])
             (get,&stackInt_24);
   if (stackChar_4 != '\0') {
-    *(uint8_t *)(human + 0x4d0) = 1;
-    uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 1;
-    *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 4);
+    humanView->human.weaponReady = 1;
+    uintValue2 = stateMachineView->state;
+    stateMachineView->state = 1;
+    stateMachineView->prev = uintValue2;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,human);
   }

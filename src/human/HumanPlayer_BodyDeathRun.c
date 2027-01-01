@@ -14,24 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_BodyDeathRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   CodePointer * charPtr2;
   int32_t get;
 
   HumanPlayer_UpdateFall((HumanPlayer *)(uintptr_t)(human));
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
+  uintValue1 = stateMachineView->input;
   if ((uintValue1 & 4) != 0) {
-    *(uint32_t *)(human + 0x664) = 0;
-    *(uint32_t *)(human + 0x668) = 0;
-    *(uint32_t *)(human + 0x66c) = 0;
-    *(uint32_t *)(human + 0x670) = 0;
-    *(uint32_t *)(human + 0x674) = 0;
-    *(uint32_t *)(human + 0x678) = 0;
+    humanView->human.vel[0] = 0;
+    humanView->human.vel[1] = 0;
+    humanView->human.vel[2] = 0;
+    humanView->human.push[0] = 0;
+    humanView->human.push[1] = 0;
+    humanView->human.push[2] = 0;
     if ((uintValue1 & 1) != 0) {
       get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
       if (get != 0) {

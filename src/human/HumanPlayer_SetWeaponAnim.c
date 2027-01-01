@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_SetWeaponAnim(HumanPlayer * humanPlayer, int intValue)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   int32_t anim = (int32_t)(intValue);
   int32_t intValue1;
   int32_t intValue2;
@@ -33,7 +35,7 @@ void HumanPlayer_SetWeaponAnim(HumanPlayer * humanPlayer, int intValue)
   uint32_t localVar_c;
   float localVar_8;
 
-  intValue1 = *(int32_t *)(human + 0x4ec);
+  intValue1 = humanView->human.view;
   uintValue6 = 0;
   uintValue5 = 0;
   intValue7 = -1;
@@ -41,9 +43,9 @@ void HumanPlayer_SetWeaponAnim(HumanPlayer * humanPlayer, int intValue)
   localVar_8 = 0.0;
   localVar_10 = 0x3ecccccd;
   localVar_c = 0x3ecccccd;
-  *(int32_t *)(human + 0xd58) = anim;
+  humanView->weaponAnim = anim;
   if (anim == 0) {
-    *(uint32_t *)(human + 0xd5c) = 0;
+    humanView->weaponAnimReq = 0;
     Human_StopWeaponAnim(human,0);
     return;
   }
@@ -99,7 +101,7 @@ void HumanPlayer_SetWeaponAnim(HumanPlayer * humanPlayer, int intValue)
     intValue8 = *(int32_t *)(get + 0x6ac);
     goto label_004139c0;
   case 8:
-    intValue2 = *(int32_t *)(uintptr_t)(int64_t)((human + 0x4e8));
+    intValue2 = humanView->human.meleeCount;
     if (intValue2 == 0) {
       intValue7 = *(int32_t *)(get + 0x684);
       intValue8 = *(int32_t *)(get + 0x6a8);

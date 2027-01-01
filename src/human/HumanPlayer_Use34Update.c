@@ -31,10 +31,10 @@ void HumanPlayer_Use34Update(HumanPlayerSM * humanPlayerStateMachine, HumanPlaye
     Human_EndUse(((Human *)igi_ptr((uintptr_t)((human)))));
     Human_SetClimbObject(human,0);
     HumanViewCam(((Human *)igi_ptr((uintptr_t)((human)))), (int)(1));
-    Human_SnapToGround(((Human *)igi_ptr((uintptr_t)((human)))));
+    Human_SnapToGround((uintptr_t)(((Human *)igi_ptr((uintptr_t)((human))))));
     climbObject = Car_GetMountedGun(((Car *)igi_ptr((uintptr_t)((climbObject)))));
     Human_SetAttached(human,climbObject);
-    HumanPlayer_StartAction(((HumanPlayer *)igi_ptr((uintptr_t)((human)))), (int)(6));
+    HumanPlayer_StartAction((uintptr_t)(((HumanPlayer *)igi_ptr((uintptr_t)((human))))), (int32_t)((int)(6)));
   }
   return;
 

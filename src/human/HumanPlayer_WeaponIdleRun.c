@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponIdleRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
   uint16_t uintValue1;
   CodePointer * charPtr2;
@@ -37,11 +39,11 @@ void HumanPlayer_WeaponIdleRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   }
   deselectEvent = intValue3 + 0x4c4;
   get = WeaponSlots_Get((Task **)(uintptr_t)(deselectEvent), (int)(0));
-  event3 = *(uint32_t *)(stateMachine + 8);
+  event3 = stateMachineView->input;
   if (*(char *)(intValue3 + 0xd44) != '\0') {
     HumanTaskViewReset((HumanView *)(uintptr_t)(*(uint32_t *)(intValue3 + 0x4ec)));
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0;
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0;
     charPtr2 = (CodePointer *)**(uint32_t **)(stateMachine + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr2;
     (*charPtr2)(stateMachine,intValue3);
@@ -77,9 +79,9 @@ void HumanPlayer_WeaponIdleRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
           if (*ptrVal8 == deselectEvent) {
             if (globalData_0056e214 != '\0') {
 label_0040ecbe:
-              *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-              *(uint32_t *)(stateMachine + 0x10) = 6;
-              charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x18);
+              stateMachineView->prev = stateMachineView->state;
+              stateMachineView->state = 6;
+              charPtr2 = *(CodePointer **)(stateMachineView->states + 0x18);
               *(CodePointer **)(stateMachine + 0x14) = charPtr2;
               (*charPtr2)(stateMachine,intValue3);
               return;
@@ -95,9 +97,9 @@ label_0040ecbe:
             deselectEvent = Script_EvalConst((const char *)(uintptr_t)(string_WEAPON_ID_PROXIMITYMINE_00538df4));
             if (*ptrVal8 == deselectEvent) {
               *(uint8_t *)(intValue3 + 0x4d2) = 1;
-              *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-              *(uint32_t *)(stateMachine + 0x10) = 8;
-              charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x20);
+              stateMachineView->prev = stateMachineView->state;
+              stateMachineView->state = 8;
+              charPtr2 = *(CodePointer **)(stateMachineView->states + 0x20);
               *(CodePointer **)(stateMachine + 0x14) = charPtr2;
               (*charPtr2)(stateMachine,intValue3);
               return;
@@ -108,17 +110,17 @@ label_0040ecbe:
       else {
         switch(ptrVal8[0x184]) {
         case 3:
-          *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-          *(uint32_t *)(stateMachine + 0x10) = 9;
-          charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x24);
+          stateMachineView->prev = stateMachineView->state;
+          stateMachineView->state = 9;
+          charPtr2 = *(CodePointer **)(stateMachineView->states + 0x24);
           *(CodePointer **)(stateMachine + 0x14) = charPtr2;
           (*charPtr2)(stateMachine,intValue3);
           return;
         case 4:
           if (get != 0) {
-            *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-            *(uint32_t *)(stateMachine + 0x10) = 7;
-            charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x1c);
+            stateMachineView->prev = stateMachineView->state;
+            stateMachineView->state = 7;
+            charPtr2 = *(CodePointer **)(stateMachineView->states + 0x1c);
             *(CodePointer **)(stateMachine + 0x14) = charPtr2;
             (*charPtr2)(stateMachine,intValue3);
             return;
@@ -126,16 +128,16 @@ label_0040ecbe:
           break;
         default:
           if (get == 0) {
-            *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-            *(uint32_t *)(stateMachine + 0x10) = 0xc;
-            charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x30);
+            stateMachineView->prev = stateMachineView->state;
+            stateMachineView->state = 0xc;
+            charPtr2 = *(CodePointer **)(stateMachineView->states + 0x30);
             *(CodePointer **)(stateMachine + 0x14) = charPtr2;
             (*charPtr2)(stateMachine,intValue3);
             return;
           }
-          *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-          *(uint32_t *)(stateMachine + 0x10) = 2;
-          charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 8);
+          stateMachineView->prev = stateMachineView->state;
+          stateMachineView->state = 2;
+          charPtr2 = *(CodePointer **)(stateMachineView->states + 8);
           *(CodePointer **)(stateMachine + 0x14) = charPtr2;
           (*charPtr2)(stateMachine,intValue3);
           return;
@@ -143,9 +145,9 @@ label_0040ecbe:
           attached = Script_EvalConst((const char *)(uintptr_t)(string_AMMO_ID_MEDIPACK_00538e2c));
           deselectEvent = AmmoList_Find((AmmoList *)(uintptr_t)(intValue3 + 0x340), (int)(attached));
           if (((deselectEvent != 0) && (*(int32_t *)(deselectEvent + 4) != 0)) && (*(float *)(intValue3 + 0x254) != 0.0)) {
-            *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-            *(uint32_t *)(stateMachine + 0x10) = 10;
-            charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x28);
+            stateMachineView->prev = stateMachineView->state;
+            stateMachineView->state = 10;
+            charPtr2 = *(CodePointer **)(stateMachineView->states + 0x28);
             *(CodePointer **)(stateMachine + 0x14) = charPtr2;
             (*charPtr2)(stateMachine,intValue3);
             return;
@@ -153,9 +155,9 @@ label_0040ecbe:
           break;
         case 7:
           if (get != 0) {
-            *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-            *(uint32_t *)(stateMachine + 0x10) = 8;
-            charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x20);
+            stateMachineView->prev = stateMachineView->state;
+            stateMachineView->state = 8;
+            charPtr2 = *(CodePointer **)(stateMachineView->states + 0x20);
             *(CodePointer **)(stateMachine + 0x14) = charPtr2;
             (*charPtr2)(stateMachine,intValue3);
             return;
@@ -165,18 +167,18 @@ label_0040ecbe:
       if (((((event3 & 0x800) != 0) || (get == 0)) &&
           ((stackInt_4 != 0 || (globalData_0056e214 != '\0')))) && (get < ptrVal8[0x192])) {
         HumanTaskViewReset((HumanView *)(uintptr_t)(*(uint32_t *)(intValue3 + 0x4ec)));
-        *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-        *(uint32_t *)(stateMachine + 0x10) = 3;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0xc);
+        stateMachineView->prev = stateMachineView->state;
+        stateMachineView->state = 3;
+        charPtr2 = *(CodePointer **)(stateMachineView->states + 0xc);
         *(CodePointer **)(stateMachine + 0x14) = charPtr2;
         (*charPtr2)(stateMachine,intValue3);
         return;
       }
       if ((*(float *)(uintptr_t)(int64_t)((intValue3 + 0x1e0)) != 0.0) && ((*(uint8_t *)(intValue3 + 0x2f4) & 4) != 0)) {
         HumanTaskViewReset((HumanView *)(uintptr_t)(*(uint32_t *)(intValue3 + 0x4ec)));
-        *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-        *(uint32_t *)(stateMachine + 0x10) = 5;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x14);
+        stateMachineView->prev = stateMachineView->state;
+        stateMachineView->state = 5;
+        charPtr2 = *(CodePointer **)(stateMachineView->states + 0x14);
         *(CodePointer **)(stateMachine + 0x14) = charPtr2;
         (*charPtr2)(stateMachine,intValue3);
         return;
@@ -184,9 +186,9 @@ label_0040ecbe:
     }
     if (*(int32_t *)(intValue3 + 0xd4c) != -1) {
       HumanTaskViewReset((HumanView *)(uintptr_t)(*(uint32_t *)(intValue3 + 0x4ec)));
-      *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 4;
-      charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x10);
+      stateMachineView->prev = stateMachineView->state;
+      stateMachineView->state = 4;
+      charPtr2 = *(CodePointer **)(stateMachineView->states + 0x10);
       *(CodePointer **)(stateMachine + 0x14) = charPtr2;
       (*charPtr2)(stateMachine,intValue3);
       return;
@@ -211,9 +213,9 @@ label_0040ecbe:
     if (((*(float *)(intValue3 + 0x230) != 0.0) && (*(float *)(intValue3 + 400) == 0.0)) &&
        ((*(uint8_t *)(intValue3 + 0x2f4) & 4) != 0)) {
       HumanTaskViewReset((HumanView *)(uintptr_t)(*(uint32_t *)(intValue3 + 0x4ec)));
-      *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 0xb;
-      charPtr2 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x2c);
+      stateMachineView->prev = stateMachineView->state;
+      stateMachineView->state = 0xb;
+      charPtr2 = *(CodePointer **)(stateMachineView->states + 0x2c);
       *(CodePointer **)(stateMachine + 0x14) = charPtr2;
       (*charPtr2)(stateMachine,intValue3);
     }

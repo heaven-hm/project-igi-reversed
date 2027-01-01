@@ -14,15 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_FallEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
-  *(uint8_t *)(human + 0x33d) = 0;
-  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(*(uint32_t *)(stateMachine + 0x10)), (float)(0));
-  *(float *)(human + 0x664) = *(float *)(human + 0x520) + *(float *)(human + 0x728);
-  *(float *)(human + 0x668) = *(float *)(human + 0x524) + *(float *)(human + 0x72c);
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
+  humanView->human.crouch = 0;
+  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(stateMachineView->state), (float)(0));
+  humanView->human.vel[0] = humanView->human.delta[0] + humanView->human.movePos[0];
+  humanView->human.vel[1] = humanView->human.delta[1] + humanView->human.movePos[1];
   *(uint32_t *)(human + 0x66c) = *(uint32_t *)(human + 0x730);
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_FallUpdate;
   return;

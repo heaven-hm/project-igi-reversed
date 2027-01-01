@@ -14,19 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_LadderSlideEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
 
-  *(uint8_t *)(human + 0x33d) = 0;
-  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(*(uint32_t *)(stateMachine + 0x10)), (float)(0));
+  humanView->human.crouch = 0;
+  Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(stateMachineView->state), (float)(0));
   HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(0));
   Human_EnableCollision((Human *)(uintptr_t)(human));
   uintValue1 = Sound_Play(human,string_wire_slide_1_00538dc4);
-  *(uint32_t *)(human + 0xdb4) = uintValue1;
+  humanView->ziplineSound = uintValue1;
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_LadderSlideUpdate;
   return;
 

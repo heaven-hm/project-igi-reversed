@@ -14,30 +14,33 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_LadderSlideUpdate(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   CodePointer * charPtr1;
 
-  *(float *)(human + 0x664) = *(float *)(human + 0x664) * 0.99;
-  *(float *)(human + 0x668) = *(float *)(human + 0x668) * 0.99;
-  *(float *)(human + 0x66c) = (*(float *)(human + 0x66c) - 44.600887) * 0.99;
+  humanView->human.vel[0] = humanView->human.vel[0] * 0.99;
+  humanView->human.vel[1] = humanView->human.vel[1] * 0.99;
+  humanView->human.vel[2] = (humanView->human.vel[2] - 44.600887) * 0.99;
   if ((*(uint8_t *)(stateMachine + 8) & 4) != 0) {
-    *(uint8_t *)(human + 0xd7a) = 1;
-    *(uint32_t *)(human + 0x664) = 0;
-    *(uint32_t *)(human + 0x668) = 0;
-    *(uint32_t *)(human + 0x66c) = 0;
-    *(uint32_t *)(human + 0x670) = 0;
-    *(uint32_t *)(human + 0x674) = 0;
-    *(uint32_t *)(human + 0x678) = 0;
-    if (*(int32_t *)(human + 0xdb4) != 0) {
-      Sound_Stop(*(int32_t *)(human + 0xdb4));
-      *(uint32_t *)(human + 0xdb4) = 0;
+    humanView->ladderLeave = 1;
+    humanView->human.vel[0] = 0;
+    humanView->human.vel[1] = 0;
+    humanView->human.vel[2] = 0;
+    humanView->human.push[0] = 0;
+    humanView->human.push[1] = 0;
+    humanView->human.push[2] = 0;
+    if (humanView->ziplineSound != 0) {
+      Sound_Stop(humanView->ziplineSound);
+      humanView->ziplineSound = 0;
     }
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0;
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 0;
     charPtr1 = (CodePointer *)**(uint32_t **)(stateMachine + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr1;
     (*charPtr1)(stateMachine,human);

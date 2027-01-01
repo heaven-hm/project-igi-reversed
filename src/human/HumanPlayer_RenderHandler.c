@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_RenderHandler(HumanPlayer * humanPlayer, void * dataPtr)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   float floatValue1;
   float floatValue2;
@@ -74,14 +76,14 @@ void HumanPlayer_RenderHandler(HumanPlayer * humanPlayer, void * dataPtr)
   mode = *(int32_t *)(mode + 4);
   mode2 = Display_GetMode();
   mode2 = *(int32_t *)(mode2 + 8);
-  if (*(int32_t *)(human + 0xde4) == 0) {
+  if (humanView->savedWeapon == 0) {
     event = StatusScreen_GetEvent();
     type = Human_GetType();
     (*(CodePointer *)(&globalData_00a96ae0)[(event & 0xff) * 0x180 + (type & 0xffff)])(human,arg);
-    if (*(char *)(human + 0xd68) != '\0') {
+    if (humanView->showBar != '\0') {
       floatValue1 = (float)mode2;
       floatValue2 = (float)mode;
-      Draw_RectA((float)(floatValue2 * 0.315625), (float)(floatValue1 * 0.8375), (float)(((float)*(int32_t *)(human + 0xd64) / (float)*(int32_t *)(human + 0xd60)) * floatValue2 *
+      Draw_RectA((float)(floatValue2 * 0.315625), (float)(floatValue1 * 0.8375), (float)(((float)humanView->actionFrame / (float)humanView->actionFrames) * floatValue2 *
                  0.36875), (float)(floatValue1 * 0.010416667), (float)(0x43000000), (float)(0), (float)(0), (float)(0x3f000000), (int)(0x80000), (int)(0));
       stackFloat_e0 = floatValue1 * 0.01875;
       stackFloat_d8 = floatValue2 * 0.375;
@@ -133,8 +135,8 @@ void HumanPlayer_RenderHandler(HumanPlayer * humanPlayer, void * dataPtr)
     enabled = DebugText_IsEnabled();
     if (enabled != '\0') {
       stackInt_dc = human;
-      HumanView_GetEye((double *)(uintptr_t)(&stackDouble_38), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
-      HumanView_GetForward((float *)(uintptr_t)(&stackFloat_d4), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+      HumanView_GetEye((double *)(uintptr_t)(&stackDouble_38), (HumanView *)(uintptr_t)(humanView->human.view));
+      HumanView_GetForward((float *)(uintptr_t)(&stackFloat_d4), (HumanView *)(uintptr_t)(humanView->human.view));
       stackDouble_c0 = (double)((float)stackDouble_38 + stackFloat_d4 * 4.096e+06);
       stackDouble_b8 = stackDouble_30 + (double)stackFloat_d0 * 4096000.0;
       stackDouble_b0 = stackDouble_28 + (double)stackFloat_cc * 4096000.0;
@@ -158,13 +160,13 @@ void HumanPlayer_RenderHandler(HumanPlayer * humanPlayer, void * dataPtr)
       Human_printf(human,stackBytes_20);
     }
     if (*(int32_t *)(get + 0xe8) == 1) {
-      stackFloat_e0 = *(float *)(human + 0xdcc);
-      if ((((stackFloat_e0 != 0.0) || (*(float *)(human + 0xdd0) != 0.0)) ||
-          (*(float *)(human + 0xdd4) != 0.0)) || (*(float *)(human + 0xdd8) != 0.0)) {
+      stackFloat_e0 = humanView->hitFlash[0];
+      if ((((stackFloat_e0 != 0.0) || (humanView->hitFlash[1] != 0.0)) ||
+          (humanView->hitFlash[2] != 0.0)) || (humanView->hitFlash[3] != 0.0)) {
         Draw_RectGradient((float)(0), (float)(0), (float)((float)mode), (float)((float)mode2), (float)(0x437f0000), (float)(0), (float)(0), (float)(0x437f0000), (float)(0), (float)(0), (float)(0x437f0000), (float)(0), (float)(0), (float)(0x437f0000), (float)(0), (float)(0), (float)(stackFloat_e0), (float)(*(uint32_t *)(human + 0xdd8)), (float)(*(uint32_t *)(human + 0xdd0)), (float)(*(uint32_t *)(human + 0xdd4)), (float)(0), (int)(0x80000), (int)(0));
       }
-      if (*(float *)(human + 0xddc) != 0.0) {
-        stackFloat_f8 = *(float *)(human + 0xddc);
+      if (humanView->flash != 0.0) {
+        stackFloat_f8 = humanView->flash;
         if (0.0 <= stackFloat_f8) {
           if (0.99 < stackFloat_f8) {
             stackFloat_f8 = 0.99;

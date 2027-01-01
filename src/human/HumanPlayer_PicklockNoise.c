@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_PicklockNoise(void * obj, HumanPlayer * humanPlayer)
 {
   uint32_t object = (uint32_t)igi_guest_addr((const void *)(obj));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t localVar_1c;
   uint32_t localVar_18;
   uint32_t localVar_14;
@@ -28,7 +30,7 @@ void HumanPlayer_PicklockNoise(void * obj, HumanPlayer * humanPlayer)
   int32_t localVar_4;
 
   localVar_1c = 0xc;
-  localVar_18 = *(uint32_t *)(human + 0xfc);
+  localVar_18 = humanView->human.team;
   localVar_14 = 0x46;
   localVar_10 = 0x46a00000;
   position = DynCubeObj_GetPosition(human);

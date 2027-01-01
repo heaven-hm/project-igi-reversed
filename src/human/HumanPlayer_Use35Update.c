@@ -14,23 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_Use35Update(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *param1View = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(param1));
   int32_t param2 = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *param2View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(param2));
   CodePointer * charPtr1;
   bool byteValue2;
   uint32_t climbObject;
   bool byteValue4;
 
   climbObject = Human_GetClimbObject((Human *)(uintptr_t)(param2));
-  byteValue2 = *(float *)(param2 + 0x1d4) != 0.0;
-  byteValue4 = (*(uint32_t *)(param1 + 8) & 0x20000) == 0;
-  if (*(int32_t *)(param2 + 0xd64) < *(int32_t *)(param2 + 0xd60)) {
-    *(int32_t *)(param2 + 0xd64) = *(int32_t *)(param2 + 0xd64) + 1;
+  byteValue2 = param2View->human.input[9] != 0.0;
+  byteValue4 = (param1View->input & 0x20000) == 0;
+  if (param2View->actionFrame < param2View->actionFrames) {
+    param2View->actionFrame = param2View->actionFrame + 1;
   }
-  if (*(int32_t *)(param2 + 0xd64) == *(int32_t *)(param2 + 0xd60)) {
+  if (param2View->actionFrame == param2View->actionFrames) {
     if (byteValue4 && byteValue2) {
       Terminal_SetHacked((Terminal *)(uintptr_t)(climbObject));
     }
@@ -39,18 +42,18 @@ void HumanPlayer_Use35Update(HumanPlayerSM * humanPlayerStateMachine, HumanPlaye
     return;
   }
   HumanPlayer_ClearFlagD44((HumanPlayer *)(uintptr_t)(param2));
-  HumanView_UnlockPitch((HumanView *)(uintptr_t)(*(uint32_t *)(param2 + 0x4ec)));
+  HumanView_UnlockPitch((HumanView *)(uintptr_t)(param2View->human.view));
   Human_UnfreezeView((Human *)(uintptr_t)(param2));
   Human_EndUse((Human *)(uintptr_t)(param2));
   Human_SetClimbObject(param2,0);
   HumanViewCam((Human *)(uintptr_t)(param2), (int)(1));
   HumanPlayer_ClearFlagD68((HumanPlayer *)(uintptr_t)(param2));
   Human_ClearExactMotion((Human *)(uintptr_t)(param2));
-  if (*(int32_t *)(param2 + 0xd70) != 0) {
-    Sound_Stop(*(int32_t *)(param2 + 0xd70));
+  if (param2View->actionSound != 0) {
+    Sound_Stop(param2View->actionSound);
   }
-  *(uint32_t *)(param1 + 0xc) = *(uint32_t *)(param1 + 0x10);
-  *(uint32_t *)(param1 + 0x10) = 0;
+  param1View->prev = param1View->state;
+  param1View->state = 0;
   charPtr1 = (CodePointer *)**(uint32_t **)(param1 + 4);
   *(CodePointer **)(param1 + 0x14) = charPtr1;
   (*charPtr1)(param1,param2);

@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_BodyFlyRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint32_t uintValue1;
   float floatValue2;
   float floatValue3;
@@ -39,8 +42,8 @@ void HumanPlayer_BodyFlyRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer
   float stackFloat_10;
   float stackFloat_c;
 
-  HumanView_GetMatrix((Matrix *)(uintptr_t)(&stackFloat_28), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
+  HumanView_GetMatrix((Matrix *)(uintptr_t)(&stackFloat_28), (HumanView *)(uintptr_t)(humanView->human.view));
+  uintValue1 = stateMachineView->input;
   stackFloat_48 = 0.0;
   stackFloat_44 = 0.0;
   floatValue2 = 0.0;

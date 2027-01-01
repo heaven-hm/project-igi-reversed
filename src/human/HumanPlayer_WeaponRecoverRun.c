@@ -14,19 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanPlayer_WeaponRecoverRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   CodePointer * charPtr1;
   char charValue2;
 
-  charValue2 = HumanView_WeaponAtTarget((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+  charValue2 = HumanView_WeaponAtTarget((HumanView *)(uintptr_t)(humanView->human.view));
   if (charValue2 != '\0') {
-    *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 1;
-    charPtr1 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 4);
+    stateMachineView->prev = stateMachineView->state;
+    stateMachineView->state = 1;
+    charPtr1 = *(CodePointer **)(stateMachineView->states + 4);
     *(CodePointer **)(stateMachine + 0x14) = charPtr1;
     (*charPtr1)(stateMachine,human);
   }
