@@ -451,8 +451,8 @@ directory is read instead of the install's copy:
 ```sh
 mkdir -p ~/IGI-edits/MISSIONS/location0/LEVEL3
 cp ~/Downloads/IGI/MISSIONS/location0/LEVEL3/MISSION.QVM ~/IGI-edits/MISSIONS/location0/LEVEL3/
-# edit ~/IGI-edits/MISSIONS/location0/LEVEL3/MISSION.QVM (e.g. decompile, edit, recompile)
-build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --logs
+# edit ~/IGI-edits/scripts/demo.qvm (e.g. decompile, edit, recompile)
+build/igi1vm start runtime-cli demo --shadow ~/IGI-edits --logs
 build/igi1 /path/to/IGI --viewer mapcomputer --shadow ~/IGI-edits --frames 2 --capture out.bmp
 ```
 
@@ -472,6 +472,40 @@ build/igi1 /path/to/IGI --viewer mapcomputer --shadow ~/IGI-edits --frames 2 --c
   game's own script timestamp check then sees the edit).
 - The shadow directory must exist; a path that does not is a configuration error
   at start-up.
+
+### Running a script in the viewer
+
+A viewer section can name a compiled script. The viewer runs it in the game's
+own script VM after `Modules_Open` and the display mode, before its frame loop,
+then draws the rest of the section as usual (model, sound, status message):
+
+```ini
+[scripted]
+kind       = model
+asset      = mapcomputer
+model_dir  = LOCAL:MISSIONS/location0/COMMON/
+model_file = location0
+script     = LOCAL:scripts/demo.qvm
+frames     = 2
+```
+
+```sh
+build/igi1vm start runtime-cli scripted --shadow ~/IGI-edits --logs
+build/igi1 /path/to/IGI --viewer scripted --shadow ~/IGI-edits --frames 2 --capture out.bmp
+```
+
+`script` (or `--script <path>`) is the compiled `.qvm` image, written the way
+the game writes its own resource names (`LOCAL:` + the path under the game
+folder). It is read through the game's file layer, so with a shadow directory
+the edited copy is the one that runs.
+
+The Game Runtime is a visual runtime: it shows the changed thing and never
+boots a level, starts a mission or opens the menu flow. A script that would is
+refused before the VM runs it — the image's identifier table is checked for the
+flow commands (`Flow_RequestEvent`, `Game_SetMission`, `MenuManager_*`,
+`LevelFlow_LevelFailed`) and a match is logged as
+`viewer: script '<path>' refused - it calls <command>, and the Game Runtime
+never boots a level or the menu flow`. The viewer then proceeds with its asset.
 
 ### Drawing a model: the model asset fields
 
