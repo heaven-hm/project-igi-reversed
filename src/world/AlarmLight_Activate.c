@@ -22,6 +22,7 @@ void AlarmLight_Activate(AlarmLight * alarmLight)
 {
   rt_native_method_enter(0x0043A710u, "AlarmLight_Activate", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(alarmLight)));
   int32_t alphaAngle = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((alarmLight)))));
+  igi_note_alarm_light((uint32_t)alphaAngle);
   uint32_t frame = src_guest_stack_alloc(0xc0u);
   char * task_name = (char *)igi_ptr((uintptr_t)(frame + 0u));
   char * symbol_name = (char *)igi_ptr((uintptr_t)(frame + 0x40u));

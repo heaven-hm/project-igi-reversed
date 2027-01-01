@@ -73,6 +73,11 @@ void toolkit_cheat_note_alarm_control(uint32_t control);
 int toolkit_cheat_alarm_expr_hidden(uint32_t varstring);
 /* Drop the remembered AlarmControl tasks when the level tears down. */
 void toolkit_alarm_level_reset(void);
+/* Remember a live AlarmLight task so the alarm switch can force it off. */
+void toolkit_cheat_note_alarm_light(uint32_t light);
+/* Per-frame: while the alarm is off force every live AlarmLight off (sound
+ * stopped, off model, AlarmLight_Deactivate); back on reactivates them. */
+void toolkit_alarm_tick(void);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
 /* Drop the cached RainEffect task when the level tears its tasks down; the

@@ -329,9 +329,194 @@ int toolkit_cheat_alarm_expr_hidden(uint32_t varstring)
     return 0;
 }
 
+/* An alarm that is already ringing when the switch goes off has to stop at
+ * once: AlarmLight_Run is not an active native, so its gate never runs.  Each
+ * live AlarmLight is forced off here (its siren sound stopped, the off model
+ * restored, the game's own AlarmLight_Deactivate called). */
+#define TOOLKIT_ALARM_LIGHT_MAX 16
+static uint32_t toolkit_alarm_lights[TOOLKIT_ALARM_LIGHT_MAX];
+static uint8_t toolkit_alarm_light_forced_off[TOOLKIT_ALARM_LIGHT_MAX];
+static int toolkit_alarm_light_count;
+
+#define TOOLKIT_ALARM_SIREN_MAX 16
+static uint32_t toolkit_alarm_sirens[TOOLKIT_ALARM_SIREN_MAX];
+static uint8_t toolkit_alarm_siren_stopped[TOOLKIT_ALARM_SIREN_MAX];
+static int toolkit_alarm_siren_count;
+
+void toolkit_cheat_note_alarm_light(uint32_t light)
+{
+    if (light == 0u)
+        return;
+    for (int index = 0; index < toolkit_alarm_light_count; index++)
+        if (toolkit_alarm_lights[index] == light)
+            return;
+    if (toolkit_alarm_light_count >= TOOLKIT_ALARM_LIGHT_MAX)
+        return;
+    toolkit_alarm_lights[toolkit_alarm_light_count] = light;
+    toolkit_alarm_light_forced_off[toolkit_alarm_light_count] = 0;
+    toolkit_alarm_light_count++;
+}
+
+static void toolkit_cheat_note_siren(uint32_t siren)
+{
+    if (siren == 0u)
+        return;
+    for (int index = 0; index < toolkit_alarm_siren_count; index++)
+        if (toolkit_alarm_sirens[index] == siren)
+            return;
+    if (toolkit_alarm_siren_count >= TOOLKIT_ALARM_SIREN_MAX)
+        return;
+    toolkit_alarm_sirens[toolkit_alarm_siren_count] = siren;
+    toolkit_alarm_siren_stopped[toolkit_alarm_siren_count] = 0;
+    toolkit_alarm_siren_count++;
+}
+
+static void toolkit_alarm_stop_siren(Ctx *context, uint32_t siren, int index)
+{
+    uint32_t sound = 0u;
+    uint32_t stop_address = src_symbol_address("Sound_Stop");
+    for (uint32_t offset = 0x2C8u; offset <= 0x2CCu; offset += 4u) {
+        Guest_MemoryReadU32(siren + offset, &sound);
+        if (sound != 0u) {
+            if (stop_address) {
+                uint32_t stop_arguments[1] = { sound };
+                guest_call(context, stop_address, 1, stop_arguments);
+            }
+            Guest_MemoryWriteU32(siren + offset, 0u);
+        }
+    }
+    Guest_MemoryWriteU8(siren + 0x2D0u, 0u);
+    Guest_MemoryWriteU8(siren + 0x2D1u, 0u);
+    toolkit_alarm_siren_stopped[index] = 1;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: siren %08X stopped", (unsigned)siren);
+}
+
+static void toolkit_alarm_force_light_off(Ctx *context, uint32_t light, int index)
+{
+    uint32_t sound = 0u;
+    Guest_MemoryReadU32(light + 0x1F4u, &sound);
+    if (sound != 0u) {
+        uint32_t stop_address = src_symbol_address("Sound_Stop");
+        if (stop_address) {
+            uint32_t stop_arguments[1] = { sound };
+            guest_call(context, stop_address, 1, stop_arguments);
+        }
+        Guest_MemoryWriteU32(light + 0x1F4u, 0u);
+    }
+    Guest_MemoryWriteU8(light + 0x1A0u, 0u);
+    uint32_t find_address = src_symbol_address("VirModel_Find");
+    uint32_t set_model_address = src_symbol_address("RigidDynCubeObj_SetModel");
+    if (find_address && set_model_address) {
+        uint32_t find_arguments[1] = { light + 0x130u };
+        uint32_t model = guest_call(context, find_address, 1, find_arguments);
+        uint32_t set_arguments[2] = { light, model };
+        guest_call(context, set_model_address, 2, set_arguments);
+    }
+    uint32_t deactivate_address = src_symbol_address("AlarmLight_Deactivate");
+    if (deactivate_address) {
+        uint32_t deactivate_arguments[1] = { light };
+        guest_call(context, deactivate_address, 1, deactivate_arguments);
+    }
+    toolkit_alarm_light_forced_off[index] = 1;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: alarm light %08X deactivated (siren %08X stopped)",
+                   (unsigned)light, (unsigned)sound);
+}
+
+/* The AlarmLight tasks hang in the same task list as the AlarmControl task
+ * (they are siblings, not children of the level or game root, so
+ * Task_FindChild reaches neither), so walk from each tracked AlarmControl's
+ * list node and take every sibling of the AlarmLight task type. */
+static void toolkit_alarm_discover_lights(Ctx *context)
+{
+    static uint32_t name_address;
+    static uint16_t light_type;
+    if (!light_type) {
+        uint32_t type_find = src_symbol_address("TaskType_Find");
+        if (!type_find)
+            return;
+        if (!name_address) {
+            name_address = scratch_strdup_permanent("AlarmLight");
+            if (!name_address)
+                return;
+        }
+        uint32_t type_arguments[1] = { name_address };
+        light_type = (uint16_t)(guest_call(context, type_find, 1, type_arguments) & 0xFFFFu);
+        if (!light_type)
+            return;
+    }
+    uint32_t siren_name = scratch_strdup_permanent("Siren");
+    uint32_t type_find = src_symbol_address("TaskType_Find");
+    uint32_t siren_type_arguments[1] = { siren_name };
+    uint16_t siren_type = 0u;
+    if (siren_name && type_find)
+        siren_type = (uint16_t)(guest_call(context, type_find, 1, siren_type_arguments) & 0xFFFFu);
+    for (int anchor = 0; anchor < toolkit_alarm_control_count; anchor++) {
+        uint32_t task = toolkit_alarm_controls[anchor];
+        uint32_t start_task = task;
+        for (int step = 0; task != 0u && step < 256; step++) {
+            uint32_t next = 0u;
+            if (!Guest_MemoryReadU32(task, &next) || next == 0u)
+                break;
+            uint16_t task_type = 0u;
+            if (Guest_TaskType(next, &task_type)) {
+                if (task_type == light_type)
+                    toolkit_cheat_note_alarm_light(next);
+                else if (siren_type && task_type == siren_type)
+                    toolkit_cheat_note_siren(next);
+            }
+            if (next == start_task)
+                break;
+            task = next;
+        }
+    }
+}
+
+void toolkit_alarm_tick(void)
+{
+    Ctx *context = rt_current_ctx();
+    if (!context)
+        return;
+    if (!toolkit_alarm_enabled)
+        toolkit_alarm_discover_lights(context);
+    if (toolkit_alarm_light_count == 0)
+        return;
+    for (int index = 0; index < toolkit_alarm_light_count; index++) {
+        uint32_t light = toolkit_alarm_lights[index];
+        if (light == 0u)
+            continue;
+        if (!toolkit_alarm_enabled) {
+            if (!toolkit_alarm_light_forced_off[index])
+                toolkit_alarm_force_light_off(context, light, index);
+        } else if (toolkit_alarm_light_forced_off[index]) {
+            uint32_t activate_address = src_symbol_address("AlarmLight_Activate");
+            if (activate_address) {
+                uint32_t activate_arguments[1] = { light };
+                guest_call(context, activate_address, 1, activate_arguments);
+            }
+            toolkit_alarm_light_forced_off[index] = 0;
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: alarm light %08X reactivated",
+                           (unsigned)light);
+        }
+    }
+    for (int index = 0; index < toolkit_alarm_siren_count; index++) {
+        uint32_t siren = toolkit_alarm_sirens[index];
+        if (siren == 0u)
+            continue;
+        if (!toolkit_alarm_enabled) {
+            if (!toolkit_alarm_siren_stopped[index])
+                toolkit_alarm_stop_siren(context, siren, index);
+        } else {
+            toolkit_alarm_siren_stopped[index] = 0;
+        }
+    }
+}
+
 void toolkit_alarm_level_reset(void)
 {
     toolkit_alarm_control_count = 0;
+    toolkit_alarm_light_count = 0;
+    toolkit_alarm_siren_count = 0;
 }
 
 int toolkit_cheat_slow(int percent)

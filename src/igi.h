@@ -360,6 +360,12 @@ static inline int igi_alarm_expr_hidden(uint32_t varstring) {
     return IGI_GATE_PRESENT(toolkit_cheat_alarm_expr_hidden) &&
            toolkit_cheat_alarm_expr_hidden(varstring);
 }
+/* Report a live AlarmLight task so the alarm switch can force it off. */
+extern void toolkit_cheat_note_alarm_light(uint32_t light) IGI_GATE_WEAK;
+static inline void igi_note_alarm_light(uint32_t light) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_alarm_light))
+        toolkit_cheat_note_alarm_light(light);
+}
 static inline int igi_health_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }

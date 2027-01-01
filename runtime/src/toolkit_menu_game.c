@@ -2934,6 +2934,7 @@ void toolkit_menu_tick(void)
     if (!toolkit_enabled() || !Guest_MemoryAvailable() || toolkit_shutting_down())
         return;
     toolkit_console_level_tick();
+    toolkit_alarm_tick();
     if (!toolkit_menu_weapon_list_loaded)
         toolkit_menu_resolve_weapon_list();
 #if defined(IGI_MODS_ADVANCED)
