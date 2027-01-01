@@ -255,10 +255,22 @@ Writing the game as C11 natives like this unlocks inbuilt mods, new features and
 - Teleport
 - Add Weapon
 - Anaconda Ammo fix
+- Alarm and Camera on/off
 - FPS limit
 - Debug Overlay
 - Console
-- Experimental Save/Load (F5/F6)
+- Save Game / Load Game (F5/F6)
+
+**Mods release `v0.2.0-mods`** — the mods build carries its own version line, separate from the reverse-engineering app ([release notes](https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.2.0-mods)).
+
+### What's new in 0.2.0
+
+- **Game State submenu** — Save Game and Load Game on a page of their own.
+- **Binary save state** — an `IGISTAT2` `.dat` with a "Reversed Mods Save State" header.
+- **Alarm and Camera on/off** — menu toggles and console commands (`alarm on|off`, `camera on|off`) that drive the game's own expressions and light path.
+- **Debug Overlay Dialogue fix** — the dialogue style draws from the HUD pass only, no more fatal crash.
+- **Controls** — mouse and keyboard toggles, jump/speed clamps and out-of-world fall recovery.
+- **Safer load** — save/load restores enemy animations without breaking live enemy state.
 
 Try it out on the [`reversed-mods` branch](https://github.com/heaven-hm/project-igi-reversed/tree/reversed-mods) or pick a build from the [mods releases page](https://github.com/heaven-hm/project-igi-reversed/releases).
 
