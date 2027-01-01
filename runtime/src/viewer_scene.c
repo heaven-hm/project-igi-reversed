@@ -109,6 +109,15 @@ static uint32_t g_world;
 static uint32_t g_camera;
 static uint32_t g_viewport;
 
+/* The live camera pose. `Camera_Set` copies the position and the axis block
+ * out of guest buffers this module owns, so the buffers are kept beside the
+ * values: a free-camera step rewrites them and re-submits for the next frame. */
+static double g_camera_eye[3];
+static double g_camera_forward[3];
+static float g_camera_fov;
+static uint32_t g_camera_position; /* guest buffer: three doubles */
+static uint32_t g_camera_axes;     /* guest buffer: ten words */
+
 static void viewer_scene_print(const char *fmt, ...)
 {
     va_list ap;
@@ -157,13 +166,17 @@ void viewer_scene_defaults(ViewerSceneConfig *config)
     config->clear_color[0] = 48;
     config->clear_color[1] = 56;
     config->clear_color[2] = 72;
-    config->light_dir[0] = -0.45f;
-    config->light_dir[1] = -0.55f;
-    config->light_dir[2] = 1.0f;
+    /* From above, to the right and on the camera's side of the model: the
+     * model view box looks along +Z, so a light on the -Z side lights the
+     * faces the viewer sees. */
+    config->light_dir[0] = 0.35f;
+    config->light_dir[1] = 0.55f;
+    config->light_dir[2] = -1.0f;
     config->light_color[0] = 255;
     config->light_color[1] = 255;
     config->light_color[2] = 255;
     config->light = 1;
+    config->input = 1;
 }
 
 static char *viewer_scene_trim(char *text)
@@ -266,6 +279,8 @@ void viewer_scene_load_config(const char *ini_path, const char *section, ViewerS
             viewer_scene_parse_ints(value, config->light_color, 3);
         } else if (strcmp(key, "light") == 0) {
             config->light = atoi(value) != 0;
+        } else if (strcmp(key, "input") == 0) {
+            config->input = atoi(value) != 0;
         }
     }
     fclose(file);
@@ -341,6 +356,39 @@ static void viewer_scene_write_axes(uint32_t record, const double forward[3])
     WRF32(record + CAMERA_AXES + 36u, 0u);
 }
 
+/* Copies the live camera pose into the guest transform buffers and submits it
+ * to the engine for the current frame (`Camera_Set` resets the record's
+ * priority every new frame, so a frame that submits again with the same
+ * priority replaces the pose the viewport draws through). */
+static void viewer_scene_submit_camera(void)
+{
+    WRF64(g_camera_position + 0u, g_camera_eye[0]);
+    WRF64(g_camera_position + 8u, g_camera_eye[1]);
+    WRF64(g_camera_position + 16u, g_camera_eye[2]);
+    viewer_scene_write_axes(g_camera_axes, g_camera_forward);
+    WR32(g_camera_axes + 36u, 0u);
+
+    const float fov_tangent = (float)tan((double)g_camera_fov * 0.5 * 3.14159265358979323846 / 180.0);
+
+    const int frame = (int)viewer_scene_call(ADDR_SCREEN_GET_FRAME, 0u, NULL);
+    uint32_t set_arguments[11];
+    set_arguments[0] = g_camera;      /* cam */
+    set_arguments[1] = g_camera_position; /* position (three doubles) */
+    set_arguments[2] = g_camera_axes;     /* axes (ten words) */
+    memcpy(&set_arguments[3], &fov_tangent, 4u);
+    set_arguments[4] = 0x3F800000u;   /* aspect 1.0 */
+    /* the double priority occupies two words in the cdecl frame */
+    uint64_t priority_bits = 0;
+    memcpy(&priority_bits, &(double){ VIEWER_CAMERA_PRIORITY }, sizeof(priority_bits));
+    set_arguments[5] = (uint32_t)(priority_bits & 0xFFFFFFFFull);
+    set_arguments[6] = (uint32_t)(priority_bits >> 32);
+    set_arguments[7] = (uint32_t)frame;
+    set_arguments[8] = 0u;            /* owner */
+    set_arguments[9] = 0u;
+    set_arguments[10] = 0u;
+    (void)viewer_scene_call(ADDR_CAMERA_SET, 11u, set_arguments);
+}
+
 static uint32_t viewer_scene_place_camera(const ViewerSceneConfig *config, uint32_t vir_model)
 {
     uint32_t camera = heap_alloc(CAMERA_RECORD_BYTES);
@@ -390,38 +438,17 @@ static uint32_t viewer_scene_place_camera(const ViewerSceneConfig *config, uint3
     forward[1] /= forward_length;
     forward[2] /= forward_length;
 
-    const float fov_tangent = (float)tan((double)fov * 0.5 * 3.14159265358979323846 / 180.0);
-
-    uint32_t position = heap_alloc(24u);
-    uint32_t axes = heap_alloc(40u);
-    if (position == 0u || axes == 0u) {
+    g_camera_position = heap_alloc(24u);
+    g_camera_axes = heap_alloc(40u);
+    if (g_camera_position == 0u || g_camera_axes == 0u) {
         viewer_scene_print("viewer: scene: cannot allocate the camera transform buffers");
         return 0u;
     }
-    WRF64(position + 0u, eye[0]);
-    WRF64(position + 8u, eye[1]);
-    WRF64(position + 16u, eye[2]);
-    viewer_scene_write_axes(axes, forward);
-    WR32(axes + 36u, 0u);
-
-    const int frame = (int)viewer_scene_call(ADDR_SCREEN_GET_FRAME, 0u, NULL);
-    uint32_t set_arguments[11];
-    set_arguments[0] = camera;      /* cam */
-    set_arguments[1] = position;    /* position (three doubles) */
-    set_arguments[2] = axes;        /* axes (ten words) */
-    set_arguments[3] = 0u;
-    memcpy(&set_arguments[3], &fov_tangent, 4u);
-    set_arguments[4] = 0x3F800000u; /* aspect 1.0 */
-    /* the double priority occupies two words in the cdecl frame */
-    uint64_t priority_bits = 0;
-    memcpy(&priority_bits, &(double){ VIEWER_CAMERA_PRIORITY }, sizeof(priority_bits));
-    set_arguments[5] = (uint32_t)(priority_bits & 0xFFFFFFFFull);
-    set_arguments[6] = (uint32_t)(priority_bits >> 32);
-    set_arguments[7] = (uint32_t)frame;
-    set_arguments[8] = 0u;          /* owner */
-    set_arguments[9] = 0u;
-    set_arguments[10] = 0u;
-    (void)viewer_scene_call(ADDR_CAMERA_SET, 11u, set_arguments);
+    memcpy(g_camera_eye, eye, sizeof(g_camera_eye));
+    memcpy(g_camera_forward, forward, sizeof(g_camera_forward));
+    g_camera_fov = fov;
+    g_camera = camera;
+    viewer_scene_submit_camera();
 
     viewer_scene_print("viewer: camera eye (%.2f %.2f %.2f) target (%.2f %.2f %.2f) fov %.1f deg%s",
                        eye[0], eye[1], eye[2], target[0], target[1], target[2], fov,
@@ -545,10 +572,37 @@ uint32_t viewer_scene_viewport(void)
     return g_viewport;
 }
 
+void viewer_scene_camera_state(double eye[3], double forward[3], float *fov_degrees)
+{
+    if (eye)
+        memcpy(eye, g_camera_eye, sizeof(g_camera_eye));
+    if (forward)
+        memcpy(forward, g_camera_forward, sizeof(g_camera_forward));
+    if (fov_degrees)
+        *fov_degrees = g_camera_fov;
+}
+
+void viewer_scene_camera_move(const double eye[3], const double forward[3], float fov_degrees)
+{
+    if (g_camera_position == 0u || g_camera_axes == 0u)
+        return;
+    memcpy(g_camera_eye, eye, sizeof(g_camera_eye));
+    memcpy(g_camera_forward, forward, sizeof(g_camera_forward));
+    g_camera_fov = fov_degrees;
+    viewer_scene_submit_camera();
+}
+
+/* Viewer camera hook the camera look (viewer_camera.c) fills; a build without
+ * it keeps the camera the scene placed. */
+__attribute__((weak)) void viewer_camera_frame(void)
+{
+}
+
 void viewer_scene_frame(void)
 {
     if (g_viewport == 0u)
         return;
+    viewer_camera_frame();
     (void)viewer_scene_call(ADDR_DISPLAY_NEXT_FRAME, 0u, NULL);
     (void)viewer_scene_call1(ADDR_VIEWPORT_DRAW, g_viewport);
     (void)viewer_scene_call(ADDR_DISPLAY_END_FRAME, 0u, NULL);
