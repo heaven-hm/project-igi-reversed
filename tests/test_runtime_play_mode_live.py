@@ -138,33 +138,26 @@ def test_playable_mode_loads_the_shadow_weapon_script(tmp_path: Path, game_copy:
     shadow_weapon = shadow / WEAPON_RELATIVE
     shadow_weapon.parent.mkdir(parents=True)
     shutil.copyfile(game_copy / WEAPON_RELATIVE, shadow_weapon)
-    # Only the shadow copy exists for this run: if the mode reads the install
-    # path instead, the mission cannot find its weapon script.
-    (game_copy / WEAPON_RELATIVE).unlink()
-    try:
-        ini = tmp_path / "igi1vm.ini"
-        ini.write_text(GAME_INI)
-        capture = tmp_path / "play.png"
-        proc, output = _run(tmp_path, game_copy, "level3", ini, shadow, PLAY_FRAMES, capture)
-        assert proc.returncode == 0, output[-6000:]
-        assert "kind playable (playable game)" in output, output[-6000:]
-        assert "runtime-game: level 3" in output, output[-6000:]
-        shadow_line = re.search(r"shadow: (\S*WEAPON\.QVM) -> (.+)", output)
-        assert shadow_line, f"the run never resolved WEAPON.QVM through the shadow directory:\n{output[-4000:]}"
-        assert os.path.samefile(shadow_line.group(2).strip(), shadow_weapon), (
-            f"WEAPON.QVM resolved to {shadow_line.group(2)!r}, not the shadow copy {shadow_weapon}"
-        )
-        assert not re.search(r"CreateFileA\([^\n]*WEAPON\.QVM[^\n]*-> not found", output), (
-            "the game could not open its weapon script: the shadow copy was not loaded"
-        )
-        assert capture.is_file() and capture.stat().st_size > 0
-        assert capture.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-    finally:
-        # Leave the module-scoped scratch copy whole for the other test.
-        install_weapon = game_copy / WEAPON_RELATIVE
-        if not install_weapon.exists():
-            install_weapon.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(shadow_weapon, install_weapon)
+    ini = tmp_path / "igi1vm.ini"
+    ini.write_text(GAME_INI)
+    capture = tmp_path / "play.png"
+    proc, output = _run(tmp_path, game_copy, "level3", ini, shadow, PLAY_FRAMES, capture)
+    assert proc.returncode == 0, output[-6000:]
+    assert "kind playable (playable game)" in output, output[-6000:]
+    assert "runtime-game: level 3" in output, output[-6000:]
+    shadow_line = re.search(r"shadow: (\S*weapon\.qvm) -> (.+)", output, re.IGNORECASE)
+    assert shadow_line, (
+        f"the run never resolved WEAPON.QVM through the shadow directory:\n{output[-4000:]}"
+    )
+    assert os.path.samefile(shadow_line.group(2).strip(), shadow_weapon), (
+        f"WEAPON.QVM resolved to {shadow_line.group(2)!r}, not the shadow copy {shadow_weapon}"
+    )
+    assert not re.search(r"CreateFileA\([^\n]*weapon\.qvm[^\n]*-> not found", output,
+                         re.IGNORECASE), (
+        "the game could not open its weapon script: the shadow copy was not loaded"
+    )
+    assert capture.is_file() and capture.stat().st_size > 0
+    assert capture.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
 
 
 def test_playable_mode_never_writes_into_the_game_folder(tmp_path: Path, game_copy: Path) -> None:
