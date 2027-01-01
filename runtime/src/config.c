@@ -40,6 +40,13 @@ RuntimeConfig g_rt_config = {
     .toolkit_save_key = "",
     .toolkit_load_key = "",
     .toolkit_state_file = "",
+    /* Sandbox defaults: off, and when it is switched on the minimal set - the
+     * script VM and the HUD are the only modules alive. */
+    .sandbox_enabled = 0,
+    .sandbox_level = 0,
+    .sandbox_status = 1,
+    .sandbox_module = { 0, 0, 0, 0, 0, 0, 1, 0, 1 },
+    .sandbox_scene = { 1, 1, 0, 1 },
 };
 
 const char *rt_log_sev_name(RtLogSev sev)
@@ -143,6 +150,197 @@ static int parse_mode(const char *s, RtExecMode *out)
     else if (!strcmp(buf, "native")) *out = RT_EXEC_NATIVE;
     else return 0;
     return 1;
+}
+
+/* Sandbox module and scene names, in the enum order of toolkit_sandbox.h.  The
+ * gate table in toolkit_sandbox.c is indexed by the same constants, so the ini
+ * parser and the sandbox log the same words. */
+static const char *const rt_sandbox_module_names[TOOLKIT_SANDBOX_MODULE_COUNT] = {
+    "human", "weapons", "ammo", "ai", "vehicles", "world", "script", "camera", "hud"
+};
+static const char *const rt_sandbox_scene_names[TOOLKIT_SANDBOX_SCENE_COUNT] = {
+    "render", "models", "input", "time"
+};
+
+const char *rt_sandbox_module_name(int module_index)
+{
+    return module_index >= 0 && module_index < TOOLKIT_SANDBOX_MODULE_COUNT
+               ? rt_sandbox_module_names[module_index]
+               : "?";
+}
+
+const char *rt_sandbox_scene_name(int scene_index)
+{
+    return scene_index >= 0 && scene_index < TOOLKIT_SANDBOX_SCENE_COUNT
+               ? rt_sandbox_scene_names[scene_index]
+               : "?";
+}
+
+static int sandbox_module_index(const char *name)
+{
+    for (int index = 0; index < TOOLKIT_SANDBOX_MODULE_COUNT; index++)
+        if (ieq(name, rt_sandbox_module_names[index]))
+            return index;
+    return -1;
+}
+
+static int sandbox_scene_index(const char *name)
+{
+    for (int index = 0; index < TOOLKIT_SANDBOX_SCENE_COUNT; index++)
+        if (ieq(name, rt_sandbox_scene_names[index]))
+            return index;
+    return -1;
+}
+
+/* A [modules] toggle: the named module's on/off value, remembered as written so
+ * a [sandbox] alias (player) never overrides an explicit [modules] line. */
+static int apply_sandbox_module(const char *section, const char *key, const char *val,
+                                int line, const char *path)
+{
+    int module_index = sandbox_module_index(key);
+    if (module_index < 0) {
+        snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+                 "%s:%d: unknown sandbox module '%s' in [%s] (modules: human, weapons, ammo, ai, "
+                 "vehicles, world, script, camera, hud)",
+                 path, line, key, section);
+        return -1;
+    }
+    int value = 0;
+    if (!parse_bool(val, &value)) {
+        snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                 path, line, val);
+        return -1;
+    }
+    g_rt_config.sandbox_module[module_index] = value;
+    return 0;
+}
+
+/* The sandbox defaults: off, and when it is switched on the minimal set - the
+ * script VM and the HUD are the only modules alive.  rt_config_load restarts
+ * from these, so loading a file is idempotent. */
+static void sandbox_defaults(void)
+{
+    g_rt_config.sandbox_enabled = 0;
+    g_rt_config.sandbox_level = 0;
+    g_rt_config.sandbox_status = 1;
+    for (int index = 0; index < TOOLKIT_SANDBOX_MODULE_COUNT; index++)
+        g_rt_config.sandbox_module[index] =
+            index == TOOLKIT_SANDBOX_SCRIPT || index == TOOLKIT_SANDBOX_HUD;
+    /* models and time stay on: the level's own model file and the game clock
+     * are what the level loader and the renderer read, so switching them off
+     * is a debugging tool, not the minimal default. */
+    for (int index = 0; index < TOOLKIT_SANDBOX_SCENE_COUNT; index++)
+        g_rt_config.sandbox_scene[index] = index != TOOLKIT_SANDBOX_SCENE_INPUT;
+    g_rt_config.sandbox_active[0] = '\0';
+    g_rt_config.sandbox_profile_count = 0;
+}
+
+/* The [<name>] subsystem block the selector names, created on first use. */
+static RtSandboxProfile *sandbox_profile_for(const char *name, int create)
+{
+    for (int index = 0; index < g_rt_config.sandbox_profile_count; index++)
+        if (ieq(g_rt_config.sandbox_profiles[index].name, name))
+            return &g_rt_config.sandbox_profiles[index];
+    if (!create || g_rt_config.sandbox_profile_count >= RT_SANDBOX_PROFILES)
+        return NULL;
+    RtSandboxProfile *profile = &g_rt_config.sandbox_profiles[g_rt_config.sandbox_profile_count++];
+    memset(profile, 0, sizeof(*profile));
+    snprintf(profile->name, sizeof(profile->name), "%s", name);
+    profile->status = -1;
+    return profile;
+}
+
+/* One key of a [<name>] subsystem block: any module or scene switch, plus the
+ * block's own level and status.  The values wait until [sandbox] active names
+ * the block, so every block in the file can be written in advance. */
+static int apply_sandbox_profile_key(const char *section, const char *key, const char *val,
+                                     int line, const char *path)
+{
+    RtSandboxProfile *profile = sandbox_profile_for(section, 1);
+    if (!profile) {
+        snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+                 "%s:%d: more than %d sandbox blocks (starting at [%s])", path, line,
+                 RT_SANDBOX_PROFILES, section);
+        return -1;
+    }
+    int module_index = sandbox_module_index(key);
+    if (module_index >= 0) {
+        int value = 0;
+        if (!parse_bool(val, &value)) {
+            snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                     path, line, val);
+            return -1;
+        }
+        profile->module[module_index] = value;
+        profile->module_written |= 1u << (unsigned)module_index;
+        return 0;
+    }
+    int scene_index = sandbox_scene_index(key);
+    if (scene_index >= 0) {
+        int value = 0;
+        if (!parse_bool(val, &value)) {
+            snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                     path, line, val);
+            return -1;
+        }
+        profile->scene[scene_index] = value;
+        profile->scene_written |= 1u << (unsigned)scene_index;
+        return 0;
+    }
+    if (ieq(key, "level") || ieq(key, "mission")) {
+        char *end = NULL;
+        long mission = strtol(val, &end, 10);
+        while (end && (*end == ' ' || *end == '\t'))
+            end++;
+        if (end == val || (end && *end) || mission < 1 || mission > 100000) {
+            snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+                     "%s:%d: invalid sandbox level '%s' in [%s] (expected 1..100000)",
+                     path, line, val, section);
+            return -1;
+        }
+        profile->level = (int)mission;
+        return 0;
+    }
+    if (ieq(key, "status") || ieq(key, "status_messages")) {
+        int value = 0;
+        if (!parse_bool(val, &value)) {
+            snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                     path, line, val);
+            return -1;
+        }
+        profile->status = value;
+        return 0;
+    }
+    snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+             "%s:%d: unknown key '%s' in the [%s] sandbox block (modules: human, weapons, ammo, ai, "
+             "vehicles, world, script, camera, hud; scene: render, models, input, time; level, status)",
+             path, line, key, section);
+    return -1;
+}
+
+/* Apply the block [sandbox] active names on top of the base switches. */
+static int apply_sandbox_profile(void)
+{
+    if (!g_rt_config.sandbox_active[0])
+        return 0;
+    RtSandboxProfile *profile = sandbox_profile_for(g_rt_config.sandbox_active, 0);
+    if (!profile) {
+        snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+                 "[sandbox] active = '%s' names no [%s] block in the file",
+                 g_rt_config.sandbox_active, g_rt_config.sandbox_active);
+        return -1;
+    }
+    for (int index = 0; index < TOOLKIT_SANDBOX_MODULE_COUNT; index++)
+        if (profile->module_written & (1u << (unsigned)index))
+            g_rt_config.sandbox_module[index] = profile->module[index];
+    for (int index = 0; index < TOOLKIT_SANDBOX_SCENE_COUNT; index++)
+        if (profile->scene_written & (1u << (unsigned)index))
+            g_rt_config.sandbox_scene[index] = profile->scene[index];
+    if (profile->level)
+        g_rt_config.sandbox_level = profile->level;
+    if (profile->status >= 0)
+        g_rt_config.sandbox_status = profile->status;
+    return 0;
 }
 
 static int apply_key(const char *section, const char *key, const char *val, int line,
@@ -342,6 +540,74 @@ static int apply_key(const char *section, const char *key, const char *val, int 
         }
         return 0;
     }
+
+    if (ieq(section, "sandbox")) {
+        if (ieq(key, "active") || ieq(key, "profile")) {
+            snprintf(g_rt_config.sandbox_active, sizeof(g_rt_config.sandbox_active), "%s", val);
+            return 0;
+        }
+        if (ieq(key, "enabled") || ieq(key, "enable")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.sandbox_enabled = b;
+            return 0;
+        }
+        if (ieq(key, "level") || ieq(key, "mission")) {
+            char *end = NULL;
+            long mission = strtol(val, &end, 10);
+            while (end && (*end == ' ' || *end == '\t'))
+                end++;
+            if (end == val || (end && *end) || mission < 1 || mission > 100000) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+                         "%s:%d: invalid sandbox level '%s' (expected 1..100000)", path, line, val);
+                return -1;
+            }
+            g_rt_config.sandbox_level = (int)mission;
+            return 0;
+        }
+        if (ieq(key, "status") || ieq(key, "status_messages")) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.sandbox_status = b;
+            return 0;
+        }
+        if (ieq(key, "player") || ieq(key, "spawn_player")) {
+            /* The player is the human module; the two spellings write the same
+             * toggle, so the last line of the file wins. */
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.sandbox_module[TOOLKIT_SANDBOX_HUMAN] = b;
+            return 0;
+        }
+        int scene_index = sandbox_scene_index(key);
+        if (scene_index >= 0) {
+            if (!parse_bool(val, &b)) {
+                snprintf(g_rt_config.error, sizeof(g_rt_config.error), "%s:%d: invalid boolean '%s'",
+                         path, line, val);
+                return -1;
+            }
+            g_rt_config.sandbox_scene[scene_index] = b;
+            return 0;
+        }
+        return 0;
+    }
+
+    if (ieq(section, "modules"))
+        return apply_sandbox_module(section, key, val, line, path);
+
+    /* Any other section is a named sandbox block ([human], [weapon], [ui], ...). */
+    if (!ieq(section, "execution") && !ieq(section, "logging") && !ieq(section, "logs") &&
+        !ieq(section, "toolkit") && *section != '\0')
+        return apply_sandbox_profile_key(section, key, val, line, path);
 
     if (ieq(section, "toolkit")) {
         if (ieq(key, "enabled") || ieq(key, "enable")) {
@@ -636,6 +902,44 @@ static void apply_env(void)
     v = getenv("IGI_TOOLKIT_STATE_FILE");
     if (v && *v)
         snprintf(g_rt_config.toolkit_state_file, sizeof(g_rt_config.toolkit_state_file), "%s", v);
+    apply_env_bool("IGI_SANDBOX", &g_rt_config.sandbox_enabled);
+    v = getenv("IGI_SANDBOX_LEVEL");
+    if (v && *v) {
+        char *end = NULL;
+        long mission = strtol(v, &end, 10);
+        if (end && end != v && !*end && mission >= 1 && mission <= 100000)
+            g_rt_config.sandbox_level = (int)mission;
+        else
+            snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+                     "IGI_SANDBOX_LEVEL: invalid level '%s' (expected 1..100000)", v);
+    }
+    apply_env_bool("IGI_SANDBOX_STATUS", &g_rt_config.sandbox_status);
+    v = getenv("IGI_SANDBOX_MODULES");
+    if (v && *v) {
+        /* Comma-separated list of the modules to run: "human,script". */
+        for (int index = 0; index < TOOLKIT_SANDBOX_MODULE_COUNT; index++)
+            g_rt_config.sandbox_module[index] = 0;
+        char list[256];
+        snprintf(list, sizeof(list), "%s", v);
+        char *cursor = list;
+        while (*cursor) {
+            char *comma = strchr(cursor, ',');
+            if (comma)
+                *comma = '\0';
+            char *name = trim(cursor);
+            if (*name) {
+                int module_index = sandbox_module_index(name);
+                if (module_index >= 0)
+                    g_rt_config.sandbox_module[module_index] = 1;
+                else
+                    snprintf(g_rt_config.error, sizeof(g_rt_config.error),
+                             "IGI_SANDBOX_MODULES: unknown module '%s'", name);
+            }
+            if (!comma)
+                break;
+            cursor = comma + 1;
+        }
+    }
 }
 
 static int file_exists(const char *path)
@@ -651,6 +955,7 @@ int rt_config_load(const char *game_dir, const char *explicit_path)
 {
     g_rt_config.error[0] = '\0';
     g_rt_config.path[0] = '\0';
+    sandbox_defaults();
 
     const char *path = explicit_path;
     if (!path || !*path)
@@ -703,6 +1008,8 @@ int rt_config_load(const char *game_dir, const char *explicit_path)
             if (parse_file(candidate) != 0)
                 return -1;
             snprintf(g_rt_config.path, sizeof(g_rt_config.path), "%s", candidate);
+            if (apply_sandbox_profile() != 0)
+                return -1;
         }
     }
 

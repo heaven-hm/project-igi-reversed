@@ -5,6 +5,7 @@
 #include "toolkit_cheats.h"
 #include "toolkit_menu.h"
 #include "toolkit_state.h"
+#include "toolkit_sandbox.h"
 
 #include <stdio.h>
 
@@ -306,6 +307,7 @@ SHIM(user32, PeekMessageA)
     toolkit_state_tick();
     toolkit_message_tick();
     toolkit_weather_tick();
+    toolkit_sandbox_tick();
     stdcall_ret(c, (uint32_t)get_message(out, remove), 5);
 }
 

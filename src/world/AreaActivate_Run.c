@@ -18,6 +18,9 @@
 extern uint32_t scratch_alloc(uint32_t size, uint32_t align);
 void AreaActivate_Run(AreaActivate * areaActivate)
 {
+  /* Reversed Mods sandbox: the world switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WORLD))
+    return 0;
   rt_native_method_enter(0x005048A0u, "AreaActivate_Run", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(areaActivate)));
   int32_t valueA = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((areaActivate)))));
   GuestAreaActivate *self = (GuestAreaActivate *)igi_ptr((uintptr_t)(areaActivate));

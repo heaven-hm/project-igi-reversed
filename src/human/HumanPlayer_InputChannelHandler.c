@@ -17,6 +17,9 @@
 
 void HumanPlayer_InputChannelHandler(void * dataPtr, InputChannelQuery * inputChannelQuery)
 {
+  /* Reversed Mods sandbox: the scene input switch runs only while its ini switch is on. */
+  if (!igi_sandbox_scene(IGI_SANDBOX_SCENE_INPUT))
+    return;
   rt_native_method_enter(0x004123F0u, "HumanPlayer_InputChannelHandler", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(inputChannelQuery)));
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   int32_t * quat = (int32_t *)igi_ptr((uintptr_t)(inputChannelQuery));

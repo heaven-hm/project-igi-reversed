@@ -18,6 +18,9 @@
 
 void HumanCamera_ControlListInput(HumanCamera * camera)
 {
+  /* Reversed Mods sandbox: the camera switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_CAMERA))
+    return;
   rt_native_method_enter(0x004828D0u, "HumanCamera_ControlListInput", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(camera)));
   GuestHumanCamera *self = (GuestHumanCamera *)igi_ptr((uintptr_t)(camera));
   int32_t keyPressed;

@@ -9,6 +9,7 @@
 #include "toolkit_console.h"
 #include "toolkit_menu.h"
 #include "toolkit_cheats.h"
+#include "toolkit_sandbox.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -1019,6 +1020,16 @@ int main(int argc, char **argv)
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
     }
+    /* The sandbox loads the mission named in [sandbox] level through the
+     * retail command line token the game already parses ("level9"), so the
+     * level's own data and scripts load exactly as they do from the menu. */
+    if (g_rt_config.toolkit_enabled && g_rt_config.sandbox_enabled &&
+        g_rt_config.sandbox_level > 0) {
+        size_t used = strlen(g_guest_cmdline_args);
+        snprintf(g_guest_cmdline_args + used, sizeof(g_guest_cmdline_args) - used,
+                 "%slevel%d", used ? " " : "", g_rt_config.sandbox_level);
+    }
+
     if (g_rt_config.log_enabled) {
         log_file = fopen("igi.log", "w");
         if (log_file)
@@ -1092,6 +1103,7 @@ int main(int argc, char **argv)
     toolkit_console_reset();
     toolkit_cheats_reset();
     toolkit_console_run_startup();
+    toolkit_sandbox_init();
 
     if (difftest_mode && *difftest_mode)
         return difftest_main(c);

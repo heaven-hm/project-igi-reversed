@@ -505,4 +505,52 @@ static inline int igi_message_box_show(const char *text, const char *caption,
     return IGI_GATE_PRESENT(toolkit_message_box_show) &&
            toolkit_message_box_show(text, caption, message_type);
 }
+
+/* ---- Reversed Mods sandbox ---------------------------------------------------
+ *
+ * [sandbox] / [modules] in the ini (runtime/src/toolkit_sandbox.c) switch the
+ * game's own modules on and off.  A recovered body asks its gate before doing
+ * the module's work: with the sandbox off ([sandbox] enabled = false, the
+ * default) every gate reads 1 and the body takes the stock path unchanged;
+ * with the sandbox on a gate reads its [modules] toggle, so a module that is
+ * off returns before its work and the level runs without it.
+ *
+ * The gates sit only in natives the bridge has activated (a gate in an
+ * inactive body is dead, and adding one to a rejected body can make the bridge
+ * accept a body the analysis had refused).
+ *
+ * The module ids mirror TOOLKIT_SANDBOX_* in runtime/include/toolkit_sandbox.h;
+ * toolkit_sandbox.c static-asserts that the two lists have the same length.
+ */
+enum {
+    IGI_SANDBOX_MODULE_HUMAN = 0,   /* HumanPlayer_UpdateBodyInput */
+    IGI_SANDBOX_MODULE_WEAPONS,     /* HumanPlayer_UpdateWeaponInput */
+    IGI_SANDBOX_MODULE_AMMO,        /* AmmoList_Find */
+    IGI_SANDBOX_MODULE_AI,          /* the active Soldier* Run/Update state handlers */
+    IGI_SANDBOX_MODULE_VEHICLES,    /* Vehicle_RunHandler */
+    IGI_SANDBOX_MODULE_WORLD,       /* MagicObj_RunHandler, Cabinet_Run, AreaActivate_Run */
+    IGI_SANDBOX_MODULE_SCRIPT,      /* LevelScript_Create */
+    IGI_SANDBOX_MODULE_CAMERA,      /* HumanCamera_ThirdPersonControlInput,
+                                       HumanCamera_MovementControlInput, HumanCamera_ControlListInput */
+    IGI_SANDBOX_MODULE_HUD,         /* StatusMessageScreen_New */
+    IGI_SANDBOX_MODULE_COUNT
+};
+enum {
+    IGI_SANDBOX_SCENE_RENDER = 0,   /* SortRender_Submit */
+    IGI_SANDBOX_SCENE_MODELS,       /* Level_SetModels */
+    IGI_SANDBOX_SCENE_INPUT,        /* HumanPlayer_InputChannelHandler */
+    IGI_SANDBOX_SCENE_TIME,         /* Timer_GetMs */
+    IGI_SANDBOX_SCENE_COUNT
+};
+extern int toolkit_sandbox_module_enabled(int module_index) IGI_GATE_WEAK;
+extern int toolkit_sandbox_scene_enabled(int scene_index) IGI_GATE_WEAK;
+/* 1 when the body should do its module's work (sandbox off, or the switch on). */
+static inline int igi_sandbox_module(int module_index) {
+    return !IGI_GATE_PRESENT(toolkit_sandbox_module_enabled) ||
+           toolkit_sandbox_module_enabled(module_index);
+}
+static inline int igi_sandbox_scene(int scene_index) {
+    return !IGI_GATE_PRESENT(toolkit_sandbox_scene_enabled) ||
+           toolkit_sandbox_scene_enabled(scene_index);
+}
 #endif

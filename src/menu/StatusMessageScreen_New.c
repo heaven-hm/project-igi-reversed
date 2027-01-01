@@ -17,6 +17,9 @@
 
 StatusMessageScreen * StatusMessageScreen_New(void * dataPtr)
 {
+  /* Reversed Mods sandbox: the hud switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_HUD))
+    return 0;
   rt_native_method_enter(0x00486620u, "StatusMessageScreen_New", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t parent = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   int32_t new_task;

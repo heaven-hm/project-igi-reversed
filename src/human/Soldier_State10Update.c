@@ -17,6 +17,9 @@
 
 void Soldier_State10Update(SoldierSM * soldierStateMachine, Soldier * soldier)
 {
+  /* Reversed Mods sandbox: the ai switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_AI))
+    return;
   rt_native_method_enter(0x0045B6E0u, "Soldier_State10Update", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(soldierStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(soldier)));
   int32_t stateMachine = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((soldierStateMachine)))));
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((soldier)))));

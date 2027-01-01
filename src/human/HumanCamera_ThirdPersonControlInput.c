@@ -17,6 +17,9 @@
 
 void HumanCamera_ThirdPersonControlInput(HumanCamera * humanCamera)
 {
+  /* Reversed Mods sandbox: the camera switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_CAMERA))
+    return;
   rt_native_method_enter(0x00482C30u, "HumanCamera_ThirdPersonControlInput", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanCamera)));
   uint32_t camera = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanCamera)))));
   __typeof__(0.0L) distance;

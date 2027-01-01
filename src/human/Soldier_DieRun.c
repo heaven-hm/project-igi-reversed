@@ -17,6 +17,9 @@
 
 void Soldier_DieRun(HumanSM * soldierStateMachine, Human * soldier)
 {
+  /* Reversed Mods sandbox: the ai switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_AI))
+    return;
   rt_native_method_enter(0x0045C700u, "Soldier_DieRun", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(soldierStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(soldier)));
   uint8_t * stateMachine = (uint8_t *)igi_ptr((uintptr_t)soldierStateMachine);
   uint8_t * human = (uint8_t *)igi_ptr((uintptr_t)soldier);

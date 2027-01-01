@@ -17,6 +17,9 @@
 
 void Soldier_FireRun(HumanSM * humanStateMachine, Human * human2)
 {
+  /* Reversed Mods sandbox: the ai switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_AI))
+    return;
   rt_native_method_enter(0x0045C0C0u, "Soldier_FireRun", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(human2)));
   uint8_t * stateMachine = (uint8_t *)igi_ptr((uintptr_t)humanStateMachine);
   uint8_t * human = (uint8_t *)igi_ptr((uintptr_t)human2);

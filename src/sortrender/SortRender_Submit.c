@@ -17,6 +17,9 @@
 
 void SortRender_Submit(SortList * sortList)
 {
+  /* Reversed Mods sandbox: the scene render switch runs only while its ini switch is on. */
+  if (!igi_sandbox_scene(IGI_SANDBOX_SCENE_RENDER))
+    return;
   rt_native_method_enter(0x004B7360u, "SortRender_Submit", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(sortList)));
   uint32_t length = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((sortList)))));
   int32_t alloc;

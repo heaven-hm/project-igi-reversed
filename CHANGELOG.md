@@ -11,6 +11,24 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.5.1
 
+### Added
+
+- **Minimal-runtime sandbox** (`[sandbox]` / `[modules]` in the ini, off by
+  default): loads a real level — its data, task tree and scripts — with only the
+  named game modules running. `[sandbox]` carries `enabled`, `level`, `render`,
+  `models`, `input`, `time`, `status`, `player` and `active`; named `[<name>]`
+  blocks hold one subsystem each. Every switch is a gate in an active recovered
+  C11 body (`src/igi.h`, `runtime/src/toolkit_sandbox.c`): human
+  (`HumanPlayer_UpdateBodyInput`), weapons (`HumanPlayer_UpdateWeaponInput`),
+  ammo (`AmmoList_Find`), ai (the active `Soldier*` Run/Update handlers),
+  vehicles (`Vehicle_RunHandler`), world (`MagicObj_RunHandler`, `Cabinet_Run`,
+  `AreaActivate_Run`), script (`LevelScript_Create`), camera
+  (`HumanCamera_*ControlInput`), hud (`StatusMessageScreen_New`); scene
+  `render` (`SortRender_Submit`), `models` (`Level_SetModels`), `input`
+  (`HumanPlayer_InputChannelHandler`), `time` (`Timer_GetMs`); a stock run is
+  unchanged.
+  Documented in `docs/REVERSED_MODS_SANDBOX.md` and the README ini reference.
+
 ## [0.5.0] - 2026-12-31
 
 ### Added
