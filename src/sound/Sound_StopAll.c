@@ -21,15 +21,15 @@ void Sound_StopAll(void)
   int32_t intValue1;
   int32_t intValue2;
 
-  intValue2 = globalData_00a5e5f4;
+  intValue2 = g_sound_active;
   while (intValue2 != 0) {
     intValue1 = *((int32_t *)igi_ptr((uintptr_t)((intValue2 + 4))));
     if (*((int32_t *)igi_ptr((uintptr_t)((intValue2 + 0x1c)))) != 0) {
       Voice_Stop(((Voice *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((intValue2 + 0x1c)))))))));
       Voice_Free(((Voice *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((intValue2 + 0x1c)))))))));
     }
-    SoundInst_Unlink(((SoundInst *)igi_ptr((uintptr_t)((intValue2)))), ((SoundInst **)igi_ptr((uintptr_t)((&globalData_00a5e5f4)))));
-    SoundInst_Push(((SoundInst *)igi_ptr((uintptr_t)((intValue2)))), ((SoundInst **)igi_ptr((uintptr_t)((&globalData_00a5e5ec)))));
+    SoundInst_Unlink(((SoundInst *)igi_ptr((uintptr_t)((intValue2)))), ((SoundInst **)igi_ptr((uintptr_t)((&g_sound_active)))));
+    SoundInst_Push(((SoundInst *)igi_ptr((uintptr_t)((intValue2)))), ((SoundInst **)igi_ptr((uintptr_t)((&g_sound_free)))));
     intValue2 = intValue1;
   }
   return;

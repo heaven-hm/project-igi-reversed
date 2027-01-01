@@ -18,7 +18,7 @@
 void MagicObjContainer_Close(void)
 {
   rt_native_method_enter(0x004E0920u, "MagicObjContainer_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00a5e364));
+  TaskType_Free((uint16_t)(g_magic_obj_container_type));
   return;
 
 }

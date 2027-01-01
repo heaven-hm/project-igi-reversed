@@ -131,19 +131,19 @@ void BinocularOverlay_DrawCompass(BinocularOverlay * binocularOverlay)
   localVar_84 = 0;
   localVar_7c = 0;
   localVar_78 = 3;
-  globalData_00a84a50 = 0;
+  g_q_vertex_texture = 0;
   localVar_24[1] = localVar_a0;
   localVar_6c[0] = floatValue1;
   localVar_6c[9] = localVar_a8;
   localVar_24[0] = floatValue1 + 4.0;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_84);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_84);
   localVar_6c[10] = localVar_98 + localVar_a0;
   localVar_6c[1] = localVar_6c[10] - 4.0;
   localVar_6c[9] = localVar_a8;
   localVar_6c[0] = floatValue1;
   localVar_24[0] = floatValue1 + 4.0;
   localVar_24[1] = localVar_6c[10];
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_84);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_84);
   return;
 
 }

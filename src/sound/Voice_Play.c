@@ -22,7 +22,7 @@ int32_t Voice_Play(uint32_t key1, uint32_t key2, uint32_t flags, uint8_t * param
   uint32_t localVar_60;
   uint8_t localVar_58 [88];
 
-  if (globalData_006840e9 == '\0') {
+  if (g_sound_ready == '\0') {
     return 0;
   }
   if (param == (uint8_t *)0x0) {

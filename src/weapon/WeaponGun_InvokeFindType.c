@@ -41,7 +41,7 @@ uint32_t WeaponGun_InvokeFindType(int32_t param1, int32_t * param2)
   if (0 < globalData_005c1110) {
     inEDX = globalData_005c110c;
     do {
-      intValue2 = *(int32_t *)(*inEDX * globalData_005c1118 + globalData_005c1108);
+      intValue2 = *(int32_t *)(*inEDX * globalData_005c1118 + g_hole_pool);
       if (*(int32_t *)(intValue2 + 0xe130) == param1) {
         intValue12 = *(int32_t *)(uintptr_t)(int64_t)((intValue2 + 0x44e0));
         if (-1 < intValue12) {
@@ -134,7 +134,7 @@ uint32_t WeaponGun_InvokeFindType(int32_t param1, int32_t * param2)
               intValue12 = *(int32_t *)(intValue12 + 0x3c);
               globalData_005c1128 = globalData_005c1128 + -1;
               if (intValue4 != globalData_005c1128) {
-                intValue11 = *(int32_t *)(globalData_005c1124 + globalData_005c1128 * 4) * globalData_005c1130 + globalData_005c1120;
+                intValue11 = *(int32_t *)(globalData_005c1124 + globalData_005c1128 * 4) * globalData_005c1130 + g_hole_poly_pool;
                 intValue10 = *(int32_t *)(intValue11 + intValue10);
                 world = *(uint32_t *)(globalData_005c1124 + intValue4 * 4);
                 *(uint32_t *)(globalData_005c1124 + intValue4 * 4) =
@@ -169,7 +169,7 @@ uint32_t WeaponGun_InvokeFindType(int32_t param1, int32_t * param2)
       entryOffset = globalData_005c1110;
       ptrVal8 = globalData_005c110c;
       do {
-        intValue2 = *(int32_t *)(*ptrVal8 * globalData_005c1118 + globalData_005c1108);
+        intValue2 = *(int32_t *)(*ptrVal8 * globalData_005c1118 + g_hole_pool);
         uintValue3 = *(uint32_t *)(intValue2 + 0xe144);
         if (uintValue3 <= uintValue14) {
           uintValue14 = uintValue3;
@@ -182,8 +182,8 @@ uint32_t WeaponGun_InvokeFindType(int32_t param1, int32_t * param2)
     Task_Delete((Task *)(uintptr_t)(intValue12));
     uintValue15 = extraOutVar;
   }
-  intValue12 = Task_New(param1,((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(globalData_005c1138) & 0xFFFFULL))),0);
-  ptrVal8 = (int32_t *)(globalData_005c110c[globalData_005c1110] * globalData_005c1118 + globalData_005c1108);
+  intValue12 = Task_New(param1,((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(g_bullet_hole_type) & 0xFFFFULL))),0);
+  ptrVal8 = (int32_t *)(globalData_005c110c[globalData_005c1110] * globalData_005c1118 + g_hole_pool);
   *(int32_t *)igi_ptr((uintptr_t)(globalData_005c111c + (intptr_t)ptrVal8)) = globalData_005c1110;
   globalData_005c1110 = globalData_005c1110 + 1;
   *(int32_t **)(intValue12 + 0xe134) = ptrVal8;

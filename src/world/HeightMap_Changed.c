@@ -58,7 +58,7 @@ void HeightMap_Changed(HeightMap * heightMap)
   int32_t localVar_20;
 
   intValue6 = 0x40000000 >> ((uint8_t)*(uint32_t *)(hitMask + 0xb8) & 0x1f);
-  globalData_00b97d20 = 0;
+  g_coll_walk_tasks = 0;
   localVar_b0 = 0;
   localVar_ac = 0xc1c00000;
   if (*(char *)(hitMask + 0xe0) == '\0') {
@@ -71,13 +71,13 @@ void HeightMap_Changed(HeightMap * heightMap)
       Task_Delete((Task *)(uintptr_t)(*(int32_t *)(hitMask + 0xfc)));
       *(uint32_t *)(hitMask + 0xfc) = 0;
     }
-    entryOffset = globalData_00a7b250;
+    entryOffset = g_height_map_count;
     localVar_104 = *(int32_t **)(*(int32_t *)(hitMask + 0x68) + 0xdd0);
     if (*(int32_t *)(hitMask + 0xf8) == -1) {
-      *(int32_t *)(&globalData_00a7ad10 + globalData_00a7b250 * 4) = hitMask;
+      *(int32_t *)(&globalData_00a7ad10 + g_height_map_count * 4) = hitMask;
       *(int32_t *)(hitMask + 0xf8) = entryOffset;
-      globalData_00a7b250 = globalData_00a7b250 + 1;
-      if (0xff < globalData_00a7b250) {
+      g_height_map_count = g_height_map_count + 1;
+      if (0xff < g_height_map_count) {
         Error_Show((const char *)(uintptr_t)(string_Too_many_texturemodfiers_0054e7c4));
         do {
                     // WARNING: Do nothing block with infinite loop
@@ -377,7 +377,7 @@ label_00507570:
   uintValue1 = *(uint8_t *)(intValue6 + 4 + *(int32_t *)(hitMask + 0xbc) * 0xc);
   *(uint8_t *)(hitMask + 0xdf) = 0;
   *(uint8_t *)(hitMask + 0xdc) = uintValue1;
-  globalData_00b97d20 = 1;
+  g_coll_walk_tasks = 1;
   return;
 
 }

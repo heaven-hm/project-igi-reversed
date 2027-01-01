@@ -39,7 +39,7 @@ void HumanPlayer_CreateHandler(HumanPlayer * humanPlayer, void * dataPtr)
   stackUint_4 = 0;
   type = Human_GetType();
   (*(CodePointer *)(&globalData_00a96ae0)[type & 0xffff])(human,arg);
-  QTaskList_Add((QTaskList *)(uintptr_t)(globalData_0056e210), (void *)(uintptr_t)(human));
+  QTaskList_Add((QTaskList *)(uintptr_t)(g_human_player_list), (void *)(uintptr_t)(human));
   *(uint8_t *)(human + 0x695) = 1;
   *(uint8_t *)(human + 0x696) = 1;
   *(uint8_t *)(human + 0x697) = 1;
@@ -60,19 +60,19 @@ void HumanPlayer_CreateHandler(HumanPlayer * humanPlayer, void * dataPtr)
   DynCube_Add(world);
   HumanView_AddToWorld((HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
   intValue3 = 0;
-  if (0 < globalData_0056df98) {
+  if (0 < g_ammo_limit_count) {
     uintPtr4 = &globalData_0056df9c;
     do {
       AmmoList_SetLimit((AmmoList *)(uintptr_t)(human + 0x340), (int)(*uintPtr4), (int)(uintPtr4[1]));
       intValue3 = intValue3 + 1;
       uintPtr4 = uintPtr4 + 2;
-    } while (intValue3 < globalData_0056df98);
+    } while (intValue3 < g_ammo_limit_count);
   }
   StateMachine_Init(human + 0x2ec,HumanPlayer_UpdateBodyInput,&globalPointer_HumanPlayer_PlaySound_005385b4,
                     0,2,&globalData_00538710);
   *(uint8_t **)(human + 0x338) = &globalData_00538870;
   Human_InitDamage((Human *)(uintptr_t)(human), (HitAnims *)(uintptr_t)(&globalData_005389f8));
-  *(uint32_t *)(human + 600) = globalData_0056e204;
+  *(uint32_t *)(human + 600) = g_max_damage;
   StateMachine_Init(human + 0xcf8,HumanPlayer_UpdateWeaponInput,
                     &globalPointer_HumanPlayer_WeaponDisabledEnter_00538678,1,0,0);
   *(uint8_t *)(human + 0xd44) = 0;

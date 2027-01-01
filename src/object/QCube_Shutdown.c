@@ -24,10 +24,10 @@ void QCube_Shutdown(void)
   TaskEvent_Free(0x10);
   TaskEvent_Free(0x11);
   TaskEvent_Free(0x12);
-  TaskEvent_Free(globalData_00548441);
-  TaskEvent_Free(globalData_00548440);
-  Mem_Free(((void *)igi_ptr((uintptr_t)((globalData_00b16c98)))));
-  globalData_00b16c98 = 0;
+  TaskEvent_Free(g_q_cube_enclosing_event);
+  TaskEvent_Free(g_q_cube_near_clip_event);
+  Mem_Free(((void *)igi_ptr((uintptr_t)((g_q_cube_list)))));
+  g_q_cube_list = 0;
   return;
 
 }

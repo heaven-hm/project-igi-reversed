@@ -23,5 +23,5 @@ void * Computer_GetCamera(void)
 {
   rt_native_method_enter(0x0046C090u, "Computer_GetCamera", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)(globalData_005be2cc + US_COMPUTER_GETCAMERA_OFFSET));
+  return (void *)igi_ptr((uintptr_t)(g_computer + US_COMPUTER_GETCAMERA_OFFSET));
 }

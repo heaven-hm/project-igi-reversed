@@ -18,5 +18,5 @@
 uint8_t ParamOp_Size(void)
 {
   rt_native_method_enter(0x004F1B90u, "ParamOp_Size", 0u);
-  return globalData_0054e0e9;
+  return g_param_op_size;
 }

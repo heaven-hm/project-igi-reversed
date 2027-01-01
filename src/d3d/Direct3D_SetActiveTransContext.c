@@ -51,9 +51,9 @@ void Direct3D_SetActiveTransContext(TransContext ** transContextPtr)
     localVar_498 = *(uint32_t *)(mode + 4);
     mode = Display_GetMode();
     localVar_494 = *(uint32_t *)(mode + 8);
-    localVar_48c = globalData_00bcacf0;
-    localVar_490 = globalData_00bcabf0;
-    mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x34))(globalData_005ca114,&localVar_4a0);
+    localVar_48c = g_layer0_max_z;
+    localVar_490 = g_layer0_min_z;
+    mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x34))(g_d3_d_device,&localVar_4a0);
     if (mode != 0) {
       Game_DataSymbolLoad(stackBytes_408,string_Couldn_t_set_viewport_00543794);
       errorString = DDraw_GetErrorString(mode);
@@ -72,9 +72,9 @@ void Direct3D_SetActiveTransContext(TransContext ** transContextPtr)
     localVar_498 = *(uint32_t *)(mode + 4);
     mode = Display_GetMode();
     localVar_494 = *(uint32_t *)(mode + 8);
-    localVar_48c = globalData_00bcad8c;
-    localVar_490 = globalData_00bcadb4;
-    mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x34))(globalData_005ca114,&localVar_4a0);
+    localVar_48c = g_layer1_max_z;
+    localVar_490 = g_layer1_min_z;
+    mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x34))(g_d3_d_device,&localVar_4a0);
     if (mode != 0) {
       Game_DataSymbolLoad(stackBytes_408,string_Couldn_t_set_viewport_00543794);
       errorString = DDraw_GetErrorString(mode);
@@ -83,8 +83,8 @@ void Direct3D_SetActiveTransContext(TransContext ** transContextPtr)
                     // WARNING: Do nothing block with infinite loop
       } while( true );
     }
-    floatValue2 = globalData_00bcadc8 / (globalData_00bcadc8 - globalData_00bcada0);
-    floatValue1 = globalData_00bcada0;
+    floatValue2 = g_d3_d_max_z / (g_d3_d_max_z - g_d3_d_min_z);
+    floatValue1 = g_d3_d_min_z;
   }
   else {
     if (mode != 2) {
@@ -99,9 +99,9 @@ void Direct3D_SetActiveTransContext(TransContext ** transContextPtr)
     localVar_498 = *(uint32_t *)(mode + 4);
     mode = Display_GetMode();
     localVar_494 = *(uint32_t *)(mode + 8);
-    localVar_48c = globalData_00bcad9c;
-    localVar_490 = globalData_00bcade4;
-    mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x34))(globalData_005ca114,&localVar_4a0);
+    localVar_48c = g_layer2_max_z;
+    localVar_490 = g_layer2_min_z;
+    mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x34))(g_d3_d_device,&localVar_4a0);
     if (mode != 0) {
       Game_DataSymbolLoad(stackBytes_408,string_Couldn_t_set_viewport_00543794);
       errorString = DDraw_GetErrorString(mode);
@@ -130,7 +130,7 @@ void Direct3D_SetActiveTransContext(TransContext ** transContextPtr)
     floatPtr5 = floatPtr5 + 1;
     floatPtr6 = floatPtr6 + 1;
   }
-  mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x2c))(globalData_005ca114,3,localVar_488);
+  mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x2c))(g_d3_d_device,3,localVar_488);
   if (mode != 0) {
     Game_DataSymbolLoad(stackBytes_414,string_Couldn_t_set_projection_matrix_00543ae0);
     errorString = DDraw_GetErrorString(mode);
@@ -140,7 +140,7 @@ void Direct3D_SetActiveTransContext(TransContext ** transContextPtr)
     } while( true );
   }
   Direct3D_MakeMatrix((D3DMATRIX *)(uintptr_t)(stackBytes_454), (const float *)(uintptr_t)(*arg), (const float *)(uintptr_t)(0));
-  mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x2c))(globalData_005ca114,2,stackBytes_454);
+  mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x2c))(g_d3_d_device,2,stackBytes_454);
   if (mode == 0) {
     return;
   }

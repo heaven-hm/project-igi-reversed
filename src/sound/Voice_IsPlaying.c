@@ -22,8 +22,8 @@ char Voice_IsPlaying(Voice * voice)
   uint32_t inEAX;
   uint32_t uintValue2;
 
-  uintValue2 = ((uint32_t)(((uint64_t)((int3)((uint32_t)inEAX >> 8)) << 8) | ((uint64_t)(globalData_006840e9) & 0xFFULL)));
-  if (globalData_006840e9 != '\0') {
+  uintValue2 = ((uint32_t)(((uint64_t)((int3)((uint32_t)inEAX >> 8)) << 8) | ((uint64_t)(g_sound_ready) & 0xFFULL)));
+  if (g_sound_ready != '\0') {
     shortValue1 = *(int16_t *)(*(int32_t *)(vector + 0xc) + 0x14);
     if ((shortValue1 == 2) || (shortValue1 == 0)) {
       return (char)(((uint32_t)(((uint64_t)((int3)((uint32_t)*(int32_t *)(vector + 0x3c) >> 8)) << 8) | ((uint64_t)(*(int32_t *)(vector + 0x3c) != 2) & 0xFFULL))));

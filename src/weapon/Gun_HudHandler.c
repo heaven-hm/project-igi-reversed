@@ -163,8 +163,8 @@ void Gun_HudHandler(Gun * gun, Hud ** msg)
 switchTable_00479ea4_caseD_2:
   if (uintPtr1[0x186] != 0) {
     stackFloatPtr_150 = &stackFloat_14c;
-    globalData_00a84a50 = 0;
-    globalData_00a84a58 = 0;
+    g_q_vertex_texture = 0;
+    g_q_vertex_palette = 0;
     stackFloat_14c = (float)mode * 0.984375;
     stackUint_134 = 0;
     stackUint_130 = 0x3f666666;
@@ -190,7 +190,7 @@ switchTable_00479ea4_caseD_2:
     }
     stackFloat_128 = stackFloat_14c - floatValue2;
     stackFloat_124 = stackFloat_148;
-    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&stackUint_160);
+    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&stackUint_160);
   }
   if (uintPtr1[0x185] == 1) {
     mode = Display_GetMode();

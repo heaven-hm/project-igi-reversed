@@ -25,7 +25,7 @@ void HumanPlayer_DeleteHandler(HumanPlayer * humanPlayer)
     TaskRef_Remove((Task **)(uintptr_t)(*(int32_t *)(human + 0xde8)));
     *(uint32_t *)(human + 0xde8) = 0;
   }
-  QTaskList_Remove((QTaskList *)(uintptr_t)(globalData_0056e210), (void *)(uintptr_t)(human));
+  QTaskList_Remove((QTaskList *)(uintptr_t)(g_human_player_list), (void *)(uintptr_t)(human));
   BoneDynCubeObj_Deinit((BoneDynCubeObj *)(uintptr_t)(human));
   world = Game_GetWorld(human);
   DynCube_Remove(world);

@@ -127,13 +127,13 @@ void Line3D_Draw2(const Vec3d * vec3D, const Vec3d * vec3D2, const float * float
     if ((angleAlpha != 1.0) || (localVar_58 = 0x40060000, angleBeta != 1.0)) {
       localVar_58 = 0xc0000;
     }
-    globalData_00a84a50 = 0;
-    globalData_00a84a58 = 0;
+    g_q_vertex_texture = 0;
+    g_q_vertex_palette = 0;
     localVar_4c = &localVar_48;
     localVar_5c = 1;
     localVar_54 = 0xffffffff;
     localVar_50 = 2;
-    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
   }
   return;
 

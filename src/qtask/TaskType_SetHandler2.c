@@ -21,10 +21,10 @@ uint32_t TaskType_SetHandler2(uint32_t type, int32_t slot, uint32_t callback)
   uint16_t * uintPtr2;
   bool byteValue3;
 
-  globalData_00567c70 = globalData_00567c70 + 1;
-  globalData_00536148 = globalData_00536148 + 1;
+  g_task_set_depth2 = g_task_set_depth2 + 1;
+  g_task_handler_changes = g_task_handler_changes + 1;
   entryOffset = (uint32_t)type + slot * 0x180;
-  byteValue3 = globalData_00567c70 == 1;
+  byteValue3 = g_task_set_depth2 == 1;
   (&globalData_00a96ae0)[entryOffset] = callback;
   (&globalData_0054ff34)[entryOffset] = byteValue3;
   entryOffset = 0;
@@ -38,6 +38,6 @@ uint32_t TaskType_SetHandler2(uint32_t type, int32_t slot, uint32_t callback)
     entryOffset = entryOffset + 1;
   } while ((int32_t)uintPtr2 < 0xafa6e8);
   TaskType_UpdateMasks();
-  globalData_00567c70 = globalData_00567c70 + -1;
+  g_task_set_depth2 = g_task_set_depth2 + -1;
   return 0;
 }

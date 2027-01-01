@@ -38,35 +38,35 @@ void AlarmLight_Init(void)
 
   type = SectorInteriorObject_GetType(0,0);
   type = TaskType_New(string_AlarmLight_0053c2b4,0x1f8,type);
-  globalData_0057bea2 = (int16_t)type;
+  g_alarm_light_type = (int16_t)type;
   TaskType_SetHandler(type,0,AlarmLight_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057bea2) & 0xFFFFULL))),1,AlarmLight_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057bea2) & 0xFFFFULL))),2,AlarmLight_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_alarm_light_type) & 0xFFFFULL))),1,AlarmLight_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_alarm_light_type) & 0xFFFFULL))),2,AlarmLight_Delete);
   type = Param_GetTableEvent(AlarmLight_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_0057bea2) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_alarm_light_type) & 0xFFFFULL))),type);
   type = Param_GetChangedEvent(AlarmLight_Changed);
-  TaskType_SetHandler(globalData_0057bea2,type);
+  TaskType_SetHandler(g_alarm_light_type,type);
   type = Game_GetEvent9(AlarmLight_Hit);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0057bea2) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_alarm_light_type) & 0xFFFFULL))),type);
   type = Game_GetEvent11(AlarmLight_Blast);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_0057bea2) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_alarm_light_type) & 0xFFFFULL))),type);
   type = Level_GetActivateEvent(AlarmLight_Activate);
-  TaskType_SetHandler2(globalData_0057bea2,type);
+  TaskType_SetHandler2(g_alarm_light_type,type);
   type = Level_GetDeactivateEvent(AlarmLight_Deactivate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0057bea2) & 0xFFFFULL))),type);
-  Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_ALARMLIGHT_0053c2a0), (int)(globalData_0057bea2));
-  globalData_0057be9c = ParamTable_New((int)(8));
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_alarm_light_type) & 0xFFFFULL))),type);
+  Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_ALARMLIGHT_0053c2a0), (int)(g_alarm_light_type));
+  g_alarm_light_params = ParamTable_New((int)(8));
   type = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_0057be9c,localVar_1f8,localVar_108,type);
+  ParamTable_Add(g_alarm_light_params,localVar_1f8,localVar_108,type);
   type = Param_Real32x9(7,0);
-  ParamTable_Add(globalData_0057be9c,localVar_1f8,localVar_f0,type);
+  ParamTable_Add(g_alarm_light_params,localVar_1f8,localVar_f0,type);
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057be9c,localVar_1f8,localVar_54,type);
+  ParamTable_Add(g_alarm_light_params,localVar_1f8,localVar_54,type);
   uintPtr2 = localVar_c8;
   intValue3 = 3;
   do {
     type = Param_String16(7,0);
-    ParamTable_Add(globalData_0057be9c,localVar_1f8,uintPtr2,type);
+    ParamTable_Add(g_alarm_light_params,localVar_1f8,uintPtr2,type);
     uintPtr2 = uintPtr2 + 0x10;
     intValue3 = intValue3 + -1;
   } while (intValue3 != 0);
@@ -74,19 +74,19 @@ void AlarmLight_Init(void)
   intValue3 = 2;
   do {
     type = Param_String16(7,0);
-    ParamTable_Add(globalData_0057be9c,localVar_1f8,uintPtr2,type);
+    ParamTable_Add(g_alarm_light_params,localVar_1f8,uintPtr2,type);
     uintPtr2 = uintPtr2 + 0x20;
     intValue3 = intValue3 + -1;
   } while (intValue3 != 0);
   type = MagicObj_GetType(0,0);
   type = TaskType_New(string_AlarmLightReflector_0053c28c,0x140,type);
-  _globalData_0057bea0 = ((uint32_t)(((uint64_t)(globalData_0057bea2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
+  _globalData_0057bea0 = ((uint32_t)(((uint64_t)(g_alarm_light_type) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,AlarmLightReflector_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0057bea0) & 0xFFFFULL))),1,AlarmLightReflector_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(globalData_0057bea0) & 0xFFFFULL))),2,VehiclePart_Delete);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057bea0) & 0xFFFFULL))),4,AlarmLightReflector_Draw);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_alarm_light_reflector_type) & 0xFFFFULL))),1,AlarmLightReflector_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(g_alarm_light_reflector_type) & 0xFFFFULL))),2,VehiclePart_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_alarm_light_reflector_type) & 0xFFFFULL))),4,AlarmLightReflector_Draw);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_ALARMLIGHTREFLECTOR_0053c26c), (int)(_globalData_0057bea0 & 0xffff));
-  globalData_0057bea4 = Game_AddSprite((const char *)(uintptr_t)(string_alarmlight_spr_0053c25c));
+  g_alarm_sprite = Game_AddSprite((const char *)(uintptr_t)(string_alarmlight_spr_0053c25c));
   return;
 
 }

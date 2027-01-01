@@ -38,7 +38,7 @@ void TransContext_Project(float * floatPtr, float * floatPtr2, const double * do
 
   *depth = igi_float_bits(view_depth);
   if (view_depth > 0.0) {
-    __typeof__(1.0) horizontal = (__typeof__(1.0))igi_bits_float(globalData_00bcaae0) * x +
+    __typeof__(1.0) horizontal = (__typeof__(1.0))igi_bits_float(g_trans_context) * x +
         (__typeof__(1.0))igi_bits_float(globalData_00bcaae4) * y +
         (__typeof__(1.0))igi_bits_float(_globalData_00bcaae8) * z;
     __typeof__(1.0) vertical = (__typeof__(1.0))igi_bits_float(_globalData_00bcaaec) * x +

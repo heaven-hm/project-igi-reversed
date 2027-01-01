@@ -21,8 +21,8 @@ void File_Shutdown(void)
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
 
-  uintPtr3 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_00943970));
-  uintPtr2 = globalData_00943970;
+  uintPtr3 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_loaded_files));
+  uintPtr2 = g_loaded_files;
   while (uintPtr1 = uintPtr3, uintPtr1 != (uint32_t *)0x0) {
     Script_FreeRefBlock((Node *)(uintptr_t)(uintPtr2));
     uintPtr2 = uintPtr1;

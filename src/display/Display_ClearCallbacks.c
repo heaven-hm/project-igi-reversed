@@ -22,9 +22,9 @@ void Display_ClearCallbacks(void)
 {
   rt_native_method_enter(0x00491860u, "Display_ClearCallbacks", 0u);
   uint32_t *callbacks = (uint32_t *)igi_ptr((uintptr_t)(DISPLAY_CALLBACKS_BASE));
-  globalData_00bcadec = 0;
-  globalData_00bcae00 = 0;
-  globalData_00bcadfc = 0;
+  g_display_set_mode_callbacks = 0;
+  g_display_frame_callbacks = 0;
+  g_display_end_frame_callbacks = 0;
   for (int32_t index = 0; index < DISPLAY_CALLBACK_COUNT; index++) {
     callbacks[index * 2 + 1] = 0;
   }

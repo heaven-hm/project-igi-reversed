@@ -32,30 +32,30 @@ void Generator_Init(void)
 
   call_result = ExplodeObject_GetType(0,0);
   call_result = TaskType_New(string_Generator_0053c300,0x2c0,call_result);
-  globalData_0053c2fc = (uint16_t)call_result;
+  g_generator_type = (uint16_t)call_result;
   TaskType_SetHandler(call_result,0,Generator_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(globalData_0053c2fc) & 0xFFFFULL))),1,Generator_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(globalData_0053c2fc) & 0xFFFFULL))),2,Generator_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(g_generator_type) & 0xFFFFULL))),1,Generator_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(g_generator_type) & 0xFFFFULL))),2,Generator_Delete);
   call_result = Param_GetTableEvent(Generator_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_d) << 16) | ((uint64_t)(globalData_0053c2fc) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_d) << 16) | ((uint64_t)(g_generator_type) & 0xFFFFULL))),call_result);
   call_result = Param_GetChangedEvent(Generator_Changed);
-  TaskType_SetHandler(globalData_0053c2fc,call_result);
+  TaskType_SetHandler(g_generator_type,call_result);
   call_result = Level_GetActivateEvent(Generator_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(globalData_0053c2fc) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(g_generator_type) & 0xFFFFULL))),call_result);
   call_result = Level_GetDeactivateEvent(Generator_Deactivate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_e) << 16) | ((uint64_t)(globalData_0053c2fc) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_e) << 16) | ((uint64_t)(g_generator_type) & 0xFFFFULL))),call_result);
   call_result = ExplodeObject_GetParams();
-  globalData_0057bf3c = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(call_result)), (int)((int)0));
+  g_generator_params = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(call_result)), (int)((int)0));
   call_result = Param_String16(7,0);
-  ParamTable_Add(globalData_0057bf3c,param_name,param_value_text_a,call_result);
+  ParamTable_Add(g_generator_params,param_name,param_value_text_a,call_result);
   call_result = Param_String16(7,0);
-  ParamTable_Add(globalData_0057bf3c,param_name,param_value_text_b,call_result);
+  ParamTable_Add(g_generator_params,param_name,param_value_text_b,call_result);
   call_result = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057bf3c,param_name,param_value_text,call_result);
+  ParamTable_Add(g_generator_params,param_name,param_value_text,call_result);
   call_result = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bf3c,param_name,param_value_flag,call_result);
+  ParamTable_Add(g_generator_params,param_name,param_value_flag,call_result);
   call_result = Param_Real32(7,0);
-  ParamTable_Add(globalData_0057bf3c,param_name,param_value_real,call_result);
+  ParamTable_Add(g_generator_params,param_name,param_value_real,call_result);
   return;
 
 }

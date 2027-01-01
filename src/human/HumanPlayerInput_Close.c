@@ -19,8 +19,8 @@ void HumanPlayerInput_Close(void)
 {
   rt_native_method_enter(0x0045E040u, "HumanPlayerInput_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bdac8)))));
-  TaskType_Free(globalData_005bdac4);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_human_player_input_params)))));
+  TaskType_Free(g_human_player_input_type);
   return;
 
 }

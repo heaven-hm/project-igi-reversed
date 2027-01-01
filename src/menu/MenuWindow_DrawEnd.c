@@ -99,9 +99,9 @@ void MenuWindow_DrawEnd(MenuWindow * menuWindow, float floatValue, float floatVa
   localVar_c8 = 1;
   localVar_c0 = 0;
   localVar_bc = 5;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   Draw_RectA((float)((float)mode), (float)((float)mode2), (float)((float)intValue1), (float)((float)intValue2), (float)(0), (float)(0), (float)(0), (float)(fill * alpha), (int)(0x80000), (int)(0));
   return;
 

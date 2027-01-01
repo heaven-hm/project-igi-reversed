@@ -19,12 +19,12 @@ void PolyList_Close(void)
 {
   rt_native_method_enter(0x0049B260u, "PolyList_Close", 0u);
 
-  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((globalData_00bcade8)))), (int)(globalData_0072057c));
-  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((globalData_00bcad7c)))), (int)(globalData_007205a4));
-  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((globalData_00bcadac)))), (int)(globalData_007205a8));
-  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((globalData_00bcadc4)))), (int)(globalData_007205a0));
-  TaskType_Free(globalData_00543c64);
-  Primitive_Unregister((int)(globalData_00c311bc));
+  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((g_d3_d_texture_states)))), (int)(g_poly_list_stage_state));
+  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((g_d3_d_blend_states)))), (int)(g_poly_list_nothing_b));
+  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((g_d3_d_render_states)))), (int)(g_poly_list_light_state));
+  PtrList_Clear(((PtrList *)igi_ptr((uintptr_t)((g_d3_d_clip_states)))), (int)(g_poly_list_nothing_d));
+  TaskType_Free(g_poly_list_type);
+  Primitive_Unregister((int)(g_poly_list_prim));
   return;
 
 }

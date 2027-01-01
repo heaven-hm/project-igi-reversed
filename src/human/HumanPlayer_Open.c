@@ -33,7 +33,7 @@ void HumanPlayer_Open(void)
   type = TaskType_New(string_HumanPlayer_00538efc,0xdf0,type);
   globalData_005385b0 = (uint16_t)type;
   TaskType_SetFlags((uint16_t)(type), (uint32_t)(1));
-  globalData_0056e210 = QTaskList_New((int)(8));
+  g_human_player_list = QTaskList_New((int)(8));
   TaskType_SetHandler(globalData_005385b0,0,HumanPlayer_CreateHandler);
   TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005385b0) & 0xFFFFULL))),1,Human_RunBase);
   TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_005385b0) & 0xFFFFULL))),2,HumanPlayer_DeleteHandler);
@@ -64,7 +64,7 @@ void HumanPlayer_Open(void)
   type = ComputerObject_GetEvent0();
   TaskType_SetHandler(globalData_005385b0,type);
   type = Human_GetParamTable();
-  globalData_0056e09c = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
+  g_human_player_params = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
   Script_RegisterFunction(string_DefineHumanPlayerGeneral_00538ee0,DefineHumanPlayerGeneral,0,0xffffffff);
   Script_RegisterFunction(string_DefineHumanPlayerWeaponCycle_00538ec0,DefineHumanPlayerWeaponCycle,0,
                      0xffffffff);

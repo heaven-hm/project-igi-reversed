@@ -25,7 +25,7 @@ TagItem * TagItem_Find(Task * task, const char * text)
   if (*((uint32_t *)igi_ptr((uintptr_t)(node_address))) != 0) {
     while (node_address != 0) {
       uint16_t node_type = *((uint16_t *)igi_ptr((uintptr_t)(node_address + 0x1c)));
-      if (TaskType_IsA(node_type, globalData_00a7a4fc) != 0) {
+      if (TaskType_IsA(node_type, g_tag_item_type) != 0) {
         const char * candidate = (const char *)igi_ptr((uintptr_t)(node_address + 0x20));
         const char * probe = search_name;
         while (*probe == *candidate && *probe != '\0') {

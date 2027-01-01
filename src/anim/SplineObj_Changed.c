@@ -77,7 +77,7 @@ void SplineObj_Changed(SplineObj * splineObj, char * text)
   }
   localVar_90 = *(float *)(object + 0x44);
   if (localVar_90 != *(float *)(object + 0x48)) {
-    child = Task_FindChild((Task *)(uintptr_t)(object), (uint16_t)(globalData_00a7a620));
+    child = Task_FindChild((Task *)(uintptr_t)(object), (uint16_t)(g_spline_obj_waypoint_type));
     if (child != 0) {
       Matrix_SetRotZ((Matrix *)(uintptr_t)(&localVar_64), (float)(*(float *)(object + 0x44) - *(float *)(object + 0x48)));
       next = child;
@@ -164,7 +164,7 @@ void SplineObj_Changed(SplineObj * splineObj, char * text)
           }
           localVar_18 = 0;
         }
-        next = Task_FindNext((Task *)(uintptr_t)(next), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)intValue12 >> 0x10)) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+        next = Task_FindNext((Task *)(uintptr_t)(next), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)intValue12 >> 0x10)) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
       } while (next != 0);
     }
     localVar_90 = *(float *)(object + 0x44);
@@ -186,8 +186,8 @@ void SplineObj_Changed(SplineObj * splineObj, char * text)
     floatValue4 = localVar_6c * floatValue4;
     floatValue3 = localVar_70 * floatValue3;
     floatValue2 = localVar_74 * floatValue2;
-    for (child = Task_FindChild((Task *)(uintptr_t)(object), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL))))); child != 0;
-        child = Task_FindNext((Task *)(uintptr_t)(child), (uint16_t)(globalData_00a7a620))) {
+    for (child = Task_FindChild((Task *)(uintptr_t)(object), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL))))); child != 0;
+        child = Task_FindNext((Task *)(uintptr_t)(child), (uint16_t)(g_spline_obj_waypoint_type))) {
       *(double *)(child + 0xf8) =
            (double)(floatValue6 + floatValue7 + floatValue5 + (float)*(double *)(child + 0xf8));
       *(double *)(child + 0x100) =
@@ -212,16 +212,16 @@ void SplineObj_Changed(SplineObj * splineObj, char * text)
       else {
         changedEvent = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = changedEvent;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = changedEvent;
+      g_task_stack_top = g_task_stack_top + 1;
       changedEvent = Param_GetChangedEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr19[7]] != (CodePointer *)0x0
          ) {
         (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr19[7]])
                   (uintPtr19,arg);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr19 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr19 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr19 != (uint32_t *)0x0);
   }
   return;

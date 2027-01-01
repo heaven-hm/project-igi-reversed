@@ -41,8 +41,8 @@ void GlobalLight_ParamsChanged(GlobalLight * globalLight)
   *(uint32_t *)(group + 0x18c) = 0x7f7fffff;
   *(uint32_t *)(group + 0x194) = 0xff7fffff;
   *(uint32_t *)(group + 400) = 0xff7fffff;
-  for (next = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(uintValue3) << 16) | ((uint64_t)(globalData_00a84374) & 0xFFFFULL))))); next != 0;
-      next = Task_FindNext((Task *)(uintptr_t)(next), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)(uintValue2 >> 0x10)) << 16) | ((uint64_t)(globalData_00a84374) & 0xFFFFULL)))))) {
+  for (next = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(uintValue3) << 16) | ((uint64_t)(g_keyframe_type) & 0xFFFFULL))))); next != 0;
+      next = Task_FindNext((Task *)(uintptr_t)(next), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)(uintValue2 >> 0x10)) << 16) | ((uint64_t)(g_keyframe_type) & 0xFFFFULL)))))) {
     uintValue2 = next & 0xffff0000;
     if (*(float *)(group + 400) < *(float *)(next + 0x48)) {
       uintValue2 = *(uint32_t *)(next + 0x48);

@@ -93,8 +93,8 @@ uint32_t QVertex_DrawQuad(uint32_t * text, uint32_t coordX0, uint32_t coordY0, u
   localVar_a4 = 0;
   localVar_9c = unk20;
   localVar_98 = 4;
-  globalData_00a84a50 = *uintPtr1;
-  globalData_00a84a58 = *text;
+  g_q_vertex_texture = *uintPtr1;
+  g_q_vertex_palette = *text;
   localVar_54 = localVar_78;
   localVar_50 = localVar_74;
   localVar_4c = localVar_70;
@@ -104,6 +104,6 @@ uint32_t QVertex_DrawQuad(uint32_t * text, uint32_t coordX0, uint32_t coordY0, u
   localVar_c = localVar_78;
   localVar_8 = localVar_74;
   localVar_4 = localVar_70;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_a4);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_a4);
   return 0;
 }

@@ -19,11 +19,11 @@ void SCamera_Close(void)
 {
   rt_native_method_enter(0x00443610u, "SCamera_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c184)))));
-  TaskType_Free(globalData_0057c188);
-  TaskType_Free(globalData_0057c190);
-  TaskType_Free(globalData_0057c180);
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c18c)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_s_camera_params)))));
+  TaskType_Free(g_view_cone_type);
+  TaskType_Free(g_lens_type);
+  TaskType_Free(g_s_camera_type);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_lens_list)))));
   return;
 
 }

@@ -20,8 +20,8 @@ void DebugText_SetCursor(int intValue, int intValue2)
   rt_native_method_enter(0x004E7B80u, "DebugText_SetCursor", 2u, (uint64_t)(uint32_t)(intValue), (uint64_t)(uint32_t)(intValue2));
   uint32_t coordX = (uint32_t)(intValue);
   uint32_t coordY = (uint32_t)(intValue2);
-  if (globalData_00a5ea75 != '\0') {
-    TextWin_SetCursor(((TextWin *)igi_ptr((uintptr_t)((globalData_00a5ebd0)))), (int)(coordX), (int)(coordY));
+  if (g_debug_text_enabled != '\0') {
+    TextWin_SetCursor(((TextWin *)igi_ptr((uintptr_t)((g_debug_text_win)))), (int)(coordX), (int)(coordY));
   }
   return;
 

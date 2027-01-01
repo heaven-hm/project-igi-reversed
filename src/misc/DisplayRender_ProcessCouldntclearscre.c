@@ -26,14 +26,14 @@ uint32_t DisplayRender_ProcessCouldntclearscre(void)
   uint32_t stackUint_40c;
   uint32_t stackUint_408;
 
-  if (globalData_005ca114 != (int32_t *)0x0) {
+  if (g_d3_d_device != (int32_t *)0x0) {
     stackUint_408 = 0;
     stackInt_410 = (globalData_00bcadf0 * 0x100 + globalData_00bcadf4) * 0x100 + globalData_00bcadf8;
     stackUint_40c = 0x3f800000;
     stackUint_414 = 3;
     stackUint_418 = 0;
     stackUint_41c = 0;
-    intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x28))(globalData_005ca114);
+    intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x28))(g_d3_d_device);
     if (intValue1 != 0) {
       Game_DataSymbolLoad(&stackUint_41c,string_Couldn_t_clear_screen_0054253c);
       errorString = DDraw_GetErrorString(intValue1);

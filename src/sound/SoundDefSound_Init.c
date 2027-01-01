@@ -30,33 +30,33 @@ void SoundDefSound_Init(void)
 
   rootType = Task_GetRootType(0x200,0);
   rootType = TaskType_New(string_SoundDefSound_0054d9b8,0x130,rootType);
-  globalData_0054d9b4 = (uint16_t)rootType;
-  globalData_0054d9b6 = globalData_0054d9b4;
+  g_sound_def_sound_type = (uint16_t)rootType;
+  g_sound_def_sound_type2 = g_sound_def_sound_type;
   TaskType_SetHandler(rootType,0,SoundDefSound_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),1,SoundDefSound_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),2,SoundDefSound_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),1,SoundDefSound_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),2,SoundDefSound_Delete);
   rootType = SoundSysMicrophone_GetPlayEvent(SoundDefSound_Play);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),rootType);
   rootType = Sound_GetListEvent();
-  TaskType_SetHandler(globalData_0054d9b4,rootType);
+  TaskType_SetHandler(g_sound_def_sound_type,rootType);
   rootType = Sound_GetFindEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),rootType);
   rootType = Sound_GetNameEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),rootType);
   rootType = Sound_GetSetPosEvent();
-  TaskType_SetHandler(globalData_0054d9b4,rootType);
+  TaskType_SetHandler(g_sound_def_sound_type,rootType);
   rootType = Sound_GetSetVolumeEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),rootType);
   rootType = Sound_GetSetPitchEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),rootType);
   rootType = Sound_GetSetGlobalEvent();
-  TaskType_SetHandler(globalData_0054d9b4,rootType);
+  TaskType_SetHandler(g_sound_def_sound_type,rootType);
   rootType = Sound_GetRangeEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),rootType);
   rootType = Sound_GetDurationEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(globalData_0054d9b4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(g_sound_def_sound_type) & 0xFFFFULL))),rootType);
   rootType = Sound_GetStopEvent();
-  TaskType_SetHandler2(globalData_0054d9b4,rootType);
+  TaskType_SetHandler2(g_sound_def_sound_type,rootType);
   return;
 
 }

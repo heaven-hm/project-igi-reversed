@@ -20,9 +20,9 @@ uint32_t QscGen_Error(uint32_t param1, uint32_t param2)
   uint8_t localVar_400 [1024];
 
   String_VFormat(localVar_400,param1,&param2);
-  globalData_00a442c8 = globalData_00a442c8 + 1;
-  if (globalData_00a442c4 != (CodePointer *)0x0) {
-    (*globalData_00a442c4)(localVar_400,globalData_00a442b4);
+  g_qsc_gen_errors = g_qsc_gen_errors + 1;
+  if (g_qsc_gen_error_fn != (CodePointer *)0x0) {
+    (*g_qsc_gen_error_fn)(localVar_400,g_qsc_gen_error_data);
     return 0;
   }
   Error_Show((const char *)(uintptr_t)(localVar_400));

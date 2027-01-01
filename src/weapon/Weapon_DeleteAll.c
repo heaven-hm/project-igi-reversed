@@ -34,9 +34,9 @@ void Weapon_DeleteAll(Task * task)
         return;
       }
       owner = 0;
-      if (((CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00a76c03 * 0x180 + (uint32_t)*(uint16_t *)(ptrVal1 + 7)] !=
+      if (((CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_weapon_state_event * 0x180 + (uint32_t)*(uint16_t *)(ptrVal1 + 7)] !=
            (CodePointer *)0x0) &&
-         ((*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00a76c03 * 0x180 + (uint32_t)*(uint16_t *)(ptrVal1 + 7)])
+         ((*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_weapon_state_event * 0x180 + (uint32_t)*(uint16_t *)(ptrVal1 + 7)])
                     (ptrVal1,&owner), owner != 0)) break;
       ptrVal1 = (int32_t *)*ptrVal1;
       if (ptrVal1 == (int32_t *)0x0) {

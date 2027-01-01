@@ -25,7 +25,7 @@ ScriptValue * AIFunction_GetScriptIntegerValue(ScriptValue * scriptValue, void *
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
-  value = *(int32_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x3AD4u + (uint32_t)argInt * 4u));
+  value = *(int32_t *)igi_ptr((uintptr_t)(g_ai_current + 0x3AD4u + (uint32_t)argInt * 4u));
 
   converted.number = (__typeof__(1.0))value;
   out[0] = value;

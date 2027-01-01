@@ -53,7 +53,7 @@ void Train_ParamsChanged(Train * train, char * text)
   Vehicle_DeleteParts((Vehicle *)(uintptr_t)(task));
   Vehicle_NewParts((Vehicle *)(uintptr_t)(task));
   intValue6 = *(int32_t *)(task + 0x14);
-  if (*(int16_t *)(intValue6 + 0x1c) != globalData_0057bcb8) {
+  if (*(int16_t *)(intValue6 + 0x1c) != g_train_type) {
     intValue6 = task;
   }
   Train_Place((Train *)(uintptr_t)(intValue6), (int)(uintValue4));
@@ -67,16 +67,16 @@ void Train_ParamsChanged(Train * train, char * text)
       else {
         changedEvent = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = changedEvent;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = changedEvent;
+      g_task_stack_top = g_task_stack_top + 1;
       changedEvent = Param_GetChangedEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]])(uintPtr5,arg)
         ;
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr5 != (uint32_t *)0x0);
   }
   VarString_Bind((VarString *)(uintptr_t)(task + 0x890), (Task *)(uintptr_t)(task));

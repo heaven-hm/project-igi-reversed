@@ -18,7 +18,7 @@
 void HumanPlayer_SetUnlimitedAmmo(void)
 {
   rt_native_method_enter(0x00410360u, "HumanPlayer_SetUnlimitedAmmo", 0u);
-  globalData_0056e214 = 1;
+  g_unlimited_ammo = 1;
   return;
 
 }

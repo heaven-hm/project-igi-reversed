@@ -28,11 +28,11 @@ void ComputerObjectives_Init(void)
      igi_guest_function callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_ComputerObjectives_0053f700,0x38,rootType,0,0);
-  globalData_005bdd70 = (uint16_t)rootType;
+  g_objectives_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,(uint32_t)igi_guest_function("ComputerObjectives_Create"));
-  TaskType_SetHandler2(globalData_005bdd70,1,(uint32_t)igi_guest_function("SubLevel_Run"));
-  TaskType_SetHandler2(globalData_005bdd70,2,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_005bdd70,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerObjectives_Draw"));
+  TaskType_SetHandler2(g_objectives_type,1,(uint32_t)igi_guest_function("SubLevel_Run"));
+  TaskType_SetHandler2(g_objectives_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_objectives_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerObjectives_Draw"));
   return;
 
 }

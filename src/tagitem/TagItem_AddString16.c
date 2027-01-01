@@ -27,7 +27,7 @@ TagItem * TagItem_AddString16(Task * task, const char * text, const char * text2
   char * string_source;
   char * string_target;
 
-  tag_task = Task_New(parent_task,globalData_00a7a4fe,0);
+  tag_task = Task_New(parent_task,g_tag_item_string16_type,0);
   string_length = 0xffffffff;
   string_source = name;
   do {

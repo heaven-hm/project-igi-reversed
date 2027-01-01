@@ -29,11 +29,11 @@ ScriptValue * GOPlayer(ScriptValue * scriptValue, void * dataPtr, void * dataPtr
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  globalData_00bc2380 = globalData_00bc2380 + 1;
-  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc2358u + globalData_00bc2380 * 0x564)))) = 0;
+  g_profile_count = g_profile_count + 1;
+  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc2358u + g_profile_count * 0x564)))) = 0;
   first = Mission_GetFirst();
-  *((uint32_t *)igi_ptr((uintptr_t)(0x00bc2384u + (globalData_00bc2380 * 0x564)))) = first;
-  Script_GetArgString(args,0,0x00bc2364u + globalData_00bc2380 * 0x564,0x20);
+  *((uint32_t *)igi_ptr((uintptr_t)(0x00bc2384u + (g_profile_count * 0x564)))) = first;
+  Script_GetArgString(args,0,0x00bc2364u + g_profile_count * 0x564,0x20);
   value_words[0] = 0u;
   value_words[2] = 0u;
   value_words[3] = 0u;

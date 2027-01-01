@@ -106,10 +106,10 @@ int Coll_LeafLineHit(const short * int16Ptr, const Vec3d * vec3D, const Vec3d * 
   double localVar_608 [192];
 
   doubleValue9 = (double)((uint64_t)(((uint64_t)(stackFloat_744) << 32) | ((uint64_t)(localVar_748) & 0xFFFFFFFFULL)));
-  if (globalData_00ba2058 != 0) {
-    entryOffset = globalData_00ba2058 * 0x30;
-    localVar_72c = (&globalData_00ba2058)[globalData_00ba2058 * 0xc];
-    localVar_6e8 = *(float *)(&globalData_00ba2040 + entryOffset);
+  if (g_coll_bump_top != 0) {
+    entryOffset = g_coll_bump_top * 0x30;
+    localVar_72c = (&g_coll_bump_top)[g_coll_bump_top * 0xc];
+    localVar_6e8 = *(float *)(&g_water_level + entryOffset);
     localVar_6e0 = (double)((uint64_t)(((uint64_t)((float)*(double *)(&globalData_00ba2050 + entryOffset)) << 32) | ((uint64_t)((float)*(double *)(&globalData_00ba2048 + entryOffset)) & 0xFFFFFFFFULL)));
     localVar_6e4 = *(int32_t *)(&globalData_00ba203c + entryOffset) + 3;
   }
@@ -167,7 +167,7 @@ int Coll_LeafLineHit(const short * int16Ptr, const Vec3d * vec3D, const Vec3d * 
       localVar_718 = doubleValue3 + *base;
       localVar_710 = localVar_710 + base[1];
       localVar_708 = (double)(int32_t)((entryOffset >> 0xe & 0x3fU) - 0x18) * localVar_728 + base[2];
-      if (globalData_00ba2058 != 0) {
+      if (g_coll_bump_top != 0) {
         floatValue4 = ((float)(doubleValue3 + *base) - (float)localVar_6e0) * localVar_6e8;
         floatValue6 = ((float)localVar_710 - igi_subpiece32((const void *)&(localVar_6e0), 4)) * localVar_6e8;
         localVar_754 = (int32_t)(int64_t)ROUND(floatValue4);

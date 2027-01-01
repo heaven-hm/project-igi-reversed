@@ -55,7 +55,7 @@ void LightmapInfo_Delete(LightmapInfo * lightmapInfo)
   find = *(int32_t *)(*(int32_t *)(listItem + 0x74) + globalData_00a83a14);
   globalData_00a83a08 = globalData_00a83a08 + -1;
   if (find != globalData_00a83a08) {
-    intValue4 = *(int32_t *)(globalData_00a83a04 + globalData_00a83a08 * 4) * globalData_00a83a10 + globalData_00a83a00;
+    intValue4 = *(int32_t *)(globalData_00a83a04 + globalData_00a83a08 * 4) * globalData_00a83a10 + g_lightmap_info_pool;
     resPath = *(uint32_t *)(globalData_00a83a04 + find * 4);
     intValue2 = *(int32_t *)(globalData_00a83a14 + intValue4);
     *(uint32_t *)(globalData_00a83a04 + find * 4) = *(uint32_t *)(globalData_00a83a04 + intValue2 * 4);

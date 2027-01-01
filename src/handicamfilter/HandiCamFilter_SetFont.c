@@ -21,7 +21,7 @@ void HandiCamFilter_SetFont(const char * text, int intValue, int intValue2)
   uint32_t name = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((text)))));
   uint32_t coordX = (uint32_t)(intValue);
   uint32_t coordY = (uint32_t)(intValue2);
-  globalData_00936024 = name;
+  g_timecode_font = name;
   _globalData_00936030 = coordX;
   _globalData_00936034 = coordY;
   return;

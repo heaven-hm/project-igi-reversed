@@ -18,9 +18,9 @@
 void SoundDefTriggerOnce_Shutdown(void)
 {
   rt_native_method_enter(0x004E9E80u, "SoundDefTriggerOnce_Shutdown", 0u);
-  TaskType_Free((uint16_t)(globalData_0054da60));
-  globalData_0054da60 = 0x181;
-  globalData_0054da62 = 0x181;
+  TaskType_Free((uint16_t)(g_sound_def_trigger_once_type));
+  g_sound_def_trigger_once_type = 0x181;
+  g_sound_def_trigger_once_type2 = 0x181;
   return;
 
 }

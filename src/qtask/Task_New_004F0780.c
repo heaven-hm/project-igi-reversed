@@ -32,28 +32,28 @@ uint32_t Task_New_004F0780(int32_t * out, uint32_t parent, uint32_t args)
   uint8_t stackBytes_a4 [64];
   uint8_t stackBytes_64 [100];
 
-  if (globalData_0054dd16 == '\0') {
-    Error_Show((const char *)(uintptr_t)(string_Too_few_parameters_in_line_d_of_0054e03c), globalData_00a70c74, globalData_00a70c98);
+  if (g_level_task_new_enabled == '\0') {
+    Error_Show((const char *)(uintptr_t)(string_Too_few_parameters_in_line_d_of_0054e03c), g_level_script_line, g_level_script_file);
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  globalData_00a70c74 = Script_GetArgLine((ScriptArgs *)(uintptr_t)(args), (int)(0));
+  g_level_script_line = Script_GetArgLine((ScriptArgs *)(uintptr_t)(args), (int)(0));
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
   Script_GetArgString(args,1,stackBytes_64,100);
   stackInt_cc = 3;
   Script_GetArgString(args,2,stackBytes_a4,0x40);
-  if (globalData_00a758bc == '\0') {
+  if (g_level_insert_head == '\0') {
     find = TaskType_Find((const char *)(uintptr_t)((const char *)(stackBytes_64)));
     intValue3 = ((uint32_t (*)())Task_New_004F0780)(parent,find);
   }
   else {
     find = TaskType_Find((const char *)(uintptr_t)((const char *)(stackBytes_64)));
     intValue3 = Task_NewHead((Task *)(uintptr_t)((Task *)(parent)), (uint16_t)((uint16_t)(find)), (void *)(uintptr_t)((void *)0));
-    globalData_00a758bc = '\0';
+    g_level_insert_head = '\0';
   }
-  if (globalData_00a758a8 == 0) {
-    globalData_00a758a8 = intValue3;
+  if (g_level_first_task == 0) {
+    g_level_first_task = intValue3;
   }
   Debug_Log(intValue3,stackBytes_a4);
   if (-1 < argInt) {
@@ -71,8 +71,8 @@ uint32_t Task_New_004F0780(int32_t * out, uint32_t parent, uint32_t args)
     (*(CodePointer *)(&globalData_00a96ae0)[(tableEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(intValue3 + 0x1c)])
               (intValue3,&piStack_c0);
     if (piStack_c0 != (int32_t *)0x0) {
-      globalData_0054dd16 = 0;
-      stackUint_b4 = (double)((uint64_t)(((uint64_t)(globalData_00a70c74) << 32) | ((uint64_t)(globalData_00a70c98) & 0xFFFFFFFFULL)));
+      g_level_task_new_enabled = 0;
+      stackUint_b4 = (double)((uint64_t)(((uint64_t)(g_level_script_line) << 32) | ((uint64_t)(g_level_script_file) & 0xFFFFFFFFULL)));
       aiStack_bc[0] = 3;
       aiStack_bc[1] = args;
       stackInt_cc = 0;
@@ -92,7 +92,7 @@ uint32_t Task_New_004F0780(int32_t * out, uint32_t parent, uint32_t args)
       stackInt_cc = aiStack_bc[0];
     }
   }
-  globalData_0054dd16 = 1;
+  g_level_task_new_enabled = 1;
   if (-1 < argInt) {
     byId = Level_GetActivateEvent();
     if ((CodePointer *)(&globalData_00a96ae0)[byId * 0x180 + (uint32_t)*(uint16_t *)(intValue3 + 0x1c)] != (CodePointer *)0x0) {

@@ -23,11 +23,11 @@ uint32_t HumanCamera_Init(void)
   uint16_t extraOutVar00;
 
   rootType = Task_GetRootType(0,0);
-  globalData_00540990 = TaskType_New(string_HumanCamera_00540994,0x128,rootType);
-  globalData_00540992 = TaskEvent_Alloc(0);
-  TaskType_SetHandler(globalData_00540990,0,HumanCamera_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00540990) & 0xFFFFULL))),1,HumanCamera_RunHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00540990) & 0xFFFFULL))),2,HumanCamera_CleanupList);
+  g_human_camera_type = TaskType_New(string_HumanCamera_00540994,0x128,rootType);
+  g_human_camera_event = TaskEvent_Alloc(0);
+  TaskType_SetHandler(g_human_camera_type,0,HumanCamera_Create);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_human_camera_type) & 0xFFFFULL))),1,HumanCamera_RunHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_human_camera_type) & 0xFFFFULL))),2,HumanCamera_CleanupList);
   uintPtr2 = &globalData_005c118d;
   do {
     *(uint32_t *)(uintPtr2 + -5) = 0;

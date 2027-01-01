@@ -48,13 +48,13 @@ void GlobalLightKeyframe_ParamsChanged(GlobalLightKeyframe * globalLightKeyframe
     }
     *(uint8_t *)(itemIndex + 0x1a0) = 0;
   }
-  if (globalData_00a84380 == 0) {
-    globalData_00a84380 = itemIndex;
+  if (g_changed_keyframe == 0) {
+    g_changed_keyframe = itemIndex;
   }
   _globalData_00a83ea0 = *(uint32_t *)(itemIndex + 0x44);
   *(uint32_t *)(itemIndex + 0x48) = _globalData_00a83ea0;
   if ((*(int32_t *)(itemIndex + 0x14) != 0) &&
-     (*(int16_t *)(*(int32_t *)(itemIndex + 0x14) + 0x1c) == globalData_00a8408c)) {
+     (*(int16_t *)(*(int32_t *)(itemIndex + 0x14) + 0x1c) == g_global_light_type)) {
     intValue3 = *(int32_t *)(itemIndex + 0x14);
     changedEvent = Param_GetChangedEvent();
     (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(intValue3 + 0x1c)])
@@ -81,8 +81,8 @@ void GlobalLightKeyframe_ParamsChanged(GlobalLightKeyframe * globalLightKeyframe
     } while (intValue3 != 0);
     itemIndex = itemIndex + -1;
   } while (itemIndex != 0);
-  if (globalData_00a84380 == intValue2) {
-    globalData_00a84380 = 0;
+  if (g_changed_keyframe == intValue2) {
+    g_changed_keyframe = 0;
   }
   return;
 

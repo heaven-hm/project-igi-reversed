@@ -23,5 +23,5 @@ void * ExplodeObject_GetParams(void)
 {
   rt_native_method_enter(0x00481350u, "ExplodeObject_GetParams", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)(globalData_005c1184 + US_EXPLODEOBJECT_GETPARAMS_OFFSET));
+  return (void *)igi_ptr((uintptr_t)(g_explode_object_params + US_EXPLODEOBJECT_GETPARAMS_OFFSET));
 }

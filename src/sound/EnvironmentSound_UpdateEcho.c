@@ -66,11 +66,11 @@ void EnvironmentSound_UpdateEcho(EnvSound * envSound)
   } while (intValue6 != 0);
   localVar_15c = 0;
   byteValue7 = false;
-  localVar_164 = 0.0 - *(float *)(globalData_0057bdac + 0x14);
+  localVar_164 = 0.0 - *(float *)(g_env_sound_listener + 0x14);
   localVar_150 = 0;
-  localVar_16c = (uint32_t *)(globalData_0057bdac + 0x28);
+  localVar_16c = (uint32_t *)(g_env_sound_listener + 0x28);
   localVar_158 = localVar_164;
-  localVar_160 = -(0.0 - *(float *)(globalData_0057bdac + 8));
+  localVar_160 = -(0.0 - *(float *)(g_env_sound_listener + 8));
   localVar_154 = localVar_160;
   localVar_178 = ((uint64_t)(((uint64_t)(-localVar_160) << 32) | ((uint64_t)(-localVar_164) & 0xFFFFFFFFULL)));
   localVar_170 = 0x80000000;

@@ -18,6 +18,6 @@
 int Display_GetGFXCapsMethod(void)
 {
   rt_native_method_enter(0x00491DE0u, "Display_GetGFXCapsMethod", 0u);
-  return (int)(globalData_00542310);
+  return (int)(g_method_get_gfx_caps);
 
 }

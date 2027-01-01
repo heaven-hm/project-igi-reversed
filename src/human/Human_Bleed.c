@@ -92,10 +92,10 @@ uint32_t Human_Bleed(int32_t human, float * direction, int32_t source)
       event8 = Game_GetRandom();
       active = Random_Int(event8);
       if (active == 0) {
-        localVar_98 = (float)(globalData_005bdb08 + 0x18);
+        localVar_98 = (float)(g_blood_hole1 + 0x18);
       }
       else if (active == 1) {
-        localVar_98 = (float)(globalData_005bdb10 + 0x18);
+        localVar_98 = (float)(g_blood_hole2 + 0x18);
       }
       else {
         localVar_98 = localVar_d4;
@@ -120,8 +120,8 @@ uint32_t Human_Bleed(int32_t human, float * direction, int32_t source)
     localVar_d8 = 0x4499999a;
     if ((*(int32_t **)(human + 0x838) == (int32_t *)0x0) ||
        (active = **(int32_t **)(human + 0x838), active == 0)) {
-      event8 = Game_GetWorld(globalData_005bdad4 + 0x18,&localVar_e8,&localVar_d0,&localVar_dc,0x48c80000,0x1080000,
-                            (int32_t)(0xf / (int64_t)(int32_t)*(int16_t *)(*(int32_t *)(globalData_005bdad4 + 0x24) + 4)
+      event8 = Game_GetWorld(g_blood_sprite1 + 0x18,&localVar_e8,&localVar_d0,&localVar_dc,0x48c80000,0x1080000,
+                            (int32_t)(0xf / (int64_t)(int32_t)*(int16_t *)(*(int32_t *)(g_blood_sprite1 + 0x24) + 4)
                                  ),0,0,2,0);
       event8 = Level_GetDynamic(event8);
       active = Particle2D_New(event8);
@@ -152,7 +152,7 @@ uint32_t Human_Bleed(int32_t human, float * direction, int32_t source)
     localVar_d8 = 0x42cccccd;
     if ((*(int32_t **)(human + 0x83c) == (int32_t *)0x0) ||
        (active = **(int32_t **)(human + 0x83c), active == 0)) {
-      event8 = Game_GetWorld(globalData_005bdad0 + 0x18,&localVar_e8,&localVar_d0,&localVar_dc,0x48c80000,0x80000,0,0
+      event8 = Game_GetWorld(g_blood_sprite2 + 0x18,&localVar_e8,&localVar_d0,&localVar_dc,0x48c80000,0x80000,0,0
                             ,0,10,Human_BloodDrop);
       event8 = Level_GetDynamic(event8);
       active = Particle2D_New(event8);

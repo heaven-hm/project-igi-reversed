@@ -58,18 +58,18 @@ void ComputerMap_Create(ComputerMap * computerMap)
   mode = *(int32_t *)(mode + 4);
   mode2 = Display_GetMode();
   floatValue1 = (float)*(int32_t *)(mode2 + 8);
-  globalData_005bdd98 = map;
+  g_map = map;
   Matrix_SetRotX((Matrix *)(uintptr_t)(map + 0x48), (float)(0xbfc90fdb));
   Matrix_RotateX((Matrix *)(uintptr_t)(map + 0x20), (const Matrix *)(uintptr_t)(map + 0x48), (float)(0xbfc90fdb));
   if (_globalData_005bdd9c != 0) {
     ComputerMap_LookAtTask((ComputerMap *)(uintptr_t)(map), (Task *)(uintptr_t)(_globalData_005bdd9c));
     ComputerMap_SetStartTask((Task *)(uintptr_t)(0));
   }
-  hour = (long double)fptan((long double)*(float *)(&globalData_0053f750 + globalData_005bdda0 * 4));
+  hour = (long double)fptan((long double)*(float *)(&globalData_0053f750 + g_map_zoom * 4));
   *(float *)(map + 0x70) = (float)hour;
   hour = (long double)LevelFlow_GetHour(0);
   frame = Screen_GetFrame();
-  Camera_Set(camera,&globalData_005bdd78,map + 0x20,*(uint32_t *)(map + 0x70),0x3f800000,
+  Camera_Set(camera,&g_map_pos,map + 0x20,*(uint32_t *)(map + 0x70),0x3f800000,
                      0x43960000,frame);
   camera = Computer_GetView();
   Viewport_SetDrawWorld(camera,1);
@@ -105,10 +105,10 @@ void ComputerMap_Create(ComputerMap * computerMap)
             ((Task *)(uintptr_t)(camera), (int)(9), (int)(0), (int)(0), (int)(0), (int)(0), (char)(0), (float)(floatValue2 - 17.0), (float)(floatValue3 - 17.0), (char)(0), (Sprite *)(uintptr_t)(0), (const char *)(uintptr_t)(&globalData_00567c74), (Sprite *)(uintptr_t)(get + 0x270), (Sprite *)(uintptr_t)(get + 0x288), (Sprite *)(uintptr_t)(get + 0x2a0), (void *)(uintptr_t)(ComputerMap_OnButton));
   floatValue2 = (float)mode * 0.1;
   frame = Resource_Load(string_OBJECTIVES_0053f6f0,0,1,ComputerMap_OnTab);
-  frame = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(globalData_00bc2360 + 0x120))), (const char *)(uintptr_t)((const char *)(string_font3_fnt_0053b55c)));
+  frame = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(g_level_flow + 0x120))), (const char *)(uintptr_t)((const char *)(string_font3_fnt_0053b55c)));
   ComputerTextItem_New((Task *)(uintptr_t)((Task *)(camera)), (int)((int)(1)), (int)((int)(0)), (int)((int)(0)), (int)((int)(0)), (int)((int)(0)), (char)((char)(0)), (float)((float)(floatValue2)), (float)((float)(floatValue1 * 0.80833334)), (Sprite *)(uintptr_t)((Sprite *)(frame)), (const char *)(uintptr_t)((const char *)0), (int)((int)0), (void *)(uintptr_t)((void *)0));
   frame = Resource_Load(&globalData_0053f714,0,1,ComputerMap_OnTab);
-  frame = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(globalData_00bc2360 + 0x120))), (const char *)(uintptr_t)((const char *)(string_font3_fnt_0053b55c)));
+  frame = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(g_level_flow + 0x120))), (const char *)(uintptr_t)((const char *)(string_font3_fnt_0053b55c)));
   ComputerTextItem_New((Task *)(uintptr_t)((Task *)(camera)), (int)((int)(2)), (int)((int)(0)), (int)((int)(0)), (int)((int)(0)), (int)((int)(0)), (char)((char)(0)), (float)((float)(floatValue2)), (float)((float)(floatValue1 * 0.775)), (Sprite *)(uintptr_t)((Sprite *)(frame)), (const char *)(uintptr_t)((const char *)0), (int)((int)0), (void *)(uintptr_t)((void *)0));
   stackUint_54 = 0x41100000;
   stackUint_50 = 0x40900000;

@@ -29,20 +29,20 @@ void RocketPod_Init(void)
   type = TaskType_New(string_RocketPod_0053bb54,0x140,type);
   _globalData_0053bb3c = ((uint32_t)(((uint64_t)(globalData_0053bb3c_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,RocketPod_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053bb3c) & 0xFFFFULL))),1,RocketPod_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053bb3c) & 0xFFFFULL))),2,VehiclePart_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_rocket_pod_type) & 0xFFFFULL))),1,RocketPod_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_rocket_pod_type) & 0xFFFFULL))),2,VehiclePart_Delete);
   type = MagicObj_GetMoveEvent(HeliWheel_Process);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0053bb3c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_rocket_pod_type) & 0xFFFFULL))),type);
   type = Game_GetEvent9(Rotor_ForwardEvent9);
   TaskType_SetHandler(_globalData_0053bb3c & 0xffff,type);
   type = Game_GetEvent11(0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053bb3c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_rocket_pod_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent0(RocketPod_ParseArgs);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0053bb3c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_rocket_pod_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent1(RocketPod_GetArgSize);
   TaskType_SetHandler(_globalData_0053bb3c & 0xffff,type);
   type = AIDetection_GetEvent0(VehiclePart_CollFilter);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053bb3c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_rocket_pod_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_ROCKETPOD_0053bb40), (int)(_globalData_0053bb3c & 0xffff));
   return;
 

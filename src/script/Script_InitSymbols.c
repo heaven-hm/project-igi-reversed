@@ -19,22 +19,22 @@ void Script_InitSymbols(void)
 {
   rt_native_method_enter(0x004BACD0u, "Script_InitSymbols", 0u);
   uint32_t * ref_blocks_sentinel = &globalData_00a43ea4;
-  uint32_t * ref_blocks_head = &globalData_00a43ea0;
+  uint32_t * ref_blocks_head = &g_script_ref_blocks;
   uint32_t * free_refs_sentinel = &globalData_00a43eb4;
-  uint32_t * free_refs_head = &globalData_00a43eb0;
+  uint32_t * free_refs_head = &g_script_ref_free;
   uint32_t * live_refs_sentinel = &globalData_00a43e94;
-  uint32_t * live_refs_head = &globalData_00a43e90;
+  uint32_t * live_refs_head = &g_script_refs;
 
-  globalData_00a43e88 = igi_guest_addr(SymbolTable_Create((unsigned int)(4999)));
-  globalData_00a43eac = 0;
-  globalData_00a43e8c = 0;
-  globalData_00a43ea0 = igi_guest_addr(ref_blocks_sentinel);
+  g_script_symbols = igi_guest_addr(SymbolTable_Create((unsigned int)(4999)));
+  g_script_ref_peak = 0;
+  g_script_ref_count = 0;
+  g_script_ref_blocks = igi_guest_addr(ref_blocks_sentinel);
   _globalData_00a43ea8 = igi_guest_addr(ref_blocks_head);
   _globalData_00a43ea4 = 0;
-  globalData_00a43eb0 = igi_guest_addr(free_refs_sentinel);
+  g_script_ref_free = igi_guest_addr(free_refs_sentinel);
   _globalData_00a43eb8 = igi_guest_addr(free_refs_head);
   _globalData_00a43eb4 = 0;
-  globalData_00a43e90 = igi_guest_addr(live_refs_sentinel);
+  g_script_refs = igi_guest_addr(live_refs_sentinel);
   _globalData_00a43e98 = igi_guest_addr(live_refs_head);
   _globalData_00a43e94 = 0;
   return;

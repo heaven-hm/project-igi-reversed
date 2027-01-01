@@ -18,7 +18,7 @@
 void GFXCapsViewer_Close(void)
 {
   rt_native_method_enter(0x00519750u, "GFXCapsViewer_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00ba2028));
+  TaskType_Free((uint16_t)(g_gfx_caps_viewer_type));
   return;
 
 }

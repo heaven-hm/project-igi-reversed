@@ -95,7 +95,7 @@ void GunShotEffect_Impact(void * dataPtr, ImpactArg * impactArg)
       stackInt_4c = intValue9;
       stackInt_48 = intValue9;
       stackInt_44 = intValue9;
-      type = Game_GetWorld(globalData_0057be7c + 0x18,&stackInt_4c,&stackUint_58,afStack_6c,0x48c80000,
+      type = Game_GetWorld(g_gun_shot_dust + 0x18,&stackInt_4c,&stackUint_58,afStack_6c,0x48c80000,
                             0x1080000,0,0x3db60b61,0,2,0);
       type = Level_GetDynamic(type);
       type = Particle2D_New(type);

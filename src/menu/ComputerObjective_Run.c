@@ -32,7 +32,7 @@ void ComputerObjective_Run(ComputerObjective * computerObjective)
       return;
     }
   }
-  globalData_005bdc78 = count;
+  g_objective = count;
   ptrVal3 = (int32_t *)(count + 0x134);
   intValue2 = 6;
   do {

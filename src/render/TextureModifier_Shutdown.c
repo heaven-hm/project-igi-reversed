@@ -19,8 +19,8 @@ void TextureModifier_Shutdown(void)
 {
   rt_native_method_enter(0x00506CB0u, "TextureModifier_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a8ec)))));
-  TaskType_Free(globalData_00a7a8f0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_tex_mod_params)))));
+  TaskType_Free(g_tex_mod_type);
   return;
 
 }

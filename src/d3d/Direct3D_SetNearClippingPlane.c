@@ -21,11 +21,11 @@ void Direct3D_SetNearClippingPlane(float * floatPtr)
   float * floatPtr1;
 
   floatPtr1 = arg;
-  arg = (float *)&globalData_00bcaae0;
-  globalData_00bcadc0 = *floatPtr1;
-  globalData_00bcada0 = globalData_00bcabec * globalData_00bcadc0;
+  arg = (float *)&g_trans_context;
+  g_near_plane = *floatPtr1;
+  g_d3_d_min_z = g_world_scale * g_near_plane;
   Direct3D_SetActiveTransContext((TransContext **)(uintptr_t)(&arg));
-  floatPtr1[1] = globalData_00bcada4;
+  floatPtr1[1] = g_d3_dz24;
   return;
 
 }

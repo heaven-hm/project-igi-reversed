@@ -18,5 +18,5 @@
 uint8_t QCube_GetEnclosingEvent(void)
 {
   rt_native_method_enter(0x004D14C0u, "QCube_GetEnclosingEvent", 0u);
-  return globalData_00548441;
+  return g_q_cube_enclosing_event;
 }

@@ -407,19 +407,19 @@ label_004e4bac:
     localVar_108 = (double)((uint64_t)igi_subpiece32((const void *)&(localVar_108), 4) << 0x20);
     do {
       ptrVal6 = localVar_f0;
-      globalData_00a5e3f8 = *(int32_t *)(*(int32_t *)(*(int32_t *)(*(int32_t *)(*(int32_t *)(param1 + 0x6c) + verts * 4) +
+      g_sphere_mesh = *(int32_t *)(*(int32_t *)(*(int32_t *)(*(int32_t *)(*(int32_t *)(param1 + 0x6c) + verts * 4) +
                                                0xc) + 0xc) + 0x2c) + index;
       ptrVal15 = localVar_f0;
-      if (*(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e3f8 + 0xc)) != 0) {
-        globalData_00a5e3ec = SplineMesh_GetVerts((SplineObjSegment *)(uintptr_t)(param1), (int)(verts), (int)(localVar_11c), (int)(1), (int)(0), (int *)(uintptr_t)(0));
+      if (*(int32_t *)(uintptr_t)(int64_t)((g_sphere_mesh + 0xc)) != 0) {
+        g_sphere_verts = SplineMesh_GetVerts((SplineObjSegment *)(uintptr_t)(param1), (int)(verts), (int)(localVar_11c), (int)(1), (int)(0), (int *)(uintptr_t)(0));
         if (*ptrVal6 == 0) {
-          index = *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e3f8 + 0xc));
+          index = *(int32_t *)(uintptr_t)(int64_t)((g_sphere_mesh + 0xc));
           ptrVal6[1] = index;
           index = Mem_Alloc(index * 0x18);
           *ptrVal6 = index;
         }
         ptrVal15 = localVar_f0;
-        uintPtr11 = *(uint32_t **)(uintptr_t)(int64_t)((globalData_00a5e3f8 + 0x1c));
+        uintPtr11 = *(uint32_t **)(uintptr_t)(int64_t)((g_sphere_mesh + 0x1c));
         uintPtr14 = (uint32_t *)*ptrVal6;
         for (uintValue9 = (uint32_t)(ptrVal6[1] * 0x18) >> 2; uintValue9 != 0; uintValue9 = uintValue9 - 1) {
           *uintPtr14 = *uintPtr11;
@@ -431,10 +431,10 @@ label_004e4bac:
           uintPtr11 = (uint32_t *)((int32_t)uintPtr11 + 1);
           uintPtr14 = (uint32_t *)((int32_t)uintPtr14 + 1);
         }
-        globalData_00a5e3f0 = localVar_f0;
+        g_sphere_nodes = localVar_f0;
         SplineObj_BendVerts((SplineObjSegment *)(uintptr_t)((SplineObjSegment *)0), (VertList *)(uintptr_t)((VertList *)0));
         globalData_00a5e374 = *ptrVal15;
-        globalData_00a5e400 = 0;
+        g_sphere_depth = 0;
         SplineObjSegment_GrowRadius();
         index = (int32_t)(int32_t *)localVar_108;
       }

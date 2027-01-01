@@ -77,15 +77,15 @@ int Coll_LeafHit(const short * int16Ptr, const Vec3d * vec3D, const Vec3d * vec3
   float localVar_304;
   float localVar_300 [192];
 
-  if (globalData_00ba2058 != 0) {
-    entryOffset = globalData_00ba2058 * 0x30;
+  if (g_coll_bump_top != 0) {
+    entryOffset = g_coll_bump_top * 0x30;
     localVar_380 = (float)((long double)*(double *)(&globalData_00ba2048 + entryOffset) - (long double)*base);
-    localVar_374 = *(float *)(&globalData_00ba2040 + entryOffset);
-    localVar_39c = (&globalData_00ba2058)[globalData_00ba2058 * 0xc];
+    localVar_374 = *(float *)(&g_water_level + entryOffset);
+    localVar_39c = (&g_coll_bump_top)[g_coll_bump_top * 0xc];
     igi_store_subpiece8((void *)&((__typeof__((const void *)&(localVar_3b4))){(const void *)&(localVar_3b4)}), 0, (char)*(uint32_t *)(&globalData_00ba203c + entryOffset) + 3);
     localVar_37c = (float)((long double)*(double *)(&globalData_00ba2050 + entryOffset) - (long double)base[1]);
   }
-  globalData_00a44398 = globalData_00a44398 + 1;
+  g_coll_leaf_tests = g_coll_leaf_tests + 1;
   localVar_354 = 1.0;
   localVar_310 = (uint32_t *)(leaf + 4);
   shortValue6 = leaf[3];
@@ -134,7 +134,7 @@ int Coll_LeafHit(const short * int16Ptr, const Vec3d * vec3D, const Vec3d * vec3
       floatValue5 = localVar_394;
       localVar_394 = -floatValue10;
     }
-    if (globalData_00ba2058 != 0) {
+    if (g_coll_bump_top != 0) {
       floatValue10 = (floatValue5 - localVar_380) * localVar_374;
       floatValue11 = (localVar_394 - localVar_37c) * localVar_374;
       localVar_3a4 = (int32_t)(int64_t)ROUND(floatValue10);
@@ -288,7 +288,7 @@ label_004ca54d:
               }
               if (((floatValue17 - 0.01 <= floatValue3) && (floatValue3 <= localVar_38c + 0.01)) ||
                  ((floatValue3 <= floatValue17 + 0.01 && (localVar_38c - 0.01 <= floatValue3)))) {
-                globalData_00a4439c = globalData_00a4439c + 1;
+                g_coll_triangle_tests = g_coll_triangle_tests + 1;
                 if (localVar_38c - floatValue17 != 0.0) {
                   localVar_3a8 = (localVar_384 - localVar_3a8) * ((floatValue3 - floatValue17) / (localVar_38c - floatValue17)) +
                               localVar_3a8;

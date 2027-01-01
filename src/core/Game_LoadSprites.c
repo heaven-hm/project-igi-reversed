@@ -31,7 +31,7 @@ void Game_LoadSprites(void)
   uint32_t localVar_ea [58];
 
   intValue6 = 0;
-  if (0 < globalData_0057bab8) {
+  if (0 < g_game_sprite_count) {
     charPtr5 = (char *)&globalData_0057b1a8;
     do {
       charPtr7 = string_LOCAL_common_sprites_005397d0;
@@ -84,7 +84,7 @@ void Game_LoadSprites(void)
       Sprite_Load(charPtr5 + 0x18,localVar_100);
       intValue6 = intValue6 + 1;
       charPtr5 = charPtr5 + 0x30;
-    } while (intValue6 < globalData_0057bab8);
+    } while (intValue6 < g_game_sprite_count);
   }
   return;
 

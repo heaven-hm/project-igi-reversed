@@ -27,8 +27,8 @@ int SplineObj_GetWaypointCount(int intValue)
   if (byId == 0) {
     return (int)(0);
   }
-  for (byId = Task_FindChild(((Task *)igi_ptr((uintptr_t)((byId)))), globalData_00a7a620); byId != 0;
-      byId = Task_FindNext(((Task *)igi_ptr((uintptr_t)((byId)))), (uint16_t)(globalData_00a7a620))) {
+  for (byId = Task_FindChild(((Task *)igi_ptr((uintptr_t)((byId)))), g_spline_obj_waypoint_type); byId != 0;
+      byId = Task_FindNext(((Task *)igi_ptr((uintptr_t)((byId)))), (uint16_t)(g_spline_obj_waypoint_type))) {
     intValue2 = intValue2 + 1;
   }
   return (int)(intValue2);

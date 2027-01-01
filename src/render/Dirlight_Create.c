@@ -35,7 +35,7 @@ void Dirlight_Create(Dirlight * dirlight)
   uint32_t light_index = globalData_00ba1e08;
   uint32_t slot_table = globalData_00ba1e04;
   uint32_t slot_entry = *((uint32_t *)igi_ptr((uintptr_t)(slot_table + light_index * 4u)));
-  uint32_t slot_offset = slot_entry * globalData_00ba1e10 + globalData_00ba1e00;
+  uint32_t slot_offset = slot_entry * globalData_00ba1e10 + g_dirlight_pool;
   *((uint32_t *)igi_ptr((uintptr_t)(globalData_00ba1e14 + slot_offset))) = light_index;
   globalData_00ba1e08 = light_index + 1u;
   *((uint32_t *)igi_ptr((uintptr_t)(light_address + 0x60u))) = slot_offset;

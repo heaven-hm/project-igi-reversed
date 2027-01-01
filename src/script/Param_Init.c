@@ -30,14 +30,14 @@ void Param_Init(void)
     uintPtr2 = uintPtr2 + 1;
   }
   _globalData_00a758d4 = 0;
-  globalData_0054e0e4 = TaskEvent_Alloc(0);
-  globalData_0054e0e5 = TaskEvent_Alloc(0);
-  globalData_0054e0eb = ParamEvent_Alloc();
-  globalData_0054e0ea = ParamEvent_Alloc();
-  globalData_0054e0e7 = ParamEvent_Alloc();
-  globalData_0054e0e8 = ParamEvent_Alloc();
-  globalData_0054e0e9 = ParamEvent_Alloc();
-  globalData_0054e0e6 = ParamEvent_Alloc();
+  g_param_table_event = TaskEvent_Alloc(0);
+  g_param_changed_event = TaskEvent_Alloc(0);
+  g_param_op_format = ParamEvent_Alloc();
+  g_param_op_parse = ParamEvent_Alloc();
+  g_param_op_copy = ParamEvent_Alloc();
+  g_param_op_paste = ParamEvent_Alloc();
+  g_param_op_size = ParamEvent_Alloc();
+  g_param_op_arg_count = ParamEvent_Alloc();
   return;
 
 }

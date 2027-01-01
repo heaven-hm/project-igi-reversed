@@ -20,7 +20,7 @@ void Viewport_Shutdown(void)
   rt_native_method_enter(0x004E80D0u, "Viewport_Shutdown", 0u);
   Display_RemoveFrameCallback(igi_guest_function("Viewport_ResetFrame"));
   /* Retail reads only `mov ax, word ptr [0x54d98c]`, so TaskType_Free takes that word. */
-  TaskType_Free(globalData_0054d98c);
-  globalData_00a5ec64 = 0;
+  TaskType_Free(g_viewport_type);
+  g_viewport_ready = 0;
   return;
 }

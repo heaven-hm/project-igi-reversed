@@ -41,7 +41,7 @@ void Glow_InstanceHandler(GlowInstancePrim * glowInstancePrim)
     globalData_00b015a8 = globalData_00b015a8 + -1;
     intValue1 = *(int32_t *)(*(int32_t *)(param + 0x24) + globalData_00b015b4);
     if (intValue1 != globalData_00b015a8) {
-      intValue4 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + globalData_00b015a0;
+      intValue4 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + g_glow_pool;
       uintValue2 = *(uint32_t *)(globalData_00b015a4 + intValue1 * 4);
       intValue3 = *(int32_t *)(globalData_00b015b4 + intValue4);
       *(uint32_t *)(globalData_00b015a4 + intValue1 * 4) = *(uint32_t *)(globalData_00b015a4 + intValue3 * 4);
@@ -51,7 +51,7 @@ void Glow_InstanceHandler(GlowInstancePrim * glowInstancePrim)
     }
   }
   else {
-    intValue5 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + globalData_00b015a0;
+    intValue5 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + g_glow_pool;
     *(int32_t *)(globalData_00b015b4 + intValue5) = globalData_00b015a8;
     globalData_00b015a8 = globalData_00b015a8 + 1;
     stackUint_14 = (uint32_t)(int64_t)ROUND(*(float *)(param + 0x14) - 16.0);
@@ -87,7 +87,7 @@ void Glow_InstanceHandler(GlowInstancePrim * glowInstancePrim)
     globalData_00b015a8 = globalData_00b015a8 + -1;
     intValue3 = *(int32_t *)(globalData_00b015b4 + intValue5);
     if (intValue3 != globalData_00b015a8) {
-      intValue5 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + globalData_00b015a0;
+      intValue5 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + g_glow_pool;
       uintValue2 = *(uint32_t *)(globalData_00b015a4 + intValue3 * 4);
       intValue4 = *(int32_t *)(globalData_00b015b4 + intValue5);
       *(uint32_t *)(globalData_00b015a4 + intValue3 * 4) = *(uint32_t *)(globalData_00b015a4 + intValue4 * 4);
@@ -97,7 +97,7 @@ void Glow_InstanceHandler(GlowInstancePrim * glowInstancePrim)
     globalData_00b015a8 = globalData_00b015a8 + -1;
     intValue1 = *(int32_t *)(*(int32_t *)(intValue1 + 0x24) + globalData_00b015b4);
     if (intValue1 != globalData_00b015a8) {
-      intValue4 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + globalData_00b015a0;
+      intValue4 = *(int32_t *)(globalData_00b015a4 + globalData_00b015a8 * 4) * globalData_00b015b0 + g_glow_pool;
       uintValue2 = *(uint32_t *)(globalData_00b015a4 + intValue1 * 4);
       intValue3 = *(int32_t *)(globalData_00b015b4 + intValue4);
       *(uint32_t *)(globalData_00b015a4 + intValue1 * 4) = *(uint32_t *)(globalData_00b015a4 + intValue3 * 4);

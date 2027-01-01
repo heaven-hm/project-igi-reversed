@@ -29,23 +29,23 @@ void HumanPlayerInput_Open(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_HumanPlayerInput_0053f2f8,0x1e4,rootType);
-  globalData_005bdac4 = (uint16_t)rootType;
+  g_human_player_input_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,HumanPlayerInput_CreateHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005bdac4) & 0xFFFFULL))),1,HumanPlayerInput_RunHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005bdac4) & 0xFFFFULL))),2,HumanPlayerInput_DeleteHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_human_player_input_type) & 0xFFFFULL))),1,HumanPlayerInput_RunHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_human_player_input_type) & 0xFFFFULL))),2,HumanPlayerInput_DeleteHandler);
   rootType = Param_GetTableEvent(HumanPlayerInput_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005bdac4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_human_player_input_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(HumanPlayerInput_ParamsChanged);
-  TaskType_SetHandler(globalData_005bdac4,rootType);
-  globalData_005bdac8 = ParamTable_New((int)(4));
+  TaskType_SetHandler(g_human_player_input_type,rootType);
+  g_human_player_input_params = ParamTable_New((int)(4));
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_005bdac8,localVar_1e4,&localVar_164,rootType);
+  ParamTable_Add(g_human_player_input_params,localVar_1e4,&localVar_164,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_005bdac8,localVar_1e4,&localVar_163,rootType);
+  ParamTable_Add(g_human_player_input_params,localVar_1e4,&localVar_163,rootType);
   rootType = Param_String256(7,0);
-  ParamTable_Add(globalData_005bdac8,localVar_1e4,localVar_16,rootType);
+  ParamTable_Add(g_human_player_input_params,localVar_1e4,localVar_16,rootType);
   rootType = Param_VarString(7,0);
-  ParamTable_Add(globalData_005bdac8,localVar_1e4,localVar_50,rootType);
+  ParamTable_Add(g_human_player_input_params,localVar_1e4,localVar_50,rootType);
   return;
 
 }

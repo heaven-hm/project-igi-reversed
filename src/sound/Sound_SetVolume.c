@@ -22,7 +22,7 @@ uint32_t Sound_SetVolume(int32_t task, uint32_t volume, uint32_t volume2)
 
   localVar_8 = volume;
   localVar_4 = volume2;
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00548817 * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_sound_set_volume_event * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
             (task,&localVar_8);
   return 0;
 }

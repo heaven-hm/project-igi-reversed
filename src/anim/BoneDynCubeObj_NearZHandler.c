@@ -33,7 +33,7 @@ void BoneDynCubeObj_NearZHandler(BoneDynCubeObj * obj, NearZArg * nearZArg)
   float stackFloat_8;
   float stackFloat_4;
 
-  floatValue6 = globalData_00bcadc0;
+  floatValue6 = g_near_plane;
   if ((*(int32_t *)(object + 0xd4) == 1) && (ptrVal2 = *(int32_t **)(object + 0x74), ptrVal2 != (int32_t *)0x0))
   {
     intValue3 = *(int32_t *)(*(int32_t *)(*ptrVal2 + 0xc) + 0xc);
@@ -50,7 +50,7 @@ void BoneDynCubeObj_NearZHandler(BoneDynCubeObj * obj, NearZArg * nearZArg)
             *(float *)(object + 0x94) * *(float *)(intValue7 + 0x34) +
             *(float *)(object + 0x98) * *(float *)(intValue7 + 0x38) +
             (float)((long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18);
-    stackFloat_18 = globalData_00bcaae0 * floatValue1 + globalData_00bcaae4 * floatValue5 + _globalData_00bcaae8 * floatValue4;
+    stackFloat_18 = g_trans_context * floatValue1 + globalData_00bcaae4 * floatValue5 + _globalData_00bcaae8 * floatValue4;
     stackFloat_14 = _globalData_00bcaaec * floatValue1 + _globalData_00bcaaf0 * floatValue5 + _globalData_00bcaaf4 * floatValue4;
     stackFloat_10 = globalData_00bcaaf8 * floatValue1 + globalData_00bcaafc * floatValue5 + globalData_00bcab00 * floatValue4;
     if (*(float *)(object + 0xa4) <= *(float *)(object + 0xa8)) {

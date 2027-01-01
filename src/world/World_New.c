@@ -71,14 +71,14 @@ Terrain * World_New(int intValue)
       *uintPtr5 = 0;
       uintPtr5 = uintPtr5 + 1;
     }
-    uintPtr2[6] = globalData_00536148;
+    uintPtr2[6] = g_task_handler_changes;
     intValue4 = intValue4 + 1;
     uintPtr2 = uintPtr2 + 1;
     rooms = rooms + 0x7f;
   } while (intValue4 < 6);
   *(uint32_t *)(alloc + 0xdc8) = 0;
   *(uint32_t *)(alloc + 0xdf0) = 0;
-  globalData_00b97d20 = 0;
+  g_coll_walk_tasks = 0;
   Coll_ResetMods();
   return (Terrain *)igi_guest_ptr((uint32_t)(alloc));
 

@@ -1,100 +1,107 @@
 {
- "module": "qtask",
- "functions": {
-  "TaskEvent_Alloc2": {
-   "address": "00401810",
-   "parameters": [
-    {
-     "index": 0,
-     "original": "uint16Value",
-     "type": "uint16_t",
-     "name": "event_type"
-    }
-   ]
-  },
-  "TaskEvent_Set": {
-   "address": "00401860",
-   "parameters": [
-    {
-     "index": 0,
-     "original": "uint16Value",
-     "type": "uint16_t",
-     "name": "event_type"
+  "module": "qtask",
+  "functions": {
+    "TaskEvent_Alloc2": {
+      "address": "00401810",
+      "parameters": [
+        {
+          "index": 0,
+          "original": "uint16Value",
+          "type": "uint16_t",
+          "name": "event_type"
+        }
+      ],
+      "body_digest": "31ae9ee89835ceabb1ae139835ebaec8b559a87cf6d78204a94cd7feda17ce3e"
     },
-    {
-     "index": 1,
-     "original": "byteValue",
-     "type": "uint8_t",
-     "name": "slot_index"
-    }
-   ]
-  },
-  "TaskEvent_Set2": {
-   "address": "00401890",
-   "parameters": [
-    {
-     "index": 0,
-     "original": "uint16Value",
-     "type": "uint16_t",
-     "name": "event_type"
+    "TaskEvent_Set": {
+      "address": "00401860",
+      "parameters": [
+        {
+          "index": 0,
+          "original": "uint16Value",
+          "type": "uint16_t",
+          "name": "event_type"
+        },
+        {
+          "index": 1,
+          "original": "byteValue",
+          "type": "uint8_t",
+          "name": "slot_index"
+        }
+      ],
+      "body_digest": "ec2289a537d61aacb45dfe4ea671622e715375e59f17c625b6d98c197490604f"
     },
-    {
-     "index": 1,
-     "original": "intValue",
-     "type": "int",
-     "name": "slot_index"
-    }
-   ]
-  },
-  "TaskType_IsA": {
-   "address": "00401CF0",
-   "parameters": [
-    {
-     "index": 0,
-     "original": "uint16Value",
-     "type": "uint16_t",
-     "name": "start_type"
+    "TaskEvent_Set2": {
+      "address": "00401890",
+      "parameters": [
+        {
+          "index": 0,
+          "original": "uint16Value",
+          "type": "uint16_t",
+          "name": "event_type"
+        },
+        {
+          "index": 1,
+          "original": "intValue",
+          "type": "int",
+          "name": "slot_index"
+        }
+      ],
+      "body_digest": "8ff058ece72d5d04fdfe048a3b1bd075e817d6bfbd82ec943278889e0d6e2364"
     },
-    {
-     "index": 1,
-     "original": "uint16Value2",
-     "type": "uint16_t",
-     "name": "base_type"
+    "TaskType_IsA": {
+      "address": "00401CF0",
+      "parameters": [
+        {
+          "index": 0,
+          "original": "uint16Value",
+          "type": "uint16_t",
+          "name": "start_type"
+        },
+        {
+          "index": 1,
+          "original": "uint16Value2",
+          "type": "uint16_t",
+          "name": "base_type"
+        }
+      ],
+      "body_digest": "76278f3f9e307605d32b2b3bc9df300455992de7dbb8d7095919ceb0c5a94def"
+    },
+    "Task_FindLastChild": {
+      "address": "00401C10",
+      "parameters": [
+        {
+          "index": 1,
+          "original": "uint16Value",
+          "type": "uint16_t",
+          "name": "task_type"
+        }
+      ],
+      "body_digest": "a9ba653fd024933c91578c121a837a65a20bfe5d790bc55f1ffb4c29b79366fe"
+    },
+    "Task_FindNext": {
+      "address": "00401C40",
+      "parameters": [
+        {
+          "index": 1,
+          "original": "uint16Value",
+          "type": "uint16_t",
+          "name": "task_type"
+        }
+      ],
+      "body_digest": "cda078bfa6294ef43dc8eecd306a4e5eedbe7204d18243d43d867eefcba2d5de"
+    },
+    "Task_FindPrev": {
+      "address": "00401C80",
+      "parameters": [
+        {
+          "index": 1,
+          "original": "uint16Value",
+          "type": "uint16_t",
+          "name": "task_type"
+        }
+      ],
+      "body_digest": "fb064ecc4e64e9e59f1d27fee51a3b5e0a982bd7c60b75d163781dfb1d651961"
     }
-   ]
-  },
-  "Task_FindLastChild": {
-   "address": "00401C10",
-   "parameters": [
-    {
-     "index": 1,
-     "original": "uint16Value",
-     "type": "uint16_t",
-     "name": "task_type"
-    }
-   ]
-  },
-  "Task_FindNext": {
-   "address": "00401C40",
-   "parameters": [
-    {
-     "index": 1,
-     "original": "uint16Value",
-     "type": "uint16_t",
-     "name": "task_type"
-    }
-   ]
-  },
-  "Task_FindPrev": {
-   "address": "00401C80",
-   "parameters": [
-    {
-     "index": 1,
-     "original": "uint16Value",
-     "type": "uint16_t",
-     "name": "task_type"
-    }
-   ]
   }
- }
 }

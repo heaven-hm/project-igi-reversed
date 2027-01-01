@@ -27,9 +27,9 @@ void TerraDraw_Init(void)
      uninitialised host local; the body now passes both explicitly. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_TerraDrawTask_0054d9a4,0x24,rootType,0, 0);
-  globalData_0054d9a0 = (uint16_t)rootType;
-  TaskType_SetHandler2(globalData_0054d9a0,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("TerraDraw_Draw"));
-  TaskType_SetHandler2(globalData_0054d9a0,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  g_terra_draw_type = (uint16_t)rootType;
+  TaskType_SetHandler2(g_terra_draw_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("TerraDraw_Draw"));
+  TaskType_SetHandler2(g_terra_draw_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
   return;
 
 }

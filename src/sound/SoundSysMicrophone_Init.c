@@ -26,11 +26,11 @@ void SoundSysMicrophone_Init(void)
      OR global&0xffff and passed bare callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_SoundSysMicrophone_0054db6c,0x68,rootType,0, 0);
-  globalData_0054db68 = (uint16_t)rootType;
-  globalData_0054db6a = (uint8_t)TaskEvent_Alloc(0);
-  TaskType_SetHandler(globalData_0054db68,0,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_0054db68,1,(uint32_t)igi_guest_function("SoundSysMicrophone_Run"));
-  TaskType_SetHandler2(globalData_0054db68,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  g_sound_sys_microphone_type = (uint16_t)rootType;
+  g_sound_sys_microphone_play_event = (uint8_t)TaskEvent_Alloc(0);
+  TaskType_SetHandler(g_sound_sys_microphone_type,0,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_sound_sys_microphone_type,1,(uint32_t)igi_guest_function("SoundSysMicrophone_Run"));
+  TaskType_SetHandler2(g_sound_sys_microphone_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
   return;
 
 }

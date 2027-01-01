@@ -18,5 +18,5 @@
 uint16_t Container_GetType(void)
 {
   rt_native_method_enter(0x00505D40u, "Container_GetType", 0u);
-  return globalData_00a7a7bc;
+  return g_container_type;
 }

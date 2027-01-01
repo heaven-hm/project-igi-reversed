@@ -18,12 +18,12 @@
 void MagicObj_Close(void)
 {
   rt_native_method_enter(0x004D9F60u, "MagicObj_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00548648));
-  globalData_00548648 = 0x181;
-  TaskEvent_Free(globalData_0054864a);
-  globalData_0054864a = 0xff;
-  TaskEvent_Free(globalData_0054864b);
-  globalData_0054864b = 0xff;
+  TaskType_Free((uint16_t)(g_magic_type));
+  g_magic_type = 0x181;
+  TaskEvent_Free(g_magic_move_event);
+  g_magic_move_event = 0xff;
+  TaskEvent_Free(g_magic_event1);
+  g_magic_event1 = 0xff;
   return;
 
 }

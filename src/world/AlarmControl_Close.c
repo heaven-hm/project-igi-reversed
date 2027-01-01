@@ -19,8 +19,8 @@ void AlarmControl_Close(void)
 {
   rt_native_method_enter(0x00440BE0u, "AlarmControl_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c168)))));
-  TaskType_Free(globalData_0057c164);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_alarm_control_params)))));
+  TaskType_Free(g_alarm_control_type);
   return;
 
 }

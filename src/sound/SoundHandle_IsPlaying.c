@@ -22,8 +22,8 @@ char SoundHandle_IsPlaying(const SoundHandle * soundHandle)
   int32_t intValue1;
   uint32_t playing;
 
-  if (globalData_00a5e5f4 != 0) {
-    intValue1 = globalData_00a5e5f4;
+  if (g_sound_active != 0) {
+    intValue1 = g_sound_active;
     do {
       if ((*((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x10)))) == *((int32_t *)igi_ptr((uintptr_t)((handle + 4))))) &&
          (*((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x14)))) == *((int32_t *)igi_ptr((uintptr_t)((handle + 8)))))) {

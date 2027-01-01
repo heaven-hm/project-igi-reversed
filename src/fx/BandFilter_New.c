@@ -29,7 +29,7 @@ BandFilter * BandFilter_New(void * dataPtr, float floatValue, float floatValue2,
   int32_t intValue2;
   uint32_t uintValue3;
 
-  intValue2 = Task_New(parent,globalData_00543d50,0);
+  intValue2 = Task_New(parent,g_band_filter_type,0);
   *(uint32_t *)(intValue2 + 0x20) = depth;
   *(uint32_t *)(intValue2 + 0x24) = 0;
   *(uint32_t *)(intValue2 + 0x28) = maxLevel;
@@ -65,13 +65,13 @@ BandFilter * BandFilter_New(void * dataPtr, float floatValue, float floatValue2,
   *(float *)(intValue2 + 0x6c) = valueB;
   *(float *)(intValue2 + 100) = result;
   *(float *)(intValue2 + 0x68) = group;
-  *(uint32_t *)(intValue2 + 0x60) = globalData_00543d54;
+  *(uint32_t *)(intValue2 + 0x60) = g_band_camera;
   mode = Mem_GetMode();
   if (mode == '\0') {
     Mem_SetDefaultMode();
   }
   *(uint32_t *)(intValue2 + 0x70) = 0;
-  uintValue3 = Sprite_New((const char *)(uintptr_t)(globalData_00935c04));
+  uintValue3 = Sprite_New((const char *)(uintptr_t)(g_band_font));
   *(uint32_t *)(intValue2 + 0x70) = uintValue3;
   if (mode == '\0') {
     Mem_ClearMode();

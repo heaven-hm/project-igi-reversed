@@ -23,5 +23,5 @@ QTaskList * ComputerHilight_GetList(void)
 {
   rt_native_method_enter(0x004688A0u, "ComputerHilight_GetList", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (QTaskList *)igi_ptr((uintptr_t)(globalData_005bdc80 + US_COMPUTERHILIGHT_GETLIST_OFFSET));
+  return (QTaskList *)igi_ptr((uintptr_t)(g_hilight_list + US_COMPUTERHILIGHT_GETLIST_OFFSET));
 }

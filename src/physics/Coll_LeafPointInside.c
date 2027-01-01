@@ -88,10 +88,10 @@ uint32_t Coll_LeafPointInside(int16_t * leaf, double * base, double * param, uin
   double localVar_610;
   double localVar_608 [192];
 
-  if (globalData_00ba2058 != 0) {
-    entryOffset = globalData_00ba2058 * 0x30;
-    localVar_72c = (uint32_t *)(&globalData_00ba2058)[globalData_00ba2058 * 0xc];
-    localVar_6d4 = *(float *)(&globalData_00ba2040 + entryOffset);
+  if (g_coll_bump_top != 0) {
+    entryOffset = g_coll_bump_top * 0x30;
+    localVar_72c = (uint32_t *)(&g_coll_bump_top)[g_coll_bump_top * 0xc];
+    localVar_6d4 = *(float *)(&g_water_level + entryOffset);
     localVar_6f0 = (double)((uint64_t)(((uint64_t)((float)*(double *)(&globalData_00ba2050 + entryOffset)) << 32) | ((uint64_t)((float)*(double *)(&globalData_00ba2048 + entryOffset)) & 0xFFFFFFFFULL)));
     igi_store_subpiece8((void *)&((__typeof__((const void *)&(localVar_71c))){(const void *)&(localVar_71c)}), 0, (char)*(uint32_t *)(&globalData_00ba203c + entryOffset) + 3);
   }
@@ -135,7 +135,7 @@ uint32_t Coll_LeafPointInside(int16_t * leaf, double * base, double * param, uin
       localVar_718 = doubleValue4 + *base;
       localVar_710 = localVar_710 + base[1];
       localVar_708 = (double)(int32_t)((uintValue13 >> 0xe & 0x3f) - 0x18) * localVar_6e8 + base[2];
-      if (globalData_00ba2058 != 0) {
+      if (g_coll_bump_top != 0) {
         floatValue5 = ((float)(doubleValue4 + *base) - (float)localVar_6f0) * localVar_6d4;
         floatValue8 = ((float)localVar_710 - igi_subpiece32((const void *)&(localVar_6f0), 4)) * localVar_6d4;
         localVar_728 = (float)(int64_t)ROUND(floatValue5);

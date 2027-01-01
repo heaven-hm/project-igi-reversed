@@ -30,7 +30,7 @@ void Sector_AddVisible(Sector * sector, float * floatPtr, float * floatPtr2, int
   if (0 < globalData_00a5e340) {
     ptrVal2 = globalData_00a5e33c;
     do {
-      floatPtr3 = (float *)(uintptr_t)(int64_t)((*ptrVal2 * globalData_00a5e348 + globalData_00a5e338));
+      floatPtr3 = (float *)(uintptr_t)(int64_t)((*ptrVal2 * globalData_00a5e348 + g_vis_sectors));
       if (floatPtr3[6] == text) {
         if (*min <= *floatPtr3) {
           floatValue1 = *min;
@@ -64,7 +64,7 @@ void Sector_AddVisible(Sector * sector, float * floatPtr, float * floatPtr2, int
       ptrVal2 = ptrVal2 + 1;
     } while (intValue4 < globalData_00a5e340);
   }
-  floatPtr3 = (float *)(uintptr_t)(int64_t)((globalData_00a5e33c[globalData_00a5e340] * globalData_00a5e348 + globalData_00a5e338));
+  floatPtr3 = (float *)(uintptr_t)(int64_t)((globalData_00a5e33c[globalData_00a5e340] * globalData_00a5e348 + g_vis_sectors));
   *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e34c + (int32_t)floatPtr3)) = globalData_00a5e340;
   globalData_00a5e340 = globalData_00a5e340 + 1;
   floatPtr3[6] = text;
@@ -73,7 +73,7 @@ void Sector_AddVisible(Sector * sector, float * floatPtr, float * floatPtr2, int
   floatPtr3[1] = min[1];
   floatPtr3[2] = *max;
   floatPtr3[3] = max[1];
-  floatPtr3[4] = (float)(globalData_00a5e358 + 1);
+  floatPtr3[4] = (float)(g_vis_frame + 1);
   floatPtr3[7] = 0.0;
   Sector_FloodPortals((Sector *)(uintptr_t)(text), (float *)(uintptr_t)(min), (float *)(uintptr_t)(max), (int)(lod));
   return;

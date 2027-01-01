@@ -22,12 +22,12 @@ void SkyDome_Restore(void)
   int32_t intValue3;
   uint8_t stackBytes_e [14];
 
-  intValue3 = globalData_00a84568;
-  if (globalData_00a84568 != 0) {
-    uintPtr1 = (uint32_t *)(globalData_00a84568 + 0x50);
+  intValue3 = g_sky_dome;
+  if (g_sky_dome != 0) {
+    uintPtr1 = (uint32_t *)(g_sky_dome + 0x50);
     ptrVal2 = (int32_t *)*uintPtr1;
     (**(CodePointer **)(*ptrVal2 + 8))(ptrVal2);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110,stackBytes_e + -6,uintPtr1,0);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d,stackBytes_e + -6,uintPtr1,0);
     SkyDome_Fill((SkyDome *)(uintptr_t)(intValue3));
   }
   return;

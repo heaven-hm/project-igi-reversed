@@ -26,10 +26,10 @@ void PhysicsMagicObj_Open(void)
   type = TaskType_New(string_PhysicsMagicObj_0054e68c,0x768,type);
   _globalData_0054e66c = ((uint32_t)(((uint64_t)(globalData_0054e66c_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler2(type,1,MagicObj_RunHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054e66c) & 0xFFFFULL))),0,PhysicsMagicObj_Create);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_physics_magic_obj_type) & 0xFFFFULL))),0,PhysicsMagicObj_Create);
   type = MagicObj_GetMoveEvent(PhysicsMagicObj_Move);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054e66c) & 0xFFFFULL))),type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054e66c) & 0xFFFFULL))),0xc,PhysicsMagicObj_Slot12);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_physics_magic_obj_type) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_physics_magic_obj_type) & 0xFFFFULL))),0xc,PhysicsMagicObj_Slot12);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_PHYSICSMAGICOBJ_0054e670), (int)(_globalData_0054e66c & 0xffff));
   return;
 

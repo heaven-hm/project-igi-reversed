@@ -19,8 +19,8 @@ void EditHazeLayer_Shutdown(void)
 {
   rt_native_method_enter(0x0052B300u, "EditHazeLayer_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a8439c)))));
-  TaskType_Free(globalData_00a84398);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_edit_haze_layer_params)))));
+  TaskType_Free(g_edit_haze_layer_type);
   return;
 
 }

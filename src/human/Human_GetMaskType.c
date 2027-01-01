@@ -18,5 +18,5 @@
 uint32_t Human_GetMaskType(void)
 {
   rt_native_method_enter(0x00464250u, "Human_GetMaskType", 0u);
-  return globalData_005bdc3c;
+  return g_human_mask_type;
 }

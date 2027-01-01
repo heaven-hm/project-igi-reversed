@@ -34,7 +34,7 @@ void Particle2D_Delete(Particle2DTask * particle2DTask)
   Mem_Free(((void *)igi_ptr((uintptr_t)self->field78)));
   self->field78 = 0;
   DynCube_Remove(self->dynObj, task);
-  globalData_00a7a4d0 = globalData_00a7a4d0 + self->allocated * -0x58 + -0x100;
+  g_particle2_d_mem = g_particle2_d_mem + self->allocated * -0x58 + -0x100;
   return;
 
 }

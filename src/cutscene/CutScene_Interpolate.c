@@ -323,10 +323,10 @@ label_004f5c14:
   uintValue17 = 0;
   floatValue18 = localVar_34;
   frame = Screen_GetFrame();
-  Camera_Set(globalData_00a76c7c,&localVar_54,localVar_b0,(float)floatValue15,0x3f800000,0x447a0000,frame,
+  Camera_Set(g_cut_scene_camera,&localVar_54,localVar_b0,(float)floatValue15,0x3f800000,0x447a0000,frame,
                      uintValue17,floatValue18,uintValue19);
   if (*(char *)(param1 + 0x26c) == '\0') {
-    if ((globalData_00a76c80 != 0) && (param6 != '\0')) {
+    if ((g_cut_scene_filter_parent != 0) && (param6 != '\0')) {
       if (*(int32_t *)(param1 + 0x25c) != 0) {
         Task_Delete((Task *)(uintptr_t)(*(int32_t *)(param1 + 0x25c)));
         *(uint32_t *)(param1 + 0x25c) = 0;
@@ -334,7 +334,7 @@ label_004f5c14:
       mode = *(int32_t *)param2[1];
       if (*(int32_t *)(mode + 0xcc) == 1) {
         frame = LineFilter_New
-                          (globalData_00a76c80,*(uint32_t *)(mode + 0xd4),*(uint32_t *)(mode + 0xd8),
+                          (g_cut_scene_filter_parent,*(uint32_t *)(mode + 0xd4),*(uint32_t *)(mode + 0xd8),
                            *(uint32_t *)(mode + 0xdc),0x4419999a,1);
         *(uint32_t *)(param1 + 0x25c) = frame;
       }
@@ -348,7 +348,7 @@ label_004f5c14:
       mode = *(int32_t *)param2[1];
       if ((*(int32_t *)(mode + 0xcc) == 2) || (*(int32_t *)(mode + 0xcc) == 3)) {
         frame = BandFilter_New
-                          ((void *)(uintptr_t)(globalData_00a76c80), (float)(0x4419999a), (float)(*(uint32_t *)(mode + 0xd4)), (float)(*(uint32_t *)(mode + 0xd8)), (float)(*(uint32_t *)(mode + 0xdc)), (int)(0x3c), (int)(0x5a), (float)(floatValue2));
+                          ((void *)(uintptr_t)(g_cut_scene_filter_parent), (float)(0x4419999a), (float)(*(uint32_t *)(mode + 0xd4)), (float)(*(uint32_t *)(mode + 0xd8)), (float)(*(uint32_t *)(mode + 0xdc)), (int)(0x3c), (int)(0x5a), (float)(floatValue2));
         *(uint32_t *)(param1 + 0x264) = frame;
       }
       if (*(int32_t *)(param1 + 0x268) != 0) {
@@ -366,7 +366,7 @@ label_004f5c14:
     if (*(int32_t *)(param1 + 0x25c) != 0) {
       LineFilter_SetLevel((LineFilter *)(uintptr_t)(*(int32_t *)(param1 + 0x25c)), (float)(floatValue2));
     }
-    if ((globalData_00a76c80 == 0) || (floatValue1 == 1.0)) {
+    if ((g_cut_scene_filter_parent == 0) || (floatValue1 == 1.0)) {
       if (*(int32_t *)(param1 + 0x260) != 0) {
         Task_Delete((Task *)(uintptr_t)(*(int32_t *)(param1 + 0x260)));
         *(uint32_t *)(param1 + 0x260) = 0;
@@ -378,7 +378,7 @@ label_004f5c14:
       mode = Display_GetMode();
       if (*(int32_t *)(param1 + 0x260) == 0) {
         frame = WideScreenFilter_New
-                          ((void *)(uintptr_t)(globalData_00a76c80), (float)(0), (float)(0), (float)(0), (float)(0x43cccccd), (float)((float)*(int32_t *)(mode + 4) + 1.0), (float)(floatValue2), (float)(0), (float)(0), (float)((1.0 - floatValue1) * floatValue2 * 0.5 + 1.0));
+                          ((void *)(uintptr_t)(g_cut_scene_filter_parent), (float)(0), (float)(0), (float)(0), (float)(0x43cccccd), (float)((float)*(int32_t *)(mode + 4) + 1.0), (float)(floatValue2), (float)(0), (float)(0), (float)((1.0 - floatValue1) * floatValue2 * 0.5 + 1.0));
         *(uint32_t *)(param1 + 0x260) = frame;
         return 0;
       }

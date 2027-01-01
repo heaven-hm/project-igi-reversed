@@ -18,5 +18,5 @@
 uint8_t Sync_GetEvent0(void)
 {
   rt_native_method_enter(0x00508F60u, "Sync_GetEvent0", 0u);
-  return globalData_0054e830;
+  return g_sync_event0;
 }

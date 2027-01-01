@@ -101,8 +101,8 @@ uint32_t Display_EnumDriverCB(int32_t * param1)
     } while( true );
   }
   if (*piStack_c == 0) {
-    globalData_00bcacf4 = 0;
-    globalData_00bcad74 = 0;
+    g_d3_d_found_hal = 0;
+    g_d3_d_tn_l = 0;
     intValue3 = (**(CodePointer **)(*piStack_430 + 0xc))(piStack_430,Direct3D_FindDeviceCB,piStack_c + 0x10c);
     if (intValue3 != 0) {
       Game_DataSymbolLoad(&stackUintPtr_434,string_Couldn_t_enumerate_Direct3D_devi_00542464);
@@ -112,7 +112,7 @@ uint32_t Display_EnumDriverCB(int32_t * param1)
                     // WARNING: Do nothing block with infinite loop
       } while( true );
     }
-    if (globalData_00bcacf4 != 0) {
+    if (g_d3_d_found_hal != 0) {
       bytePtr8 = (uint8_t *)piStack_c[1];
       if (bytePtr8 != (uint8_t *)0x0) {
         bytePtr5 = bytePtr9;

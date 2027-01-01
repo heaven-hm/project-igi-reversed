@@ -22,13 +22,13 @@ void Game_FreeSprites(void)
   uint8_t * uintPtr2;
 
   intValue1 = 0;
-  if (0 < globalData_0057bab8) {
+  if (0 < g_game_sprite_count) {
     uintPtr2 = &globalData_0057b1c0;
     do {
       Sprite_Free(((Sprite *)igi_ptr((uintptr_t)((uintPtr2)))));
       intValue1 = intValue1 + 1;
       uintPtr2 = uintPtr2 + 0x30;
-    } while (intValue1 < globalData_0057bab8);
+    } while (intValue1 < g_game_sprite_count);
   }
   return;
 

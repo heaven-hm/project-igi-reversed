@@ -21,10 +21,10 @@ void BoneObj_GetRoot(Matrix ** matrixPtr, Quat ** quatPtr)
   uint32_t * matrix = (uint32_t *)igi_ptr((uintptr_t)(matrixPtr));
   uint32_t * quat = (uint32_t *)igi_ptr((uintptr_t)(quatPtr));
   if (matrix != (uint32_t *)0x0) {
-    *matrix = globalData_00a538ec;
+    *matrix = g_root_matrix;
   }
   if (quat != (uint32_t *)0x0) {
-    *quat = globalData_00a538e8;
+    *quat = g_root_quat;
   }
   return;
 

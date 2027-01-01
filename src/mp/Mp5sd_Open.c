@@ -28,17 +28,17 @@ void Mp5sd_Open(void)
   type = TaskType_New(string_GunMP5SD_00540500,0x1b8,type);
   _globalData_005be374 = ((uint32_t)(((uint64_t)(globalData_005be374_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,Mp5sd_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be374) & 0xFFFFULL))),2,Gun_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_mp5sd_type) & 0xFFFFULL))),2,Gun_Delete);
   type = Human_GetEvent0();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005be374) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_mp5sd_type) & 0xFFFFULL))),type);
   type = WeaponType_GetInitEvent2(Gun_ReadZoomArg);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005be374) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_mp5sd_type) & 0xFFFFULL))),type);
   type = WeaponType_GetSizeEvent2(RocketPod_GetArgSize);
   TaskType_SetHandler(_globalData_005be374 & 0xffff,type);
   type = WeaponConfig_GetEvent(Mp5sd_Config);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005be374) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_mp5sd_type) & 0xFFFFULL))),type);
   type = Weapon_GetDeselectEvent(Mp5sd_Unzoom);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_005be374) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_mp5sd_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GUNMP5SD_005404ec), (int)(_globalData_005be374 & 0xffff));
   return;
 

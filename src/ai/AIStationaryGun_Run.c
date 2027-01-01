@@ -291,14 +291,14 @@ label_0046f8e2:
       else {
         event2 = -(uint32_t)(*ptrVal11 != 0) & (uint32_t)ptrVal11;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = event2;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = event2;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)stackUintPtr_7c[7] * 4) != (CodePointer *)0x0) {
         aiStack_90[4] = 0x46f928;
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)stackUintPtr_7c[7] * 4))();
       }
-      stackUintPtr_7c = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      stackUintPtr_7c = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (stackUintPtr_7c != (uint32_t *)0x0);
   }
   return;

@@ -27,20 +27,20 @@ void AddAmmo_Init(void)
 
   call_result = Task_GetRootType(0,0);
   call_result = TaskType_New(string_AddAmmo_0053fe60,0x48,call_result);
-  globalData_005be30c = (uint16_t)call_result;
+  g_add_ammo_type = (uint16_t)call_result;
   TaskType_SetHandler(call_result,0,AddAmmo_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(globalData_005be30c) & 0xFFFFULL))),1,AddAmmo_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(globalData_005be30c) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(g_add_ammo_type) & 0xFFFFULL))),1,AddAmmo_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(g_add_ammo_type) & 0xFFFFULL))),2,Task_Nothing);
   call_result = Param_GetTableEvent(AddAmmo_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(globalData_005be30c) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(g_add_ammo_type) & 0xFFFFULL))),call_result);
   call_result = Param_GetChangedEvent(AddAmmo_Changed);
-  TaskType_SetHandler(globalData_005be30c,call_result);
-  globalData_005be310 = ParamTable_New((int)(2));
+  TaskType_SetHandler(g_add_ammo_type,call_result);
+  g_add_ammo_params = ParamTable_New((int)(2));
   call_result = AmmoType_GetEnum();
   call_result = Param_EnumString32(7,call_result);
-  ParamTable_Add(globalData_005be310,param_name,param_value_text,call_result);
+  ParamTable_Add(g_add_ammo_params,param_name,param_value_text,call_result);
   call_result = Param_Int16(7,0);
-  ParamTable_Add(globalData_005be310,param_name,param_value_int,call_result);
+  ParamTable_Add(g_add_ammo_params,param_name,param_value_int,call_result);
   return;
 
 }

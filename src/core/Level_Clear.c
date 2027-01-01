@@ -24,8 +24,8 @@ void Level_Clear(void)
    * release the toolkit's overlay HUD and weather task while their owner is
    * still alive, before the level's task subtree is freed underneath them. */
   igi_toolkit_release_level_tasks();
-  if (globalData_00a758a4 != 0) {
-    Task_DeleteChildren(((Task *)igi_ptr((uintptr_t)((globalData_00a758a4)))));
+  if (g_level != 0) {
+    Task_DeleteChildren(((Task *)igi_ptr((uintptr_t)((g_level)))));
   }
   ptrVal1 = &globalData_00a71890;
   do {

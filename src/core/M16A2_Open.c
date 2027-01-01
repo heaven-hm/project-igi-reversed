@@ -28,17 +28,17 @@ void M16A2_Open(void)
   type = TaskType_New(string_GunM16A2_00540448,0x1b0,type);
   _globalData_005be36c = ((uint32_t)(((uint64_t)(globalData_005be36c_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,M16A2_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be36c) & 0xFFFFULL))),2,Gun_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_m16_a2_type) & 0xFFFFULL))),2,Gun_Delete);
   type = Human_GetEvent0();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005be36c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_m16_a2_type) & 0xFFFFULL))),type);
   type = StatusScreen_GetEvent(M16A2_Render);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005be36c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_m16_a2_type) & 0xFFFFULL))),type);
   type = WeaponType_GetInitEvent2(M16A2_ReadArgs);
   TaskType_SetHandler(_globalData_005be36c & 0xffff,type);
   type = WeaponType_GetSizeEvent2(M16A2_GetDataSize);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005be36c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_m16_a2_type) & 0xFFFFULL))),type);
   type = WeaponConfig_GetEvent(M16A2_Config);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_005be36c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_m16_a2_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GUNM16A2_00540434), (int)(_globalData_005be36c & 0xffff));
   return;
 

@@ -18,5 +18,5 @@
 uint8_t CellMask_GetDrawEvent(void)
 {
   rt_native_method_enter(0x004E55B0u, "CellMask_GetDrawEvent", 0u);
-  return globalData_00a5e408;
+  return g_cell_mask_draw_event;
 }

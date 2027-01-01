@@ -18,9 +18,9 @@
 uint8_t ComputerObject_GetEvent2(void)
 {
   rt_native_method_enter(0x00467DD0u, "ComputerObject_GetEvent2", 0u);
-  if (globalData_0053f584 == 0xFF) {
-    globalData_0053f584 = TaskEvent_Alloc(0x181);
+  if (g_object_event2 == 0xFF) {
+    g_object_event2 = TaskEvent_Alloc(0x181);
   }
-  return (uint8_t)(globalData_0053f584);
+  return (uint8_t)(g_object_event2);
 
 }

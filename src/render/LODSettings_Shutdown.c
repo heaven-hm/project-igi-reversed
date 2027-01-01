@@ -19,11 +19,11 @@ void LODSettings_Shutdown(void)
 {
   rt_native_method_enter(0x004EDC60u, "LODSettings_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a5efcc)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a5efc8)))));
-  TaskType_Free(globalData_0054dbe0);
-  TaskType_Free(globalData_0054dbde);
-  TaskType_Free(globalData_0054dbdc);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_model_lod_settings_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_lod_settings_params)))));
+  TaskType_Free(g_model_lod_settings_container_type);
+  TaskType_Free(g_model_lod_settings_type);
+  TaskType_Free(g_lod_settings_type);
   return;
 
 }

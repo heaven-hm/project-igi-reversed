@@ -31,11 +31,11 @@ DiscardTerrain * DiscardTerrain_New(void * dataPtr, const Vec3d * pos, int lod_s
   mode = Mem_GetMode();
   if (mode == '\0') {
     Mem_SetDefaultMode();
-    terrain_task = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a8454c) & 0xFFFFULL))),0);
+    terrain_task = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_discard_terrain_type) & 0xFFFFULL))),0);
     Mem_ClearMode();
   }
   else {
-    terrain_task = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a8454c) & 0xFFFFULL))),0);
+    terrain_task = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_discard_terrain_type) & 0xFFFFULL))),0);
   }
   *(uint32_t *)(terrain_task + 0x150) = shift;
   target_word = (uint32_t *)(terrain_task + 0xf0);

@@ -18,5 +18,5 @@
 uint32_t Param_DropDownCombo(void)
 {
   rt_native_method_enter(0x004F0F00u, "Param_DropDownCombo", 0u);
-  return globalData_00a70c70;
+  return g_param_drop_down_combo;
 }

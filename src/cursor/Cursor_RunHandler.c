@@ -25,11 +25,11 @@ void Cursor_RunHandler(Cursor * cursor)
   int32_t delta_pixels;
 
   fullscreen = AppContext_IsFullscreen();
-  delta_y = globalData_00bc20f8;
+  delta_y = g_mouse_dy;
   if (fullscreen == 0) {
-    was_negative = globalData_0057bc58 < 0;
-    *(int32_t *)(cursor_address + 0x24) = globalData_0057bc58;
-    *(uint32_t *)(cursor_address + 0x28) = globalData_0057bc5c;
+    was_negative = g_cursor_window_x < 0;
+    *(int32_t *)(cursor_address + 0x24) = g_cursor_window_x;
+    *(uint32_t *)(cursor_address + 0x28) = g_cursor_window_y;
     if (was_negative) {
       fullscreen = 0;
     }
@@ -55,7 +55,7 @@ void Cursor_RunHandler(Cursor * cursor)
     }
   }
   else {
-    delta_pixels = (int32_t)(int64_t)ROUND(globalData_00bc20f4 * 320.0);
+    delta_pixels = (int32_t)(int64_t)ROUND(g_mouse_dx * 320.0);
     *(int32_t *)(cursor_address + 0x24) = *(int32_t *)(cursor_address + 0x24) + delta_pixels;
     delta_pixels = (int32_t)(int64_t)ROUND(delta_y * 240.0);
     *(int32_t *)(cursor_address + 0x28) = *(int32_t *)(cursor_address + 0x28) + delta_pixels;

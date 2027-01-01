@@ -19,8 +19,8 @@ void Generator_Close(void)
 {
   rt_native_method_enter(0x0043B830u, "Generator_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bf3c)))));
-  TaskType_Free(globalData_0053c2fc);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_generator_params)))));
+  TaskType_Free(g_generator_type);
   return;
 
 }

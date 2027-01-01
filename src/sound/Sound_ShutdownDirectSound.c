@@ -17,19 +17,19 @@
 
 void Sound_ShutdownDirectSound(void)
 {
-  if (globalData_006840f0 != 0) {
-    Mem_Free((void *)(uintptr_t)(globalData_006840f0));
-    globalData_006840f0 = 0;
-    globalData_006840f8 = 0;
+  if (g_sound_voices != 0) {
+    Mem_Free((void *)(uintptr_t)(g_sound_voices));
+    g_sound_voices = 0;
+    g_free_voices = 0;
     _globalData_006840f4 = 0;
   }
-  if (globalData_0067a498 != (int32_t *)0x0) {
-    if (globalData_006840ea != '\0') {
-      (**(CodePointer **)(*globalData_0067a49c + 8))(globalData_0067a49c);
+  if (g_d_sound != (int32_t *)0x0) {
+    if (g_sound3_d != '\0') {
+      (**(CodePointer **)(*g_ds_listener + 8))(g_ds_listener);
     }
-    (**(CodePointer **)(*globalData_005ca154 + 0x48))(globalData_005ca154);
-    (**(CodePointer **)(*globalData_005ca154 + 8))(globalData_005ca154);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 8))(globalData_0067a498);
+    (**(CodePointer **)(*g_ds_primary + 0x48))(g_ds_primary);
+    (**(CodePointer **)(*g_ds_primary + 8))(g_ds_primary);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 8))(g_d_sound);
   }
   return;
 

@@ -29,7 +29,7 @@ void InputPort_InputHandler(InputState * inputState)
   float analog_z;
   float analog_y;
 
-  entryOffset = globalData_00a5ef9c * 0xb0;
+  entryOffset = g_input_port_index * 0xb0;
   pressed_mask = 0;
   binding_count = *(int32_t *)(&globalData_00bc20a4 + entryOffset);
   binding = *(uint32_t **)(&globalData_00bc20a8 + entryOffset);
@@ -44,7 +44,7 @@ void InputPort_InputHandler(InputState * inputState)
       }
       else {
         if (binding_kind == 2) {
-          binding_kind = binding[2] & (&globalData_00bcaa20)[globalData_00a5ef9c * 10];
+          binding_kind = binding[2] & (&globalData_00bcaa20)[g_input_port_index * 10];
         }
         else {
           if (binding_kind != 3) goto label_004ed083;
@@ -61,10 +61,10 @@ label_004ed083:
     } while (binding_count != 0);
   }
   if (*(int32_t *)(&globalData_00bc20ac + entryOffset) == 2) {
-    analog_x = (float)(&globalData_00bcaa0c)[globalData_00a5ef9c * 10];
-    analog_y = (float)(&globalData_00bcaa18)[globalData_00a5ef9c * 10];
-    analog_z = (float)(&globalData_00bcaa1c)[globalData_00a5ef9c * 10];
-    analog_w = (float)(&globalData_00bcaa08)[globalData_00a5ef9c * 10];
+    analog_x = (float)(&globalData_00bcaa0c)[g_input_port_index * 10];
+    analog_y = (float)(&globalData_00bcaa18)[g_input_port_index * 10];
+    analog_z = (float)(&globalData_00bcaa1c)[g_input_port_index * 10];
+    analog_w = (float)(&globalData_00bcaa08)[g_input_port_index * 10];
   }
   else {
     analog_w = 0.0;

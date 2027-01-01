@@ -25,17 +25,17 @@ void LightObj_Init(void)
   uint16_t extraOutVar04;
   uint16_t extraOutVar05;
 
-  globalData_0054f800 = TaskType_New(string_PointlightDynCubeObj_0054f818,0x80,globalData_0054875c,0,0);
-  globalData_0054f802 = TaskType_New(string_SpotlightDynCubeObj_0054f804,0x90,
-                                   ((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054875c) & 0xFFFFULL))),0,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0054f800) & 0xFFFFULL))),4,PointLightObj_Push);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054f800) & 0xFFFFULL))),5,LightObj_Pop);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054f800) & 0xFFFFULL))),7,PointLightObj_GetInfo);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_0054f802) & 0xFFFFULL))),4,SpotLightObj_Push);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054f802) & 0xFFFFULL))),5,LightObj_Pop);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0054f802) & 0xFFFFULL))),7,SpotLightObj_GetInfo);
-  Pool_Init(&globalData_00afa800,4,10,4);
-  Pool_Init(&globalData_00afa820,4,10,4);
+  g_point_light_type = TaskType_New(string_PointlightDynCubeObj_0054f818,0x80,g_dyn_cube_obj_type,0,0);
+  g_spot_light_type = TaskType_New(string_SpotlightDynCubeObj_0054f804,0x90,
+                                   ((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_dyn_cube_obj_type) & 0xFFFFULL))),0,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_point_light_type) & 0xFFFFULL))),4,PointLightObj_Push);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_point_light_type) & 0xFFFFULL))),5,LightObj_Pop);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_point_light_type) & 0xFFFFULL))),7,PointLightObj_GetInfo);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_spot_light_type) & 0xFFFFULL))),4,SpotLightObj_Push);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_spot_light_type) & 0xFFFFULL))),5,LightObj_Pop);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_spot_light_type) & 0xFFFFULL))),7,SpotLightObj_GetInfo);
+  Pool_Init(&g_point_light_pool,4,10,4);
+  Pool_Init(&g_spot_light_pool,4,10,4);
   return;
 
 }

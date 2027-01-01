@@ -29,11 +29,11 @@ void ComputerButtonItem_Init(void)
      igi_guest_function callbacks. */
   type = MenuItem_GetType();
   type = TaskType_New(string_ComputerButtonItem_0053fd70,0x94,type,0,0);
-  globalData_005be2b4 = (uint16_t)type;
+  g_button_item_type = (uint16_t)type;
   TaskType_SetHandler(type,0,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_005be2b4,1,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_005be2b4,2,(uint32_t)igi_guest_function("ComputerButtonItem_Delete"));
-  TaskType_SetHandler2(globalData_005be2b4,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerButtonItem_Draw"));
-  TaskType_SetHandler(globalData_005be2b4,MenuItemTask_GetListEvent(),(uint32_t)igi_guest_function("ComputerItem_AddToList"));
+  TaskType_SetHandler2(g_button_item_type,1,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_button_item_type,2,(uint32_t)igi_guest_function("ComputerButtonItem_Delete"));
+  TaskType_SetHandler2(g_button_item_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerButtonItem_Draw"));
+  TaskType_SetHandler(g_button_item_type,MenuItemTask_GetListEvent(),(uint32_t)igi_guest_function("ComputerItem_AddToList"));
   return;
 }

@@ -43,7 +43,7 @@ int Mesh3D_ExcludeRigid(RigidMeshObj * rigidMeshObj, void * dataPtr)
           *(float *)(object + 0x8c) * *(float *)(intValue2 + 0x34) +
           *(float *)(object + 0x90) * *(float *)(intValue2 + 0x38) +
           (float)((long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18);
-  localVar_18 = globalData_00bcaae0 * floatValue1 + globalData_00bcaae4 * floatValue4 + _globalData_00bcaae8 * floatValue3;
+  localVar_18 = g_trans_context * floatValue1 + globalData_00bcaae4 * floatValue4 + _globalData_00bcaae8 * floatValue3;
   localVar_14 = _globalData_00bcaaec * floatValue1 + _globalData_00bcaaf0 * floatValue4 + _globalData_00bcaaf4 * floatValue3;
   localVar_10 = globalData_00bcaaf8 * floatValue1 + globalData_00bcaafc * floatValue4 + globalData_00bcab00 * floatValue3;
   if (*(float *)(object + 0x98) <= *(float *)(object + 0x9c)) {

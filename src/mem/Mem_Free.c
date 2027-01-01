@@ -21,7 +21,7 @@ void Mem_Free(void * dataPtr)
   int32_t user_pointer = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   uint32_t block_pointer;
 
-  globalData_00942300 = globalData_00942300 + -1;
+  g_mem_count = g_mem_count + -1;
   block_pointer = *((uint32_t *)igi_ptr((uintptr_t)((user_pointer - 4U & 0xfffffffc))));
   List_Remove(((Node *)igi_ptr((uintptr_t)((block_pointer)))));
   crt_free(((void *)igi_ptr((uintptr_t)((block_pointer)))));

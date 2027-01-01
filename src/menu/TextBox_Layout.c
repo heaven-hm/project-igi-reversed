@@ -27,12 +27,12 @@ void TextBox_Layout(TextBox * textBox2)
   int32_t loadEvent;
 
   *(uint32_t *)(textBox + 0x219c) = 0;
-  globalData_0057bba0 = textBox;
+  g_text_box_filling = textBox;
   expr = VarString_HasExpr((VarString *)(uintptr_t)(textBox + 0x21a4));
   if (expr != '\0') {
     VarString_EvalReal((VarString *)(uintptr_t)(textBox + 0x21a4), (Task *)(uintptr_t)(textBox));
   }
-  globalData_0057bba0 = 0;
+  g_text_box_filling = 0;
   intValue5 = 0;
   loadEvent = textBox + 0x9c;
   if (0 < *(int32_t *)(textBox + 0x21a0)) {
@@ -53,14 +53,14 @@ void TextBox_Layout(TextBox * textBox2)
       else {
         uintValue4 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue4;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue4;
+      g_task_stack_top = g_task_stack_top + 1;
       loadEvent = MenuWindow_GetLoadEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]])(uintPtr6);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr6 != (uint32_t *)0x0);
   }
   return;

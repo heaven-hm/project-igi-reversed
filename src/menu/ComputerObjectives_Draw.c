@@ -122,7 +122,7 @@ void ComputerObjectives_Draw(ComputerObjectives * computerObjectives)
           charPtr11 = charPtr11 + 1;
           charPtr14 = charPtr14 + 1;
         }
-        font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(globalData_00bc2360 + 0x120))), (const char *)(uintptr_t)((const char *)(string_font3_fnt_0053b55c)));
+        font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(g_level_flow + 0x120))), (const char *)(uintptr_t)((const char *)(string_font3_fnt_0053b55c)));
         mode = mode2;
         font = Computer_DrawWrapped((int)((int)(mode2)), (int)((int)(stackInt_14c)), (float)((float)(0x44029eb8)), (int)((int)(400)), (int)((int)(0x78)), (const char *)(uintptr_t)((const char *)(acStack_100)), (Sprite *)(uintptr_t)((Sprite *)(font)), (int)((int)0));
         mapEnabled = Resource_Find(get);
@@ -133,7 +133,7 @@ void ComputerObjectives_Draw(ComputerObjectives * computerObjectives)
         else {
           get = (char *)Resource_Load(get,0);
         }
-        font2 = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(globalData_00bc2360 + 0x120))), (const char *)(uintptr_t)((const char *)(string_font4_fnt_0053b550)));
+        font2 = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(g_level_flow + 0x120))), (const char *)(uintptr_t)((const char *)(string_font4_fnt_0053b550)));
         stackInt_14c = Computer_DrawWrapped((int)((int)(mode2)), (int)((int)(font)), (float)((float)(0x44029eb8)), (int)((int)(400)), (int)((int)(0x78)), (const char *)(uintptr_t)((const char *)(get)), (Sprite *)(uintptr_t)((Sprite *)(font2)), (int)((int)0));
         stackInt_14c = stackInt_14c + 8;
       }
@@ -152,14 +152,14 @@ void ComputerObjectives_Draw(ComputerObjectives * computerObjectives)
           else {
             uintValue9 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
           }
-          (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue9;
-          globalData_00afa7e0 = globalData_00afa7e0 + 1;
+          (&globalData_00afa6e0)[g_task_stack_top] = uintValue9;
+          g_task_stack_top = g_task_stack_top + 1;
           mode = Screen_GetDrawEvent();
           if ((CodePointer *)(&globalData_00a96ae0)[mode * 0x180 + (uint32_t)(uint16_t)uintPtr12[7]] != (CodePointer *)0x0) {
             (*(CodePointer *)(&globalData_00a96ae0)[mode * 0x180 + (uint32_t)(uint16_t)uintPtr12[7]])(uintPtr12);
           }
-          globalData_00afa7e0 = globalData_00afa7e0 + -1;
-          uintPtr12 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+          g_task_stack_top = g_task_stack_top + -1;
+          uintPtr12 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (uintPtr12 != (uint32_t *)0x0);
       }
       return;

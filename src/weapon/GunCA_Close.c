@@ -20,7 +20,7 @@ void GunCA_Close(void)
   rt_native_method_enter(0x00472A50u, "GunCA_Close", 0u);
 
   TaskType_Free((uint16_t)(_globalData_005402fe));
-  TaskType_Free(globalData_005402fc);
+  TaskType_Free(g_gun_ca_clip_type);
   return;
 
 }

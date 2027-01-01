@@ -31,22 +31,22 @@ void DeathZone_Open(void)
   type = TaskType_New(string_DeathZone_0053f514,0x138,type);
   _globalData_0053f4fc = ((uint32_t)(((uint64_t)(_globalData_0053f4fe) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,DeathZone_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL))),1,DeathZone_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL))),2,VehiclePart_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL))),1,DeathZone_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL))),2,VehiclePart_Delete);
   type = MagicObj_GetMoveEvent(DeathZone_Move);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL))),type);
   type = Game_GetEvent9(0);
   TaskType_SetHandler(_globalData_0053f4fc & 0xffff,type);
   type = Game_GetEvent11(0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL))),type);
   type = QCube_GetNearClipEvent(0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL))),type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL))),9,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL))),9,0);
   type = AIDetection_GetEvent0(Task_FalseHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_DEATHZONE_0053f500), (int)(_globalData_0053f4fc & 0xffff));
   alloc = TaskEvent_Alloc(0);
-  _globalData_0053f4fc = ((uint32_t)(((uint64_t)(alloc) << 16) | ((uint64_t)(globalData_0053f4fc) & 0xFFFFULL)));
+  _globalData_0053f4fc = ((uint32_t)(((uint64_t)(alloc) << 16) | ((uint64_t)(g_death_zone_type) & 0xFFFFULL)));
   return;
 
 }

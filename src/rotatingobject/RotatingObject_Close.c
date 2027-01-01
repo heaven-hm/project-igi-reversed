@@ -19,8 +19,8 @@ void RotatingObject_Close(void)
 {
   rt_native_method_enter(0x004397A0u, "RotatingObject_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057be90)))));
-  TaskType_Free(globalData_0057be98);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_rotating_params)))));
+  TaskType_Free(g_rotating_type);
   return;
 
 }

@@ -31,7 +31,7 @@ int32_t FlashBang_Explode(int32_t * position, int32_t * hit, uint32_t radius, ui
   int32_t hole_depth;
   uint32_t hole_size;
 
-  dynamic = Level_GetDynamic(globalData_005c1144,0);
+  dynamic = Level_GetDynamic(g_flash_type,0);
   flash_task = Task_New(dynamic);
   hole_target = position;
   *(uint32_t *)(flash_task + 0x40) = radius;
@@ -64,7 +64,7 @@ int32_t FlashBang_Explode(int32_t * position, int32_t * hit, uint32_t radius, ui
      (&globalData_00a96ae0)[(event_index & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(*hit + 0x1c)] != 0)) {
     hole_target = hit;
     scratch_int = *hit;
-    hole_depth = globalData_005c1148 + 0x18;
+    hole_depth = g_flash_texture + 0x18;
     hole_radius = 0;
     hole_size = 0x45000000;
     event_index = BulletHole_GetEvent();

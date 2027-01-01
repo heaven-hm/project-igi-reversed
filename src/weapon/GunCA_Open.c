@@ -43,12 +43,12 @@ void GunCA_Open(void)
   type = TaskType_New(string_GunCAClip_00540324,0x138,type);
   _globalData_005402fc = ((uint32_t)(((uint64_t)(_globalData_005402fe) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,GunCAPart_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_005402fc) & 0xFFFFULL))),1,Task_Nothing);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005402fc) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_gun_ca_clip_type) & 0xFFFFULL))),1,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_gun_ca_clip_type) & 0xFFFFULL))),2,Task_Nothing);
   type = RigidDynCubeObj_GetEvent2(GunMovingPart_RenderHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_005402fc) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_gun_ca_clip_type) & 0xFFFFULL))),type);
   type = Human_GetEvent1();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_005402fc) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_gun_ca_clip_type) & 0xFFFFULL))),type);
   type = Game_GetEvent7(Human_ClearResult);
   TaskType_SetHandler(_globalData_005402fc & 0xffff,type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_CACLIP_00540314), (int)(_globalData_005402fc & 0xffff));

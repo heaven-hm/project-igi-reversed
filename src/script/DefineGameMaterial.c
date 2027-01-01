@@ -31,49 +31,49 @@ uint32_t DefineGameMaterial(int32_t * out, uint32_t data, uint32_t args)
   uint8_t * stackUintPtr_8;
 
   uintValue1 = args;
-  entryOffset = globalData_0053851c * 0x268;
+  entryOffset = g_material_active * 0x268;
   (&globalData_00569474)[entryOffset] = 1;
   Script_GetArgString(args,0,entryOffset + 0x569230,0x20);
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(uintValue1), (int)(1));
-  *(float *)(globalData_0053851c * 0x268 + 0x569250) = (float)argReal;
+  *(float *)(g_material_active * 0x268 + 0x569250) = (float)argReal;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(uintValue1), (int)(2));
-  *(float *)(globalData_0053851c * 0x268 + 0x569254) = (float)argReal;
+  *(float *)(g_material_active * 0x268 + 0x569254) = (float)argReal;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(uintValue1), (int)(3));
-  *(float *)(globalData_0053851c * 0x268 + 0x569258) = (float)argReal;
+  *(float *)(g_material_active * 0x268 + 0x569258) = (float)argReal;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(uintValue1), (int)(4));
-  *(uint8_t *)(globalData_0053851c * 0x268 + 0x56925c) = argInt;
+  *(uint8_t *)(g_material_active * 0x268 + 0x56925c) = argInt;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(uintValue1), (int)(5));
-  entryOffset = globalData_0053851c;
+  entryOffset = g_material_active;
   entryOffset2 = 0;
-  *(float *)(globalData_0053851c * 0x268 + 0x569260) = (float)argReal;
+  *(float *)(g_material_active * 0x268 + 0x569260) = (float)argReal;
   intValue7 = 6;
   while( true ) {
     Script_GetArgString(uintValue1,intValue7,entryOffset2 + 0x569264 + entryOffset * 0x268,0x20);
     entryOffset2 = entryOffset2 + 0x20;
     if (5 < intValue7 + -5) break;
-    entryOffset = globalData_0053851c;
+    entryOffset = g_material_active;
     intValue7 = intValue7 + 1;
   }
-  Script_GetArgString(uintValue1,intValue7 + 1,globalData_0053851c * 0x268 + 0x569324,0x20);
-  Script_GetArgString(uintValue1,intValue7 + 2,globalData_0053851c * 0x268 + 0x569344,0x20);
+  Script_GetArgString(uintValue1,intValue7 + 1,g_material_active * 0x268 + 0x569324,0x20);
+  Script_GetArgString(uintValue1,intValue7 + 2,g_material_active * 0x268 + 0x569344,0x20);
   entryOffset2 = 0;
   entryOffset = intValue7 + 3;
   do {
     intValue7 = entryOffset + 1;
-    Script_GetArgString(uintValue1,entryOffset,entryOffset2 + 0x569364 + globalData_0053851c * 0x268,0x20);
+    Script_GetArgString(uintValue1,entryOffset,entryOffset2 + 0x569364 + g_material_active * 0x268,0x20);
     entryOffset2 = entryOffset2 + 0x20;
     entryOffset = intValue7;
   } while (entryOffset2 < 0xc0);
   entryOffset = 0;
   do {
     intValue8 = intValue7;
-    Script_GetArgString(uintValue1,intValue8,entryOffset + 0x569424 + globalData_0053851c * 0x268,0x20);
-    entryOffset2 = globalData_0053851c;
+    Script_GetArgString(uintValue1,intValue8,entryOffset + 0x569424 + g_material_active * 0x268,0x20);
+    entryOffset2 = g_material_active;
     entryOffset = entryOffset + 0x20;
     intValue7 = intValue8 + 1;
   } while (entryOffset < 0x40);
   intValue7 = intValue8 + 2;
-  entryOffset = globalData_0053851c * 0x268;
+  entryOffset = g_material_active * 0x268;
   argInt2 = Script_GetArgInt((ScriptArgs *)(uintptr_t)(uintValue1), (int)(intValue8 + 1));
   *(uint16_t *)(entryOffset + 0x569464) = argInt2;
   uintValue5 = _globalData_00538518 & 0xff;
@@ -82,16 +82,16 @@ uint32_t DefineGameMaterial(int32_t * out, uint32_t data, uint32_t args)
     (*(CodePointer *)(&globalData_00a96ae0)[uintValue5 * 0x180 + (uint32_t)*(uint16_t *)(entryOffset + 0x569464)])(0,&args);
     aiStack_18[0] = Mem_Alloc(args,4);
     aiStack_18[1] = uintValue1;
-    entryOffset = globalData_0053851c * 0x268;
-    (&globalData_00569468)[globalData_0053851c * 0x9a] = aiStack_18[0];
+    entryOffset = g_material_active * 0x268;
+    (&globalData_00569468)[g_material_active * 0x9a] = aiStack_18[0];
     aiStack_18[2] = intValue7;
     (*(CodePointer *)(&globalData_00a96ae0)
               [(uint32_t)*(uint16_t *)(entryOffset + 0x569464) + (_globalData_00538518 >> 8 & 0xff) * 0x180])
               (0,aiStack_18);
     intValue7 = intValue7 + aiStack_18[3];
   }
-  entryOffset = globalData_0053851c;
-  entryOffset2 = globalData_0053851c * 0x268;
+  entryOffset = g_material_active;
+  entryOffset2 = g_material_active * 0x268;
   argInt2 = Script_GetArgInt((ScriptArgs *)(uintptr_t)(uintValue1), (int)(intValue7));
   *(uint16_t *)(entryOffset2 + 0x56946c) = argInt2;
   uintValue5 = _globalData_00538518 & 0xff;
@@ -100,9 +100,9 @@ uint32_t DefineGameMaterial(int32_t * out, uint32_t data, uint32_t args)
     (*(CodePointer *)(&globalData_00a96ae0)[uintValue5 * 0x180 + (uint32_t)*(uint16_t *)(entryOffset2 + 0x56946c)])(0,&args);
     aiStack_18[0] = Mem_Alloc(args,4);
     aiStack_18[1] = uintValue1;
-    entryOffset = globalData_0053851c * 0x268;
+    entryOffset = g_material_active * 0x268;
     aiStack_18[2] = intValue7 + 1;
-    (&globalData_00569470)[globalData_0053851c * 0x9a] = aiStack_18[0];
+    (&globalData_00569470)[g_material_active * 0x9a] = aiStack_18[0];
     (*(CodePointer *)(&globalData_00a96ae0)
               [(uint32_t)*(uint16_t *)(entryOffset + 0x56946c) + (_globalData_00538518 >> 8 & 0xff) * 0x180])
               (0,aiStack_18);

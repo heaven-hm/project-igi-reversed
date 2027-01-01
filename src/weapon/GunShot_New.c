@@ -25,7 +25,7 @@ GunShot * GunShot_New(void * dataPtr, void * dataPtr2, void * dataPtr3)
   uint32_t uintValue2;
 
   Mem_PushMode(1);
-  intValue1 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be3ce) & 0xFFFFULL))),0);
+  intValue1 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_gun_shot_type) & 0xFFFFULL))),0);
   if (gun != 0) {
     uintValue2 = TaskRef_Add((Task *)(uintptr_t)(gun));
     *(uint32_t *)(intValue1 + 0x6c) = uintValue2;

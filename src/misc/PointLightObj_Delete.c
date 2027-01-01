@@ -29,7 +29,7 @@ void PointLightObj_Delete(void * dataPtr, PointLightObj * pointLightObj)
   intValue1 = *((int32_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((length + 0x78)))) + globalData_00afa814))));
   globalData_00afa808 = globalData_00afa808 + -1;
   if (intValue1 != globalData_00afa808) {
-    intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00afa804 + globalData_00afa808 * 4)))) * globalData_00afa810 + globalData_00afa800;
+    intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00afa804 + globalData_00afa808 * 4)))) * globalData_00afa810 + g_point_light_pool;
     uintValue2 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00afa804 + intValue1 * 4))));
     intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00afa814 + intValue4))));
     *((uint32_t *)igi_ptr((uintptr_t)((globalData_00afa804 + intValue1 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00afa804 + intValue3 * 4))));

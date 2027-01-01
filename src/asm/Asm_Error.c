@@ -20,9 +20,9 @@ uint32_t Asm_Error(uint32_t param1, uint32_t param2, uint32_t param3)
   uint8_t localVar_400 [1024];
 
   String_VFormat(localVar_400,param2,&param3);
-  globalData_00a43ed0 = globalData_00a43ed0 + 1;
-  if (globalData_00a43ed8 != (CodePointer *)0x0) {
-    (*globalData_00a43ed8)(localVar_400,globalData_00a43ec0);
+  g_asm_error_count = g_asm_error_count + 1;
+  if (g_asm_error_handler != (CodePointer *)0x0) {
+    (*g_asm_error_handler)(localVar_400,g_asm_error_context);
     return 0;
   }
   Error_Show((const char *)(uintptr_t)(&globalData_0053f730), localVar_400);

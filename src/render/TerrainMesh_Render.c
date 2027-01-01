@@ -40,13 +40,13 @@ void TerrainMesh_Render(void)
   _globalData_00c311b0 = _globalData_00bcabc8 + globalData_00bcabb8;
   _globalData_00c311a4 = globalData_00bcab28;
   _globalData_00c311b4 = _globalData_00bcabcc + globalData_00bcabbc;
-  _globalData_00c311b8 = 1.0 / (float)(globalData_00b16c6c + -0x40);
-  localVar_34 = (uint32_t)(int64_t)ROUND((double)(globalData_00b16c6c + 0x40) * 0.375);
+  _globalData_00c311b8 = 1.0 / (float)(g_q_cube_min_size + -0x40);
+  localVar_34 = (uint32_t)(int64_t)ROUND((double)(g_q_cube_min_size + 0x40) * 0.375);
   _globalData_00c31088 = localVar_34;
-  globalData_00c28fc0 = _globalData_00c311b8 * 2.6666667;
-  globalData_00c3108c = ViewSlot_GetCurrent();
-  renderMode = globalData_00b16c9c;
-  floatPtr6 = (float *)&globalData_00bcaae0;
+  g_morph_scale = _globalData_00c311b8 * 2.6666667;
+  g_terrain_unused_view_slot = ViewSlot_GetCurrent();
+  renderMode = g_terrain_mesh_count;
+  floatPtr6 = (float *)&g_trans_context;
   floatPtr7 = localVar_28;
   for (current = 10; current != 0; current = current + -1) {
     *floatPtr7 = *floatPtr6;

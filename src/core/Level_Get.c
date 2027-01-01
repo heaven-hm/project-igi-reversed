@@ -19,5 +19,5 @@ Level * Level_Get(void)
 {
   rt_native_method_enter(0x004F17C0u, "Level_Get", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (Level *)igi_ptr((uintptr_t)globalData_00a758a4);
+  return (Level *)igi_ptr((uintptr_t)g_level);
 }

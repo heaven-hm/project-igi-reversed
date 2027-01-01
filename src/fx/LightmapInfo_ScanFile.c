@@ -23,9 +23,9 @@ void LightmapInfo_ScanFile(ScanEntry * scanEntry)
   int32_t intValue1;
 
   if (entry->skip == '\0') {
-    intValue1 = Crt_StringSearch(((void *)igi_ptr((uintptr_t)entry->name)),((void *)igi_ptr((uintptr_t)(globalData_00a83b24))));
+    intValue1 = Crt_StringSearch(((void *)igi_ptr((uintptr_t)entry->name)),((void *)igi_ptr((uintptr_t)(g_lightmap_scan_name))));
     if (intValue1 != 0) {
-      globalData_00a83978 = 1;
+      g_lightmap_file_found = 1;
     }
   }
   return;

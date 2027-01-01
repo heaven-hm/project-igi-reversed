@@ -19,10 +19,10 @@ void Screen_Shutdown(void)
 {
   rt_native_method_enter(0x004E7500u, "Screen_Shutdown", 0u);
 
-  TaskEvent_Free2(globalData_005488c8);
-  globalData_005488c8 = 0xff;
-  TaskType_Free(globalData_00a5e618);
-  globalData_00a5ea66 = 0;
+  TaskEvent_Free2(g_screen_draw_event);
+  g_screen_draw_event = 0xff;
+  TaskType_Free(g_screen_type);
+  g_screen_ready = 0;
   return;
 
 }

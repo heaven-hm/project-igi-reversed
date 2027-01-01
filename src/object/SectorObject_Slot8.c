@@ -19,7 +19,7 @@ void SectorObject_Slot8(SectorObject * sectorObject, void * dataPtr)
   rt_native_method_enter(0x004DE360u, "SectorObject_Slot8", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(sectorObject)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t sector_object = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(sectorObject))));
   uint32_t argument = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(dataPtr))));
-  uint32_t type = globalData_00548694 & 0xffffu;
+  uint32_t type = g_sector_type & 0xffffu;
   GuestCodePointer handler = igi_guest_code_pointer(0x00A99AE0u + type * 4u);
   uint32_t arguments[2] = { sector_object, argument };
   (void)igi_call_guest(handler, 2u, arguments);
@@ -32,14 +32,14 @@ void SectorObject_Slot8(SectorObject * sectorObject, void * dataPtr)
         uint32_t value = 0;
         if (next_node != 0 && *(uint32_t *)igi_ptr((uintptr_t)next_node) != 0)
           value = next_node;
-        uint32_t depth = globalData_00afa7e0;
+        uint32_t depth = g_task_stack_top;
         *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + depth * 4u)) = value;
-        globalData_00afa7e0 = depth + 1u;
+        g_task_stack_top = depth + 1u;
         uint32_t event_type = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
         GuestCodePointer child_handler = igi_guest_code_pointer(0x00A99AE0u + event_type * 4u);
         uint32_t child_arguments[2] = { node, argument };
         (void)igi_call_guest(child_handler, 2u, child_arguments);
-        globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+        g_task_stack_top = g_task_stack_top - 1u;
         node = value;
       }
     }

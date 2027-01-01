@@ -282,7 +282,7 @@ uint32_t RigidDynCubeObj_CreateMagicObjs(uint32_t parent, int32_t object, uint32
         }
         localVar_dc = 0;
         localVar_178 = 0;
-        if (globalData_00a4433c < 1) {
+        if (g_magic_obj_def_count < 1) {
 label_004c56b7:
           Error_Show((const char *)(uintptr_t)(string_Magic_object_type_s_not_defin_00547fc0), attach, *(int32_t *)(object + 0x6c) + 0x14);
           do {
@@ -318,7 +318,7 @@ label_004c55b5:
           localVar_178 = localVar_178 + 1;
           bytePtr14 = bytePtr14 + 0x28;
           bytePtr6 = localVar_174;
-        } while (localVar_178 < globalData_00a4433c);
+        } while (localVar_178 < g_magic_obj_def_count);
         if (localVar_174 == (uint8_t *)0x0) goto label_004c56b7;
 label_004c55ef:
         localVar_ac = *(uint32_t *)(bytePtr6 + 0x24);

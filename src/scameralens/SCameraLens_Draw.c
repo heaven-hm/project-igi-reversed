@@ -79,7 +79,7 @@ void SCameraLens_Draw(SCameraLens * sCameraLens)
       stackFloat_2c = stackFloat_34 + stackFloat_3c;
       stackFloat_20 = stackFloat_30;
       stackFloat_1c = stackFloat_24;
-      QVertex_DrawQuadEx((Sprite *)(uintptr_t)(globalData_0057c17c + 0x18), (float)(stackFloat_30), (float)(stackFloat_24), (float)(stackFloat_28), (float)(stackFloat_24), (float)(stackFloat_30), (float)(stackFloat_2c), (float)(stackFloat_28), (float)(stackFloat_2c), (float)(stackUint_4c), (float)(stackUint_50), (float)(0), (float)(length), (float)(0x3f000000), (int)(0), (unsigned int)(0x1040008), (int)(0));
+      QVertex_DrawQuadEx((Sprite *)(uintptr_t)(g_alarm_light_sprite + 0x18), (float)(stackFloat_30), (float)(stackFloat_24), (float)(stackFloat_28), (float)(stackFloat_24), (float)(stackFloat_30), (float)(stackFloat_2c), (float)(stackFloat_28), (float)(stackFloat_2c), (float)(stackUint_4c), (float)(stackUint_50), (float)(0), (float)(length), (float)(0x3f000000), (int)(0), (unsigned int)(0x1040008), (int)(0));
     }
   }
   type = RigidDynCubeObj_GetType();

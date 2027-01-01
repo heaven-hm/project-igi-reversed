@@ -19,8 +19,8 @@ void SmoothQTask_Close(void)
 {
   rt_native_method_enter(0x0051F560u, "SmoothQTask_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a837a4)))));
-  TaskType_Free(globalData_00a837a0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_smooth_params)))));
+  TaskType_Free(g_smooth_type);
   return;
 
 }

@@ -31,12 +31,12 @@ ScriptValue * DefineAnimTrigger(ScriptValue * scriptValue, void * dataPtr, Scrip
 
   uintValue1 = args;
   argInt2 = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  entryOffset = globalData_00a5ef84;
-  entryOffset2 = globalData_00a5ef84 * 0xc;
-  (&globalData_00a5ec80)[globalData_00a5ef84 * 3] = argInt2;
+  entryOffset = g_anim_trigger_count;
+  entryOffset2 = g_anim_trigger_count * 0xc;
+  (&globalData_00a5ec80)[g_anim_trigger_count * 3] = argInt2;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(uintValue1), (int)(1));
   *(uint16_t *)(&globalData_00a5ec84 + entryOffset2) = argInt;
-  uintValue4 = (uint32_t)globalData_0054db81;
+  uintValue4 = (uint32_t)g_anim_trigger_size_event;
   (&globalData_00a5ec88)[entryOffset * 3] = 0;
   if ((CodePointer *)(&globalData_00a96ae0)[uintValue4 * 0x180 + (uint32_t)*(uint16_t *)(&globalData_00a5ec84 + entryOffset2)] !=
       (CodePointer *)0x0) {
@@ -45,12 +45,12 @@ ScriptValue * DefineAnimTrigger(ScriptValue * scriptValue, void * dataPtr, Scrip
     stackPtrArray_18[0] = (uint8_t *)Mem_Alloc(args,4);
     stackPtrArray_18[1] = (uint8_t *)uintValue1;
     stackPtrArray_18[2] = (uint8_t *)0x2;
-    entryOffset = globalData_00a5ef84 * 0xc;
-    (&globalData_00a5ec88)[globalData_00a5ef84 * 3] = stackPtrArray_18[0];
-    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)*(uint16_t *)(&globalData_00a5ec84 + entryOffset) + (uint32_t)globalData_0054db82 * 0x180]
+    entryOffset = g_anim_trigger_count * 0xc;
+    (&globalData_00a5ec88)[g_anim_trigger_count * 3] = stackPtrArray_18[0];
+    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)*(uint16_t *)(&globalData_00a5ec84 + entryOffset) + (uint32_t)g_anim_trigger_parse_event * 0x180]
     )(0,stackPtrArray_18);
   }
-  globalData_00a5ef84 = globalData_00a5ef84 + 1;
+  g_anim_trigger_count = g_anim_trigger_count + 1;
   stackPtrArray_18[0] = (uint8_t *)0x1;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x3ff00000;

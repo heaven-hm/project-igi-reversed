@@ -22,20 +22,20 @@ void FadeOutEnd_Draw(void)
   int32_t intValue2;
   int32_t intValue3;
 
-  intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5ec74 + 0x28))));
+  intValue3 = *((int32_t *)igi_ptr((uintptr_t)((g_fade_out + 0x28))));
   if (0xfe < intValue3) {
     intValue3 = 0xff;
   }
-  intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5ec74 + 0x24))));
+  intValue2 = *((int32_t *)igi_ptr((uintptr_t)((g_fade_out + 0x24))));
   if (0xfe < intValue2) {
     intValue2 = 0xff;
   }
-  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5ec74 + 0x20))));
+  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((g_fade_out + 0x20))));
   if (0xfe < intValue1) {
     intValue1 = 0xff;
   }
-  FadeOut_Draw(((FadeOut *)igi_ptr((uintptr_t)((globalData_00a5ec74)))), (int)(intValue1), (int)(intValue2), (int)(intValue3), (int)(*((uint32_t *)igi_ptr((uintptr_t)((globalData_00a5ec74 + 0x2c))))));
-  globalData_00a5ec74 = 0;
+  FadeOut_Draw(((FadeOut *)igi_ptr((uintptr_t)((g_fade_out)))), (int)(intValue1), (int)(intValue2), (int)(intValue3), (int)(*((uint32_t *)igi_ptr((uintptr_t)((g_fade_out + 0x2c))))));
+  g_fade_out = 0;
   return;
 
 }

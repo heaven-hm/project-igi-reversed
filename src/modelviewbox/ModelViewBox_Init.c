@@ -28,27 +28,27 @@ void ModelViewBox_Init(void)
 
   type = MenuWindow_GetType(0,0);
   type = TaskType_New(string_ModelViewBox_0053b858,200,type);
-  globalData_0053b854 = (uint16_t)type;
+  g_model_view_box_type = (uint16_t)type;
   TaskType_SetHandler2(type,1,MenuUI_InvokeGetUpdateCounter);
   type = Screen_GetDrawEvent(ModelViewBox_Draw);
-  TaskType_SetHandler2(globalData_0053b854,type);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053b854) & 0xFFFFULL))),2,ModelViewBox_Delete);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053b854) & 0xFFFFULL))),0,ModelViewBox_Create);
+  TaskType_SetHandler2(g_model_view_box_type,type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_model_view_box_type) & 0xFFFFULL))),2,ModelViewBox_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_model_view_box_type) & 0xFFFFULL))),0,ModelViewBox_Create);
   type = Param_GetTableEvent(ModelViewBox_GetParams);
-  TaskType_SetHandler(globalData_0053b854,type);
+  TaskType_SetHandler(g_model_view_box_type,type);
   type = Param_GetChangedEvent(ModelViewBox_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053b854) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_model_view_box_type) & 0xFFFFULL))),type);
   type = Level_GetActivateEvent(ModelViewBox_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053b854) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_model_view_box_type) & 0xFFFFULL))),type);
   type = Level_GetDeactivateEvent(ModelViewBox_Deactivate);
-  TaskType_SetHandler2(globalData_0053b854,type);
+  TaskType_SetHandler2(g_model_view_box_type,type);
   _globalData_0057bc30 = 0;
   _globalData_0057bc34 = 0x280;
-  globalData_0057bc28 = ParamTable_New((int)(2));
-  type = Param_Int32(7,&globalData_0057bc30);
-  ParamTable_Add(globalData_0057bc28,param_name,param_value_int_a,type);
-  type = Param_Int32(7,&globalData_0057bc30);
-  ParamTable_Add(globalData_0057bc28,param_name,param_value_int_b,type);
+  g_model_view_box_params = ParamTable_New((int)(2));
+  type = Param_Int32(7,&g_model_view_box_range);
+  ParamTable_Add(g_model_view_box_params,param_name,param_value_int_a,type);
+  type = Param_Int32(7,&g_model_view_box_range);
+  ParamTable_Add(g_model_view_box_params,param_name,param_value_int_b,type);
   return;
 
 }

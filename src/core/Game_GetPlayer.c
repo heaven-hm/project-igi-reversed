@@ -23,17 +23,17 @@ uint32_t Game_GetPlayer(int32_t player_index)
   static int toolkit_ammo_applied = 0;
 
   /* Reversed Mods: Ammo uses the retail unlimited-ammo cheat flag
-   * (globalData_0056e214) rather than refilling the magazine.  The recovered
+   * (g_unlimited_ammo) rather than refilling the magazine.  The recovered
    * HumanPlayer_SetUnlimitedAmmo native sets it; turning the toggle off
    * clears only the flag this body applied. */
   if (igi_ammo_mode()) {
-    if (globalData_0056e214 == 0) {
+    if (g_unlimited_ammo == 0) {
       uint32_t no_arguments[1] = { 0u };
       igi_call_guest(0x00410360u, 0u, no_arguments);
       toolkit_ammo_applied = 1;
     }
   } else if (toolkit_ammo_applied) {
-    globalData_0056e214 = 0;
+    g_unlimited_ammo = 0;
     toolkit_ammo_applied = 0;
   }
 

@@ -43,9 +43,9 @@ void SplineObjWaypoint_Create(Waypoint * waypoint)
 
   next = *(int32_t *)(weight + 0x14);
   byteValue6 = false;
-  prev = Task_FindPrev((Task *)(uintptr_t)(weight), (uint16_t)(globalData_00a7a620));
+  prev = Task_FindPrev((Task *)(uintptr_t)(weight), (uint16_t)(g_spline_obj_waypoint_type));
   if (prev == 0) {
-    prev = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(globalData_00a7a620));
+    prev = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(g_spline_obj_waypoint_type));
     if (prev == 0) {
       *(char *)(weight + 0x178) = globalData_00567c74;
       charValue1 = globalData_00567c74;
@@ -140,7 +140,7 @@ void SplineObjWaypoint_Create(Waypoint * waypoint)
         stackFloat_8 = floatValue3 * floatValue5;
         stackFloat_4 = stackFloat_4 * floatValue5;
       }
-      prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)floatValue3 >> 0x10)) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+      prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)floatValue3 >> 0x10)) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
       if (prev == 0) {
         stackFloat_c = _globalData_0054e5d4 * stackFloat_c;
         stackFloat_8 = _globalData_0054e5d4 * stackFloat_8;
@@ -254,11 +254,11 @@ void SplineObjWaypoint_Create(Waypoint * waypoint)
   RigidDynCubeObj_Init(g_terrain,weight,find);
   *(uint32_t *)(weight + 0x19c) = g_terrain;
   if (byteValue6) {
-    next = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+    next = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
     uintValue2 = *(uint16_t *)(next + 0x1c);
     changedEvent = Param_GetChangedEvent();
     charPtr4 = (CodePointer *)(&globalData_00a96ae0)[(uint32_t)uintValue2 + (changedEvent & 0xff) * 0x180];
-    find = Task_FindNext((Task *)(uintptr_t)((Task *)(weight)), (uint16_t)((uint16_t)(globalData_00a7a620)));
+    find = Task_FindNext((Task *)(uintptr_t)((Task *)(weight)), (uint16_t)((uint16_t)(g_spline_obj_waypoint_type)));
     (*charPtr4)(find);
   }
   return;

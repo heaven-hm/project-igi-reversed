@@ -19,7 +19,7 @@ void InputBox_SetText(const char * text2)
 {
   rt_native_method_enter(0x0041DC20u, "InputBox_SetText", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text2)));
   const char * text = (const char *)igi_ptr((uintptr_t)(text2));
-  char * destination = (char *)igi_ptr((uintptr_t)(globalData_0057bbcc + 0x54));
+  char * destination = (char *)igi_ptr((uintptr_t)(g_input_box_filling + 0x54));
   uint32_t index;
 
   for (index = 0; ; index = index + 1) {

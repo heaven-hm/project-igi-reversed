@@ -75,7 +75,7 @@ void HumanPlayer_WeaponIdleRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
         if ((event3 & 0x400) != 0) {
           deselectEvent = Script_EvalConst((const char *)(uintptr_t)(string_WEAPON_ID_M16A2_00538e1c));
           if (*ptrVal8 == deselectEvent) {
-            if (globalData_0056e214 != '\0') {
+            if (g_unlimited_ammo != '\0') {
 label_0040ecbe:
               *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
               *(uint32_t *)(stateMachine + 0x10) = 6;
@@ -163,7 +163,7 @@ label_0040ecbe:
         }
       }
       if (((((event3 & 0x800) != 0) || (get == 0)) &&
-          ((stackInt_4 != 0 || (globalData_0056e214 != '\0')))) && (get < ptrVal8[0x192])) {
+          ((stackInt_4 != 0 || (g_unlimited_ammo != '\0')))) && (get < ptrVal8[0x192])) {
         HumanTaskViewReset((HumanView *)(uintptr_t)(*(uint32_t *)(intValue3 + 0x4ec)));
         *(uint32_t *)(stateMachine + 0xc) = *(uint32_t *)(stateMachine + 0x10);
         *(uint32_t *)(stateMachine + 0x10) = 3;

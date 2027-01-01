@@ -19,7 +19,7 @@ void ScrollListBox_Init(void)
 {
   Unresolved_004A54A0();
   MenuWindow_GetType();
-  globalData_0053b59c = TaskType_New();
+  g_scroll_list_box_type = TaskType_New();
   TaskType_SetHandler2();
   Screen_GetDrawEvent();
   TaskType_SetHandler2();
@@ -37,7 +37,7 @@ void ScrollListBox_Init(void)
   TaskType_SetHandler2();
   Level_GetDeactivateEvent();
   TaskType_SetHandler2();
-  globalData_0057bbb4 = ParamTable_New((int)((int)0));
+  g_scroll_list_box_params = ParamTable_New((int)((int)0));
   Param_String32();
   ParamTable_Add();
   Param_VarString();

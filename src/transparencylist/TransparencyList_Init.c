@@ -30,13 +30,13 @@ void TransparencyList_Init(void)
      to RenderMode_SetMethod where retail pushes three, and passed bare callbacks; the body
      now passes the 16-bit type global, the three RenderMode_SetMethod arguments and
      igi_guest_function callbacks. */
-  renderMode = TaskType_New(string_TransparencyList_0054f8c4,0x80,globalData_0054875c,0,0);
-  globalData_0054f884 = (uint16_t)renderMode;
+  renderMode = TaskType_New(string_TransparencyList_0054f8c4,0x80,g_dyn_cube_obj_type,0,0);
+  g_trans_list_type = (uint16_t)renderMode;
   TaskType_SetHandler(renderMode,4,(uint32_t)igi_guest_function("TransparencyList_Render"));
-  TaskType_SetHandler2(globalData_0054f884,2,(uint32_t)igi_guest_function("TransparencyList_Delete"));
-  globalData_00c28f90 = Primitive_Register((const char *)igi_ptr((uintptr_t)(string_TransparencyListPrimitive_0054f8a8)));
-  globalData_00c28f94 = Primitive_Register((const char *)igi_ptr((uintptr_t)(string_TransparencyListStartPrimitive_0054f888)));
-  Primitive_SetHandler((int)(globalData_00c28f94),(void *)igi_ptr((uintptr_t)igi_guest_function("TransparencyList_Start")));
-  RenderMode_SetMethod(Direct3D_GetRenderMode(),globalData_00c28f90,(uint32_t)igi_guest_function("TransparencyList_Draw"));
+  TaskType_SetHandler2(g_trans_list_type,2,(uint32_t)igi_guest_function("TransparencyList_Delete"));
+  g_trans_primitive = Primitive_Register((const char *)igi_ptr((uintptr_t)(string_TransparencyListPrimitive_0054f8a8)));
+  g_trans_start_primitive = Primitive_Register((const char *)igi_ptr((uintptr_t)(string_TransparencyListStartPrimitive_0054f888)));
+  Primitive_SetHandler((int)(g_trans_start_primitive),(void *)igi_ptr((uintptr_t)igi_guest_function("TransparencyList_Start")));
+  RenderMode_SetMethod(Direct3D_GetRenderMode(),g_trans_primitive,(uint32_t)igi_guest_function("TransparencyList_Draw"));
   return;
 }

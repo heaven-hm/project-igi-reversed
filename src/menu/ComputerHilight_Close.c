@@ -19,9 +19,9 @@ void ComputerHilight_Close(void)
 {
   rt_native_method_enter(0x00468870u, "ComputerHilight_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bdc84)))));
-  TaskType_Free(globalData_0053f6d0);
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bdc80)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_hilight_params)))));
+  TaskType_Free(g_hilight_type);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_hilight_list)))));
   return;
 
 }

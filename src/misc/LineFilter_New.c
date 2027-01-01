@@ -20,7 +20,7 @@ uint32_t LineFilter_New(uint32_t parent, uint32_t result, uint32_t group, uint32
   rt_native_method_enter(0x004A23E0u, "LineFilter_New", 6u, (uint64_t)(uint32_t)(parent), (uint64_t)(uint32_t)(result), (uint64_t)(uint32_t)(group), (uint64_t)(uint32_t)(valueB), (uint64_t)(uint32_t)(depth), (uint64_t)(uint32_t)(sorted));
   int32_t intValue1;
 
-  intValue1 = Task_New(parent,globalData_00543d4c,0);
+  intValue1 = Task_New(parent,g_line_filter_type,0);
   *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x20)))) = result;
   *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x24)))) = group;
   *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x28)))) = valueB;

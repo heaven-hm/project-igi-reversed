@@ -57,16 +57,16 @@ void EditRigidObj_Activate(EditRigidObj * editRigidObj, WorldMsg * msg)
       else {
         event0 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = event0;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = event0;
+      g_task_stack_top = g_task_stack_top + 1;
       event0 = World_GetEvent0();
       if ((CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]])(uintPtr5,message)
         ;
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr5 != (uint32_t *)0x0);
   }
   if ((*(int32_t *)(object + 0xe8) != 0) &&
@@ -79,16 +79,16 @@ void EditRigidObj_Activate(EditRigidObj * editRigidObj, WorldMsg * msg)
       else {
         event0 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = event0;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = event0;
+      g_task_stack_top = g_task_stack_top + 1;
       event0 = World_GetEvent0();
       if ((CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]])(uintPtr5,message)
         ;
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     }
   }
   *(uint32_t *)(object + 0x198) = 1;

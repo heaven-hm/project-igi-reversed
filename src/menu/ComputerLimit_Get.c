@@ -22,7 +22,7 @@
 Vec3d * ComputerLimit_Get(void)
 {
   rt_native_method_enter(0x00466F60u, "ComputerLimit_Get", 0u);
-  uint32_t base = globalData_005bdc68;
+  uint32_t base = g_limit;
   if (base == 0) {
     return NULL; /* retail returns 0 without applying the +0x20 offset */
   }

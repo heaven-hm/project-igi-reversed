@@ -50,12 +50,12 @@ void Particle2D_Add(Particle2DTask * particle2DTask, const Vec3d * pos, const fl
     uintPtr1[6] = *velocity;
     uintPtr1[7] = velocity[1];
     uintPtr1[8] = velocity[2];
-    *(uint16_t *)(uintPtr1 + 9) = (uint16_t)globalData_00a7a4dc;
-    uintValue3 = (int32_t)(int16_t)((int16_t)globalData_00a7a4dc + 1) & 0x8000000f;
+    *(uint16_t *)(uintPtr1 + 9) = (uint16_t)g_particle2_d_timer;
+    uintValue3 = (int32_t)(int16_t)((int16_t)g_particle2_d_timer + 1) & 0x8000000f;
     if ((int32_t)uintValue3 < 0) {
       uintValue3 = (uintValue3 - 1 | 0xfffffff0) + 1;
     }
-    globalData_00a7a4dc = ((uint32_t)(((uint64_t)(igi_subpiece16((const void *)&(globalData_00a7a4dc), 2)) << 16) | ((uint64_t)((int16_t)uintValue3) & 0xFFFFULL)));
+    g_particle2_d_timer = ((uint32_t)(((uint64_t)(igi_subpiece16((const void *)&(g_particle2_d_timer), 2)) << 16) | ((uint64_t)((int16_t)uintValue3) & 0xFFFFULL)));
     *(uint16_t *)igi_ptr((uintptr_t)((intptr_t)uintPtr1 + 0x26)) = delay;
     uintPtr1[0xc] = level;
     uintPtr1[0xe] = angle;

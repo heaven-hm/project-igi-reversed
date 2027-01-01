@@ -25,13 +25,13 @@ void LineFilter_Draw(LineFilter * lineFilter)
   int32_t stackInt_4;
 
   if (*(int32_t *)(task + 0x34) == 0) {
-    stackUint_c = globalData_00936014;
+    stackUint_c = g_line_filter_prim;
     stackInt_4 = task;
     LineFilter_DrawPrim((FilterPrim *)(uintptr_t)(stackBytes_10));
     return;
   }
   intValue2 = SortRender_Add(LineFilter_DrawPrim,0x10,*(uint32_t *)(task + 0x2c));
-  uintValue1 = globalData_00936014;
+  uintValue1 = g_line_filter_prim;
   *(int32_t *)(intValue2 + 0xc) = task;
   *(uint32_t *)(intValue2 + 4) = uintValue1;
   return;

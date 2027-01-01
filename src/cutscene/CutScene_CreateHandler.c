@@ -43,7 +43,7 @@ void CutScene_CreateHandler(CutScene * cutScene)
   *((uint32_t *)igi_ptr((uintptr_t)((count + 0x58)))) = 0x3f800000;
   *((uint32_t *)igi_ptr((uintptr_t)((count + 0x5c)))) = 0;
   *((uint8_t *)igi_ptr((uintptr_t)((count + 0x62)))) = 0;
-  uintValue1 = globalData_00a76c7c;
+  uintValue1 = g_cut_scene_camera;
   *((uint32_t *)igi_ptr((uintptr_t)((count + 0x70)))) = 0x3f800000;
   *((uint32_t *)igi_ptr((uintptr_t)((count + 0x6c)))) = 0x3f800000;
   *((uint32_t *)igi_ptr((uintptr_t)((count + 600)))) = uintValue1;

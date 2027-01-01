@@ -24,8 +24,8 @@ void TerrainLightMap_Show(TerrainLightMap * lightMap)
   (void)Level_IsRunning();
   if (self->texture != 0) {
     self->visible = 1;
-    visibleLightMaps[globalData_00b97d24] = self->slot;
-    globalData_00b97d24 = globalData_00b97d24 + 1;
+    visibleLightMaps[g_visible_light_map_count] = self->slot;
+    g_visible_light_map_count = g_visible_light_map_count + 1;
     return;
   }
   self->visible = 0;

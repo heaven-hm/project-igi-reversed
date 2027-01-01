@@ -17,11 +17,11 @@
 void Joystick_Shutdown(void)
 {
   rt_native_method_enter(0x00509E90u, "Joystick_Shutdown", 0u);
-  if (globalData_00a7b4f0 == 0) {
-    globalData_00a7b638 = 0;
+  if (g_joy_di == 0) {
+    g_joy_count = 0;
     return;
   }
-  int32_t count = globalData_00a7b638;
+  int32_t count = g_joy_count;
   for (int32_t index = 0; index < count; index++) {
     uint32_t object = *(uint32_t *)igi_ptr((uintptr_t)(0x00A7B4E0u + (uint32_t)index * 4u));
     if (object != 0) {
@@ -34,12 +34,12 @@ void Joystick_Shutdown(void)
       *(uint32_t *)igi_ptr((uintptr_t)(0x00A7B4E0u + (uint32_t)index * 4u)) = 0;
     }
   }
-  uint32_t device = globalData_00a7b4f0;
+  uint32_t device = g_joy_di;
   uint32_t vtable = *(uint32_t *)igi_ptr((uintptr_t)device);
   GuestCodePointer handler8 = igi_guest_code_pointer(vtable + 8u);
   uint32_t arguments[1] = { device };
   (void)igi_call_guest(handler8, 1u, arguments);
-  globalData_00a7b4f0 = 0;
-  globalData_00a7b638 = 0;
+  g_joy_di = 0;
+  g_joy_count = 0;
   return;
 }

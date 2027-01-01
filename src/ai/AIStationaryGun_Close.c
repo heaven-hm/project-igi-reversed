@@ -18,5 +18,5 @@
 void AIStationaryGun_Close(void)
 {
   rt_native_method_enter(0x004703F0u, "AIStationaryGun_Close", 0u);
-  TaskType_Free(globalData_0053fec0);
+  TaskType_Free(g_ai_stationary_gun_type);
 }

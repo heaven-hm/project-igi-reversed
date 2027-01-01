@@ -29,7 +29,7 @@ ScriptValue * Config_DeletePlayerProfile(ScriptValue * scriptValue, void * dataP
   uint8_t * stackPtrArray_18 [6];
 
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  if (globalData_00bc2380 <= argInt) {
+  if (g_profile_count <= argInt) {
     stackPtrArray_18[0] = (uint8_t *)0x0;
     stackPtrArray_18[2] = (uint8_t *)0x0;
     stackPtrArray_18[3] = (uint8_t *)0x0;
@@ -42,11 +42,11 @@ ScriptValue * Config_DeletePlayerProfile(ScriptValue * scriptValue, void * dataP
     }
     return (ScriptValue *)igi_guest_ptr((uint32_t)(0));
   }
-  if (argInt <= globalData_00bc2384) {
-    globalData_00bc2384 = globalData_00bc2384 + -1;
+  if (argInt <= g_active_profile) {
+    g_active_profile = g_active_profile + -1;
   }
   argInt = argInt + 1;
-  if (argInt < globalData_00bc2380) {
+  if (argInt < g_profile_count) {
     uintPtr3 = ((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc2388 + argInt * 0x564))));
     do {
       argInt = argInt + 1;
@@ -58,9 +58,9 @@ ScriptValue * Config_DeletePlayerProfile(ScriptValue * scriptValue, void * dataP
         uintPtr6 = uintPtr6 + 1;
       }
       uintPtr3 = uintPtr3 + 0x159;
-    } while (argInt < globalData_00bc2380);
+    } while (argInt < g_profile_count);
   }
-  globalData_00bc2380 = globalData_00bc2380 + -1;
+  g_profile_count = g_profile_count + -1;
   stackPtrArray_18[0] = ((uint8_t *)igi_ptr((uintptr_t)(0x1)));
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = ((uint8_t *)igi_ptr((uintptr_t)(0x3ff00000)));

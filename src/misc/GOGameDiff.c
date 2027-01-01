@@ -34,7 +34,7 @@ ScriptValue * GOGameDiff(ScriptValue * scriptValue, void * dataPtr, void * dataP
   value_words[2] = 0u;
   value_words[3] = 0u;
   value_words[4] = 0x00567C74u;
-  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e24u + globalData_00bc2380 * 0x564)))) = argInt;
+  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e24u + g_profile_count * 0x564)))) = argInt;
   for (word_index = 0; word_index != 6; word_index = word_index + 1) {
     out[word_index] = value_words[word_index];
   }

@@ -22,17 +22,17 @@ void GunShot_PlayRicochet(Vec3d * pos)
   int32_t frames2;
   uint32_t random;
 
-  if (globalData_00540834 != -1) {
+  if (g_ricochet_time != -1) {
     frames = Flow_GetFrames();
-    if (frames - globalData_00540834 < 0) {
+    if (frames - g_ricochet_time < 0) {
       frames = Flow_GetFrames();
-      frames2 = globalData_00540834;
+      frames2 = g_ricochet_time;
     }
     else {
       frames2 = Flow_GetFrames();
-      frames = globalData_00540834;
+      frames = g_ricochet_time;
     }
-    if (frames2 - frames <= globalData_005be3d4) {
+    if (frames2 - frames <= g_ricochet_delay) {
       return;
     }
   }
@@ -43,10 +43,10 @@ void GunShot_PlayRicochet(Vec3d * pos)
   if (frames != 0) {
     Sound_SetPos(((Task *)igi_ptr((uintptr_t)((frames)))), ((Vec3d *)igi_ptr((uintptr_t)((position)))));
   }
-  globalData_00540834 = Flow_GetFrames();
+  g_ricochet_time = Flow_GetFrames();
   random = Game_GetRandom();
   frames = Random_Int(random);
-  globalData_005be3d4 = frames + 6;
+  g_ricochet_delay = frames + 6;
   return;
 
 }

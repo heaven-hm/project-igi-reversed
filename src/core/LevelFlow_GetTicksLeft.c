@@ -21,8 +21,8 @@ int LevelFlow_GetTicksLeft(void)
   uint32_t uintValue1;
   int32_t localVar_8;
 
-  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((globalData_00bc2360 + 0x74))))) * -30.0);
-  uintValue1 = -localVar_8 - *((int32_t *)igi_ptr((uintptr_t)((globalData_00bc2360 + 0x68))));
+  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x74))))) * -30.0);
+  uintValue1 = -localVar_8 - *((int32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x68))));
   return (int)(uintValue1 & ((int32_t)uintValue1 < 1) - 1);
 
 }

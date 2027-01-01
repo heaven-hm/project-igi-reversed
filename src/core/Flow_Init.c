@@ -23,10 +23,10 @@ uint32_t Flow_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(&globalData_00536274,0x54,rootType);
-  globalData_00567c7c = (uint16_t)rootType;
+  g_flow_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,Flow_CreateHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00567c7c) & 0xFFFFULL))),1,Flow_RunHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00567c7c) & 0xFFFFULL))),2,Flow_DeleteHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_flow_type) & 0xFFFFULL))),1,Flow_RunHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_flow_type) & 0xFFFFULL))),2,Flow_DeleteHandler);
   Script_RegisterConstant((const char *)(uintptr_t)(string_FLOW_EVENT_QUIT_00536264), (int)(1));
   Script_RegisterConstant((const char *)(uintptr_t)(string_FLOW_EVENT_INTRO_00536250), (int)(2));
   Script_RegisterConstant((const char *)(uintptr_t)(string_FLOW_EVENT_MAINMENU_0053623c), (int)(3));

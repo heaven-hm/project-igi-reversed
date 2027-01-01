@@ -18,5 +18,5 @@
 void M203_Close(void)
 {
   rt_native_method_enter(0x00476660u, "M203_Close", 0u);
-  TaskType_Free(globalData_005be3b0);
+  TaskType_Free(g_m203_type);
 }

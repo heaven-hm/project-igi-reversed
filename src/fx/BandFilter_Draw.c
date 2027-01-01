@@ -30,7 +30,7 @@ void BandFilter_Draw(BandFilter * bandFilter)
 
   intValue5 = (int32_t)task;
   intValue7 = SortRender_Add(BandFilter_DrawPrim,0x10,*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x20)));
-  uintValue4 = globalData_00935c0c;
+  uintValue4 = g_band_filter_prim;
   *(float *)(intValue7 + 0xc) = task;
   *(uint32_t *)(intValue7 + 4) = uintValue4;
   if (*(float *)(uintptr_t)(int64_t)(((int32_t)task + 0x28)) != 0.0) {
@@ -52,8 +52,8 @@ void BandFilter_Draw(BandFilter * bandFilter)
     }
   }
   if (*(float *)(uintptr_t)(int64_t)(((int32_t)task + 0x28)) == 0.0) {
-    if (*(float *)(uintptr_t)(int64_t)(((int32_t)task + 0x20)) <= globalData_00bcadc0) {
-      task = globalData_00bcadc0;
+    if (*(float *)(uintptr_t)(int64_t)(((int32_t)task + 0x20)) <= g_near_plane) {
+      task = g_near_plane;
     }
     else {
       task = *(float *)(uintptr_t)(int64_t)(((int32_t)task + 0x20));

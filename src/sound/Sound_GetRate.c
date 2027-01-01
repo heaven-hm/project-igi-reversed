@@ -18,6 +18,6 @@
 int Sound_GetRate(void)
 {
   rt_native_method_enter(0x004E6050u, "Sound_GetRate", 0u);
-  return (int)(globalData_00a5e5fc);
+  return (int)(g_sound_update_rate);
 
 }

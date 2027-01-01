@@ -52,7 +52,7 @@ void Dirlight_Update(Dirlight * dirlight)
   float localVar_8;
 
   Terrain_InvalidateLighting((Terrain *)(uintptr_t)(*(uint32_t *)(delta + 0x20)));
-  child = Task_FindChild((Task *)(uintptr_t)(delta), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a83d4c) & 0xFFFFULL)))));
+  child = Task_FindChild((Task *)(uintptr_t)(delta), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_dirlight_keyframe_type) & 0xFFFFULL)))));
   if (child == 0) {
     uintPtr11 = *(uint32_t **)(delta + 0x48);
     uintPtr16 = (uint32_t *)(delta + 0x24);
@@ -91,7 +91,7 @@ label_00526eb3:
     return;
   }
   if (*(float *)(delta + 0x58) == *(float *)(delta + 0x54)) {
-    child = Task_FindChild((Task *)(uintptr_t)(delta), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a83d4c) & 0xFFFFULL)))));
+    child = Task_FindChild((Task *)(uintptr_t)(delta), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_dirlight_keyframe_type) & 0xFFFFULL)))));
     *(uint32_t *)(delta + 0x30) = *(uint32_t *)(child + 0x34);
     *(uint32_t *)(delta + 0x34) = *(uint32_t *)(child + 0x38);
     *(uint32_t *)(delta + 0x38) = *(uint32_t *)(child + 0x3c);
@@ -127,7 +127,7 @@ label_00526eb3:
   }
   intValue15 = 0;
   child = 0;
-  child2 = Task_FindChild((Task *)(uintptr_t)(delta), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a83d4c) & 0xFFFFULL)))));
+  child2 = Task_FindChild((Task *)(uintptr_t)(delta), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_dirlight_keyframe_type) & 0xFFFFULL)))));
   if (child2 == 0) {
 label_00526a86:
     *(uint32_t *)(delta + 0x30) = *(uint32_t *)(child + 0x34);
@@ -162,7 +162,7 @@ label_00526a86:
          ((child == 0 || (*(float *)(child2 + 0x50) < *(float *)(child + 0x50))))) {
         child = child2;
       }
-      child2 = Task_FindNext((Task *)(uintptr_t)(child2), (uint16_t)(globalData_00a83d4c));
+      child2 = Task_FindNext((Task *)(uintptr_t)(child2), (uint16_t)(g_dirlight_keyframe_type));
     } while (child2 != 0);
     if (intValue15 == 0) goto label_00526a86;
     if (((child != 0) && (intValue15 != child)) &&

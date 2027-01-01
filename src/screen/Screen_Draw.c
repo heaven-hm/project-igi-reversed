@@ -27,7 +27,7 @@ void Screen_Draw(Task * task)
   uint32_t * next_task;
   uint32_t * active_mode;
 
-  if (globalData_00a5ea65 != '\0') {
+  if (g_screen_mode_pending != '\0') {
     Display_SetMode((DisplayMode *)(uintptr_t)(&globalData_00a5e620));
     pending_mode = &globalData_00a5e620;
     active_mode = &globalData_00a5e940;
@@ -36,7 +36,7 @@ void Screen_Draw(Task * task)
       pending_mode = pending_mode + 1;
       active_mode = active_mode + 1;
     }
-    globalData_00a5ea65 = '\0';
+    g_screen_mode_pending = '\0';
   }
   Display_NextFrame();
   next_task = *(uint32_t **)(task_address + 8);
@@ -49,18 +49,18 @@ void Screen_Draw(Task * task)
       else {
         live_object = -(uint32_t)(*object_entry != 0) & (uint32_t)object_entry;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = live_object;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = live_object;
+      g_task_stack_top = g_task_stack_top + 1;
       drawEvent2 = Screen_GetDrawEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[drawEvent2 * 0x180 + (uint32_t)(uint16_t)next_task[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[drawEvent2 * 0x180 + (uint32_t)(uint16_t)next_task[7]])(next_task);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      next_task = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      next_task = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (next_task != (uint32_t *)0x0);
   }
   drawEvent2 = 0;
-  if (0 < globalData_00a5ea68) {
+  if (0 < g_screen_overlay_count) {
     object_entry = &globalData_00a5e740;
     do {
       drawn_object = *object_entry;
@@ -68,10 +68,10 @@ void Screen_Draw(Task * task)
       (*(CodePointer *)(&globalData_00a96ae0)[drawEvent * 0x180 + (uint32_t)*(uint16_t *)(drawn_object + 0x1c)])(drawn_object);
       drawEvent2 = drawEvent2 + 1;
       object_entry = object_entry + 2;
-    } while (drawEvent2 < globalData_00a5ea68);
+    } while (drawEvent2 < g_screen_overlay_count);
   }
   Display_EndFrame();
-  globalData_00a5ea60 = globalData_00a5ea60 + 1;
+  g_screen_frame = g_screen_frame + 1;
   return;
 
 }

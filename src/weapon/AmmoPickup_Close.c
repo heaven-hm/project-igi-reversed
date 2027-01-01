@@ -19,9 +19,9 @@ void AmmoPickup_Close(void)
 {
   rt_native_method_enter(0x0046DB10u, "AmmoPickup_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005be304)))));
-  TaskEvent_Free(globalData_0053fe28);
-  TaskType_Free(globalData_005be300);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_ammo_pickup_params)))));
+  TaskEvent_Free(g_ammo_pickup_event);
+  TaskType_Free(g_ammo_pickup_type);
   return;
 
 }

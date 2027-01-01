@@ -27,9 +27,9 @@ void CameraControl_Init(void)
      argument is the leftover 0 from the Task_GetRootType push. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_CameraControlTask_0054d978,0x2c,rootType,0, 0);
-  globalData_0054d974 = (uint16_t)rootType;
+  g_camera_control_type = (uint16_t)rootType;
   TaskType_SetHandler2(rootType,1,(uint32_t)igi_guest_function("CameraControl_Run"));
-  TaskType_SetHandler2(globalData_0054d974,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_camera_control_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
   return;
 
 }

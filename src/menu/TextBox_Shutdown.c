@@ -19,9 +19,9 @@ void TextBox_Shutdown(void)
 {
   rt_native_method_enter(0x0041B260u, "TextBox_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bb98)))));
-  TaskType_Free(globalData_0053b580);
-  globalData_0053b580 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_text_box_params)))));
+  TaskType_Free(g_text_box_type);
+  g_text_box_type = 0x181;
   return;
 
 }

@@ -24,18 +24,18 @@ void LevelScript_Init(void)
   uint8_t localVar_8 [8];
 
   rootType = Task_GetRootType(0,0);
-  globalData_0054f6f0 = TaskType_New(string_LevelScript_0054f6f4,0x28,rootType);
+  g_level_script_type = TaskType_New(string_LevelScript_0054f6f4,0x28,rootType);
   rootType = Task_GetRootType();
-  globalData_0054f6f2 = TaskEvent_Alloc(rootType);
-  TaskType_SetHandler(globalData_0054f6f0,0,LevelScript_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054f6f0) & 0xFFFFULL))),1,LevelScript_Run);
+  g_level_script_event = TaskEvent_Alloc(rootType);
+  TaskType_SetHandler(g_level_script_type,0,LevelScript_Create);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_level_script_type) & 0xFFFFULL))),1,LevelScript_Run);
   rootType = Param_GetChangedEvent(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054f6f0) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_level_script_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetTableEvent(LevelScript_GetParams);
-  TaskType_SetHandler(globalData_0054f6f0,rootType);
-  globalData_00a84564 = ParamTable_New((int)(2));
+  TaskType_SetHandler(g_level_script_type,rootType);
+  g_level_script_params = ParamTable_New((int)(2));
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a84564,localVar_28,localVar_8,rootType);
+  ParamTable_Add(g_level_script_params,localVar_28,localVar_8,rootType);
   return;
 
 }

@@ -79,17 +79,17 @@ void Missile_Run(Missile * missile)
       else {
         uintValue3 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue3;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue3;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr7[7] * 4) != (CodePointer *)0x0) {
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr7[7] * 4))(uintPtr7);
       }
-      uintPtr7 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr7 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr7 != (uint32_t *)0x0);
   }
   if (*(int32_t *)(matrix + 0x1b8) == 0) {
-    if ((*(uint8_t *)(globalData_00bc2360 + 0x68) & 0x1f) == 0) {
+    if ((*(uint8_t *)(g_level_flow + 0x68) & 0x1f) == 0) {
       uintPtr9 = (uint32_t *)(matrix + 0x20);
       uintPtr10 = stackBytes_88;
       for (intValue4 = 6; intValue4 != 0; intValue4 = intValue4 + -1) {

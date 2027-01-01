@@ -19,9 +19,9 @@ void ShadowTask_Close(void)
 {
   rt_native_method_enter(0x00519820u, "ShadowTask_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83744)))));
-  TaskType_Free(globalData_0054ed3c);
-  globalData_0054ed3c = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_shadow_task_params)))));
+  TaskType_Free(g_shadow_task_type);
+  g_shadow_task_type = 0x181;
   return;
 
 }

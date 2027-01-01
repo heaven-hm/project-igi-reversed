@@ -34,28 +34,28 @@ void Origo_Init(void)
 
   type = RigidDynCubeObj_GetType(0,0);
   type = TaskType_New(string_Origo_0054f010,0x130,type);
-  globalData_00a83854 = (uint16_t)type;
+  g_origo_type = (uint16_t)type;
   TaskType_SetHandler(type,0,Origo_Create);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),4,Debug_Log);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),4,Debug_Log);
   TaskType_SetHandler
-            (((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),7,Origo_GetBounds);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),2,Origo_Delete);
+            (((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),7,Origo_GetBounds);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),2,Origo_Delete);
   type = Param_GetTableEvent(Origo_GetParams);
-  TaskType_SetHandler(globalData_00a83854,type);
+  TaskType_SetHandler(g_origo_type,type);
   type = Param_GetChangedEvent(Origo_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),10,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),0xb,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),10,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),0xb,0);
   type = QCube_GetNearClipEvent(0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar08) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),9,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),8,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),0xc,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar08) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),9,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),8,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),0xc,0);
   type = DynCubeObj_GetMaskVisibleEvent(DiscardTerrain_MaskVisible);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar09) << 16) | ((uint64_t)(globalData_00a83854) & 0xFFFFULL))),type);
-  globalData_00a83850 = ParamTable_New((int)(1));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar09) << 16) | ((uint64_t)(g_origo_type) & 0xFFFFULL))),type);
+  g_origo_params = ParamTable_New((int)(1));
   type = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_00a83850,param_name_buffer,param_default_value,type);
+  ParamTable_Add(g_origo_params,param_name_buffer,param_default_value,type);
   return;
 
 }

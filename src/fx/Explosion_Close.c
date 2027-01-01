@@ -19,10 +19,10 @@ void Explosion_Close(void)
 {
   rt_native_method_enter(0x00480FA0u, "Explosion_Close", 0u);
 
-  TaskType_Free((uint16_t)(globalData_005c115c));
-  TaskType_Free(globalData_005c1156);
-  TaskType_Free(globalData_005c1168);
-  TaskType_Free(globalData_005c1154);
+  TaskType_Free((uint16_t)(g_explosion_smoke_type));
+  TaskType_Free(g_fragment_type);
+  TaskType_Free(g_fire_ball_type);
+  TaskType_Free(g_explosion_type);
   return;
 
 }

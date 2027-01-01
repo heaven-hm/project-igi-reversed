@@ -36,11 +36,11 @@ PhysObj * GenericPhysicsObj_New(void * dataPtr, const Vec3d * pos, const Matrix 
   mode = Mem_GetMode();
   if (mode == '\0') {
     Mem_SetDefaultMode();
-    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053c4a8) & 0xFFFFULL))),0);
+    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_generic_physics_obj_type) & 0xFFFFULL))),0);
     Mem_ClearMode();
   }
   else {
-    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053c4a8) & 0xFFFFULL))),0);
+    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_generic_physics_obj_type) & 0xFFFFULL))),0);
   }
   uintPtr7 = (uint32_t *)(intValue2 + 0x168);
   for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {

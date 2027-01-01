@@ -86,8 +86,8 @@ void StatusMessageScreen_DrawBox(StatusMessageScreen * statusMessageScreen, int 
     intValue6 = Sprite_Height((Sprite *)(uintptr_t)(*(int32_t *)(text + 0x3c)));
     floatValue4 = (float)intValue6;
   }
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   coordY = floatValue4 * 0.5 + coordY;
   floatValue1 = floatValue1 * 117.5;
   floatValue5 = (coordX + 117.5) - floatValue1;
@@ -137,7 +137,7 @@ void StatusMessageScreen_DrawBox(StatusMessageScreen * statusMessageScreen, int 
   localVar_48 = floatValue1;
   localVar_44 = floatValue2;
   localVar_34 = floatValue3;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   uintPtr7 = &localVar_98;
   intValue6 = 4;
   do {
@@ -170,7 +170,7 @@ void StatusMessageScreen_DrawBox(StatusMessageScreen * statusMessageScreen, int 
   localVar_c8 = 1;
   localVar_c0 = flags;
   localVar_bc = 5;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   return;
 
 }

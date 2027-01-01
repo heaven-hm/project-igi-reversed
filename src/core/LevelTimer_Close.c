@@ -19,8 +19,8 @@ void LevelTimer_Close(void)
 {
   rt_native_method_enter(0x0051BF90u, "LevelTimer_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83778)))));
-  TaskType_Free(globalData_00a83774);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_level_timer_params)))));
+  TaskType_Free(g_level_timer_type);
   return;
 
 }

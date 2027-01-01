@@ -20,25 +20,25 @@ void Display_Open(void)
   uint32_t openMethod;
   uint32_t localVar_4;
 
-  if (globalData_005ca02c == '\0') {
+  if (g_display_open == '\0') {
     igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005c9fa8))){(const void *)&(globalData_005c9fa8)}), 0, 0);
-    globalData_00542314 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayOpen_00542430));
-    globalData_00542318 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayClose_00542420));
-    globalData_0054231c = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplaySetMode_00542410));
-    globalData_00542320 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayUnsetMode_005423fc));
+    g_method_open = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayOpen_00542430));
+    g_method_close = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayClose_00542420));
+    g_method_set_mode = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplaySetMode_00542410));
+    g_method_unset_mode = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayUnsetMode_005423fc));
     _globalData_00542324 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayRestore_005423ec));
-    globalData_00542328 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayVSync_005423dc));
-    globalData_0054232c = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplaySwapBuffers_005423c8));
-    globalData_00542330 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayClear_005423b8));
-    globalData_00542334 = RenderMode_CreateMethod((const char *)(uintptr_t)(&globalData_005423b0));
-    globalData_00542310 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetGFXCaps_005423a4));
-    globalData_005ca02d = 0;
-    globalData_00c10384 = 0;
+    g_method_v_sync = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayVSync_005423dc));
+    g_method_swap_buffers = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplaySwapBuffers_005423c8));
+    g_method_clear = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DisplayClear_005423b8));
+    g_method_enum = RenderMode_CreateMethod((const char *)(uintptr_t)(&globalData_005423b0));
+    g_method_get_gfx_caps = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetGFXCaps_005423a4));
+    g_display_mode_set = 0;
+    g_display_mode_count = 0;
     Display_ClearCallbacks();
     Debug_Log();
-    globalData_00542340 = Primitive_Register((const char *)(uintptr_t)(string_ClipWindowPrimitive_00542390));
-    globalData_00542338 = Primitive_Register((const char *)(uintptr_t)(string_BlitPrimitive_00542380));
-    globalData_0054233c = Primitive_Register((const char *)(uintptr_t)(string_SnapshotPrimitive_0054236c));
+    g_prim_clip_window = Primitive_Register((const char *)(uintptr_t)(string_ClipWindowPrimitive_00542390));
+    g_prim_blit = Primitive_Register((const char *)(uintptr_t)(string_BlitPrimitive_00542380));
+    g_prim_snapshot = Primitive_Register((const char *)(uintptr_t)(string_SnapshotPrimitive_0054236c));
     Direct3D_Init();
     Offscreen_Init();
     openMethod = Display_GetOpenMethod();
@@ -47,7 +47,7 @@ void Display_Open(void)
     Error_SetHandler(Display_ErrorHandler);
     Warning_SetHandler(Display_WarningHandler);
     Error_SetMessageBoxHandler(Display_WarningHandler);
-    globalData_005ca02c = 1;
+    g_display_open = 1;
     return;
   }
   Error_Show((const char *)(uintptr_t)(string_Display_can_only_be_opened_once_0054243c));

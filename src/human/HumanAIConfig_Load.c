@@ -37,7 +37,7 @@ void HumanAIConfig_Load(void * dataPtr)
   }
   uintPtr8 = (uint32_t *)(intValue2 + 0x24);
   uintPtr7 = uintPtr8;
-  globalData_005690d0 = intValue2;
+  g_human_ai_config = intValue2;
   for (intValue4 = 0x57; intValue4 != 0; intValue4 = intValue4 + -1) {
     *uintPtr7 = 0;
     uintPtr7 = uintPtr7 + 1;

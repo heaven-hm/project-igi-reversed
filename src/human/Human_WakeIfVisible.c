@@ -35,7 +35,7 @@ void Human_WakeIfVisible(Human * human2)
     floatValue2 = (long double)*(double *)(human + 0x20) - (long double)_globalData_00bcab08;
     floatValue3 = (long double)*(double *)(human + 0x28) - (long double)_globalData_00bcab10;
     floatValue4 = (long double)*(double *)(human + 0x30) - (long double)_globalData_00bcab18;
-    localVar_18 = (float)((long double)globalData_00bcaae0 * floatValue2 +
+    localVar_18 = (float)((long double)g_trans_context * floatValue2 +
                       (long double)globalData_00bcaae4 * floatValue3 + (long double)_globalData_00bcaae8 * floatValue4);
     localVar_14 = (float)((long double)_globalData_00bcaaec * floatValue2 +
                       (long double)_globalData_00bcaaf0 * floatValue3 + (long double)_globalData_00bcaaf4 * floatValue4);

@@ -41,7 +41,7 @@
           "name": "guid_data4"
         }
       ],
-      "body_digest": "be98aa720a7175ddfcea7cdbbf8a4fa67074155307716c39cb16f7d327cd4c8e"
+      "body_digest": "a032456dc53715e10df89c1496c57d42bc367457664c10544004c08af9817da2"
     },
     "Keyboard_Update": {
       "address": "00490230",
@@ -59,7 +59,7 @@
           "name": "destination_cursor"
         }
       ],
-      "body_digest": "ecd8871043141072eb9628e987ca12d11c3e2df995a9f0dd9b3c6c5f12921081"
+      "body_digest": "110646a1701ac9c09c20c9d4007ec5149d2e3cb3a7028a206846cd77c852a7d6"
     },
     "Keyboard_WinProcCB": {
       "address": "00490120",

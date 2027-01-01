@@ -28,17 +28,17 @@ void SplineObjSegment_Init(void)
 
   type = RigidDynCubeObj_GetType(0,0);
   type = TaskType_New(string_SplineObjSegment_00548748,0x5b8,type);
-  globalData_00a5e3f4 = (uint16_t)type;
+  g_spline_obj_segment_type = (uint16_t)type;
   TaskType_SetHandler2(type,2,SplineObjSegment_Delete);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a5e3f4) & 0xFFFFULL))),4,SplineObjSegment_Render);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_00a5e3f4) & 0xFFFFULL))),10,SplineObjSegment_Process);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_00a5e3f4) & 0xFFFFULL))),0xb,Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a5e3f4) & 0xFFFFULL))),9,SplineObjSegment_Process);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_00a5e3f4) & 0xFFFFULL))),0xc,Task_YesHandler);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_obj_segment_type) & 0xFFFFULL))),4,SplineObjSegment_Render);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_spline_obj_segment_type) & 0xFFFFULL))),10,SplineObjSegment_Process);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_spline_obj_segment_type) & 0xFFFFULL))),0xb,Task_Nothing);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_spline_obj_segment_type) & 0xFFFFULL))),9,SplineObjSegment_Process);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_spline_obj_segment_type) & 0xFFFFULL))),0xc,Task_YesHandler);
   type = CellMask_GetDrawEvent(SplineObjSegment_DrawMask);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_00a5e3f4) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_spline_obj_segment_type) & 0xFFFFULL))),type);
   Task_SetGlobalFlags((uint32_t)(0x10000000));
-  TaskType_SetFlags((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a5e3f4) & 0xFFFFULL)))), (uint32_t)(0x10000000));
+  TaskType_SetFlags((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_spline_obj_segment_type) & 0xFFFFULL)))), (uint32_t)(0x10000000));
   return;
 
 }

@@ -19,9 +19,9 @@ void MenuManager_Shutdown(void)
 {
   rt_native_method_enter(0x00418AC0u, "MenuManager_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bae0)))));
-  TaskType_Free(globalData_00539824);
-  globalData_00539824 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_menu_manager_params)))));
+  TaskType_Free(g_menu_manager_type);
+  g_menu_manager_type = 0x181;
   return;
 
 }

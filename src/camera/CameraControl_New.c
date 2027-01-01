@@ -20,7 +20,7 @@ uint32_t CameraControl_New(uint32_t parent, uint32_t camera)
   rt_native_method_enter(0x004E7D40u, "CameraControl_New", 2u, (uint64_t)(uint32_t)(parent), (uint64_t)(uint32_t)(camera));
   int32_t new_task;
 
-  new_task = Task_New(parent,globalData_0054d974,0);
+  new_task = Task_New(parent,g_camera_control_type,0);
   *((uint32_t *)igi_ptr((uintptr_t)((new_task + 0x20)))) = camera;
   *((uint32_t *)igi_ptr((uintptr_t)((new_task + 0x24)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((new_task + 0x28)))) = 0;

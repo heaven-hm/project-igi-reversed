@@ -49,7 +49,7 @@ void D3DTex_Init(void)
   sizeId = Texture_GetSetLODId();
   sizeId = Direct3D_GetRenderMode();
   RenderMode_SetMethod(sizeId);
-  Pool_Init(&globalData_00a7c128,4,1000,0);
+  Pool_Init(&g_tex_pool,4,1000,0);
   Direct3D_AddSetModeCallback(D3DTex_EnumFormats);
   return;
 

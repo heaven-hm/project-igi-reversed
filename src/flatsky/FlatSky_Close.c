@@ -19,10 +19,10 @@ void FlatSky_Close(void)
 {
   rt_native_method_enter(0x0051EC70u, "FlatSky_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00ba1fe0)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00ba1fe4)))));
-  TaskType_Free(globalData_00ba1fdc);
-  TaskType_Free(globalData_00ba1fde);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_flat_sky_layer_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_flat_sky_params)))));
+  TaskType_Free(g_flat_sky_layer_type);
+  TaskType_Free(g_flat_sky_type);
   return;
 
 }

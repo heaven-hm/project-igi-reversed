@@ -23,7 +23,7 @@ void BandFilter_SetFont(const char * text, uint32_t value_a, uint32_t value_b, u
   uint32_t valueB = value_b;
   uint32_t count = count_value;
   uint32_t distance = distance_value;
-  globalData_00935c04 = font;
+  g_band_font = font;
   _globalData_0093603c = valueA;
   _globalData_00936040 = valueB;
   _globalData_00936044 = count;

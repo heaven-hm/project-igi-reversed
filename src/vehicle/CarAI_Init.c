@@ -28,21 +28,21 @@ void CarAI_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_CarAI_0053ba90,0x84,rootType);
-  globalData_0053ba50 = (uint16_t)rootType;
+  g_car_ai_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,CarAI_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053ba50) & 0xFFFFULL))),1,CarAI_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053ba50) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_car_ai_type) & 0xFFFFULL))),1,CarAI_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_car_ai_type) & 0xFFFFULL))),2,Task_Nothing);
   rootType = Param_GetTableEvent(CarAI_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053ba50) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_car_ai_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(CarAI_Changed);
-  TaskType_SetHandler(globalData_0053ba50,rootType);
-  globalData_0057bc74 = ParamTable_New((int)(3));
+  TaskType_SetHandler(g_car_ai_type,rootType);
+  g_car_ai_params = ParamTable_New((int)(3));
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057bc74,localVar_84,localVar_5c,rootType);
+  ParamTable_Add(g_car_ai_params,localVar_84,localVar_5c,rootType);
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057bc74,localVar_84,localVar_64,rootType);
+  ParamTable_Add(g_car_ai_params,localVar_84,localVar_64,rootType);
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057bc74,localVar_84,localVar_60,rootType);
+  ParamTable_Add(g_car_ai_params,localVar_84,localVar_60,rootType);
   return;
 
 }

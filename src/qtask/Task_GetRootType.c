@@ -18,5 +18,5 @@
 uint16_t Task_GetRootType(void)
 {
   rt_native_method_enter(0x004018F0u, "Task_GetRootType", 0u);
-  return globalData_0054f928;
+  return g_task_root_type;
 }

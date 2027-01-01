@@ -122,16 +122,16 @@ void Door_ParamsChanged(Door * door, char * text)
       else {
         changedEvent = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = changedEvent;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = changedEvent;
+      g_task_stack_top = g_task_stack_top + 1;
       changedEvent = Param_GetChangedEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr9[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr9[7]])(uintPtr9,arg)
         ;
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr9 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr9 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr9 != (uint32_t *)0x0);
   }
   uintPtr10 = (uint32_t *)(data + 0x20);

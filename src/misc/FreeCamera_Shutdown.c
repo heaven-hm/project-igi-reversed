@@ -18,5 +18,5 @@
 void FreeCamera_Shutdown(void)
 {
   rt_native_method_enter(0x00531180u, "FreeCamera_Shutdown", 0u);
-  TaskType_Free(globalData_0054f7d0);
+  TaskType_Free(g_free_camera_type);
 }

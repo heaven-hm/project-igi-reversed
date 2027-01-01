@@ -31,12 +31,12 @@ void ScrollListBox_Layout(ScrollListBox * scrollListBox)
   int32_t stackInt_8;
 
   ScrollListBox_Clear((ScrollListBox *)(uintptr_t)(listBox));
-  globalData_0057bbb0 = listBox;
+  g_scroll_list_box_filling = listBox;
   expr = VarString_HasExpr((VarString *)(uintptr_t)(listBox + 0x12b0));
   if (expr != '\0') {
     VarString_EvalReal((VarString *)(uintptr_t)(listBox + 0x12b0), (Task *)(uintptr_t)(listBox));
   }
-  globalData_0057bbb0 = 0;
+  g_scroll_list_box_filling = 0;
   loadEvent = 0;
   if (0 < *(int32_t *)(listBox + 0x1254)) {
     uintPtr8 = (uint32_t *)(listBox + 0x98);
@@ -102,14 +102,14 @@ label_0041c3f0:
       else {
         uintValue4 = -(uint32_t)(*ptrVal5 != 0) & (uint32_t)ptrVal5;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue4;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue4;
+      g_task_stack_top = g_task_stack_top + 1;
       loadEvent = MenuWindow_GetLoadEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]])(uintPtr7);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr7 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr7 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr7 != (uint32_t *)0x0);
   }
   return;

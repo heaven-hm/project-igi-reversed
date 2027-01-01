@@ -19,9 +19,9 @@ void ModelViewBox_Shutdown(void)
 {
   rt_native_method_enter(0x00423050u, "ModelViewBox_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bc28)))));
-  TaskType_Free(globalData_0053b854);
-  globalData_0053b854 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_model_view_box_params)))));
+  TaskType_Free(g_model_view_box_type);
+  g_model_view_box_type = 0x181;
   return;
 
 }

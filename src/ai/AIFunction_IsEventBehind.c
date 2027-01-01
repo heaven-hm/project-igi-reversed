@@ -19,7 +19,7 @@ uint32_t AIFunction_IsEventBehind(uint32_t * param1)
 {
   rt_native_method_enter(0x0044E860u, "AIFunction_IsEventBehind", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(param1)));
   uint8_t * out = (uint8_t *)igi_ptr((uintptr_t)param1);
-  uint8_t * state = (uint8_t *)igi_ptr((uintptr_t)globalData_005bda58);
+  uint8_t * state = (uint8_t *)igi_ptr((uintptr_t)g_ai_current);
   uint32_t node = *((uint32_t *)igi_ptr((uintptr_t)*((uint32_t *)igi_ptr((uintptr_t)0x005bda60u))));
   uint32_t next;
   union { __typeof__(1.0) value; uint64_t bits; } nx, ny, nz, sx, sy, sz;

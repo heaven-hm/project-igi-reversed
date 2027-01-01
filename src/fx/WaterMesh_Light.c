@@ -57,7 +57,7 @@ void WaterMesh_Light(WaterMesh * waterMesh, float * floatPtr, const float * floa
     entry_index = 0;
     do {
       entry_slot = *(uint32_t *)igi_ptr((uintptr_t)(entries + (uint32_t)entry_index * 4u));
-      entry_address = (int32_t)(globalData_00b041f0 * entry_slot + globalData_00b041e0);
+      entry_address = (int32_t)(globalData_00b041f0 * entry_slot + g_light_pool);
       if (0.0 < fog_scale) {
         total_red = fog_scale * (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(entry_address + 0xcu))) + total_red;
         total_green = fog_scale * (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(entry_address + 0x10u))) + total_green;

@@ -18,6 +18,6 @@
 int Display_GetUnsetModeMethod(void)
 {
   rt_native_method_enter(0x00491E20u, "Display_GetUnsetModeMethod", 0u);
-  return (int)(globalData_00542320);
+  return (int)(g_method_unset_mode);
 
 }

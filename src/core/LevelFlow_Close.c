@@ -19,8 +19,8 @@ void LevelFlow_Close(void)
 {
   rt_native_method_enter(0x00489430u, "LevelFlow_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005c8aa4)))));
-  TaskType_Free(globalData_005c8ab8);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_level_flow_params)))));
+  TaskType_Free(g_level_flow_type);
   return;
 
 }

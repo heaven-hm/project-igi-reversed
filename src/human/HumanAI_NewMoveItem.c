@@ -19,7 +19,7 @@ MoveItem * HumanAI_NewMoveItem(HumanAI * humanAI)
 {
   rt_native_method_enter(0x00452080u, "HumanAI_NewMoveItem", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanAI)));
   uint32_t aiState = igi_addr(((const void *)igi_ptr((uintptr_t)((humanAI)))));
-  uint32_t item = globalData_0058a9c8;
+  uint32_t item = g_ai_move_free;
 
   if (*(const uint32_t *)igi_ptr((uintptr_t)item) == 0) {
     return (MoveItem *)((int32_t *)0x0);

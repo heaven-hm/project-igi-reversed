@@ -19,8 +19,8 @@ void ExplodeObject_Close(void)
 {
   rt_native_method_enter(0x00482560u, "ExplodeObject_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005c1184)))));
-  TaskType_Free(globalData_0054097c);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_explode_object_params)))));
+  TaskType_Free(g_explode_object_type);
   return;
 
 }

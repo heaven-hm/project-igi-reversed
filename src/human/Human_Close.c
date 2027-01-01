@@ -21,18 +21,18 @@ void Human_Close(void)
   uint32_t * uintPtr1;
   uint8_t ** uintPtrPtr2;
 
-  QTaskList_Free((QTaskList *)(uintptr_t)(globalData_005bdc24));
-  QTaskList_Free((QTaskList *)(uintptr_t)(globalData_005bdc18));
-  if (globalData_0053f314 != -1) {
-    TaskEvent_Free(globalData_0053f314);
+  QTaskList_Free((QTaskList *)(uintptr_t)(g_human_list));
+  QTaskList_Free((QTaskList *)(uintptr_t)(g_human_params));
+  if (g_human_event0 != -1) {
+    TaskEvent_Free(g_human_event0);
   }
-  if (globalData_0053f315 != -1) {
-    TaskEvent_Free(globalData_0053f315);
+  if (g_human_event1 != -1) {
+    TaskEvent_Free(g_human_event1);
   }
-  TaskEvent_Free(globalData_0053f316);
-  TaskEvent_Free(globalData_0053f317);
-  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005bdaf8) & 0xFFFFULL)))));
-  AreaActivate_RemoveCriteria(globalData_005bdb00);
+  TaskEvent_Free(g_human_gunshot_event);
+  TaskEvent_Free(g_human_punch_event);
+  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_human_type) & 0xFFFFULL)))));
+  AreaActivate_RemoveCriteria(g_human_criteria);
   uintPtr1 = &globalData_005bdad8;
   do {
     AreaActivate_RemoveCriteria(*uintPtr1);

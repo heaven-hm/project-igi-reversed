@@ -30,15 +30,15 @@ void LightmapInfo_MakeName(LightmapInfo * lightmapInfo)
   do {
     byteValue1 = false;
     Game_DataSymbolLoad(localVar_100,string_s_05d_0054f090,&globalPointer_globalData_0054f098,intValue4);
-    globalData_00a83b24 = localVar_100;
-    globalData_00a83978 = 0;
+    g_lightmap_scan_name = localVar_100;
+    g_lightmap_file_found = 0;
     dir = Lightmap_GetDir();
     File_ScanDir(dir);
     intValue5 = 0;
     if (0 < globalData_00a83a08) {
       do {
         uint32_t *directory_entries = (uint32_t *)igi_ptr((uintptr_t)globalData_00a83a04);
-        char *entry_name = (char *)igi_ptr((uintptr_t)(directory_entries[intValue5] * globalData_00a83a10 + globalData_00a83a00));
+        char *entry_name = (char *)igi_ptr((uintptr_t)(directory_entries[intValue5] * globalData_00a83a10 + g_lightmap_info_pool));
         intValue3 = Crt_StringSearch(entry_name + 0x78, localVar_100);
         if (intValue3 != 0) {
           byteValue1 = true;
@@ -47,7 +47,7 @@ void LightmapInfo_MakeName(LightmapInfo * lightmapInfo)
         intValue5 = intValue5 + 1;
       } while (intValue5 < globalData_00a83a08);
     }
-    if ((globalData_00a83978 == 0) && (!byteValue1)) {
+    if ((g_lightmap_file_found == 0) && (!byteValue1)) {
       Game_DataSymbolLoad(self->name,string_s_05d_0054f090,&globalPointer_globalData_0054f098,intValue4);
       return;
     }

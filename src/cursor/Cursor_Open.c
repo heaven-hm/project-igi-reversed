@@ -28,11 +28,11 @@ void Cursor_Open(void)
      the 16-bit type global and igi_guest_function callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_Cursor_0053b9f8,0x40,rootType,0,0);
-  globalData_0057bc60 = (uint16_t)rootType;
+  g_cursor_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,(uint32_t)igi_guest_function("Cursor_CreateHandler"));
-  TaskType_SetHandler2(globalData_0057bc60,1,(uint32_t)igi_guest_function("Cursor_RunHandler"));
-  TaskType_SetHandler2(globalData_0057bc60,2,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_0057bc60,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("Cursor_Draw"));
+  TaskType_SetHandler2(g_cursor_type,1,(uint32_t)igi_guest_function("Cursor_RunHandler"));
+  TaskType_SetHandler2(g_cursor_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_cursor_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("Cursor_Draw"));
   AppMain_AddWinProcCallback((uint32_t)igi_guest_function("Cursor_WinProc"));
   return;
 

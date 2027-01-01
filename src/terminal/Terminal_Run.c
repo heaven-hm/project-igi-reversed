@@ -36,11 +36,11 @@ void Terminal_Run(Terminal * terminal_object)
   else {
     *(uint8_t *)(terminal_address + 0x240) = 0;
   }
-  if (*(int32_t *)(terminal_address + 0x23c) + 2 < *(int32_t *)(globalData_00bc2360 + 0x68)) {
+  if (*(int32_t *)(terminal_address + 0x23c) + 2 < *(int32_t *)(g_level_flow + 0x68)) {
     *(uint8_t *)(terminal_address + 0x238) = 0;
   }
   *(uint8_t *)(terminal_address + 0x239) = *(uint8_t *)(terminal_address + 0x238);
-  if (*(int32_t *)(terminal_address + 0x244) + 2 < *(int32_t *)(globalData_00bc2360 + 0x68)) {
+  if (*(int32_t *)(terminal_address + 0x244) + 2 < *(int32_t *)(g_level_flow + 0x68)) {
     *(uint8_t *)(terminal_address + 0x242) = 0;
   }
   return;

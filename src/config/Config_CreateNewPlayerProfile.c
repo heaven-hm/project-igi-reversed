@@ -38,7 +38,7 @@ ScriptValue * Config_CreateNewPlayerProfile(ScriptValue * scriptValue, void * da
   uint32_t stackUint_14;
   uint8_t * stackUintPtr_10;
 
-  if (0xf < globalData_00bc2380) {
+  if (0xf < g_profile_count) {
     acStack_20[0] = '\0';
     acStack_20[1] = '\0';
     acStack_20[2] = '\0';
@@ -89,12 +89,12 @@ label_004050f5:
   }
   entryOffset3 = 0;
   acStack_20[uintValue3] = '\0';
-  if (0 < globalData_00bc2380) {
+  if (0 < g_profile_count) {
     charPtr12 = &globalData_00bc28c8;
     do {
       entryOffset2 = Crt_StringCompareInsensitive(acStack_20,charPtr12);
-      intValue5 = globalData_00bc2384;
-      intValue4 = globalData_00bc2380;
+      intValue5 = g_active_profile;
+      intValue4 = g_profile_count;
       if (entryOffset2 == 0) {
         acStack_20[0] = '\0';
         acStack_20[1] = '\0';
@@ -113,11 +113,11 @@ label_004050f5:
       }
       entryOffset3 = entryOffset3 + 1;
       charPtr12 = charPtr12 + 0x564;
-    } while (entryOffset3 < globalData_00bc2380);
-    if (0 < globalData_00bc2380) {
-      entryOffset3 = globalData_00bc2380 * 0x564;
-      entryOffset = globalData_00bc2380 * 0x159;
-      entryOffset2 = globalData_00bc2384 * 0x564;
+    } while (entryOffset3 < g_profile_count);
+    if (0 < g_profile_count) {
+      entryOffset3 = g_profile_count * 0x564;
+      entryOffset = g_profile_count * 0x159;
+      entryOffset2 = g_active_profile * 0x564;
       *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc2388 + entryOffset3)))) = *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc2388 + entryOffset2))));
       *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc238c + entryOffset3)))) = *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc238c + entryOffset2))));
       *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc2390 + entryOffset3)))) = *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc2390 + entryOffset2))));
@@ -141,8 +141,8 @@ label_004050f5:
       }
       argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(1));
       *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc2388 + entryOffset3)))) = argInt;
-      globalData_00bc2384 = globalData_00bc2380;
-      globalData_00bc2380 = globalData_00bc2380 + 1;
+      g_active_profile = g_profile_count;
+      g_profile_count = g_profile_count + 1;
       Script_GetArgString(args,0,&globalData_00bc28c8 + entryOffset3,0x20);
       argInt = Mission_GetFirst();
       *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00bc28e8 + entryOffset3)))) = argInt;

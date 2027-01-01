@@ -54,7 +54,7 @@ uint32_t Direct3DRender_ClipTriangleDepth(double param1)
   float localVar_8;
   uint32_t localVar_4;
 
-  globalData_007af1e0 = globalData_007af1e0 + 1;
+  g_bone_clip_depth = g_bone_clip_depth + 1;
   uintValue14 = inStack0000001c | inStack00000038 | inStack00000054;
   if ((inStack0000001c & inStack00000038 & inStack00000054) == 0) {
     uintValue10 = 0;
@@ -674,6 +674,6 @@ uint32_t Direct3DRender_ClipTriangleDepth(double param1)
       }
     }
   }
-  globalData_007af1e0 = globalData_007af1e0 + -1;
+  g_bone_clip_depth = g_bone_clip_depth + -1;
   return 0;
 }

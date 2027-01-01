@@ -19,9 +19,9 @@ void AlarmLight_Close(void)
 {
   rt_native_method_enter(0x0043A810u, "AlarmLight_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057be9c)))));
-  TaskType_Free(globalData_0057bea0);
-  TaskType_Free(globalData_0057bea2);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_alarm_light_params)))));
+  TaskType_Free(g_alarm_light_reflector_type);
+  TaskType_Free(g_alarm_light_type);
   return;
 
 }

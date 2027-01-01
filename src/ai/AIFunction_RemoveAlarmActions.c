@@ -24,14 +24,14 @@ uint32_t AIFunction_RemoveAlarmActions(uint32_t * param1)
   uint8_t ** uintPtrPtr5;
   uint8_t * stackPtrArray_18 [6];
 
-  intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_005bda58 + 0x83c))));
-  uintPtr1 = *((uint32_t **)igi_ptr((uintptr_t)((globalData_005bda58 + 0x8fc))));
-  intValue3 = globalData_005bda58;
-  for (uintPtr2 = ((uint32_t *)igi_ptr((uintptr_t)(**(uint32_t **)(globalData_005bda58 + 0x8fc)))); uintPtr2 != (uint32_t *)0x0;
+  intValue4 = *((int32_t *)igi_ptr((uintptr_t)((g_ai_current + 0x83c))));
+  uintPtr1 = *((uint32_t **)igi_ptr((uintptr_t)((g_ai_current + 0x8fc))));
+  intValue3 = g_ai_current;
+  for (uintPtr2 = ((uint32_t *)igi_ptr((uintptr_t)(**(uint32_t **)(g_ai_current + 0x8fc)))); uintPtr2 != (uint32_t *)0x0;
       uintPtr2 = ((uint32_t *)igi_ptr((uintptr_t)(*uintPtr2)))) {
     if (uintPtr1[2] == intValue4) {
       HumanAI_EndAction((HumanAI *)(uintptr_t)(intValue3), (AIAction *)(uintptr_t)(uintPtr1));
-      intValue3 = globalData_005bda58;
+      intValue3 = g_ai_current;
     }
     uintPtr1 = uintPtr2;
   }

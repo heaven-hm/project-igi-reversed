@@ -18,10 +18,10 @@
 void Mem_PopMode(void)
 {
   rt_native_method_enter(0x004B0D90u, "Mem_PopMode", 0u);
-  int32_t depth = globalData_00a960e0;
+  int32_t depth = g_mem_mode_top;
 
   /* Restore one byte of the saved allocator-mode stack and advance the
    * depth cursor. */
-  globalData_009422fd = (&globalData_009422e8)[depth];
-  globalData_00a960e0 = depth + 1;
+  g_mem_mode = (&globalData_009422e8)[depth];
+  g_mem_mode_top = depth + 1;
 }

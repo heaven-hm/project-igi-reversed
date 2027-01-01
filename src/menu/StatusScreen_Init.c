@@ -25,13 +25,13 @@ void StatusScreen_Init(void)
   uint32_t * uintPtr4;
 
   rootType = Task_GetRootType(0,0);
-  globalData_005c8a74 = TaskType_New(string_StatusScreen_00540d30,0x4f0,rootType);
+  g_status_screen_type = TaskType_New(string_StatusScreen_00540d30,0x4f0,rootType);
   globalData_00540b5c = TaskEvent_Alloc(0x181);
-  TaskType_SetHandler(globalData_005c8a74,0,StatusScreen_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005c8a74) & 0xFFFFULL))),1,StatusScreen_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005c8a74) & 0xFFFFULL))),2,StatusScreen_Delete);
+  TaskType_SetHandler(g_status_screen_type,0,StatusScreen_Create);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_status_screen_type) & 0xFFFFULL))),1,StatusScreen_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_status_screen_type) & 0xFFFFULL))),2,StatusScreen_Delete);
   rootType = Screen_GetDrawEvent(StatusScreen_Draw);
-  TaskType_SetHandler2(globalData_005c8a74,rootType);
+  TaskType_SetHandler2(g_status_screen_type,rootType);
   Alias_Set((const char *)(uintptr_t)(string_STATUSSCREEN_00540d04), (const char *)(uintptr_t)(string_LOCAL_screens_game_status_00540d14));
   uintPtrPtr3 = &globalPointer_string_STATUSSCREEN_action_searchcab_sp_00540b70;
   uintPtr4 = &globalData_005c8a4c;

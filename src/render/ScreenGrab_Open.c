@@ -28,24 +28,24 @@ void ScreenGrab_Open(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_ScreenGrab_0054dcc0,0x28,rootType);
-  globalData_0054dcb8 = (uint16_t)rootType;
+  g_screen_grab_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,ScreenGrab_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054dcb8) & 0xFFFFULL))),1,ScreenGrab_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_screen_grab_type) & 0xFFFFULL))),1,ScreenGrab_Run);
   rootType = Screen_GetDrawEvent(ScreenGrab_Draw);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054dcb8) & 0xFFFFULL))),rootType);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054dcb8) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_screen_grab_type) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_screen_grab_type) & 0xFFFFULL))),2,Task_Nothing);
   rootType = Param_GetChangedEvent(ScreenGrab_ParamsChanged);
-  TaskType_SetHandler(globalData_0054dcb8,rootType);
+  TaskType_SetHandler(g_screen_grab_type,rootType);
   rootType = Param_GetTableEvent(ScreenGrab_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054dcb8) & 0xFFFFULL))),rootType);
-  globalData_00a70c60 = ParamTable_New((int)(2));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_screen_grab_type) & 0xFFFFULL))),rootType);
+  g_screen_grab_params = ParamTable_New((int)(2));
   rootType = Param_VarString(7,0);
-  ParamTable_Add(globalData_00a70c60,localVar_28,localVar_8,rootType);
+  ParamTable_Add(g_screen_grab_params,localVar_28,localVar_8,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_00a70c60,localVar_28,localVar_4,rootType);
-  globalData_00a70c64 = 0;
-  globalData_00a70c5b = 0;
-  globalData_00a70c5a = 0;
+  ParamTable_Add(g_screen_grab_params,localVar_28,localVar_4,rootType);
+  g_screen_grab_frame = 0;
+  g_screen_grab_recording = 0;
+  g_screen_grab_single = 0;
   return;
 
 }

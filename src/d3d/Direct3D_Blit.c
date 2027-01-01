@@ -55,10 +55,10 @@ void Direct3D_Blit(BlitArgs * blitArgs)
   uint8_t stackBytes_408 [1032];
 
   if (*(int32_t *)(valueA + 0x24) == 0) {
-    tStack_4b4.x = (LONG)globalData_005ca100;
+    tStack_4b4.x = (LONG)g_d3_d_back;
   }
   else {
-    tStack_4b4.x = (LONG)globalData_005ca0fc;
+    tStack_4b4.x = (LONG)g_d3_d_primary;
   }
   uintPtr8 = stackBytes_47c;
   for (intValue5 = 0x1f; intValue5 != 0; intValue5 = intValue5 + -1) {
@@ -112,10 +112,10 @@ void Direct3D_Blit(BlitArgs * blitArgs)
   stackUint_484 = 0x7c;
   stackUint_480 = 0x180f;
   stackUint_41c = 0x1800;
-  ptrVal10 = globalData_005ca10c;
+  ptrVal10 = g_d_draw;
   stackBytes_47c[2] = uintValue7;
   stackShortPtr_460 = alloc;
-  intValue5 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))(globalData_005ca10c,&stackUint_484,&LStack_4b8,0);
+  intValue5 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))(g_d_draw,&stackUint_484,&LStack_4b8,0);
   if (intValue5 != 0) {
     Game_DataSymbolLoad(stackBytes_418,string_Couldn_t_create_texture_surface_005422f0);
     errorString = DDraw_GetErrorString(intValue5);

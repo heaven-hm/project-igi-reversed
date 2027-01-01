@@ -76,7 +76,7 @@ void M203_CreateHandler(M203 * m203)
   stackUint_28 = 0x42fe0000;
   stackUint_38 = 0x4419999a;
   stackUint_34 = 0x4419999a;
-  cutsceneList = Game_GetWorld(globalData_005be3ac + 0x18,&stackUint_24,&stackUint_30,&stackUint_38,0x49480000,0x1000008,0,
+  cutsceneList = Game_GetWorld(g_m203_sprite + 0x18,&stackUint_24,&stackUint_30,&stackUint_38,0x49480000,0x1000008,0,
                         0x3dcccccd,0,0x14,0);
   cutsceneList = Level_GetDynamic(cutsceneList);
   cutsceneList = Particle2D_New(cutsceneList);

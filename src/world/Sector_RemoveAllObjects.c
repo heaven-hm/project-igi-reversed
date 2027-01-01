@@ -40,14 +40,14 @@ void Sector_RemoveAllObjects(Sector * sector)
       intValue8 = intValue10 + -1;
       if (-1 < intValue8) {
         do {
-          intValue7 = *(int32_t *)(intValue6 + intValue8 * 4) * globalData_00a5e328 + globalData_00a5e318;
+          intValue7 = *(int32_t *)(intValue6 + intValue8 * 4) * globalData_00a5e328 + g_sector_links;
           if (*(int32_t *)(intValue7 + 4) == text) {
             intValue7 = *(int32_t *)(intValue9 + intValue7);
             globalData_00a5e320 = intValue10 + -1;
             intValue10 = globalData_00a5e320;
             if (intValue7 != globalData_00a5e320) {
               uintValue1 = *(uint32_t *)(intValue6 + intValue7 * 4);
-              intValue5 = *(int32_t *)(uintptr_t)(int64_t)((intValue6 + globalData_00a5e320 * 4)) * globalData_00a5e328 + globalData_00a5e318;
+              intValue5 = *(int32_t *)(uintptr_t)(int64_t)((intValue6 + globalData_00a5e320 * 4)) * globalData_00a5e328 + g_sector_links;
               intValue10 = *(int32_t *)(intValue9 + intValue5);
               *(uint32_t *)(intValue6 + intValue7 * 4) = *(uint32_t *)(intValue6 + intValue10 * 4);
               *(uint32_t *)(uintptr_t)(int64_t)((((uint32_t *)((uint8_t *)(globalData_00a5e31c) + (intValue10 * 4))))) = uintValue1;
@@ -70,7 +70,7 @@ void Sector_RemoveAllObjects(Sector * sector)
     if (0 < intValue10) {
       do {
         if (byteValue2) break;
-        ptrVal3 = (int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(intValue6 + localVar_c * 4) * globalData_00a5e328 + globalData_00a5e318));
+        ptrVal3 = (int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(intValue6 + localVar_c * 4) * globalData_00a5e328 + g_sector_links));
         if (*ptrVal3 == intValue7 + intValue8) {
           intValue6 = ptrVal3[1];
           intValue10 = *(int32_t *)(*(int32_t *)(intValue6 + 0x144) + *ptrVal3);
@@ -89,7 +89,7 @@ void Sector_RemoveAllObjects(Sector * sector)
           globalData_00a5e320 = globalData_00a5e320 + -1;
           intValue6 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e32c + (int32_t)ptrVal3));
           if (intValue6 != globalData_00a5e320) {
-            intValue5 = *(int32_t *)(uintptr_t)(int64_t)((((uint32_t *)((uint8_t *)(globalData_00a5e31c) + (globalData_00a5e320 * 4))))) * globalData_00a5e328 + globalData_00a5e318;
+            intValue5 = *(int32_t *)(uintptr_t)(int64_t)((((uint32_t *)((uint8_t *)(globalData_00a5e31c) + (globalData_00a5e320 * 4))))) * globalData_00a5e328 + g_sector_links;
             uintValue1 = *(uint32_t *)(uintptr_t)(int64_t)((((uint32_t *)((uint8_t *)(globalData_00a5e31c) + (intValue6 * 4)))));
             intValue10 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e32c + intValue5));
             *(uint32_t *)(uintptr_t)(int64_t)((((uint32_t *)((uint8_t *)(globalData_00a5e31c) + (intValue6 * 4))))) = *(uint32_t *)(uintptr_t)(int64_t)((((uint32_t *)((uint8_t *)(globalData_00a5e31c) + (intValue10 * 4)))));

@@ -25,8 +25,8 @@ uint32_t QCube_AddCallback(uint32_t callback)
   uint32_t *callbacks = (uint32_t *)igi_ptr((uintptr_t)(QCUBE_CALLBACKS_BASE));
   for (int32_t index = 0; index < QCUBE_CALLBACK_COUNT; index++) {
     if (callbacks[index * 2 + 1] == 0) {
-      callbacks[index * 2] = globalData_00a538e4;
-      globalData_00a538e4 = QCUBE_CALLBACKS_BASE + (uint32_t)index * QCUBE_CALLBACK_STRIDE;
+      callbacks[index * 2] = g_q_cube_callbacks;
+      g_q_cube_callbacks = QCUBE_CALLBACKS_BASE + (uint32_t)index * QCUBE_CALLBACK_STRIDE;
       callbacks[index * 2 + 1] = callback;
       return QCUBE_CALLBACKS_BASE + (uint32_t)index * QCUBE_CALLBACK_STRIDE;
     }

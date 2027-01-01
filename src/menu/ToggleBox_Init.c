@@ -30,29 +30,29 @@ void ToggleBox_Init(void)
 
   type = MenuWindow_GetType(0,0);
   type = TaskType_New(string_ToggleBox_0053b678,0x14c,type);
-  globalData_0053b674 = (uint16_t)type;
+  g_toggle_box_type = (uint16_t)type;
   TaskType_SetHandler2(type,1,ToggleBox_LoadParameters);
   type = Screen_GetDrawEvent(ToggleBox_Draw);
-  TaskType_SetHandler2(globalData_0053b674,type);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053b674) & 0xFFFFULL))),2,ToggleBox_Delete);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053b674) & 0xFFFFULL))),0,ToggleBox_Create);
+  TaskType_SetHandler2(g_toggle_box_type,type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_toggle_box_type) & 0xFFFFULL))),2,ToggleBox_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_toggle_box_type) & 0xFFFFULL))),0,ToggleBox_Create);
   type = Param_GetTableEvent(ToggleBox_GetParams);
-  TaskType_SetHandler(globalData_0053b674,type);
+  TaskType_SetHandler(g_toggle_box_type,type);
   type = Param_GetChangedEvent(ToggleBox_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053b674) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_toggle_box_type) & 0xFFFFULL))),type);
   type = MenuWindow_GetLoadEvent();
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0053b674) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_toggle_box_type) & 0xFFFFULL))),type);
   type = MenuWindow_GetSaveEvent();
-  TaskType_SetHandler2(globalData_0053b674,type);
+  TaskType_SetHandler2(g_toggle_box_type,type);
   type = Level_GetActivateEvent(ToggleBox_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053b674) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_toggle_box_type) & 0xFFFFULL))),type);
   type = Level_GetDeactivateEvent(ToggleBox_Deactivate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0053b674) & 0xFFFFULL))),type);
-  globalData_0057bbd0 = ParamTable_New((int)(2));
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_toggle_box_type) & 0xFFFFULL))),type);
+  g_toggle_box_params = ParamTable_New((int)(2));
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057bbd0,localVar_14c,localVar_a0,type);
+  ParamTable_Add(g_toggle_box_params,localVar_14c,localVar_a0,type);
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057bbd0,localVar_14c,localVar_50,type);
+  ParamTable_Add(g_toggle_box_params,localVar_14c,localVar_50,type);
   return;
 
 }

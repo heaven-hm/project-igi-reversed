@@ -26,10 +26,10 @@ ScriptValue * AIFunction_SetViewLength(ScriptValue * scriptValue, void * dataPtr
   uint8_t * stackPtrArray_18 [6];
 
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  *(double *)(globalData_005bda58 + 0xb0) = (double)(argReal * (long double)4096.0);
-  intValue1 = globalData_005bda58;
-  if (*(double *)(globalData_005bda58 + 0xb8) < *(double *)(globalData_005bda58 + 0xb0)) {
-    *(uint32_t *)(globalData_005bda58 + 0xb8) = *(uint32_t *)(globalData_005bda58 + 0xb0);
+  *(double *)(g_ai_current + 0xb0) = (double)(argReal * (long double)4096.0);
+  intValue1 = g_ai_current;
+  if (*(double *)(g_ai_current + 0xb8) < *(double *)(g_ai_current + 0xb0)) {
+    *(uint32_t *)(g_ai_current + 0xb8) = *(uint32_t *)(g_ai_current + 0xb0);
     *(uint32_t *)(intValue1 + 0xbc) = *(uint32_t *)(intValue1 + 0xb4);
   }
   stackPtrArray_18[0] = (uint8_t *)0x1;

@@ -30,15 +30,15 @@ void Medipack_Open(void)
   type = Weapon_GetMoveEvent(ProxMine_Move);
   TaskType_SetHandler(_globalData_005be334 & 0xffff,type);
   type = Human_GetEvent0();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be334) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_medipack_type) & 0xFFFFULL))),type);
   type = Human_GetEvent1();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005be334) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_medipack_type) & 0xFFFFULL))),type);
   type = WeaponType_GetInitEvent2(Medipack_ParseArg);
   TaskType_SetHandler(_globalData_005be334 & 0xffff,type);
   type = WeaponType_GetSizeEvent2(RocketPod_GetArgSize);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005be334) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_medipack_type) & 0xFFFFULL))),type);
   type = WeaponConfig_GetEvent(Medipack_Config);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005be334) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_medipack_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_MEDIPACK_0053fef0), (int)(_globalData_005be334 & 0xffff));
   return;
 

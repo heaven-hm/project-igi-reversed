@@ -30,17 +30,17 @@ char HumanAI_RunScript(HumanAI * humanAI, int intValue, int intValue3)
   uint8_t * localVar_4;
 
   localVar_4 = (uint8_t *)&localVar_c;
-  globalData_005bda5c = &localVar_c;
+  g_ai_action_list = &localVar_c;
   localVar_c = &localVar_8;
-  globalData_005bda60 = aiState + (type * 3 + 0x1bc) * 4;
-  globalData_005bda64 = index;
-  globalData_005bda58 = aiState;
+  g_ai_event_list = aiState + (type * 3 + 0x1bc) * 4;
+  g_ai_event_index = index;
+  g_ai_current = aiState;
   uintValue3 = 0;
   localVar_8 = 0;
   Script_Run((Script *)(uintptr_t)(*(uint32_t *)(aiState + 0x3c70)));
   intValue2 = List_Count((List *)(uintptr_t)(&localVar_c));
   if (1 < intValue2) {
-    HumanAI_StartActions((HumanAI *)(uintptr_t)(globalData_005bda58), (List *)(uintptr_t)(&localVar_c));
+    HumanAI_StartActions((HumanAI *)(uintptr_t)(g_ai_current), (List *)(uintptr_t)(&localVar_c));
     return (char)(1);
   }
   if (intValue2 == 1) {
@@ -51,7 +51,7 @@ char HumanAI_RunScript(HumanAI * humanAI, int intValue, int intValue3)
       do {
         ptrVal4 = ptrVal1;
         List_Remove((Node *)(uintptr_t)(ptrVal5));
-        HumanAI_StartAction((HumanAI *)(uintptr_t)(globalData_005bda58), (AIAction *)(uintptr_t)(ptrVal5));
+        HumanAI_StartAction((HumanAI *)(uintptr_t)(g_ai_current), (AIAction *)(uintptr_t)(ptrVal5));
         ptrVal1 = (int32_t *)*ptrVal4;
         ptrVal5 = ptrVal4;
       } while (ptrVal1 != (int32_t *)0x0);

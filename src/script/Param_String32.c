@@ -18,5 +18,5 @@
 uint32_t Param_String32(void)
 {
   rt_native_method_enter(0x004F0FE0u, "Param_String32", 0u);
-  return globalData_00a71888;
+  return g_param_string32;
 }

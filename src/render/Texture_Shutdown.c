@@ -19,18 +19,18 @@ void Texture_Shutdown(void)
 {
   rt_native_method_enter(0x004B2250u, "Texture_Shutdown", 0u);
   D3DTex_Unregister();
-  RenderMode_DeleteMethod((int)(globalData_00546fa8));
-  RenderMode_DeleteMethod((int)(globalData_00546fac));
-  RenderMode_DeleteMethod((int)(globalData_00546fb0));
-  RenderMode_DeleteMethod((int)(globalData_00546fa0));
-  RenderMode_DeleteMethod((int)(globalData_00546fa4));
-  RenderMode_DeleteMethod((int)(globalData_00546fb4));
-  RenderMode_DeleteMethod((int)(globalData_00546fb8));
-  RenderMode_DeleteMethod((int)(globalData_00546fbc));
-  RenderMode_DeleteMethod((int)(globalData_00546f98));
-  RenderMode_DeleteMethod((int)(globalData_00546f9c));
-  RenderMode_DeleteMethod((int)(globalData_00546f94));
-  RenderMode_DeleteMethod((int)(globalData_00546f90));
+  RenderMode_DeleteMethod((int)(g_alloc_texture_id));
+  RenderMode_DeleteMethod((int)(g_de_alloc_texture_id));
+  RenderMode_DeleteMethod((int)(g_download_texture_id));
+  RenderMode_DeleteMethod((int)(g_begin_texture_list_id));
+  RenderMode_DeleteMethod((int)(g_end_texture_list_id));
+  RenderMode_DeleteMethod((int)(g_get_tm_us_id));
+  RenderMode_DeleteMethod((int)(g_set_active_tmu_id));
+  RenderMode_DeleteMethod((int)(g_get_active_tmu_id));
+  RenderMode_DeleteMethod((int)(g_reload_texture_id));
+  RenderMode_DeleteMethod((int)(g_refresh_texture_id));
+  RenderMode_DeleteMethod((int)(g_get_texture_size_id));
+  RenderMode_DeleteMethod((int)(g_set_lod_id));
   return;
 
 }

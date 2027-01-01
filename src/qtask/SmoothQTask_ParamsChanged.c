@@ -33,15 +33,15 @@ void SmoothQTask_ParamsChanged(SmoothQTask * smoothQTask, char * text)
       else {
         changedEvent = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = changedEvent;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = changedEvent;
+      g_task_stack_top = g_task_stack_top + 1;
       changedEvent = Param_GetChangedEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr3[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr3[7]])(uintPtr3,0);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr3 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr3 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr3 != (uint32_t *)0x0);
   }
   VarString_Bind((VarString *)(uintptr_t)(task + 0xa8), (Task *)(uintptr_t)(task));

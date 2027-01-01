@@ -19,8 +19,8 @@ void GenericPickup_Close(void)
 {
   rt_native_method_enter(0x0046C950u, "GenericPickup_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005be2d4)))));
-  TaskType_Free(globalData_005be2d0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_generic_pickup_params)))));
+  TaskType_Free(g_generic_pickup_type);
   return;
 
 }

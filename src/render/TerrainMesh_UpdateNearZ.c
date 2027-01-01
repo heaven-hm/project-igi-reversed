@@ -50,10 +50,10 @@ void TerrainMesh_UpdateNearZ(float * floatPtr)
   uint32_t localVar_700 [6];
   uint32_t localVar_6e8 [442];
 
-  floatValue5 = globalData_00bcadc0;
+  floatValue5 = g_near_plane;
   localVar_74c = &globalData_00b12c60;
-  if (0 < globalData_00b16c9c) {
-    localVar_730 = globalData_00b16c9c;
+  if (0 < g_terrain_mesh_count) {
+    localVar_730 = g_terrain_mesh_count;
     do {
       uintPtr13 = (uint32_t *)*localVar_74c;
       uintPtr11 = uintPtr13;
@@ -81,7 +81,7 @@ void TerrainMesh_UpdateNearZ(float * floatPtr)
               floatPtr9 = floatPtr9 + 4;
               floatValue3 = localVar_708 - (float)_globalData_00bcab10;
               floatValue1 = localVar_704 - (float)_globalData_00bcab18;
-              floatValue4 = globalData_00bcaae0 * floatValue10 + globalData_00bcaae4 * floatValue3 + _globalData_00bcaae8 * floatValue1;
+              floatValue4 = g_trans_context * floatValue10 + globalData_00bcaae4 * floatValue3 + _globalData_00bcaae8 * floatValue1;
               floatValue2 = _globalData_00bcaaec * floatValue10 + _globalData_00bcaaf0 * floatValue3 + _globalData_00bcaaf4 * floatValue1;
               floatValue10 = globalData_00bcaaf8 * floatValue10 + globalData_00bcaafc * floatValue3 + globalData_00bcab00 * floatValue1;
               if (floatValue10 < floatValue5) {

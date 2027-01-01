@@ -18,6 +18,6 @@
 int Display_GetSetModeMethod(void)
 {
   rt_native_method_enter(0x00491E10u, "Display_GetSetModeMethod", 0u);
-  return (int)(globalData_0054231c);
+  return (int)(g_method_set_mode);
 
 }

@@ -21,7 +21,7 @@ uint32_t Display_CheckCapabilities(void)
   uint32_t * uintPtr2;
 
   ImportThunk_AVIFileInit();
-  uintPtr2 = &globalData_005c8e48;
+  uintPtr2 = &g_movie;
   for (intValue1 = 0x454; intValue1 != 0; intValue1 = intValue1 + -1) {
     *uintPtr2 = 0;
     uintPtr2 = uintPtr2 + 1;

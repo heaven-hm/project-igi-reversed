@@ -35,14 +35,14 @@ uint32_t MenuUI_Processfont1fnt(int32_t param1)
       else {
         uintValue2 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue2;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue2;
+      g_task_stack_top = g_task_stack_top + 1;
       updateTextEvent = MenuWindow_GetUpdateTextEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[updateTextEvent * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[updateTextEvent * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]])(uintPtr5);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr5 != (uint32_t *)0x0);
   }
   if ((*(int32_t *)(param1 + 0x44) != 0) && (updateTextEvent = 0, 0 < *(int32_t *)(param1 + 0x5c))) {

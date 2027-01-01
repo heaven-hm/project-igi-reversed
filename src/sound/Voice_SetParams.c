@@ -49,7 +49,7 @@ void Voice_SetParams(Voice * voice, SoundParams * soundParams)
   double localVar_10;
   double localVar_8;
 
-  if (globalData_006840e9 == '\0') {
+  if (g_sound_ready == '\0') {
     return;
   }
   shortValue1 = *(int16_t *)(*(int32_t *)(vector + 0xc) + 0x14);
@@ -137,7 +137,7 @@ label_00497066:
   if ((*(uint8_t *)(vector + 8) & 4) == 0) {
     (**(CodePointer **)(**(int32_t **)(vector + 0x10) + 0x40))
               (*(int32_t **)(vector + 0x10),
-               *(int32_t *)(&globalData_0067a4a0 + intValue5 * 4) * ((-(uint32_t)(globalData_00543914 != 0) & 0xfffffffe) + 1)
+               *(int32_t *)(&globalData_0067a4a0 + intValue5 * 4) * ((-(uint32_t)(g_sound_swap_pan != 0) & 0xfffffffe) + 1)
                * intValue6);
   }
   if (0.5 <= igi_subpiece32((const void *)&(localVar_28), 4)) {
@@ -173,7 +173,7 @@ label_00497066:
       (**(CodePointer **)(**(int32_t **)(vector + 0x10) + 0x40))
                 (*(int32_t **)(vector + 0x10),
                  *(int32_t *)(&globalData_0067a4a0 + intValue5 * 4) *
-                 ((-(uint32_t)(globalData_00543914 != 0) & 0xfffffffe) + 1) * intValue6);
+                 ((-(uint32_t)(g_sound_swap_pan != 0) & 0xfffffffe) + 1) * intValue6);
     }
     if (0.5 <= igi_subpiece32((const void *)&(localVar_38), 4)) {
       if (2.0 < igi_subpiece32((const void *)&(localVar_38), 4)) {

@@ -19,11 +19,11 @@ void MenuItem_Shutdown(void)
 {
   rt_native_method_enter(0x005058E0u, "MenuItem_Shutdown", 0u);
 
-  TaskEvent_Free(globalData_0054e71e);
-  TaskEvent_Free(globalData_0054e71d);
-  TaskEvent_Free(globalData_0054e71c);
-  TaskType_Free(globalData_0054e720);
-  globalData_0054e720 = 0x181;
+  TaskEvent_Free(g_menu_item_find_event);
+  TaskEvent_Free(g_menu_item_select_event);
+  TaskEvent_Free(g_menu_item_commit_event);
+  TaskType_Free(g_menu_item_type);
+  g_menu_item_type = 0x181;
   return;
 
 }

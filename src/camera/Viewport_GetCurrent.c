@@ -22,5 +22,5 @@ Viewport * Viewport_GetCurrent(void)
 {
   rt_native_method_enter(0x004E8280u, "Viewport_GetCurrent", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (Viewport *)igi_ptr((uintptr_t)globalData_00a5ec68);
+  return (Viewport *)igi_ptr((uintptr_t)g_viewport_current);
 }

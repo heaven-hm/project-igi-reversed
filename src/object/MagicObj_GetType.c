@@ -18,5 +18,5 @@
 uint16_t MagicObj_GetType(void)
 {
   rt_native_method_enter(0x004D9FA0u, "MagicObj_GetType", 0u);
-  return globalData_00548648;
+  return g_magic_type;
 }

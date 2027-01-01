@@ -19,17 +19,17 @@ void TagItem_Shutdown(void)
 {
   rt_native_method_enter(0x004FEB80u, "TagItem_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a500)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a4e4)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a4f0)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a4f8)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a4ec)))));
-  TaskType_Free(globalData_00a7a4fc);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_tag_item_string256_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_tag_item_string16_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_tag_item_real32_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_tag_item_int32_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_tag_item_params)))));
+  TaskType_Free(g_tag_item_type);
   TaskType_Free(_globalData_00a7a4f6);
-  TaskType_Free(globalData_00a7a4e0);
-  TaskType_Free(globalData_00a7a4fe);
-  TaskType_Free(globalData_00a7a4e8);
-  TaskEvent_Free(globalData_00a7a4f4);
+  TaskType_Free(g_tag_item_real32_type);
+  TaskType_Free(g_tag_item_string16_type);
+  TaskType_Free(g_tag_item_string256_type);
+  TaskEvent_Free(g_tag_item_event);
   return;
 
 }

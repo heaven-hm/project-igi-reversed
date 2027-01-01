@@ -118,20 +118,20 @@ switchTable_0042455a_default:
       else {
         uintValue1 = -(uint32_t)(*ptrVal5 != 0) & (uint32_t)ptrVal5;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue1;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue1;
+      g_task_stack_top = g_task_stack_top + 1;
       if ((CodePointer *)(&globalData_00a96ae0)[(_globalData_0053b920 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr2[7]] !=
           (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_0053b920 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr2[7]])
                   (uintPtr2,&stackUint_18);
       }
-      uintPtr2 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr2 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr2 != (uint32_t *)0x0);
   }
   uintPtr2 = *(uint32_t **)(intValue6 + 8);
   if ((*uintPtr2 != 0) && (uintPtr2 != (uint32_t *)0x0)) {
-    intValue6 = globalData_0053b910;
+    intValue6 = g_menu_window_arrange_event;
     do {
       ptrVal5 = (int32_t *)*uintPtr2;
       if (ptrVal5 == (int32_t *)0x0) {
@@ -140,14 +140,14 @@ switchTable_0042455a_default:
       else {
         uintValue1 = -(uint32_t)(*ptrVal5 != 0) & (uint32_t)ptrVal5;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue1;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue1;
+      g_task_stack_top = g_task_stack_top + 1;
       if ((CodePointer *)(&globalData_00a96ae0)[(uint32_t)(uint16_t)uintPtr2[7] + intValue6 * 0x180] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)(uint16_t)uintPtr2[7] + intValue6 * 0x180])(uintPtr2);
-        intValue6 = globalData_0053b910;
+        intValue6 = g_menu_window_arrange_event;
       }
-      uintPtr2 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr2 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr2 != (uint32_t *)0x0);
   }
   return;

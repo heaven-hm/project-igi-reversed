@@ -62,7 +62,7 @@ void BoneObj_InitAnimInst(AnimInst * animInst, AnimDesc * animDesc, unsigned int
           *(uint32_t *)igi_ptr((uintptr_t)(source + (uint32_t)word_index * 4u));
     }
     *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x2cu)) = 0u;
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x28u)) = globalData_00a54658;
+    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x28u)) = g_ticks_per_frame;
   } else {
     uint32_t node_count = *(uint32_t *)igi_ptr((uintptr_t)data);
     uint32_t node_base = *(uint32_t *)igi_ptr((uintptr_t)(data + 4u));
@@ -71,7 +71,7 @@ void BoneObj_InitAnimInst(AnimInst * animInst, AnimDesc * animDesc, unsigned int
       *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x10u + (uint32_t)word_index * 4u)) =
           *(uint32_t *)igi_ptr((uintptr_t)(source + (uint32_t)word_index * 4u));
     }
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x28u)) = globalData_00a54658 ^ 0x80000000u;
+    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x28u)) = g_ticks_per_frame ^ 0x80000000u;
     *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x2cu)) = *(uint32_t *)igi_ptr((uintptr_t)desc);
   }
   return;

@@ -69,7 +69,7 @@ void Rain_ClipCells(Rain * rain, double doubleValue)
         floatValue10 = (long double)*doublePtr9 - (long double)_globalData_00bcab08;
         floatValue11 = (long double)doublePtr9[1] - (long double)_globalData_00bcab10;
         floatValue12 = (long double)coordZ - (long double)_globalData_00bcab18;
-        localVar_50 = (float)((long double)globalData_00bcaae0 * floatValue10 +
+        localVar_50 = (float)((long double)g_trans_context * floatValue10 +
                           (long double)globalData_00bcaae4 * floatValue11 + (long double)_globalData_00bcaae8 * floatValue12);
         localVar_4c = (float)((long double)_globalData_00bcaaec * floatValue10 +
                           (long double)_globalData_00bcaaf0 * floatValue11 + (long double)_globalData_00bcaaf4 * floatValue12);
@@ -107,7 +107,7 @@ void Rain_ClipCells(Rain * rain, double doubleValue)
         floatValue10 = (long double)*doublePtr9 - (long double)_globalData_00bcab08;
         floatValue11 = (long double)doublePtr9[1] - (long double)_globalData_00bcab10;
         floatValue12 = (long double)localVar_10 - (long double)_globalData_00bcab18;
-        localVar_44 = (float)(floatValue10 * (long double)globalData_00bcaae0 +
+        localVar_44 = (float)(floatValue10 * (long double)g_trans_context +
                           floatValue11 * (long double)globalData_00bcaae4 + floatValue12 * (long double)_globalData_00bcaae8);
         localVar_40 = (float)(floatValue10 * (long double)_globalData_00bcaaec +
                           floatValue11 * (long double)_globalData_00bcaaf0 + floatValue12 * (long double)_globalData_00bcaaf4);

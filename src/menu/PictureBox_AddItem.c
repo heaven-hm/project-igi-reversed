@@ -20,7 +20,7 @@ void PictureBox_AddItem(const char * text, int intValue)
   rt_native_method_enter(0x0041B870u, "PictureBox_AddItem", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)), (uint64_t)(uint32_t)(intValue));
   const char * name = (const char *)igi_ptr((uintptr_t)(text));
   int32_t item_id = (int32_t)intValue;
-  uint32_t box_base = (uint32_t)globalData_0057bba4;
+  uint32_t box_base = (uint32_t)g_picture_box_filling;
   int32_t * count = (int32_t *)igi_ptr((uintptr_t)(box_base + 0x958));
   int32_t index;
 

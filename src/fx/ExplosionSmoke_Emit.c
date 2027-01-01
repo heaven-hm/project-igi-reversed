@@ -43,7 +43,7 @@ void * ExplosionSmoke_Emit(ExplosionSmoke * explosionSmoke, int intValue, float 
   localVar_24 = 0x414b3333;
   localVar_20 = 0x414b3333;
   localVar_1c = 0x414b3333;
-  world = Game_GetWorld(globalData_005c1160 + 0x18,&localVar_18,&localVar_24,size,0x49480000,blend,0,life
+  world = Game_GetWorld(g_smoke2_sprite + 0x18,&localVar_18,&localVar_24,size,0x49480000,blend,0,life
                         ,0,1,0);
   world = Level_GetDynamic(world);
   world = Particle2D_New(world);

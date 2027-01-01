@@ -32,14 +32,14 @@ void AnimObj_Open(void)
      igi_guest_function callbacks. */
   type = RigidDynCubeObj_GetType();
   type = TaskType_New(string_AnimRigidDynCubeObj_0054f678,0x158,type,0,0);
-  globalData_0054f498 = (uint16_t)type;
-  TaskType_SetHandler2(globalData_0054f498,1,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler(globalData_0054f498,0,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_0054f498,2,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler(globalData_0054f498,Vehicle_GetControlEvent(),(uint32_t)igi_guest_function("AnimObj_Control"));
-  TaskType_SetHandler(globalData_0054f498,Vehicle_GetInputInfoEvent(),(uint32_t)igi_guest_function("AnimObj_GetInputInfo"));
-  TaskType_SetHandler(globalData_0054f498,Vehicle_GetStateSizeEvent(),(uint32_t)igi_guest_function("AnimObj_GetStateSize"));
-  TaskType_SetHandler(globalData_0054f498,Vehicle_GetSaveEvent(),(uint32_t)igi_guest_function("AnimObj_SaveState"));
-  TaskType_SetHandler(globalData_0054f498,Vehicle_GetLoadEvent(),(uint32_t)igi_guest_function("AnimObj_LoadState"));
+  g_anim_obj_type = (uint16_t)type;
+  TaskType_SetHandler2(g_anim_obj_type,1,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler(g_anim_obj_type,0,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_anim_obj_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler(g_anim_obj_type,Vehicle_GetControlEvent(),(uint32_t)igi_guest_function("AnimObj_Control"));
+  TaskType_SetHandler(g_anim_obj_type,Vehicle_GetInputInfoEvent(),(uint32_t)igi_guest_function("AnimObj_GetInputInfo"));
+  TaskType_SetHandler(g_anim_obj_type,Vehicle_GetStateSizeEvent(),(uint32_t)igi_guest_function("AnimObj_GetStateSize"));
+  TaskType_SetHandler(g_anim_obj_type,Vehicle_GetSaveEvent(),(uint32_t)igi_guest_function("AnimObj_SaveState"));
+  TaskType_SetHandler(g_anim_obj_type,Vehicle_GetLoadEvent(),(uint32_t)igi_guest_function("AnimObj_LoadState"));
   return;
 }

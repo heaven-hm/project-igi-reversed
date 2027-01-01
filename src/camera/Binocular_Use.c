@@ -44,12 +44,12 @@ void Binocular_Use(Binocular * binocular, WeaponUseArg * weaponUseArg)
       else {
         event0 = -(uint32_t)(*ptrVal3 != 0) & (uint32_t)ptrVal3;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = event0;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = event0;
+      g_task_stack_top = g_task_stack_top + 1;
       event0 = Human_GetEvent0();
       (*(CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr9[7]])(uintPtr9,valueA);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr9 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr9 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr9 != (uint32_t *)0x0);
   }
   if (*(char *)(intValue5 + 0xcf5) != '\0') {

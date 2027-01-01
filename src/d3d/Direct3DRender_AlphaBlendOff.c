@@ -17,7 +17,7 @@
 
 void Direct3DRender_AlphaBlendOff(void)
 {
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x1b,0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x1b,0);
   return;
 
 }

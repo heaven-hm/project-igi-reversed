@@ -27,28 +27,28 @@ void MipMapControl_Open(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_MipMapControl_0054ef28,0x30,rootType);
-  globalData_0054eee0 = (uint16_t)rootType;
+  g_mip_map_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,MipMapControl_Create);
   rootType = Param_GetChangedEvent(MipMapControl_ParamsChanged);
-  TaskType_SetHandler(globalData_0054eee0,rootType);
+  TaskType_SetHandler(g_mip_map_type,rootType);
   rootType = Param_GetTableEvent(MipMapControl_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054eee0) & 0xFFFFULL))),rootType);
-  globalData_00a83790 = ParamTable_New((int)(4));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_mip_map_type) & 0xFFFFULL))),rootType);
+  g_mip_map_params = ParamTable_New((int)(4));
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_00a83790,localVar_30,localVar_4,rootType);
+  ParamTable_Add(g_mip_map_params,localVar_30,localVar_4,rootType);
   _globalData_00a8378c = 2;
   _globalData_00a83788 = 0;
   Script_RegisterConstant((const char *)(uintptr_t)(string_GR_MIPMAP_DISABLE_0054ef14), (int)(0));
   Script_RegisterConstant((const char *)(uintptr_t)(string_GR_MIPMAP_NEAREST_0054ef00), (int)(1));
   Script_RegisterConstant((const char *)(uintptr_t)(string_GR_MIPMAP_NEAREST_DITHER_0054eee4), (int)(2));
   rootType = Param_Int32(7,&globalData_00a83788);
-  ParamTable_Add(globalData_00a83790,localVar_30,localVar_8,rootType);
+  ParamTable_Add(g_mip_map_params,localVar_30,localVar_8,rootType);
   _globalData_00a8379c = 0x40f80000;
   _globalData_00a83798 = 0xc1000000;
   rootType = Param_Real32(7,&globalData_00a83798);
-  ParamTable_Add(globalData_00a83790,localVar_30,localVar_10,rootType);
+  ParamTable_Add(g_mip_map_params,localVar_30,localVar_10,rootType);
   rootType = Param_Real32(7,&globalData_00a83798);
-  ParamTable_Add(globalData_00a83790,localVar_30,localVar_c,rootType);
+  ParamTable_Add(g_mip_map_params,localVar_30,localVar_c,rootType);
   return;
 
 }

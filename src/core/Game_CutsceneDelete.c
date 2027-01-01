@@ -27,10 +27,10 @@ ScriptValue * Game_CutsceneDelete(ScriptValue * scriptValue)
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  intValue1 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057bab0));
+  intValue1 = (*(uint32_t *)igi_ptr((uintptr_t)g_cutscene_list));
   while (intValue1 != 0) {
-    Task_Delete(((Task *)igi_ptr((uintptr_t)((((uint32_t *)igi_ptr((uintptr_t)globalData_0057bab0))[2])))));
-    intValue1 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057bab0));
+    Task_Delete(((Task *)igi_ptr((uintptr_t)((((uint32_t *)igi_ptr((uintptr_t)g_cutscene_list))[2])))));
+    intValue1 = (*(uint32_t *)igi_ptr((uintptr_t)g_cutscene_list));
   }
   value_words[0] = 0x1u;
   value_words[2] = 0u;

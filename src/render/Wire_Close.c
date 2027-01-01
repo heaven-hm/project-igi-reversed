@@ -19,8 +19,8 @@ void Wire_Close(void)
 {
   rt_native_method_enter(0x0043F800u, "Wire_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c148)))));
-  TaskType_Free(globalData_0057c144);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_wire_params)))));
+  TaskType_Free(g_wire_type);
   return;
 
 }

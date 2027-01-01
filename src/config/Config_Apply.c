@@ -20,13 +20,13 @@ void Config_Apply(void)
   long double musicVolume;
   uint8_t localVar_100 [256];
 
-  if (globalData_00537b90 != '\0') {
+  if (g_language_alias_set != '\0') {
     Alias_Remove((const char *)(uintptr_t)(string_LANGUAGE_005382dc));
   }
   Game_DataSymbolLoad(localVar_100,string_LOCAL_language_s_0053831c,
-                      "ENGLISH" + *(int32_t *)(&globalData_00bc238c + globalData_00bc2384 * 0x564) * 0x10);
+                      "ENGLISH" + *(int32_t *)(&globalData_00bc238c + g_active_profile * 0x564) * 0x10);
   Alias_Set((const char *)(uintptr_t)(string_LANGUAGE_005382dc), (const char *)(uintptr_t)(localVar_100));
-  globalData_00537b90 = 1;
+  g_language_alias_set = 1;
   musicVolume = (long double)Profile_GetMusicVolume();
   musicVolume = (long double)Profile_GetMusicVolume();
   Music_SetVolume((float)((float)((float)musicVolume)), (float)((float)0));

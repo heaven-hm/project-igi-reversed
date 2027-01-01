@@ -39,7 +39,7 @@ void Display_SetMode(DisplayMode * displayMode)
   UINT windowFlags;
   tagRECT windowRect;
 
-  if (globalData_005ca02d != '\0') {
+  if (g_display_mode_set != '\0') {
     bytePtr3 = (uint8_t *)(mode + 0x1c);
     fullscreen = -1;
     bytePtr9 = bytePtr3;
@@ -101,8 +101,8 @@ label_00491b53:
       }
     }
   }
-  Display_RunCallbacks((DisplayCallback *)(uintptr_t)(globalData_00bcadec));
-  if (globalData_005ca02d != '\0') {
+  Display_RunCallbacks((DisplayCallback *)(uintptr_t)(g_display_set_mode_callbacks));
+  if (g_display_mode_set != '\0') {
     Display_UnsetMode((DisplayMode *)(uintptr_t)(mode));
   }
   fullscreen = AppContext_IsFullscreen();
@@ -141,7 +141,7 @@ label_00491b53:
   RenderMode_Select((int)(*(uint32_t *)(mode + 0x18)));
   fullscreen = Display_GetSetModeMethod();
   (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[fullscreen]))(mode);
-  globalData_005ca02d = 1;
+  g_display_mode_set = 1;
   fullscreen = Display_GetMode();
   uintValue6 = 0xffffffff;
   charPtr10 = (char *)(fullscreen + 0x1c);

@@ -18,5 +18,5 @@
 uint8_t Weapon_GetStateEvent(void)
 {
   rt_native_method_enter(0x004F1FD0u, "Weapon_GetStateEvent", 0u);
-  return globalData_00a76c03;
+  return g_weapon_state_event;
 }

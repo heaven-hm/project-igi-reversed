@@ -30,7 +30,7 @@ ScriptValue * AIAction_WalkToNode(ScriptValue * scriptValue, void * dataPtr, voi
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  allocParam = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((globalData_005bda58)))));
+  allocParam = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((g_ai_current)))));
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
   *((uint32_t *)igi_ptr((uintptr_t)((allocParam + 8)))) = argInt;
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(1));

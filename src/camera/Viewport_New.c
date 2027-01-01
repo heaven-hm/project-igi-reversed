@@ -40,10 +40,10 @@ Viewport * Viewport_New(void * dataPtr, float floatValue, float floatValue2, flo
   *(uint32_t *)(intValue2 + 0xb4) = 0x1010101;
   *(uint8_t *)(intValue2 + 0xb8) = 1;
   ViewSlot_Alloc((int *)(uintptr_t)(intValue2 + 0xac));
-  if (globalData_00a5ec60 == 0) {
+  if (g_viewport_count == 0) {
     Debug_Log();
   }
-  globalData_00a5ec60 = globalData_00a5ec60 + 1;
+  g_viewport_count = g_viewport_count + 1;
   *(uint32_t *)(intValue2 + 0x24) = coordY;
   *(uint32_t *)(intValue2 + 0x20) = coordX;
   *(uint32_t *)(intValue2 + 0xa0) = unkA0;

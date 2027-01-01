@@ -19,8 +19,8 @@ void Door_Close(void)
 {
   rt_native_method_enter(0x00447D00u, "Door_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c1e8)))));
-  TaskType_Free(globalData_0057c1c0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_door_params)))));
+  TaskType_Free(g_door_type);
   return;
 
 }

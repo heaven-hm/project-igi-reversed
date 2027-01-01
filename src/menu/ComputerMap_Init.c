@@ -24,14 +24,14 @@ void ComputerMap_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_ComputerMap_0053f778,0xac,rootType);
-  globalData_005bdd90 = (uint16_t)rootType;
+  g_map_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,ComputerMap_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005bdd90) & 0xFFFFULL))),1,ComputerMap_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005bdd90) & 0xFFFFULL))),2,ComputerMap_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_map_type) & 0xFFFFULL))),1,ComputerMap_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_map_type) & 0xFFFFULL))),2,ComputerMap_Delete);
   rootType = Screen_GetDrawEvent(MenuWindow_Draw);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005bdd90) & 0xFFFFULL))),rootType);
-  globalData_0053f760 = TaskEvent_Alloc(0);
-  Script_RegisterInt16((const char *)(uintptr_t)(string_Computer_nZoomLevel_0053f764), (short *)(uintptr_t)(&globalData_005bdda0));
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_map_type) & 0xFFFFULL))),rootType);
+  g_map_select_event = TaskEvent_Alloc(0);
+  Script_RegisterInt16((const char *)(uintptr_t)(string_Computer_nZoomLevel_0053f764), (short *)(uintptr_t)(&g_map_zoom));
   return;
 
 }

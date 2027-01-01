@@ -36,13 +36,13 @@ void OffscreenBuffer_QVertexStrip(QVertexStrip * qVertexStrip)
     alloc = (uint8_t *)Frame_Alloc((int)(0x84));
   }
   if (alloc != (uint8_t *)0x0) {
-    *(uint32_t *)(alloc + 4) = globalData_0054e890;
+    *(uint32_t *)(alloc + 4) = g_q_vertex_draw_strip;
     *(uint32_t *)(alloc + 0x3c) = *(uint32_t *)(text + 4);
-    if (globalData_00a84a50 == (uint32_t *)0x0) {
+    if (g_q_vertex_texture == (uint32_t *)0x0) {
       *(uint16_t *)(alloc + 0x42) = 0;
     }
     else {
-      uintPtr4 = globalData_00a84a50;
+      uintPtr4 = g_q_vertex_texture;
       uintPtr5 = (uint32_t *)(alloc + 0xc);
       for (intValue3 = 9; intValue3 != 0; intValue3 = intValue3 + -1) {
         *uintPtr5 = *uintPtr4;
@@ -51,13 +51,13 @@ void OffscreenBuffer_QVertexStrip(QVertexStrip * qVertexStrip)
       }
       *(uint16_t *)(alloc + 0x42) = 1;
     }
-    if (globalData_00a84a58 == (uint32_t *)0x0) {
+    if (g_q_vertex_palette == (uint32_t *)0x0) {
       *(uint16_t *)(alloc + 0x40) = 0;
     }
     else {
-      *(uint32_t *)(alloc + 0x30) = (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a84a58));
-      *(uint32_t *)(alloc + 0x34) = ((uint32_t *)igi_ptr((uintptr_t)globalData_00a84a58))[1];
-      uintValue1 = ((uint32_t *)igi_ptr((uintptr_t)globalData_00a84a58))[2];
+      *(uint32_t *)(alloc + 0x30) = (*(uint32_t *)igi_ptr((uintptr_t)g_q_vertex_palette));
+      *(uint32_t *)(alloc + 0x34) = ((uint32_t *)igi_ptr((uintptr_t)g_q_vertex_palette))[1];
+      uintValue1 = ((uint32_t *)igi_ptr((uintptr_t)g_q_vertex_palette))[2];
       *(uint16_t *)(alloc + 0x40) = 1;
       *(uint32_t *)(alloc + 0x38) = uintValue1;
     }

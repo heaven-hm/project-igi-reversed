@@ -29,11 +29,11 @@ void ComputerTextItem_Init(void)
      igi_guest_function callbacks. */
   type = MenuItem_GetType();
   type = TaskType_New(string_ComputerTextItem_0053fd84,0x90,type,0,0);
-  globalData_005be2bc = (uint16_t)type;
+  g_text_item_type = (uint16_t)type;
   TaskType_SetHandler(type,0,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_005be2bc,1,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_005be2bc,2,(uint32_t)igi_guest_function("ComputerTextItem_Delete"));
-  TaskType_SetHandler2(globalData_005be2bc,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerTextItem_Draw"));
-  TaskType_SetHandler(globalData_005be2bc,MenuItemTask_GetListEvent(),(uint32_t)igi_guest_function("ComputerItem_AddToList"));
+  TaskType_SetHandler2(g_text_item_type,1,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_text_item_type,2,(uint32_t)igi_guest_function("ComputerTextItem_Delete"));
+  TaskType_SetHandler2(g_text_item_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerTextItem_Draw"));
+  TaskType_SetHandler(g_text_item_type,MenuItemTask_GetListEvent(),(uint32_t)igi_guest_function("ComputerItem_AddToList"));
   return;
 }

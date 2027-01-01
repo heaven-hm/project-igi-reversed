@@ -97,7 +97,7 @@ void BackgroundFX_DrawCircle(BgCircle * bgCircle, BgTransform * bgTransform)
   localVar_5c8 = localVar_5c4;
   localVar_5d4 = 0x80000;
   localVar_5d8 = 1;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5d8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5d8);
   return;
 
 }

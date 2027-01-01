@@ -18,24 +18,24 @@
 void AnimTask_Close(void)
 {
   rt_native_method_enter(0x004F3E40u, "AnimTask_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0054e1d8));
-  globalData_0054e1d8 = 0x181;
-  ParamType_Free((int)(globalData_0054e1e4));
-  globalData_0054e1e4 = 0xffffffff;
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a76c3c)))));
-  TaskEvent_Free(globalData_0054e1da);
-  TaskEvent_Free(globalData_0054e1db);
-  TaskEvent_Free(globalData_0054e1dc);
-  TaskEvent_Free(globalData_0054e1dd);
-  TaskEvent_Free(globalData_0054e1de);
-  TaskEvent_Free(globalData_0054e1df);
-  TaskEvent_Free(globalData_0054e1e0);
-  globalData_0054e1da = 0xff;
-  globalData_0054e1db = 0xff;
-  globalData_0054e1dc = 0xff;
-  globalData_0054e1dd = 0xff;
-  globalData_0054e1de = 0xff;
-  globalData_0054e1df = 0xff;
+  TaskType_Free((uint16_t)(g_anim_task_type));
+  g_anim_task_type = 0x181;
+  ParamType_Free((int)(g_anim_data_type));
+  g_anim_data_type = 0xffffffff;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_anim_task_params)))));
+  TaskEvent_Free(g_vehicle_control_event);
+  TaskEvent_Free(g_anim_event_db);
+  TaskEvent_Free(g_vehicle_input_info_event);
+  TaskEvent_Free(g_vehicle_state_size_event);
+  TaskEvent_Free(g_vehicle_save_event);
+  TaskEvent_Free(g_vehicle_load_event);
+  TaskEvent_Free(g_vehicle_keys_event);
+  g_vehicle_control_event = 0xff;
+  g_anim_event_db = 0xff;
+  g_vehicle_input_info_event = 0xff;
+  g_vehicle_state_size_event = 0xff;
+  g_vehicle_save_event = 0xff;
+  g_vehicle_load_event = 0xff;
   return;
 
 }

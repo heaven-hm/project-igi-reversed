@@ -46,49 +46,49 @@ void TextureModifier_Init(void)
 
   Random_Init((Random *)(uintptr_t)(&globalData_00a7acf8));
   Random_Seed((Random *)(uintptr_t)(&globalData_00a7acf8), (unsigned int)(0x19111911));
-  tableEvent = TaskType_New(string_TextureModifier_0054e7a4,0xf0,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054875c) & 0xFFFFULL))),0,0)
+  tableEvent = TaskType_New(string_TextureModifier_0054e7a4,0xf0,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_dyn_cube_obj_type) & 0xFFFFULL))),0,0)
   ;
-  globalData_00a7a8f0 = (uint16_t)tableEvent;
+  g_tex_mod_type = (uint16_t)tableEvent;
   TaskType_SetHandler(tableEvent,0xd,TextureModifier_Collect);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),0,TextureModifier_Create);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),0,TextureModifier_Create);
   TaskType_SetHandler
-            (((uint32_t)(((uint64_t)(extraOutVar09) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),0x10,TextureModifier_Leave);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),2,TextureModifier_Delete);
+            (((uint32_t)(((uint64_t)(extraOutVar09) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),0x10,TextureModifier_Leave);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),2,TextureModifier_Delete);
   tableEvent = Param_GetTableEvent(TextureModifier_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),tableEvent);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),tableEvent);
   tableEvent = Param_GetChangedEvent(TextureModifier_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar10) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),tableEvent);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),10,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),0xb,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar10) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),tableEvent);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),10,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),0xb,0);
   tableEvent = QCube_GetNearClipEvent(0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar11) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),tableEvent);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),0xc,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),0xf,TextureModifier_Enter);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar11) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),tableEvent);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),0xc,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),0xf,TextureModifier_Enter);
   tableEvent = DynCubeObj_GetMaskVisibleEvent(Task_ReturnZero);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar12) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),tableEvent);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),8,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar08) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),4,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar13) << 16) | ((uint64_t)(globalData_00a7a8f0) & 0xFFFFULL))),5,0);
-  globalData_00a7a8ec = ParamTable_New((int)(9));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar12) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),tableEvent);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),8,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar08) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),4,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar13) << 16) | ((uint64_t)(g_tex_mod_type) & 0xFFFFULL))),5,0);
+  g_tex_mod_params = ParamTable_New((int)(9));
   tableEvent = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_80,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_80,tableEvent);
   tableEvent = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_38,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_38,tableEvent);
   tableEvent = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_2c,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_2c,tableEvent);
   tableEvent = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_34,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_34,tableEvent);
   tableEvent = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_18,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_18,tableEvent);
   tableEvent = Param_Bool8(7,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,&localVar_20,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,&localVar_20,tableEvent);
   tableEvent = Param_PushButton(6,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_1f,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_1f,tableEvent);
   tableEvent = Param_PushButton(6,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_10,tableEvent);
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_10,tableEvent);
   tableEvent = Param_Bool8(6,0);
-  ParamTable_Add(globalData_00a7a8ec,localVar_f0,localVar_1b,tableEvent);
-  globalData_00b97df8 = 0;
+  ParamTable_Add(g_tex_mod_params,localVar_f0,localVar_1b,tableEvent);
+  g_coll_hole_count = 0;
   return;
 
 }

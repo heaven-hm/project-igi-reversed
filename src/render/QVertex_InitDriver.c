@@ -17,7 +17,7 @@
 
 void QVertex_InitDriver(void)
 {
-  globalData_0054e890 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_QVertex_DrawStrip_0054e894));
+  g_q_vertex_draw_strip = RenderMode_CreateMethod((const char *)(uintptr_t)(string_QVertex_DrawStrip_0054e894));
   Debug_Log();
   OffscreenBuffer_InitQVertex();
   D3DQVertex_Init();

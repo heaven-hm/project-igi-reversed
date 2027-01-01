@@ -25,7 +25,7 @@ void QCube_InitTables(void)
   uint32_t * uintPtr6;
   int32_t intValue7;
 
-  globalData_00b015c8 = TaskEvent_Alloc(0);
+  g_q_cube_event = TaskEvent_Alloc(0);
   intValue4 = 0;
   uintPtr6 = &globalData_00a5e464;
   for (intValue2 = 0x60; intValue2 != 0; intValue2 = intValue2 + -1) {

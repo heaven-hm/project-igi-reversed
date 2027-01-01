@@ -30,7 +30,7 @@ ScriptValue * GOInMouSens(ScriptValue * scriptValue, void * dataPtr, void * data
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x0;
   stackPtrArray_18[4] = &globalData_00567c74;
-  (&globalData_00bc2360)[globalData_00bc2380 * 0x159] = (float)argReal;
+  (&g_level_flow)[g_profile_count * 0x159] = (float)argReal;
   uintPtrPtr2 = stackPtrArray_18;
   for (intValue1 = 6; intValue1 != 0; intValue1 = intValue1 + -1) {
     *out = *uintPtrPtr2;

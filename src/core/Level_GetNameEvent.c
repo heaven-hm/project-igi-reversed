@@ -18,6 +18,6 @@
 char Level_GetNameEvent(void)
 {
   rt_native_method_enter(0x004F1200u, "Level_GetNameEvent", 0u);
-  return (char)(globalData_0054dda5);
+  return (char)(g_level_name_event);
 
 }

@@ -31,10 +31,10 @@ void Direct3D_SwapBuffers(void)
   uint32_t stackUint_2c8;
   uint32_t stackUint_180;
 
-  if (globalData_005ca114 != (int32_t *)0x0) {
-    fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x18))();
+  if (g_d3_d_device != (int32_t *)0x0) {
+    fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x18))();
     if (fullscreen != 0) {
-      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x1c))();
+      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x1c))();
       if (fullscreen != 0) {
         Game_DataSymbolLoad(&tStack_704.y,string_Couldn_t_evict_textures_00543868);
         errorString = DDraw_GetErrorString(fullscreen);
@@ -43,13 +43,13 @@ void Direct3D_SwapBuffers(void)
                     // WARNING: Do nothing block with infinite loop
         } while( true );
       }
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))(globalData_005ca114,0,0);
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))(globalData_005ca114,1,0);
-      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 100))(globalData_005ca10c);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))(g_d3_d_device,0,0);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))(g_d3_d_device,1,0);
+      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 100))(g_d_draw);
       if (fullscreen != 0) {
         stackBytes_2fc[0] = 0x17c;
         stackUint_180 = 0x17c;
-        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x2c))(globalData_005ca10c,stackBytes_2fc);
+        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x2c))(g_d_draw,stackBytes_2fc);
         Game_DataSymbolLoad(&stackUint_708,string_Couldn_t_restore_surfaces_Video_m_00543828,stackUint_2c8);
         globalData_00bcad08 = 0;
         globalData_00bcad88 = 0;
@@ -80,11 +80,11 @@ void Direct3D_SwapBuffers(void)
         fullscreen = Display_GetMode();
         tStack_704.y = *(LONG *)(fullscreen + 8);
       }
-      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 0x14))(globalData_005ca0fc,stackBytes_712 + 6,globalData_005ca100,0,0x200)
+      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 0x14))(g_d3_d_primary,stackBytes_712 + 6,g_d3_d_back,0,0x200)
       ;
       if (fullscreen == -0x7789fde4) {
-        fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 0x14))
-                          (globalData_005ca0fc,stackBytes_712 + -6,globalData_005ca100,0,0x1000000,0);
+        fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 0x14))
+                          (g_d3_d_primary,stackBytes_712 + -6,g_d3_d_back,0,0x1000000,0);
       }
       if (fullscreen != 0) {
         Game_DataSymbolLoad(&stackUint_708,string_Couldn_t_update_primary_surface_00543808);
@@ -96,7 +96,7 @@ void Direct3D_SwapBuffers(void)
       }
     }
     else {
-      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 0x2c))(globalData_005ca0fc,0);
+      fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 0x2c))(g_d3_d_primary,0);
       if (fullscreen != 0) {
         Game_DataSymbolLoad(&stackUint_708,string_Couldn_t_flip_00543858);
         errorString = DDraw_GetErrorString(fullscreen);
@@ -106,7 +106,7 @@ void Direct3D_SwapBuffers(void)
         } while( true );
       }
     }
-    fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x14))(globalData_005ca114);
+    fullscreen = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x14))(g_d3_d_device);
     if (fullscreen != 0) {
       Game_DataSymbolLoad(stackBytes_712 + 6,string_BeginScene_failed_00543734);
       errorString = DDraw_GetErrorString(fullscreen);

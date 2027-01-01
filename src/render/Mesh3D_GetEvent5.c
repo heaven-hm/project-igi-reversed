@@ -18,5 +18,5 @@
 uint32_t Mesh3D_GetEvent5(void)
 {
   rt_native_method_enter(0x004D0D80u, "Mesh3D_GetEvent5", 0u);
-  return globalData_0054836c;
+  return g_mesh3_d_event5;
 }

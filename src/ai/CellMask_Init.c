@@ -23,6 +23,6 @@ void CellMask_Init(void)
   uint32_t root_type;
 
   root_type = Task_GetRootType();
-  globalData_00a5e408 = TaskEvent_Alloc(root_type);
+  g_cell_mask_draw_event = TaskEvent_Alloc(root_type);
   Pool_Init((int32_t *)igi_ptr((uintptr_t)(CELL_MASK_POOL_ADDR)), 4, 1000, 0);
 }

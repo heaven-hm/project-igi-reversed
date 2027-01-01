@@ -31,7 +31,7 @@ void Anim_SetSpeed(BoneObj * boneObj, int intValue, uint32_t speed_bits)
      (the speed argument) / fstp dword ptr [eax+0x28], then BoneObj_UpdateAnimDirection(inst). */
   instGuest = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((inst)))));
   *(uint32_t *)igi_ptr((uintptr_t)(instGuest + 0x28)) =
-      igi_float_bits(igi_bits_float(globalData_00a54658) * igi_bits_float(speed_bits));
+      igi_float_bits(igi_bits_float(g_ticks_per_frame) * igi_bits_float(speed_bits));
   BoneObj_UpdateAnimDirection((AnimInst *)igi_ptr((uintptr_t)(instGuest)));
   return;
 }

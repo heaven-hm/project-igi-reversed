@@ -89,23 +89,23 @@ void PolyList_Draw(void ** msg)
     } while (nearClipMethod != 0);
   }
   stackFloat_ac = igi_pointer_float(doublePtr8);
-  if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_0072057c) {
-    *(int32_t *)(globalData_00bcade8 + 4) = globalData_0072057c;
+  if (*(int32_t *)(g_d3_d_texture_states + 4) != g_poly_list_stage_state) {
+    *(int32_t *)(g_d3_d_texture_states + 4) = g_poly_list_stage_state;
     stackDoublePtr_f8 = (double *)0x0;
     stackDoublePtr_fc = (double *)0x49ab3e;
-    (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_0072057c * 4))();
+    (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_poly_list_stage_state * 4))();
   }
-  if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_007205a4) {
-    *(int32_t *)(globalData_00bcad7c + 4) = globalData_007205a4;
+  if (*(int32_t *)(g_d3_d_blend_states + 4) != g_poly_list_nothing_b) {
+    *(int32_t *)(g_d3_d_blend_states + 4) = g_poly_list_nothing_b;
     stackDoublePtr_f8 = (double *)0x0;
     stackDoublePtr_fc = (double *)0x49ab65;
-    (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_007205a4 * 4))();
+    (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_poly_list_nothing_b * 4))();
   }
-  if (*(int32_t *)(globalData_00bcadac + 4) != globalData_007205a8) {
-    *(int32_t *)(globalData_00bcadac + 4) = globalData_007205a8;
+  if (*(int32_t *)(g_d3_d_render_states + 4) != g_poly_list_light_state) {
+    *(int32_t *)(g_d3_d_render_states + 4) = g_poly_list_light_state;
     stackDoublePtr_f8 = (double *)0x0;
     stackDoublePtr_fc = (double *)0x49ab8c;
-    (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_007205a8 * 4))();
+    (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_poly_list_light_state * 4))();
   }
   ptrVal5 = *(int32_t **)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x6c));
   doublePtr10 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x20));
@@ -138,16 +138,16 @@ void PolyList_Draw(void ** msg)
   Fog_SetRange((const Vec3d *)(uintptr_t)((const Vec3d *)0), (float)((float)0));
   stackDoublePtr_f8 = (double *)0x0;
   stackDoublePtr_fc = (double *)0x89;
-  piStack_100 = globalData_005ca114;
+  piStack_100 = g_d3_d_device;
   stackFloatPtr_104 = (float *)0x49ac56;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
-  stackFloat_b0 = globalData_00bcabec *
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
+  stackFloat_b0 = g_world_scale *
               (float)((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x20)) - (long double)_globalData_00bcab08);
   stackFloatPtr_104 = &stackFloat_b0;
   stackFloat_ac = (float)((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x28)) - (long double)_globalData_00bcab10) *
-              globalData_00bcabec;
+              g_world_scale;
   stackFloat_a8 = (float)(((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x30)) - (long double)_globalData_00bcab18) *
-                     (long double)globalData_00bcabec);
+                     (long double)g_world_scale);
   floatPtr11 = (float *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x70));
   floatPtr15 = afStack_a4;
   for (nearClipMethod = 10; nearClipMethod != 0; nearClipMethod = nearClipMethod + -1) {
@@ -155,78 +155,78 @@ void PolyList_Draw(void ** msg)
     floatPtr11 = floatPtr11 + 1;
     floatPtr15 = floatPtr15 + 1;
   }
-  afStack_a4[0] = afStack_a4[0] * globalData_00bcabec;
-  afStack_a4[1] = afStack_a4[1] * globalData_00bcabec;
-  afStack_a4[2] = afStack_a4[2] * globalData_00bcabec;
+  afStack_a4[0] = afStack_a4[0] * g_world_scale;
+  afStack_a4[1] = afStack_a4[1] * g_world_scale;
+  afStack_a4[2] = afStack_a4[2] * g_world_scale;
   stackUint_10c = ((uint64_t)(((uint64_t)(afStack_a4) << 32) | ((uint64_t)(stackBytes_4c) & 0xFFFFFFFFULL)));
-  afStack_a4[3] = afStack_a4[3] * globalData_00bcabec;
-  stackFloat_94 = stackFloat_94 * globalData_00bcabec;
-  stackFloat_90 = stackFloat_90 * globalData_00bcabec;
-  stackFloat_8c = stackFloat_8c * globalData_00bcabec;
-  stackFloat_88 = stackFloat_88 * globalData_00bcabec;
-  stackFloat_84 = stackFloat_84 * globalData_00bcabec;
+  afStack_a4[3] = afStack_a4[3] * g_world_scale;
+  stackFloat_94 = stackFloat_94 * g_world_scale;
+  stackFloat_90 = stackFloat_90 * g_world_scale;
+  stackFloat_8c = stackFloat_8c * g_world_scale;
+  stackFloat_88 = stackFloat_88 * g_world_scale;
+  stackFloat_84 = stackFloat_84 * g_world_scale;
   stackFloat_110 = 6.76617e-39;
   Direct3D_MakeMatrix((D3DMATRIX *)(uintptr_t)((D3DMATRIX *)0), (const float *)(uintptr_t)((const float *)0), (const float *)(uintptr_t)((const float *)0));
   stackFloatPtr_104 = (float *)stackBytes_4c;
-  stackUint_10c = ((uint64_t)(((uint64_t)(1) << 32) | ((uint64_t)(globalData_005ca114) & 0xFFFFFFFFULL)));
+  stackUint_10c = ((uint64_t)(((uint64_t)(1) << 32) | ((uint64_t)(g_d3_d_device) & 0xFFFFFFFFULL)));
   stackFloat_110 = 6.766203e-39;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x2c))();
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x2c))();
   if ((*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0xa0)) & 8) == 0) {
     if ((*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0xa0)) & 0x10) != 0) {
       stackFloat_110 = 1.4013e-45;
       stackFloat_114 = 3.78351e-44;
-      piStack_118 = globalData_005ca114;
+      piStack_118 = g_d3_d_device;
       stackFloat_11c = 6.766314e-39;
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
       stackFloat_11c = 1.4013e-45;
       stackFloat_120 = 2.66247e-44;
-      piStack_124 = globalData_005ca114;
+      piStack_124 = g_d3_d_device;
       stackInt_128 = 0x49adca;
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
       stackInt_128 = 4;
       piStack_12c = (int32_t *)0x14;
-      piStack_130 = globalData_005ca114;
+      piStack_130 = g_d3_d_device;
       stackUintPtr_134 = (uint8_t *)0x49add9;
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
       goto label_0049ae03;
     }
     stackFloat_110 = 1.4013e-45;
     stackFloat_114 = 3.78351e-44;
-    piStack_118 = globalData_005ca114;
+    piStack_118 = g_d3_d_device;
     stackFloat_11c = 6.766373e-39;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
     stackFloat_11c = 7.00649e-45;
     stackFloat_120 = 2.66247e-44;
-    piStack_124 = globalData_005ca114;
+    piStack_124 = g_d3_d_device;
     stackInt_128 = 0x49adf4;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
     stackInt_128 = 6;
-    nearClipMethod = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114));
+    nearClipMethod = (*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device));
   }
   else {
     stackFloat_110 = 1.4013e-45;
     stackFloat_114 = 3.78351e-44;
-    piStack_118 = globalData_005ca114;
+    piStack_118 = g_d3_d_device;
     stackFloat_11c = 6.766238e-39;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
     stackFloat_11c = 2.8026e-45;
     stackFloat_120 = 2.66247e-44;
-    piStack_124 = globalData_005ca114;
+    piStack_124 = g_d3_d_device;
     stackInt_128 = 0x49ad94;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
     stackInt_128 = 2;
-    nearClipMethod = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114));
+    nearClipMethod = (*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device));
   }
   piStack_12c = (int32_t *)0x14;
   stackUintPtr_134 = (uint8_t *)0x49ae03;
-  piStack_130 = globalData_005ca114;
+  piStack_130 = g_d3_d_device;
   (**(CodePointer **)(nearClipMethod + 0x50))();
 label_0049ae03:
   stackUintPtr_134 = &globalData_00720570;
   stackInt_80 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x94)) + 1 + globalData_00bcab04;
   stackFloatPtr_138 = (float *)0x49ae24;
   Random_Init((Random *)(uintptr_t)((Random *)0));
-  stackFloat_ac = globalData_00bcadc0 * 1.01;
+  stackFloat_ac = g_near_plane * 1.01;
   stackFloatPtr_138 = (float *)0x49ae43;
   nearClipMethod = TransContext_GetNearClipMethod();
   stackFloatPtr_138 = &stackFloat_ac;
@@ -236,18 +236,18 @@ label_0049ae03:
   stackUintPtr_134 = (uint8_t *)0x0;
   if (globalData_00bcad84 < globalData_00bcad88 + 0xc0) {
     stackUint_13c = 0x2020;
-    piStack_140 = globalData_00bcad80;
+    piStack_140 = g_vb_lit;
     piStack_144 = (int32_t *)0x49aeb8;
-    intValue4 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0xc))();
+    intValue4 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0xc))();
     stackInt_128 = 0;
     globalData_00bcad88 = 0xc0;
     nearClipMethod = globalData_00bcad88;
   }
   else {
     stackUint_13c = 0x1020;
-    piStack_140 = globalData_00bcad80;
+    piStack_140 = g_vb_lit;
     piStack_144 = (int32_t *)0x49ae81;
-    intValue4 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0xc))();
+    intValue4 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0xc))();
     piStack_130 = piStack_130 + globalData_00bcad88 * 6;
     nearClipMethod = globalData_00bcad88 + 0xc0;
     stackInt_128 = globalData_00bcad88;
@@ -295,35 +295,35 @@ label_0049ae03:
               (*(int32_t *)(intValue6 + 0x98 + intValue4) != 0)) || (0x3e < nearClipMethod)) {
             piStack_144 = (int32_t *)0x0;
             stackFloatPtr_148 = (float *)0x0;
-            piStack_14c = globalData_005ca114;
+            piStack_14c = g_d3_d_device;
             stackUint_150 = 0x49b138;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))();
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))();
             stackUint_150 = 3;
             stackUint_154 = 4;
             stackUint_158 = 0;
-            piStack_15c = globalData_005ca114;
+            piStack_15c = g_d3_d_device;
             stackUint_160 = 0x49b14c;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
             stackUint_160 = 3;
             stackUint_164 = 1;
             stackUint_168 = 0;
-            piStack_16c = globalData_005ca114;
+            piStack_16c = g_d3_d_device;
             piStack_170 = (int32_t *)0x49b160;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
-            piStack_170 = globalData_00bcad80;
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
+            piStack_170 = g_vb_lit;
             stackUint_174 = 0x49b16b;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0x10))();
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0x10))();
             stackInt_178 = nearClipMethod * 3;
             stackUint_174 = 0;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x7c))(globalData_005ca114,4,globalData_00bcad80,stackUint_158);
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x7c))(g_d3_d_device,4,g_vb_lit,stackUint_158);
             if (globalData_00bcad84 < globalData_00bcad88 + 0xc0) {
-              intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0xc))(globalData_00bcad80,0x2020,&stackInt_178,0);
+              intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0xc))(g_vb_lit,0x2020,&stackInt_178,0);
               stackInt_128 = 0;
               globalData_00bcad88 = 0xc0;
               nearClipMethod = globalData_00bcad88;
             }
             else {
-              intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0xc))(globalData_00bcad80,0x1020);
+              intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0xc))(g_vb_lit,0x1020);
               piStack_130 = piStack_130 + globalData_00bcad88 * 6;
               nearClipMethod = globalData_00bcad88 + 0xc0;
               stackInt_128 = globalData_00bcad88;
@@ -346,35 +346,35 @@ label_0049ae03:
         else {
           piStack_144 = *(int32_t **)(intValue2 + 0x20);
           stackFloatPtr_148 = (float *)0x0;
-          piStack_14c = globalData_005ca114;
+          piStack_14c = g_d3_d_device;
           stackUint_150 = 0x49b01e;
-          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))();
+          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))();
           stackUint_150 = 2;
           stackUint_154 = 4;
           stackUint_158 = 0;
-          piStack_15c = globalData_005ca114;
+          piStack_15c = g_d3_d_device;
           stackUint_160 = 0x49b032;
-          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
           stackUint_160 = 4;
           stackUint_164 = 1;
           stackUint_168 = 0;
-          piStack_16c = globalData_005ca114;
+          piStack_16c = g_d3_d_device;
           piStack_170 = (int32_t *)0x49b046;
-          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
-          piStack_170 = globalData_00bcad80;
+          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
+          piStack_170 = g_vb_lit;
           stackUint_174 = 0x49b051;
-          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0x10))();
+          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0x10))();
           stackInt_178 = nearClipMethod * 3;
           stackUint_174 = 0;
-          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x7c))(globalData_005ca114,4,globalData_00bcad80,stackUint_158);
+          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x7c))(g_d3_d_device,4,g_vb_lit,stackUint_158);
           if (globalData_00bcad84 < globalData_00bcad88 + 0xc0) {
-            intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0xc))(globalData_00bcad80,0x2020,&stackInt_178,0);
+            intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0xc))(g_vb_lit,0x2020,&stackInt_178,0);
             stackInt_128 = 0;
             globalData_00bcad88 = 0xc0;
             nearClipMethod = globalData_00bcad88;
           }
           else {
-            intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0xc))(globalData_00bcad80,0x1020);
+            intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0xc))(g_vb_lit,0x1020);
             piStack_130 = piStack_130 + globalData_00bcad88 * 6;
             nearClipMethod = globalData_00bcad88 + 0xc0;
             stackInt_128 = globalData_00bcad88;
@@ -395,9 +395,9 @@ label_0049b207:
         doublePtr8 = doublePtr10;
       } while ((int32_t)stackFloatPtr_104 < *(int32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr10 + 0x9c)));
     }
-    piStack_144 = globalData_00bcad80;
+    piStack_144 = g_vb_lit;
     stackFloatPtr_148 = (float *)0x49b232;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad80)) + 0x10))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_lit)) + 0x10))();
     stackFloat_110 = igi_pointer_float(stackFloatPtr_104);
     stackFloatPtr_148 = (float *)0x49b23f;
     nearClipMethod = TransContext_GetNearClipMethod();

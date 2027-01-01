@@ -26,16 +26,16 @@ ScriptValue * AIFunction_AddAnimationEntry(ScriptValue * scriptValue, void * dat
   long double argReal;
   uint8_t * stackPtrArray_18 [6];
 
-  if (*(int32_t *)(globalData_005bda58 + 0x3b64) < 5) {
+  if (*(int32_t *)(g_ai_current + 0x3b64) < 5) {
     argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-    *(uint32_t *)(*(int32_t *)(globalData_005bda58 + 0x3b64) * 0x10 + 0x3b08 + globalData_005bda58) = argInt;
+    *(uint32_t *)(*(int32_t *)(g_ai_current + 0x3b64) * 0x10 + 0x3b08 + g_ai_current) = argInt;
     argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(1));
     stackPtrArray_18[0] = (uint8_t *)0x2;
     stackPtrArray_18[2] = (uint8_t *)0x0;
     stackPtrArray_18[3] = (uint8_t *)0x40000000;
     stackPtrArray_18[4] = &globalData_00567c74;
-    *(double *)((*(int32_t *)(globalData_005bda58 + 0x3b64) + 0x3b1) * 0x10 + globalData_005bda58) = (double)argReal;
-    *(int32_t *)(globalData_005bda58 + 0x3b64) = *(int32_t *)(globalData_005bda58 + 0x3b64) + 1;
+    *(double *)((*(int32_t *)(g_ai_current + 0x3b64) + 0x3b1) * 0x10 + g_ai_current) = (double)argReal;
+    *(int32_t *)(g_ai_current + 0x3b64) = *(int32_t *)(g_ai_current + 0x3b64) + 1;
     uintPtrPtr3 = stackPtrArray_18;
     for (intValue2 = 6; intValue2 != 0; intValue2 = intValue2 + -1) {
       *out = *uintPtrPtr3;

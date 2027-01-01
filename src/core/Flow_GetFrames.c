@@ -17,6 +17,6 @@
 
 int Flow_GetFrames(void)
 {
-  return (int)(*(uint32_t *)(globalData_00567c8c + 0x34));
+  return (int)(*(uint32_t *)(g_flow + 0x34));
 
 }

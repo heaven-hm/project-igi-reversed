@@ -18,5 +18,5 @@
 uint8_t Graph_GetNodeAddEvent(void)
 {
   rt_native_method_enter(0x004F9260u, "Graph_GetNodeAddEvent", 0u);
-  return globalData_0054e36f;
+  return g_graph_node_add_event;
 }

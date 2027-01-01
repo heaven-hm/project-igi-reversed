@@ -18,6 +18,6 @@
 void * AnimTask_GetList(void)
 {
   rt_native_method_enter(0x004F4150u, "AnimTask_GetList", 0u);
-  return ((void *)igi_ptr((uintptr_t)((&globalData_00a76c28))));
+  return ((void *)igi_ptr((uintptr_t)((&g_anim_tasks))));
 
 }

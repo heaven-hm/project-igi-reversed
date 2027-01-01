@@ -19,9 +19,9 @@ void ComputerStartup_Close(void)
 {
   rt_native_method_enter(0x00466E10u, "ComputerStartup_Close", 0u);
 
-  Primitive_Unregister((int)(globalData_005bdc50));
-  RenderMode_DeleteMethod((int)(globalData_005bdc54));
-  TaskType_Free(globalData_0053f520);
+  Primitive_Unregister((int)(g_startup_draw));
+  RenderMode_DeleteMethod((int)(g_startup_method));
+  TaskType_Free(g_startup_type);
   return;
 
 }

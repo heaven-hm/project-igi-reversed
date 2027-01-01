@@ -43,7 +43,7 @@ void HumanPlayer_WeaponReloadRun(HumanPlayerSM * humanPlayerStateMachine, HumanP
     uintPtr7 = uintPtr7 + 1;
     uintPtr8 = uintPtr8 + 1;
   }
-  stackUint_3 = globalData_0056e214;
+  stackUint_3 = g_unlimited_ammo;
   event1 = Human_GetEvent1();
   (*(CodePointer *)(&globalData_00a96ae0)[(event1 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])
             (get,&stackInt_24);

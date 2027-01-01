@@ -22,7 +22,7 @@ void SortRender_Shutdown(void)
    * created through the game's delete natives, before the shutdown path reaches
    * Mem_Shutdown and reports every block still allocated. */
   igi_toolkit_shutdown();
-  Primitive_Unregister((int)(globalData_00943e48));
+  Primitive_Unregister((int)(g_sort_task));
   return;
 
 }

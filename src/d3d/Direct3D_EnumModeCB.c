@@ -27,7 +27,7 @@ uint32_t Direct3D_EnumModeCB(int32_t sound, char * drv)
   uint32_t * uintPtr8;
   char * charPtr9;
 
-  if (999 < globalData_00c10384) {
+  if (999 < g_display_mode_count) {
     return 0;
   }
   if (((*(uint8_t *)(sound + 0x4c) & 0x40) != 0) &&
@@ -36,18 +36,18 @@ uint32_t Direct3D_EnumModeCB(int32_t sound, char * drv)
         ((intValue4 == 0x10 && ((*(uint32_t *)(drv + 0x480) & 0x400) != 0)))) ||
        ((intValue4 == 0x18 && ((*(uint32_t *)(drv + 0x480) & 0x200) != 0)))) ||
       ((intValue4 == 0x20 && ((*(uint32_t *)(drv + 0x480) & 0x100) != 0)))))) {
-    entryOffset = globalData_00c10384 * 0x11c;
+    entryOffset = g_display_mode_count * 0x11c;
     uintPtr8 = (uint32_t *)(&globalData_00bcae20 + entryOffset);
     for (intValue4 = 0x47; intValue4 != 0; intValue4 = intValue4 + -1) {
       *uintPtr8 = 0;
       uintPtr8 = uintPtr8 + 1;
     }
-    (&globalData_00bcae24)[globalData_00c10384 * 0x47] = *(uint32_t *)(sound + 0xc);
-    (&globalData_00bcae28)[globalData_00c10384 * 0x47] = *(uint32_t *)(sound + 8);
-    uintValue2 = globalData_005ca048;
-    (&globalData_00bcae30)[globalData_00c10384 * 0x47] = *(uint32_t *)(sound + 0x54);
+    (&globalData_00bcae24)[g_display_mode_count * 0x47] = *(uint32_t *)(sound + 0xc);
+    (&globalData_00bcae28)[g_display_mode_count * 0x47] = *(uint32_t *)(sound + 8);
+    uintValue2 = g_display_enum_mode;
+    (&globalData_00bcae30)[g_display_mode_count * 0x47] = *(uint32_t *)(sound + 0x54);
     charPtr3 = drv + 0x80;
-    (&globalData_00bcae38)[globalData_00c10384 * 0x47] = uintValue2;
+    (&globalData_00bcae38)[g_display_mode_count * 0x47] = uintValue2;
     *(uint32_t *)(&globalData_00bcae2c + entryOffset) = 2;
     if (charPtr3 == (char *)0x0) {
       charPtr3 = &globalData_00567c74;
@@ -94,7 +94,7 @@ uint32_t Direct3D_EnumModeCB(int32_t sound, char * drv)
       charPtr3 = charPtr3 + 4;
       charPtr9 = charPtr9 + 4;
     }
-    globalData_00c10384 = globalData_00c10384 + 1;
+    g_display_mode_count = g_display_mode_count + 1;
     for (uintValue5 = uintValue5 & 3; uintValue5 != 0; uintValue5 = uintValue5 - 1) {
       *charPtr9 = *charPtr3;
       charPtr3 = charPtr3 + 1;

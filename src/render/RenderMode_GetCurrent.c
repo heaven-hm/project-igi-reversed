@@ -18,6 +18,6 @@
 int RenderMode_GetCurrent(void)
 {
   rt_native_method_enter(0x004B0F80u, "RenderMode_GetCurrent", 0u);
-  return (int)(globalData_00a94a64);
+  return (int)(g_render_mode_index);
 
 }

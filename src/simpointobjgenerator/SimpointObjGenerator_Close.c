@@ -19,8 +19,8 @@ void SimpointObjGenerator_Close(void)
 {
   rt_native_method_enter(0x0043BE60u, "SimpointObjGenerator_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bf60)))));
-  TaskType_Free(globalData_0053c31c);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_simpoint_obj_generator_params)))));
+  TaskType_Free(g_simpoint_obj_generator_type);
   return;
 
 }

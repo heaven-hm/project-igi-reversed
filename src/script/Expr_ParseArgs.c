@@ -30,7 +30,7 @@ ScriptArgs * Expr_ParseArgs(ScriptLexer * scriptLexer, ScriptSymbol * scriptSymb
   uint32_t * uintPtr9;
   char * charPtr10;
 
-  alloc = (uint32_t *)Mem_Alloc(globalData_00a969c0 * 4,4);
+  alloc = (uint32_t *)Mem_Alloc(g_script_max_args * 4,4);
   if ((sym != 0) && (*(int32_t *)(sym + 0xc) != -1)) {
     innerIndex = 0;
     uintPtr8 = alloc;
@@ -132,7 +132,7 @@ label_004ba5c2:
     return (ScriptArgs *)((int32_t *)0x0);
   }
   innerIndex = 0;
-  if (0 < globalData_00a969c0) {
+  if (0 < g_script_max_args) {
     uintPtr8 = alloc;
     do {
       *uintPtr8 = 0;
@@ -153,7 +153,7 @@ label_004ba5c2:
       }
       if (*(int32_t *)(lex + 0x18) == 0x16) {
 label_004ba553:
-        if (innerIndex < globalData_00a969c0) {
+        if (innerIndex < g_script_max_args) {
           if (*(int32_t *)(lex + 0x18) != 0x16) {
             uintValue3 = Lexer_LineText((Lexer *)(uintptr_t)(lex));
             uintValue3 = Lexer_TextLine((Lexer *)(uintptr_t)((Lexer *)(lex)));
@@ -197,7 +197,7 @@ label_004ba553:
       }
       innerIndex = innerIndex + 1;
       uintPtr8 = uintPtr8 + 1;
-    } while (innerIndex < globalData_00a969c0);
+    } while (innerIndex < g_script_max_args);
   }
   uintValue3 = Lexer_LineText((Lexer *)(uintptr_t)(lex));
   uintValue3 = Lexer_TextLine((Lexer *)(uintptr_t)((Lexer *)(lex)));

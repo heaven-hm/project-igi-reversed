@@ -18,6 +18,6 @@
 int ViewSlot_GetCurrent(void)
 {
   rt_native_method_enter(0x00518240u, "ViewSlot_GetCurrent", 0u);
-  return (int)(globalData_00a800bc);
+  return (int)(g_view_slot_current);
 
 }

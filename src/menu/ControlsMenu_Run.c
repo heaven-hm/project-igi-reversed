@@ -80,7 +80,7 @@ label_004235be:
     if (!byteValue1) goto label_00423743;
 label_004235ee:
     keyCount = Config_GetActionCount();
-    type = Random_Next((Random *)(uintptr_t)(&globalData_0057bc48));
+    type = Random_Next((Random *)(uintptr_t)(&g_controls_random));
     Game_DataSymbolLoad(stackBytes_14,string_menu_k0_1d_0053b65c,
                         (int32_t)((type ^ (int32_t)type >> 0x1f) - ((int32_t)type >> 0x1f)) % 7 + 1);
     Sound_PlayName(stackBytes_14,0,0);

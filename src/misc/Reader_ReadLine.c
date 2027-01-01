@@ -31,7 +31,7 @@ int Reader_ReadLine(Reader * reader)
     return (int)(0);
   }
   intValue4 = 0;
-  if (0 < globalData_00a969c4 + -2) {
+  if (0 < g_script_line_size + -2) {
     do {
       if ((int32_t)result[4] <= result[5] + intValue4) break;
       charValue2 = *((char *)igi_ptr((uintptr_t)((result[7] + result[5] + intValue4))));
@@ -42,9 +42,9 @@ int Reader_ReadLine(Reader * reader)
         goto label_004bf093;
       }
       intValue4 = intValue4 + 1;
-    } while (intValue4 < globalData_00a969c4 + -2);
+    } while (intValue4 < g_script_line_size + -2);
   }
-  if (globalData_00a969c4 + -2 <= intValue4) {
+  if (g_script_line_size + -2 <= intValue4) {
     if (intValue4 != 0) {
       do {
         charValue2 = *((char *)igi_ptr((uintptr_t)((result[1] + -1 + intValue4))));

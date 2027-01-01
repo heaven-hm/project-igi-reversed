@@ -24,13 +24,13 @@ ScriptValue * Config_FillRenderDeviceListBox(ScriptValue * scriptValue)
   uint8_t * stackPtrArray_18 [6];
 
   intValue1 = 0;
-  if (0 < globalData_00567c90) {
+  if (0 < g_driver_count) {
     uintPtr3 = &globalData_00567d18;
     do {
       ListBox_AddItem((const char *)(uintptr_t)(uintPtr3), (int)(intValue1));
       intValue1 = intValue1 + 1;
       uintPtr3 = uintPtr3 + 0x404;
-    } while (intValue1 < globalData_00567c90);
+    } while (intValue1 < g_driver_count);
   }
   stackPtrArray_18[0] = (uint8_t *)0x0;
   stackPtrArray_18[2] = (uint8_t *)0x0;

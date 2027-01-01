@@ -22,7 +22,7 @@ uint32_t Anim_PlayOriented(uint32_t * object, int32_t track, uint32_t mode, uint
   uint32_t uintValue3;
   uint32_t uintValue4;
 
-  floatValue2 = (blend * 4800.0) / globalData_00a54658;
+  floatValue2 = (blend * 4800.0) / g_ticks_per_frame;
   entryOffset = object[2] + track * 0x84;
   if (itemId < 0) {
     uintValue3 = BoneObj_NewParentSource((Bone *)(uintptr_t)(entryOffset));

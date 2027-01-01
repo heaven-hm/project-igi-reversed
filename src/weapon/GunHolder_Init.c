@@ -19,7 +19,7 @@ void GunHolder_Init(void)
 {
   Unresolved_004A54A0();
   RigidDynCubeObj_GetType();
-  globalData_005be318 = TaskType_New();
+  g_gun_holder_type = TaskType_New();
   TaskType_SetHandler();
   TaskType_SetHandler2();
   TaskType_SetHandler2();
@@ -35,7 +35,7 @@ void GunHolder_Init(void)
   TaskType_SetHandler();
   _globalData_005be320 = 0;
   _globalData_005be324 = 0x42c80000;
-  globalData_005be328 = ParamTable_New((int)((int)0));
+  g_gun_holder_params = ParamTable_New((int)((int)0));
   Param_ObjectPos();
   ParamTable_Add();
   Param_Real32x9();
@@ -52,7 +52,7 @@ void GunHolder_Init(void)
   ParamTable_Add();
   Param_VarString();
   ParamTable_Add();
-  globalData_005be330 = QTaskList_New((int)((int)0));
+  g_gun_holder_list = QTaskList_New((int)((int)0));
   return;
 
 }

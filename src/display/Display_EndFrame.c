@@ -19,7 +19,7 @@ void Display_EndFrame(void)
 {
   rt_native_method_enter(0x00491D20u, "Display_EndFrame", 0u);
   Scene_DrawAll();
-  Display_RunCallbacks(((DisplayCallback *)igi_ptr((uintptr_t)((globalData_00bcadfc)))));
+  Display_RunCallbacks(((DisplayCallback *)igi_ptr((uintptr_t)((g_display_end_frame_callbacks)))));
   return;
 
 }

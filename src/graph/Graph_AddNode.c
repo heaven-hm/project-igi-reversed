@@ -85,9 +85,9 @@ int32_t * Graph_AddNode(int32_t group, int32_t itemId, int32_t * position, int32
     *ptrVal7 = 0;
     ptrVal7 = ptrVal7 + 1;
   }
-  if ((CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)globalData_0054e36f * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)]) !=
+  if ((CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)g_graph_node_add_event * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)]) !=
       (CodePointer *)0x0) {
-    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)globalData_0054e36f * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)]))
+    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)g_graph_node_add_event * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)]))
               (group,ptrVal6);
   }
   *(int32_t *)(group + 0x5c) = *(int32_t *)(group + 0x5c) + 1;

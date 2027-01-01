@@ -49,8 +49,8 @@ uint32_t AICombat_FindCover(void)
     return 0;
   }
   HumanAI_GetTargetPos((Vec3d *)(uintptr_t)((Vec3d *)0), (HumanAI *)(uintptr_t)((HumanAI *)0));
-  globalData_005c8bb4 = *ptrVal2;
-  globalData_005c8bac = *(uint32_t *)(uintptr_t)(int64_t)((inStack00001434 + 0x3e2c));
+  g_cover_target_node = *ptrVal2;
+  g_cover_from_node = *(uint32_t *)(uintptr_t)(int64_t)((inStack00001434 + 0x3e2c));
   charValue1 = AICombat_TryNode((HumanAI *)(uintptr_t)((HumanAI *)0), (GraphNode *)(uintptr_t)((GraphNode *)0), (char)((char)0), (char)((char)0));
   if (charValue1 != '\0') {
     *inStack00001430 = ptrVal2;

@@ -18,9 +18,9 @@
 uint8_t Human_GetEvent0(void)
 {
   rt_native_method_enter(0x00460BF0u, "Human_GetEvent0", 0u);
-  if (globalData_0053f314 == 0xFF) {
-    globalData_0053f314 = TaskEvent_Alloc(0);
+  if (g_human_event0 == 0xFF) {
+    g_human_event0 = TaskEvent_Alloc(0);
   }
-  return (uint8_t)(globalData_0053f314);
+  return (uint8_t)(g_human_event0);
 
 }

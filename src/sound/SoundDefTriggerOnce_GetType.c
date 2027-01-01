@@ -18,5 +18,5 @@
 uint16_t SoundDefTriggerOnce_GetType(void)
 {
   rt_native_method_enter(0x004E9EB0u, "SoundDefTriggerOnce_GetType", 0u);
-  return globalData_0054da62;
+  return g_sound_def_trigger_once_type2;
 }

@@ -32,11 +32,11 @@ void Sector_Render(Sector * sector)
   uint32_t stackBytes_40 [6];
   uint32_t stackBytes_28 [10];
 
-  stackUint_50 = globalData_00a5e35c;
+  stackUint_50 = g_sector_lights;
   stackInt_54 = text;
-  stackUint_4c = globalData_00a5e334;
-  stackUint_48 = globalData_00a5e330;
-  stackUint_44 = globalData_00a5e310;
+  stackUint_4c = g_sector_light_count;
+  stackUint_48 = g_sector_fog;
+  stackUint_44 = g_sector_fog_count;
   drawRigidMethod = Mesh3D_GetDrawRigidMethod();
   (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[drawRigidMethod]))(&stackInt_54);
   drawRigidMethod = *(int32_t *)(text + 0xe8);

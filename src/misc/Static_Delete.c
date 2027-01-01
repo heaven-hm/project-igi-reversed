@@ -18,8 +18,8 @@
 void Static_Delete(void)
 {
   rt_native_method_enter(0x004F0640u, "Static_Delete", 0u);
-  if (globalData_00a758b0 != 0) {
-    globalData_00a758b0 = 0;
+  if (g_level_static != 0) {
+    g_level_static = 0;
   }
   return;
 

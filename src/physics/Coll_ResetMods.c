@@ -18,11 +18,11 @@
 void Coll_ResetMods(void)
 {
   rt_native_method_enter(0x004C5810u, "Coll_ResetMods", 0u);
-  globalData_00b97df4 = 0;
-  globalData_00b97d24 = 0;
-  globalData_00b97df8 = 0;
-  globalData_00ba2058 = 0;
-  globalData_00ba5060 = 0;
+  g_coll_bump_depth = 0;
+  g_visible_light_map_count = 0;
+  g_coll_hole_count = 0;
+  g_coll_bump_top = 0;
+  g_coll_hole_bits = 0;
   return;
 
 }

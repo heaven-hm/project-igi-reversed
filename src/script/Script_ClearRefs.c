@@ -23,8 +23,8 @@ void Script_ClearRefs(ScriptSymbol * scriptSymbol)
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
 
-  uintPtr3 = ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_00a43e90))));
-  uintPtr2 = (uint32_t *)igi_ptr((uintptr_t)(globalData_00a43e90));
+  uintPtr3 = ((uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)igi_ptr((uintptr_t)g_script_refs))));
+  uintPtr2 = (uint32_t *)igi_ptr((uintptr_t)(g_script_refs));
   while (uintPtr1 = uintPtr3, uintPtr1 != (uint32_t *)0x0) {
     if (uintPtr2[2] == sym) {
       uintPtr2[2] = 0;

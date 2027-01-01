@@ -27,9 +27,9 @@ void SplineObj_GetWaypointPos(Vec3d * vec3D, int intValue, int intValue2)
   uint32_t * uintPtr4;
 
   byId = Task_FindById((int)(itemId));
-  child = Task_FindChild((Task *)(uintptr_t)(byId), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+  child = Task_FindChild((Task *)(uintptr_t)(byId), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
   for (; index != 0; index = index + -1) {
-    child = Task_FindNext((Task *)(uintptr_t)(child), (uint16_t)(globalData_00a7a620));
+    child = Task_FindNext((Task *)(uintptr_t)(child), (uint16_t)(g_spline_obj_waypoint_type));
   }
   uintPtr4 = (uint32_t *)(child + 0xf8);
   for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {

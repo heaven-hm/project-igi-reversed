@@ -39,7 +39,7 @@ int Mesh3D_ExcludeSpline(SplineMeshObj * splineMeshObj, void * dataPtr)
     floatValue6 = (long double)*(double *)(uintptr_t)(int64_t)(((int32_t)object + 0x28)) - (long double)_globalData_00bcab10;
     floatValue7 = (long double)*(double *)(uintptr_t)(int64_t)(((int32_t)object + 0x30)) - (long double)_globalData_00bcab18;
     object = *(float *)(uintptr_t)(int64_t)(((int32_t)object + 0x44));
-    localVar_c = (float)((long double)globalData_00bcaae0 * floatValue5 +
+    localVar_c = (float)((long double)g_trans_context * floatValue5 +
                      (long double)globalData_00bcaae4 * floatValue6 + (long double)_globalData_00bcaae8 * floatValue7);
     localVar_8 = (float)((long double)_globalData_00bcaaec * floatValue5 +
                      (long double)_globalData_00bcaaf0 * floatValue6 + (long double)_globalData_00bcaaf4 * floatValue7);
@@ -50,7 +50,7 @@ int Mesh3D_ExcludeSpline(SplineMeshObj * splineMeshObj, void * dataPtr)
     floatValue2 = (float)floatValue5 + *floatPtr1;
     floatValue3 = (float)((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)object + 0x28)) - (long double)_globalData_00bcab10) + floatPtr1[1];
     floatValue4 = (float)((long double)*(double *)(uintptr_t)(int64_t)(((int32_t)object + 0x30)) - (long double)_globalData_00bcab18) + floatPtr1[2];
-    localVar_c = globalData_00bcaae0 * floatValue2 + globalData_00bcaae4 * floatValue3 + _globalData_00bcaae8 * floatValue4;
+    localVar_c = g_trans_context * floatValue2 + globalData_00bcaae4 * floatValue3 + _globalData_00bcaae8 * floatValue4;
     localVar_8 = _globalData_00bcaaec * floatValue2 + _globalData_00bcaaf0 * floatValue3 + _globalData_00bcaaf4 * floatValue4;
     localVar_4 = globalData_00bcaaf8 * floatValue2 + globalData_00bcaafc * floatValue3 + globalData_00bcab00 * floatValue4;
     object = floatPtr1[3];

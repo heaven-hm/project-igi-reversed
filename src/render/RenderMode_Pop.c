@@ -19,12 +19,12 @@ int32_t RenderMode_Pop(void)
 {
   rt_native_method_enter(0x004B0F90u, "RenderMode_Pop", 0u);
   int32_t *stack = (int32_t *)igi_ptr((uintptr_t)(0x00942308u));
-  int32_t mode = stack[globalData_00942304];
+  int32_t mode = stack[g_render_mode_stack_top];
   if (mode == -1) {
-    globalData_00a94a64 = -1;
+    g_render_mode_index = -1;
     return -1;
   }
-  globalData_00942304 = globalData_00942304 + 1;
+  g_render_mode_stack_top = g_render_mode_stack_top + 1;
   RenderMode_Select(mode);
   return mode;
 }

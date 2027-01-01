@@ -30,7 +30,7 @@ LoadedFile * File_FindLoaded(void * dataPtr)
   uint32_t node;
   uint32_t next;
 
-  node = globalData_00943970;
+  node = g_loaded_files;
   next = *(uint32_t *)igi_ptr((uintptr_t)node);
   while( true ) {
     if (next == 0u) {

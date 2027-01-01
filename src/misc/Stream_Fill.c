@@ -35,17 +35,17 @@ int Stream_Fill(IDirectSoundBuffer * buf, DWORD dwordValue, DWORD dwordValue2)
   if (intValue3 != 0) {
     return (int)(false);
   }
-  byteValue4 = (uint32_t)(globalData_005ca1a0 + intValue2) <= globalData_005ca19c;
+  byteValue4 = (uint32_t)(g_stream_pos + intValue2) <= g_stream_end;
   if (byteValue4) {
-    File_Read((File *)(uintptr_t)(globalData_005ca194), (void *)(uintptr_t)(uintPtr5), (int)(intValue2));
-    globalData_005ca1a0 = globalData_005ca1a0 + intValue2;
+    File_Read((File *)(uintptr_t)(g_stream_file), (void *)(uintptr_t)(uintPtr5), (int)(intValue2));
+    g_stream_pos = g_stream_pos + intValue2;
   }
   else {
-    intValue3 = globalData_005ca19c - globalData_005ca1a0;
-    File_Read((File *)(uintptr_t)(globalData_005ca194), (void *)(uintptr_t)(uintPtr5), (int)(intValue3));
-    File_Seek((File *)(uintptr_t)(globalData_005ca194), (int)(0x2c), (int)(0));
-    File_Read((File *)(uintptr_t)(globalData_005ca194), (void *)(uintptr_t)(intValue3 + (int32_t)uintPtr5), (int)(intValue2 - intValue3));
-    globalData_005ca1a0 = intValue2 - intValue3;
+    intValue3 = g_stream_end - g_stream_pos;
+    File_Read((File *)(uintptr_t)(g_stream_file), (void *)(uintptr_t)(uintPtr5), (int)(intValue3));
+    File_Seek((File *)(uintptr_t)(g_stream_file), (int)(0x2c), (int)(0));
+    File_Read((File *)(uintptr_t)(g_stream_file), (void *)(uintptr_t)(intValue3 + (int32_t)uintPtr5), (int)(intValue2 - intValue3));
+    g_stream_pos = intValue2 - intValue3;
   }
   (**(CodePointer **)(*ptrVal1 + 0x4c))(ptrVal1,uintPtr5,uintValue6,0,0);
   return (int)(!byteValue4);

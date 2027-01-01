@@ -25,7 +25,7 @@ uint32_t GameMaterial_SetActive(uint32_t * out, uint32_t data, uint32_t args)
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  globalData_0053851c = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
+  g_material_active = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
   value_words[0] = 0x1u;
   value_words[2] = 0u;
   value_words[3] = 0x3ff00000u;

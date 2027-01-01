@@ -34,27 +34,27 @@ void MenuWindow_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_MenuWindow_0053b9ec,0x54,rootType);
-  globalData_0053b90c = (uint16_t)rootType;
-  globalData_0053b910 = TaskEvent_Alloc2((uint16_t)(rootType));
-  globalData_0053b920 = TaskEvent_Alloc(globalData_0053b90c);
-  globalData_0053b921 = TaskEvent_Alloc(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))));
-  globalData_0053b914 = TaskEvent_Alloc2((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL)))));
-  globalData_0053b918 = TaskEvent_Alloc2((uint16_t)(globalData_0053b90c));
-  globalData_0053b91c = TaskEvent_Alloc2((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL)))));
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),0,MenuWindow_Create);
+  g_menu_window_type = (uint16_t)rootType;
+  g_menu_window_arrange_event = TaskEvent_Alloc2((uint16_t)(rootType));
+  g_place_event = TaskEvent_Alloc(g_menu_window_type);
+  g_size_event = TaskEvent_Alloc(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))));
+  g_menu_window_load_event = TaskEvent_Alloc2((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL)))));
+  g_menu_window_save_event = TaskEvent_Alloc2((uint16_t)(g_menu_window_type));
+  g_menu_window_update_text_event = TaskEvent_Alloc2((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL)))));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar07) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),0,MenuWindow_Create);
   rootType = Param_GetChangedEvent(MenuWindow_Changed);
-  TaskType_SetHandler(globalData_0053b90c,rootType);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar08) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),globalData_0053b920,MenuWindow_Place);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),globalData_0053b921,MenuWindow_GetSize);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar09) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),2,Task_Nothing);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),globalData_0053b910,MenuWindow_Arrange);
+  TaskType_SetHandler(g_menu_window_type,rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar08) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),g_place_event,MenuWindow_Place);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),g_size_event,MenuWindow_GetSize);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar09) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),g_menu_window_arrange_event,MenuWindow_Arrange);
   rootType = Screen_GetDrawEvent(MenuWindow_Draw);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar10) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),rootType);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),1,SubLevel_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar11) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),globalData_0053b914,MenuWindow_ForwardLoad);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),globalData_0053b918,MenuWindow_ForwardSave
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar10) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),1,SubLevel_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar11) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),g_menu_window_load_event,MenuWindow_ForwardLoad);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),g_menu_window_save_event,MenuWindow_ForwardSave
                     );
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053b90c) & 0xFFFFULL))),globalData_0053b91c,
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_menu_window_type) & 0xFFFFULL))),g_menu_window_update_text_event,
                      MenuWindow_ForwardUpdateText);
   Script_RegisterConstant((const char *)(uintptr_t)(string_LINEUPMODE_NONE_0053b9dc), (int)(0));
   Script_RegisterConstant((const char *)(uintptr_t)(string_LINEUPMODE_VERT_TOP_0053b9c8), (int)(1));

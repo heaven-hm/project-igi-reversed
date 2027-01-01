@@ -18,6 +18,6 @@
 int PhysicsObjType_GetCount(void)
 {
   rt_native_method_enter(0x004EE110u, "PhysicsObjType_GetCount", 0u);
-  return (int)(globalData_00a5efd8);
+  return (int)(g_physics_obj_type_count);
 
 }

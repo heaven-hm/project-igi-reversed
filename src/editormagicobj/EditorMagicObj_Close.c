@@ -18,7 +18,7 @@
 void EditorMagicObj_Close(void)
 {
   rt_native_method_enter(0x0051BAB0u, "EditorMagicObj_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00a8376c));
+  TaskType_Free((uint16_t)(g_editor_magic_obj_type));
   return;
 
 }

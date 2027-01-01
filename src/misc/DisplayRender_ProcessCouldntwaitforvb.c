@@ -24,7 +24,7 @@ uint32_t DisplayRender_ProcessCouldntwaitforvb(void)
 
   stackUint_408 = 0;
   stackUint_40c = 4;
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x58))(globalData_005ca10c);
+  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x58))(g_d_draw);
   if (intValue1 == 0) {
     return 0;
   }

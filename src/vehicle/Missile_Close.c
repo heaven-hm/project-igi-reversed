@@ -19,8 +19,8 @@ void Missile_Close(void)
 {
   rt_native_method_enter(0x00429A00u, "Missile_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bc94)))));
-  TaskType_Free(globalData_0053bb8c);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_missile_params)))));
+  TaskType_Free(g_missile_type);
   return;
 
 }

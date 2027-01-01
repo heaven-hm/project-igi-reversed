@@ -19,18 +19,18 @@ void Graph_Close(void)
 {
   rt_native_method_enter(0x004FB110u, "Graph_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a76d10)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_graph_params)))));
   TaskEvent_Free(globalData_0054e368);
-  TaskEvent_Free(globalData_0054e369);
+  TaskEvent_Free(g_graph_alloc_event);
   TaskEvent_Free(globalData_0054e36a);
-  TaskEvent_Free(globalData_0054e36b);
-  TaskEvent_Free(globalData_0054e36c);
-  TaskEvent_Free(globalData_0054e36d);
-  TaskEvent_Free(globalData_0054e36e);
+  TaskEvent_Free(g_graph_load_event);
+  TaskEvent_Free(g_graph_save_event);
+  TaskEvent_Free(g_graph_node_load_event);
+  TaskEvent_Free(g_graph_unused_event0);
   TaskEvent_Free(globalData_0054e370);
-  TaskEvent_Free(globalData_0054e36f);
-  TaskEvent_Free(globalData_0054e371);
-  TaskType_Free(globalData_0054e364);
+  TaskEvent_Free(g_graph_node_add_event);
+  TaskEvent_Free(g_graph_unused_event1);
+  TaskType_Free(g_graph_type);
   return;
 
 }

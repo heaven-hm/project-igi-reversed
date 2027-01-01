@@ -107,7 +107,7 @@
           "name": "path_address"
         }
       ],
-      "body_digest": "0492edfdb54f3045457fcbf0d82b8b57efbaad2fb32b7afa500d576e2503e131"
+      "body_digest": "664ff017b0f91cffd00869185effab5e42c76dfc5c82d7081e3201f9cb1801ca"
     },
     "PatrolPath_Open": {
       "address": "00453550",
@@ -149,7 +149,7 @@
           "name": "constant_value"
         }
       ],
-      "body_digest": "cd7e60a8a2e186ca0e1bba0b0655bb632d54fcae957f258ff08f241e556e8300"
+      "body_digest": "ba11d95e29fabceff8eb8e09926627ffa50228bec0925fdffe731b8afed84760"
     }
   }
 }

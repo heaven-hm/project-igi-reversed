@@ -30,9 +30,9 @@ void D3DTex_FindFormat(DDPIXELFORMAT * ddpixelformat, int intValue, unsigned uin
   if ((alpha <= 0.2) || ((flags & 0x20000000) != 0)) {
     if ((alpha <= 0.0) || ((flags & 0x20000000) != 0)) {
       intValue2 = -1;
-      if (0 < globalData_00a7cebc) {
+      if (0 < g_tex_format_count) {
         ptrVal1 = &globalData_00a7c180;
-        intValue4 = globalData_00a7cebc;
+        intValue4 = g_tex_format_count;
         do {
           if (intValue2 < *ptrVal1) {
             ptrVal3 = ptrVal1 + -0x10;
@@ -45,9 +45,9 @@ void D3DTex_FindFormat(DDPIXELFORMAT * ddpixelformat, int intValue, unsigned uin
     }
     else {
       intValue2 = -1;
-      if (0 < globalData_00a7cebc) {
+      if (0 < g_tex_format_count) {
         ptrVal1 = &globalData_00a7c180;
-        intValue4 = globalData_00a7cebc;
+        intValue4 = g_tex_format_count;
         do {
           if ((intValue2 < *ptrVal1) && (ptrVal1[-4] != 0)) {
             ptrVal3 = ptrVal1 + -0x10;
@@ -67,9 +67,9 @@ void D3DTex_FindFormat(DDPIXELFORMAT * ddpixelformat, int intValue, unsigned uin
   }
   else {
     intValue2 = -1;
-    if (0 < globalData_00a7cebc) {
+    if (0 < g_tex_format_count) {
       ptrVal1 = &globalData_00a7c170;
-      intValue4 = globalData_00a7cebc;
+      intValue4 = g_tex_format_count;
       do {
         if (intValue2 < *ptrVal1) {
           ptrVal3 = ptrVal1 + -0xc;

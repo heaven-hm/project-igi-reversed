@@ -18,5 +18,5 @@
 uint16_t Missile_GetType(void)
 {
   rt_native_method_enter(0x00429A20u, "Missile_GetType", 0u);
-  return globalData_0053bb8c;
+  return g_missile_type;
 }

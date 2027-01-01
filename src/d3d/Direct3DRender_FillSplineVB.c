@@ -46,12 +46,12 @@ int32_t Direct3DRender_FillSplineVB(int32_t param1)
   intValue21 = stackInt_8;
   intValue19 = param1;
   if (globalData_00bcad94 < globalData_00bcad98 + *(int32_t *)(param1 + 0xc)) {
-    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad90)) + 0xc))(globalData_00bcad90,0x2020,&param1,0);
+    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_normal)) + 0xc))(g_vb_normal,0x2020,&param1,0);
     intValue23 = *(int32_t *)(intValue19 + 0xc);
     intValue18 = 0;
   }
   else {
-    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad90)) + 0xc))(globalData_00bcad90,0x1020);
+    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_normal)) + 0xc))(g_vb_normal,0x1020);
     stackFloatPtr_c = stackFloatPtr_c + globalData_00bcad98 * 8;
     intValue23 = globalData_00bcad98 + *(int32_t *)(intValue19 + 0xc);
     intValue18 = globalData_00bcad98;
@@ -169,6 +169,6 @@ int32_t Direct3DRender_FillSplineVB(int32_t param1)
       } while (intValue21 < *(int32_t *)(intValue19 + 0xc));
     }
   }
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad90)) + 0x10))(globalData_00bcad90);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_normal)) + 0x10))(g_vb_normal);
   return intValue18;
 }

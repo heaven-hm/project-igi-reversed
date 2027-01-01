@@ -92,7 +92,7 @@ int Expr_EvalInt(Expr * expr)
   case 6:
     intValue5 = ((uint32_t (*)())Expr_EvalInt)(*(uint32_t *)(entry + 0x1c));
     if (intValue5 == 0) {
-      globalData_00a965a8 = 1;
+      g_script_error = 1;
       return (int)(0);
     }
     intValue8 = ((uint32_t (*)())Expr_EvalInt)(*(uint32_t *)(entry + 0x18));

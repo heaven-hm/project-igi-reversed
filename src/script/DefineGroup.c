@@ -41,7 +41,7 @@ ScriptValue * DefineGroup(ScriptValue * scriptValue, Task * task, ScriptArgs * s
   stackInt_84 = 1;
   Script_GetArgString(args,0,stackBytes_3e,0x20);
   stackUint_40 = 1;
-  uintValue1 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054db4a) & 0xFFFFULL))),&stackUintPtr_80);
+  uintValue1 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sound_def_group_type2) & 0xFFFFULL))),&stackUintPtr_80);
   Script_SetSymbolContext((const char *)(uintptr_t)(string_DefineGroup_00548858), (void *)(uintptr_t)(uintValue1));
   Script_SetSymbolContext((const char *)(uintptr_t)(string_DefineSound_0054884c), (void *)(uintptr_t)(uintValue1));
   Script_SetSymbolContext((const char *)(uintptr_t)(string_DefineGraph_00548840), (void *)(uintptr_t)(uintValue1));

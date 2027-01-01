@@ -20,7 +20,7 @@ SlideBar * SlideBar_NewVertical(void * dataPtr, void * dataPtr2)
   rt_native_method_enter(0x004201E0u, "SlideBar_NewVertical", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr2)));
   uint32_t parent = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   uint32_t menu = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr2)))));
-  int32_t new_task = Task_New((int32_t)parent, (uint32_t)globalData_0053b6bc, menu);
+  int32_t new_task = Task_New((int32_t)parent, (uint32_t)g_slide_bar_type, menu);
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(new_task))));
 
   *(uint32_t *)igi_ptr((uintptr_t)(task + 0x54u)) = *(uint32_t *)igi_ptr((uintptr_t)0x0053b6f0u);

@@ -38,20 +38,20 @@ void ComputerLog_Draw(ComputerLog * computerLog)
   intValue6 = 0;
   stackInt_10 = (int32_t)(int64_t)ROUND((double)mode * 0.15);
   stackInt_8 = (int32_t)(int64_t)ROUND((double)mode2 * 0.1);
-  if (0 < globalData_005bdd6c) {
+  if (0 < g_log_count) {
     do {
       if (0xe < intValue6) break;
-      font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(globalData_00bc2360 + 0x120))), (const char *)(uintptr_t)((const char *)(string_font1_fnt_0053b574)));
+      font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(g_level_flow + 0x120))), (const char *)(uintptr_t)((const char *)(string_font1_fnt_0053b574)));
       stackInt_8 = Computer_DrawWrapped
                            ((int)((int)(stackInt_10)), (int)((int)(stackInt_8)), (float)((float)(0x44029eb8)), (int)((int)(400)), (int)((int)(0x78)), (const char *)(uintptr_t)((const char *)(*(uint32_t *)
-                             (&globalData_005bdc98 +
-                             ((globalData_005bdd6c - *(int32_t *)(log + 0x20)) - intValue6) * 2))), (Sprite *)(uintptr_t)((Sprite *)(font)), (int)((int)0));
+                             (&g_computer_log_type +
+                             ((g_log_count - *(int32_t *)(log + 0x20)) - intValue6) * 2))), (Sprite *)(uintptr_t)((Sprite *)(font)), (int)((int)0));
       QVertex_DrawLine((float)stackInt_10,(float)(stackInt_8 + 2),0x44029eb8,(float)(stackInt_10 + 100),
                        (float)(stackInt_8 + 2),0x44029eb8,0x42400000,0x42c00000,0x42400000,0,
                        0x41800000,0,0,0x40040000,0xffffffff);
       stackInt_8 = stackInt_8 + 4;
       intValue6 = intValue6 + 1;
-    } while (intValue6 < globalData_005bdd6c);
+    } while (intValue6 < g_log_count);
   }
   Mem_PopMode();
   uintPtr7 = *(uint32_t **)(log + 8);
@@ -64,14 +64,14 @@ void ComputerLog_Draw(ComputerLog * computerLog)
       else {
         uintValue5 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue5;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue5;
+      g_task_stack_top = g_task_stack_top + 1;
       mode = Screen_GetDrawEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[mode * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[mode * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]])(uintPtr7);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr7 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr7 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr7 != (uint32_t *)0x0);
   }
   return;

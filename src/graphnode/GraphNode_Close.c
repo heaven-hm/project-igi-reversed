@@ -19,9 +19,9 @@ void GraphNode_Close(void)
 {
   rt_native_method_enter(0x00518900u, "GraphNode_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a801fc)))));
-  globalData_00a801fc = 0;
-  TaskType_Free(globalData_0054ec9c);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_graph_node_params)))));
+  g_graph_node_params = 0;
+  TaskType_Free(g_graph_node_type);
   return;
 
 }

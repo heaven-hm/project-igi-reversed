@@ -21,21 +21,21 @@ void DebugText_Init(void)
   uint16_t extraOutVar;
   uint16_t extraOutVar00;
 
-  globalData_00a5ebcc = 1;
-  globalData_00a5ebd0 = TextWin_New((void *)(uintptr_t)(0), (int)(0x50), (int)(0x3c));
-  TextWin_SetVisible((TextWin *)(uintptr_t)(globalData_00a5ebd0), (char)(1));
-  globalData_00a5ea74 = 0;
-  globalData_00a5ea75 = 0;
-  globalData_00a5ebd4 = 0;
-  globalData_00a5ea70 = 0;
+  g_debug_text_ready = 1;
+  g_debug_text_win = TextWin_New((void *)(uintptr_t)(0), (int)(0x50), (int)(0x3c));
+  TextWin_SetVisible((TextWin *)(uintptr_t)(g_debug_text_win), (char)(1));
+  g_debug_text_dirty = 0;
+  g_debug_text_enabled = 0;
+  g_debug_text_font = 0;
+  g_debug_text_task = 0;
   Display_AddSetModeCallback(DebugText_OnSetMode);
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_DebugText_0054d968,0x20,rootType);
-  globalData_00a5ea76 = (uint16_t)rootType;
+  g_debug_text_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,DebugText_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a5ea76) & 0xFFFFULL))),2,DebugText_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_debug_text_type) & 0xFFFFULL))),2,DebugText_Delete);
   rootType = Screen_GetDrawEvent(DebugText_Draw);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a5ea76) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_debug_text_type) & 0xFFFFULL))),rootType);
   Resource_Register((const char *)(uintptr_t)(string_LOCAL_debug_fnt_0054d958), (int)(0x507c), (void *)(uintptr_t)(string_ILFF_P_005488dc));
   return;
 

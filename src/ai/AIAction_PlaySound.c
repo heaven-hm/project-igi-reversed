@@ -31,7 +31,7 @@ ScriptValue * AIAction_PlaySound(ScriptValue * scriptValue, void * dataPtr, void
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  allocParam = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((globalData_005bda58)))));
+  allocParam = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((g_ai_current)))));
   Script_GetArgString(args,0,allocParam + 8,0x20);
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(1));
   *((uint8_t *)igi_ptr((uintptr_t)((allocParam + 0x28)))) = argInt;

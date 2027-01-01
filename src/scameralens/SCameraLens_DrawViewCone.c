@@ -186,8 +186,8 @@ label_004430f1:
     }
     uintPtr5 = uintPtr5 + 6;
     if (localVar_2c8 == 0) {
-      globalData_00a84a50 = 0;
-      globalData_00a84a58 = 0;
+      g_q_vertex_texture = 0;
+      g_q_vertex_palette = 0;
       localVar_284 = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_284), 4)) << 32) | ((uint64_t)(&localVar_224) & 0xFFFFFFFFULL)));
       localVar_294 = 3.5;
       localVar_28c = 8.48798316336702e-314;
@@ -224,7 +224,7 @@ label_004430f1:
         localVar_1c8 = 0x3eb33333;
         localVar_1d0 = 0;
         localVar_1cc = 0;
-        (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_294);
+        (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_294);
         uintPtr8 = uintPtr8 + 0x18;
         intValue4 = intValue4 + -1;
       } while (intValue4 != 0);

@@ -31,13 +31,13 @@ void Keyboard_Open(void)
 
   guid_data1 = 0x6f1d2b61;
   stackUint_14 = 0;
-  stackUintPtr_18 = &globalData_005c8e28;
+  stackUintPtr_18 = &g_keyboard_di;
   stackUint_1c = 0x700;
   guid_data2 = 0x11cfd5a0;
   guid_data3 = 0x4544c7bf;
   guid_data4 = 0x5453;
-  globalData_005c8e28 = (int32_t *)0x0;
-  globalData_005c8e24 = (int32_t *)0x0;
+  g_keyboard_di = (int32_t *)0x0;
+  g_keyboard_dev = (int32_t *)0x0;
   hInstance = 0x49003e;
   hInstance = AppContext_GethInstance();
   result = ImportThunk_DirectInputCreateA();
@@ -47,32 +47,32 @@ void Keyboard_Open(void)
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e28)) + 0xc)))(globalData_005c8e28,&hInstance,&globalData_005c8e24,0);
+  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_di)) + 0xc)))(g_keyboard_di,&hInstance,&g_keyboard_dev,0);
   if (result != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_create_DirectInput_dev_00542244));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 0x2c)))(globalData_005c8e24,&globalData_005348c8);
+  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x2c)))(g_keyboard_dev,&globalData_005348c8);
   if (result != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_set_data_format_for_ke_0054221c));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24));
+  result = (*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev));
   hWnd = AppContext_GethWnd(6);
-  result = (**(CodePointer **)(result + 0x34))(globalData_005c8e24,hWnd);
+  result = (**(CodePointer **)(result + 0x34))(g_keyboard_dev,hWnd);
   if (result != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_set_cooperative_level_f_0054216c));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 0x1c)))(globalData_005c8e24);
+  result = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x1c)))(g_keyboard_dev);
   if (result == 0) {
-    globalData_005c8e30 = 1;
+    g_keyboard_acquired = 1;
   }
   Keyboard_SetPresent();
   Keyboard_SetBlocked((char)(0));

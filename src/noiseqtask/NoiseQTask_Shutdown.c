@@ -19,8 +19,8 @@ void NoiseQTask_Shutdown(void)
 {
   rt_native_method_enter(0x00520710u, "NoiseQTask_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a8383c)))));
-  TaskType_Free(globalData_00a83838);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_noise_q_task_params)))));
+  TaskType_Free(g_noise_q_task_type);
   return;
 
 }

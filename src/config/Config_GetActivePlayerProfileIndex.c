@@ -19,7 +19,7 @@ ScriptValue * Config_GetActivePlayerProfileIndex(ScriptValue * scriptValue)
 {
   rt_native_method_enter(0x00405010u, "Config_GetActivePlayerProfileIndex", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(scriptValue)));
   int32_t * out = (int32_t *)igi_ptr((uintptr_t)(scriptValue));
-  int32_t value = globalData_00bc2384;
+  int32_t value = g_active_profile;
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
   converted.number = (__typeof__(1.0))value;

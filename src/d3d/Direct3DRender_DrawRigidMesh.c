@@ -95,7 +95,7 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
   }
   ModelLod_ApplyTexAnims((ModelLod *)(uintptr_t)(texAnimStateSize));
   if (*(int32_t *)(intValue1 + 0xec) == 0) {
-    uintPtr11 = &globalData_00bcaae0;
+    uintPtr11 = &g_trans_context;
     uintPtr12 = stackBytes_a8;
     for (texAnimStateSize = 0x2a; texAnimStateSize != 0; texAnimStateSize = texAnimStateSize + -1) {
       *uintPtr12 = *uintPtr11;
@@ -119,9 +119,9 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
     stackFloat_144 = (float)(aspect * (long double)stackFloat_148);
     TransContext_Select((TransContext *)(uintptr_t)(stackBytes_190));
   }
-  stackFloat_204 = globalData_00bcabec * (float)((long double)*(double *)(intValue1 + 0x20) - (long double)_globalData_00bcab08);
-  stackFloat_200 = globalData_00bcabec * (float)((long double)*(double *)(intValue1 + 0x28) - (long double)_globalData_00bcab10);
-  stackFloat_1fc = (float)((long double)globalData_00bcabec *
+  stackFloat_204 = g_world_scale * (float)((long double)*(double *)(intValue1 + 0x20) - (long double)_globalData_00bcab08);
+  stackFloat_200 = g_world_scale * (float)((long double)*(double *)(intValue1 + 0x28) - (long double)_globalData_00bcab10);
+  stackFloat_1fc = (float)((long double)g_world_scale *
                       ((long double)*(double *)(intValue1 + 0x30) - (long double)_globalData_00bcab18));
   floatPtr10 = (float *)(intValue1 + 0x70);
   floatPtr13 = afStack_1f8;
@@ -130,9 +130,9 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
     floatPtr10 = floatPtr10 + 1;
     floatPtr13 = floatPtr13 + 1;
   }
-  floatValue3 = globalData_00bcabec * *(float *)(intValue1 + 0x98);
-  floatValue4 = globalData_00bcabec * *(float *)(intValue1 + 0x9c);
-  floatValue5 = globalData_00bcabec * *(float *)(intValue1 + 0xa0);
+  floatValue3 = g_world_scale * *(float *)(intValue1 + 0x98);
+  floatValue4 = g_world_scale * *(float *)(intValue1 + 0x9c);
+  floatValue5 = g_world_scale * *(float *)(intValue1 + 0xa0);
   afStack_1f8[0] = afStack_1f8[0] * floatValue3;
   afStack_1f8[1] = afStack_1f8[1] * floatValue4;
   afStack_1f8[2] = afStack_1f8[2] * floatValue5;
@@ -145,7 +145,7 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
   Direct3D_MakeMatrix((D3DMATRIX *)(uintptr_t)(stackBytes_e8), (const float *)(uintptr_t)(afStack_1f8), (const float *)(uintptr_t)(&stackFloat_204));
   uintPtr17 = stackBytes_e8;
   event4 = 1;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x2c))(globalData_005ca114,1,uintPtr17);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x2c))(g_d3_d_device,1,uintPtr17);
   stackFloat_1b8 = globalData_00bcaaf8 * *(float *)(intValue1 + 0x70) +
                globalData_00bcaafc * *(float *)(intValue1 + 0x7c) + globalData_00bcab00 * *(float *)(intValue1 + 0x88);
   stackInt_1ac = *(int32_t *)(intValue1 + 0x94) + 1 + globalData_00bcab04;
@@ -163,33 +163,33 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
     uintPtr11 = *(uint32_t **)(stackInt_21c + 0x24);
     stackFloatPtr_218 = (float *)uintPtr11[5];
     uintPtr12 = uintPtr11;
-    if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_007205b0) {
-      *(int32_t *)(globalData_00bcade8 + 4) = globalData_007205b0;
-      (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_007205b0 * 4))(0);
+    if (*(int32_t *)(g_d3_d_texture_states + 4) != g_tex_stage_idx) {
+      *(int32_t *)(g_d3_d_texture_states + 4) = g_tex_stage_idx;
+      (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_tex_stage_idx * 4))(0);
     }
-    if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_007ac09c) {
-      *(int32_t *)(globalData_00bcad7c + 4) = globalData_007ac09c;
-      (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_007ac09c * 4))(0);
+    if (*(int32_t *)(g_d3_d_blend_states + 4) != g_opaque_blend_idx) {
+      *(int32_t *)(g_d3_d_blend_states + 4) = g_opaque_blend_idx;
+      (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_opaque_blend_idx * 4))(0);
     }
-    if (*(int32_t *)(globalData_00bcadac + 4) != globalData_007234b8) {
-      *(int32_t *)(globalData_00bcadac + 4) = globalData_007234b8;
-      (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_007234b8 * 4))(0);
+    if (*(int32_t *)(g_d3_d_render_states + 4) != g_lit_idx) {
+      *(int32_t *)(g_d3_d_render_states + 4) = g_lit_idx;
+      (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_lit_idx * 4))(0);
     }
-    texAnimStateSize = globalData_00bcade0;
+    texAnimStateSize = g_d3_d_clipping_off_index;
     if (floatValue5 == 0.0) {
-      texAnimStateSize = globalData_00bcacec;
+      texAnimStateSize = g_d3_d_clipping_on_index;
     }
-    if (*(int32_t *)(globalData_00bcadc4 + 4) != texAnimStateSize) {
-      texAnimStateSize = globalData_00bcacec;
+    if (*(int32_t *)(g_d3_d_clip_states + 4) != texAnimStateSize) {
+      texAnimStateSize = g_d3_d_clipping_on_index;
       if (floatValue5 != 0.0) {
-        texAnimStateSize = globalData_00bcade0;
+        texAnimStateSize = g_d3_d_clipping_off_index;
       }
-      *(int32_t *)(globalData_00bcadc4 + 4) = texAnimStateSize;
-      texAnimStateSize = globalData_00bcade0;
+      *(int32_t *)(g_d3_d_clip_states + 4) = texAnimStateSize;
+      texAnimStateSize = g_d3_d_clipping_off_index;
       if (floatValue5 == 0.0) {
-        texAnimStateSize = globalData_00bcacec;
+        texAnimStateSize = g_d3_d_clipping_on_index;
       }
-      (**(CodePointer **)(globalData_00bcadc4 + 0x14 + texAnimStateSize * 4))(0);
+      (**(CodePointer **)(g_d3_d_clip_states + 0x14 + texAnimStateSize * 4))(0);
     }
     if (stackFloatPtr_218 != (float *)0x0) {
       while( true ) {
@@ -197,22 +197,22 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
           Direct3DRender_SetObjectFog((ModelObj *)(uintptr_t)(intValue1), (MeshHeader *)(uintptr_t)(stackInt_21c));
           if (*(uint16_t *)(stackFloatPtr_218 + 4) == 0xffff) {
             texAnimStateSize = 1;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))(globalData_005ca114,0,1,3);
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))(globalData_005ca114,0,0);
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-                      (globalData_005ca114,*uintPtr11,*(uint32_t *)uintPtr11[10],
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))(g_d3_d_device,0,1,3);
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))(g_d3_d_device,0,0);
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+                      (g_d3_d_device,*uintPtr11,*(uint32_t *)uintPtr11[10],
                        (uint32_t)*(uint16_t *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_218 + 0x12)) + texAnimStateSize,
                        *(uint16_t *)(stackFloatPtr_218 + 5),stackFloatPtr_218 + 7,
                        *(uint16_t *)(stackFloatPtr_218 + 3),0);
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))(globalData_005ca114,0,1,4);
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))(g_d3_d_device,0,1,4);
           }
           else {
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))
-                      (globalData_005ca114,0,
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))
+                      (g_d3_d_device,0,
                        *(uint32_t *)(uintptr_t)(int64_t)((*(int32_t *)(*(int32_t *)(unaffEBX + 0x10) +
                                  (uint32_t)*(uint16_t *)(stackFloatPtr_218 + 4) * 4) + 0x20)));
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-                      (globalData_005ca114,*uintPtr11,*(uint32_t *)uintPtr11[10],
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+                      (g_d3_d_device,*uintPtr11,*(uint32_t *)uintPtr11[10],
                        uintPtr17 + *(uint16_t *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_218 + 0x12)),
                        *(uint16_t *)(stackFloatPtr_218 + 5),stackFloatPtr_218 + 7,
                        *(uint16_t *)(stackFloatPtr_218 + 3),0);
@@ -272,46 +272,46 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
         (*(CodePointer *)(&globalData_00a96ae0)[(event4 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
                   (intValue1,0);
         Direct3DRender_UploadLightmapMesh(uintPtr11,unaffEBP * 0x24 + *(int32_t *)(intValue1 + 0xdc));
-        if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_00723504) {
-          *(int32_t *)(globalData_00bcade8 + 4) = globalData_00723504;
-          (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_00723504 * 4))(0);
+        if (*(int32_t *)(g_d3_d_texture_states + 4) != g_lm_stage_idx) {
+          *(int32_t *)(g_d3_d_texture_states + 4) = g_lm_stage_idx;
+          (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_lm_stage_idx * 4))(0);
         }
-        if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_007ac09c) {
-          *(int32_t *)(globalData_00bcad7c + 4) = globalData_007ac09c;
-          (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_007ac09c * 4))(0);
+        if (*(int32_t *)(g_d3_d_blend_states + 4) != g_opaque_blend_idx) {
+          *(int32_t *)(g_d3_d_blend_states + 4) = g_opaque_blend_idx;
+          (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_opaque_blend_idx * 4))(0);
         }
-        if (*(int32_t *)(globalData_00bcadac + 4) != globalData_007addd4) {
-          *(int32_t *)(globalData_00bcadac + 4) = globalData_007addd4;
-          (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_007addd4 * 4))(0);
+        if (*(int32_t *)(g_d3_d_render_states + 4) != g_unlit_idx) {
+          *(int32_t *)(g_d3_d_render_states + 4) = g_unlit_idx;
+          (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_unlit_idx * 4))(0);
         }
-        entryOffset = globalData_00bcade0;
+        entryOffset = g_d3_d_clipping_off_index;
         if (floatValue5 == 0.0) {
-          entryOffset = globalData_00bcacec;
+          entryOffset = g_d3_d_clipping_on_index;
         }
-        if (*(int32_t *)(globalData_00bcadc4 + 4) != entryOffset) {
-          entryOffset = globalData_00bcacec;
+        if (*(int32_t *)(g_d3_d_clip_states + 4) != entryOffset) {
+          entryOffset = g_d3_d_clipping_on_index;
           if (floatValue5 != 0.0) {
-            entryOffset = globalData_00bcade0;
+            entryOffset = g_d3_d_clipping_off_index;
           }
-          *(int32_t *)(globalData_00bcadc4 + 4) = entryOffset;
-          entryOffset = globalData_00bcade0;
+          *(int32_t *)(g_d3_d_clip_states + 4) = entryOffset;
+          entryOffset = g_d3_d_clipping_off_index;
           if (floatValue5 == 0.0) {
-            entryOffset = globalData_00bcacec;
+            entryOffset = g_d3_d_clipping_on_index;
           }
-          (**(CodePointer **)(globalData_00bcadc4 + 0x14 + entryOffset * 4))(0);
+          (**(CodePointer **)(g_d3_d_clip_states + 0x14 + entryOffset * 4))(0);
         }
         while( true ) {
           if (*(int16_t *)(floatPtr10 + 4) != -1) {
             if (*(int16_t *)(floatPtr10 + 6) == 0) {
               Direct3DRender_SetObjectFog((ModelObj *)(uintptr_t)(intValue1), (MeshHeader *)(uintptr_t)(stackInt_21c));
               entryOffset = texAnimStateSize + (uint32_t)*(uint16_t *)(uintptr_t)(int64_t)(((int32_t)floatPtr10 + 0x12)) * 0x2c;
-              (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))
-                        (globalData_005ca114,0,
+              (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))
+                        (g_d3_d_device,0,
                          *(uint32_t *)(uintptr_t)(int64_t)((*(int32_t *)(*(int32_t *)(unaffEBX + 0x10) + (uint32_t)*(uint16_t *)(floatPtr10 + 4) * 4)
                           + 0x20)));
-              (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))(globalData_005ca114,1,*(uint32_t *)(entryOffset + 0x5c));
-              (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-                        (globalData_005ca114,*uintPtr11,*(uint32_t *)uintPtr11[0xc],
+              (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))(g_d3_d_device,1,*(uint32_t *)(entryOffset + 0x5c));
+              (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+                        (g_d3_d_device,*uintPtr11,*(uint32_t *)uintPtr11[0xc],
                          (uint32_t)*(uint16_t *)(floatPtr10 + 5) + (int32_t)uintPtr11,
                          *(uint16_t *)(uintptr_t)(int64_t)(((int32_t)floatPtr10 + 0x16)),floatPtr10 + 8,
                          *(uint16_t *)(floatPtr10 + 3),0);
@@ -357,56 +357,56 @@ void Direct3DRender_DrawRigidMesh(ModelObj ** modelObjPtr)
     floatPtr10 = (float *)uintPtr11[7];
     uintValue18 = uintValue14;
     Direct3DRender_UploadLightmapMesh(uintPtr11,0);
-    if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_007205b0) {
-      *(int32_t *)(globalData_00bcade8 + 4) = globalData_007205b0;
-      (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_007205b0 * 4))(0);
+    if (*(int32_t *)(g_d3_d_texture_states + 4) != g_tex_stage_idx) {
+      *(int32_t *)(g_d3_d_texture_states + 4) = g_tex_stage_idx;
+      (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_tex_stage_idx * 4))(0);
     }
-    if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_007ac09c) {
-      *(int32_t *)(globalData_00bcad7c + 4) = globalData_007ac09c;
-      (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_007ac09c * 4))(0);
+    if (*(int32_t *)(g_d3_d_blend_states + 4) != g_opaque_blend_idx) {
+      *(int32_t *)(g_d3_d_blend_states + 4) = g_opaque_blend_idx;
+      (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_opaque_blend_idx * 4))(0);
     }
-    if (*(int32_t *)(globalData_00bcadac + 4) != globalData_007234b8) {
-      *(int32_t *)(globalData_00bcadac + 4) = globalData_007234b8;
-      (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_007234b8 * 4))(0);
+    if (*(int32_t *)(g_d3_d_render_states + 4) != g_lit_idx) {
+      *(int32_t *)(g_d3_d_render_states + 4) = g_lit_idx;
+      (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_lit_idx * 4))(0);
     }
-    texAnimStateSize = globalData_00bcade0;
+    texAnimStateSize = g_d3_d_clipping_off_index;
     if (floatValue5 == 0.0) {
-      texAnimStateSize = globalData_00bcacec;
+      texAnimStateSize = g_d3_d_clipping_on_index;
     }
-    if (*(int32_t *)(globalData_00bcadc4 + 4) != texAnimStateSize) {
-      texAnimStateSize = globalData_00bcade0;
+    if (*(int32_t *)(g_d3_d_clip_states + 4) != texAnimStateSize) {
+      texAnimStateSize = g_d3_d_clipping_off_index;
       if (floatValue5 == 0.0) {
-        texAnimStateSize = globalData_00bcacec;
+        texAnimStateSize = g_d3_d_clipping_on_index;
       }
-      *(int32_t *)(globalData_00bcadc4 + 4) = texAnimStateSize;
-      texAnimStateSize = globalData_00bcade0;
+      *(int32_t *)(g_d3_d_clip_states + 4) = texAnimStateSize;
+      texAnimStateSize = g_d3_d_clipping_off_index;
       if (floatValue5 == 0.0) {
-        texAnimStateSize = globalData_00bcacec;
+        texAnimStateSize = g_d3_d_clipping_on_index;
       }
-      (**(CodePointer **)(globalData_00bcadc4 + 0x14 + texAnimStateSize * 4))(0);
+      (**(CodePointer **)(g_d3_d_clip_states + 0x14 + texAnimStateSize * 4))(0);
     }
     if (floatPtr10 != (float *)0x0) {
       while( true ) {
         if (*(int16_t *)(floatPtr10 + 6) == 0) {
           Direct3DRender_SetObjectFog((ModelObj *)(uintptr_t)(intValue1), (MeshHeader *)(uintptr_t)(stackInt_21c));
           if (*(uint16_t *)(floatPtr10 + 4) == 0xffff) {
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))(globalData_005ca114,0,1,3);
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))(globalData_005ca114,0,0);
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-                      (globalData_005ca114,*uintPtr11,*(uint32_t *)uintPtr11[0xc],
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))(g_d3_d_device,0,1,3);
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))(g_d3_d_device,0,0);
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+                      (g_d3_d_device,*uintPtr11,*(uint32_t *)uintPtr11[0xc],
                        *(uint16_t *)(floatPtr10 + 5) + uintValue14,*(uint16_t *)(uintptr_t)(int64_t)(((int32_t)floatPtr10 + 0x16)),
                        floatPtr10 + 8,*(uint16_t *)(floatPtr10 + 3),0);
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))(globalData_005ca114,0,1,4);
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))(g_d3_d_device,0,1,4);
           }
           else {
             uintValue14 = event4;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))
-                      (globalData_005ca114,0,
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))
+                      (g_d3_d_device,0,
                        *(uint32_t *)(uintptr_t)(int64_t)((*(int32_t *)(*(int32_t *)(unaffEBX + 0x10) + (uint32_t)*(uint16_t *)(floatPtr10 + 4) * 4) +
                         0x20)));
             event4 = uintValue14;
-            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-                      (globalData_005ca114,*uintPtr11,*(uint32_t *)uintPtr11[0xc],
+            (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+                      (g_d3_d_device,*uintPtr11,*(uint32_t *)uintPtr11[0xc],
                        *(uint16_t *)(floatPtr10 + 5) + uintValue14,*(uint16_t *)(uintptr_t)(int64_t)(((int32_t)floatPtr10 + 0x16)),
                        floatPtr10 + 8,*(uint16_t *)(floatPtr10 + 3),0);
           }

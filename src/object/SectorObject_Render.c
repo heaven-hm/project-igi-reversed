@@ -34,19 +34,19 @@ void SectorObject_Render(SectorObject * sectorObject)
   uint32_t stackUint_4;
 
   stackUint_8 = globalData_00bcabd0;
-  globalData_00a5e354 = sectorObj;
+  g_current_sector_obj = sectorObj;
   stackUint_10 = globalData_00bcabd8;
   stackUint_4 = globalData_00bcabd4;
   stackUint_c = globalData_00bcabdc;
   if (*(int32_t *)(sectorObj + 0x6c) != 0) {
-    if (sectorObj == globalData_00a538d0) {
-      if (globalData_00a538cc != 0) {
+    if (sectorObj == g_q_cube_enclosing) {
+      if (g_q_cube_inside != 0) {
         return;
       }
-      sectorObj = globalData_00a538d4;
+      sectorObj = g_view_sector;
     }
-    globalData_00a5e35c = Light_GetActive(&globalData_00a5e334);
-    Haze_GetVisible((HazeLayer ***)(uintptr_t)(&globalData_00a5e330), (int *)(uintptr_t)(&globalData_00a5e310));
+    g_sector_lights = Light_GetActive(&g_sector_light_count);
+    Haze_GetVisible((HazeLayer ***)(uintptr_t)(&g_sector_fog), (int *)(uintptr_t)(&g_sector_fog_count));
     stackUint_18 = globalData_00bcabd0;
     stackUint_14 = globalData_00bcabd4;
     stackUint_20 = globalData_00bcabd8;
@@ -58,7 +58,7 @@ void SectorObject_Render(SectorObject * sectorObject)
     lOD = 0;
     if (0 < globalData_00a5e340) {
       do {
-        intValue4 = globalData_00a5e33c[lOD] * globalData_00a5e348 + globalData_00a5e338;
+        intValue4 = globalData_00a5e33c[lOD] * globalData_00a5e348 + g_vis_sectors;
         Sector_DrawVisible(*(uint32_t *)(intValue4 + 0x18),intValue4,intValue4 + 8,
                            *(uint32_t *)(intValue4 + 0x14));
         lOD = lOD + 1;
@@ -66,7 +66,7 @@ void SectorObject_Render(SectorObject * sectorObject)
     }
     if (globalData_00a5e340 != 0) {
       ptrVal5 = globalData_00a5e33c;
-      lOD = globalData_00a5e338;
+      lOD = g_vis_sectors;
       intValue4 = globalData_00a5e34c;
       intValue6 = globalData_00a5e348;
       do {
@@ -80,13 +80,13 @@ void SectorObject_Render(SectorObject * sectorObject)
           globalData_00a5e33c[intValue4] = intValue2;
           *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e34c + lOD)) = intValue1;
           ptrVal5 = globalData_00a5e33c;
-          lOD = globalData_00a5e338;
+          lOD = g_vis_sectors;
           intValue4 = globalData_00a5e34c;
           intValue6 = globalData_00a5e348;
         }
       } while (globalData_00a5e340 != 0);
     }
-    Scene_SetBounds((Scene *)(uintptr_t)(&globalData_00bcaba0), (const float *)(uintptr_t)(&stackUint_8), (const float *)(uintptr_t)(&stackUint_10));
+    Scene_SetBounds((Scene *)(uintptr_t)(&g_scene), (const float *)(uintptr_t)(&stackUint_8), (const float *)(uintptr_t)(&stackUint_10));
   }
   return;
 

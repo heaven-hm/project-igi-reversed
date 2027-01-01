@@ -96,7 +96,7 @@ void D3DTex_Upload(IDirectDrawSurface7 * dst, int intValue, int intValue2, const
     uintPtr14 = uintPtr14 + 1;
     uintPtr16 = uintPtr16 + 1;
   }
-  index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))(globalData_005ca10c,localVar_130,&localVar_8,0);
+  index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))(g_d_draw,localVar_130,&localVar_8,0);
   if (index != 0) {
     Game_DataSymbolLoad(localVar_530,string_Couldn_t_create_surface_0054eb08);
     errorString = DDraw_GetErrorString(index);

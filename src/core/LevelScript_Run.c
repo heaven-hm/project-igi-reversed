@@ -37,15 +37,15 @@ void LevelScript_Run(LevelScript * levelScript)
         else {
           changedEvent = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
         }
-        (&globalData_00afa6e0)[globalData_00afa7e0] = changedEvent;
-        globalData_00afa7e0 = globalData_00afa7e0 + 1;
+        (&globalData_00afa6e0)[g_task_stack_top] = changedEvent;
+        g_task_stack_top = g_task_stack_top + 1;
         changedEvent = Param_GetChangedEvent();
         if ((CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr4[7]] != (CodePointer *)0x0
            ) {
           (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr4[7]])(uintPtr4,0);
         }
-        globalData_00afa7e0 = globalData_00afa7e0 + -1;
-        uintPtr4 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+        g_task_stack_top = g_task_stack_top + -1;
+        uintPtr4 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
       } while (uintPtr4 != (uint32_t *)0x0);
     }
   }
@@ -54,7 +54,7 @@ void LevelScript_Run(LevelScript * levelScript)
     stackUint_8 = *(uint32_t *)(list + 0x20);
     stackChar_4 = '\0';
     if ((intValue2 == 0) ||
-       ((*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)*(uint16_t *)(intValue2 + 0x1c) + (uint32_t)globalData_0054f6f2 * 0x180])
+       ((*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)*(uint16_t *)(intValue2 + 0x1c) + (uint32_t)g_level_script_event * 0x180])
                   (intValue2,&stackUint_8), stackChar_4 == '\0')) break;
     ptrVal1 = (int32_t *)**(uint32_t **)(list + 0x24);
     if (ptrVal1 == (int32_t *)0x0) {

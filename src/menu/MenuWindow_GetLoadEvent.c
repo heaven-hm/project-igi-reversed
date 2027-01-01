@@ -18,6 +18,6 @@
 int MenuWindow_GetLoadEvent(void)
 {
   rt_native_method_enter(0x00424870u, "MenuWindow_GetLoadEvent", 0u);
-  return (int)(globalData_0053b914);
+  return (int)(g_menu_window_load_event);
 
 }

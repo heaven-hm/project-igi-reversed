@@ -25,9 +25,9 @@ void HumanAIConfig_Apply(HumanAI * humanAI)
   uint32_t name;
   uint32_t localVar_8;
 
-  intValue2 = globalData_005690d0;
+  intValue2 = g_human_ai_config;
   intValue1 = *(int32_t *)(aiState + 0x14);
-  if (globalData_005690d0 == 0) {
+  if (g_human_ai_config == 0) {
     Warning_Show((const char *)(uintptr_t)(string_No_HumanAIConfig_task_found_005384a4));
     return;
   }

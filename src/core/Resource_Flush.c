@@ -22,8 +22,8 @@ void Resource_Flush(void * dataPtr)
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
 
-  uintPtr3 = (uint32_t *)(uintptr_t)(int64_t)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00943e38)));
-  uintPtr2 = globalData_00943e38;
+  uintPtr3 = (uint32_t *)(uintptr_t)(int64_t)((*(uint32_t *)igi_ptr((uintptr_t)g_resource_list)));
+  uintPtr2 = g_resource_list;
   while( true ) {
     uintPtr1 = uintPtr3;
     if (uintPtr1 == (uint32_t *)0x0) {

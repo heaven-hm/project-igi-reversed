@@ -18,6 +18,6 @@
 int Texture_GetSetLODId(void)
 {
   rt_native_method_enter(0x004B2710u, "Texture_GetSetLODId", 0u);
-  return (int)(globalData_00546f90);
+  return (int)(g_set_lod_id);
 
 }

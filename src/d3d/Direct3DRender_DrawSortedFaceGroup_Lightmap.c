@@ -53,55 +53,55 @@ void Direct3DRender_DrawSortedFaceGroup_Lightmap(SortedPrim * sortedPrim)
   stackUint_1b0 = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)param + 0x54));
   intValue4 = *(int32_t *)(param + 0xb);
   if (*(int32_t *)(param + 0xc) == 0) {
-    if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_007205b0) {
-      *(int32_t *)(globalData_00bcade8 + 4) = globalData_007205b0;
+    if (*(int32_t *)(g_d3_d_texture_states + 4) != g_tex_stage_idx) {
+      *(int32_t *)(g_d3_d_texture_states + 4) = g_tex_stage_idx;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f2ad;
-      (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_007205b0 * 4))();
+      (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_tex_stage_idx * 4))();
     }
-    if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_007205b8) {
-      *(int32_t *)(globalData_00bcad7c + 4) = globalData_007205b8;
+    if (*(int32_t *)(g_d3_d_blend_states + 4) != g_alpha_blend_idx) {
+      *(int32_t *)(g_d3_d_blend_states + 4) = g_alpha_blend_idx;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f2d4;
-      (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_007205b8 * 4))();
+      (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_alpha_blend_idx * 4))();
     }
-    if (*(int32_t *)(globalData_00bcadac + 4) != globalData_007205bc) {
-      *(int32_t *)(globalData_00bcadac + 4) = globalData_007205bc;
+    if (*(int32_t *)(g_d3_d_render_states + 4) != g_lit_alpha_idx) {
+      *(int32_t *)(g_d3_d_render_states + 4) = g_lit_alpha_idx;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f2fc;
-      (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_007205bc * 4))();
+      (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_lit_alpha_idx * 4))();
     }
-    if (*(int32_t *)(globalData_00bcadc4 + 4) != globalData_00bcacec) {
-      *(int32_t *)(globalData_00bcadc4 + 4) = globalData_00bcacec;
+    if (*(int32_t *)(g_d3_d_clip_states + 4) != g_d3_d_clipping_on_index) {
+      *(int32_t *)(g_d3_d_clip_states + 4) = g_d3_d_clipping_on_index;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f323;
-      (**(CodePointer **)(globalData_00bcadc4 + 0x14 + globalData_00bcacec * 4))();
+      (**(CodePointer **)(g_d3_d_clip_states + 0x14 + g_d3_d_clipping_on_index * 4))();
     }
   }
   else {
-    if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_00723504) {
-      *(int32_t *)(globalData_00bcade8 + 4) = globalData_00723504;
+    if (*(int32_t *)(g_d3_d_texture_states + 4) != g_lm_stage_idx) {
+      *(int32_t *)(g_d3_d_texture_states + 4) = g_lm_stage_idx;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f20d;
-      (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_00723504 * 4))();
+      (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_lm_stage_idx * 4))();
     }
-    if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_007205b8) {
-      *(int32_t *)(globalData_00bcad7c + 4) = globalData_007205b8;
+    if (*(int32_t *)(g_d3_d_blend_states + 4) != g_alpha_blend_idx) {
+      *(int32_t *)(g_d3_d_blend_states + 4) = g_alpha_blend_idx;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f234;
-      (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_007205b8 * 4))();
+      (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_alpha_blend_idx * 4))();
     }
-    if (*(int32_t *)(globalData_00bcadac + 4) != globalData_00723508) {
-      *(int32_t *)(globalData_00bcadac + 4) = globalData_00723508;
+    if (*(int32_t *)(g_d3_d_render_states + 4) != g_unlit_alpha_idx) {
+      *(int32_t *)(g_d3_d_render_states + 4) = g_unlit_alpha_idx;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f25b;
-      (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_00723508 * 4))();
+      (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_unlit_alpha_idx * 4))();
     }
-    if (*(int32_t *)(globalData_00bcadc4 + 4) != globalData_00bcacec) {
-      *(int32_t *)(globalData_00bcadc4 + 4) = globalData_00bcacec;
+    if (*(int32_t *)(g_d3_d_clip_states + 4) != g_d3_d_clipping_on_index) {
+      *(int32_t *)(g_d3_d_clip_states + 4) = g_d3_d_clipping_on_index;
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x49f287;
-      (**(CodePointer **)(globalData_00bcadc4 + 0x14 + globalData_00bcacec * 4))();
+      (**(CodePointer **)(g_d3_d_clip_states + 0x14 + g_d3_d_clipping_on_index * 4))();
     }
   }
   intValue8 = *(int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(*(int32_t *)(param + 10) + 0xc) + 0xc));
@@ -125,59 +125,59 @@ void Direct3DRender_DrawSortedFaceGroup_Lightmap(SortedPrim * sortedPrim)
     if (*(int32_t *)(param + 0xc) == 0) {
       stackFloat_204 = 1.4013e-45;
       stackUintPtr_208 = (uint64_t *)0x89;
-      piStack_20c = globalData_005ca114;
+      piStack_20c = g_d3_d_device;
       stackFloat_210 = 6.791602e-39;
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
       stackFloat_210 = 5.60519e-45;
-      intValue8 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114));
+      intValue8 = (*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device));
     }
     else {
       stackFloat_204 = 0.0;
       stackUintPtr_208 = (uint64_t *)0x89;
-      piStack_20c = globalData_005ca114;
+      piStack_20c = g_d3_d_device;
       stackFloat_210 = 6.791571e-39;
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
       stackFloat_210 = 2.8026e-45;
-      intValue8 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114));
+      intValue8 = (*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device));
     }
     stackUintPtr_214 = (uint32_t *)0x1;
     stackFloat_218 = 0.0;
     afStack_224[1] = 6.79163e-39;
-    piStack_21c = globalData_005ca114;
+    piStack_21c = g_d3_d_device;
     (**(CodePointer **)(intValue8 + 0x94))();
     afStack_224[1] = 1.4013e-45;
     afStack_224[0] = 3.78351e-44;
-    piStack_228 = globalData_005ca114;
+    piStack_228 = g_d3_d_device;
     stackFloat_22c = 6.791651e-39;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
     stackFloat_22c = 7.00649e-45;
     stackFloat_230 = 2.66247e-44;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x14,6);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x14,6);
   }
   else {
     stackFloat_204 = 0.0;
     stackUintPtr_208 = (uint64_t *)0x89;
-    piStack_20c = globalData_005ca114;
+    piStack_20c = g_d3_d_device;
     stackFloat_210 = 6.791442e-39;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
     stackFloat_210 = 2.8026e-45;
     stackUintPtr_214 = (uint32_t *)0x1;
     stackFloat_218 = 0.0;
-    piStack_21c = globalData_005ca114;
+    piStack_21c = g_d3_d_device;
     afStack_224[1] = 6.79147e-39;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
     afStack_224[1] = 1.4013e-45;
     afStack_224[0] = 3.78351e-44;
-    piStack_228 = globalData_005ca114;
+    piStack_228 = g_d3_d_device;
     stackFloat_22c = 6.791491e-39;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
     stackFloat_22c = 2.8026e-45;
     stackFloat_230 = 2.66247e-44;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x14,2);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x14,2);
   }
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x3c,(*(uint8_t *)(intValue4 + 0x1f) + 1) * -0x1000000);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x3c,(*(uint8_t *)(intValue4 + 0x1f) + 1) * -0x1000000);
   doubleValue1 = *param;
   doubleValue2 = param[1];
   doubleValue3 = param[2];
@@ -188,12 +188,12 @@ void Direct3DRender_DrawSortedFaceGroup_Lightmap(SortedPrim * sortedPrim)
     doublePtr9 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr9 + 4));
     floatPtr10 = floatPtr10 + 1;
   }
-  stackFloat_230 = (float)((long double)globalData_00bcabec * ((long double)doubleValue1 - (long double)_globalData_00bcab08));
-  stackFloat_22c = globalData_00bcabec * (float)((long double)doubleValue2 - (long double)_globalData_00bcab10);
-  piStack_228 = (int32_t *)(uintptr_t)(int64_t)((globalData_00bcabec * (float)((long double)doubleValue3 - (long double)_globalData_00bcab18)));
-  floatValue5 = globalData_00bcabec * *(float *)(param + 8);
-  floatValue6 = globalData_00bcabec * *(float *)(uintptr_t)(int64_t)(((int32_t)param + 0x44));
-  floatValue7 = globalData_00bcabec * *(float *)(param + 9);
+  stackFloat_230 = (float)((long double)g_world_scale * ((long double)doubleValue1 - (long double)_globalData_00bcab08));
+  stackFloat_22c = g_world_scale * (float)((long double)doubleValue2 - (long double)_globalData_00bcab10);
+  piStack_228 = (int32_t *)(uintptr_t)(int64_t)((g_world_scale * (float)((long double)doubleValue3 - (long double)_globalData_00bcab18)));
+  floatValue5 = g_world_scale * *(float *)(param + 8);
+  floatValue6 = g_world_scale * *(float *)(uintptr_t)(int64_t)(((int32_t)param + 0x44));
+  floatValue7 = g_world_scale * *(float *)(param + 9);
   afStack_224[0] = afStack_224[0] * floatValue5;
   afStack_224[1] = afStack_224[1] * floatValue6;
   piStack_21c = (int32_t *)(uintptr_t)(int64_t)((igi_pointer_float(piStack_21c) * floatValue7));
@@ -204,10 +204,10 @@ void Direct3DRender_DrawSortedFaceGroup_Lightmap(SortedPrim * sortedPrim)
   stackUintPtr_208 = (uint64_t *)(uintptr_t)(int64_t)((igi_pointer_float(stackUintPtr_208) * floatValue6));
   stackFloat_204 = stackFloat_204 * floatValue7;
   Direct3D_MakeMatrix((D3DMATRIX *)(uintptr_t)(stackBytes_134), (const float *)(uintptr_t)(afStack_224), (const float *)(uintptr_t)(&stackFloat_230));
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x2c))(globalData_005ca114,1,stackBytes_134);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x2c))(g_d3_d_device,1,stackBytes_134);
   if (*(int32_t *)(uintptr_t)(int64_t)(((int32_t)param + 0x5c)) == 0) {
     stackFloat_204 = globalData_00b81700 * _globalData_00bcabc4;
-    floatPtr10 = (float *)&globalData_00bcaae0;
+    floatPtr10 = (float *)&g_trans_context;
     floatPtr11 = afStack_100;
     for (intValue8 = 0x2a; intValue8 != 0; intValue8 = intValue8 + -1) {
       *floatPtr11 = *floatPtr10;
@@ -231,17 +231,17 @@ void Direct3DRender_DrawSortedFaceGroup_Lightmap(SortedPrim * sortedPrim)
     TransContext_Select((TransContext *)(uintptr_t)(afStack_1e8));
   }
   if (*(uint16_t *)(intValue4 + 0x10) != 0xffff) {
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))
-              (globalData_005ca114,0,
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))
+              (g_d3_d_device,0,
                *(uint32_t *)(uintptr_t)(int64_t)((*(int32_t *)(*(int32_t *)(*(int32_t *)(param + 10) + 0x10) +
                          (uint32_t)*(uint16_t *)(intValue4 + 0x10) * 4) + 0x20)));
     if (*(int32_t *)(param + 0xc) != 0) {
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))
-                (globalData_005ca114,1,
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))
+                (g_d3_d_device,1,
                  *(uint32_t *)(uintptr_t)(int64_t)((*(int32_t *)(param + 0xc) + 0x5c + (uint32_t)*(uint16_t *)(intValue4 + 0x12) * 0x2c)));
     }
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-              (globalData_005ca114,*stackUintPtr_214,*(uint32_t *)stackUintPtr_214[0xc],
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+              (g_d3_d_device,*stackUintPtr_214,*(uint32_t *)stackUintPtr_214[0xc],
                (uint32_t)*(uint16_t *)(stackUintPtr_214 + 0xb) + (uint32_t)*(uint16_t *)(intValue4 + 0x14),
                *(uint16_t *)(intValue4 + 0x16),intValue4 + 0x20,*(uint16_t *)(intValue4 + 0xc),0);
   }

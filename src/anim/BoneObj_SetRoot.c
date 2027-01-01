@@ -18,7 +18,7 @@
 uint32_t BoneObj_SetRoot(uint32_t matrix, uint32_t quat)
 {
   rt_native_method_enter(0x004D38A0u, "BoneObj_SetRoot", 2u, (uint64_t)(uint32_t)(matrix), (uint64_t)(uint32_t)(quat));
-  globalData_00a538ec = matrix;
-  globalData_00a538e8 = quat;
+  g_root_matrix = matrix;
+  g_root_quat = quat;
   return matrix;
 }

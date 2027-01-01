@@ -74,12 +74,12 @@ void Draw_SpriteZ(const Sprite * sprite, float floatValue, float floatValue2, fl
   localVar_50 = 2;
   localVar_20 = (float)(int32_t)*(int16_t *)igi_ptr((uintptr_t)((intptr_t)uintPtr1 + 0xe)) + (float)(int32_t)*(int16_t *)igi_ptr((uintptr_t)((intptr_t)uintPtr1 + 10)) +
              coordY;
-  globalData_00a84a50 = *uintPtr1;
-  globalData_00a84a58 = *sheet;
+  g_q_vertex_texture = *uintPtr1;
+  g_q_vertex_palette = *sheet;
   localVar_c = localVar_30;
   localVar_8 = localVar_2c;
   localVar_4 = localVar_28;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
   return;
 
 }

@@ -18,11 +18,11 @@
 uint32_t Water_PostDraw(void)
 {
   rt_native_method_enter(0x00518AB0u, "Water_PostDraw", 0u);
-  int32_t weight = globalData_00a81020 - 1;
+  int32_t weight = g_water_depth - 1;
   union { __typeof__(1.0) value; uint64_t bits; } level;
   uint32_t water_address;
 
-  globalData_00a81020 = weight;
+  g_water_depth = weight;
   if (weight == 0) {
     *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)g_terrain + 0xdfc)) = 0;
     return g_terrain;

@@ -28,11 +28,11 @@ void ComputerLog_Open(void)
      callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_ComputerLog_0053f6e4,0x24,rootType,0,0);
-  globalData_005bdc98 = (uint16_t)rootType;
+  g_computer_log_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,(uint32_t)igi_guest_function("ComputerLog_Create"));
-  TaskType_SetHandler2(globalData_005bdc98,1,(uint32_t)igi_guest_function("SubLevel_Run"));
-  TaskType_SetHandler2(globalData_005bdc98,2,(uint32_t)igi_guest_function("ComputerLog_Delete"));
-  TaskType_SetHandler2(globalData_005bdc98,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerLog_Draw"));
+  TaskType_SetHandler2(g_computer_log_type,1,(uint32_t)igi_guest_function("SubLevel_Run"));
+  TaskType_SetHandler2(g_computer_log_type,2,(uint32_t)igi_guest_function("ComputerLog_Delete"));
+  TaskType_SetHandler2(g_computer_log_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerLog_Draw"));
   return;
 
 }

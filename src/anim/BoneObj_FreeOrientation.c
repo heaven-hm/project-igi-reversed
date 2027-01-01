@@ -27,7 +27,7 @@ void BoneObj_FreeOrientation(OrientData * orientData)
   intValue1 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5461c + data))));
   globalData_00a54610 = globalData_00a54610 + -1;
   if (intValue1 != globalData_00a54610) {
-    intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5460c + globalData_00a54610 * 4)))) * globalData_00a54618 + globalData_00a54608;
+    intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5460c + globalData_00a54610 * 4)))) * globalData_00a54618 + g_orient_pool;
     uintValue2 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a5460c + intValue1 * 4))));
     intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5461c + intValue4))));
     *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a5460c + intValue1 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a5460c + intValue3 * 4))));

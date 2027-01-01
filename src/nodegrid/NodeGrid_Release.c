@@ -27,7 +27,7 @@ void NodeGrid_Release(NodeGrid * nodeGrid, int intValue, int intValue2)
     List_Remove(((Node *)igi_ptr((uintptr_t)((group)))));
     group[1] = 0;
     *group = 0;
-    List_AddTail(((List *)igi_ptr((uintptr_t)((&globalData_0058a9e8)))), ((Node *)igi_ptr((uintptr_t)((group)))));
+    List_AddTail(((List *)igi_ptr((uintptr_t)((&g_grids_free)))), ((Node *)igi_ptr((uintptr_t)((group)))));
   }
   return;
 

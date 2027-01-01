@@ -35,7 +35,7 @@ void QCube_FlushCache(void)
         intValue4 = *((int32_t *)igi_ptr((uintptr_t)((intValue4 + globalData_00b12b74))));
         globalData_00b12b68 = globalData_00b12b68 + -1;
         if (intValue4 != globalData_00b12b68) {
-          intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b12b64 + globalData_00b12b68 * 4)))) * globalData_00b12b70 + globalData_00b12b60;
+          intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b12b64 + globalData_00b12b68 * 4)))) * globalData_00b12b70 + g_q_cube_pool0;
           uintValue1 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b12b64 + intValue4 * 4))));
           intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b12b74 + intValue2))));
           *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b12b64 + intValue4 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b12b64 + intValue3 * 4))));
@@ -48,7 +48,7 @@ void QCube_FlushCache(void)
         intValue4 = *((int32_t *)igi_ptr((uintptr_t)((intValue4 + globalData_00b12c54))));
         globalData_00b12c48 = globalData_00b12c48 + -1;
         if (intValue4 != globalData_00b12c48) {
-          intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b12c44 + globalData_00b12c48 * 4)))) * globalData_00b12c50 + globalData_00b12c40;
+          intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b12c44 + globalData_00b12c48 * 4)))) * globalData_00b12c50 + g_q_cube_pool1;
           uintValue1 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b12c44 + intValue4 * 4))));
           intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b12c54 + intValue2))));
           *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b12c44 + intValue4 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b12c44 + intValue3 * 4))));
@@ -68,7 +68,7 @@ label_004d2b3d:
         intValue4 = *((int32_t *)igi_ptr((uintptr_t)((intValue4 + globalData_00b16cd4))));
         globalData_00b16cc8 = globalData_00b16cc8 + -1;
         if (intValue4 != globalData_00b16cc8) {
-          intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b16cc4 + globalData_00b16cc8 * 4)))) * globalData_00b16cd0 + globalData_00b16cc0;
+          intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b16cc4 + globalData_00b16cc8 * 4)))) * globalData_00b16cd0 + g_q_cube_pool2;
           uintValue1 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b16cc4 + intValue4 * 4))));
           intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b16cd4 + intValue2))));
           *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b16cc4 + intValue4 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00b16cc4 + intValue3 * 4))));

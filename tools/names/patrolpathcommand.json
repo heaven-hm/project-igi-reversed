@@ -2,7 +2,7 @@
   "functions": {
     "PatrolPathCommand_Open": {
       "address": "004533B0",
-      "body_digest": "5752cc559a7c616233130b5aebfe710d5d7a43a05685f827c47d4ec76cc0bf1e",
+      "body_digest": "b5dea9030af731c6e77c5ddc9040ab958f57aba98ed1ccaa769f0d850d9b5cfd",
       "locals": [
         {
           "index": 0,

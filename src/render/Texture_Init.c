@@ -19,18 +19,18 @@ void Texture_Init(void)
 {
   Texture_ResetColorParams((float *)(uintptr_t)(&globalData_00943b20));
   Texture_EndFileLoad();
-  globalData_00546fa8 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_AllocTexture_00547064));
-  globalData_00546fac = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DeAllocTexture_00547054));
-  globalData_00546fb0 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DownloadTexture_00547044));
-  globalData_00546fa0 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_BeginTextureList_00547030));
-  globalData_00546fa4 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_EndTextureList_00547020));
-  globalData_00546fb4 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetTMUs_00547018));
-  globalData_00546fb8 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_SetActiveTMU_00547008));
-  globalData_00546fbc = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetActiveTMU_00546ff8));
-  globalData_00546f9c = RenderMode_CreateMethod((const char *)(uintptr_t)(string_RefreshTexture_00546fe8));
-  globalData_00546f98 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_ReloadTexture_00546fd8));
-  globalData_00546f94 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetTextureSize_00546fc8));
-  globalData_00546f90 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_SetLOD_00546fc0));
+  g_alloc_texture_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_AllocTexture_00547064));
+  g_de_alloc_texture_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DeAllocTexture_00547054));
+  g_download_texture_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_DownloadTexture_00547044));
+  g_begin_texture_list_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_BeginTextureList_00547030));
+  g_end_texture_list_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_EndTextureList_00547020));
+  g_get_tm_us_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetTMUs_00547018));
+  g_set_active_tmu_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_SetActiveTMU_00547008));
+  g_get_active_tmu_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetActiveTMU_00546ff8));
+  g_refresh_texture_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_RefreshTexture_00546fe8));
+  g_reload_texture_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_ReloadTexture_00546fd8));
+  g_get_texture_size_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_GetTextureSize_00546fc8));
+  g_set_lod_id = RenderMode_CreateMethod((const char *)(uintptr_t)(string_SetLOD_00546fc0));
   D3DTex_Register();
   return;
 

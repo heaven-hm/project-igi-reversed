@@ -38,11 +38,11 @@ void GenericTBA_Run(GenericTBA * genericTBA)
   else {
     *(uint8_t *)(task + 0x240) = 0;
   }
-  if (*(int32_t *)(task + 0x23c) + 2 < *(int32_t *)(globalData_00bc2360 + 0x68)) {
+  if (*(int32_t *)(task + 0x23c) + 2 < *(int32_t *)(g_level_flow + 0x68)) {
     *(uint8_t *)(task + 0x239) = 0;
   }
   *(uint8_t *)(task + 0x23a) = *(uint8_t *)(task + 0x239);
-  if (*(int32_t *)(task + 0x244) + 2 < *(int32_t *)(globalData_00bc2360 + 0x68)) {
+  if (*(int32_t *)(task + 0x244) + 2 < *(int32_t *)(g_level_flow + 0x68)) {
     *(uint8_t *)(task + 0x242) = 0;
   }
   return;

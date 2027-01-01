@@ -21,7 +21,7 @@ void File_Init(void)
   int32_t intValue1;
 
   Alias_Clear();
-  globalData_0094396c = 1;
+  g_device_count = 1;
   for (intValue1 = 0; intValue1 < 0xaf; intValue1 = intValue1 + 1) {
     *((uint32_t *)igi_ptr((uintptr_t)((g_mem + 0x009436B0u + intValue1 * 4)))) = 0;
   }
@@ -29,8 +29,8 @@ void File_Init(void)
   LocalDevice_Register();
   _globalData_00943988 = 0;
   uint32_t * loaded_list_sentinel = &globalData_00943974;
-  uint32_t * loaded_list_head = &globalData_00943970;
-  globalData_00943970 = igi_guest_addr(loaded_list_sentinel);
+  uint32_t * loaded_list_head = &g_loaded_files;
+  g_loaded_files = igi_guest_addr(loaded_list_sentinel);
   _globalData_00943978 = igi_guest_addr(loaded_list_head);
   _globalData_00943974 = 0;
   return;

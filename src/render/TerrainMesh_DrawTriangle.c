@@ -133,7 +133,7 @@ void TerrainMesh_DrawTriangle(TerrainPoly * terrainPoly)
   doubleValue2 = localVar_1f0 - _globalData_00bcab08;
   doubleValue4 = localVar_1e8 - _globalData_00bcab10;
   doubleValue3 = localVar_1e0 - _globalData_00bcab18;
-  floatPtr8 = (float *)&globalData_00bcaae0;
+  floatPtr8 = (float *)&g_trans_context;
   floatPtr12 = localVar_1d8;
   for (intValue6 = 10; intValue6 != 0; intValue6 = intValue6 + -1) {
     *floatPtr12 = *floatPtr8;
@@ -227,21 +227,21 @@ void TerrainMesh_DrawTriangle(TerrainPoly * terrainPoly)
     localVar_200 = 0.0;
   }
   else {
-    Fog_Compute((float *)(uintptr_t)(&localVar_200), (const Vec3d *)(uintptr_t)(task), (float)((float)localVar_118[2]), (float)(globalData_00a7da18), (int *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x84))), (int)(*(uint32_t *)(task + 0x12)));
+    Fog_Compute((float *)(uintptr_t)(&localVar_200), (const Vec3d *)(uintptr_t)(task), (float)((float)localVar_118[2]), (float)(g_terrain_fog_scale), (int *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x84))), (int)(*(uint32_t *)(task + 0x12)));
     localVar_200 = localVar_200 * 65535.0;
   }
   if ((float)localVar_f0 <= 0.0) {
     localVar_204 = 0.0;
   }
   else {
-    Fog_Compute((float *)(uintptr_t)(&localVar_204), (const Vec3d *)(uintptr_t)(task + 3), (float)((float)localVar_f0), (float)(globalData_00a7da18), (int *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x84))), (int)(*(uint32_t *)(task + 0x12)));
+    Fog_Compute((float *)(uintptr_t)(&localVar_204), (const Vec3d *)(uintptr_t)(task + 3), (float)((float)localVar_f0), (float)(g_terrain_fog_scale), (int *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x84))), (int)(*(uint32_t *)(task + 0x12)));
     localVar_204 = localVar_204 * 65535.0;
   }
   if ((float)localVar_d8 <= 0.0) {
     localVar_1fc = 0.0;
   }
   else {
-    Fog_Compute((float *)(uintptr_t)(&localVar_1fc), (const Vec3d *)(uintptr_t)(task + 6), (float)((float)localVar_d8), (float)(globalData_00a7da18), (int *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x84))), (int)(*(uint32_t *)(task + 0x12)));
+    Fog_Compute((float *)(uintptr_t)(&localVar_1fc), (const Vec3d *)(uintptr_t)(task + 6), (float)((float)localVar_d8), (float)(g_terrain_fog_scale), (int *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x84))), (int)(*(uint32_t *)(task + 0x12)));
     localVar_1fc = localVar_1fc * 65535.0;
   }
   localVar_8c = globalData_00ba2030 * *(float *)(task + 9);

@@ -18,5 +18,5 @@
 uint8_t Weapon_GetTriggerEvent(void)
 {
   rt_native_method_enter(0x004F1FF0u, "Weapon_GetTriggerEvent", 0u);
-  return globalData_00a76c00;
+  return g_weapon_trigger_event;
 }

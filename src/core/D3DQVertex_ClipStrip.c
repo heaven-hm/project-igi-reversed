@@ -79,7 +79,7 @@ void D3DQVertex_ClipStrip(QVertexStrip * qVertexStrip)
         localVar_10c[2] = 0;
         localVar_10c[3] = 1;
         stackCharPtr_12c = D3DQVertex_EmitTriangle;
-        stackUint_130 = globalData_00bcadc0;
+        stackUint_130 = g_near_plane;
         intValue2 = localVar_10c[uintValue6 + 1];
         floatPtr3 = afStack_e4 + localVar_10c[uintValue6 + 2] * 10;
         floatPtr9 = afStack_158;

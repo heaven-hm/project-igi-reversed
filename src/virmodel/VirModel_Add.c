@@ -30,14 +30,14 @@ VirModel * VirModel_Add(const char * text)
   if (name_cursor == (char *)0x0) {
     return (VirModel *)((uint32_t *)0x0);
   }
-  if (599 < globalData_00a4edec) {
+  if (599 < g_vir_model_count) {
     Error_Show((const char *)(uintptr_t)(string_MTP_nLODVirModel_00548210), 600);
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
   name_length = 0xffffffff;
-  record_offset = globalData_00a4edec * 0x48;
+  record_offset = g_vir_model_count * 0x48;
   do {
     name_source = name_cursor;
     if (name_length == 0) break;
@@ -48,7 +48,7 @@ VirModel * VirModel_Add(const char * text)
   } while (name_char != '\0');
   name_length = ~name_length;
   name_source = name_source - name_length;
-  record_name = &globalData_00a443b4 + globalData_00a4edec * 0x48;
+  record_name = &globalData_00a443b4 + g_vir_model_count * 0x48;
   for (dword_count = name_length >> 2; dword_count != 0; dword_count = dword_count - 1) {
     *(uint32_t *)record_name = *(uint32_t *)name_source;
     name_source = name_source + 4;
@@ -59,7 +59,7 @@ VirModel * VirModel_Add(const char * text)
     name_source = name_source + 1;
     record_name = record_name + 1;
   }
-  globalData_00a4edec = globalData_00a4edec + 1;
+  g_vir_model_count = g_vir_model_count + 1;
   return (VirModel *)(&globalData_00a443a0 + record_offset);
 
 }

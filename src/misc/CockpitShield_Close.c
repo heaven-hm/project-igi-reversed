@@ -18,7 +18,7 @@
 void CockpitShield_Close(void)
 {
   rt_native_method_enter(0x00435450u, "CockpitShield_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0057bd5c));
+  TaskType_Free((uint16_t)(g_cockpit_shield_type));
   return;
 
 }

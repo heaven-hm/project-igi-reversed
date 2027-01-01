@@ -51,8 +51,8 @@ uint32_t Draw_RectZ(double coordX, double coordY, double weight, double handle, 
   localVar_58 = unk4;
   localVar_28 = valueB * 0.0078125;
   localVar_5c = 0;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   localVar_24 = coordX + weight;
   localVar_34 = 0x3f800000;
   localVar_10 = 0x3f800000;
@@ -66,6 +66,6 @@ uint32_t Draw_RectZ(double coordX, double coordY, double weight, double handle, 
   localVar_c = localVar_30;
   localVar_8 = localVar_2c;
   localVar_4 = localVar_28;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
   return 0;
 }

@@ -34,7 +34,7 @@ void GlobalLight_Apply(GlobalLight * globalLight)
 
   intValue2 = group;
   Terrain_InvalidateLighting((Terrain *)(uintptr_t)(*(uint32_t *)(group + 0x20)));
-  child = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a84374) & 0xFFFFULL)))));
+  child = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_keyframe_type) & 0xFFFFULL)))));
   if (child == 0) {
     uintPtr6 = (uint32_t *)(group + 0x50);
     child = 5;
@@ -65,7 +65,7 @@ void GlobalLight_Apply(GlobalLight * globalLight)
     child = 0;
     do {
       floatPtr5 = floatPtr8 + 1;
-      *(uint32_t *)((int32_t)&globalData_00b818a0 + child) = uintPtr6[-3];
+      *(uint32_t *)((int32_t)&g_ambient + child) = uintPtr6[-3];
       *(uint32_t *)((int32_t)&globalData_00b818a4 + child) = uintPtr6[-2];
       *(uint32_t *)((int32_t)&globalData_00b818a8 + child) = uintPtr6[-1];
       *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)&globalData_00b818e0 + child)) = *uintPtr6;
@@ -83,7 +83,7 @@ label_00527c5e:
     return;
   }
   if (*(float *)(group + 400) == *(float *)(group + 0x18c)) {
-    child = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a84374) & 0xFFFFULL)))));
+    child = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_keyframe_type) & 0xFFFFULL)))));
     uintPtr6 = (uint32_t *)(group + 0x58);
     group = 5;
     uintPtr7 = (uint32_t *)(child + 0x58);
@@ -115,7 +115,7 @@ label_00527c5e:
     floatPtr8 = (float *)&globalData_00b46d00;
     do {
       floatPtr5 = floatPtr8 + 1;
-      *(uint32_t *)((int32_t)&globalData_00b818a0 + child) = uintPtr6[-3];
+      *(uint32_t *)((int32_t)&g_ambient + child) = uintPtr6[-3];
       *(uint32_t *)((int32_t)&globalData_00b818a4 + child) = uintPtr6[-2];
       *(uint32_t *)((int32_t)&globalData_00b818a8 + child) = uintPtr6[-1];
       *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)&globalData_00b818e0 + child)) = *uintPtr6;
@@ -130,7 +130,7 @@ label_00527c5e:
   }
   intValue10 = 0;
   child = 0;
-  child2 = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a84374) & 0xFFFFULL)))));
+  child2 = Task_FindChild((Task *)(uintptr_t)(group), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_keyframe_type) & 0xFFFFULL)))));
   if (child2 != 0) {
     do {
       if (*(float *)(child2 + 0x48) == *(float *)(group + 0x194)) {
@@ -146,7 +146,7 @@ label_00527c5e:
          ((child == 0 || (*(float *)(child2 + 0x48) < *(float *)(child + 0x48))))) {
         child = child2;
       }
-      child2 = Task_FindNext((Task *)(uintptr_t)(child2), (uint16_t)(globalData_00a84374));
+      child2 = Task_FindNext((Task *)(uintptr_t)(child2), (uint16_t)(g_keyframe_type));
     } while (child2 != 0);
     if (intValue10 != 0) {
       if (((child != 0) && (intValue10 != child)) &&
@@ -204,7 +204,7 @@ label_00527c5e:
         floatPtr8 = (float *)&globalData_00b46d00;
         do {
           floatPtr5 = floatPtr8 + 1;
-          *(uint32_t *)((int32_t)&globalData_00b818a0 + child) = uintPtr6[-3];
+          *(uint32_t *)((int32_t)&g_ambient + child) = uintPtr6[-3];
           *(uint32_t *)((int32_t)&globalData_00b818a4 + child) = uintPtr6[-2];
           *(uint32_t *)((int32_t)&globalData_00b818a8 + child) = uintPtr6[-1];
           *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)&globalData_00b818e0 + child)) = *uintPtr6;
@@ -248,7 +248,7 @@ label_00527c5e:
       floatPtr8 = (float *)&globalData_00b46d00;
       do {
         floatPtr5 = floatPtr8 + 1;
-        *(uint32_t *)((int32_t)&globalData_00b818a0 + child) = uintPtr6[-3];
+        *(uint32_t *)((int32_t)&g_ambient + child) = uintPtr6[-3];
         *(uint32_t *)((int32_t)&globalData_00b818a4 + child) = uintPtr6[-2];
         *(uint32_t *)((int32_t)&globalData_00b818a8 + child) = uintPtr6[-1];
         *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)&globalData_00b818e0 + child)) = *uintPtr6;
@@ -302,7 +302,7 @@ label_00527c5e:
   floatPtr8 = (float *)&globalData_00b46d00;
   do {
     floatPtr5 = floatPtr8 + 1;
-    *(uint32_t *)((int32_t)&globalData_00b818a0 + child) = uintPtr6[-3];
+    *(uint32_t *)((int32_t)&g_ambient + child) = uintPtr6[-3];
     *(uint32_t *)((int32_t)&globalData_00b818a4 + child) = uintPtr6[-2];
     *(uint32_t *)((int32_t)&globalData_00b818a8 + child) = uintPtr6[-1];
     *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)&globalData_00b818e0 + child)) = *uintPtr6;

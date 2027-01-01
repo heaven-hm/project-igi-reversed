@@ -91,7 +91,7 @@ ScriptValue * DefineGraph(ScriptValue * scriptValue, void * dataPtr, void * data
     intValue4 = intValue5;
   } while (intValue1 != 0);
   stackUint_b4 = 1;
-  Task_New(data,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054dada) & 0xFFFFULL))),&stackUintPtr_1a8);
+  Task_New(data,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sound_def_graph_type2) & 0xFFFFULL))),&stackUintPtr_1a8);
   aiStack_1a0[0] = intValue5;
   stackDouble_198 = (double)intValue5;
   stackUintPtr_190 = &globalData_00567c74;

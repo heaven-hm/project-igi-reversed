@@ -21,9 +21,9 @@ void BulletHole_Close(void)
 
   Pool_Free((Pool*)igi_ptr(0x005C1120U));
   Pool_Free((Pool*)igi_ptr(0x005C1108U));
-  TaskType_Free(globalData_005c1138);
-  TaskEvent_Free(globalData_00540904);
-  globalData_00540904 = 0xff;
+  TaskType_Free(g_bullet_hole_type);
+  TaskEvent_Free(g_bullet_hole_event);
+  g_bullet_hole_event = 0xff;
   return;
 
 }

@@ -90,7 +90,7 @@ uint32_t WaterMesh_DrawNode(uint32_t param1, double * param2)
   Unresolved_004A54A0();
   byteValue4 = false;
   if (*(int32_t *)(uintptr_t)(int64_t)(((int32_t)param2 + 0x24)) != 0) {
-    globalData_00a8457c = globalData_00a8457c + 1;
+    g_water_unused_node_count = g_water_unused_node_count + 1;
     if ((*(uint32_t *)(param1 + 0x4ab8) < *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)param2 + 0x1c))) ||
        (*(uint32_t *)(param1 + 0x4ab8) == 0)) {
       byteValue4 = true;

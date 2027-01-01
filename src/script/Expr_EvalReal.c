@@ -85,7 +85,7 @@ long double Expr_EvalReal(Expr * expr)
     case 6:
       floatValue5 = (long double)((long double (*)())Expr_EvalReal)(*(uint32_t *)(entry + 0x1c));
       if (floatValue5 == (long double)0.0) {
-        globalData_00a965a8 = 1;
+        g_script_error = 1;
         return (long double)((long double)0.0);
       }
       floatValue6 = (long double)((long double (*)())Expr_EvalReal)(*(uint32_t *)(entry + 0x18));

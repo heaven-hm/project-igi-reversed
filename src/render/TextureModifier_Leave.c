@@ -23,12 +23,12 @@ void TextureModifier_Leave(TextureModifier * textureModifier)
   int32_t intValue2;
 
   if (*((int32_t *)igi_ptr((uintptr_t)((timer + 0xdc)))) != 0) {
-    intValue1 = globalData_00b97df8 + -1;
-    intValue2 = globalData_00b97df8 + -5;
-    globalData_00ba5060 = globalData_00ba5060 >> 8;
-    globalData_00b97df8 = intValue1;
+    intValue1 = g_coll_hole_count + -1;
+    intValue2 = g_coll_hole_count + -5;
+    g_coll_hole_bits = g_coll_hole_bits >> 8;
+    g_coll_hole_count = intValue1;
     if (-1 < intValue2) {
-      globalData_00ba5060 = globalData_00ba5060 | *((int32_t *)igi_ptr((uintptr_t)((&globalData_00b97da0 + intValue2 * 4)))) * 0x1000000 + 1U;
+      g_coll_hole_bits = g_coll_hole_bits | *((int32_t *)igi_ptr((uintptr_t)((&globalData_00b97da0 + intValue2 * 4)))) * 0x1000000 + 1U;
     }
   }
   return;

@@ -182,7 +182,7 @@ label_004cca63:
     if ((int32_t)(0x1e - uintPtr10[1]) < 0x10) {
       uintValue5 = uintPtr10[8];
       if ((&uStack0000019c)[param3] == 0) {
-        if (((globalData_00b97d20 != 0) && (uintValue5 != 0)) && ((*(uint8_t *)(uintValue5 + 0x39) & 1) != 0)) {
+        if (((g_coll_walk_tasks != 0) && (uintValue5 != 0)) && ((*(uint8_t *)(uintValue5 + 0x39) & 1) != 0)) {
           intValue9 = *(int32_t *)(uintValue5 + 0x2c);
           do {
             if ((*(uint8_t *)(intValue9 + 0x5d) & 1) != 0) {
@@ -196,7 +196,7 @@ label_004cca63:
         param2 = uintPtr10;
       }
       else {
-        if (((globalData_00b97d20 != 0) && (uintValue5 != 0)) && ((*(uint8_t *)(uintValue5 + 0x38) & 0x80) != 0)) {
+        if (((g_coll_walk_tasks != 0) && (uintValue5 != 0)) && ((*(uint8_t *)(uintValue5 + 0x38) & 0x80) != 0)) {
           intValue9 = *(int32_t *)(uintValue5 + 0x2c);
           do {
             if ((*(uint8_t *)(intValue9 + 0x5c) & 0x80) != 0) {
@@ -316,7 +316,7 @@ label_004cd160:
                     else {
                       uintValue11 = param21;
                     }
-                    if ((globalData_00b97d20 == 0) || (uintValue5 == 0)) {
+                    if ((g_coll_walk_tasks == 0) || (uintValue5 == 0)) {
                       param2[0x11] = 0;
                       param2 = uintPtr10;
                     }

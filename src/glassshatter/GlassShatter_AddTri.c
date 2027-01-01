@@ -388,8 +388,8 @@ label_0044abae:
       return;
     }
   }
-  uintPtr12 = globalData_0057c27c;
-  if (globalData_0057c244 == 0) {
+  uintPtr12 = g_shatter_shards;
+  if (g_shatter_mode == 0) {
     if (localVar_8c <= localVar_7c) {
       floatValue2 = localVar_8c;
     }
@@ -407,7 +407,7 @@ label_0044abae:
     else {
       localVar_70 = localVar_60;
     }
-    if (999 < *(int32_t *)(globalData_0057c25c + 0xb8)) {
+    if (999 < *(int32_t *)(g_shatter_task + 0xb8)) {
       return;
     }
     floatValue10 = (*valueA + *valueB + *count) * 0.33333334;
@@ -415,85 +415,85 @@ label_0044abae:
     floatValue2 = valueB[2];
     floatValue3 = valueA[2];
     floatValue4 = count[2];
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[9] = *valueA;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[9] = *valueA;
     uintPtr12[10] = valueA[1];
     uintPtr12[0xb] = valueA[2];
-    uintPtr12 = globalData_0057c27c;
+    uintPtr12 = g_shatter_shards;
     floatValue2 = (floatValue2 + floatValue3 + floatValue4) * 0.33333334;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0xc] = *valueB;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0xc] = *valueB;
     uintPtr12[0xd] = valueB[1];
     uintPtr12[0xe] = valueB[2];
-    uintPtr12 = globalData_0057c27c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0xf] = *count;
+    uintPtr12 = g_shatter_shards;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0xf] = *count;
     uintPtr12[0x10] = count[1];
     uintPtr12[0x11] = count[2];
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     localVar_78 = (uint32_t)
                (int64_t)
                ROUND((((long double)1.0 - (long double)localVar_70) + floatValue14) * (long double)0.5 * (long double)30.0);
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x12] = localVar_78;
-    uintPtr12 = globalData_0057c27c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[6] = floatValue10;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x12] = localVar_78;
+    uintPtr12 = g_shatter_shards;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[6] = floatValue10;
     uintPtr12[7] = floatValue11;
     uintPtr12[8] = floatValue2;
-    uintPtr13 = globalData_0057c27c;
-    uintPtr12 = globalData_0057c228;
-    (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c)) = (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c228));
+    uintPtr13 = g_shatter_shards;
+    uintPtr12 = g_shatter_color;
+    (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_shards)) = (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_color));
     uintPtr13[1] = uintPtr12[1];
     uintPtr13[2] = uintPtr12[2];
-    uintPtr12 = globalData_0057c27c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[3] = (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c));
+    uintPtr12 = g_shatter_shards;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[3] = (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_shards));
     uintPtr12[4] = uintPtr12[1];
     uintPtr12[5] = uintPtr12[2];
     if (_globalData_0057c23c <= 0.0) {
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] = 0;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] = 0;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] = 0;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] = 0;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] = 0;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] = 0;
     }
     else {
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] = floatValue10 - _globalData_0057c270;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] = floatValue11 - _globalData_0057c274;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] = floatValue2 - _globalData_0057c278;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] = floatValue10 - _globalData_0057c270;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] = floatValue11 - _globalData_0057c274;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] = floatValue2 - _globalData_0057c278;
       floatValue2 = _globalData_0057c23c /
-              SQRT((float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] +
-                   (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] +
-                   (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13]);
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] * floatValue2;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] * floatValue2;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] * floatValue2;
+              SQRT((float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] +
+                   (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] +
+                   (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13]);
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] * floatValue2;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] * floatValue2;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] * floatValue2;
     }
-    floatPtr1 = (float *)(globalData_0057c27c + 0x13);
+    floatPtr1 = (float *)(g_shatter_shards + 0x13);
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     *floatPtr1 = (float)((floatValue14 * (long double)4096.0 - (long double)2048.0) * (long double)0.033333335 +
                      (long double)*floatPtr1);
-    floatPtr1 = (float *)(globalData_0057c27c + 0x14);
+    floatPtr1 = (float *)(g_shatter_shards + 0x14);
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     *floatPtr1 = (float)((floatValue14 * (long double)4096.0 - (long double)2048.0) * (long double)0.033333335 +
                      (long double)*floatPtr1);
-    floatPtr1 = (float *)(globalData_0057c27c + 0x15);
+    floatPtr1 = (float *)(g_shatter_shards + 0x15);
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     *floatPtr1 = (float)((floatValue14 * (long double)4096.0 - (long double)2048.0) * (long double)0.033333335 +
                      (long double)*floatPtr1);
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x17] = 1;
-    (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c)) = globalData_0057c27c + 9;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[1] = globalData_0057c27c + 0xc;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[2] = globalData_0057c27c + 0xf;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[3] = globalData_0057c27c + 3;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[4] = globalData_0057c27c + 3;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[5] = globalData_0057c27c + 3;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x12] = 0;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x13] = 0;
-    uintPtr12 = globalData_0057c26c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf] = localVar_64 * localVar_84 - localVar_68 * localVar_80;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x17] = 1;
+    (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_polys)) = g_shatter_shards + 9;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[1] = g_shatter_shards + 0xc;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[2] = g_shatter_shards + 0xf;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[3] = g_shatter_shards + 3;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[4] = g_shatter_shards + 3;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[5] = g_shatter_shards + 3;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x12] = 0;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x13] = 0;
+    uintPtr12 = g_shatter_polys;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf] = localVar_64 * localVar_84 - localVar_68 * localVar_80;
     uintPtr12[0x10] = -(localVar_64 * localVar_88 - localVar_6c * localVar_80);
     uintPtr12[0x11] = localVar_68 * localVar_88 - localVar_6c * localVar_84;
-    if (((float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf] == 0.0) && ((float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x10] == 0.0)) {
-      floatValue2 = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x11];
+    if (((float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf] == 0.0) && ((float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x10] == 0.0)) {
+      floatValue2 = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x11];
       goto joined_r0x0044bce9;
     }
   }
   else {
-    if (globalData_0057c244 != 1) {
+    if (g_shatter_mode != 1) {
       return;
     }
     if (localVar_8c <= localVar_7c) {
@@ -513,7 +513,7 @@ label_0044abae:
     else {
       localVar_70 = localVar_60;
     }
-    if (999 < *(int32_t *)(globalData_0057c25c + 0xb8)) {
+    if (999 < *(int32_t *)(g_shatter_task + 0xb8)) {
       return;
     }
     floatValue10 = (*valueA + *valueB + *count) * 0.33333334;
@@ -521,94 +521,94 @@ label_0044abae:
     floatValue2 = valueB[2];
     floatValue3 = valueA[2];
     floatValue4 = count[2];
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[9] = *valueA;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[9] = *valueA;
     uintPtr12[10] = valueA[1];
     uintPtr12[0xb] = valueA[2];
-    uintPtr12 = globalData_0057c27c;
+    uintPtr12 = g_shatter_shards;
     floatValue2 = (floatValue2 + floatValue3 + floatValue4) * 0.33333334;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0xc] = *valueB;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0xc] = *valueB;
     uintPtr12[0xd] = valueB[1];
     uintPtr12[0xe] = valueB[2];
-    uintPtr12 = globalData_0057c27c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0xf] = *count;
+    uintPtr12 = g_shatter_shards;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0xf] = *count;
     uintPtr12[0x10] = count[1];
     uintPtr12[0x11] = count[2];
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     localVar_78 = (uint32_t)
                (int64_t)
                ROUND((((long double)1.0 - (long double)localVar_70) + floatValue14) * (long double)0.5 * (long double)30.0);
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x12] = localVar_78;
-    uintPtr12 = globalData_0057c27c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[6] = floatValue10;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x12] = localVar_78;
+    uintPtr12 = g_shatter_shards;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[6] = floatValue10;
     uintPtr12[7] = floatValue11;
     uintPtr12[8] = floatValue2;
-    uintPtr13 = globalData_0057c27c;
-    uintPtr12 = globalData_0057c228;
-    (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c)) = (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c228));
+    uintPtr13 = g_shatter_shards;
+    uintPtr12 = g_shatter_color;
+    (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_shards)) = (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_color));
     uintPtr13[1] = uintPtr12[1];
     uintPtr13[2] = uintPtr12[2];
-    uintPtr12 = globalData_0057c27c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[3] = (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c));
+    uintPtr12 = g_shatter_shards;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[3] = (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_shards));
     uintPtr12[4] = uintPtr12[1];
     uintPtr12[5] = uintPtr12[2];
     if (_globalData_0057c23c <= 0.0) {
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] = 0;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] = 0;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] = 0;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] = 0;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] = 0;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] = 0;
     }
     else {
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] = floatValue10 - _globalData_0057c270;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] = floatValue11 - _globalData_0057c274;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] = floatValue2 - _globalData_0057c278;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] = floatValue10 - _globalData_0057c270;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] = floatValue11 - _globalData_0057c274;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] = floatValue2 - _globalData_0057c278;
       floatValue2 = _globalData_0057c23c /
-              SQRT((float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] +
-                   (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] +
-                   (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13]);
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x13] * floatValue2;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x14] * floatValue2;
-      ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x15] * floatValue2;
+              SQRT((float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] +
+                   (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] +
+                   (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13]);
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x13] * floatValue2;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x14] * floatValue2;
+      ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x15] * floatValue2;
     }
-    floatPtr1 = (float *)(globalData_0057c27c + 0x13);
+    floatPtr1 = (float *)(g_shatter_shards + 0x13);
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     *floatPtr1 = (float)((floatValue14 * (long double)4096.0 - (long double)2048.0) * (long double)0.033333335 +
                      (long double)*floatPtr1);
-    floatPtr1 = (float *)(globalData_0057c27c + 0x14);
+    floatPtr1 = (float *)(g_shatter_shards + 0x14);
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     *floatPtr1 = (float)((floatValue14 * (long double)4096.0 - (long double)2048.0) * (long double)0.033333335 +
                      (long double)*floatPtr1);
-    floatPtr1 = (float *)(globalData_0057c27c + 0x15);
+    floatPtr1 = (float *)(g_shatter_shards + 0x15);
     floatValue14 = (long double)Random_Float((Random *)(uintptr_t)(&globalData_0057c230));
     *floatPtr1 = (float)((floatValue14 * (long double)4096.0 - (long double)2048.0) * (long double)0.033333335 +
                      (long double)*floatPtr1);
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c27c))[0x17] = 1;
-    (*(uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c)) = globalData_0057c27c + 9;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[1] = globalData_0057c27c + 0xc;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[2] = globalData_0057c27c + 0xf;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[3] = globalData_0057c27c + 3;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[4] = globalData_0057c27c + 3;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[5] = globalData_0057c27c + 3;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x12] = 0;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x13] = 0;
-    uintPtr12 = globalData_0057c26c;
-    ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf] = localVar_64 * localVar_84 - localVar_68 * localVar_80;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_shards))[0x17] = 1;
+    (*(uint32_t *)igi_ptr((uintptr_t)g_shatter_polys)) = g_shatter_shards + 9;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[1] = g_shatter_shards + 0xc;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[2] = g_shatter_shards + 0xf;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[3] = g_shatter_shards + 3;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[4] = g_shatter_shards + 3;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[5] = g_shatter_shards + 3;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x12] = 0;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x13] = 0;
+    uintPtr12 = g_shatter_polys;
+    ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf] = localVar_64 * localVar_84 - localVar_68 * localVar_80;
     uintPtr12[0x10] = -(localVar_64 * localVar_88 - localVar_6c * localVar_80);
     uintPtr12[0x11] = localVar_68 * localVar_88 - localVar_6c * localVar_84;
-    if (((float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf] == 0.0) && ((float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x10] == 0.0)) {
-      floatValue2 = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x11];
+    if (((float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf] == 0.0) && ((float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x10] == 0.0)) {
+      floatValue2 = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x11];
 joined_r0x0044bce9:
       if (floatValue2 == 0.0) goto label_0044bd3c;
     }
   }
-  floatValue2 = 1.0 / SQRT((float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x11] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x11] +
-                     (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x10] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x10] +
-                     (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf] * (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf]);
-  ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0xf] * floatValue2;
-  ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x10] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x10] * floatValue2;
-  ((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x11] = (float)((uint32_t *)igi_ptr((uintptr_t)globalData_0057c26c))[0x11] * floatValue2;
+  floatValue2 = 1.0 / SQRT((float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x11] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x11] +
+                     (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x10] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x10] +
+                     (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf] * (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf]);
+  ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0xf] * floatValue2;
+  ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x10] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x10] * floatValue2;
+  ((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x11] = (float)((uint32_t *)igi_ptr((uintptr_t)g_shatter_polys))[0x11] * floatValue2;
 label_0044bd3c:
-  globalData_0057c27c = globalData_0057c27c + 0x18;
-  globalData_0057c26c = globalData_0057c26c + 0x14;
-  *(int32_t *)(globalData_0057c25c + 0xb8) = *(int32_t *)(globalData_0057c25c + 0xb8) + 1;
+  g_shatter_shards = g_shatter_shards + 0x18;
+  g_shatter_polys = g_shatter_polys + 0x14;
+  *(int32_t *)(g_shatter_task + 0xb8) = *(int32_t *)(g_shatter_task + 0xb8) + 1;
   return;
 
 }

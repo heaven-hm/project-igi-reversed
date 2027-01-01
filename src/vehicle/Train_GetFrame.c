@@ -52,7 +52,7 @@ void Train_GetFrame(Train * train, void ** dataPtr)
   stackFloat_30 = *(float *)(task + 0x6b4);
   stackInt_2c = *(int32_t *)(task + 0x6b8);
   floatPtr2 = afStack_50;
-  floatPtr3 = (float *)&globalData_0057bcc0;
+  floatPtr3 = (float *)&g_train_matrix;
   for (intValue1 = 10; intValue1 != 0; intValue1 = intValue1 + -1) {
     *floatPtr3 = *floatPtr2;
     floatPtr2 = floatPtr2 + 1;
@@ -82,15 +82,15 @@ void Train_GetFrame(Train * train, void ** dataPtr)
   stackFloat_8 = afStack_50[2] * *(float *)(task + 0x88) +
              stackFloat_30 * *(float *)(task + 0x90) + stackFloat_3c * *(float *)(task + 0x8c);
   floatPtr2 = afStack_28;
-  floatPtr3 = (float *)&globalData_0057bcc0;
+  floatPtr3 = (float *)&g_train_matrix;
   for (intValue1 = 10; intValue1 != 0; intValue1 = intValue1 + -1) {
     *floatPtr3 = *floatPtr2;
     floatPtr2 = floatPtr2 + 1;
     floatPtr3 = floatPtr3 + 1;
   }
   *out = task + 0x20;
-  out[2] = (int32_t)&globalData_0057bca0;
-  out[1] = (int32_t)&globalData_0057bcc0;
+  out[2] = (int32_t)&g_train_rel_pos;
+  out[1] = (int32_t)&g_train_matrix;
   return;
 
 }

@@ -21,10 +21,10 @@ uint32_t HumanAI_PushAction(uint32_t start, uint32_t param, uint32_t flags)
   uint32_t uintValue1;
   uint32_t * freeAction;
 
-  freeAction = ((uint32_t *)igi_ptr((uintptr_t)(HumanAI_FindFreeAction(((HumanAI *)igi_ptr((uintptr_t)((globalData_005bda58))))))));
+  freeAction = ((uint32_t *)igi_ptr((uintptr_t)(HumanAI_FindFreeAction(((HumanAI *)igi_ptr((uintptr_t)((g_ai_current))))))));
   freeAction[1] = 0;
   *freeAction = 0;
-  uintValue1 = globalData_005bda64;
+  uintValue1 = g_ai_event_index;
   freeAction[6] = 0;
   freeAction[2] = uintValue1;
   freeAction[4] = flags;
@@ -34,6 +34,6 @@ uint32_t HumanAI_PushAction(uint32_t start, uint32_t param, uint32_t flags)
   freeAction[5] = start;
   freeAction[10] = param;
   *((uint8_t *)igi_ptr((uintptr_t)((freeAction + 0xb)))) = 1;
-  List_AddTail(((List *)igi_ptr((uintptr_t)((globalData_005bda5c)))), ((Node *)igi_ptr((uintptr_t)((freeAction)))));
+  List_AddTail(((List *)igi_ptr((uintptr_t)((g_ai_action_list)))), ((Node *)igi_ptr((uintptr_t)((freeAction)))));
   return 0;
 }

@@ -20,7 +20,7 @@ void HumanAIConfigItem_GetParams(void * dataPtr, ParamTable ** paramTablePtr)
   rt_native_method_enter(0x00406D00u, "HumanAIConfigItem_GetParams", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(paramTablePtr)));
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(paramTablePtr));
-  *out = globalData_005690c8;
+  *out = g_human_ai_config_item_params;
   return;
 
 }

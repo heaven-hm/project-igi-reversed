@@ -137,7 +137,7 @@
           "name": "rounded_coord"
         }
       ],
-      "body_digest": "164c678e8ab0b093f8e9a5a3b4a899bce1b93fb3f6c3c43ae19cbda983e49ecf"
+      "body_digest": "e85cc39f62bd75355edbfae5d0687afebf54184cbd71ac199c65654c725782db"
     },
     "DiscardTerrain_CollQuery": {
       "address": "0052BF00",
@@ -227,7 +227,7 @@
           "name": "default_lod_shift"
         }
       ],
-      "body_digest": "836adfbb5b7dc5aeace18394ac1a1fee1df847b1101f7a1621f52f06d8577152"
+      "body_digest": "736f7a7e7baa4fa5d542af28b6531c5db3151f78ed2ca71353a818c0e828baf8"
     },
     "DiscardTerrain_New": {
       "address": "0052C610",
@@ -259,7 +259,7 @@
           "name": "target_word"
         }
       ],
-      "body_digest": "f1703174aa1d3de6d2aade45e7376d5b4d782c98ae2c634347ede2f85f12bfde"
+      "body_digest": "306201cac9ad16feb640477de5a21acd881fe56a6ae0eb4f3740a0ff69d67bad"
     }
   }
 }

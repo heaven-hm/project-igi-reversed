@@ -26,10 +26,10 @@ ScriptValue * AIFunction_SetSecondaryViewLength(ScriptValue * scriptValue, void 
   uint8_t * stackPtrArray_18 [6];
 
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  *(double *)(globalData_005bda58 + 0xd0) = (double)(argReal * (long double)4096.0);
-  intValue1 = globalData_005bda58;
-  if (*(double *)(globalData_005bda58 + 0xd8) < *(double *)(globalData_005bda58 + 0xd0)) {
-    *(uint32_t *)(globalData_005bda58 + 0xd8) = *(uint32_t *)(globalData_005bda58 + 0xd0);
+  *(double *)(g_ai_current + 0xd0) = (double)(argReal * (long double)4096.0);
+  intValue1 = g_ai_current;
+  if (*(double *)(g_ai_current + 0xd8) < *(double *)(g_ai_current + 0xd0)) {
+    *(uint32_t *)(g_ai_current + 0xd8) = *(uint32_t *)(g_ai_current + 0xd0);
     *(uint32_t *)(intValue1 + 0xdc) = *(uint32_t *)(intValue1 + 0xd4);
   }
   stackPtrArray_18[0] = (uint8_t *)0x1;

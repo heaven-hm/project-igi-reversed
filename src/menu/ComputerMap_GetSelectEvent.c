@@ -18,5 +18,5 @@
 uint8_t ComputerMap_GetSelectEvent(void)
 {
   rt_native_method_enter(0x0046AB20u, "ComputerMap_GetSelectEvent", 0u);
-  return globalData_0053f760;
+  return g_map_select_event;
 }

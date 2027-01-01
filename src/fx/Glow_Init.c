@@ -53,10 +53,10 @@ void Glow_Init(void)
     floatPtr4[1] = (float)(floatValue8 * ((long double)1.0 / floatValue7));
     floatPtr4 = floatPtr5;
   } while ((int32_t)floatPtr5 < 0xa7dc60);
-  globalData_00a7dbd8 = Primitive_Register((const char *)(uintptr_t)(string_GlowReadBufferPrimitive_0054ebd8));
-  Primitive_SetHandler((int)(globalData_00a7dbd8), (void *)(uintptr_t)(Glow_ReadBufferHandler));
-  globalData_00a7dc60 = Primitive_Register((const char *)(uintptr_t)(string_GlowInstancePrimitive_0054ebc0));
-  Primitive_SetHandler((int)(globalData_00a7dc60), (void *)(uintptr_t)(Glow_InstanceHandler));
+  g_glow_read_prim = Primitive_Register((const char *)(uintptr_t)(string_GlowReadBufferPrimitive_0054ebd8));
+  Primitive_SetHandler((int)(g_glow_read_prim), (void *)(uintptr_t)(Glow_ReadBufferHandler));
+  g_glow_instance_prim = Primitive_Register((const char *)(uintptr_t)(string_GlowInstancePrimitive_0054ebc0));
+  Primitive_SetHandler((int)(g_glow_instance_prim), (void *)(uintptr_t)(Glow_InstanceHandler));
   return;
 
 }

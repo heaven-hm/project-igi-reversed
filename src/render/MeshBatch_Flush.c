@@ -39,10 +39,10 @@ void MeshBatch_Flush(int intValue)
   uint32_t localVar_8;
   uint32_t localVar_4;
 
-  intValue1 = globalData_0072350c;
+  intValue1 = g_mesh_vb_count;
   ptrVal4 = (int32_t *)(&globalData_007205c0 + list * 0xfa8);
   localVar_8 = *(uint32_t *)(&globalData_00543cb8 + list * 4);
-  if (globalData_00bcad74 == 0) {
+  if (g_d3_d_tn_l == 0) {
     localVar_c = *(uint32_t **)(&globalData_00543cc4 + list * 4);
   }
   else {
@@ -50,12 +50,12 @@ void MeshBatch_Flush(int intValue)
   }
   uintPtr8 = &localVar_10;
   localVar_4 = (&globalData_00721560)[list * 0x3ea];
-  index = globalData_0072350c * 0x24;
-  uintPtr6 = &globalData_007ac0a0 + globalData_0072350c * 9;
+  index = g_mesh_vb_count * 0x24;
+  uintPtr6 = &globalData_007ac0a0 + g_mesh_vb_count * 9;
   localVar_10 = 0x10;
-  globalData_0072350c = globalData_0072350c + 1;
+  g_mesh_vb_count = g_mesh_vb_count + 1;
   uintPtr9 = uintPtr6;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110,uintPtr8,uintPtr6,0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d,uintPtr8,uintPtr6,0);
   intValue5 = 0;
   stackUint_24 = 0;
   *(uint32_t *)(&globalData_007ac0a4 + index) = stackUint_20;

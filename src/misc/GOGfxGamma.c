@@ -30,7 +30,7 @@ ScriptValue * GOGfxGamma(ScriptValue * scriptValue, void * dataPtr, void * dataP
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x0;
   stackPtrArray_18[4] = &globalData_00567c74;
-  *(float *)(&globalData_00bc2044 + globalData_00bc2380 * 0x564) = (float)argReal;
+  *(float *)(&globalData_00bc2044 + g_profile_count * 0x564) = (float)argReal;
   uintPtrPtr2 = stackPtrArray_18;
   for (intValue1 = 6; intValue1 != 0; intValue1 = intValue1 + -1) {
     *out = *uintPtrPtr2;

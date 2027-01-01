@@ -29,13 +29,13 @@ void Sync_Init(void)
      igi_guest_function callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(0x0054E834u,0x994,rootType,0,0);
-  globalData_00a7b298 = rootType;
-  globalData_0054e830 = (uint8_t)TaskEvent_Alloc(0);
-  globalData_0054e831 = (uint8_t)TaskEvent_Alloc(0);
-  TaskType_SetHandler(globalData_00a7b298,0,(uint32_t)igi_guest_function("Sync_Create"));
-  TaskType_SetHandler2(globalData_00a7b298,1,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_00a7b298,2,(uint32_t)igi_guest_function("Sync_Delete"));
-  TaskType_SetHandler2(globalData_00a7b298,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("Sync_Draw"));
+  g_sync_type = rootType;
+  g_sync_event0 = (uint8_t)TaskEvent_Alloc(0);
+  g_sync_event1 = (uint8_t)TaskEvent_Alloc(0);
+  TaskType_SetHandler(g_sync_type,0,(uint32_t)igi_guest_function("Sync_Create"));
+  TaskType_SetHandler2(g_sync_type,1,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_sync_type,2,(uint32_t)igi_guest_function("Sync_Delete"));
+  TaskType_SetHandler2(g_sync_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("Sync_Draw"));
   return;
 
 }

@@ -28,7 +28,7 @@ ScriptValue * AIAction_FallFlat(ScriptValue * scriptValue, void * dataPtr, void 
   long double argReal;
   uint8_t * stackPtrArray_18 [6];
 
-  node = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(globalData_005bda58 + 0x3b6c)), (int)(*(uint32_t *)(uintptr_t)(int64_t)((globalData_005bda58 + 0x3e2c))));
+  node = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(g_ai_current + 0x3b6c)), (int)(*(uint32_t *)(uintptr_t)(int64_t)((g_ai_current + 0x3e2c))));
   stairCriteria = AIGraph_GetStairCriteria();
   criteria = GraphNode_HasCriteria(node,stairCriteria);
   if (criteria != '\0') {
@@ -46,10 +46,10 @@ ScriptValue * AIAction_FallFlat(ScriptValue * scriptValue, void * dataPtr, void 
   }
   current = AIEvent_GetCurrent();
   if ((*(int32_t **)(current + 0x2c) != (int32_t *)0x0) && (current = **(int32_t **)(current + 0x2c), current != 0)) {
-    node = DynCubeObj_GetPosition(*(uint32_t *)(globalData_005bda58 + 0x14));
+    node = DynCubeObj_GetPosition(*(uint32_t *)(g_ai_current + 0x14));
     node = DynCubeObj_GetPosition(current,node);
     argReal = (long double)Vec3d_Distance((const Vec3d *)(uintptr_t)(node), (const Vec3d *)(uintptr_t)(node));
-    if (argReal < (long double)*(double *)(globalData_005bda58 + 0x3db8)) {
+    if (argReal < (long double)*(double *)(g_ai_current + 0x3db8)) {
       stackPtrArray_18[0] = (uint8_t *)0x2;
       stackPtrArray_18[2] = (uint8_t *)0x0;
       stackPtrArray_18[3] = (uint8_t *)0x40000000;
@@ -63,7 +63,7 @@ ScriptValue * AIAction_FallFlat(ScriptValue * scriptValue, void * dataPtr, void 
       return (ScriptValue *)igi_guest_ptr((uint32_t)(0));
     }
   }
-  current = HumanAI_AllocParam((HumanAI *)(uintptr_t)(globalData_005bda58));
+  current = HumanAI_AllocParam((HumanAI *)(uintptr_t)(g_ai_current));
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
   *(float *)(current + 8) = (float)argReal;
   node = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(1));

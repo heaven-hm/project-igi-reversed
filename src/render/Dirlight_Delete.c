@@ -29,7 +29,7 @@ void Dirlight_Delete(Dirlight * dirlight)
   intValue1 = *(int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(delta + 0x60) + globalData_00ba1e14));
   globalData_00ba1e08 = globalData_00ba1e08 + -1;
   if (intValue1 != globalData_00ba1e08) {
-    intValue4 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00ba1e04 + globalData_00ba1e08 * 4)) * globalData_00ba1e10 + globalData_00ba1e00;
+    intValue4 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00ba1e04 + globalData_00ba1e08 * 4)) * globalData_00ba1e10 + g_dirlight_pool;
     uintValue2 = *(uint32_t *)(uintptr_t)(int64_t)((globalData_00ba1e04 + intValue1 * 4));
     intValue3 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00ba1e14 + intValue4));
     *(uint32_t *)(uintptr_t)(int64_t)((globalData_00ba1e04 + intValue1 * 4)) = *(uint32_t *)(uintptr_t)(int64_t)((globalData_00ba1e04 + intValue3 * 4));

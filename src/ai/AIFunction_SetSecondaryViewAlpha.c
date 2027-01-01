@@ -26,7 +26,7 @@ ScriptValue * AIFunction_SetSecondaryViewAlpha(ScriptValue * scriptValue, void *
   uint8_t * stackPtrArray_18 [6];
 
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  *(double *)(globalData_005bda58 + 0xc0) = (double)(argReal * (long double)0.017453292);
+  *(double *)(g_ai_current + 0xc0) = (double)(argReal * (long double)0.017453292);
   stackPtrArray_18[0] = (uint8_t *)0x1;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x3ff00000;

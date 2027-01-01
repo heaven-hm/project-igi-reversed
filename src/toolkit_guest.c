@@ -390,7 +390,7 @@ int Guest_HumanWeaponStateWrite(uint32_t human, int slot, const GuestWeaponState
 
 int Guest_MissionId(void)
 {
-    return (int)globalData_00539560;
+    return (int)g_mission;
 }
 
 static uint32_t guest_objective_table(void)
@@ -457,7 +457,7 @@ int Guest_TaskNameRead(uint32_t task, char *out, size_t size)
 
 void Guest_ListBoxTarget(uint32_t list_box)
 {
-    globalData_0057bbd8 = list_box;
+    g_list_box_filling = list_box;
 }
 
 int Guest_TaskNameWrite(uint32_t task, const char *text)

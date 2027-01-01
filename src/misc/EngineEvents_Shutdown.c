@@ -18,8 +18,8 @@
 void EngineEvents_Shutdown(void)
 {
   rt_native_method_enter(0x00530980u, "EngineEvents_Shutdown", 0u);
-  TaskEvent_Free(globalData_00a845e0);
-  TaskEvent_Free(globalData_00a845e1);
+  TaskEvent_Free(g_engine_unused_event0);
+  TaskEvent_Free(g_engine_unused_event1);
   return;
 
 }

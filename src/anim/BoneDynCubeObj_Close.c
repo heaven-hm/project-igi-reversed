@@ -18,10 +18,10 @@
 void BoneDynCubeObj_Close(void)
 {
   rt_native_method_enter(0x004D95E0u, "BoneDynCubeObj_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00548618));
-  globalData_00548618 = 0x181;
-  TaskEvent_Free(globalData_0054861a);
-  globalData_0054861a = 0xff;
+  TaskType_Free((uint16_t)(g_bone_type));
+  g_bone_type = 0x181;
+  TaskEvent_Free(g_bone_event);
+  g_bone_event = 0xff;
   return;
 
 }

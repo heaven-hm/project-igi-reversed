@@ -22,11 +22,11 @@ void QCube_Begin(Terrain * terrain)
   long double extraOutST1;
   int32_t localVar_8;
 
-  globalData_00b12c58 = globalData_00b16c98;
+  g_q_cube_out = g_q_cube_list;
   _globalData_00b97df0 = 0xffffffff;
   _globalData_00a538dc = 0;
   _globalData_00a538e0 = 0;
-  globalData_00b12c20 = 0;
+  g_q_cube_count = 0;
   _globalData_00b12b40 = 0;
   _globalData_00b16ca0 = weight;
   globalData_00b12bc0 = *(uint32_t *)(weight + 0xde0);
@@ -38,17 +38,17 @@ void QCube_Begin(Terrain * terrain)
   _globalData_00b12ba0 = (double)*(int32_t *)(weight + 0xde0);
   _globalData_00b12ba8 = (double)*(int32_t *)(weight + 0xde4);
   _globalData_00b12bb0 = (double)*(int32_t *)(weight + 0xde8);
-  globalData_00a538d8 = 0;
+  g_q_cube_unused0 = 0;
   if (globalData_00bcab20 <= 1.0) {
     floatValue1 = (long double)Unresolved_004A5760();
     localVar_8 = (int32_t)(int64_t)ROUND(extraOutST1 / floatValue1);
-    globalData_00b16c6c = localVar_8;
+    g_q_cube_min_size = localVar_8;
   }
   else {
-    globalData_00b16c6c = globalData_0054844c;
+    g_q_cube_min_size = g_q_cube_detail;
   }
-  if (globalData_00b16c6c < 0x46) {
-    globalData_00b16c6c = 0x46;
+  if (g_q_cube_min_size < 0x46) {
+    g_q_cube_min_size = 0x46;
   }
   QCube_Walk((Terrain *)(uintptr_t)(weight));
   return;

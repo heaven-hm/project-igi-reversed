@@ -28,11 +28,11 @@ void GameScreen_Init(void)
      callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_GameScreen_00540a80,0x28,rootType,0,0);
-  globalData_005c8a28 = (uint16_t)rootType;
+  g_game_screen_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,(uint32_t)igi_guest_function("GameScreen_Create"));
-  TaskType_SetHandler2(globalData_005c8a28,1,(uint32_t)igi_guest_function("SubLevel_Run"));
-  TaskType_SetHandler2(globalData_005c8a28,2,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_005c8a28,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("MenuWindow_Draw"));
+  TaskType_SetHandler2(g_game_screen_type,1,(uint32_t)igi_guest_function("SubLevel_Run"));
+  TaskType_SetHandler2(g_game_screen_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_game_screen_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("MenuWindow_Draw"));
   return;
 
 }

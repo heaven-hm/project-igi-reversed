@@ -18,7 +18,7 @@
 void InputPort_Shutdown(void)
 {
   rt_native_method_enter(0x004ED5B0u, "InputPort_Shutdown", 0u);
-  TaskType_Free((uint16_t)(globalData_00a5efa0));
+  TaskType_Free((uint16_t)(g_input_port_type));
   return;
 
 }

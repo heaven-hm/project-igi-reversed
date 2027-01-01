@@ -28,16 +28,16 @@ void GraphNode_Open(void)
 
   type = EditorRigidObj_GetType(0,0);
   type = TaskType_New(string_GraphNode_0054ed0c,0x118,type);
-  globalData_0054ec9c = (uint16_t)type;
+  g_graph_node_type = (uint16_t)type;
   TaskType_SetHandler(type,0,GraphNode_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054ec9c) & 0xFFFFULL))),1,GraphNode_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054ec9c) & 0xFFFFULL))),2,GraphNode_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_graph_node_type) & 0xFFFFULL))),1,GraphNode_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_graph_node_type) & 0xFFFFULL))),2,GraphNode_Delete);
   type = Param_GetChangedEvent(GraphNode_ParamsChanged);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054ec9c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_graph_node_type) & 0xFFFFULL))),type);
   type = Param_GetTableEvent(GraphNode_GetParamTable);
-  TaskType_SetHandler(globalData_0054ec9c,type);
+  TaskType_SetHandler(g_graph_node_type,type);
   type = Graph_GetUnusedEvent1(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054ec9c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_graph_node_type) & 0xFFFFULL))),type);
   _globalData_00a800f0 = VirModel_Add((const char *)(uintptr_t)(string_1703_01_1_0054ed00));
   table_cursor = &globalData_00a800fc;
   do {
@@ -45,9 +45,9 @@ void GraphNode_Open(void)
     *table_cursor = 0;
     table_cursor = table_cursor + 2;
   } while ((int32_t)table_cursor < 0xa801fc);
-  globalData_00a801fc = ParamTable_New((int)(1));
+  g_graph_node_params = ParamTable_New((int)(1));
   type = Param_Int32(2,0);
-  ParamTable_Add(globalData_00a801fc,param_name,param_value_int,type);
+  ParamTable_Add(g_graph_node_params,param_name,param_value_int,type);
   return;
 
 }

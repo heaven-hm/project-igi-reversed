@@ -19,7 +19,7 @@ void Heli_Close(void)
 {
   rt_native_method_enter(0x00433010u, "Heli_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bd40)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_heli_params)))));
   TaskType_Free(globalData_0053be58);
   return;
 

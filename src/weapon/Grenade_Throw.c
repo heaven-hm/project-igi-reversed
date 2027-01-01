@@ -31,11 +31,11 @@ int32_t Grenade_Throw(uint32_t parent, int32_t owner, uint32_t position, uint32_
   mode = Mem_GetMode();
   if (mode == '\0') {
     Mem_SetDefaultMode();
-    intValue3 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054066c) & 0xFFFFULL))),0);
+    intValue3 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_grenade_type) & 0xFFFFULL))),0);
     Mem_ClearMode();
   }
   else {
-    intValue3 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054066c) & 0xFFFFULL))),0);
+    intValue3 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_grenade_type) & 0xFFFFULL))),0);
   }
   *(int32_t *)(intValue3 + 0x730) = weight;
   if (owner == 0) {

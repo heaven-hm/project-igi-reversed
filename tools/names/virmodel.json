@@ -47,7 +47,7 @@
           "name": "record_name"
         }
       ],
-      "body_digest": "05c91730804e290717f01f920c354bd4d13fa38cce6765499bf9e2e7ce9a5768"
+      "body_digest": "19849e58a12cb1def0381461916d358c642c33ef73b9da12b0d998207981238b"
     },
     "VirModel_Get": {
       "address": "004CEC40",
@@ -107,7 +107,7 @@
           "name": "byte_less"
         }
       ],
-      "body_digest": "bc37b097b00d099d6ab83de841c6bc25e8351986a02851e7f1b154309c516d75"
+      "body_digest": "1b2a402771053e30affaa52494e792b20d10faca3a6d5634e63f21f044644599"
     },
     "VirModel_InitAllLods": {
       "address": "004CF050",

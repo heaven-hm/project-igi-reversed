@@ -28,7 +28,7 @@ ScriptValue * GOGfxDevice(ScriptValue * scriptValue, void * dataPtr, void * data
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  Script_GetArgString(args,0,0x00bc1e43u + globalData_00bc2380 * 0x564,0x100);
+  Script_GetArgString(args,0,0x00bc1e43u + g_profile_count * 0x564,0x100);
   value_words[0] = 0u;
   value_words[2] = 0u;
   value_words[3] = 0u;

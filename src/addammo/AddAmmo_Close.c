@@ -19,8 +19,8 @@ void AddAmmo_Close(void)
 {
   rt_native_method_enter(0x0046DCE0u, "AddAmmo_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005be310)))));
-  TaskType_Free(globalData_005be30c);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_add_ammo_params)))));
+  TaskType_Free(g_add_ammo_type);
   return;
 
 }

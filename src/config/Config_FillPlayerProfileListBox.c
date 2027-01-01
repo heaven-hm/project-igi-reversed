@@ -24,13 +24,13 @@ ScriptValue * Config_FillPlayerProfileListBox(ScriptValue * scriptValue)
   uint8_t * stackPtrArray_18 [6];
 
   intValue1 = 0;
-  if (0 < globalData_00bc2380) {
+  if (0 < g_profile_count) {
     uintPtr3 = &globalData_00bc28c8;
     do {
       ListBox_AddItem((const char *)(uintptr_t)(uintPtr3), (int)(intValue1));
       intValue1 = intValue1 + 1;
       uintPtr3 = uintPtr3 + 0x564;
-    } while (intValue1 < globalData_00bc2380);
+    } while (intValue1 < g_profile_count);
   }
   stackPtrArray_18[0] = (uint8_t *)0x0;
   stackPtrArray_18[2] = (uint8_t *)0x0;

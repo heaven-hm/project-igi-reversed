@@ -18,5 +18,5 @@
 uint16_t Elevator_GetType(void)
 {
   rt_native_method_enter(0x0043E4E0u, "Elevator_GetType", 0u);
-  return globalData_0057c108;
+  return g_elevator_type;
 }

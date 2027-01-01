@@ -27,7 +27,7 @@ Mission * Mission_Find(int intValue)
 
   /* Linear scan of the mission table: the first entry whose id matches is
    * returned, otherwise NULL. */
-  for (int32_t index = 0; index < globalData_005c89fc; index++) {
+  for (int32_t index = 0; index < g_mission_count; index++) {
     int32_t *entry = ((int32_t *)igi_ptr((uintptr_t)((table + index * MISSION_ENTRY_STRIDE))));
     if (*entry == itemId) {
       return (Mission *)igi_ptr((uintptr_t)(table + index * MISSION_ENTRY_STRIDE));

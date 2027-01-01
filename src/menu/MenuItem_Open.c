@@ -30,17 +30,17 @@ void MenuItem_Open(void)
      MenuItem_GetCommitEvent with MenuItem_Commit. The decompiled body built the slot types
      from uninitialised host locals and passed bare callbacks; the body now passes the
      16-bit type global and igi_guest_function callbacks. */
-  globalData_0054e71e = (uint8_t)TaskEvent_Alloc(0);
-  globalData_0054e71d = (uint8_t)TaskEvent_Alloc(0);
-  globalData_0054e71c = (uint8_t)TaskEvent_Alloc(0);
+  g_menu_item_find_event = (uint8_t)TaskEvent_Alloc(0);
+  g_menu_item_select_event = (uint8_t)TaskEvent_Alloc(0);
+  g_menu_item_commit_event = (uint8_t)TaskEvent_Alloc(0);
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_MenuItem_0054e724,0x54,rootType,0,0);
-  globalData_0054e720 = (uint16_t)rootType;
-  TaskType_SetHandler2(globalData_0054e720,1,(uint32_t)igi_guest_function("SubLevel_Run"));
-  TaskType_SetHandler2(globalData_0054e720,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("MenuWindow_Draw"));
-  TaskType_SetHandler(globalData_0054e720,MenuItem_GetFindEvent(),(uint32_t)igi_guest_function("MenuItem_Identify"));
-  TaskType_SetHandler(globalData_0054e720,MenuItem_GetSelectEvent(),(uint32_t)igi_guest_function("MenuItem_Select"));
-  TaskType_SetHandler(globalData_0054e720,MenuItemTask_GetPointerEvent(),(uint32_t)igi_guest_function("MenuItem_ForwardPointer"));
-  TaskType_SetHandler(globalData_0054e720,MenuItem_GetCommitEvent(),(uint32_t)igi_guest_function("MenuItem_Commit"));
+  g_menu_item_type = (uint16_t)rootType;
+  TaskType_SetHandler2(g_menu_item_type,1,(uint32_t)igi_guest_function("SubLevel_Run"));
+  TaskType_SetHandler2(g_menu_item_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("MenuWindow_Draw"));
+  TaskType_SetHandler(g_menu_item_type,MenuItem_GetFindEvent(),(uint32_t)igi_guest_function("MenuItem_Identify"));
+  TaskType_SetHandler(g_menu_item_type,MenuItem_GetSelectEvent(),(uint32_t)igi_guest_function("MenuItem_Select"));
+  TaskType_SetHandler(g_menu_item_type,MenuItemTask_GetPointerEvent(),(uint32_t)igi_guest_function("MenuItem_ForwardPointer"));
+  TaskType_SetHandler(g_menu_item_type,MenuItem_GetCommitEvent(),(uint32_t)igi_guest_function("MenuItem_Commit"));
   return;
 }

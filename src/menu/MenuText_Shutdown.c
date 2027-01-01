@@ -19,13 +19,13 @@ void MenuText_Shutdown(void)
 {
   rt_native_method_enter(0x004213E0u, "MenuText_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbf4)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_menu_text_params)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_TEXT_BLACK_0053b7d8)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_TEXT_WHITE_0053b7cc)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_TEXT_GREEN_0053b7c0)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_BTEXT_ORANGE_0053b7b3 + 1)))));
-  TaskType_Free(globalData_0053b770);
-  globalData_0053b770 = 0x181;
+  TaskType_Free(g_menu_text_type);
+  g_menu_text_type = 0x181;
   return;
 
 }

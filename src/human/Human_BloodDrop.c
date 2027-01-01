@@ -62,10 +62,10 @@ void Human_BloodDrop(void * dataPtr)
       random = Game_GetRandom();
       intValue11 = Random_Int(random);
       if (intValue11 == 0) {
-        stackFloat_8 = (float)(globalData_005bdb14 + 0x18);
+        stackFloat_8 = (float)(g_blood_hole3 + 0x18);
       }
       else if (intValue11 == 1) {
-        stackFloat_8 = (float)(globalData_005bdb04 + 0x18);
+        stackFloat_8 = (float)(g_blood_hole4 + 0x18);
       }
       else {
         stackFloat_8 = floatValue1;

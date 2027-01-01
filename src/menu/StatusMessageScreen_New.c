@@ -25,7 +25,7 @@ StatusMessageScreen * StatusMessageScreen_New(void * dataPtr)
      register to Task_New and returns its eax across Mem_PopMode; Task_Alloc masks
      the type with `and eax, 0xffff`. */
   Mem_PushMode(1);
-  new_task = Task_New(parent, globalData_00540b08, 0);
+  new_task = Task_New(parent, g_status_message_screen_type, 0);
   Mem_PopMode();
   return ((StatusMessageScreen *)igi_ptr((uintptr_t)(new_task)));
 }

@@ -116,8 +116,8 @@ void QVertex_DrawQuadUV(Sprite * sprite, float floatValue, float floatValue2, fl
   localVar_20 = coordY3;
   localVar_9c = unk20;
   localVar_98 = 4;
-  globalData_00a84a50 = *(uint32_t *)(text[2] + frame * 0x24);
-  globalData_00a84a58 = *text;
+  g_q_vertex_texture = *(uint32_t *)(text[2] + frame * 0x24);
+  g_q_vertex_palette = *text;
   localVar_54 = localVar_78;
   localVar_50 = localVar_74;
   localVar_4c = localVar_70;
@@ -127,7 +127,7 @@ void QVertex_DrawQuadUV(Sprite * sprite, float floatValue, float floatValue2, fl
   localVar_c = localVar_78;
   localVar_8 = localVar_74;
   localVar_4 = localVar_70;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_a4);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_a4);
   return;
 
 }

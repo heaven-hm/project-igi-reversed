@@ -18,5 +18,5 @@
 uint8_t Weapon_GetSlotsEvent(void)
 {
   rt_native_method_enter(0x004F1FC0u, "Weapon_GetSlotsEvent", 0u);
-  return globalData_00a76c02;
+  return g_weapon_slots_event;
 }

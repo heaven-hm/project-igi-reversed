@@ -77,7 +77,7 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
   float stackFloat_8;
   int32_t stackInt_4;
 
-  stackFloat_60 = globalData_00bcadc0;
+  stackFloat_60 = g_near_plane;
   if (((*(int32_t *)(object + 0xec) == 1) && (ptrVal2 = *(int32_t **)(object + 0x6c), ptrVal2 != (int32_t *)0x0)
       ) && (*ptrVal2 != 0)) {
     intValue7 = *(int32_t *)(*(int32_t *)(*ptrVal2 + 0xc) + 0xc);
@@ -95,7 +95,7 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
     floatValue4 = igi_pointer_float(stackUintPtr_78) +
             (float)((long double)*(double *)(object + 0x28) - (long double)_globalData_00bcab10);
     floatValue3 = stackFloat_74 + (float)((long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18);
-    stackFloat_88 = globalData_00bcaae0 * floatValue1 + globalData_00bcaae4 * floatValue4 + _globalData_00bcaae8 * floatValue3;
+    stackFloat_88 = g_trans_context * floatValue1 + globalData_00bcaae4 * floatValue4 + _globalData_00bcaae8 * floatValue3;
     stackUintPtr_84 = (uint32_t *)(uintptr_t)(int64_t)((_globalData_00bcaaec * floatValue1 + _globalData_00bcaaf0 * floatValue4 + _globalData_00bcaaf4 * floatValue3));
     stackUintPtr_80 = (uint32_t *)(uintptr_t)(int64_t)((globalData_00bcaaf8 * floatValue1 + globalData_00bcaafc * floatValue4 + globalData_00bcab00 * floatValue3));
     if (*(float *)(object + 0x98) <= *(float *)(object + 0x9c)) {
@@ -130,7 +130,7 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
         floatValue16 = (long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18;
         stackInt_98 = *(int32_t *)(intValue7 + 0x24);
         stackFloat_a0 = *(float *)(arg + 8);
-        stackFloat_7c = (float)(floatValue14 * (long double)globalData_00bcaae0 +
+        stackFloat_7c = (float)(floatValue14 * (long double)g_trans_context +
                            floatValue15 * (long double)globalData_00bcaae4 + floatValue16 * (long double)_globalData_00bcaae8);
         stackUintPtr_78 = (uint32_t *)(uintptr_t)(int64_t)((float)(floatValue14 * (long double)_globalData_00bcaaec +
                             floatValue15 * (long double)_globalData_00bcaaf0 + floatValue16 * (long double)_globalData_00bcaaf4));
@@ -138,12 +138,12 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
                            floatValue15 * (long double)globalData_00bcaafc + floatValue16 * (long double)globalData_00bcab00);
         afStack_28[0] =
              _globalData_00bcaae8 * *(float *)(object + 0x88) +
-             globalData_00bcaae0 * *(float *)(object + 0x70) + globalData_00bcaae4 * *(float *)(object + 0x7c);
+             g_trans_context * *(float *)(object + 0x70) + globalData_00bcaae4 * *(float *)(object + 0x7c);
         afStack_28[1] =
-             globalData_00bcaae0 * *(float *)(object + 0x74) +
+             g_trans_context * *(float *)(object + 0x74) +
              _globalData_00bcaae8 * *(float *)(object + 0x8c) + globalData_00bcaae4 * *(float *)(object + 0x80);
         afStack_28[2] =
-             globalData_00bcaae0 * *(float *)(object + 0x78) +
+             g_trans_context * *(float *)(object + 0x78) +
              _globalData_00bcaae8 * *(float *)(object + 0x90) + globalData_00bcaae4 * *(float *)(object + 0x84);
         afStack_28[3] =
              _globalData_00bcaaf4 * *(float *)(object + 0x88) +
@@ -285,7 +285,7 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
         floatValue16 = (long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18;
         stackUint_64 = *(uint32_t *)(intValue7 + 0x24);
         stackFloat_a0 = *(float *)(arg + 8);
-        stackFloat_7c = (float)(floatValue14 * (long double)globalData_00bcaae0 +
+        stackFloat_7c = (float)(floatValue14 * (long double)g_trans_context +
                            floatValue15 * (long double)globalData_00bcaae4 + floatValue16 * (long double)_globalData_00bcaae8);
         stackUintPtr_78 = (uint32_t *)(uintptr_t)(int64_t)((float)(floatValue14 * (long double)_globalData_00bcaaec +
                             floatValue15 * (long double)_globalData_00bcaaf0 + floatValue16 * (long double)_globalData_00bcaaf4));
@@ -293,12 +293,12 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
                            floatValue15 * (long double)globalData_00bcaafc + floatValue16 * (long double)globalData_00bcab00);
         afStack_5c[0] =
              _globalData_00bcaae8 * *(float *)(object + 0x88) +
-             globalData_00bcaae0 * *(float *)(object + 0x70) + globalData_00bcaae4 * *(float *)(object + 0x7c);
+             g_trans_context * *(float *)(object + 0x70) + globalData_00bcaae4 * *(float *)(object + 0x7c);
         afStack_5c[1] =
-             globalData_00bcaae0 * *(float *)(object + 0x74) +
+             g_trans_context * *(float *)(object + 0x74) +
              _globalData_00bcaae8 * *(float *)(object + 0x8c) + globalData_00bcaae4 * *(float *)(object + 0x80);
         afStack_5c[2] =
-             globalData_00bcaae0 * *(float *)(object + 0x78) +
+             g_trans_context * *(float *)(object + 0x78) +
              _globalData_00bcaae8 * *(float *)(object + 0x90) + globalData_00bcaae4 * *(float *)(object + 0x84);
         afStack_5c[3] =
              _globalData_00bcaaf4 * *(float *)(object + 0x88) +
@@ -427,8 +427,8 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
           else {
             nearClipEvent = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
           }
-          (&globalData_00afa6e0)[globalData_00afa7e0] = nearClipEvent;
-          globalData_00afa7e0 = globalData_00afa7e0 + 1;
+          (&globalData_00afa6e0)[g_task_stack_top] = nearClipEvent;
+          g_task_stack_top = g_task_stack_top + 1;
           stackFloat_b4 = 6.808546e-39;
           nearClipEvent = QCube_GetNearClipEvent();
           if ((CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(nearClipEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(floatPtr10 + 7)]) !=
@@ -438,8 +438,8 @@ void RigidDynCubeObj_NearZHandler(RigidDynCubeObj * obj, NearZArg * nearZArg)
             stackFloatPtr_b8 = floatPtr10;
             (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(nearClipEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(floatPtr10 + 7)]))();
           }
-          globalData_00afa7e0 = globalData_00afa7e0 + -1;
-          floatPtr10 = (float *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+          g_task_stack_top = g_task_stack_top + -1;
+          floatPtr10 = (float *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (floatPtr10 != (float *)0x0);
         return;
       }

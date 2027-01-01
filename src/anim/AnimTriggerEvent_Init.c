@@ -18,7 +18,7 @@
 void AnimTriggerEvent_Init(void)
 {
   rt_native_method_enter(0x004EC160u, "AnimTriggerEvent_Init", 0u);
-  globalData_00a5ef88 = TaskEvent_Alloc(0);
+  g_anim_trigger_unused_event = TaskEvent_Alloc(0);
   _globalData_00a5ef90 = 0;
   return;
 

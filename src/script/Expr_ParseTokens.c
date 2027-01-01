@@ -181,7 +181,7 @@ label_004ba0f6:
       goto label_004ba2a1;
     }
     if (lex != (int32_t *)0x1d) {
-      if (globalData_00a43e80 != 0) goto switchTable_004b9d2a_caseD_0;
+      if (g_expr_in_ternary != 0) goto switchTable_004b9d2a_caseD_0;
       uintValue7 = Lexer_LineText((Lexer *)(uintptr_t)(ptrVal2));
       uintValue7 = Lexer_TextLine((Lexer *)(uintptr_t)((Lexer *)(ptrVal2)));
       Script_Error(string_Syntax_error_in_line_d_s_00547590,uintValue7);
@@ -189,7 +189,7 @@ label_004ba0f6:
       charPtr3 = localVar_10;
       goto label_004ba2a1;
     }
-    globalData_00a43e80 = 1;
+    g_expr_in_ternary = 1;
     unary = *(int32_t *)(charPtr3 + 0x20);
     while (unary != 0) {
       charPtr3 = *(char **)(charPtr3 + 0x20);
@@ -244,7 +244,7 @@ label_004ba16e:
     unary = ((uint32_t (*)())Expr_ParseTokens)(ptrVal2,charPtr3 + 0x1c,unary,0);
     if (unary == 0) goto label_004ba16e;
     localVar_8 = 1;
-    globalData_00a43e80 = 0;
+    g_expr_in_ternary = 0;
     charPtr9 = localVar_c;
     localVar_10 = charPtr3;
     goto label_004b9cfa;
@@ -324,7 +324,7 @@ label_004ba2a1:
     } while (ptrVal2[6] != 0x17);
   }
   *out = 0;
-  globalData_00a43e80 = 0;
+  g_expr_in_ternary = 0;
   return (int)(0);
 
 }

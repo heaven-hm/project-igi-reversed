@@ -25,12 +25,12 @@ uint32_t Human_printf(uint32_t param1, uint32_t param2, uint32_t param3)
     renders = Game_CheatKeyPressed((int)(0x44));
     if (renders != 0) {
       renders = Flow_GetRenders();
-      if (globalData_005bdafc != renders) {
-        globalData_005bdc1c = globalData_005bdc1c ^ 1;
-        globalData_005bdafc = Flow_GetRenders();
+      if (g_human_debug_time != renders) {
+        g_human_debug = g_human_debug ^ 1;
+        g_human_debug_time = Flow_GetRenders();
       }
     }
-    if (globalData_005bdc1c != 0) {
+    if (g_human_debug != 0) {
       DebugText_VPrintf(param2,&param3);
     }
   }

@@ -23,21 +23,21 @@ uint32_t DefineQMaterial(uint32_t * out, uint32_t data, uint32_t args)
   uint8_t * stackPtrArray_18 [6];
 
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  *(float *)(&globalData_00569210 + globalData_0053851c * 0x268) = (float)argReal;
+  *(float *)(&globalData_00569210 + g_material_active * 0x268) = (float)argReal;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(1));
-  *(float *)(globalData_0053851c * 0x268 + 0x56921c) = (float)argReal;
+  *(float *)(g_material_active * 0x268 + 0x56921c) = (float)argReal;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(2));
-  *(float *)(globalData_0053851c * 0x268 + 0x569218) = (float)argReal;
+  *(float *)(g_material_active * 0x268 + 0x569218) = (float)argReal;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(3));
-  *(float *)(globalData_0053851c * 0x268 + 0x569224) = (float)argInt * 9.536743e-07;
+  *(float *)(g_material_active * 0x268 + 0x569224) = (float)argInt * 9.536743e-07;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(4));
-  *(float *)(globalData_0053851c * 0x268 + 0x569228) = (float)argInt * 9.536743e-07;
+  *(float *)(g_material_active * 0x268 + 0x569228) = (float)argInt * 9.536743e-07;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(5));
   stackPtrArray_18[0] = (uint8_t *)0x1;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x3ff00000;
   stackPtrArray_18[4] = &globalData_00567c74;
-  *(float *)(globalData_0053851c * 0x268 + 0x56922c) = (float)argInt * 9.536743e-07;
+  *(float *)(g_material_active * 0x268 + 0x56922c) = (float)argInt * 9.536743e-07;
   uintPtrPtr2 = stackPtrArray_18;
   for (argInt = 6; argInt != 0; argInt = argInt + -1) {
     *out = *uintPtrPtr2;

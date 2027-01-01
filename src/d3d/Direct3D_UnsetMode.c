@@ -21,48 +21,48 @@ void Direct3D_UnsetMode(void)
   uint32_t hWnd;
   uint32_t stackUint_424;
 
-  if (globalData_005ca114 != (int32_t *)0x0) {
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x18))();
-    intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x34))();
+  if (g_d3_d_device != (int32_t *)0x0) {
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x18))();
+    intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x34))();
     while (intValue1 == -0x7789fde4) {
-      intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x34))();
+      intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x34))();
     }
   }
   Direct3D_FreeVertexBuffers();
   Display_RunCallbacks((DisplayCallback *)(uintptr_t)((DisplayCallback *)0));
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))();
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))();
-  if (globalData_005ca114 != (int32_t *)0x0) {
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))();
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))();
+  if (g_d3_d_device != (int32_t *)0x0) {
     stackUint_424 = 0x493bb2;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 8))();
-    globalData_005ca114 = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 8))();
+    g_d3_d_device = (int32_t *)0x0;
   }
-  if (globalData_005ca104 != (int32_t *)0x0) {
+  if (g_d3_dz_buffer != (int32_t *)0x0) {
     stackUint_424 = 0;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x20))(globalData_005ca100);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca104)) + 8))(globalData_005ca104);
-    globalData_005ca104 = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x20))(g_d3_d_back);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_dz_buffer)) + 8))(g_d3_dz_buffer);
+    g_d3_dz_buffer = (int32_t *)0x0;
   }
-  if (globalData_005ca100 != (int32_t *)0x0) {
+  if (g_d3_d_back != (int32_t *)0x0) {
     stackUint_424 = 0x493bef;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 8))();
-    globalData_005ca100 = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 8))();
+    g_d3_d_back = (int32_t *)0x0;
   }
-  if (globalData_005ca0fc != (int32_t *)0x0) {
+  if (g_d3_d_primary != (int32_t *)0x0) {
     stackUint_424 = 0x493c04;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 8))();
-    globalData_005ca0fc = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 8))();
+    g_d3_d_primary = (int32_t *)0x0;
   }
-  if (globalData_005ca110 != (int32_t *)0x0) {
+  if (g_d3_d != (int32_t *)0x0) {
     stackUint_424 = 0x493c19;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 8))();
-    globalData_005ca110 = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 8))();
+    g_d3_d = (int32_t *)0x0;
   }
-  if (globalData_005ca10c != (int32_t *)0x0) {
-    intValue1 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c));
+  if (g_d_draw != (int32_t *)0x0) {
+    intValue1 = (*(uint32_t *)igi_ptr((uintptr_t)g_d_draw));
     stackUint_424 = 0x1008;
     hWnd = AppContext_GethWnd();
-    intValue1 = (**(CodePointer **)(intValue1 + 0x50))(globalData_005ca10c,hWnd);
+    intValue1 = (**(CodePointer **)(intValue1 + 0x50))(g_d_draw,hWnd);
     if (intValue1 != 0) {
       Game_DataSymbolLoad(&stackUint_424,string_Couldn_t_set_cooperative_level_005436f4);
       hWnd = DDraw_GetErrorString(intValue1);
@@ -71,9 +71,9 @@ void Direct3D_UnsetMode(void)
                     // WARNING: Do nothing block with infinite loop
       } while( true );
     }
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x4c))(globalData_005ca10c);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 8))(globalData_005ca10c);
-    globalData_005ca10c = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x4c))(g_d_draw);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 8))(g_d_draw);
+    g_d_draw = (int32_t *)0x0;
   }
   return;
 

@@ -113,22 +113,22 @@ void HumanPlayer_RenderHandler(HumanPlayer * humanPlayer, void * dataPtr)
       stackFloat_a4 = floatValue1;
       stackFloat_84 = floatValue3;
       stackFloat_80 = floatValue1;
-      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))();
+      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))();
       stackFloat_a8 = floatValue2;
       stackFloat_a4 = floatValue4;
       stackFloat_84 = floatValue3;
       stackFloat_80 = floatValue4;
-      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&stackFloat_d4);
+      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&stackFloat_d4);
       stackFloat_a8 = floatValue2;
       stackFloat_a4 = floatValue1;
       stackFloat_84 = floatValue2;
       stackFloat_80 = floatValue4;
-      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&stackFloat_d4);
+      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&stackFloat_d4);
       stackFloat_80 = floatValue4 + 1.0;
       stackFloat_a8 = floatValue3;
       stackFloat_a4 = floatValue1;
       stackFloat_84 = floatValue3;
-      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&stackFloat_d4);
+      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&stackFloat_d4);
     }
     enabled = DebugText_IsEnabled();
     if (enabled != '\0') {

@@ -18,6 +18,6 @@
 char Sound_IsReady(void)
 {
   rt_native_method_enter(0x00495CB0u, "Sound_IsReady", 0u);
-  return (char)(globalData_006840e9);
+  return (char)(g_sound_ready);
 
 }

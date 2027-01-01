@@ -26,7 +26,7 @@ ScriptValue * BreakScript(ScriptValue * scriptValue)
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  globalData_00a965a4 = 1;
+  g_script_break = 1;
   value_words[0] = 0u;
   value_words[2] = 0u;
   value_words[3] = 0u;

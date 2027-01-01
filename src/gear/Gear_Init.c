@@ -27,14 +27,14 @@ void Gear_Init(void)
   type = TaskType_New(&globalData_0053bfa4,0x140,type);
   _globalData_0057bd64 = ((uint32_t)(((uint64_t)(globalData_0057bd64_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,Gear_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057bd64) & 0xFFFFULL))),1,Gear_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057bd64) & 0xFFFFULL))),2,EditorMagicObj_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_gear_type) & 0xFFFFULL))),1,Gear_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_gear_type) & 0xFFFFULL))),2,EditorMagicObj_Delete);
   type = MagicObj_GetMoveEvent(Gear_LoadParameters);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0057bd64) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_gear_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent0(Gear_ParseDef);
   TaskType_SetHandler(_globalData_0057bd64 & 0xffff,type);
   type = RigidDynCubeObj_GetEvent1(ParamQuat32_Size);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057bd64) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_gear_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GEAR_0053bffc), (int)(_globalData_0057bd64 & 0xffff));
   return;
 

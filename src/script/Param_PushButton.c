@@ -18,5 +18,5 @@
 uint32_t Param_PushButton(void)
 {
   rt_native_method_enter(0x004F0EF0u, "Param_PushButton", 0u);
-  return globalData_00a75898;
+  return g_param_push_button;
 }

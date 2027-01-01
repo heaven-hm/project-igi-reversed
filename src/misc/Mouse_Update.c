@@ -34,14 +34,14 @@ void Mouse_Update(void)
 
   stackUintPtr_1c = &localVar_14;
   stackInt_20 = 0x14;
-  piStack_24 = globalData_005c8e1c;
-  winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c)) + 0x24)))();
+  piStack_24 = g_mouse_dev;
+  winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev)) + 0x24)))();
   if (winInput != 0) {
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c)) + 0x1c)))(globalData_005c8e1c);
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev)) + 0x1c)))(g_mouse_dev);
     if (winInput != 0) {
       return;
     }
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c)) + 0x24)))(globalData_005c8e1c,0x14,&piStack_24);
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev)) + 0x24)))(g_mouse_dev,0x14,&piStack_24);
     if (winInput != 0) {
       errorString = DInput_GetErrorString(winInput);
       Error_Show((const char *)(uintptr_t)(string_Failed_get_mouse_state_s_00542134), errorString);
@@ -85,19 +85,19 @@ void Mouse_Update(void)
     }
   }
   else {
-    globalData_00c28f8c = (uint32_t)(globalData_005c8e10 != 0);
-    if (globalData_005c8e0c != 0) {
+    globalData_00c28f8c = (uint32_t)(g_mouse_left != 0);
+    if (g_mouse_right != 0) {
       globalData_00c28f8c = globalData_00c28f8c | 2;
     }
-    if (globalData_005c8e18 != 0) {
+    if (g_mouse_middle != 0) {
       globalData_00c28f8c = globalData_00c28f8c | 4;
     }
-    if (0 < globalData_005c8e08) {
+    if (0 < g_mouse_wheel) {
       globalData_00c28f8c = globalData_00c28f8c | 0x100;
-      globalData_005c8e08 = globalData_005c8e08 + -1;
+      g_mouse_wheel = g_mouse_wheel + -1;
     }
-    if (globalData_005c8e08 < 0) {
-      globalData_005c8e08 = globalData_005c8e08 + 1;
+    if (g_mouse_wheel < 0) {
+      g_mouse_wheel = g_mouse_wheel + 1;
       globalData_00c28f8c = globalData_00c28f8c | 0x200;
       return;
     }

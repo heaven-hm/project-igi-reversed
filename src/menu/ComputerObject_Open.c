@@ -28,9 +28,9 @@ void ComputerObject_Open(void)
   TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053f580) & 0xFFFFULL))),2,ComputerObject_Delete);
   rootType = Screen_GetDrawEvent(ComputerObject_Draw);
   TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053f580) & 0xFFFFULL))),rootType);
-  globalData_0053f582 = ComputerObject_GetEvent0();
-  globalData_0053f583 = ComputerObject_GetEvent1();
-  globalData_0053f584 = ComputerObject_GetEvent2();
+  g_object_event0 = ComputerObject_GetEvent0();
+  g_object_event1 = ComputerObject_GetEvent1();
+  g_object_event2 = ComputerObject_GetEvent2();
   rootType = ComputerObject_GetEvent0();
   rootType = Vehicle_GetType(rootType);
   TaskType_SetHandler(rootType);

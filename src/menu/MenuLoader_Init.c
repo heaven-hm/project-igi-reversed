@@ -29,21 +29,21 @@ void MenuLoader_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_MenuLoader_00539ae0,0x124,rootType);
-  globalData_00539adc = (uint16_t)rootType;
+  g_menu_loader_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,MenuLoader_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00539adc) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_menu_loader_type) & 0xFFFFULL))),2,Task_Nothing);
   rootType = Param_GetTableEvent(MenuLoader_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00539adc) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_menu_loader_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(MenuLoader_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_00539adc) & 0xFFFFULL))),rootType);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00539adc) & 0xFFFFULL))),1,Task_Nothing);
-  globalData_0057baf4 = ParamTable_New((int)(3));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_menu_loader_type) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_menu_loader_type) & 0xFFFFULL))),1,Task_Nothing);
+  g_menu_loader_params = ParamTable_New((int)(3));
   rootType = Param_String256(7,0);
-  ParamTable_Add(globalData_0057baf4,localVar_124,localVar_104,rootType);
+  ParamTable_Add(g_menu_loader_params,localVar_124,localVar_104,rootType);
   rootType = Param_PushButton(6,0);
-  ParamTable_Add(globalData_0057baf4,localVar_124,&localVar_4,rootType);
+  ParamTable_Add(g_menu_loader_params,localVar_124,&localVar_4,rootType);
   rootType = Param_PushButton(6,0);
-  ParamTable_Add(globalData_0057baf4,localVar_124,localVar_3,rootType);
+  ParamTable_Add(g_menu_loader_params,localVar_124,localVar_3,rootType);
   return;
 
 }

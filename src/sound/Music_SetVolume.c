@@ -27,7 +27,7 @@ void Music_SetVolume(float floatValue, float floatValue2)
   _globalData_00543904 = music;
   _globalData_00543908 = master;
   intValue3 = 0;
-  if (0 < globalData_005ca150) {
+  if (0 < g_mixer_count) {
     uintPtr2 = &globalData_006771b8;
     do {
       if (((uintPtr2[-0xd8] != 0) && (uintPtr2[-0xcb] != 0)) && (uintPtr2[-0x77] != 0)) {
@@ -38,7 +38,7 @@ void Music_SetVolume(float floatValue, float floatValue2)
       }
       intValue3 = intValue3 + 1;
       uintPtr2 = uintPtr2 + 0xd9;
-    } while (intValue3 < globalData_005ca150);
+    } while (intValue3 < g_mixer_count);
   }
   return;
 

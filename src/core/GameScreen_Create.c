@@ -26,7 +26,7 @@ void GameScreen_Create(GameScreen * gameScreen)
   uint32_t stackUint_8;
   uint32_t stackUint_4;
 
-  if (globalData_005c8e00 == '\0') {
+  if (g_game_screen_small_mode == '\0') {
     stackUint_10 = 0x3f800000;
     stackUint_c = 0x3f800000;
     stackUint_8 = 0;

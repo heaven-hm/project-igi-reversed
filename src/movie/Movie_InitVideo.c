@@ -78,9 +78,9 @@ char Movie_InitVideo(Movie * movie)
   localVar_51c[3] = 1;
   renderMode = Direct3D_GetRenderMode();
   localVar_506 = 1;
-  if ((globalData_005c9f9c != (char *)0x0) && (globalData_005c9fa0 != (char *)0x0)) {
+  if ((g_display_pref_desc != (char *)0x0) && (g_display_pref_device != (char *)0x0)) {
     uintValue3 = 0xffffffff;
-    charPtr8 = globalData_005c9f9c;
+    charPtr8 = g_display_pref_desc;
     do {
       charPtr11 = charPtr8;
       if (uintValue3 == 0) break;
@@ -103,7 +103,7 @@ char Movie_InitVideo(Movie * movie)
       charPtr11 = charPtr11 + 1;
     }
     uintValue3 = 0xffffffff;
-    charPtr8 = globalData_005c9fa0;
+    charPtr8 = g_display_pref_device;
     do {
       charPtr11 = charPtr8;
       if (uintValue3 == 0) break;
@@ -129,7 +129,7 @@ char Movie_InitVideo(Movie * movie)
   modes = Display_FindModes(localVar_51c,7,0);
   if (modes != 0) {
     Display_SetMode((DisplayMode *)(uintptr_t)(localVar_51c));
-    if (globalData_005ca100 != (int32_t *)0x0) {
+    if (g_d3_d_back != (int32_t *)0x0) {
       uintPtr9 = localVar_53c;
       for (modes = 8; modes != 0; modes = modes + -1) {
         *uintPtr9 = 0;
@@ -137,7 +137,7 @@ char Movie_InitVideo(Movie * movie)
       }
       localVar_53c[0] = 0x20;
       localVar_53c[1] = 0x40;
-      modes = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x54))(globalData_005ca100,localVar_53c);
+      modes = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x54))(g_d3_d_back,localVar_53c);
       if (modes != 0) {
         Game_DataSymbolLoad(stackBytes_408,string_Couldn_t_read_pixel_format_005422c4);
         errorString = DDraw_GetErrorString(modes);
@@ -188,7 +188,7 @@ char Movie_InitVideo(Movie * movie)
     }
   }
 label_00490b57:
-  Movie_Close((Movie *)(uintptr_t)(&globalData_005c8e48));
+  Movie_Close((Movie *)(uintptr_t)(&g_movie));
   return (char)(0);
 
 }

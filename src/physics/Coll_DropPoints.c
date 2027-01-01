@@ -191,7 +191,7 @@ uint32_t Coll_DropPoints(int32_t task, int32_t results, double * points, double 
   }
   uintValue4 = Coll_Descend((Terrain *)(uintptr_t)(task), (CollCursor *)(uintptr_t)(&localVar_68), (CollCursor *)(uintptr_t)(&localVar_68), (const Vec3d *)(uintptr_t)(points), (int)(intValue7));
   _local_14 = ((uint64_t)(((uint64_t)(uintValue4) << 32) | ((uint64_t)(localVar_14) & 0xFFFFFFFFULL)));
-  _globalData_00b97dfc = globalData_00b97df8;
+  _globalData_00b97dfc = g_coll_hole_count;
   if ((flags & 0x7fffffff) != 0) {
     Coll_Lines(task,results,points,localVar_350,count,unknownValue,unk2,flags & 0x7fffffff);
   }

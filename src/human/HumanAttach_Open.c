@@ -30,12 +30,12 @@ void HumanAttach_Open(void)
      igi_guest_function callbacks. */
   type = EditRigidObjAttachedToBone_GetType();
   type = TaskType_New(string_HumanAttach_0053f4f0,0x140,type,0,0);
-  globalData_005bdc48 = (uint16_t)type;
-  TaskType_SetHandler(globalData_005bdc48,0,(uint32_t)igi_guest_function("HumanAttach_Create"));
-  TaskType_SetHandler2(globalData_005bdc48,1,(uint32_t)igi_guest_function("HumanAttach_Run"));
-  TaskType_SetHandler(globalData_005bdc48,Game_GetEvent9(),(uint32_t)igi_guest_function("HumanAttach_Detach"));
-  TaskType_SetHandler(globalData_005bdc48,Game_GetEvent8(),(uint32_t)igi_guest_function("Task_FalseHandler"));
-  TaskType_SetHandler(globalData_005bdc48,Game_GetEvent13(),(uint32_t)igi_guest_function("Task_FalseHandler"));
-  TaskType_SetHandler(globalData_005bdc48,AIDetection_GetEvent0(),(uint32_t)igi_guest_function("HumanAttach_Detect"));
+  g_human_attach_type = (uint16_t)type;
+  TaskType_SetHandler(g_human_attach_type,0,(uint32_t)igi_guest_function("HumanAttach_Create"));
+  TaskType_SetHandler2(g_human_attach_type,1,(uint32_t)igi_guest_function("HumanAttach_Run"));
+  TaskType_SetHandler(g_human_attach_type,Game_GetEvent9(),(uint32_t)igi_guest_function("HumanAttach_Detach"));
+  TaskType_SetHandler(g_human_attach_type,Game_GetEvent8(),(uint32_t)igi_guest_function("Task_FalseHandler"));
+  TaskType_SetHandler(g_human_attach_type,Game_GetEvent13(),(uint32_t)igi_guest_function("Task_FalseHandler"));
+  TaskType_SetHandler(g_human_attach_type,AIDetection_GetEvent0(),(uint32_t)igi_guest_function("HumanAttach_Detect"));
   return;
 }

@@ -19,8 +19,8 @@ void FadeOut_Shutdown(void)
 {
   rt_native_method_enter(0x004E9410u, "FadeOut_Shutdown", 0u);
 
-  TaskType_Free((uint16_t)(globalData_00a5ec70));
-  TaskType_Free(globalData_00a5ec78);
+  TaskType_Free((uint16_t)(g_fade_out_start_type));
+  TaskType_Free(g_fade_out_end_type);
   return;
 
 }

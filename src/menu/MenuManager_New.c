@@ -147,10 +147,10 @@ int32_t MenuManager_New(uint32_t parent, char * script, int32_t ownsDisplay, int
   Task_Broadcast((Task *)(uintptr_t)((Task *)(parent)), (uint8_t)((uint8_t)(type)), (void *)(uintptr_t)((void *)0));
   localVar_11d = 0;
   *(uint32_t *)(active + 0x28) = (-(uint32_t)(start != '\0') & 0xfffffff7) + 9;
-  if (globalData_00539828 == 0) {
+  if (g_menu_keep_screen == 0) {
     *(uint32_t *)(active + 0x20) = 900;
   }
-  globalData_00539828 = 0;
+  g_menu_keep_screen = 0;
   if (ownsDisplay == '\0') {
     *(uint32_t *)(active + 0x26b8) = 0xffffffff;
     *(uint8_t *)(active + 0x282c) = 0;

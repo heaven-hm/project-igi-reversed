@@ -46,7 +46,7 @@ void MenuManager_Run(MenuManager * menuManager)
     mode = 5;
     byteValue11 = true;
     bytePtr9 = bytePtr2;
-    ptrVal10 = &globalData_0057bac8;
+    ptrVal10 = &g_menu_last_input;
     do {
       if (mode == 0) break;
       mode = mode + -1;
@@ -54,34 +54,34 @@ void MenuManager_Run(MenuManager * menuManager)
       bytePtr9 = bytePtr9 + 4;
       ptrVal10 = ptrVal10 + 1;
     } while (byteValue11);
-    if (((((byteValue11) && (*(int32_t *)(intValue3 + 0x38) == globalData_0057baec)) &&
-         (*(int32_t *)(intValue3 + 0x30) == globalData_0057bae4)) &&
+    if (((((byteValue11) && (*(int32_t *)(intValue3 + 0x38) == g_menu_last_focus)) &&
+         (*(int32_t *)(intValue3 + 0x30) == g_menu_last_screen)) &&
         ((mode = Keys_GetCount(), mode == 0 && (*(char *)(intValue3 + 0x26c4) == '\0')))) &&
        (*(int32_t *)(uintptr_t)(int64_t)((intValue3 + 0x27e8)) == 0)) {
-      if (0xe10 < globalData_0057bae8) {
+      if (0xe10 < g_menu_idle_timer) {
         MenuManager_Free((void *)(uintptr_t)(intValue3));
         Flow_SetRequest((int)(8));
-        globalData_0057bae8 = 0;
+        g_menu_idle_timer = 0;
         return;
       }
-      globalData_0057bae8 = globalData_0057bae8 + 1;
+      g_menu_idle_timer = g_menu_idle_timer + 1;
     }
     else {
-      globalData_0057bae8 = 0;
+      g_menu_idle_timer = 0;
     }
     bytePtr9 = bytePtr2;
-    ptrVal10 = &globalData_0057bac8;
+    ptrVal10 = &g_menu_last_input;
     for (mode = 5; mode != 0; mode = mode + -1) {
       *ptrVal10 = *(int32_t *)bytePtr9;
       bytePtr9 = bytePtr9 + 4;
       ptrVal10 = ptrVal10 + 1;
     }
-    globalData_0057baec = *(int32_t *)(intValue3 + 0x38);
-    globalData_0057bae4 = *(int32_t *)(intValue3 + 0x30);
+    g_menu_last_focus = *(int32_t *)(intValue3 + 0x38);
+    g_menu_last_screen = *(int32_t *)(intValue3 + 0x30);
     *(uint8_t *)(intValue3 + 0x26c4) = 0;
   }
   if (*(int32_t *)(intValue3 + 0x28) != 9) {
-    globalData_0057badc = 0;
+    g_menu_demo_timer = 0;
   }
   switch(*(int32_t *)(intValue3 + 0x28)) {
   case 0:
@@ -161,12 +161,12 @@ label_0041831a:
       player = Game_GetPlayer(0);
       failed = Human_IsDead(player);
       if (failed == '\0') {
-        if (globalData_0057badc < 0x97) {
-          globalData_0057badc = globalData_0057badc + 1;
+        if (g_menu_demo_timer < 0x97) {
+          g_menu_demo_timer = g_menu_demo_timer + 1;
         }
         else {
           byteValue11 = true;
-          globalData_0057badc = 0;
+          g_menu_demo_timer = 0;
         }
       }
     }

@@ -31,7 +31,7 @@ void ComputerMap_OnButton(ComputerButtonItem * computerButtonItem, int * intPtr)
   uint32_t stackUint_1c;
   uint32_t stackUint_18;
 
-  intValue1 = globalData_005bdd98;
+  intValue1 = g_map;
   get = Computer_Get();
   get = *(int32_t *)(get + 0x14);
   if (*(int32_t *)(valueB + 0x38) != *itemId) {
@@ -66,8 +66,8 @@ void ComputerMap_OnButton(ComputerButtonItem * computerButtonItem, int * intPtr)
     break;
   case 7:
     if (*(char *)(valueB + 0x81) != '\0') break;
-    if (globalData_005bdda0 < 3) {
-      globalData_005bdda0 = globalData_005bdda0 + 1;
+    if (g_map_zoom < 3) {
+      g_map_zoom = g_map_zoom + 1;
 label_00469eb9:
       ComputerObject_SetFlags(*(uint32_t *)(intValue1 + 0xa0),0);
       ComputerStartup_Start((ComputerStartup *)(uintptr_t)(*(uint32_t *)(intValue1 + 0x9c)));
@@ -75,15 +75,15 @@ label_00469eb9:
     goto label_00469ed6;
   case 8:
     if (*(char *)(valueB + 0x81) != '\0') break;
-    if (globalData_005bdda0 != 0) {
-      globalData_005bdda0 = globalData_005bdda0 - 1;
+    if (g_map_zoom != 0) {
+      g_map_zoom = g_map_zoom - 1;
       goto label_00469eb9;
     }
 label_00469ed6:
     Sound_PlayDefined(string_mapcomp_01_0053f7ac,1,&stackUint_20);
   }
 label_00469eea:
-  floatValue6 = (long double)fptan((long double)*(float *)(&globalData_0053f750 + (int16_t)globalData_005bdda0 * 4));
+  floatValue6 = (long double)fptan((long double)*(float *)(&globalData_0053f750 + (int16_t)g_map_zoom * 4));
   ComputerMap_SetFov((ComputerMap *)(uintptr_t)(intValue1), (float)((float)floatValue6));
   if (*(int32_t *)(valueB + 0x38) == 9) {
     intValue4 = ComputerMenu_Get2();

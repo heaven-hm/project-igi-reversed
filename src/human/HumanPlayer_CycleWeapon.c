@@ -46,16 +46,16 @@ void HumanPlayer_CycleWeapon(HumanPlayer * humanPlayer, int intValue)
   else {
     intValue4 = -1;
 label_0040f805:
-    get = globalData_0056df18;
+    get = g_weapon_cycle_count;
     if (*(int32_t *)(intValue1 + 0xde4) == 0) {
       do {
         if (get == 0) goto label_0040f82d;
         get = get + -1;
         weapon = *(int32_t *)(intValue1 + 0xd48) + intValue4;
         *(int32_t *)(intValue1 + 0xd48) = weapon;
-        if (weapon < globalData_0056df18) {
+        if (weapon < g_weapon_cycle_count) {
           if (weapon < 0) {
-            *(int32_t *)(intValue1 + 0xd48) = globalData_0056df18 + -1;
+            *(int32_t *)(intValue1 + 0xd48) = g_weapon_cycle_count + -1;
           }
         }
         else {
@@ -82,7 +82,7 @@ label_0040f82d:
     }
     else {
       get = 0;
-      if (0 < globalData_0056df18) {
+      if (0 < g_weapon_cycle_count) {
         ptrVal3 = &globalData_0056df1c;
         do {
           if (*ptrVal3 == localVar_8) {
@@ -90,7 +90,7 @@ label_0040f82d:
           }
           get = get + 1;
           ptrVal3 = ptrVal3 + 1;
-        } while (get < globalData_0056df18);
+        } while (get < g_weapon_cycle_count);
       }
     }
   }

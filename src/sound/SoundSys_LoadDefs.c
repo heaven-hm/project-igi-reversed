@@ -23,7 +23,7 @@ uint32_t SoundSys_LoadDefs(uint32_t parent, char * direction)
   char * charPtr4;
   uint8_t localVar_400 [1024];
 
-  uintValue2 = Task_New(parent,globalData_0054880e,direction);
+  uintValue2 = Task_New(parent,g_sound_sys_def_parent_type,direction);
   uintValue3 = 0xffffffff;
   charPtr4 = direction;
   do {

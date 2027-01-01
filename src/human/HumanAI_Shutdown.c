@@ -21,16 +21,16 @@ void HumanAI_Shutdown(void)
   uint32_t * uintPtr1;
   int32_t * ptrVal2;
 
-  QTaskList_Free((QTaskList *)(uintptr_t)(globalData_0058a9d4));
-  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053c920) & 0xFFFFULL)))));
-  if (globalData_0053c922 != -1) {
-    TaskEvent_Free(globalData_0053c922);
+  QTaskList_Free((QTaskList *)(uintptr_t)(g_human_ai_params));
+  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_human_ai_type) & 0xFFFFULL)))));
+  if (g_ai_event_slot != -1) {
+    TaskEvent_Free(g_ai_event_slot);
   }
-  if (globalData_0053c923 != -1) {
-    TaskEvent_Free(globalData_0053c923);
+  if (g_ai_door_slot != -1) {
+    TaskEvent_Free(g_ai_door_slot);
   }
-  if (globalData_0053c924 != -1) {
-    TaskEvent_Free(globalData_0053c924);
+  if (g_ai_event3_slot != -1) {
+    TaskEvent_Free(g_ai_event3_slot);
   }
   uintPtr1 = &globalData_0057d844;
   do {

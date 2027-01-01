@@ -45,7 +45,7 @@ uint32_t Display_FailedToLockFramebuf(int32_t param1)
   int32_t localVar_8;
 
   localVar_a4[0] = 0x7c;
-  intValue3 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 100))(globalData_005ca100,0,localVar_a4,1,0);
+  intValue3 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 100))(g_d3_d_back,0,localVar_a4,1,0);
   if (intValue3 != 0) {
     Game_DataSymbolLoad(localVar_4a4,string_Failed_to_lock_framebuffer_005438bc);
     errorString = DDraw_GetErrorString(intValue3);
@@ -152,7 +152,7 @@ uint32_t Display_FailedToLockFramebuf(int32_t param1)
       } while (param1 < localVar_9c);
     }
   }
-  intValue3 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x80))(globalData_005ca100,0);
+  intValue3 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x80))(g_d3_d_back,0);
   if (intValue3 == 0) {
     return 0;
   }

@@ -45,7 +45,7 @@ uint32_t Sound_Load(char * name)
   int32_t localVar_24 [4];
   uint16_t * localVar_14;
 
-  if (globalData_006840e9 != '\0') {
+  if (g_sound_ready != '\0') {
     ptrVal2 = (int32_t *)Resource_Load(name,localVar_68);
     if (*ptrVal2 != 0x46534c49) {
       Warning_Show((const char *)(uintptr_t)(string_SOUND_File_s_not_valid_format_00543a20));
@@ -151,7 +151,7 @@ uint32_t Sound_Load(char * name)
       localVar_24[1] = 0x100e8;
       localVar_24[2] = alloc[8] * uintValue8;
       localVar_14 = &localVar_58;
-      find = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 0xc))(globalData_0067a498,localVar_24,alloc + 9,0);
+      find = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 0xc))(g_d_sound,localVar_24,alloc + 9,0);
       if (find != 0) {
         Mem_Free((void *)(uintptr_t)(alloc));
         Resource_Unload((const char *)(uintptr_t)(name));

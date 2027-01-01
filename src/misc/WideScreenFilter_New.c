@@ -29,7 +29,7 @@ WideScreenFilter * WideScreenFilter_New(void * dataPtr, float floatValue, float 
   uint32_t barHeight = (uint32_t)(floatValue9);
   int32_t intValue1;
 
-  intValue1 = Task_New(parent,globalData_00543d4e,0);
+  intValue1 = Task_New(parent,g_wide_screen_filter_type,0);
   *(uint32_t *)(intValue1 + 0x20) = result;
   *(uint32_t *)(intValue1 + 0x24) = group;
   *(uint32_t *)(intValue1 + 0x28) = valueB;

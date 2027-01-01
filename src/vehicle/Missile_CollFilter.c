@@ -26,7 +26,7 @@ void Missile_CollFilter(Task * task, char * msg)
   if (taskAddress == filter->skip[0] ||
       taskAddress == filter->skip[1] ||
       taskAddress == filter->skip[2] ||
-      taskView->type == globalData_0053bb8c) {
+      taskView->type == g_missile_type) {
     filter->visible = 0;
     return;
   }

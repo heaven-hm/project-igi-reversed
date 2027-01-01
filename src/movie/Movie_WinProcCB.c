@@ -22,17 +22,17 @@ uint32_t Movie_WinProcCB(uint32_t param1, int32_t param2, uint32_t param3)
 
   if (param2 == 6) {
     if (((int16_t)param3 == 0) || (param3 >> 0x10 != 0)) {
-      if (globalData_005c8e40 == 0) {
-        globalData_005c8e40 = Timer_GetMs();
+      if (g_movie_pause_start == 0) {
+        g_movie_pause_start = Timer_GetMs();
         return 1;
       }
     }
-    else if (globalData_005c8e40 == 0) {
+    else if (g_movie_pause_start == 0) {
       return 1;
     }
     intValue1 = Timer_GetMs();
-    intValue1 = intValue1 - globalData_005c8e40;
-    globalData_005c8e40 = 0;
+    intValue1 = intValue1 - g_movie_pause_start;
+    g_movie_pause_start = 0;
     globalData_005c8e50 = globalData_005c8e50 + intValue1;
   }
   return 1;

@@ -19,9 +19,9 @@ void AnimScaleTask_Close(void)
 {
   rt_native_method_enter(0x0052AFB0u, "AnimScaleTask_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a84394)))));
-  TaskType_Free(globalData_0054f68c);
-  globalData_0054f68c = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_anim_scale_task_params)))));
+  TaskType_Free(g_anim_scale_task_type);
+  g_anim_scale_task_type = 0x181;
   return;
 
 }

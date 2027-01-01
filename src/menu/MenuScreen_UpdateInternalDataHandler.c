@@ -32,17 +32,17 @@ void MenuScreen_UpdateInternalDataHandler(MenuScreen * menuScreen, void * dataPt
     if (uSA == 0) {
       pic = MenuManager_FindPic((MenuManager *)(uintptr_t)(*(uint32_t *)(milliseconds + 0x44)), (const char *)(uintptr_t)(string_logo_pic_0053b81c));
       *(uint32_t *)(milliseconds + 0x98) = pic;
-      globalData_0057bc0c = 0;
+      g_logo_offset = 0;
     }
     else {
       pic = MenuManager_FindPic((MenuManager *)(uintptr_t)(*(uint32_t *)(milliseconds + 0x44)), (const char *)(uintptr_t)(string_logo_us_pic_0053b810));
       *(uint32_t *)(milliseconds + 0x98) = pic;
-      globalData_0057bc0c = 0xc;
+      g_logo_offset = 0xc;
     }
     if (*(int32_t *)(milliseconds + 0x98) != 0) {
       uSA = Text_Width((Text *)(uintptr_t)(*(int32_t *)(milliseconds + 0x98)));
       stackInt_8 = (int32_t)(int64_t)ROUND(320.0 - (float)uSA * 0.5);
-      *(float *)(*(int32_t *)(milliseconds + 0x98) + 4) = (float)(globalData_0057bc0c + stackInt_8);
+      *(float *)(*(int32_t *)(milliseconds + 0x98) + 4) = (float)(g_logo_offset + stackInt_8);
       uSA = Display_GetMode();
       *(float *)(*(int32_t *)(milliseconds + 0x98) + 8) = (float)((*(int32_t *)(uSA + 8) >> 1) + -0xdc);
       *(uint32_t *)(*(int32_t *)(milliseconds + 0x98) + 0x20) = 0;

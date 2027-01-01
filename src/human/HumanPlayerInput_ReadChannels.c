@@ -25,12 +25,12 @@ uint32_t HumanPlayerInput_ReadChannels(float * param1)
 
   active = Profile_GetActive();
   floatPtr5 = param1;
-  for (intValue4 = 0x28; uintValue2 = globalData_00bc210c, intValue4 != 0; intValue4 = intValue4 + -1) {
+  for (intValue4 = 0x28; uintValue2 = g_controls, intValue4 != 0; intValue4 = intValue4 + -1) {
     *floatPtr5 = 0.0;
     floatPtr5 = floatPtr5 + 1;
   }
-  *param1 = globalData_00bc20f4;
-  param1[1] = globalData_00bc20f8;
+  *param1 = g_mouse_dx;
+  param1[1] = g_mouse_dy;
   param1[2] = (float)(uintValue2 & 1);
   param1[3] = (float)(uintValue2 & 2);
   param1[4] = (float)(uintValue2 & 4);

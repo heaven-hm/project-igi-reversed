@@ -28,5 +28,5 @@ uint32_t Task_RunScript(uint32_t parent, uint32_t path, uint32_t insertHead)
   ScriptInit(path,1,0,insertHead);
   Script_Run(((Script *)igi_ptr((uintptr_t)((intValue1)))));
   Script_Free(((Script *)igi_ptr((uintptr_t)((intValue1)))));
-  return globalData_00a758a8;
+  return g_level_first_task;
 }

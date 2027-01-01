@@ -18,6 +18,6 @@
 int Sound_GetVoiceCount(void)
 {
   rt_native_method_enter(0x00497510u, "Sound_GetVoiceCount", 0u);
-  return (int)(globalData_005ca134);
+  return (int)(g_sound_voice_count);
 
 }

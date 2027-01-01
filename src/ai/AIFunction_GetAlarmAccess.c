@@ -19,7 +19,7 @@ uint32_t AIFunction_GetAlarmAccess(int32_t * param1)
 {
   rt_native_method_enter(0x0044E470u, "AIFunction_GetAlarmAccess", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(param1)));
   uint8_t * out = (uint8_t *)igi_ptr((uintptr_t)param1);
-  int32_t value = *((int32_t *)igi_ptr((uintptr_t)((uint32_t)globalData_005bda58 + 0x3acc)));
+  int32_t value = *((int32_t *)igi_ptr((uintptr_t)((uint32_t)g_ai_current + 0x3acc)));
   union { __typeof__(1.0) value; uint64_t bits; } widened;
 
   widened.value = (__typeof__(1.0))value;

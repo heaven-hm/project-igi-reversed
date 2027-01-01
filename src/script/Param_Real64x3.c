@@ -18,5 +18,5 @@
 uint32_t Param_Real64x3(void)
 {
   rt_native_method_enter(0x004F0F90u, "Param_Real64x3", 0u);
-  return globalData_00a75890;
+  return g_param_real64x3;
 }

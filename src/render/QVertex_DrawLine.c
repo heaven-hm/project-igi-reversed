@@ -59,13 +59,13 @@ uint32_t QVertex_DrawLine(double coordX0, double coordY0, uint32_t coordZ0, doub
   localVar_5c = 1;
   localVar_50 = 2;
   localVar_44 = coordY0 - 0.5;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   localVar_c = row1 * 0.0078125;
   localVar_8 = group1 * 0.0078125;
   localVar_4 = vecB1 * 0.0078125;
   localVar_24 = coordX1 - 0.5;
   localVar_20 = coordY1 - 0.5;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
   return 0;
 }

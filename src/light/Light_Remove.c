@@ -29,7 +29,7 @@ void Light_Remove(Light * light_handle)
   globalData_00b041e8 = last_index;
   if ((uint32_t)light_index != last_index) {
     uint32_t slot_table = globalData_00b041e4;
-    last_entry_offset = (int32_t)(*(uint32_t *)igi_ptr((uintptr_t)(slot_table + last_index * 4u)) * globalData_00b041f0 + globalData_00b041e0);
+    last_entry_offset = (int32_t)(*(uint32_t *)igi_ptr((uintptr_t)(slot_table + last_index * 4u)) * globalData_00b041f0 + g_light_pool);
     moved_light_index = *(uint32_t *)igi_ptr((uintptr_t)(slot_table + (uint32_t)light_index * 4u));
     last_light_index = (int32_t)*(uint32_t *)igi_ptr((uintptr_t)(index_base + (uint32_t)last_entry_offset));
     *(uint32_t *)igi_ptr((uintptr_t)(slot_table + (uint32_t)light_index * 4u)) = *(uint32_t *)igi_ptr((uintptr_t)(slot_table + (uint32_t)last_light_index * 4u));

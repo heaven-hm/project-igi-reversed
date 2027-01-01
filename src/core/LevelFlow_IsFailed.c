@@ -18,9 +18,9 @@
 char LevelFlow_IsFailed(void)
 {
   rt_native_method_enter(0x00489460u, "LevelFlow_IsFailed", 0u);
-  if (globalData_00bc2360 == 0) {
+  if (g_level_flow == 0) {
     return (char)(0);
   }
-  return (char)(((uint32_t)(((uint64_t)((int3)((uint32_t)globalData_00bc2360 >> 8)) << 8) | ((uint64_t)(*((uint8_t *)igi_ptr((uintptr_t)((globalData_00bc2360 + 0x61))))) & 0xFFULL))));
+  return (char)(((uint32_t)(((uint64_t)((int3)((uint32_t)g_level_flow >> 8)) << 8) | ((uint64_t)(*((uint8_t *)igi_ptr((uintptr_t)((g_level_flow + 0x61))))) & 0xFFULL))));
 
 }

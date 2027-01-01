@@ -18,7 +18,7 @@
 void RenderMode_Deselect(void)
 {
   rt_native_method_enter(0x004B0F70u, "RenderMode_Deselect", 0u);
-  globalData_00a94a64 = 0xffffffff;
+  g_render_mode_index = 0xffffffff;
   return;
 
 }

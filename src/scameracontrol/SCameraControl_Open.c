@@ -28,22 +28,22 @@ void SCameraControl_Open(void)
 
   call_result = Terminal_GetType(0,0);
   call_result = TaskType_New(string_SCameraControl_0053c580,0x2f8,call_result);
-  globalData_0057c174 = (uint16_t)call_result;
+  g_s_camera_control_type = (uint16_t)call_result;
   TaskType_SetHandler(call_result,0,SCameraControl_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(globalData_0057c174) & 0xFFFFULL))),1,SCameraControl_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(globalData_0057c174) & 0xFFFFULL))),2,SCameraControl_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(g_s_camera_control_type) & 0xFFFFULL))),1,SCameraControl_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(g_s_camera_control_type) & 0xFFFFULL))),2,SCameraControl_Delete);
   call_result = Param_GetTableEvent(SCameraControl_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_d) << 16) | ((uint64_t)(globalData_0057c174) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_d) << 16) | ((uint64_t)(g_s_camera_control_type) & 0xFFFFULL))),call_result);
   call_result = Param_GetChangedEvent(SCameraControl_ParamsChanged);
-  TaskType_SetHandler(globalData_0057c174,call_result);
+  TaskType_SetHandler(g_s_camera_control_type,call_result);
   call_result = Level_GetActivateEvent(SCameraControl_AddSymbols);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(globalData_0057c174) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(g_s_camera_control_type) & 0xFFFFULL))),call_result);
   call_result = Level_GetDeactivateEvent(SCameraControl_RemoveSymbols);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_e) << 16) | ((uint64_t)(globalData_0057c174) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_e) << 16) | ((uint64_t)(g_s_camera_control_type) & 0xFFFFULL))),call_result);
   call_result = Terminal_GetParams();
-  globalData_0057c170 = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(call_result)), (int)((int)0));
+  g_s_camera_control_params = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(call_result)), (int)((int)0));
   call_result = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057c170,param_name,param_value_text,call_result);
+  ParamTable_Add(g_s_camera_control_params,param_name,param_value_text,call_result);
   return;
 
 }

@@ -40,12 +40,12 @@ uint32_t Texture_Create(uint32_t * tex, uint32_t argValue2, uint32_t pitch, uint
   localVar_30[0] = tex;
   localVar_10 = format;
   localVar_30[3] = (uint32_t *)pitch;
-  localVar_8 = (int32_t)globalData_00943b3c;
+  localVar_8 = (int32_t)g_tex_from_file;
   localVar_14 = height;
   localVar_c = argValue8;
   localVar_4 = data;
   localVar_30[2] = (uint32_t *)argValue7;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00546fa8]))(localVar_30);
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00546fb0]))(localVar_30);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_alloc_texture_id]))(localVar_30);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_download_texture_id]))(localVar_30);
   return 0;
 }

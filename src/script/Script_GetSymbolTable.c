@@ -23,5 +23,5 @@ SymbolTable * Script_GetSymbolTable(void)
 {
   rt_native_method_enter(0x004BABA0u, "Script_GetSymbolTable", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (SymbolTable *)igi_ptr((uintptr_t)(globalData_00a43e88 + US_SCRIPT_GETSYMBOLTABLE_OFFSET));
+  return (SymbolTable *)igi_ptr((uintptr_t)(g_script_symbols + US_SCRIPT_GETSYMBOLTABLE_OFFSET));
 }

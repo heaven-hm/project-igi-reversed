@@ -22,7 +22,7 @@ void TerraDraw_Draw(TerraDraw * terraDraw)
   uint32_t current;
   int32_t full;
 
-  if (globalData_0054d9a2 != 0) {
+  if (g_terra_draw_on != 0) {
     current = (uint32_t)Viewport_GetCurrent();
     full = Viewport_GetDrawWorld(((Viewport *)igi_ptr((uintptr_t)((current)))));
     current = (uint32_t)Viewport_GetCurrent();

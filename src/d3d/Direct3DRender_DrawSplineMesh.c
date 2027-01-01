@@ -50,79 +50,79 @@ void Direct3DRender_DrawSplineMesh(ModelObj ** modelObjPtr)
       splineMeshLOD = Mesh3D_GetSplineMeshLOD((SplineMeshObj *)(uintptr_t)(intValue1));
       if (splineMeshLOD != -1) {
         intValue6 = *(int32_t *)(*(int32_t *)(*(int32_t *)(intValue6 + splineMeshLOD * 4) + 0xc) + 0xc);
-        stackFloat_84 = globalData_00bcabec *
+        stackFloat_84 = g_world_scale *
                     (float)((long double)*(double *)(intValue1 + 0x20) - (long double)_globalData_00bcab08);
         stackFloat_50 = 0.0;
-        stackFloat_80 = globalData_00bcabec *
+        stackFloat_80 = g_world_scale *
                     (float)((long double)*(double *)(intValue1 + 0x28) - (long double)_globalData_00bcab10);
-        stackFloat_7c = (float)((long double)globalData_00bcabec *
+        stackFloat_7c = (float)((long double)g_world_scale *
                            ((long double)*(double *)(intValue1 + 0x30) - (long double)_globalData_00bcab18));
-        afStack_74[0] = globalData_00bcabec;
+        afStack_74[0] = g_world_scale;
         afStack_74[1] = 0.0;
         afStack_74[2] = 0.0;
         afStack_74[3] = 0.0;
-        afStack_74[4] = globalData_00bcabec;
+        afStack_74[4] = g_world_scale;
         stackUint_60 = 0;
         stackUint_5c = 0;
         stackUint_58 = 0;
-        stackFloat_54 = globalData_00bcabec;
+        stackFloat_54 = g_world_scale;
         stackInt_78 = intValue6;
         Direct3D_MakeMatrix((D3DMATRIX *)(uintptr_t)(stackBytes_40), (const float *)(uintptr_t)(afStack_74), (const float *)(uintptr_t)(&stackFloat_84));
         uintPtr9 = stackBytes_40;
-        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x2c))(globalData_005ca114,1,uintPtr9);
+        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x2c))(g_d3_d_device,1,uintPtr9);
         if (*(int32_t *)(intValue6 + 0x20) == 0) {
           uintPtr2 = *(uint32_t **)(intValue6 + 0x24);
           intValue6 = uintPtr2[5];
           Direct3DRender_FillSplineVB(uintPtr2,intValue1);
-          if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_007205b0) {
-            *(int32_t *)(globalData_00bcade8 + 4) = globalData_007205b0;
-            (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_007205b0 * 4))(0);
+          if (*(int32_t *)(g_d3_d_texture_states + 4) != g_tex_stage_idx) {
+            *(int32_t *)(g_d3_d_texture_states + 4) = g_tex_stage_idx;
+            (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_tex_stage_idx * 4))(0);
           }
-          if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_007ac09c) {
-            *(int32_t *)(globalData_00bcad7c + 4) = globalData_007ac09c;
-            (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_007ac09c * 4))(0);
+          if (*(int32_t *)(g_d3_d_blend_states + 4) != g_opaque_blend_idx) {
+            *(int32_t *)(g_d3_d_blend_states + 4) = g_opaque_blend_idx;
+            (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_opaque_blend_idx * 4))(0);
           }
-          if (*(int32_t *)(globalData_00bcadac + 4) != globalData_007234b8) {
-            *(int32_t *)(globalData_00bcadac + 4) = globalData_007234b8;
-            (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_007234b8 * 4))(0);
+          if (*(int32_t *)(g_d3_d_render_states + 4) != g_lit_idx) {
+            *(int32_t *)(g_d3_d_render_states + 4) = g_lit_idx;
+            (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_lit_idx * 4))(0);
           }
-          splineMeshLOD = globalData_00bcade0;
+          splineMeshLOD = g_d3_d_clipping_off_index;
           if (unaffEBX == 0) {
-            splineMeshLOD = globalData_00bcacec;
+            splineMeshLOD = g_d3_d_clipping_on_index;
           }
-          if (*(int32_t *)(globalData_00bcadc4 + 4) != splineMeshLOD) {
-            splineMeshLOD = globalData_00bcacec;
+          if (*(int32_t *)(g_d3_d_clip_states + 4) != splineMeshLOD) {
+            splineMeshLOD = g_d3_d_clipping_on_index;
             if (unaffEBX != 0) {
-              splineMeshLOD = globalData_00bcade0;
+              splineMeshLOD = g_d3_d_clipping_off_index;
             }
-            *(int32_t *)(globalData_00bcadc4 + 4) = splineMeshLOD;
-            splineMeshLOD = globalData_00bcade0;
+            *(int32_t *)(g_d3_d_clip_states + 4) = splineMeshLOD;
+            splineMeshLOD = g_d3_d_clipping_off_index;
             if (unaffEBX == 0) {
-              splineMeshLOD = globalData_00bcacec;
+              splineMeshLOD = g_d3_d_clipping_on_index;
             }
-            (**(CodePointer **)(globalData_00bcadc4 + 0x14 + splineMeshLOD * 4))(0);
+            (**(CodePointer **)(g_d3_d_clip_states + 0x14 + splineMeshLOD * 4))(0);
           }
           while( true ) {
             if (*(int16_t *)(intValue6 + 0x16) == 0) {
               Direct3DRender_SetObjectFog((ModelObj *)(uintptr_t)(intValue1), (MeshHeader *)(uintptr_t)(stackFloat_84));
               if (*(uint16_t *)(intValue6 + 0x10) == 0xffff) {
                 splineMeshLOD = 1;
-                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))(globalData_005ca114,0,1,3);
-                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))(globalData_005ca114,0,0);
-                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-                          (globalData_005ca114,*uintPtr2,globalData_00bcad90,(uint32_t)*(uint16_t *)(intValue6 + 0x12) + splineMeshLOD
+                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))(g_d3_d_device,0,1,3);
+                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))(g_d3_d_device,0,0);
+                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+                          (g_d3_d_device,*uintPtr2,g_vb_normal,(uint32_t)*(uint16_t *)(intValue6 + 0x12) + splineMeshLOD
                            ,*(uint16_t *)(intValue6 + 0x14),intValue6 + 0x1c,*(uint16_t *)(intValue6 + 0xc),
                            0);
-                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))(globalData_005ca114,0,1,4);
+                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))(g_d3_d_device,0,1,4);
               }
               else {
-                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))
-                          (globalData_005ca114,0,
+                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))
+                          (g_d3_d_device,0,
                            *(uint32_t *)
                             (*(int32_t *)(*(int32_t *)(unaffESI + 0x10) +
                                      (uint32_t)*(uint16_t *)(intValue6 + 0x10) * 4) + 0x20));
-                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))
-                          (globalData_005ca114,*uintPtr2,globalData_00bcad90,uintPtr9 + *(uint16_t *)(intValue6 + 0x12),
+                (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))
+                          (g_d3_d_device,*uintPtr2,g_vb_normal,uintPtr9 + *(uint16_t *)(intValue6 + 0x12),
                            *(uint16_t *)(intValue6 + 0x14),intValue6 + 0x1c,*(uint16_t *)(intValue6 + 0xc),0
                           );
               }

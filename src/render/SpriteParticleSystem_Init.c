@@ -20,7 +20,7 @@ void SpriteParticleSystem_Init(void)
   uint32_t type;
 
   type = ParticleSystem_GetType(0,0);
-  globalData_00a84608 = TaskType_New(string_SpriteParticleSystemDynCubeObj_0054f7e0,0xd8,type);
+  g_sprite_particle_system_type = TaskType_New(string_SpriteParticleSystemDynCubeObj_0054f7e0,0xd8,type);
   _globalData_00a84610 = 1;
   return;
 

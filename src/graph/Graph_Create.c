@@ -44,7 +44,7 @@ uint32_t Graph_Create(int32_t group)
   alloc[2] = type;
   alloc[1] = 0;
   *alloc = 0;
-  List_AddTail((List *)(uintptr_t)(&globalData_00a77248), (Node *)(uintptr_t)(alloc));
+  List_AddTail((List *)(uintptr_t)(&g_graph_refs), (Node *)(uintptr_t)(alloc));
   uintValue1 = *(uint16_t *)(*(int32_t *)(group + 0x14) + 0x1c);
   *(uint32_t *)(group + 0x20) = 0;
   *(uint32_t *)(group + 0x28) = 0;

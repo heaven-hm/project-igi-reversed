@@ -17,13 +17,13 @@
 
 void DebugText_Draw(void)
 {
-  if (globalData_005488d8 != '\0') {
-    Scene_Select((Scene *)(uintptr_t)(&globalData_00a5eb80), (int)(1));
+  if (g_debug_text_own_scene != '\0') {
+    Scene_Select((Scene *)(uintptr_t)(&g_debug_text_scene), (int)(1));
   }
-  if (globalData_00a5ea75 != '\0') {
+  if (g_debug_text_enabled != '\0') {
     DebugText_DrawText();
   }
-  if (globalData_005488d8 == '\0') {
+  if (g_debug_text_own_scene == '\0') {
     return;
   }
   Debug_Log();

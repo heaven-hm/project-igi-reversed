@@ -19,8 +19,8 @@ void MoveRigidObj_Shutdown(void)
 {
   rt_native_method_enter(0x0051FED0u, "MoveRigidObj_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a837d0)))));
-  TaskType_Free(globalData_00a837cc);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_move_rigid_obj_params)))));
+  TaskType_Free(g_move_rigid_obj_type);
   return;
 
 }

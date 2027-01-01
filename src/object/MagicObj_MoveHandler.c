@@ -124,16 +124,16 @@ void MagicObj_MoveHandler(MagicObj * magicObj, MagicMoveArg * magicMoveArg)
       else {
         moveEvent = -(uint32_t)(*ptrVal4 != 0) & (uint32_t)ptrVal4;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = moveEvent;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = moveEvent;
+      g_task_stack_top = g_task_stack_top + 1;
       moveEvent = MagicObj_GetMoveEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[(moveEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(moveEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]])
                   (uintPtr8,&stackUint_40);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr8 != (uint32_t *)0x0);
   }
   return;

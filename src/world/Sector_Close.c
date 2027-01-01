@@ -23,7 +23,7 @@ void Sector_Close(void)
   /* Retail loads each task type id with `mov r16, word ptr [...]` before TaskType_Free:
      0x00548696 first, then 0x00548694 and 0x00548698. */
   TaskType_Free(*(const uint16_t *)igi_ptr((uintptr_t)0x00548696u));
-  TaskType_Free((uint16_t)globalData_00548694);
-  TaskType_Free((uint16_t)globalData_00548698);
+  TaskType_Free((uint16_t)g_sector_type);
+  TaskType_Free((uint16_t)g_sector_interior_object_type);
   return;
 }

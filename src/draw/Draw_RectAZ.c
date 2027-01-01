@@ -65,8 +65,8 @@ void Draw_RectAZ(float floatValue, float floatValue2, float floatValue3, float f
   localVar_58 = unk4;
   localVar_5c = 0;
   localVar_24 = coordX + weight;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   localVar_3c = 0;
   localVar_20 = coordY + handle;
   localVar_38 = 0;
@@ -77,7 +77,7 @@ void Draw_RectAZ(float floatValue, float floatValue2, float floatValue3, float f
   localVar_c = localVar_30;
   localVar_8 = localVar_2c;
   localVar_4 = localVar_28;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
   return;
 
 }

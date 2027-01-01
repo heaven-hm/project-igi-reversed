@@ -35,11 +35,11 @@ void PlaceExplosiveTBA_Init(void)
   type = Game_GetEvent3(PlaceExplosiveTBA_GetKind);
   TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053c1dc) & 0xFFFFULL))),type);
   type = GenericTBA_GetParams();
-  globalData_0057be8c = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
+  g_place_explosive_params = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
   type = Param_Real32(7,0);
-  ParamTable_Add(globalData_0057be8c,param_name_buffer,default_real,type);
+  ParamTable_Add(g_place_explosive_params,param_name_buffer,default_real,type);
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057be8c,param_name_buffer,default_int,type);
+  ParamTable_Add(g_place_explosive_params,param_name_buffer,default_int,type);
   return;
 
 }

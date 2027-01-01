@@ -27,12 +27,12 @@ void AnimTrigger_Fire(int intValue, void * obj, void * pos)
   uint32_t localVar_4;
 
   intValue1 = 0;
-  if (0 < globalData_00a5ef84) {
+  if (0 < g_anim_trigger_count) {
     ptrVal2 = &globalData_00a5ec80;
     while (*ptrVal2 != itemId) {
       intValue1 = intValue1 + 1;
       ptrVal2 = ptrVal2 + 3;
-      if (globalData_00a5ef84 <= intValue1) {
+      if (g_anim_trigger_count <= intValue1) {
         return;
       }
     }

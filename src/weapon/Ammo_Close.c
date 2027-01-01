@@ -20,7 +20,7 @@ void Ammo_Close(void)
 {
   rt_native_method_enter(0x0047CF50u, "Ammo_Close", 0u);
   ParamEnum_Free((ParamEnum *)igi_ptr((uintptr_t)US_AMMO_ENUM_BASE));
-  TaskEvent_Free(globalData_005c10e8);
+  TaskEvent_Free(g_ammo_list_event);
   return;
 
 }

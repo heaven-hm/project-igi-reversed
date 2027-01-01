@@ -18,5 +18,5 @@
 void Medipack_Close(void)
 {
   rt_native_method_enter(0x00470600u, "Medipack_Close", 0u);
-  TaskType_Free(globalData_005be334);
+  TaskType_Free(g_medipack_type);
 }

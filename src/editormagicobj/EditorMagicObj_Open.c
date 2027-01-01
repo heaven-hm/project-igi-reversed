@@ -30,18 +30,18 @@ void EditorMagicObj_Open(void)
   type = TaskType_New(string_EditorMagicObj_0054ee0c,0x140,type);
   _globalData_00a8376c = ((uint32_t)(((uint64_t)(globalData_00a8376c_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,EditorMagicObj_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a8376c) & 0xFFFFULL))),2,EditorMagicObj_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_editor_magic_obj_type) & 0xFFFFULL))),2,EditorMagicObj_Delete);
   type = RigidDynCubeObj_GetEvent0(EditorMagicObj_Parse);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a8376c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_editor_magic_obj_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent1(EditorMagicObj_GetArgSize);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_00a8376c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_editor_magic_obj_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent2(EditorMagicObj_Move);
   TaskType_SetHandler(_globalData_00a8376c & 0xffff,type);
   type = QCube_GetNearClipEvent(0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_00a8376c) & 0xFFFFULL))),type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_00a8376c) & 0xFFFFULL))),9,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a8376c) & 0xFFFFULL))),10,0);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_00a8376c) & 0xFFFFULL))),0xb,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_editor_magic_obj_type) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_editor_magic_obj_type) & 0xFFFFULL))),9,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_editor_magic_obj_type) & 0xFFFFULL))),10,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_editor_magic_obj_type) & 0xFFFFULL))),0xb,0);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_EDITORMAGICOBJ_0054edf4), (int)(_globalData_00a8376c & 0xffff));
   return;
 

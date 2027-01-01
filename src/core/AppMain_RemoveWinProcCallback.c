@@ -21,8 +21,8 @@ uint32_t AppMain_RemoveWinProcCallback(int32_t callback)
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
 
-  uintPtr3 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8df0));
-  uintPtr2 = globalData_005c8df0;
+  uintPtr3 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_win_proc_list));
+  uintPtr2 = g_win_proc_list;
   while( true ) {
     uintPtr1 = uintPtr3;
     if (uintPtr1 == (uint32_t *)0x0) {

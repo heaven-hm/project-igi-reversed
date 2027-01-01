@@ -18,8 +18,8 @@
 void Camera_Open(void)
 {
   rt_native_method_enter(0x004D9810u, "Camera_Open", 0u);
-  globalData_00548644 = TaskEvent_Alloc(0);
-  globalData_00a54690 = igi_guest_addr(QTaskList_New((int)(0x100)));
+  g_camera_event = TaskEvent_Alloc(0);
+  g_camera_listeners = igi_guest_addr(QTaskList_New((int)(0x100)));
   return;
 
 }

@@ -24,9 +24,9 @@ void Material_Init(void)
     *uintPtr1 = 0;
     uintPtr1 = uintPtr1 + 0x268;
   } while ((int32_t)uintPtr1 < 0x56e174);
-  globalData_00538518 = TaskEvent_Alloc(0);
-  globalData_00538519 = TaskEvent_Alloc(0);
-  globalData_0053851a = TaskEvent_Alloc(0);
+  g_material_size_event = TaskEvent_Alloc(0);
+  g_material_parse_event = TaskEvent_Alloc(0);
+  g_material_impact_event = TaskEvent_Alloc(0);
   Script_RegisterFunction(string_SetActiveMaterial_00538544,GameMaterial_SetActive,0,0xffffffff);
   Script_RegisterFunction(string_DefineQMaterial_00538534,DefineQMaterial,0,0xffffffff);
   Script_RegisterFunction(string_DefineGameMaterial_00538520,DefineGameMaterial,0,0xffffffff);

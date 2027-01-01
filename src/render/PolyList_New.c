@@ -22,7 +22,7 @@ int32_t PolyList_New(uint32_t world, int32_t owner, uint32_t * position, uint32_
   int32_t intValue3;
   uint32_t * uintPtr4;
 
-  intValue1 = Task_New(owner,globalData_00543c64,0);
+  intValue1 = Task_New(owner,g_poly_list_type,0);
   *(uint32_t *)(intValue1 + 0x68) = world;
   *(uint32_t *)(intValue1 + 0x6c) = tris;
   *(uint32_t *)(intValue1 + 0x9c) = count;

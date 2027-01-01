@@ -35,7 +35,7 @@ int32_t Particle2D_New(uint32_t param1, uint32_t param2, int32_t param3, uint32_
   localVar_c = 0;
   localVar_8 = 0;
   localVar_4 = 0;
-  intValue1 = Task_New(param1,globalData_0054e568,0);
+  intValue1 = Task_New(param1,g_particle2_d_type,0);
   DynCubeObj_ClearRenderData((DynCubeObj *)(uintptr_t)(intValue1));
   DynCube_Add(param2,intValue1,&localVar_18,0x45800000,2);
   *(uint32_t *)(intValue1 + 0xf8) = param12;
@@ -83,9 +83,9 @@ int32_t Particle2D_New(uint32_t param1, uint32_t param2, int32_t param3, uint32_
       intValue3 = intValue3 + 1;
     } while (intValue3 < *(int32_t *)(intValue1 + 0xf8));
   }
-  globalData_00a7a4d0 = globalData_00a7a4d0 + 0x100 + *(int32_t *)(intValue1 + 0xf8) * 0x58;
-  if (globalData_00a7a4d4 <= globalData_00a7a4d0) {
-    globalData_00a7a4d4 = globalData_00a7a4d0;
+  g_particle2_d_mem = g_particle2_d_mem + 0x100 + *(int32_t *)(intValue1 + 0xf8) * 0x58;
+  if (g_particle2_d_mem_max <= g_particle2_d_mem) {
+    g_particle2_d_mem_max = g_particle2_d_mem;
   }
   return intValue1;
 }

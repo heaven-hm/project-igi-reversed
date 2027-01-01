@@ -210,7 +210,7 @@ label_004fd792:
       localVar_44 = 0;
       Coll_Lines(*(uint32_t *)(task + 0xb8),*(uint32_t *)(task + 0x70),
                  *(uint32_t *)(task + 0x74),*(uint32_t *)(task + 0x78),intValue7,
-                 ((uint32_t)(((uint64_t)((int3)((uint32_t)entryOffset >> 8)) << 8) | ((uint64_t)(globalData_0054e56a) & 0xFFULL))),localVar_48,0x20000000);
+                 ((uint32_t)(((uint64_t)((int3)((uint32_t)entryOffset >> 8)) << 8) | ((uint64_t)(g_particle2_d_event) & 0xFFULL))),localVar_48,0x20000000);
       localVar_bc = 0;
       if (0 < intValue7) {
         localVar_b8 = 0;
@@ -218,15 +218,15 @@ label_004fd792:
         do {
           localVar_ac[0xc] = localVar_b8 + *(int32_t *)(task + 0x70);
           if (*(int32_t *)(localVar_ac[0xc] + 0x58) != 0) {
-            entryOffset = globalData_00a7a4d8 * 0x30;
+            entryOffset = g_particle2_d_trail_idx * 0x30;
             uintPtr2 = (uint32_t *)(*(int32_t *)(task + 0x74) + localVar_b4);
-            entryOffset2 = &globalData_00a774c0 + globalData_00a7a4d8 * 0xc;
+            entryOffset2 = &globalData_00a774c0 + g_particle2_d_trail_idx * 0xc;
             for (intValue7 = 6; intValue7 != 0; intValue7 = intValue7 + -1) {
               *entryOffset2 = *uintPtr2;
               uintPtr2 = uintPtr2 + 1;
               entryOffset2 = entryOffset2 + 1;
             }
-            globalData_00a7a4d8 = globalData_00a7a4d8 + 1;
+            g_particle2_d_trail_idx = g_particle2_d_trail_idx + 1;
             uintPtr2 = (uint32_t *)(*(int32_t *)(task + 0x78) + localVar_b4);
             entryOffset2 = (uint32_t *)(&globalData_00a774d8 + entryOffset);
             for (intValue7 = 6; intValue7 != 0; intValue7 = intValue7 + -1) {
@@ -234,8 +234,8 @@ label_004fd792:
               uintPtr2 = uintPtr2 + 1;
               entryOffset2 = entryOffset2 + 1;
             }
-            if (globalData_00a7a4d8 == 0x100) {
-              globalData_00a7a4d8 = 0;
+            if (g_particle2_d_trail_idx == 0x100) {
+              g_particle2_d_trail_idx = 0;
             }
             uintPtr2 = (uint32_t *)(*(int32_t *)(task + 0x74) + localVar_b4);
             entryOffset2 = localVar_38;

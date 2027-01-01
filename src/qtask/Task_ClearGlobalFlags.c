@@ -18,5 +18,5 @@
 void Task_ClearGlobalFlags(uint32_t uintValue)
 {
   rt_native_method_enter(0x00401F80u, "Task_ClearGlobalFlags", 1u, (uint64_t)(uint32_t)(uintValue));
-  globalData_00567c5c &= ~uintValue;
+  g_task_global_flags &= ~uintValue;
 }

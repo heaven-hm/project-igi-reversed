@@ -157,7 +157,7 @@ void SectorObject_Update(SectorObject * sectorObject)
         }
       }
       if (sectorObj != (int32_t *)0x0) {
-        intValue6 = globalData_00afa7e0;
+        intValue6 = g_task_stack_top;
         ptrVal9 = sectorObj;
         while( true ) {
           localVar_7c = ptrVal9 + 8;
@@ -174,15 +174,15 @@ void SectorObject_Update(SectorObject * sectorObject)
                 moveEvent = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
               }
               (&globalData_00afa6e0)[intValue6] = moveEvent;
-              globalData_00afa7e0 = intValue6 + 1;
+              g_task_stack_top = intValue6 + 1;
               moveEvent = MagicObj_GetMoveEvent();
               if ((CodePointer *)(&globalData_00a96ae0)[(moveEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr1[7]] !=
                   (CodePointer *)0x0) {
                 (*(CodePointer *)(&globalData_00a96ae0)[(moveEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr1[7]])
                           (uintPtr1,&localVar_7c);
               }
-              intValue6 = globalData_00afa7e0 + -1;
-              globalData_00afa7e0 = intValue6;
+              intValue6 = g_task_stack_top + -1;
+              g_task_stack_top = intValue6;
               uintPtr1 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[intValue6]);
             }
           }

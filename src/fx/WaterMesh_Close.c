@@ -18,7 +18,7 @@
 void WaterMesh_Close(void)
 {
   rt_native_method_enter(0x00530210u, "WaterMesh_Close", 0u);
-  Primitive_Unregister((int)(globalData_00a84578));
+  Primitive_Unregister((int)(g_water_primitive));
   return;
 
 }

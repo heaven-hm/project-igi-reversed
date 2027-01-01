@@ -20,7 +20,7 @@ void TagItemString256_GetParams(void * task, void ** outParams)
   rt_native_method_enter(0x004FEB70u, "TagItemString256_GetParams", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(task)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(outParams)));
   uint32_t *out = (uint32_t *)igi_ptr((uintptr_t)(outParams));
   (void)task;
-  *out = globalData_00a7a500;
+  *out = g_tag_item_string256_params;
   return;
 
 }

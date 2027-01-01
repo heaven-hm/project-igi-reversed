@@ -50,7 +50,7 @@ void Task_InitSystem(void)
     typeTable[index] = 0xffffffff;
   }
   *((uint16_t *)igi_ptr((uintptr_t)US_TASK_TYPE_LAST)) = 0xffff;
-  globalData_0054f928 = TaskType_New(string_QTask_00536164,0x20,0x181,0,0);
+  g_task_root_type = TaskType_New(string_QTask_00536164,0x20,0x181,0,0);
   rootType = Task_GetRootType(0);
   TaskEvent_Set((uint16_t)((uint16_t)(rootType)), (uint8_t)((uint8_t)0));
   rootType = Task_GetRootType(1);

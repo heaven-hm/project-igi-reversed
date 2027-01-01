@@ -62,7 +62,7 @@ void Car_Init(void)
   TaskType_SetHandler2();
   Level_GetDeactivateEvent();
   TaskType_SetHandler2();
-  globalData_0057bd28 = ParamTable_New((int)((int)0));
+  g_car_params = ParamTable_New((int)((int)0));
   _globalData_0057bd20 = 0;
   _globalData_0057bd24 = 0x447a0000;
   Param_ObjectPos();

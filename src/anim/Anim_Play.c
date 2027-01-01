@@ -24,7 +24,7 @@ uint32_t Anim_Play(uint32_t * object, int32_t track, uint32_t itemId, uint32_t f
   uint32_t allocBlendNode;
   uint32_t uintValue6;
 
-  floatValue3 = (blend * 4800.0) / globalData_00a54658;
+  floatValue3 = (blend * 4800.0) / g_ticks_per_frame;
   entryOffset = object[2] + track * 0x84;
   intValue2 = *(int32_t *)(entryOffset + 0x80);
   uintValue4 = BoneObj_NewAnimSource((int)(*object), (int)(track), (int)(itemId), (unsigned int)(flags));

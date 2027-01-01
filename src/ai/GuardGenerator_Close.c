@@ -18,8 +18,8 @@
 void GuardGenerator_Close(void)
 {
   rt_native_method_enter(0x004885F0u, "GuardGenerator_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00541094));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005c8a88)))));
+  TaskType_Free((uint16_t)(g_guard_generator_type));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_guard_generator_params)))));
   return;
 
 }

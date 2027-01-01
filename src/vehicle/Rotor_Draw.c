@@ -29,7 +29,7 @@ void Rotor_Draw(Part * part)
   uint32_t stackBytes_28 [10];
 
   alloc = Frame_Alloc((int)(0x24));
-  *(uint32_t *)(alloc + 4) = globalData_0057bd14;
+  *(uint32_t *)(alloc + 4) = g_rotor_prim;
   *(int32_t *)(alloc + 0xc) = object;
   active = Light_GetActive(alloc + 0x18);
   *(uint32_t *)(alloc + 0x14) = active;
@@ -59,16 +59,16 @@ void Rotor_Draw(Part * part)
       else {
         event2 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = event2;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = event2;
+      g_task_stack_top = g_task_stack_top + 1;
       event2 = RigidDynCubeObj_GetEvent2();
       if ((CodePointer *)(&globalData_00a96ae0)[(event2 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(event2 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]])
                   (uintPtr6,stackBytes_40);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr6 != (uint32_t *)0x0);
   }
   return;

@@ -57,7 +57,7 @@ uint32_t Portal_ClipTriangle(double param1)
 
   localVar_28[1] = (uint8_t *)&fStack00000020;
   localVar_28[2] = (uint8_t *)&fStack0000003c;
-  globalData_00a5e350 = globalData_00a5e350 + 1;
+  g_portal_clip_depth = g_portal_clip_depth + 1;
   localVar_28[0] = (uint8_t *)&param1;
   uintValue15 = inStack0000001c | inStack00000038 | inStack00000054;
   if ((inStack0000001c & inStack00000038 & inStack00000054) == 0) {
@@ -696,6 +696,6 @@ uint32_t Portal_ClipTriangle(double param1)
     }
   }
 label_004dbcad:
-  globalData_00a5e350 = globalData_00a5e350 + -1;
+  g_portal_clip_depth = g_portal_clip_depth + -1;
   return 0;
 }

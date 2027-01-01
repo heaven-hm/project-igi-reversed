@@ -28,7 +28,7 @@ void StatusMessage_Run(StatusMessage * statusMessage)
   }
   if ((((*(char *)(matrix + 0x1c4) == '\0') || (*(char *)(matrix + 0x1d4) == '\0')) ||
       (*(char *)(matrix + 0x1c5) != '\0')) &&
-     (*(int32_t *)(matrix + 0x1c8) + 0xd2 < *(int32_t *)(globalData_00bc2360 + 0x68))) {
+     (*(int32_t *)(matrix + 0x1c8) + 0xd2 < *(int32_t *)(g_level_flow + 0x68))) {
     if ((*(char *)(matrix + 0x1c5) != '\0') && (*(char *)(matrix + 0x1d4) != '\0')) {
       Task_Delete((Task *)(uintptr_t)(matrix));
       return;
@@ -41,7 +41,7 @@ void StatusMessage_Run(StatusMessage * statusMessage)
       }
       get = StatusScreen_Get();
       StatusMessageScreen_AddMessage((StatusMessageScreen *)(uintptr_t)((StatusMessageScreen *)(*(uint32_t *)(uintptr_t)(int64_t)((get + 0x4e4)))), (StatusMessage *)(uintptr_t)((StatusMessage *)0));
-      uintValue1 = *(uint32_t *)(globalData_00bc2360 + 0x68);
+      uintValue1 = *(uint32_t *)(g_level_flow + 0x68);
       *(uint8_t *)(matrix + 0x1d4) = 1;
       *(uint32_t *)(matrix + 0x1c8) = uintValue1;
     }

@@ -27,13 +27,13 @@ void FadeOut_Init(void)
      0x00A5EC74. The decompiled body built both draw slots from uninitialised host
      locals and dropped the callbacks; the body now passes them explicitly. */
   rootType = Task_GetRootType();
-  globalData_00a5ec70 = (uint16_t)TaskType_New(string_FadeOutStart_0054da40,0x7c,rootType,0, 0);
+  g_fade_out_start_type = (uint16_t)TaskType_New(string_FadeOutStart_0054da40,0x7c,rootType,0, 0);
   rootType = Task_GetRootType();
-  globalData_00a5ec78 = (uint16_t)TaskType_New(string_FadeOutEnd_0054da34,0x7c,rootType,0, 0);
-  TaskType_SetHandler2(globalData_00a5ec70,2,(uint32_t)igi_guest_function("FadeOutStart_Delete"));
-  TaskType_SetHandler2(globalData_00a5ec70,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("FadeOutStart_Draw"));
-  TaskType_SetHandler2(globalData_00a5ec78,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("FadeOutEnd_Draw"));
-  globalData_00a5ec74 = 0;
+  g_fade_out_end_type = (uint16_t)TaskType_New(string_FadeOutEnd_0054da34,0x7c,rootType,0, 0);
+  TaskType_SetHandler2(g_fade_out_start_type,2,(uint32_t)igi_guest_function("FadeOutStart_Delete"));
+  TaskType_SetHandler2(g_fade_out_start_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("FadeOutStart_Draw"));
+  TaskType_SetHandler2(g_fade_out_end_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("FadeOutEnd_Draw"));
+  g_fade_out = 0;
   return;
 
 }

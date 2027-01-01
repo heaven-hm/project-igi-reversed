@@ -30,7 +30,7 @@ Rain * Rain_New(void * dataPtr, char * text, int intValue, float floatValue, flo
   uint32_t localVar_8;
   uint32_t localVar_4;
 
-  intValue1 = Task_New(0,globalData_00c311c0,0);
+  intValue1 = Task_New(0,g_rain_type,0);
   *(uint32_t *)(intValue1 + 0xe3c) = 0;
   *(uint32_t *)(intValue1 + 0x564c) = 0;
   DynCube_ListAdd((Terrain *)(uintptr_t)(world), (DynCubeObj *)(uintptr_t)(intValue1), (int)(0));
@@ -49,13 +49,13 @@ Rain * Rain_New(void * dataPtr, char * text, int intValue, float floatValue, flo
   *(double *)(intValue1 + 0x56a0) = (double)height;
   *(double *)(intValue1 + 0x5698) = (double)(height + depth);
   Rain_SetAlpha((Rain *)(uintptr_t)(intValue1), (float)(0x3ea00000));
-  localVar_c = (-(uint32_t)(globalData_00bcad74 != 0) & 0xfffff800) + 0x800 | 0x10000;
+  localVar_c = (-(uint32_t)(g_d3_d_tn_l != 0) & 0xfffff800) + 0x800 | 0x10000;
   localVar_10 = 0x10;
   localVar_4 = 0x780;
   localVar_8 = 0x142;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110,&localVar_10,intValue1 + 0x56cc,0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d,&localVar_10,intValue1 + 0x56cc,0);
   *(uint8_t *)(intValue1 + 0x56ad) = 0;
-  globalData_006e5bd0 = intValue1;
+  g_rain = intValue1;
   return (Rain *)igi_guest_ptr((uint32_t)(intValue1));
 
 }

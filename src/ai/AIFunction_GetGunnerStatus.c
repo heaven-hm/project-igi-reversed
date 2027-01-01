@@ -20,7 +20,7 @@ uint32_t AIFunction_GetGunnerStatus(int32_t * param1)
   rt_native_method_enter(0x0044E5E0u, "AIFunction_GetGunnerStatus", 1u,
                          (uint64_t)(uint32_t)igi_guest_addr((const void *)(param1)));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(param1));
-  int32_t gunner_id = *(int32_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x3AC8u));
+  int32_t gunner_id = *(int32_t *)igi_ptr((uintptr_t)(g_ai_current + 0x3AC8u));
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
   if (gunner_id == -1) {

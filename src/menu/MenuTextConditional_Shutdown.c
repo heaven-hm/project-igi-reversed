@@ -19,9 +19,9 @@ void MenuTextConditional_Shutdown(void)
 {
   rt_native_method_enter(0x00420C90u, "MenuTextConditional_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbec)))));
-  TaskType_Free(globalData_0053b700);
-  globalData_0053b700 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_menu_text_cond_params)))));
+  TaskType_Free(g_menu_text_cond_type);
+  g_menu_text_cond_type = 0x181;
   return;
 
 }

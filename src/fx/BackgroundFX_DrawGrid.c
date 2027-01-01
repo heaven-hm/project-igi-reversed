@@ -79,7 +79,7 @@ void BackgroundFX_DrawGrid(BgGrid * bgGrid, BgTransform * bgTransform)
       localVar_20 = localVar_84 + floatValue3;
       localVar_80 = floatValue4 * 0.05 + localVar_80;
       localVar_84 = floatValue5 * 0.05 + localVar_84;
-      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
       intValue8 = intValue8 + 1;
     } while (intValue8 <= *group);
   }
@@ -93,7 +93,7 @@ void BackgroundFX_DrawGrid(BgGrid * bgGrid, BgTransform * bgTransform)
       localVar_20 = localVar_84 + floatValue5;
       localVar_80 = floatValue2 * 0.05 + localVar_80;
       localVar_84 = floatValue3 * 0.05 + localVar_84;
-      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
       intValue9 = intValue9 + 1;
     } while (intValue9 <= group[1]);
   }

@@ -29,7 +29,7 @@ GameTexture * Game_AddTexture(const char * text)
   bool byteValue9;
 
   intValue6 = 0;
-  if (0 < globalData_0057bab4) {
+  if (0 < g_game_texture_count) {
     bytePtr8 = (uint8_t *)&globalData_0057b5e8;
     do {
       bytePtr2 = bytePtr8;
@@ -56,7 +56,7 @@ label_00416974:
       }
       intValue6 = intValue6 + 1;
       bytePtr8 = bytePtr8 + 0x3c;
-    } while (intValue6 < globalData_0057bab4);
+    } while (intValue6 < g_game_texture_count);
   }
   uintValue4 = 0xffffffff;
   do {
@@ -80,7 +80,7 @@ label_00416974:
     bytePtr8 = bytePtr8 + 1;
     bytePtr2 = bytePtr2 + 1;
   }
-  globalData_0057bab4 = globalData_0057bab4 + 1;
+  g_game_texture_count = g_game_texture_count + 1;
   return (GameTexture *)((uint8_t *)(&globalData_0057b5e8 + intValue6 * 0xf));
 
 }

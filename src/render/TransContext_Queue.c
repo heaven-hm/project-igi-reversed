@@ -24,7 +24,7 @@ void TransContext_Queue(const TransContext * ctx)
   uint32_t * uintPtr3;
 
   alloc = Frame_Alloc((int)(0xb8));
-  *((uint32_t *)igi_ptr((uintptr_t)((alloc + 4)))) = globalData_00543a68;
+  *((uint32_t *)igi_ptr((uintptr_t)((alloc + 4)))) = g_trans_context_prim;
   uintPtr3 = ((uint32_t *)igi_ptr((uintptr_t)((alloc + 0x10))));
   for (intValue2 = 0x2a; intValue2 != 0; intValue2 = intValue2 + -1) {
     *uintPtr3 = *context;

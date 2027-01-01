@@ -25,15 +25,15 @@ void Task_BroadcastType(Task * task2, uint8_t byteValue, uint16_t uint16Value, v
   int32_t * ptrVal2;
   uint32_t uintValue3;
 
-  (&globalData_00afa6e0)[globalData_00afa7e0] = task;
-  globalData_00afa7e0 = globalData_00afa7e0 + 1;
+  (&globalData_00afa6e0)[g_task_stack_top] = task;
+  g_task_stack_top = g_task_stack_top + 1;
   if ((*(uint16_t *)(task + 0x1c) == (uint16_t)type) &&
      ((CodePointer *)(&globalData_00a96ae0)[(slot & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)] !=
       (CodePointer *)0x0)) {
     (*(CodePointer *)(&globalData_00a96ae0)[(slot & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
               (task,arg);
   }
-  if ((task == *(int32_t *)(&globalData_00afa6dc + globalData_00afa7e0 * 4)) &&
+  if ((task == *(int32_t *)(&globalData_00afa6dc + g_task_stack_top * 4)) &&
      (uintPtr1 = *(uint32_t **)(task + 8), *uintPtr1 != 0)) {
     while (uintPtr1 != (uint32_t *)0x0) {
       ptrVal2 = (int32_t *)*uintPtr1;
@@ -43,14 +43,14 @@ void Task_BroadcastType(Task * task2, uint8_t byteValue, uint16_t uint16Value, v
       else {
         uintValue3 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue3;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue3;
+      g_task_stack_top = g_task_stack_top + 1;
       ((uint32_t (*)())Task_BroadcastType)(uintPtr1,slot,type,arg);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr1 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr1 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     }
   }
-  globalData_00afa7e0 = globalData_00afa7e0 + -1;
+  g_task_stack_top = g_task_stack_top + -1;
   return;
 
 }

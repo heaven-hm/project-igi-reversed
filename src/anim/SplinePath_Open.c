@@ -26,11 +26,11 @@ void SplinePath_Open(void)
      SplinePath_GetParamTable. The decompiled body built the slot types from
      uninitialised host locals and passed bare callbacks; the body now passes the
      16-bit global and igi_guest_function callbacks. */
-  type = TaskType_New(string_SplinePathDynCubeObj_0054eda4,0x200,globalData_0054875c,0,0);
-  globalData_0054ed4e = (uint16_t)type;
+  type = TaskType_New(string_SplinePathDynCubeObj_0054eda4,0x200,g_dyn_cube_obj_type,0,0);
+  g_spline_path_type = (uint16_t)type;
   TaskType_SetHandler(type,0,(uint32_t)igi_guest_function("SplinePath_Create"));
-  TaskType_SetHandler2(globalData_0054ed4e,2,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler(globalData_0054ed4e,Param_GetTableEvent(),(uint32_t)igi_guest_function("SplinePath_GetParamTable"));
+  TaskType_SetHandler2(g_spline_path_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler(g_spline_path_type,Param_GetTableEvent(),(uint32_t)igi_guest_function("SplinePath_GetParamTable"));
   return;
 
 }

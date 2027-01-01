@@ -26,7 +26,7 @@ ModelFile * ModelFile_Load(const char * text)
   alloc[1] = 0;
   *alloc = 0;
   alloc[0x12] = 0;
-  List_AddTail((List *)(uintptr_t)(&globalData_00a4ec60), (Node *)(uintptr_t)(alloc));
+  List_AddTail((List *)(uintptr_t)(&g_model_files), (Node *)(uintptr_t)(alloc));
   alloc[6] = alloc + 4;
   alloc[4] = alloc + 5;
   alloc[5] = 0;

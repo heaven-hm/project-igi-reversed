@@ -21,7 +21,7 @@ void RainObj_Open(void)
   uint32_t * uintPtr2;
 
   Unresolved_004A54A0();
-  globalData_0054e2cc = TaskType_New();
+  g_rain_obj_type = TaskType_New();
   TaskType_SetHandler();
   TaskType_SetHandler2();
   TaskType_SetHandler2();
@@ -31,7 +31,7 @@ void RainObj_Open(void)
   Param_GetTableEvent();
   TaskType_SetHandler();
   TaskType_SetHandler();
-  globalData_00a76ccc = ParamTable_New((int)((int)0));
+  g_rain_params = ParamTable_New((int)((int)0));
   Param_ObjectPos();
   ParamTable_Add();
   Param_Real64();
@@ -54,7 +54,7 @@ void RainObj_Open(void)
   ParamTable_Add();
   Param_VarString();
   ParamTable_Add();
-  globalData_00a76c8c = Primitive_Register(((const char *)igi_ptr((uintptr_t)(((const char *)0)))));
+  g_rain_line_id = Primitive_Register(((const char *)igi_ptr((uintptr_t)(((const char *)0)))));
   Primitive_SetHandler((int)((int)0), ((void *)igi_ptr((uintptr_t)(((void *)0)))));
   Random_Init(((Random *)igi_ptr((uintptr_t)(((Random *)0)))));
   Timer_GetMs();
@@ -64,7 +64,7 @@ void RainObj_Open(void)
     *uintPtr2 = 0;
     uintPtr2 = uintPtr2 + 1;
   }
-  globalData_00a76c9c = 0;
+  g_rain_memory = 0;
   return;
 
 }

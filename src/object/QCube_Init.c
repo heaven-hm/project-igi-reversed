@@ -34,7 +34,7 @@ void QCube_Init(void)
   uint32_t localVar_14;
   uint32_t localVar_10;
 
-  globalData_00b16c98 = Mem_Alloc(16000,4);
+  g_q_cube_list = Mem_Alloc(16000,4);
   localVar_10 = 0;
   do {
     byteValue6 = 0;
@@ -172,8 +172,8 @@ void QCube_Init(void)
   TaskEvent_Set((uint16_t)(0), (uint8_t)(0x12));
   TaskEvent_MapSlot((uint8_t)(0xf), (int)(7));
   TaskEvent_MapSlot((uint8_t)(0x10), (int)(8));
-  globalData_00548441 = TaskEvent_Alloc(0x181);
-  globalData_00548440 = TaskEvent_Alloc(0x181);
+  g_q_cube_enclosing_event = TaskEvent_Alloc(0x181);
+  g_q_cube_near_clip_event = TaskEvent_Alloc(0x181);
   QCube_AddCallback(1);
   QCube_RemoveCallback(1);
   return;

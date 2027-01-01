@@ -20,7 +20,7 @@ void SimBoneDynCubeObj_Init(void)
   uint32_t type;
 
   type = BoneDynCubeObj_GetType(0,0);
-  globalData_0054f700 = TaskType_New(string_SimBoneDynCubeObj_0054f704,0x140,type);
+  g_sim_bone_dyn_cube_obj_type = TaskType_New(string_SimBoneDynCubeObj_0054f704,0x140,type);
   return;
 
 }

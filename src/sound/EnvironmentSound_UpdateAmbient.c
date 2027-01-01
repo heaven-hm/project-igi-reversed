@@ -21,7 +21,7 @@ void EnvironmentSound_UpdateAmbient(EnvSound * envSound)
   uint32_t uintValue1;
   long double rainingAt;
 
-  rainingAt = (long double)RainDynCubeObj_IsRainingAt((const Vec3d *)(uintptr_t)(globalData_0057bdac + 0x28));
+  rainingAt = (long double)RainDynCubeObj_IsRainingAt((const Vec3d *)(uintptr_t)(g_env_sound_listener + 0x28));
   if (rainingAt == (long double)0.0) {
     *(float *)(task + 0x34) = *(float *)(task + 0x34) - 0.02;
   }
@@ -42,7 +42,7 @@ void EnvironmentSound_UpdateAmbient(EnvSound * envSound)
   }
   *(uint32_t *)(task + 0x34) = uintValue1;
   Sound_SetVolume(*(uint32_t *)(task + 0x38),0xbf800000,uintValue1);
-  Sound_SetPos((Task *)(uintptr_t)(*(uint32_t *)(task + 0x38)), (Vec3d *)(uintptr_t)(globalData_0057bdac + 0x28));
+  Sound_SetPos((Task *)(uintptr_t)(*(uint32_t *)(task + 0x38)), (Vec3d *)(uintptr_t)(g_env_sound_listener + 0x28));
   return;
 
 }

@@ -19,8 +19,8 @@ void Terminal_Close(void)
 {
   rt_native_method_enter(0x00443E60u, "Terminal_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c1a0)))));
-  TaskType_Free(globalData_0053c680);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_terminal_params)))));
+  TaskType_Free(g_terminal_type);
   return;
 
 }

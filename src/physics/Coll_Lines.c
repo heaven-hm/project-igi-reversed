@@ -75,8 +75,8 @@ uint32_t Coll_Lines(int32_t task, uint32_t * results, double * starts, double * 
 
   localVar_c = (double)((uint64_t)(((uint64_t)(1) << 32) | ((uint64_t)((int32_t)localVar_c) & 0xFFFFFFFFULL)));
   if (count != 0) {
-    globalData_00a44390 = globalData_00a44390 + count;
-    globalData_00a4438c = globalData_00a4438c + 1;
+    g_coll_line_count = g_coll_line_count + count;
+    g_coll_line_calls = g_coll_line_calls + 1;
     doublePtr4 = starts;
     doublePtr7 = &localVar_3c;
     for (intValue2 = 6; intValue2 != 0; intValue2 = intValue2 + -1) {

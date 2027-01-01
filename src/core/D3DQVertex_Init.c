@@ -23,11 +23,11 @@ void D3DQVertex_Init(void)
   RenderMode_SetMethod(renderMode);
   renderMode = Direct3D_GetRenderMode();
   RenderMode_SetMethod(renderMode);
-  globalData_00a7da00 = 0xffffffff;
-  globalData_00a7da04 = 0;
-  globalData_00a7ced8 = PtrList_Add(((PtrList *)igi_ptr((uintptr_t)((globalData_00bcade8)))), ((void *)igi_ptr((uintptr_t)((D3DQVertex_SetTextureStates)))));
-  globalData_00a7d9f8 = PtrList_Add(((PtrList *)igi_ptr((uintptr_t)((globalData_00bcad7c)))), ((void *)igi_ptr((uintptr_t)((D3DQVertex_SetBlendStates)))));
-  globalData_00a7d9f4 = PtrList_Add(((PtrList *)igi_ptr((uintptr_t)((globalData_00bcadac)))), ((void *)igi_ptr((uintptr_t)((D3DQVertex_SetRenderStates)))));
+  g_qv_last_flags = 0xffffffff;
+  g_qv_last_texture = 0;
+  g_qv_texture_states_index = PtrList_Add(((PtrList *)igi_ptr((uintptr_t)((g_d3_d_texture_states)))), ((void *)igi_ptr((uintptr_t)((D3DQVertex_SetTextureStates)))));
+  g_qv_blend_states_index = PtrList_Add(((PtrList *)igi_ptr((uintptr_t)((g_d3_d_blend_states)))), ((void *)igi_ptr((uintptr_t)((D3DQVertex_SetBlendStates)))));
+  g_qv_render_states_index = PtrList_Add(((PtrList *)igi_ptr((uintptr_t)((g_d3_d_render_states)))), ((void *)igi_ptr((uintptr_t)((D3DQVertex_SetRenderStates)))));
   return;
 
 }

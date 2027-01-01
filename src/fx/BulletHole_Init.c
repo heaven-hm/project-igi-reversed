@@ -23,22 +23,22 @@ void BulletHole_Init(void)
   uint16_t extraOutVar01;
 
   alloc = TaskEvent_Alloc(0);
-  globalData_00540904 = (uint8_t)alloc;
+  g_bullet_hole_event = (uint8_t)alloc;
   alloc = RigidDynCubeObj_GetType(alloc,WeaponGun_InvokeFindType);
   TaskType_SetHandler(alloc);
-  alloc = SplineObjSegment_GetType(globalData_00540904,BulletHole_LoadParameters);
+  alloc = SplineObjSegment_GetType(g_bullet_hole_event,BulletHole_LoadParameters);
   TaskType_SetHandler(alloc);
   alloc = Task_GetRootType(0,0);
-  globalData_005c1138 = TaskType_New(string_BulletHole_00540908,0xe148,alloc);
+  g_bullet_hole_type = TaskType_New(string_BulletHole_00540908,0xe148,alloc);
   alloc = RigidDynCubeObj_GetEvent2(BulletHole_Draw);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005c1138) & 0xFFFFULL))),alloc);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005c1138) & 0xFFFFULL))),2,BulletHole_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_bullet_hole_type) & 0xFFFFULL))),alloc);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_bullet_hole_type) & 0xFFFFULL))),2,BulletHole_Delete);
   alloc = Mesh3D_GetEvent5(GraphNode_Run);
-  TaskType_SetHandler2(globalData_005c1138,alloc);
+  TaskType_SetHandler2(g_bullet_hole_type,alloc);
   alloc = QObj_GetEvent(BulletHole_Forward);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005c1138) & 0xFFFFULL))),alloc);
-  Pool_Init(&globalData_005c1108,4,100,4);
-  Pool_Init(&globalData_005c1120,0x40,100,4);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_bullet_hole_type) & 0xFFFFULL))),alloc);
+  Pool_Init(&g_hole_pool,4,100,4);
+  Pool_Init(&g_hole_poly_pool,0x40,100,4);
   return;
 
 }

@@ -66,7 +66,7 @@ void Anim_PrepareSlerps(int intValue)
             if ((1 < intValue4) && (ptrVal7[1] == 0)) {
               alloc = Mem_Alloc(intValue4 * 8,4);
               ptrVal7[1] = alloc;
-              if (globalData_00a54678 != 0) {
+              if (g_bone_smooth_anims != 0) {
                 alloc = Mem_Alloc(intValue4 * 8,4);
                 ptrVal7[2] = alloc;
               }
@@ -78,7 +78,7 @@ void Anim_PrepareSlerps(int intValue)
                   if ((intValue1 % intValue4 == 0) && ((*(uint8_t *)(intValue3 + 7) & 0x80) == 0)) {
                     *(uint32_t *)(ptrVal7[1] + alloc * 8) = 0;
                     *(uint32_t *)(ptrVal7[1] + 4 + alloc * 8) = 0;
-                    if (globalData_00a54678 != 0) {
+                    if (g_bone_smooth_anims != 0) {
                       *(uint32_t *)(ptrVal7[2] + alloc * 8) = 0;
                       *(uint32_t *)(ptrVal7[2] + 4 + alloc * 8) = 0;
                     }
@@ -103,7 +103,7 @@ void Anim_PrepareSlerps(int intValue)
                       *(float *)(ptrVal7[1] + alloc * 8) =
                            *(float *)(ptrVal7[1] + alloc * 8) + 6.2831855;
                     }
-                    if (globalData_00a54678 != 0) {
+                    if (g_bone_smooth_anims != 0) {
                       intValue5 = *ptrVal7;
                       localVar_14 = *(uint32_t *)(intValue9 + 0x14 + intValue5);
                       localVar_10 = *(uint32_t *)(intValue9 + 0x18 + intValue5);

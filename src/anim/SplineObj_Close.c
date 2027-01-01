@@ -19,10 +19,10 @@ void SplineObj_Close(void)
 {
   rt_native_method_enter(0x005031B0u, "SplineObj_Close", 0u);
 
-  TaskType_Free((uint16_t)(globalData_00a7a618));
-  TaskType_Free(globalData_00a7a620);
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a61c)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a508)))));
+  TaskType_Free((uint16_t)(g_spline_obj_type));
+  TaskType_Free(g_spline_obj_waypoint_type);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_spline_obj_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_spline_obj_waypoint_params)))));
   return;
 
 }

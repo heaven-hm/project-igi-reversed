@@ -30,16 +30,16 @@ void Direct3D_CreateVertexBuffers(void)
   uint32_t localVar_414;
   int32_t localVar_410 [260];
 
-  localVar_410[0] = (-(uint32_t)(globalData_00bcad74 != 0) & 0xfffff800) + 0x10800;
+  localVar_410[0] = (-(uint32_t)(g_d3_d_tn_l != 0) & 0xfffff800) + 0x10800;
   stackInt_420 = 0;
   stackUintPtr_428 = &localVar_414;
   localVar_414 = 0x10;
   localVar_410[1] = 0x112;
   localVar_410[2] = 4000;
-  stackUintPtr_424 = &globalData_00bcad90;
-  piStack_42c = globalData_005ca110;
+  stackUintPtr_424 = &g_vb_normal;
+  piStack_42c = g_d3_d;
   stackCharPtr_430 = (char *)0x49387f;
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))();
+  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))();
   if (intValue1 != 0) {
     piStack_434 = localVar_410;
     stackCharPtr_430 = string_Couldn_t_create_dynamic_vertex_b_005436b0;
@@ -54,13 +54,13 @@ void Direct3D_CreateVertexBuffers(void)
     } while( true );
   }
   globalData_00bcad94 = 4000;
-  stackInt_420 = (-(uint32_t)(globalData_00bcad74 != 0) & 0xfffff800) + 0x10800;
+  stackInt_420 = (-(uint32_t)(g_d3_d_tn_l != 0) & 0xfffff800) + 0x10800;
   stackCharPtr_430 = (char *)0x0;
   stackUintPtrPtr_438 = &stackUintPtr_424;
   stackUintPtr_424 = (uint32_t *)0x10;
-  piStack_434 = &globalData_00bcad80;
-  piStack_43c = globalData_005ca110;
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))();
+  piStack_434 = &g_vb_lit;
+  piStack_43c = g_d3_d;
+  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))();
   if (intValue1 != 0) {
     Game_DataSymbolLoad(&stackInt_420,string_Couldn_t_create_dynamic_vertex_b_005436b0);
     errorString = DDraw_GetErrorString(intValue1);
@@ -70,19 +70,19 @@ void Direct3D_CreateVertexBuffers(void)
     } while( true );
   }
   globalData_00bcad84 = 1000;
-  stackCharPtr_430 = (char *)((-(uint32_t)(globalData_00bcad74 != 0) & 0xfffff800) + 0x10800);
+  stackCharPtr_430 = (char *)((-(uint32_t)(g_d3_d_tn_l != 0) & 0xfffff800) + 0x10800);
   piStack_434 = (int32_t *)0x10;
   piStack_42c = (int32_t *)0x144;
   stackUintPtr_428 = (uint32_t *)(uintptr_t)(int64_t)(0x3e8);
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110,&piStack_434,&globalData_00bcad00,0);
+  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d,&piStack_434,&g_vbtl,0);
   if (intValue1 == 0) {
     globalData_00bcad04 = 1000;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 4))(globalData_00bcad00);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 8))(globalData_00bcad00);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0xc))(globalData_00bcad00,0,&piStack_43c,0);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 4))(globalData_00bcad00);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 8))(globalData_00bcad00);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0x10))(globalData_00bcad00);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 4))(g_vbtl);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 8))(g_vbtl);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0xc))(g_vbtl,0,&piStack_43c,0);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 4))(g_vbtl);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 8))(g_vbtl);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0x10))(g_vbtl);
     return;
   }
   Game_DataSymbolLoad(&stackCharPtr_430,string_Couldn_t_create_dynamic_vertex_b_005436b0);

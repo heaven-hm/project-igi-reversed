@@ -23,10 +23,10 @@ uint32_t AIDetector_Init(uint32_t * data, uint32_t unk0, uint32_t flags, uint32_
   *data = unk0;
   data[4] = flags;
   data[5] = mask;
-  data[3] = globalData_005c8b08;
-  globalData_005c8b08 = globalData_005c8b08 + 1 & 0x80000003;
-  if ((int32_t)globalData_005c8b08 < 0) {
-    globalData_005c8b08 = (globalData_005c8b08 - 1 | 0xfffffffc) + 1;
+  data[3] = g_ai_detect_phase;
+  g_ai_detect_phase = g_ai_detect_phase + 1 & 0x80000003;
+  if ((int32_t)g_ai_detect_phase < 0) {
+    g_ai_detect_phase = (g_ai_detect_phase - 1 | 0xfffffffc) + 1;
   }
   data[7] = 0;
   data[10] = 0;

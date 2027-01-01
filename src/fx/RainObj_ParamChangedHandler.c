@@ -58,7 +58,7 @@ label_004f7fde:
   DynCubeObj_ClearRenderData((DynCubeObj *)(uintptr_t)(result));
   DynCube_ListAdd((Terrain *)(uintptr_t)(g_terrain), (DynCubeObj *)(uintptr_t)(result), (int)(0));
   *(uint32_t *)(result + 0x2cb0) = 1;
-  globalData_00a76c9c = globalData_00a76c9c + 0x4290;
+  g_rain_memory = g_rain_memory + 0x4290;
   VarString_Bind((VarString *)(uintptr_t)(result + 0x2cb8), (Task *)(uintptr_t)(result));
   RainObj_PlaceCells((RainObj *)(uintptr_t)(result));
   *(uint32_t *)(result + 0x2d08) = 0;

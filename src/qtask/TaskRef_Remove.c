@@ -32,7 +32,7 @@ void TaskRef_Remove(Task ** taskPtr)
   globalData_00567c40 = globalData_00567c40 + -1;
   intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00567c4c + (int32_t)ref))));
   if (intValue2 != globalData_00567c40) {
-    intValue5 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00567c3c + globalData_00567c40 * 4)))) * globalData_00567c48 + globalData_00567c38;
+    intValue5 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00567c3c + globalData_00567c40 * 4)))) * globalData_00567c48 + g_task_refs;
     uintValue3 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c3c + intValue2 * 4))));
     intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00567c4c + intValue5))));
     *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c3c + intValue2 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c3c + intValue4 * 4))));

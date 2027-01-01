@@ -18,11 +18,11 @@
 void Coll_RestoreMods(void)
 {
   rt_native_method_enter(0x004C5870u, "Coll_RestoreMods", 0u);
-  globalData_00b97df4 = globalData_00b97d80;
-  globalData_00b97d24 = globalData_00b97d84;
-  globalData_00b97df8 = globalData_00b97d88;
-  globalData_00ba2058 = globalData_00b97d8c;
-  globalData_00ba5060 = globalData_00b97d90;
+  g_coll_bump_depth = globalData_00b97d80;
+  g_visible_light_map_count = globalData_00b97d84;
+  g_coll_hole_count = globalData_00b97d88;
+  g_coll_bump_top = globalData_00b97d8c;
+  g_coll_hole_bits = globalData_00b97d90;
   return;
 
 }

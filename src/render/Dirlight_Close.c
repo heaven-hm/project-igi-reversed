@@ -20,10 +20,10 @@ void Dirlight_Close(void)
   rt_native_method_enter(0x00527480u, "Dirlight_Close", 0u);
 
   Pool_Free((Pool*)igi_ptr(0x00BA1E00U));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83d48)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83d30)))));
-  TaskType_Free(globalData_00a83d4c);
-  TaskType_Free(globalData_00a83d34);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_dirlight_keyframe_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_dirlight_params)))));
+  TaskType_Free(g_dirlight_keyframe_type);
+  TaskType_Free(g_dirlight_type);
   return;
 
 }

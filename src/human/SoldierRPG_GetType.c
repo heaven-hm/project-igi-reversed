@@ -18,5 +18,5 @@
 uint16_t SoldierRPG_GetType(void)
 {
   rt_native_method_enter(0x00457800u, "SoldierRPG_GetType", 0u);
-  return globalData_005bda94;
+  return g_soldier_rpg_type;
 }

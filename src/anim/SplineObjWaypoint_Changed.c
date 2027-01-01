@@ -85,8 +85,8 @@ void SplineObjWaypoint_Changed(Waypoint * waypoint)
   float stackFloat_8;
   uint32_t stackUint_4;
 
-  next2 = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(globalData_00a7a620));
-  prev = Task_FindPrev((Task *)(uintptr_t)(weight), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+  next2 = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(g_spline_obj_waypoint_type));
+  prev = Task_FindPrev((Task *)(uintptr_t)(weight), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
   intValue5 = *(int32_t *)(weight + 0x14);
   if (((*(char *)(intValue5 + 0x4f) == '\0') && (*(char *)(weight + 0x1a5) == '\0')) ||
      ((prev == 0 && (next2 == 0)))) {
@@ -387,11 +387,11 @@ label_00501472:
       next2 = weight;
     }
     stackInt_68 = next2;
-    find = Task_FindPrev((Task *)(uintptr_t)(next2), (uint16_t)(globalData_00a7a620));
+    find = Task_FindPrev((Task *)(uintptr_t)(next2), (uint16_t)(g_spline_obj_waypoint_type));
     if (*(char *)(next2 + 0x1a1) != '\0') {
       do {
         if (find == 0) break;
-        prev2 = Task_FindPrev((Task *)(uintptr_t)(find), (uint16_t)(globalData_00a7a620));
+        prev2 = Task_FindPrev((Task *)(uintptr_t)(find), (uint16_t)(g_spline_obj_waypoint_type));
         charPtr1 = (char *)(find + 0x1a1);
         prev = prev + 1;
         next2 = find;
@@ -399,7 +399,7 @@ label_00501472:
       } while (*charPtr1 != '\0');
       stackInt_60 = prev;
     }
-    next = Task_FindNext((Task *)(uintptr_t)(stackInt_68), (uint16_t)(globalData_00a7a620));
+    next = Task_FindNext((Task *)(uintptr_t)(stackInt_68), (uint16_t)(g_spline_obj_waypoint_type));
     uintValue15 = (uint16_t)((uint32_t)extraOutECX >> 0x10);
     uintValue17 = (uint16_t)((uint64_t)next >> 0x30);
     uintValue14 = extraOutECX;
@@ -409,7 +409,7 @@ label_00501472:
         uintValue17 = (uint16_t)((uint64_t)next >> 0x30);
         uintValue15 = (uint16_t)((uint32_t)uintValue14 >> 0x10);
         if (*(char *)(prev + 0x1a1) == '\0') break;
-        next = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+        next = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
         uintValue15 = (uint16_t)((uint32_t)extraOutECX00 >> 0x10);
         uintValue17 = (uint16_t)((uint64_t)next >> 0x30);
         stackInt_60 = stackInt_60 + 1;
@@ -418,7 +418,7 @@ label_00501472:
       } while ((int32_t)next != 0);
     }
     if (next2 != stackInt_68) {
-      prev = Task_FindNext((Task *)(uintptr_t)(next2), (uint16_t)(((uint32_t)(((uint64_t)(uintValue17) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+      prev = Task_FindNext((Task *)(uintptr_t)(next2), (uint16_t)(((uint32_t)(((uint64_t)(uintValue17) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
       afStack_38[2] = (float)((long double)1.0 / (long double)stackInt_60);
       afStack_38[0] =
            (float)(((long double)1.0 / (long double)stackInt_60) *
@@ -457,7 +457,7 @@ label_00501472:
       }
       uintValue15 = extraOutVar12;
       if (*(int32_t *)(next2 + 0xf0) != 0) {
-        find = Task_FindPrev((Task *)(uintptr_t)(next2), (uint16_t)(globalData_00a7a620));
+        find = Task_FindPrev((Task *)(uintptr_t)(next2), (uint16_t)(g_spline_obj_waypoint_type));
         if ((*(char *)(next2 + 0x1a2) == '\0') && (*(char *)(next2 + 0x1a1) == '\0')) {
           uintValue14 = 0;
         }
@@ -505,7 +505,7 @@ label_00501472:
           uintValue15 = extraOutVar07;
         }
         if (*(int32_t *)(prev + 0xf0) != 0) {
-          find = Task_FindPrev((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)*(int32_t *)(prev + 0xf0) >> 0x10)) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+          find = Task_FindPrev((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)*(int32_t *)(prev + 0xf0) >> 0x10)) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
           if ((*(char *)(prev + 0x1a2) == '\0') && (*(char *)(prev + 0x1a1) == '\0')) {
             uintValue14 = 0;
           }
@@ -519,7 +519,7 @@ label_00501472:
                      *(uint32_t *)(intValue5 + 0x20),prev + 0x188);
           uintValue15 = extraOutVar08;
         }
-        prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+        prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
         uintValue15 = extraOutVar14;
       }
       prev = *(int32_t *)(stackInt_68 + 0xf0);
@@ -540,7 +540,7 @@ label_00501472:
       }
       uintValue17 = 0;
       if (prev != 0) {
-        prev = Task_FindPrev((Task *)(uintptr_t)(stackInt_68), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+        prev = Task_FindPrev((Task *)(uintptr_t)(stackInt_68), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
         if ((*(char *)(stackInt_68 + 0x1a2) == '\0') && (*(char *)(stackInt_68 + 0x1a1) == '\0')) {
           uintValue14 = 0;
         }
@@ -554,7 +554,7 @@ label_00501472:
                    *(uint32_t *)(intValue5 + 0x20),stackInt_68 + 0x188);
         uintValue17 = extraOutVar09;
       }
-      prev = Task_FindNext((Task *)(uintptr_t)(stackInt_68), (uint16_t)(((uint32_t)(((uint64_t)(uintValue17) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+      prev = Task_FindNext((Task *)(uintptr_t)(stackInt_68), (uint16_t)(((uint32_t)(((uint64_t)(uintValue17) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
       uintValue15 = extraOutVar10;
       if ((prev != 0) && (*(int32_t *)(prev + 0xf0) != 0)) {
         if ((*(char *)(prev + 0x1a2) == '\0') && (*(char *)(prev + 0x1a1) == '\0')) {
@@ -571,11 +571,11 @@ label_00501472:
       }
     }
   }
-  prev = Task_FindChild((Task *)(uintptr_t)(intValue5), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
+  prev = Task_FindChild((Task *)(uintptr_t)(intValue5), (uint16_t)(((uint32_t)(((uint64_t)(uintValue15) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
   *(uint32_t *)(intValue5 + 0x28) = 0;
   if (prev != 0) {
-    for (prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar15) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL))))); prev != 0;
-        prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)find >> 0x10)) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))))) {
+    for (prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar15) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL))))); prev != 0;
+        prev = Task_FindNext((Task *)(uintptr_t)(prev), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)find >> 0x10)) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))))) {
       find = *(int32_t *)(prev + 0xf0);
       if (find != 0) {
         *(float *)(intValue5 + 0x28) = *(float *)(find + 0xf8) + *(float *)(intValue5 + 0x28);

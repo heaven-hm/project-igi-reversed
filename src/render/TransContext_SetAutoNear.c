@@ -19,7 +19,7 @@ void TransContext_SetAutoNear(int intValue)
 {
   rt_native_method_enter(0x00497940u, "TransContext_SetAutoNear", 1u, (uint64_t)(uint32_t)(intValue));
   uint32_t value = (uint32_t)(intValue);
-  globalData_00543a64 = value;
+  g_trans_context_auto_near = value;
   return;
 
 }

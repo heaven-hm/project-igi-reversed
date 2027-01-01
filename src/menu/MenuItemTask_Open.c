@@ -30,14 +30,14 @@ void MenuItemTask_Open(void)
      built the slot types from uninitialised host locals and passed bare callbacks; the
      body now passes the 16-bit type global and igi_guest_function callbacks. */
   rootType = Task_GetRootType();
-  globalData_0054e708 = (uint16_t)TaskType_New(string_MenuItemTask_0054e70c,0x44,rootType,0,0);
-  globalData_0054e70b = (uint8_t)TaskEvent_Alloc(0);
-  globalData_0054e70a = (uint8_t)TaskEvent_Alloc(0);
-  TaskType_SetHandler2(globalData_0054e708,1,(uint32_t)igi_guest_function("MenuItemTask_Run"));
-  TaskType_SetHandler2(globalData_0054e708,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("MenuWindow_Draw"));
-  TaskType_SetHandler(globalData_0054e708,Sync_GetEvent1(),(uint32_t)igi_guest_function("MenuItemTask_ForwardSyncEvent1"));
-  TaskType_SetHandler(globalData_0054e708,Sync_GetEvent0(),(uint32_t)igi_guest_function("MenuItemTask_ForwardSyncEvent0"));
-  TaskType_SetHandler(globalData_0054e708,MenuItemTask_GetListEvent(),(uint32_t)igi_guest_function("MenuItemTask_ForwardList"));
-  TaskType_SetHandler(globalData_0054e708,MenuItemTask_GetPointerEvent(),(uint32_t)igi_guest_function("MenuItemTask_SetPointer"));
+  g_menu_item_task_type = (uint16_t)TaskType_New(string_MenuItemTask_0054e70c,0x44,rootType,0,0);
+  g_menu_item_task_list_event = (uint8_t)TaskEvent_Alloc(0);
+  g_menu_item_task_pointer_event = (uint8_t)TaskEvent_Alloc(0);
+  TaskType_SetHandler2(g_menu_item_task_type,1,(uint32_t)igi_guest_function("MenuItemTask_Run"));
+  TaskType_SetHandler2(g_menu_item_task_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("MenuWindow_Draw"));
+  TaskType_SetHandler(g_menu_item_task_type,Sync_GetEvent1(),(uint32_t)igi_guest_function("MenuItemTask_ForwardSyncEvent1"));
+  TaskType_SetHandler(g_menu_item_task_type,Sync_GetEvent0(),(uint32_t)igi_guest_function("MenuItemTask_ForwardSyncEvent0"));
+  TaskType_SetHandler(g_menu_item_task_type,MenuItemTask_GetListEvent(),(uint32_t)igi_guest_function("MenuItemTask_ForwardList"));
+  TaskType_SetHandler(g_menu_item_task_type,MenuItemTask_GetPointerEvent(),(uint32_t)igi_guest_function("MenuItemTask_SetPointer"));
   return;
 }

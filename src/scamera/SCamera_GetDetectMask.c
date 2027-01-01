@@ -22,6 +22,6 @@ int SCamera_GetDetectMask(void)
    * masks built from it never match the camera task. */
   if (igi_scamera_mode() == 0)
     return 0;
-  return (int)(globalData_0057c198);
+  return (int)(g_s_camera_detect_mask);
 
 }

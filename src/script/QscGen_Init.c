@@ -18,12 +18,12 @@
 void QscGen_Init(void)
 {
   rt_native_method_enter(0x004BC920u, "QscGen_Init", 0u);
-  globalData_00a442c4 = 0;
-  globalData_00a442c0 = 0;
+  g_qsc_gen_error_fn = 0;
+  g_qsc_gen_log_fn = 0;
   _globalData_00a442b8 = 0;
-  globalData_00a442b4 = 0;
+  g_qsc_gen_error_data = 0;
   _globalData_00a442bc = 0;
-  globalData_00a442cc = 0;
+  g_qsc_gen_log_data = 0;
   return;
 
 }

@@ -37,17 +37,17 @@ void Config_FixDisplayModes(void)
   int32_t * localVar_c;
 
   localVar_10 = 0;
-  if (0 < globalData_00bc2380) {
+  if (0 < g_profile_count) {
     localVar_c = &globalData_00bc2394;
     do {
-      if (globalData_00567c90 == 0) {
+      if (g_driver_count == 0) {
         Error_Show((const char *)(uintptr_t)(string_No_D3D_drivers_with_hardware_acc_005382e8));
         do {
                     // WARNING: Do nothing block with infinite loop
         } while( true );
       }
       localVar_14 = 0;
-      if (0 < globalData_00567c90) {
+      if (0 < g_driver_count) {
         bytePtr13 = &globalData_00567c98;
         do {
           bytePtr3 = (uint8_t *)((int32_t)localVar_c + 0x13);
@@ -72,7 +72,7 @@ label_004059f0:
           if (intValue4 == 0) goto label_00405a5c;
           bytePtr13 = bytePtr13 + 0x404;
           localVar_14 = localVar_14 + 1;
-        } while (localVar_14 < globalData_00567c90);
+        } while (localVar_14 < g_driver_count);
       }
       uintValue5 = 0xffffffff;
       charPtr11 = &globalData_00567d18;
@@ -149,7 +149,7 @@ label_00405a5c:
       localVar_c[2] = intValue7;
       localVar_10 = localVar_10 + 1;
       localVar_c = localVar_c + 0x159;
-    } while (localVar_10 < globalData_00bc2380);
+    } while (localVar_10 < g_profile_count);
   }
   return;
 

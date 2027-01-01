@@ -32,7 +32,7 @@ void StatusScreen_Create(StatusScreen * statusScreen)
   mode2 = Display_GetMode();
   stackFloat_10 = (float)mode;
   stackFloat_c = (float)*(int32_t *)(mode2 + 8);
-  globalData_005c8a48 = text;
+  g_status_screen = text;
   stackUint_18 = 0;
   stackUint_14 = 0;
   Scene_Init((Scene *)(uintptr_t)(text + 0x20), (int)(1));

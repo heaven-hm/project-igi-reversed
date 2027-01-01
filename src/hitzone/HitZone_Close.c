@@ -18,5 +18,5 @@
 void HitZone_Close(void)
 {
   rt_native_method_enter(0x00427FB0u, "HitZone_Close", 0u);
-  TaskType_Free(globalData_0053bb6c);
+  TaskType_Free(g_hit_zone_type);
 }

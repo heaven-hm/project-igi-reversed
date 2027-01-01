@@ -38,14 +38,14 @@ ScriptValue * DefineHumanPlayerGeneral(ScriptValue * ret, void * dataPtr, void *
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(3));
   _globalData_0056e1f4 = (float)(argReal * (long double)4.096e+06 * (long double)9.259259e-06);
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(4));
-  globalData_0056e1f8 = (float)(argReal * (long double)4096.0);
+  g_lean_side = (float)(argReal * (long double)4096.0);
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(5));
-  globalData_0056e1fc = (float)(argReal * (long double)4096.0);
+  g_lean_up = (float)(argReal * (long double)4096.0);
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(6));
   stackUint_20 = (uint32_t)(int64_t)ROUND(argReal * (long double)30.0);
   _globalData_0056e200 = stackUint_20;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(7));
-  globalData_0056e204 = (float)argReal;
+  g_max_damage = (float)argReal;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(8));
   _globalData_0056e208 = (float)argReal;
   floatPtr3 = (float *)&globalData_005389f8;

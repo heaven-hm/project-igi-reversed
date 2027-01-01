@@ -19,7 +19,7 @@ void Sound_SetPos(Task * task2, Vec3d * pos)
 {
   int32_t task = (int32_t)igi_guest_addr((const void *)(task2));
   uint32_t position = (uint32_t)igi_guest_addr((const void *)(pos));
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00548816 * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_sound_set_pos_event * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
             (task,position);
   return;
 

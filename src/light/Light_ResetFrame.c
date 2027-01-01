@@ -18,9 +18,9 @@
 void Light_ResetFrame(void)
 {
   rt_native_method_enter(0x004DA8B0u, "Light_ResetFrame", 0u);
-  globalData_00b041d0 = 0;
-  globalData_00b04260 = 0;
-  globalData_00b0425c = 0;
+  g_light_frame_used = 0;
+  g_point_count = 0;
+  g_spot_count = 0;
   return;
 
 }

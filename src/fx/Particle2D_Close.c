@@ -19,9 +19,9 @@ void Particle2D_Close(void)
 {
   rt_native_method_enter(0x004FDEC0u, "Particle2D_Close", 0u);
 
-  TaskEvent_Free(globalData_0054e56a);
-  TaskType_Free(globalData_0054e568);
-  globalData_0054e568 = 0x181;
+  TaskEvent_Free(g_particle2_d_event);
+  TaskType_Free(g_particle2_d_type);
+  g_particle2_d_type = 0x181;
   return;
 
 }

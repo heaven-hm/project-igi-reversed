@@ -356,7 +356,7 @@ label_00521ea0:
                         param1 = param1 + -1;
                       } while (param1 != 0);
                       if (param15 == 0.0) {
-                        param2 = globalData_00a83b28;
+                        param2 = g_lightmap_buffer;
                       }
                       else if (param15 == 1.4013e-45) {
                         param2 = *(double **)(entryOffset2 + 0x24);
@@ -450,7 +450,7 @@ label_00521ea0:
                         floatPtr16 = floatPtr16 + 3;
                       } while (param1 != 0);
                       if (param15 == 0.0) {
-                        param2 = globalData_00a83b28;
+                        param2 = g_lightmap_buffer;
                       }
                       else if (param15 == 1.4013e-45) {
                         param2 = *(double **)(entryOffset2 + 0x24);

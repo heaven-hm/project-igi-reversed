@@ -19,20 +19,20 @@ void Offscreen_Init(void)
 {
   uint32_t openMethod;
 
-  globalData_006e5bb8 = RenderMode_Create(((const char *)igi_ptr((uintptr_t)((string_OffscreenBuffer_00543b00)))));
+  g_offscreen_mode = RenderMode_Create(((const char *)igi_ptr((uintptr_t)((string_OffscreenBuffer_00543b00)))));
   openMethod = Display_GetOpenMethod();
-  RenderMode_SetMethod(globalData_006e5bb8,openMethod);
+  RenderMode_SetMethod(g_offscreen_mode,openMethod);
   openMethod = Display_GetCloseMethod();
-  RenderMode_SetMethod(globalData_006e5bb8,openMethod);
+  RenderMode_SetMethod(g_offscreen_mode,openMethod);
   openMethod = Display_GetClearMethod();
-  RenderMode_SetMethod(globalData_006e5bb8,openMethod);
+  RenderMode_SetMethod(g_offscreen_mode,openMethod);
   openMethod = Display_GetSwapBuffersMethod();
-  RenderMode_SetMethod(globalData_006e5bb8,openMethod);
+  RenderMode_SetMethod(g_offscreen_mode,openMethod);
   openMethod = Display_GetBlitPrim();
-  RenderMode_SetMethod(globalData_006e5bb8,openMethod);
+  RenderMode_SetMethod(g_offscreen_mode,openMethod);
   openMethod = Display_GetClipWindowPrim();
-  RenderMode_SetMethod(globalData_006e5bb8,openMethod);
-  globalData_006e5bbc = 1;
+  RenderMode_SetMethod(g_offscreen_mode,openMethod);
+  g_offscreen_ready = 1;
   return;
 
 }

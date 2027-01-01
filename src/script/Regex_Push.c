@@ -43,8 +43,8 @@ void Regex_Push(RegexFrame * regexFrame, int * intPtr, int intValue, int pos, in
   ptrVal1[2] = position;
   ptrVal1[1] = groups;
   *ptrVal1 = depth;
-  if (globalData_0093aad8 <= intValue3) {
-    globalData_0093aad8 = intValue3;
+  if (g_regex_max_frames <= intValue3) {
+    g_regex_max_frames = intValue3;
   }
   *top = intValue3;
   return;

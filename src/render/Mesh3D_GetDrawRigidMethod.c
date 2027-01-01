@@ -18,6 +18,6 @@
 int Mesh3D_GetDrawRigidMethod(void)
 {
   rt_native_method_enter(0x004CFC30u, "Mesh3D_GetDrawRigidMethod", 0u);
-  return (int)(globalData_00b46d14);
+  return (int)(g_draw_rigid_mesh_method);
 
 }

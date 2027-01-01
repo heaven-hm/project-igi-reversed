@@ -22,7 +22,7 @@ void SplinePathNode_ParamsChanged(SplinePathNode * splinePathNode)
   int32_t intValue2;
 
   intValue2 = *(int32_t *)(num + 0x14);
-  if (*(int16_t *)(intValue2 + 0x1c) != globalData_0054ed4e) {
+  if (*(int16_t *)(intValue2 + 0x1c) != g_spline_path_type) {
     Warning_Show((const char *)(uintptr_t)(string_Parent_must_be_of_type_SplinePat_0054ed78));
   }
   if (*(float *)(num + 0x90) <= 0.0) {

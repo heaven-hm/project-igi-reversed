@@ -43,7 +43,7 @@ LoadedFile * File_AddLoaded(const char * text)
   }
   alloc[1] = 0;
   *alloc = 0;
-  List_AddTail((List *)(uintptr_t)(&globalData_00943970), (Node *)(uintptr_t)(alloc));
+  List_AddTail((List *)(uintptr_t)(&g_loaded_files), (Node *)(uintptr_t)(alloc));
   uintValue3 = 0xffffffff;
   alloc[2] = alloc + 7;
   do {

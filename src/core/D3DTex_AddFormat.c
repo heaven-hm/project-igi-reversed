@@ -26,15 +26,15 @@ uint32_t D3DTex_AddFormat(uint32_t * param1)
   uint32_t * entryOffset2;
   int32_t intValue8;
 
-  intValue3 = globalData_00a7cebc;
+  intValue3 = g_tex_format_count;
   if ((((0x10 < (uint32_t)param1[3]) || ((param1[1] & 0x40) == 0)) || (intValue4 = 0, param1[4] == 0)) ||
      (((param1[5] == 0 || (param1[6] == 0)) || ((param1[1] & 0xffffffbe) != 0)))) {
     return 1;
   }
-  entryOffset = globalData_00a7cebc * 0x44;
+  entryOffset = g_tex_format_count * 0x44;
   uintPtr6 = param1;
-  entryOffset2 = &globalData_00a7c140 + globalData_00a7cebc * 0x11;
-  globalData_00a7cebc = globalData_00a7cebc + 1;
+  entryOffset2 = &globalData_00a7c140 + g_tex_format_count * 0x11;
+  g_tex_format_count = g_tex_format_count + 1;
   for (intValue5 = 8; intValue5 != 0; intValue5 = intValue5 + -1) {
     *entryOffset2 = *uintPtr6;
     uintPtr6 = uintPtr6 + 1;

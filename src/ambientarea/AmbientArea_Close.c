@@ -19,8 +19,8 @@ void AmbientArea_Close(void)
 {
   rt_native_method_enter(0x0044C810u, "AmbientArea_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c738)))));
-  TaskType_Free(globalData_0057c734);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_ambient_area_params)))));
+  TaskType_Free(g_ambient_area_type);
   return;
 
 }

@@ -36,7 +36,7 @@ void DynCube_BuildMasks(Terrain * terrain, int unk)
   byteValue5 = 0;
   localVar_50 = (double)-*(int32_t *)(task + 0xde4);
   localVar_48 = (double)-*(int32_t *)(task + 0xde8);
-  if ((unknownValue == 0) && (*(uint32_t *)(task + 0xdf0) = 1, globalData_0054876c != 0)) {
+  if ((unknownValue == 0) && (*(uint32_t *)(task + 0xdf0) = 1, g_cell_mask_enabled != 0)) {
     uintPtr1 = *(uint32_t **)(task + 0x10);
     uintPtr6 = uintPtr1;
     uintPtr7 = localVar_40;

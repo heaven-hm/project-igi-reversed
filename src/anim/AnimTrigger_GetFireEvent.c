@@ -18,5 +18,5 @@
 uint8_t AnimTrigger_GetFireEvent(void)
 {
   rt_native_method_enter(0x004EC040u, "AnimTrigger_GetFireEvent", 0u);
-  return globalData_0054db80;
+  return g_anim_trigger_fire_event;
 }

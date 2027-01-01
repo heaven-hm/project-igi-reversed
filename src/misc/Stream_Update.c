@@ -21,22 +21,22 @@ void Stream_Update(void)
   int32_t * ptrVal2;
   uint8_t localVar_4 [4];
 
-  if ((globalData_005ca1b4 != '\0') && (globalData_005ca194 != 0)) {
-    ptrVal2 = globalData_005ca190;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca190)) + 0x10))(globalData_005ca190,localVar_4,0);
-    if (ptrVal2 < globalData_005ca1a4) {
-      if (globalData_005ca198 == 0) {
+  if ((g_stream_ready != '\0') && (g_stream_file != 0)) {
+    ptrVal2 = g_stream_buffer;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_stream_buffer)) + 0x10))(g_stream_buffer,localVar_4,0);
+    if (ptrVal2 < g_stream_half_size) {
+      if (g_stream_half == 0) {
         return;
       }
     }
-    else if (globalData_005ca198 != 0) {
+    else if (g_stream_half != 0) {
       return;
     }
-    intValue1 = Stream_Fill((IDirectSoundBuffer *)(uintptr_t)(globalData_005ca190), (DWORD)(globalData_005ca198), (DWORD)(globalData_005ca1a4));
-    if ((intValue1 != 0) && (globalData_005ca1b0 == 0)) {
+    intValue1 = Stream_Fill((IDirectSoundBuffer *)(uintptr_t)(g_stream_buffer), (DWORD)(g_stream_half), (DWORD)(g_stream_half_size));
+    if ((intValue1 != 0) && (g_stream_loop == 0)) {
       Stream_Stop();
     }
-    globalData_005ca198 = globalData_005ca198 ^ (uint32_t)globalData_005ca1a4;
+    g_stream_half = g_stream_half ^ (uint32_t)g_stream_half_size;
   }
   return;
 

@@ -66,9 +66,9 @@ GraphNode * HumanMonitor_Lookup(HumanAI * humanAI, MonitorGraph * monitorGraph)
       }
       uintPtr3 = uintPtr4;
     }
-    ptrVal9 = globalData_0057e1b8;
-    ptrVal11 = (int32_t *)(uintptr_t)(int64_t)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0057e1b8)));
-    if ((int32_t *)(uintptr_t)(int64_t)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0057e1b8))) != (int32_t *)0x0) {
+    ptrVal9 = g_monitor_targets_free;
+    ptrVal11 = (int32_t *)(uintptr_t)(int64_t)((*(uint32_t *)igi_ptr((uintptr_t)g_monitor_targets_free)));
+    if ((int32_t *)(uintptr_t)(int64_t)((*(uint32_t *)igi_ptr((uintptr_t)g_monitor_targets_free))) != (int32_t *)0x0) {
       do {
         manager = (int32_t *)0x0;
         List_Remove((Node *)(uintptr_t)(ptrVal9));

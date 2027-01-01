@@ -38,13 +38,13 @@ void HumanPlayer_WeaponPlaceRun(HumanPlayerSM * humanPlayerStateMachine, HumanPl
   HumanView_SetWeaponAngles((HumanView *)(uintptr_t)self->human.view, (float)(0xbf1c61aa), (float)(0xbeb2b8c3));
   get = WeaponSlots_Get((Task **)(uintptr_t)weapons_address, (int)(0));
   Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(stackBytes_8));
-  if ((stackInt_4 == 0) && (globalData_0056e214 == '\0') && !igi_ammo_mode()) {
+  if ((stackInt_4 == 0) && (g_unlimited_ammo == '\0') && !igi_ammo_mode()) {
     HumanPlayer_CycleWeapon((HumanPlayer *)(uintptr_t)(human_address), (int)(1));
     CodePointer lower_handler = (CodePointer)HumanPlayer_WeaponLowerRun;
     memcpy(&stateMachine->run, &lower_handler, sizeof(lower_handler));
     return;
   }
-  Weapon_UseAmmo(get,(globalData_0056e214 != '\0') || igi_ammo_mode());
+  Weapon_UseAmmo(get,(g_unlimited_ammo != '\0') || igi_ammo_mode());
   HumanView_SetWeaponTarget((HumanView *)(uintptr_t)self->human.view, (float)(0), (float)(0), (float)(0x3d6e4bae), (float)(0x3d082b3f));
   CodePointer recover_handler = (CodePointer)HumanPlayer_WeaponRecoverRun;
   memcpy(&stateMachine->run, &recover_handler, sizeof(recover_handler));

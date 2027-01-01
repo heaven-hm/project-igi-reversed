@@ -33,7 +33,7 @@ void MipMapControl_ParamsChanged(MipMapControl * mipMapControl)
     stackUint_408 = *(uint32_t *)(matrix + 0x20);
     stackUint_40c = 0x13;
     stackUint_410 = 0;
-    renderMode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))(globalData_005ca114);
+    renderMode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))(g_d3_d_device);
     if (renderMode != 0) {
       Game_DataSymbolLoad(&stackUint_410,string_Couldn_t_set_texturestagestate_0054ef38);
       errorString = DDraw_GetErrorString(renderMode);

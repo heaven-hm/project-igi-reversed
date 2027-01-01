@@ -26,7 +26,7 @@ void ComputerMenu_Create(ComputerMenu * computerMenu)
   mode = *((int32_t *)igi_ptr((uintptr_t)((mode + 4))));
   mode2 = Display_GetMode();
   mode2 = *((int32_t *)igi_ptr((uintptr_t)((mode2 + 8))));
-  globalData_005be2b0 = matrix;
+  g_menu = matrix;
   *((uint32_t *)igi_ptr((uintptr_t)((matrix + 0x20)))) = 0;
   *((uint8_t *)igi_ptr((uintptr_t)((matrix + 0x2c)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((matrix + 0x24)))) = igi_float_bits(igi_bits_float(igi_float_bits(mode)) * igi_bits_float(0x3f000000u));

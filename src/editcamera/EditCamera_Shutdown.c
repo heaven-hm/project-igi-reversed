@@ -19,8 +19,8 @@ void EditCamera_Shutdown(void)
 {
   rt_native_method_enter(0x005085E0u, "EditCamera_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7b278)))));
-  TaskType_Free(globalData_00a7b260);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_edit_camera_params)))));
+  TaskType_Free(g_edit_camera_type);
   ParamEnum_Free((ParamEnum*)igi_ptr(0x00A7B268U));
   return;
 

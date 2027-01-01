@@ -27,7 +27,7 @@ Graph * Graph_Find(int intValue)
   uint32_t assigned;
 
   if (itemId != -1) {
-    node = globalData_00a77248;
+    node = g_graph_refs;
     next = *(uint32_t *)igi_ptr((uintptr_t)node);
     while (next != 0) {
       reference = *(uint32_t *)igi_ptr((uintptr_t)(node + 8));

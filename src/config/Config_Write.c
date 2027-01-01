@@ -32,11 +32,11 @@ void Config_Write(const char * text)
   Config_WriteStart(((void *)igi_ptr((uintptr_t)((open_004B1510)))));
   Config_WriteContentControl(((void *)igi_ptr((uintptr_t)((open_004B1510)))));
   intValue2 = 0;
-  if (0 < globalData_00bc2380) {
+  if (0 < g_profile_count) {
     do {
       Config_WritePlayer(((void *)igi_ptr((uintptr_t)((open_004B1510)))), (int)(intValue2));
       intValue2 = intValue2 + 1;
-    } while (intValue2 < globalData_00bc2380);
+    } while (intValue2 < g_profile_count);
   }
   File_Close(((File *)igi_ptr((uintptr_t)((open_004B1510)))));
   open_004B1510 = AppContext_GetQvmOnly();

@@ -22,7 +22,7 @@ void Mixer_Shutdown(void)
   int32_t intValue2;
 
   intValue2 = 0;
-  if (0 < globalData_005ca150) {
+  if (0 < g_mixer_count) {
     uintPtr1 = &globalData_006771b0;
     do {
       if (uintPtr1[-0xd6] != 0) {
@@ -38,7 +38,7 @@ void Mixer_Shutdown(void)
       }
       intValue2 = intValue2 + 1;
       uintPtr1 = uintPtr1 + 0xd9;
-    } while (intValue2 < globalData_005ca150);
+    } while (intValue2 < g_mixer_count);
   }
   return;
 

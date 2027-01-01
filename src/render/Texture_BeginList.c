@@ -21,7 +21,7 @@ uint32_t Texture_BeginList(uint32_t valueA, uint32_t valueB)
 {
   rt_native_method_enter(0x004B25B0u, "Texture_BeginList", 2u, (uint64_t)(uint32_t)(valueA), (uint64_t)(uint32_t)(valueB));
   uint32_t result = 0u;
-  GuestCodePointer handler = igi_guest_code_pointer(0x00A94E84u + (uint32_t)globalData_00546fa0 * 4u);
+  GuestCodePointer handler = igi_guest_code_pointer(0x00A94E84u + (uint32_t)g_begin_texture_list_id * 4u);
   if (handler != 0u) {
     uint32_t argument_block = scratch_alloc(8u, 4u);
     *(uint32_t *)igi_ptr((uintptr_t)argument_block) = valueA;

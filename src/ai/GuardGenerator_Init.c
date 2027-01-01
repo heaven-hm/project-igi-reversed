@@ -32,33 +32,33 @@ void GuardGenerator_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_GuardGenerator_00541098,0x80,rootType);
-  globalData_00541094 = (uint16_t)rootType;
+  g_guard_generator_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,GuardGenerator_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),1,GuardGenerator_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),2,GuardGenerator_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),1,GuardGenerator_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),2,GuardGenerator_Delete);
   rootType = Param_GetTableEvent(GuardGenerator_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(GuardGenerator_Changed);
-  TaskType_SetHandler(globalData_00541094,rootType);
+  TaskType_SetHandler(g_guard_generator_type,rootType);
   rootType = Level_GetActivateEvent(GuardGenerator_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),rootType);
   rootType = Level_GetDeactivateEvent(GuardGenerator_Deactivate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),rootType);
   rootType = World_GetEvent1(GuardGenerator_WorldRemove);
-  TaskType_SetHandler(globalData_00541094,rootType);
+  TaskType_SetHandler(g_guard_generator_type,rootType);
   rootType = World_GetEvent0(GuardGenerator_WorldAdd);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),rootType);
   rootType = RigidDynCubeObj_GetEvent2(MagicObjContainer_Event);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),rootType);
   rootType = ComputerObject_GetEvent0();
-  TaskType_SetHandler(globalData_00541094,rootType);
+  TaskType_SetHandler(g_guard_generator_type,rootType);
   rootType = RigidDynCubeObj_GetEvent4(ConditionalContainer_ForwardEvent4);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_00541094) & 0xFFFFULL))),rootType);
-  globalData_005c8a88 = ParamTable_New((int)(2));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_guard_generator_type) & 0xFFFFULL))),rootType);
+  g_guard_generator_params = ParamTable_New((int)(2));
   rootType = Param_VarString(7,0);
-  ParamTable_Add(globalData_005c8a88,localVar_80,localVar_60,rootType);
+  ParamTable_Add(g_guard_generator_params,localVar_80,localVar_60,rootType);
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_005c8a88,localVar_80,localVar_8,rootType);
+  ParamTable_Add(g_guard_generator_params,localVar_80,localVar_8,rootType);
   return;
 
 }

@@ -21,9 +21,9 @@ void Sound_Shutdown(void)
   Stream_Close();
   Sound_ShutdownDirectSound();
   Mixer_Shutdown();
-  if (globalData_006840e8 != '\0') {
+  if (g_cd_audio_open != '\0') {
     CD_Stop();
-    mciSendCommandA(globalData_005ca130,0x804,0,0);
+    mciSendCommandA(g_cd_device_id,0x804,0,0);
   }
   return;
 

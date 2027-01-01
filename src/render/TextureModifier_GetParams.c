@@ -20,7 +20,7 @@ void TextureModifier_GetParams(TextureModifier * textureModifier, void ** dataPt
   rt_native_method_enter(0x00506290u, "TextureModifier_GetParams", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(textureModifier)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t timer = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((textureModifier)))));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(dataPtr));
-  *out = globalData_00a7a8ec;
+  *out = g_tex_mod_params;
   return;
 
 }

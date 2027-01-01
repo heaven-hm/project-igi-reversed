@@ -46,7 +46,7 @@ void BoneObj_FreeAnimInst(AnimInst * animInst)
   globalData_00a54628 = globalData_00a54628 + -1;
   intValue2 = *(int32_t *)(globalData_00a54634 + inst);
   if (intValue2 != globalData_00a54628) {
-    intValue5 = *(int32_t *)(globalData_00a54624 + globalData_00a54628 * 4) * globalData_00a54630 + globalData_00a54620;
+    intValue5 = *(int32_t *)(globalData_00a54624 + globalData_00a54628 * 4) * globalData_00a54630 + g_inst_pool;
     uintValue3 = *(uint32_t *)(globalData_00a54624 + intValue2 * 4);
     entryOffset = *(int32_t *)(globalData_00a54634 + intValue5);
     *(uint32_t *)(globalData_00a54624 + intValue2 * 4) = *(uint32_t *)(globalData_00a54624 + entryOffset * 4);

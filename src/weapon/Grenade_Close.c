@@ -19,8 +19,8 @@ void Grenade_Close(void)
 {
   rt_native_method_enter(0x00477010u, "Grenade_Close", 0u);
 
-  TaskEvent_Free(globalData_005be3b8);
-  TaskType_Free(globalData_0054066c);
+  TaskEvent_Free(g_grenade_event);
+  TaskType_Free(g_grenade_type);
   return;
 
 }

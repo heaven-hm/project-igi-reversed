@@ -31,7 +31,7 @@ void HandiCamFilter_Draw(HandiCamFilter * handiCamFilter)
   uint8_t stackBytes_34 [52];
 
   intValue6 = SortRender_Add(HandiCamFilter_DrawPrim,0x10,*(uint32_t *)(param1 + 0x2c));
-  *(uint32_t *)(intValue6 + 4) = globalData_00935c08;
+  *(uint32_t *)(intValue6 + 4) = g_handi_cam_filter_prim;
   *(int32_t *)(intValue6 + 0xc) = param1;
   mode = Mem_GetMode();
   if (mode == '\0') {

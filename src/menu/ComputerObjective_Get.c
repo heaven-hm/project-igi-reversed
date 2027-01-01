@@ -25,7 +25,7 @@
 Objective * ComputerObjective_Get(int intValue)
 {
   rt_native_method_enter(0x00467590u, "ComputerObjective_Get", 1u, (uint64_t)(uint32_t)(intValue));
-  uint32_t base = globalData_005bdc78;
+  uint32_t base = g_objective;
   if (base == 0) {
     return NULL;
   }

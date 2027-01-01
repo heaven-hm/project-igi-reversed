@@ -19,7 +19,7 @@ void TextBox_Init(void)
 {
   Unresolved_004A54A0();
   MenuWindow_GetType();
-  globalData_0053b580 = TaskType_New();
+  g_text_box_type = TaskType_New();
   TaskType_SetHandler2();
   Screen_GetDrawEvent();
   TaskType_SetHandler2();
@@ -33,7 +33,7 @@ void TextBox_Init(void)
   TaskType_SetHandler();
   Param_GetChangedEvent();
   TaskType_SetHandler();
-  globalData_0057bb98 = ParamTable_New((int)((int)0));
+  g_text_box_params = ParamTable_New((int)((int)0));
   Param_String32();
   ParamTable_Add();
   Param_Int32();

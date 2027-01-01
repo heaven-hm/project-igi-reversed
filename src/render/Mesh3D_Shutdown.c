@@ -18,19 +18,19 @@
 void Mesh3D_Shutdown(void)
 {
   rt_native_method_enter(0x004D0C50u, "Mesh3D_Shutdown", 0u);
-  RenderMode_DeleteMethod((int)(globalData_00b817a0));
-  RenderMode_DeleteMethod((int)(globalData_00b8170c));
-  RenderMode_DeleteMethod((int)(globalData_00b46d14));
-  RenderMode_DeleteMethod((int)(globalData_00b81880));
-  RenderMode_DeleteMethod((int)(globalData_00b46ce0));
-  RenderMode_DeleteMethod((int)(globalData_00b818dc));
-  RenderMode_DeleteMethod((int)(globalData_00a4ee78));
-  TaskEvent_Free2(globalData_0054836c);
-  TaskEvent_Free(globalData_00548367);
-  TaskEvent_Free(globalData_00548366);
-  TaskEvent_Free(globalData_00548365);
-  TaskEvent_Free(globalData_00548364);
-  TaskEvent_Free(globalData_00548368);
+  RenderMode_DeleteMethod((int)(g_generic_uv_from_render_mode_uv_method));
+  RenderMode_DeleteMethod((int)(g_render_mode_uv_from_generic_uv_method));
+  RenderMode_DeleteMethod((int)(g_draw_rigid_mesh_method));
+  RenderMode_DeleteMethod((int)(g_draw_bone_mesh_method));
+  RenderMode_DeleteMethod((int)(g_draw_spline_mesh_method));
+  RenderMode_DeleteMethod((int)(g_draw_lightmap_mesh_method));
+  RenderMode_DeleteMethod((int)(g_exclude_object_method));
+  TaskEvent_Free2(g_mesh3_d_event5);
+  TaskEvent_Free(g_mesh3_d_event1);
+  TaskEvent_Free(g_mesh3_d_event2);
+  TaskEvent_Free(g_mesh3_d_event3);
+  TaskEvent_Free(g_mesh3_d_event0);
+  TaskEvent_Free(g_mesh3_d_event4);
   return;
 
 }

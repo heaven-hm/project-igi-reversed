@@ -41,7 +41,7 @@ ScriptValue * DefinePhysicsObjType(ScriptValue * ret, void * dataPtr, void * dat
   uint8_t * stackUintPtr_8;
 
   bytePtr4 = args;
-  entryOffset = globalData_00a5efd8 * 0x2d8;
+  entryOffset = g_physics_obj_type_count * 0x2d8;
   uintPtr2 = (uint16_t *)(&globalData_00a5efe0 + entryOffset);
   *(uint32_t *)(&globalData_00a5f2b4 + entryOffset) = 0;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
@@ -61,7 +61,7 @@ ScriptValue * DefinePhysicsObjType(ScriptValue * ret, void * dataPtr, void * dat
   bytePtr1 = &globalData_00a5f118 + entryOffset;
   Script_GetArgString(bytePtr4,8,bytePtr1,0x10);
   argInt3 = 0;
-  if (0 < globalData_00a5efd8) {
+  if (0 < g_physics_obj_type_count) {
     bytePtr10 = &globalData_00a5f118;
     args = &globalData_00a5f118;
     bytePtr12 = bytePtr1;
@@ -92,7 +92,7 @@ label_004ede0a:
     argInt3 = argInt3 + 1;
     bytePtr10 = args + 0x2d8;
     args = bytePtr10;
-    if (argInt3 < globalData_00a5efd8) {
+    if (argInt3 < g_physics_obj_type_count) {
       bytePtr12 = bytePtr1;
       goto label_004edde0;
     }
@@ -135,7 +135,7 @@ label_004ede0a:
     apbStack_18[1] = bytePtr4;
     (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_0054dc30 & 0xff) * 0x180 + (uint32_t)*uintPtr2])(0,apbStack_18);
   }
-  globalData_00a5efd8 = globalData_00a5efd8 + 1;
+  g_physics_obj_type_count = g_physics_obj_type_count + 1;
   apbStack_18[0] = (uint8_t *)0x1;
   stackInt_10 = 0;
   stackUint_c = 0x3ff00000;

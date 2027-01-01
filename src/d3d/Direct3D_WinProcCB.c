@@ -22,7 +22,7 @@ uint32_t Direct3D_WinProcCB(HWND hwnd, int32_t message, uint32_t wparam, int32_t
   tagRECT tStack_10;
 
   current = RenderMode_GetCurrent();
-  if ((current == globalData_005ca0e0) && (globalData_005ca10c != 0)) {
+  if ((current == g_d3_d_render_mode) && (g_d_draw != 0)) {
     if (message == 6) {
       if (((int16_t)wparam == 0) || (wparam >> 0x10 != 0)) {
         current = AppContext_IsActive();

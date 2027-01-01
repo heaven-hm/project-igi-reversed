@@ -29,20 +29,20 @@ uint32_t Sound_PlayDefined(char * name, uint32_t flags, uint32_t * params)
   int32_t localVar_5c;
   uint32_t stackBytes_58 [22];
 
-  if (((globalData_00a5e60a == '\0') && ((*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e610)) != 0)) && (*name != '\0')) {
+  if (((g_sound_disabled == '\0') && ((*(uint32_t *)igi_ptr((uintptr_t)g_sound_defs)) != 0)) && (*name != '\0')) {
     localVar_60 = name;
     localVar_5c = 0;
     intValue7 = 0;
-    if (0 < (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e610))) {
+    if (0 < (*(uint32_t *)igi_ptr((uintptr_t)g_sound_defs))) {
       intValue6 = 8;
       do {
-        intValue1 = *(int32_t *)(uintptr_t)(int64_t)((intValue6 + (int32_t)globalData_00a5e610));
+        intValue1 = *(int32_t *)(uintptr_t)(int64_t)((intValue6 + (int32_t)g_sound_defs));
         findEvent = Sound_GetFindEvent();
         (*(CodePointer *)(&globalData_00a96ae0)[(findEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
                   (intValue1,&localVar_60);
         intValue7 = intValue7 + 1;
         intValue6 = intValue6 + 4;
-      } while (intValue7 < (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e610)));
+      } while (intValue7 < (*(uint32_t *)igi_ptr((uintptr_t)g_sound_defs)));
       if (((localVar_5c != 0) &&
           (shortValue2 = SoundDefGroup_GetType(), *(int16_t *)(localVar_5c + 0x1c) != shortValue2)) &&
          ((shortValue2 = SoundDefGraph_GetType(), *(int16_t *)(localVar_5c + 0x1c) != shortValue2 &&
@@ -61,8 +61,8 @@ uint32_t Sound_PlayDefined(char * name, uint32_t flags, uint32_t * params)
             uintPtr8 = uintPtr8 + 1;
           }
         }
-        intValue7 = globalData_00a5e5f8;
-        globalData_00a5e5f8 = globalData_00a5e5f8 + 1;
+        intValue7 = g_sound_next_id;
+        g_sound_next_id = g_sound_next_id + 1;
         SoundInst_Request((int)(intValue7), (int)(hBucket), (int)(hName), (uint32_t)(flags | 1), (const SoundParams *)(uintptr_t)(stackBytes_58));
       }
     }

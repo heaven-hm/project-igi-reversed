@@ -67,7 +67,7 @@ ScriptValue * DefineSound(ScriptValue * scriptValue, void * dataPtr, void * data
   stackFloat_c = (float)argReal;
   argInt4 = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0xc));
   stackUint_53 = 1;
-  Task_New(data,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054d9b6) & 0xFFFFULL))),&stackUintPtr_150);
+  Task_New(data,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sound_def_sound_type2) & 0xFFFFULL))),&stackUintPtr_150);
   stackPtrArray_148[0] = (uint8_t *)0xd;
   stackPtrArray_148[2] = (uint8_t *)0x0;
   stackPtrArray_148[3] = (uint8_t *)0x402a0000;

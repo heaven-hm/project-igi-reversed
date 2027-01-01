@@ -32,7 +32,7 @@ void RainEffect_Changed(RainEffect * rainEffect)
 label_00436a82:
     if (*(int32_t *)(task + 0x20) != 0) goto label_00436ac3;
   }
-  world = Game_GetWorld(globalData_0057bd80 + 0x18,(int32_t)*(char *)(task + 0x24),
+  world = Game_GetWorld(g_rain_texture + 0x18,(int32_t)*(char *)(task + 0x24),
                         *(float *)(task + 0x28) * 4096.0,*(float *)(task + 0x2c) * 4096.0);
   world = Rain_New((void *)(uintptr_t)((void *)(world)), (char *)(uintptr_t)((char *)0), (int)((int)0), (float)((float)0), (float)((float)0));
   *(uint32_t *)(task + 0x20) = world;

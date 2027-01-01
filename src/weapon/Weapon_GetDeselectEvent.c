@@ -18,5 +18,5 @@
 uint32_t Weapon_GetDeselectEvent(void)
 {
   rt_native_method_enter(0x004F2030u, "Weapon_GetDeselectEvent", 0u);
-  return globalData_00a76c04;
+  return g_weapon_deselect_event;
 }

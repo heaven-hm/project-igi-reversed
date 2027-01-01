@@ -19,10 +19,10 @@ void HumanAIConfig_Shutdown(void)
 {
   rt_native_method_enter(0x00406D90u, "HumanAIConfig_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005690b0)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005690c8)))));
-  TaskType_Free(globalData_005383d8);
-  TaskType_Free(globalData_005383da);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_human_ai_config_params)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_human_ai_config_item_params)))));
+  TaskType_Free(g_human_ai_config_type);
+  TaskType_Free(g_human_ai_config_item_type);
   return;
 
 }

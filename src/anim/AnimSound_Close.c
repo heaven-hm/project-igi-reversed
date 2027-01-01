@@ -18,5 +18,5 @@
 void AnimSound_Close(void)
 {
   rt_native_method_enter(0x0051B530u, "AnimSound_Close", 0u);
-  TaskType_Free(globalData_00a83764);
+  TaskType_Free(g_anim_sound_type);
 }

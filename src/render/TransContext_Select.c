@@ -24,9 +24,9 @@ void TransContext_Select(TransContext * ctx)
   uint32_t * uintPtr4;
 
   uintPtr3 = context;
-  charPtr1 = (CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_006e5ba4]);
-  context = &globalData_00bcaae0;
-  uintPtr4 = &globalData_00bcaae0;
+  charPtr1 = (CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_set_active_trans_context_method]);
+  context = &g_trans_context;
+  uintPtr4 = &g_trans_context;
   for (intValue2 = 0x2a; intValue2 != 0; intValue2 = intValue2 + -1) {
     *uintPtr4 = *uintPtr3;
     uintPtr3 = uintPtr3 + 1;
@@ -35,8 +35,8 @@ void TransContext_Select(TransContext * ctx)
   if (charPtr1 != (CodePointer *)0x0) {
     (*charPtr1)(&context);
   }
-  globalData_006e5bb0 = 1;
-  globalData_006e5bb4 = globalData_006e5bb4 + 1;
+  g_trans_context_valid = 1;
+  g_trans_context_selects = g_trans_context_selects + 1;
   return;
 
 }

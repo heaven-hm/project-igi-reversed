@@ -31,7 +31,7 @@ ScriptValue * AIAction_MoveToEvent(ScriptValue * scriptValue, void * dataPtr, vo
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  allocParam = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((globalData_005bda58)))));
+  allocParam = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((g_ai_current)))));
   AIEvent_GetPos(((Vec3d *)igi_ptr((uintptr_t)((allocParam + 8)))));
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
   *((uint8_t *)igi_ptr((uintptr_t)((allocParam + 0x24)))) = argInt;

@@ -30,16 +30,16 @@ void BoneMagicObj_Init(void)
   TaskType_SetHandler(type,4,0);
   type = RigidDynCubeObj_GetEvent2(BoneMagicObj_Enter);
   TaskType_SetHandler(_globalData_0054f848 & 0xffff,type);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054f848) & 0xFFFFULL))),1,BoneMagicObj_Run);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054f848) & 0xFFFFULL))),0,BoneMagicObj_Create);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_bone_magic_obj_type) & 0xFFFFULL))),1,BoneMagicObj_Run);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_bone_magic_obj_type) & 0xFFFFULL))),0,BoneMagicObj_Create);
   type = MagicObj_GetMoveEvent(BoneMagicObj_Move);
   TaskType_SetHandler(_globalData_0054f848 & 0xffff,type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054f848) & 0xFFFFULL))),0xc,BoneMagicObj_IsOther);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_bone_magic_obj_type) & 0xFFFFULL))),0xc,BoneMagicObj_IsOther);
   type = RigidDynCubeObj_GetEvent0(BoneMagicObj_ReadArgs);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0054f848) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_bone_magic_obj_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent1(HitZone_GetArgSize);
   TaskType_SetHandler(_globalData_0054f848 & 0xffff,type);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054f848) & 0xFFFFULL))),2,BoneMagicObj_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_bone_magic_obj_type) & 0xFFFFULL))),2,BoneMagicObj_Delete);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_BONEMAGICOBJ_0054f84c), (int)(_globalData_0054f848 & 0xffff));
   return;
 

@@ -17,13 +17,13 @@
 
 void WeaponType_Init(void)
 {
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005391ac))){(const void *)&(globalData_005391ac)}), 0, TaskEvent_Alloc(0));
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005391ac))){(const void *)&(globalData_005391ac)}), 1, TaskEvent_Alloc(0));
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005391ac))){(const void *)&(globalData_005391ac)}), 2, TaskEvent_Alloc(0));
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005391ac))){(const void *)&(globalData_005391ac)}), 3, TaskEvent_Alloc(0));
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005391b0))){(const void *)&(globalData_005391b0)}), 0, TaskEvent_Alloc(0));
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005391b0))){(const void *)&(globalData_005391b0)}), 1, TaskEvent_Alloc(0));
-  igi_store_subpiece8((void *)&((__typeof__((const void *)&(globalData_005391b0))){(const void *)&(globalData_005391b0)}), 2, TaskEvent_Alloc(0));
+  igi_store_subpiece8((void *)&((__typeof__((const void *)&(g_weapon_size_event))){(const void *)&(g_weapon_size_event)}), 0, TaskEvent_Alloc(0));
+  igi_store_subpiece8((void *)&((__typeof__((const void *)&(g_weapon_size_event))){(const void *)&(g_weapon_size_event)}), 1, TaskEvent_Alloc(0));
+  igi_store_subpiece8((void *)&((__typeof__((const void *)&(g_weapon_size_event))){(const void *)&(g_weapon_size_event)}), 2, TaskEvent_Alloc(0));
+  igi_store_subpiece8((void *)&((__typeof__((const void *)&(g_weapon_size_event))){(const void *)&(g_weapon_size_event)}), 3, TaskEvent_Alloc(0));
+  igi_store_subpiece8((void *)&((__typeof__((const void *)&(g_weapon_init_event2))){(const void *)&(g_weapon_init_event2)}), 0, TaskEvent_Alloc(0));
+  igi_store_subpiece8((void *)&((__typeof__((const void *)&(g_weapon_init_event2))){(const void *)&(g_weapon_init_event2)}), 1, TaskEvent_Alloc(0));
+  igi_store_subpiece8((void *)&((__typeof__((const void *)&(g_weapon_init_event2))){(const void *)&(g_weapon_init_event2)}), 2, TaskEvent_Alloc(0));
   Script_RegisterFunction(string_DefineWeaponType_005393bc,DefineWeaponType,0,0xffffffff);
   Script_RegisterConstant((const char *)(uintptr_t)(string_WEAPONTYPE_GUN_005393ac), (int)(0));
   Script_RegisterConstant((const char *)(uintptr_t)(string_WEAPONTYPE_PISTOL_00539398), (int)(1));

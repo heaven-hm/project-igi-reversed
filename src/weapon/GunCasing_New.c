@@ -25,7 +25,7 @@ int32_t GunCasing_New(uint32_t parent, uint32_t * position, uint32_t * velocity,
   int32_t intValue6;
   uint32_t * uintPtr7;
 
-  intValue1 = Task_New(parent,globalData_005be3c4,0);
+  intValue1 = Task_New(parent,g_gun_casing_type,0);
   find = VirModel_Find((const char *)(uintptr_t)(model));
   RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(intValue1), (void **)(uintptr_t)(find));
   uintPtr7 = (uint32_t *)(intValue1 + 0x20);

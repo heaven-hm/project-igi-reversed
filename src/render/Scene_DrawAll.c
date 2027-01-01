@@ -24,11 +24,11 @@ void Scene_DrawAll(void)
   uint32_t * uintPtr5;
 
   TransContext_Invalidate();
-  uintPtr4 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_00684100));
-  uintPtr2 = globalData_00684100;
+  uintPtr4 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_scene_list));
+  uintPtr2 = g_scene_list;
   while (uintPtr1 = uintPtr4, uintPtr1 != (uint32_t *)0x0) {
     uintPtr4 = uintPtr2;
-    uintPtr5 = &globalData_00bcaba0;
+    uintPtr5 = &g_scene;
     for (intValue3 = 0x13; intValue3 != 0; intValue3 = intValue3 + -1) {
       *uintPtr5 = *uintPtr4;
       uintPtr4 = uintPtr4 + 1;
@@ -46,8 +46,8 @@ void Scene_DrawAll(void)
     uintPtr2 = uintPtr1;
     uintPtr4 = (uint32_t *)*uintPtr1;
   }
-  globalData_00684100 = (uint32_t *)&globalData_00684104;
-  _globalData_00684108 = &globalData_00684100;
+  g_scene_list = (uint32_t *)&globalData_00684104;
+  _globalData_00684108 = &g_scene_list;
   _globalData_00684104 = 0;
   TransContext_Invalidate();
   Debug_Log();

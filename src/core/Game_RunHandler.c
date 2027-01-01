@@ -32,19 +32,19 @@ void Game_RunHandler(Game * game)
     Mem_PushMode(1);
     uintValue4 = LoadingScreen_New((int)(1));
     Mem_PopMode();
-    find = Mission_Find((int)(globalData_00539560));
-    globalData_00539560 = *(int32_t *)(find + 0x4a4);
+    find = Mission_Find((int)(g_mission));
+    g_mission = *(int32_t *)(find + 0x4a4);
     find = File_Open(string_ymbe_afp_00536328,&globalData_00536298);
     if (find != 0) {
       Crt_FileSeek(find,0,0);
       intValue5 = Crt_FileGetChar(find);
       Crt_FileClose(find);
       if (intValue5 == 0x40) {
-        if (globalData_00539560 == -1) {
+        if (g_mission == -1) {
           Flow_SetRequest((int)(7));
         }
         else {
-          Profile_AdvanceMission((int)(globalData_00539560));
+          Profile_AdvanceMission((int)(g_mission));
           Config_Write((const char *)(uintptr_t)(string_LOCAL_config_qsc_005362f4));
           Flow_SetRequest((int)(4));
         }
@@ -68,16 +68,16 @@ void Game_RunHandler(Game * game)
       else {
         uintValue6 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue6;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue6;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr7[7] * 4) != (CodePointer *)0x0) {
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr7[7] * 4))(uintPtr7);
       }
-      uintPtr7 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr7 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr7 != (uint32_t *)0x0);
   }
-  if (globalData_0057bac0 == '\0') {
+  if (g_music_enabled == '\0') {
     *(uint32_t *)(group + 0xf8) = 0;
     return;
   }

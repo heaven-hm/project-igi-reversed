@@ -18,5 +18,5 @@
 void AnimObj_Close(void)
 {
   rt_native_method_enter(0x0052AD00u, "AnimObj_Close", 0u);
-  TaskType_Free(globalData_0054f498);
+  TaskType_Free(g_anim_obj_type);
 }

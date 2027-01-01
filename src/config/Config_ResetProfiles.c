@@ -27,9 +27,9 @@ void Config_ResetProfiles(void)
   localVar_18 = (uint8_t *)igi_ptr(scratch_alloc(24u, 4u));
 
 
-  globalData_00bc2384 = 0;
+  g_active_profile = 0;
   _globalData_00bc28c8 = globalPointer_globalData_005382d8;
-  globalData_00bc2380 = 1;
+  g_profile_count = 1;
   _globalData_00bc28e8 = Mission_GetFirst();
   _Str2 = (uint8_t *)igi_ptr((uintptr_t)(&globalPointer_005382c8));
   _globalData_00bc2388 = 1;

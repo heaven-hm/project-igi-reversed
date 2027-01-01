@@ -43,7 +43,7 @@ VirModel * VirModel_Get(const char * text)
   query_name = (uint8_t *)igi_ptr((uintptr_t)(text));
   Crt_StringSearch(query_name,((void *)igi_ptr((uintptr_t)(string_johan_0053c918))));
   modelIndex = 0;
-  if (0 < globalData_00a4edec) {
+  if (0 < g_vir_model_count) {
     do {
       entry_name = query_name;
       entry_name_ptr = (uint8_t *)igi_ptr((uintptr_t)(US_VIRMODEL_NAMES + (uint32_t)modelIndex * US_VIRMODEL_NAME_STRIDE));
@@ -71,22 +71,22 @@ label_004cec96:
         return (VirModel *)igi_ptr((uintptr_t)(US_VIRMODEL_TABLE + (uint32_t)modelIndex * US_VIRMODEL_RECORD_STRIDE));
       }
       modelIndex = modelIndex + 1;
-    } while (modelIndex < globalData_00a4edec);
+    } while (modelIndex < g_vir_model_count);
   }
-  if (US_VIRMODEL_LIMIT - 1 < globalData_00a4edec) {
+  if (US_VIRMODEL_LIMIT - 1 < g_vir_model_count) {
     Error_Show((const char *)igi_ptr((uintptr_t)US_STRING_VIRMODEL_LIMIT), US_VIRMODEL_LIMIT);
     for (;;) {
       /* retail: unreachable, the error is fatal */
     }
   }
-  int32_t slotOffset = globalData_00a4edec * US_VIRMODEL_RECORD_STRIDE;
+  int32_t slotOffset = g_vir_model_count * US_VIRMODEL_RECORD_STRIDE;
   uint32_t length = 0;
   while (query_name[length] != 0) {
     length = length + 1;
   }
   copy_length = length + 1;
   name_source = query_name;
-  entry_name = (uint8_t *)igi_ptr((uintptr_t)(US_VIRMODEL_NAMES + (uint32_t)globalData_00a4edec * US_VIRMODEL_NAME_STRIDE));
+  entry_name = (uint8_t *)igi_ptr((uintptr_t)(US_VIRMODEL_NAMES + (uint32_t)g_vir_model_count * US_VIRMODEL_NAME_STRIDE));
   uint32_t copyIndex = 0;
   for (dword_count = copy_length >> 2; dword_count != 0; dword_count = dword_count - 1) {
     *((uint32_t *)igi_ptr((uintptr_t)(entry_name + copyIndex))) = *((uint32_t *)igi_ptr((uintptr_t)(name_source + copyIndex)));
@@ -96,11 +96,11 @@ label_004cec96:
     *((uint8_t *)igi_ptr((uintptr_t)(entry_name + copyIndex))) = *((uint8_t *)igi_ptr((uintptr_t)(name_source + copyIndex)));
     copyIndex = copyIndex + 1;
   }
-  VirModel_InitLods((VirModel *)igi_ptr((uintptr_t)(US_VIRMODEL_TABLE + (uint32_t)globalData_00a4edec * US_VIRMODEL_RECORD_STRIDE)));
-  if (validFlags[globalData_00a4edec * 0x24] == 0) {
+  VirModel_InitLods((VirModel *)igi_ptr((uintptr_t)(US_VIRMODEL_TABLE + (uint32_t)g_vir_model_count * US_VIRMODEL_RECORD_STRIDE)));
+  if (validFlags[g_vir_model_count * 0x24] == 0) {
     return (VirModel *)((uint32_t *)0x0);
   }
-  globalData_00a4edec = globalData_00a4edec + 1;
+  g_vir_model_count = g_vir_model_count + 1;
   return (VirModel *)igi_ptr((uintptr_t)(US_VIRMODEL_TABLE + (uint32_t)slotOffset));
 
 }

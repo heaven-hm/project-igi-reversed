@@ -76,7 +76,7 @@ void FlatSky_Render(FlatSky * flatSky)
   stackFloat_424 = floatValue1 - (floatValue1 - 409.6) * *(float *)(text + 0x74);
   stackFloat_3e0 = 1.0 / (stackFloat_424 - floatValue1);
   SkyDome_Render(*(uint32_t *)(text + 0x84));
-  uintPtr8 = &globalData_00bcaae0;
+  uintPtr8 = &g_trans_context;
   uintPtr9 = stackBytes_3dc;
   for (intValue6 = 10; intValue6 != 0; intValue6 = intValue6 + -1) {
     *uintPtr9 = *uintPtr8;
@@ -91,9 +91,9 @@ void FlatSky_Render(FlatSky * flatSky)
   floatValue3 = floatValue3 * stackFloat_3c0;
   floatValue2 = 0.0 - floatValue3;
   floatValue4 = -(0.0 - stackFloat_3c4);
-  afStack_414[0] = globalData_00bcaae0 * floatValue2 + globalData_00bcaae4 * floatValue4 + _globalData_00bcaae8 * 0.0;
+  afStack_414[0] = g_trans_context * floatValue2 + globalData_00bcaae4 * floatValue4 + _globalData_00bcaae8 * 0.0;
   afStack_414[1] = _globalData_00bcaae8;
-  afStack_414[2] = _globalData_00bcaae8 * 0.0 + globalData_00bcaae0 * stackFloat_3c4 + globalData_00bcaae4 * floatValue3;
+  afStack_414[2] = _globalData_00bcaae8 * 0.0 + g_trans_context * stackFloat_3c4 + globalData_00bcaae4 * floatValue3;
   afStack_414[3] = _globalData_00bcaaec * floatValue2 + _globalData_00bcaaf0 * floatValue4 + _globalData_00bcaaf4 * 0.0;
   stackUintPtr_404 = (uint8_t *)_globalData_00bcaaf4;
   stackFloat_400 = _globalData_00bcaaf4 * 0.0 + _globalData_00bcaaec * stackFloat_3c4 + _globalData_00bcaaf0 * floatValue3;
@@ -179,14 +179,14 @@ void FlatSky_Render(FlatSky * flatSky)
       } while (intValue6 != 0);
       stackFloat_420 = _globalData_00bcabc8 + globalData_00bcabb8;
       stackFloat_41c = _globalData_00bcabcc + globalData_00bcabbc;
-      for (intValue6 = Task_FindChild((Task *)(uintptr_t)(text), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)floatPtr5 >> 0x10)) << 16) | ((uint64_t)(globalData_00ba1fdc) & 0xFFFFULL)))));
-          intValue6 != 0; intValue6 = Task_FindNext((Task *)(uintptr_t)(intValue6), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00ba1fdc) & 0xFFFFULL)))))) {
+      for (intValue6 = Task_FindChild((Task *)(uintptr_t)(text), (uint16_t)(((uint32_t)(((uint64_t)((int16_t)((uint32_t)floatPtr5 >> 0x10)) << 16) | ((uint64_t)(g_flat_sky_layer_type) & 0xFFFFULL)))));
+          intValue6 != 0; intValue6 = Task_FindNext((Task *)(uintptr_t)(intValue6), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_flat_sky_layer_type) & 0xFFFFULL)))))) {
         intValue7 = 0x1a;
         floatPtr5 = afStack_3a4;
         do {
           floatValue3 = (floatPtr5[-1] - stackFloat_420) / globalData_00bcab28;
           floatValue2 = (*floatPtr5 - stackFloat_41c) / globalData_00bcab2c;
-          stackFloat_44c = floatValue3 * globalData_00bcaae0 + floatValue2 * _globalData_00bcaaec + globalData_00bcaaf8;
+          stackFloat_44c = floatValue3 * g_trans_context + floatValue2 * _globalData_00bcaaec + globalData_00bcaaf8;
           stackFloat_448 = floatValue3 * globalData_00bcaae4 + floatValue2 * _globalData_00bcaaf0 + globalData_00bcaafc;
           stackFloat_450 = floatValue3 * _globalData_00bcaae8 + floatValue2 * _globalData_00bcaaf4 + globalData_00bcab00;
           floatValue2 = stackFloat_430 / stackFloat_450;
@@ -225,13 +225,13 @@ void FlatSky_Render(FlatSky * flatSky)
         afStack_414[2] = -NAN;
         afStack_414[3] = 3.64338e-44;
         if (*(int32_t *)(intValue6 + 0x44) == 0) {
-          globalData_00a84a50 = 0;
+          g_q_vertex_texture = 0;
         }
         else {
-          globalData_00a84a50 = intValue6 + 0x20;
+          g_q_vertex_texture = intValue6 + 0x20;
         }
         stackFloat_444 = stackFloat_450;
-        (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(afStack_414);
+        (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(afStack_414);
       }
     }
   }

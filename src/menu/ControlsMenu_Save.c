@@ -52,14 +52,14 @@ void ControlsMenu_Save(ControlsMenu * controlsMenu)
       else {
         keyValue = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = keyValue;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = keyValue;
+      g_task_stack_top = g_task_stack_top + 1;
       keys = MenuWindow_GetSaveEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[keys * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[keys * 0x180 + (uint32_t)(uint16_t)uintPtr7[7]])(uintPtr7);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr7 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr7 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr7 != (uint32_t *)0x0);
   }
   return;

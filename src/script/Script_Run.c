@@ -25,13 +25,13 @@ void Script_Run(Script * script)
   uint8_t localVar_828 [40];
   uint8_t localVar_800 [2048];
 
-  globalData_00a965a4 = 0;
-  globalData_00a965a8 = 0;
+  g_script_break = 0;
+  g_script_error = 0;
   if (*(int32_t *)(text + 0x8c) == 0) {
     Lexer_Init(localVar_830,localVar_850,localVar_800,0x800);
     Reader_InitMem(localVar_850,*(uint32_t *)(text + 0x80),*(uint32_t *)(text + 0x84));
     do {
-      if ((globalData_00a965a0 != 0) && (globalData_00a965a4 != 0)) goto label_004b86c1;
+      if ((g_script_break_enabled != 0) && (g_script_break != 0)) goto label_004b86c1;
       localVar_854 = 0;
       intValue1 = Lexer_Next((Lexer *)(uintptr_t)(localVar_830), (Token *)(uintptr_t)(localVar_828));
       if (intValue1 == 0) goto label_004b86c1;
@@ -39,11 +39,11 @@ void Script_Run(Script * script)
       if (intValue1 == 0) break;
       Block_Exec((Block *)(uintptr_t)(localVar_854));
       Block_Free((Block *)(uintptr_t)(localVar_854));
-    } while (globalData_00a965a8 == 0);
-    if (globalData_00a96598 != 0) {
+    } while (g_script_error == 0);
+    if (g_script_warning_level != 0) {
       Script_Error(string_An_error_occured_in_script_file_00547298,text);
     }
-    globalData_00a965a8 = 0;
+    g_script_error = 0;
 label_004b86c1:
     Reader_Free((Reader *)(uintptr_t)(localVar_850));
   }
@@ -51,11 +51,11 @@ label_004b86c1:
     intValue1 = Qvm_Run((Qvm *)(uintptr_t)(*(int32_t *)(text + 0x8c)));
     if (intValue1 != 0) {
       Script_Error(string_Error_in_QVM_program_s_s_005472bc,text,*(int32_t *)(text + 0x8c) + 0x268);
-      globalData_00a965a4 = 0;
+      g_script_break = 0;
       return;
     }
   }
-  globalData_00a965a4 = 0;
+  g_script_break = 0;
   return;
 
 }

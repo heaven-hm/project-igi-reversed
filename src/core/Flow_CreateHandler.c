@@ -22,15 +22,15 @@ void Flow_CreateHandler(Flow * flow2)
   int32_t open;
   int32_t intValue3;
 
-  globalData_00567c8c = flow;
+  g_flow = flow;
   rootType = Task_GetRootType(0);
   rootType = Task_New(0,rootType);
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x48)))) = rootType;
-  Task_SetUnusedRoot((int)(*((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x48))))));
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x48)))) = rootType;
+  Task_SetUnusedRoot((int)(*((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x48))))));
   FramesSet((int)(0x1e));
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x40)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x4c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x50)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x40)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x4c)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x50)))) = 0;
   Config_Read((const char *)(uintptr_t)(string_LOCAL_config_qsc_005362f4));
   WeaponType_LoadAll();
   HumanPlayer_LoadParameters();
@@ -42,16 +42,16 @@ void Flow_CreateHandler(Flow * flow2)
   rootType = ModelLODSettingsContainer_GetType(0);
   Task_New(flow,rootType);
   HumanAIConfig_Load((void *)(uintptr_t)(flow));
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x28)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x2c)))) = 0;
-  rootType = Screen_New((void *)(uintptr_t)(globalData_00567c8c));
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x20)))) = rootType;
-  rootType = InputPort_New((Task *)(uintptr_t)(globalData_00567c8c));
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x24)))) = rootType;
-  SoundSys_NewController(globalData_00567c8c);
-  if (globalData_00c28c61 != '\0') {
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x28)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x2c)))) = 0;
+  rootType = Screen_New((void *)(uintptr_t)(g_flow));
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x20)))) = rootType;
+  rootType = InputPort_New((Task *)(uintptr_t)(g_flow));
+  *((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x24)))) = rootType;
+  SoundSys_NewController(g_flow);
+  if (g_keyboard_present != '\0') {
     rootType = 0;
-    if (globalData_00c28f80 != '\0') {
+    if (g_mouse != '\0') {
       rootType = 3;
     }
     rootType = Profile_GetKeys(rootType,0x3cf5c28f,0x3a83126f,0x3a83126f,0x3cf5c28f,0x3a83126f,0x3a83126f,

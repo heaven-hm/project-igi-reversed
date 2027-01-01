@@ -41,9 +41,9 @@ uint32_t Movie_BlitFrame(void)
     ptrVal3 = ptrVal3 + 1;
   }
   localVar_434 = 0x20;
-  piStack_4a0 = globalData_005ca100;
+  piStack_4a0 = g_d3_d_back;
   stackCharPtr_4a4 = (char *)0x4910ed;
-  intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x54))();
+  intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x54))();
   if (intValue2 != 0) {
     stackCharPtr_4a4 = string_Couldn_t_read_pixel_format_005422c4;
     Game_DataSymbolLoad(stackBytes_408);
@@ -66,12 +66,12 @@ uint32_t Movie_BlitFrame(void)
   stackCharPtr_4a4 = (char *)0x0;
   localVar_47c[2] = (uint32_t)(*(int32_t *)(intValue2 + 4) * stackInt_430) >> 3;
   ptrVal3 = localVar_47c + -7;
-  intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))(globalData_005ca10c,&stackUint_484);
+  intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))(g_d_draw,&stackUint_484);
   if (intValue2 == 0) {
     stackCharPtr_4a4 = (char *)0x0;
     piStack_4a0 = (int32_t *)0x0;
     stackUintPtr_49c = *(uint32_t **)(*(int32_t *)(stackInt_4 + 0x154) + 4);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x14))(globalData_005ca100,0,ptrVal3,&stackCharPtr_4a4,0x8000200,0);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x14))(g_d3_d_back,0,ptrVal3,&stackCharPtr_4a4,0x8000200,0);
     (**(CodePointer **)(*ptrVal3 + 8))(ptrVal3);
     return 0;
   }

@@ -20,7 +20,7 @@ void LevelFlow_Delete(LevelFlow * levelFlow)
   int32_t left = (int32_t)igi_guest_addr((const void *)(levelFlow));
   int32_t deactivateEvent;
 
-  globalData_00bc2360 = 0;
+  g_level_flow = 0;
   Game_ClearPlayers();
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(left));
   if (-1 < deactivateEvent) {

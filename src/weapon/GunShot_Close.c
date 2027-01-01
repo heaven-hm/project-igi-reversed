@@ -19,8 +19,8 @@ void GunShot_Close(void)
 {
   rt_native_method_enter(0x0047C4A0u, "GunShot_Close", 0u);
 
-  TaskEvent_Free(globalData_005be3cc);
-  TaskType_Free(globalData_005be3ce);
+  TaskEvent_Free(g_gun_shot_event);
+  TaskType_Free(g_gun_shot_type);
   return;
 
 }

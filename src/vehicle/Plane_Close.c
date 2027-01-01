@@ -19,7 +19,7 @@ void Plane_Close(void)
 {
   rt_native_method_enter(0x00434DF0u, "Plane_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bd54)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_plane_params)))));
   TaskType_Free(globalData_0053bee8);
   return;
 

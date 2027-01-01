@@ -19,9 +19,9 @@ void GunPickup_Close(void)
 {
   rt_native_method_enter(0x0046D3E0u, "GunPickup_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005be2f8)))));
-  TaskEvent_Free(globalData_0053fde0);
-  TaskType_Free(globalData_005be2e0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_gun_pickup_params)))));
+  TaskEvent_Free(g_gun_pickup_event);
+  TaskType_Free(g_gun_pickup_type);
   return;
 
 }

@@ -21,21 +21,21 @@ void Script_FreeSymbols(void)
   uint32_t node;
   uint32_t next;
 
-  if (globalData_00a43e88 != 0) {
-    SymbolTable_Destroy(((SymbolTable *)igi_ptr((uintptr_t)((globalData_00a43e88)))));
-    globalData_00a43e88 = 0;
+  if (g_script_symbols != 0) {
+    SymbolTable_Destroy(((SymbolTable *)igi_ptr((uintptr_t)((g_script_symbols)))));
+    g_script_symbols = 0;
   }
   /* Retail reads the head node from 0x00A43EA0, then walks by the node's first
    * dword; a node whose successor is null is not released, so the last node of
    * the chain survives the call. */
-  node = globalData_00a43ea0;
+  node = g_script_ref_blocks;
   next = *(uint32_t *)igi_ptr((uintptr_t)node);
   while (next != 0) {
     Script_FreeRefBlock(((Node *)igi_ptr((uintptr_t)(node))));
     node = next;
     next = *(uint32_t *)igi_ptr((uintptr_t)node);
   }
-  if (globalData_00a43e8c != 0) {
-    Warning_Show(((const char *)igi_ptr((uintptr_t)((string_d_script_symbol_references_not_d_00547714)))), globalData_00a43e8c);
+  if (g_script_ref_count != 0) {
+    Warning_Show(((const char *)igi_ptr((uintptr_t)((string_d_script_symbol_references_not_d_00547714)))), g_script_ref_count);
   }
 }

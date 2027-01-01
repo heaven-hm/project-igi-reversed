@@ -19,7 +19,7 @@ void Vehicle_CountInCriteria(CountMsg * msg)
 {
   rt_native_method_enter(0x004F4560u, "Vehicle_CountInCriteria", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(msg)));
   uint32_t message = igi_guest_addr((const void *)igi_ptr((uintptr_t)(msg)));
-  uint32_t candidates = globalData_00a76c40;
+  uint32_t candidates = g_vehicles;
   if (candidates == 0) {
     return;
   }
@@ -30,7 +30,7 @@ void Vehicle_CountInCriteria(CountMsg * msg)
   uint32_t entry_offset = 8u;
   while (remaining != 0) {
     /* Retail reloads the candidate list every iteration because the callee may move it. */
-    candidates = globalData_00a76c40;
+    candidates = g_vehicles;
     uint32_t area_address = *(uint32_t *)igi_ptr((uintptr_t)(candidates + entry_offset)) + 0x20u;
     uint32_t position = *(uint32_t *)igi_ptr((uintptr_t)(message));
     if (AreaActivate_Contains(((AreaActivate *)igi_ptr((uintptr_t)((position)))), ((Vec3d *)igi_ptr((uintptr_t)((area_address))))) != 0) {

@@ -18,6 +18,6 @@
 int Mesh3D_GetExcludeMethod(void)
 {
   rt_native_method_enter(0x004CFC60u, "Mesh3D_GetExcludeMethod", 0u);
-  return (int)(globalData_00a4ee78);
+  return (int)(g_exclude_object_method);
 
 }

@@ -18,7 +18,7 @@
 void Voice_Free(Voice * voice)
 {
   int32_t vector = (int32_t)igi_guest_addr((const void *)(voice));
-  if (globalData_006840e9 != '\0') {
+  if (g_sound_ready != '\0') {
     (**(CodePointer **)(**(int32_t **)(vector + 0x10) + 8))(*(int32_t **)(vector + 0x10));
     if ((*(uint8_t *)(vector + 8) & 4) != 0) {
       (**(CodePointer **)(**(int32_t **)(vector + 0x14) + 8))(*(int32_t **)(vector + 0x14));
@@ -27,8 +27,8 @@ void Voice_Free(Voice * voice)
       File_Close((File *)(uintptr_t)(*(int32_t *)(vector + 0x18)));
       *(uint32_t *)(vector + 0x18) = 0;
     }
-    Voice_Unlink((Voice *)(uintptr_t)(vector), (Voice **)(uintptr_t)(&globalData_006840f4));
-    Sound_ListPush((SoundNode *)(uintptr_t)(vector), (SoundNode **)(uintptr_t)(&globalData_006840f8));
+    Voice_Unlink((Voice *)(uintptr_t)(vector), (Voice **)(uintptr_t)(&g_active_voices));
+    Sound_ListPush((SoundNode *)(uintptr_t)(vector), (SoundNode **)(uintptr_t)(&g_free_voices));
   }
   return;
 

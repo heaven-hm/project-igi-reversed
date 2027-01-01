@@ -71,7 +71,7 @@ ScriptValue * DefineTriggerOnce(ScriptValue * scriptValue, void * dataPtr, void 
   argInt5 = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0xd));
   argInt6 = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0xe));
   stackUint_56 = 1;
-  Task_New(data,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054da62) & 0xFFFFULL))),&stackUintPtr_158);
+  Task_New(data,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sound_def_trigger_once_type2) & 0xFFFFULL))),&stackUintPtr_158);
   stackPtrArray_150[0] = (uint8_t *)0xf;
   stackPtrArray_150[2] = (uint8_t *)0x0;
   stackPtrArray_150[3] = (uint8_t *)(uintptr_t)(int64_t)(0x402e0000);

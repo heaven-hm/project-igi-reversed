@@ -19,16 +19,16 @@ uint32_t Script_Error(uint32_t param1, uint32_t param2)
 {
   uint8_t localVar_400 [1024];
 
-  globalData_00a965a8 = 1;
-  if (globalData_00a96598 != 0) {
+  g_script_error = 1;
+  if (g_script_warning_level != 0) {
     String_VFormat(localVar_400,param1,&param2);
-    if (globalData_00a43e70 == (CodePointer *)0x0) {
+    if (g_script_error_handler == (CodePointer *)0x0) {
       Error_Show((const char *)(uintptr_t)(localVar_400));
       do {
                     // WARNING: Do nothing block with infinite loop
       } while( true );
     }
-    (*globalData_00a43e70)(localVar_400,globalData_00a43e68);
+    (*g_script_error_handler)(localVar_400,g_script_error_context);
   }
   return 0;
 }

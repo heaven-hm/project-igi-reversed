@@ -24,16 +24,16 @@ void ShadowTask_Open(void)
   uint8_t localVar_4 [4];
 
   rootType = Task_GetRootType(0,0);
-  globalData_0054ed3c = TaskType_New(string_ShadowTask_0054ed40,0x30,rootType);
+  g_shadow_task_type = TaskType_New(string_ShadowTask_0054ed40,0x30,rootType);
   rootType = Param_GetTableEvent(ShadowTask_GetParamTable);
-  TaskType_SetHandler(globalData_0054ed3c,rootType);
+  TaskType_SetHandler(g_shadow_task_type,rootType);
   rootType = Param_GetChangedEvent(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054ed3c) & 0xFFFFULL))),rootType);
-  globalData_00a83744 = ParamTable_New((int)(2));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_shadow_task_type) & 0xFFFFULL))),rootType);
+  g_shadow_task_params = ParamTable_New((int)(2));
   rootType = Param_Real32x3(7,0);
-  ParamTable_Add(globalData_00a83744,localVar_30,localVar_10,rootType);
+  ParamTable_Add(g_shadow_task_params,localVar_30,localVar_10,rootType);
   rootType = Param_Real32(7,0);
-  ParamTable_Add(globalData_00a83744,localVar_30,localVar_4,rootType);
+  ParamTable_Add(g_shadow_task_params,localVar_30,localVar_4,rootType);
   return;
 
 }

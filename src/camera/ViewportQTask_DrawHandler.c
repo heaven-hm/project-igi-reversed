@@ -46,7 +46,7 @@ void ViewportQTask_DrawHandler(Viewport * viewport)
   floatValue2 = *(float *)(vector + 0x24);
   floatValue3 = *(float *)(vector + 0x28);
   floatValue4 = *(float *)(vector + 0x2c);
-  globalData_00a5ec68 = vector;
+  g_viewport_current = vector;
   ViewSlot_SetCurrent((int)(*(uint32_t *)(vector + 0xac)));
   floatValue6 = (floatValue4 + floatValue2) * 0.5;
   floatValue1 = floatValue1 * (float)mode;
@@ -78,7 +78,7 @@ void ViewportQTask_DrawHandler(Viewport * viewport)
   TransContext_Create((TransContext *)(uintptr_t)(stackBytes_a8), (const float *)(uintptr_t)(stackBytes_d0), (const double *)(uintptr_t)(stackBytes_e8), (float)((float)uintPtr12[0x10] * *(float *)(vector + 0x30)));
   TransContext_SetUnk5C((TransContext *)(uintptr_t)(stackBytes_a8), (float)(0x3f800000));
   TransContext_Select((TransContext *)(uintptr_t)(stackBytes_a8));
-  globalData_005470b4 = *(uint32_t *)(vector + 0xbc);
+  g_fog_enable = *(uint32_t *)(vector + 0xbc);
   uintPtr12 = &globalData_00a5ebe0;
   do {
     if ((CodePointer *)*uintPtr12 != (CodePointer *)0x0) {
@@ -97,21 +97,21 @@ void ViewportQTask_DrawHandler(Viewport * viewport)
       else {
         uintValue10 = -(uint32_t)(*ptrVal5 != 0) & (uint32_t)ptrVal5;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue10;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue10;
+      g_task_stack_top = g_task_stack_top + 1;
       mode = Screen_GetDrawEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[mode * 0x180 + (uint32_t)(uint16_t)uintPtr13[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[mode * 0x180 + (uint32_t)(uint16_t)uintPtr13[7]])(uintPtr13);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr13 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr13 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr13 != (uint32_t *)0x0);
   }
   SortRender_Submit((SortList *)(uintptr_t)(*(uint32_t *)(vector + 0xc4)));
   TransContext_Queue((const TransContext *)(uintptr_t)(stackBytes_a8));
-  globalData_00a5ec68 = 0;
-  *(int32_t *)(&globalData_00a5ec1c + globalData_00a5ec6c * 4) = vector;
-  globalData_00a5ec6c = globalData_00a5ec6c + 1;
+  g_viewport_current = 0;
+  *(int32_t *)(&globalData_00a5ec1c + g_viewport_drawn_count * 4) = vector;
+  g_viewport_drawn_count = g_viewport_drawn_count + 1;
   Debug_Log();
   Scene_DrawAll();
   return;

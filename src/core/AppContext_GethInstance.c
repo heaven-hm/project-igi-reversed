@@ -18,5 +18,5 @@
 uint32_t AppContext_GethInstance(void)
 {
   rt_native_method_enter(0x0048F090u, "AppContext_GethInstance", 0u);
-  return globalData_005c8bc0;
+  return g_app;
 }

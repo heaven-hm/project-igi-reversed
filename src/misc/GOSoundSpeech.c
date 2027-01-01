@@ -27,13 +27,13 @@ ScriptValue * GOSoundSpeech(ScriptValue * scriptValue, void * dataPtr, void * da
   uint8_t * stackPtrArray_18 [6];
 
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  (&globalData_00bc2056)[globalData_00bc2380 * 0x564] = argInt;
+  (&globalData_00bc2056)[g_profile_count * 0x564] = argInt;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(1));
   stackPtrArray_18[0] = (uint8_t *)0x0;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x0;
   stackPtrArray_18[4] = &globalData_00567c74;
-  *(float *)(&globalData_00bc2050 + globalData_00bc2380 * 0x564) = (float)argReal;
+  *(float *)(&globalData_00bc2050 + g_profile_count * 0x564) = (float)argReal;
   uintPtrPtr3 = stackPtrArray_18;
   for (intValue2 = 6; intValue2 != 0; intValue2 = intValue2 + -1) {
     *out = *uintPtrPtr3;

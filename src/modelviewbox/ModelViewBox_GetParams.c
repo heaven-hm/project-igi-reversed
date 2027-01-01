@@ -20,7 +20,7 @@ void ModelViewBox_GetParams(void * dataPtr, void ** dataPtr2)
   rt_native_method_enter(0x00422FB0u, "ModelViewBox_GetParams", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr2)));
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(dataPtr2));
-  *out = globalData_0057bc28;
+  *out = g_model_view_box_params;
   return;
 
 }

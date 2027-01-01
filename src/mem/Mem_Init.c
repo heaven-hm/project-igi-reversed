@@ -19,13 +19,13 @@ void Mem_Init(void)
 {
   rt_native_method_enter(0x004B0BA0u, "Mem_Init", 0u);
   uint32_t * block_list_sentinel = &globalData_00a960f4;
-  uint32_t * block_list_head = &globalData_00a960f0;
-  globalData_00a960f0 = igi_guest_addr(block_list_sentinel);
+  uint32_t * block_list_head = &g_mem_list;
+  g_mem_list = igi_guest_addr(block_list_sentinel);
   _globalData_00a960f8 = igi_guest_addr(block_list_head);
   _globalData_00a960f4 = 0;
-  globalData_009422fc = 1;
+  g_mem_ready = 1;
   Mem_SetDefaultMode();
-  globalData_00a960e0 = 0x10;
+  g_mem_mode_top = 0x10;
   return;
 
 }

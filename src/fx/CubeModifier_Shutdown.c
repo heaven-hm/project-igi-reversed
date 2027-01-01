@@ -19,8 +19,8 @@ void CubeModifier_Shutdown(void)
 {
   rt_native_method_enter(0x0052B6A0u, "CubeModifier_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a843a4)))));
-  TaskType_Free(globalData_00a843a8);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_cube_modifier_params)))));
+  TaskType_Free(g_cube_modifier_type);
   return;
 
 }

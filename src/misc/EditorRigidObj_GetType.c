@@ -18,5 +18,5 @@
 uint16_t EditorRigidObj_GetType(void)
 {
   rt_native_method_enter(0x005034D0u, "EditorRigidObj_GetType", 0u);
-  return globalData_0054e634;
+  return g_editor_rigid_obj_type;
 }

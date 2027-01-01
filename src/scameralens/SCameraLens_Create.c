@@ -38,7 +38,7 @@ void SCameraLens_Create(SCameraLens * sCameraLens)
   stackUint_4 = 0;
   taskList3 = Game_GetTaskList3();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList3)), (void *)(uintptr_t)(sCameraLens));
-  QTaskList_Add((QTaskList *)(uintptr_t)(globalData_0057c18c), (void *)(uintptr_t)(length));
+  QTaskList_Add((QTaskList *)(uintptr_t)(g_lens_list), (void *)(uintptr_t)(length));
   taskList3 = Game_GetWorld(length,0);
   RigidDynCubeObj_Init(taskList3);
   if (*(float *)(length + 0x9c) <= *(float *)(length + 0xa0)) {

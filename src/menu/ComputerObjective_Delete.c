@@ -30,7 +30,7 @@ void ComputerObjective_Delete(ComputerObjective * computerObjective)
     count = count + 0xcc;
     intValue1 = intValue1 + -1;
   } while (intValue1 != 0);
-  globalData_005bdc78 = 0;
+  g_objective = 0;
   return;
 
 }

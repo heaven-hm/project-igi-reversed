@@ -21,7 +21,7 @@ MenuItemTask * MenuItemTask_New(void * dataPtr)
   uint32_t parent = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   int32_t intValue1;
 
-  intValue1 = Task_New(parent,globalData_0054e708,0);
+  intValue1 = Task_New(parent,g_menu_item_task_type,0);
   *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x30)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x34)))) = 0;

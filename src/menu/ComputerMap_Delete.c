@@ -22,7 +22,7 @@ void ComputerMap_Delete(ComputerMap * computerMap)
   int32_t view;
 
   view = Computer_GetView();
-  globalData_005bdd98 = 0;
+  g_map = 0;
   if (*((int32_t *)igi_ptr((uintptr_t)((map + 0x90)))) != 0) {
     TaskRef_Remove(((Task **)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((map + 0x90)))))))));
   }

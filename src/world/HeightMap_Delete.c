@@ -40,12 +40,12 @@ void HeightMap_Delete(HeightMap * heightMap)
     }
     intValue1 = map->slot;
     if (intValue1 != -1) {
-      if (intValue1 != globalData_00a7b250 + -1) {
-        int32_t intValue2 = ((int32_t *)igi_ptr((uintptr_t)US_HEIGHTMAP_SLOT_OWNERS))[globalData_00a7b250];
+      if (intValue1 != g_height_map_count + -1) {
+        int32_t intValue2 = ((int32_t *)igi_ptr((uintptr_t)US_HEIGHTMAP_SLOT_OWNERS))[g_height_map_count];
         ((int32_t *)igi_ptr((uintptr_t)US_HEIGHTMAP_SLOT_LINKS))[intValue1] = intValue2;
         *((int32_t *)igi_ptr((uintptr_t)((intValue2 + 0xf8)))) = intValue1;
       }
-      globalData_00a7b250 = globalData_00a7b250 + -1;
+      g_height_map_count = g_height_map_count + -1;
     }
   }
   DynCube_Remove(((int32_t)map->world),hitMask);

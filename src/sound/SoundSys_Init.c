@@ -31,31 +31,31 @@ void SoundSys_Init(void)
   uint32_t * uintPtr5;
 
   Sound_SetUnusedOff((int)(0));
-  globalData_00a5e60c = QTaskList_New((int)(0x100));
-  globalData_00a5e610 = QTaskList_New((int)(8));
+  g_sound_tasks = QTaskList_New((int)(0x100));
+  g_sound_defs = QTaskList_New((int)(8));
   rootType = Task_GetRootType(0,0);
-  globalData_00548808 = TaskType_New(string_SoundSysController_00548884,0x20,rootType);
+  g_sound_sys_controller_type = TaskType_New(string_SoundSysController_00548884,0x20,rootType);
   rootType = Task_GetRootType(0,0);
-  globalData_0054880a = TaskType_New(string_SoundSysDef_00548878,0xa0,rootType);
+  g_sound_sys_def_type = TaskType_New(string_SoundSysDef_00548878,0xa0,rootType);
   rootType = Task_GetRootType(0,0);
-  globalData_0054880e = TaskType_New(string_SoundSysDefParent_00548864,0xa0,rootType);
-  globalData_0054880c = globalData_0054880a;
-  _globalData_00548810 = globalData_0054880e;
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_00548808) & 0xFFFFULL))),0,Task_Nothing);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00548808) & 0xFFFFULL))),1,SoundSysController_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00548808) & 0xFFFFULL))),2,Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0054880a) & 0xFFFFULL))),0,SoundSysDef_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054880a) & 0xFFFFULL))),2,SoundSysDef_Delete);
+  g_sound_sys_def_parent_type = TaskType_New(string_SoundSysDefParent_00548864,0xa0,rootType);
+  g_sound_sys_def_type2 = g_sound_sys_def_type;
+  _globalData_00548810 = g_sound_sys_def_parent_type;
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_sound_sys_controller_type) & 0xFFFFULL))),0,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sound_sys_controller_type) & 0xFFFFULL))),1,SoundSysController_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_sound_sys_controller_type) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_sound_sys_def_type) & 0xFFFFULL))),0,SoundSysDef_Create);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_sound_sys_def_type) & 0xFFFFULL))),2,SoundSysDef_Delete);
   rootType = Sound_GetFindEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054880a) & 0xFFFFULL))),rootType);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_0054880e) & 0xFFFFULL))),0,SoundSysDefParent_Create);
-  globalData_00a5e5f8 = 1;
-  globalData_00a5e5fc = 0;
-  globalData_00a5e5f0 = Sound_GetVoiceCount();
-  globalData_00a5e600 = (uint32_t *)(uintptr_t)(int64_t)(Mem_Alloc(globalData_00a5e5f0 * 0x78,4));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_sound_sys_def_type) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_sound_sys_def_parent_type) & 0xFFFFULL))),0,SoundSysDefParent_Create);
+  g_sound_next_id = 1;
+  g_sound_update_rate = 0;
+  g_sound_inst_count = Sound_GetVoiceCount();
+  g_sound_insts = (uint32_t *)(uintptr_t)(int64_t)(Mem_Alloc(g_sound_inst_count * 0x78,4));
   intValue4 = 0;
-  uintPtr5 = globalData_00a5e600;
-  for (index = (globalData_00a5e5f0 * 0xf & 0x1fffffffU) << 1; index != 0; index = index + -1) {
+  uintPtr5 = g_sound_insts;
+  for (index = (g_sound_inst_count * 0xf & 0x1fffffffU) << 1; index != 0; index = index + -1) {
     *uintPtr5 = 0;
     uintPtr5 = uintPtr5 + 1;
   }
@@ -63,20 +63,20 @@ void SoundSys_Init(void)
     *(uint8_t *)uintPtr5 = 0;
     uintPtr5 = (uint32_t *)((int32_t)uintPtr5 + 1);
   }
-  if (0 < globalData_00a5e5f0) {
+  if (0 < g_sound_inst_count) {
     index = 0;
     do {
-      SoundInst_Push((SoundInst *)(uintptr_t)((uint8_t *)(uintptr_t)(int64_t)((index + (int32_t)globalData_00a5e600))), (SoundInst **)(uintptr_t)(&globalData_00a5e5ec));
+      SoundInst_Push((SoundInst *)(uintptr_t)((uint8_t *)(uintptr_t)(int64_t)((index + (int32_t)g_sound_insts))), (SoundInst **)(uintptr_t)(&g_sound_free));
       intValue4 = intValue4 + 1;
       index = index + 0x78;
-    } while (intValue4 < globalData_00a5e5f0);
+    } while (intValue4 < g_sound_inst_count);
   }
   Script_RegisterFunction(string_DefineGroup_00548858,DefineGroup,0,0xffffffff);
   Script_RegisterFunction(string_DefineSound_0054884c,DefineSound,0,0xffffffff);
   Script_RegisterFunction(string_DefineGraph_00548840,DefineGraph,0,0xffffffff);
   Script_RegisterFunction(string_DefineTriggerOnce_0054882c,DefineTriggerOnce,0,0xffffffff);
   ready = Sound_IsReady();
-  globalData_00a5e60a = ready == '\0';
+  g_sound_disabled = ready == '\0';
   return;
 
 }

@@ -18,5 +18,5 @@
 uint32_t Param_ScriptFile(void)
 {
   rt_native_method_enter(0x004F0F10u, "Param_ScriptFile", 0u);
-  return globalData_00a70c8c;
+  return g_param_script_file;
 }

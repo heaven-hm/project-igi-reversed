@@ -29,20 +29,20 @@ void Glass_Open(void)
   type = TaskType_New(string_Glass_0053c878,0x148,type);
   _globalData_0057c220 = ((uint32_t)(((uint64_t)(globalData_0057c220_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,Glass_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057c220) & 0xFFFFULL))),1,Glass_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057c220) & 0xFFFFULL))),2,Glass_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_glass_type) & 0xFFFFULL))),1,Glass_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_glass_type) & 0xFFFFULL))),2,Glass_Delete);
   type = RigidDynCubeObj_GetEvent0(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0057c220) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_glass_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent1(RocketPod_GetArgSize);
   TaskType_SetHandler(_globalData_0057c220 & 0xffff,type);
   type = Game_GetEvent9(Glass_Hit);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057c220) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_glass_type) & 0xFFFFULL))),type);
   type = Game_GetEvent11(Glass_Blast);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0057c220) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_glass_type) & 0xFFFFULL))),type);
   type = PhysicsObj_GetHitEvent(Glass_Touch);
   TaskType_SetHandler(_globalData_0057c220 & 0xffff,type);
   type = AIDetection_GetEvent0(Task_FalseHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0057c220) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_glass_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GLASS_0053c868), (int)(_globalData_0057c220 & 0xffff));
   return;
 

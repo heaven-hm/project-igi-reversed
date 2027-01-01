@@ -18,7 +18,7 @@
 void Computer_Delete(void)
 {
   rt_native_method_enter(0x0046C050u, "Computer_Delete", 0u);
-  Task_Delete(((Task *)igi_ptr((uintptr_t)((globalData_005be2cc)))));
+  Task_Delete(((Task *)igi_ptr((uintptr_t)((g_computer)))));
   return;
 
 }

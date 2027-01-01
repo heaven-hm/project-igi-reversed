@@ -19,8 +19,8 @@ void ElevatorFloorIndicator_Close(void)
 {
   rt_native_method_enter(0x0043CC50u, "ElevatorFloorIndicator_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bf88)))));
-  TaskType_Free(globalData_0057bf84);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_elevator_floor_indicator_params)))));
+  TaskType_Free(g_elevator_floor_indicator_type);
   return;
 
 }

@@ -30,13 +30,13 @@ void Direct3DRender_ExcludeObject(ExcludeArg * excludeArg)
   float floatValue10;
   uint32_t uintValue11;
 
-  floatValue10 = globalData_00bcaddc;
-  floatValue9 = globalData_00bcadcc;
+  floatValue10 = g_near_z;
+  floatValue9 = g_far_z;
   floatValue2 = (float)arg[1];
   floatPtr3 = (float *)*arg;
   floatValue4 = -floatValue2;
   floatValue1 = floatPtr3[2];
-  if ((floatValue2 + floatPtr3[2] < globalData_00bcaddc) || (globalData_00bcadcc < floatPtr3[2] - floatValue2)) {
+  if ((floatValue2 + floatPtr3[2] < g_near_z) || (g_far_z < floatPtr3[2] - floatValue2)) {
     if ((uint32_t *)arg[2] != (uint32_t *)0x0) {
       *(uint32_t *)arg[2] = 0;
     }

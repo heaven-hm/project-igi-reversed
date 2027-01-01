@@ -27,19 +27,19 @@ void SkyTask_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_SkyTask_0054f6e8,0x78,rootType);
-  globalData_0054f6e4 = (uint16_t)rootType;
+  g_sky_task_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,4,SkyTask_Render);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054f6e4) & 0xFFFFULL))),0,SkyTask_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054f6e4) & 0xFFFFULL))),2,Lensflare_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sky_task_type) & 0xFFFFULL))),0,SkyTask_Create);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_sky_task_type) & 0xFFFFULL))),2,Lensflare_Delete);
   rootType = Param_GetChangedEvent(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054f6e4) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_sky_task_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetTableEvent(SkyTask_GetParams);
-  TaskType_SetHandler(globalData_0054f6e4,rootType);
-  globalData_00a84558 = ParamTable_New((int)(2));
+  TaskType_SetHandler(g_sky_task_type,rootType);
+  g_sky_task_params = ParamTable_New((int)(2));
   rootType = Param_Real32(7,0);
-  ParamTable_Add(globalData_00a84558,localVar_78,localVar_8,rootType);
+  ParamTable_Add(g_sky_task_params,localVar_78,localVar_8,rootType);
   rootType = Param_Angle(7,0);
-  ParamTable_Add(globalData_00a84558,localVar_78,localVar_c,rootType);
+  ParamTable_Add(g_sky_task_params,localVar_78,localVar_c,rootType);
   return;
 
 }

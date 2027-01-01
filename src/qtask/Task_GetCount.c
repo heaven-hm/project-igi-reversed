@@ -18,6 +18,6 @@
 int Task_GetCount(void)
 {
   rt_native_method_enter(0x00401A60u, "Task_GetCount", 0u);
-  return (int)(globalData_00567c58);
+  return (int)(g_task_count);
 
 }

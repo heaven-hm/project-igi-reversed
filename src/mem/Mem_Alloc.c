@@ -26,17 +26,17 @@ uint32_t Mem_Alloc(int32_t size, int32_t align)
   uint32_t user_pointer;
 
   allocation_size = size + 0x1c + align;
-  globalData_00942300 = globalData_00942300 + 1;
+  g_mem_count = g_mem_count + 1;
   block_header = Crt_MemoryAlloc(allocation_size);
   if (block_header != (uint32_t *)0x0) {
     user_pointer = (int32_t)block_header + align + 0x1b & ~(align - 1U);
     *((uint32_t **)igi_ptr((uintptr_t)((user_pointer - 4 & 0xfffffffc)))) = block_header;
     block_header[1] = 0;
     *block_header = 0;
-    if (globalData_009422fc == '\0') {
+    if (g_mem_ready == '\0') {
       Mem_Init();
     }
-    List_AddTail((List *)(uintptr_t)(&globalData_00a960f0), (Node *)(uintptr_t)(block_header));
+    List_AddTail((List *)(uintptr_t)(&g_mem_list), (Node *)(uintptr_t)(block_header));
     block_header[2] = user_pointer;
     block_header[3] = allocation_size;
     block_header[4] = size;
@@ -44,8 +44,8 @@ uint32_t Mem_Alloc(int32_t size, int32_t align)
   }
   total_block_size = 0;
   total_requested = 0;
-  next_block = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_00a960f0));
-  block_header = globalData_00a960f0;
+  next_block = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_mem_list));
+  block_header = g_mem_list;
   while (current_block = next_block, current_block != (uint32_t *)0x0) {
     total_block_size = total_block_size + block_header[3];
     total_requested = total_requested + block_header[4];

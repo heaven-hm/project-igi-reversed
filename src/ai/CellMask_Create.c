@@ -44,7 +44,7 @@ CellMask * CellMask_Create(int intValue, void * dataPtr, int unk, Vec3d * pos, f
   uintValue5 = (int32_t)(size * size + ((int32_t)(size * size) >> 0x1f & 7U)) >> 3;
   alloc = (uint32_t *)Mem_Alloc(uintValue5 + 0xf,4);
   alloc[2] = size;
-  ptrVal3 = (int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00b019e4 + globalData_00b019e8 * 4) * globalData_00b019f0 + globalData_00b019e0));
+  ptrVal3 = (int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00b019e4 + globalData_00b019e8 * 4) * globalData_00b019f0 + g_cell_mask_pool));
   *(int32_t *)igi_ptr((uintptr_t)(globalData_00b019f4 + (intptr_t)ptrVal3)) = globalData_00b019e8;
   globalData_00b019e8 = globalData_00b019e8 + 1;
   *alloc = ptrVal3;
@@ -79,7 +79,7 @@ CellMask * CellMask_Create(int intValue, void * dataPtr, int unk, Vec3d * pos, f
   localVar_24 = (double)(range + (float)position[1]);
   localVar_14 = alloc;
   DynCube_SendEventBox
-            (tree,((uint32_t)(((uint64_t)((int3)((uint32_t)&localVar_2c >> 8)) << 8) | ((uint64_t)(globalData_00a5e408) & 0xFFULL))),&localVar_14,&localVar_44,
+            (tree,((uint32_t)(((uint64_t)((int3)((uint32_t)&localVar_2c >> 8)) << 8) | ((uint64_t)(g_cell_mask_draw_event) & 0xFFULL))),&localVar_14,&localVar_44,
              &localVar_2c,0x20000000,unknownValue);
   return (CellMask *)igi_guest_ptr((uint32_t)((int32_t)alloc));
 

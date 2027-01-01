@@ -40,7 +40,7 @@ void RainObj_UpdateCells(RainObj * rainObj)
 
   localVar_7bc = (int32_t *)0x7;
   floatValue1 = *(float *)(result + 0x2c7c);
-  globalData_00a76c88 = 0;
+  g_rain_visible_cubes = 0;
   intValue7 = result + 0x68;
   do {
     localVar_7c0 = (uint8_t *)0x7;
@@ -139,7 +139,7 @@ void RainObj_UpdateCells(RainObj * rainObj)
     *(uint32_t *)(result + 0x2d10) = cameraCellVisible;
     *(int32_t *)(result + 0x4288) = intValue7;
   }
-  Debug_printf(string_Visible_Cubes_d_0054e2f0,globalData_00a76c88);
+  Debug_printf(string_Visible_Cubes_d_0054e2f0,g_rain_visible_cubes);
   return;
 
 }

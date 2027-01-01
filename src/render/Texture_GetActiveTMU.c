@@ -21,7 +21,7 @@ int Texture_GetActiveTMU(void)
 {
   rt_native_method_enter(0x004B2640u, "Texture_GetActiveTMU", 0u);
   uint32_t result = 0u;
-  GuestCodePointer handler = igi_guest_code_pointer(0x00A94E84u + (uint32_t)globalData_00546fbc * 4u);
+  GuestCodePointer handler = igi_guest_code_pointer(0x00A94E84u + (uint32_t)g_get_active_tmu_id * 4u);
   if (handler != 0u) {
     uint32_t out_word = scratch_alloc(4u, 4u);
     *(uint32_t *)igi_ptr((uintptr_t)out_word) = 0u;

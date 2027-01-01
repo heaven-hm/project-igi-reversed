@@ -26,7 +26,7 @@ int32_t SplineObjSegment_New(uint32_t parent, uint32_t tree, double * from, doub
   double localVar_10;
   double localVar_8;
 
-  intValue1 = Task_New(parent,globalData_00a5e3f4,0);
+  intValue1 = Task_New(parent,g_spline_obj_segment_type,0);
   find = VirModel_Find((const char *)(uintptr_t)(model));
   RigidDynCubeObj_Init(tree,intValue1,find);
   *(uint32_t *)(intValue1 + 0x70) = 0x3f800000;

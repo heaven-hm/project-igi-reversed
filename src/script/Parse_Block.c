@@ -56,7 +56,7 @@ int Parse_Block(Lexer * lex, Block ** out)
     if (intValue4 == 0) {
       intValue4 = Expr_ParseTokens((ScriptLexer *)(uintptr_t)(param1), (Expr **)(uintptr_t)(&localVar_4), (int)(0), (int)(0));
       if (intValue4 == 0) {
-        if (globalData_00a965a8 == 0) goto label_004bf376;
+        if (g_script_error == 0) goto label_004bf376;
         charPtr7 = string_Script_error_Aborting_00547d80;
         goto label_004bf36e;
       }

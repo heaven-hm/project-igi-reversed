@@ -18,11 +18,11 @@
 uint32_t ScriptInit(uint32_t file, uint8_t taskNewEnabled, uint32_t line, uint8_t insertHead)
 {
   rt_native_method_enter(0x004F0E50u, "ScriptInit", 4u, (uint64_t)(uint32_t)(file), (uint64_t)(uint32_t)(taskNewEnabled), (uint64_t)(uint32_t)(line), (uint64_t)(uint32_t)(insertHead));
-  globalData_00a70c98 = file;
-  globalData_0054dd16 = taskNewEnabled;
-  globalData_00a70c74 = line;
-  globalData_00a758bc = insertHead;
-  globalData_00a758a8 = 0;
+  g_level_script_file = file;
+  g_level_task_new_enabled = taskNewEnabled;
+  g_level_script_line = line;
+  g_level_insert_head = insertHead;
+  g_level_first_task = 0;
   /* retail leaves eax holding the file word with its low byte replaced by insertHead */
   return (file & 0xFFFFFF00u) | (uint32_t)insertHead;
 }

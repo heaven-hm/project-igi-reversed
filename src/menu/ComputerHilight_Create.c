@@ -29,7 +29,7 @@ void ComputerHilight_Create(ComputerHilight * computerHilight)
   *((uint32_t *)igi_ptr((uintptr_t)((handle + 0x2d8)))) = 0xffffffff;
   *((uint8_t *)igi_ptr((uintptr_t)((handle + 0x2dc)))) = 0;
   *((uint8_t *)igi_ptr((uintptr_t)((handle + 0x3dc)))) = 0;
-  QTaskList_Add(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bdc80)))), ((void *)igi_ptr((uintptr_t)((handle)))));
+  QTaskList_Add(((QTaskList *)igi_ptr((uintptr_t)((g_hilight_list)))), ((void *)igi_ptr((uintptr_t)((handle)))));
   return;
 
 }

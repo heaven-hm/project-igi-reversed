@@ -52,16 +52,16 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
           else {
             event1 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
           }
-          (&globalData_00afa6e0)[globalData_00afa7e0] = event1;
-          globalData_00afa7e0 = globalData_00afa7e0 + 1;
+          (&globalData_00afa6e0)[g_task_stack_top] = event1;
+          g_task_stack_top = g_task_stack_top + 1;
           event1 = World_GetEvent1();
           if ((CodePointer *)(&globalData_00a96ae0)[(event1 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]] !=
               (CodePointer *)0x0) {
             (*(CodePointer *)(&globalData_00a96ae0)[(event1 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]])
                       (uintPtr8,&count);
           }
-          globalData_00afa7e0 = globalData_00afa7e0 + -1;
-          uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+          g_task_stack_top = g_task_stack_top + -1;
+          uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (uintPtr8 != (uint32_t *)0x0);
       }
       *(uint8_t *)(intValue3 + 0x112) = 0;
@@ -83,16 +83,16 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
           else {
             event1 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
           }
-          (&globalData_00afa6e0)[globalData_00afa7e0] = event1;
-          globalData_00afa7e0 = globalData_00afa7e0 + 1;
+          (&globalData_00afa6e0)[g_task_stack_top] = event1;
+          g_task_stack_top = g_task_stack_top + 1;
           event1 = World_GetEvent0();
           if ((CodePointer *)(&globalData_00a96ae0)[(event1 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]] !=
               (CodePointer *)0x0) {
             (*(CodePointer *)(&globalData_00a96ae0)[(event1 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]])
                       (uintPtr8,&stackUint_c);
           }
-          globalData_00afa7e0 = globalData_00afa7e0 + -1;
-          uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+          g_task_stack_top = g_task_stack_top + -1;
+          uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (uintPtr8 != (uint32_t *)0x0);
       }
       *(uint8_t *)(intValue3 + 0x112) = 1;
@@ -107,13 +107,13 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
         else {
           event1 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
         }
-        (&globalData_00afa6e0)[globalData_00afa7e0] = event1;
-        globalData_00afa7e0 = globalData_00afa7e0 + 1;
+        (&globalData_00afa6e0)[g_task_stack_top] = event1;
+        g_task_stack_top = g_task_stack_top + 1;
         if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr8[7] * 4) != (CodePointer *)0x0) {
           (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr8[7] * 4))(uintPtr8);
         }
-        uintPtr8 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-        globalData_00afa7e0 = globalData_00afa7e0 + -1;
+        uintPtr8 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+        g_task_stack_top = g_task_stack_top + -1;
       } while (uintPtr8 != (uint32_t *)0x0);
     }
   }

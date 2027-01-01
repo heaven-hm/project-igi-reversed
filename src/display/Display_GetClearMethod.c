@@ -18,6 +18,6 @@
 int Display_GetClearMethod(void)
 {
   rt_native_method_enter(0x00491E50u, "Display_GetClearMethod", 0u);
-  return (int)(globalData_00542330);
+  return (int)(g_method_clear);
 
 }

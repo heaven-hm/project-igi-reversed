@@ -19,7 +19,7 @@ void Level_SetModels(void * dataPtr)
 {
   rt_native_method_enter(0x004F0CE0u, "Level_SetModels", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t models = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  globalData_00a70c94 = models;
+  g_level_models = models;
   return;
 
 }

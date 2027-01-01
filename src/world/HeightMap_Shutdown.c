@@ -19,8 +19,8 @@ void HeightMap_Shutdown(void)
 {
   rt_native_method_enter(0x00507D40u, "HeightMap_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7b244)))));
-  TaskType_Free(globalData_00a7b248);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_height_map_params)))));
+  TaskType_Free(g_height_map_type);
   return;
 
 }

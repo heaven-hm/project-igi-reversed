@@ -19,9 +19,9 @@ void RainDynCubeObj_Shutdown(void)
 {
   rt_native_method_enter(0x004F80B0u, "RainDynCubeObj_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a76ccc)))));
-  TaskType_Free(globalData_0054e2cc);
-  globalData_0054e2cc = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_rain_params)))));
+  TaskType_Free(g_rain_obj_type);
+  g_rain_obj_type = 0x181;
   return;
 
 }

@@ -29,7 +29,7 @@ ScriptValue * AIAction_SetCombat(ScriptValue * scriptValue, void * dataPtr, void
    * frame. */
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(scriptValue));
   uint32_t args = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr2)))));
-  uint32_t alloc_param = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((globalData_005bda58)))));
+  uint32_t alloc_param = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((g_ai_current)))));
   uint32_t current_event = AIEvent_GetCurrent();
   uint32_t arg_int;
   uint32_t first_task;

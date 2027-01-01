@@ -34,13 +34,13 @@ void Game_Close(void)
   TaskEvent_Free(globalData_00539541);
   TaskEvent_Free(globalData_00539540);
   TaskEvent_Free(globalData_0053954e);
-  TaskType_Free(globalData_0057b1a2);
+  TaskType_Free(g_game_type);
   QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057ba9c)))));
   QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057baa0)))));
   QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057baa4)))));
   QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057baa8)))));
   QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057baac)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bab0)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_cutscene_list)))));
   return;
 
 }

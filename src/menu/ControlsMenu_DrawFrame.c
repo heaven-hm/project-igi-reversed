@@ -51,8 +51,8 @@ void ControlsMenu_DrawFrame(ControlsMenu * controlsMenu, float floatValue)
   intValue2 = *(int32_t *)(cameraMode + 0x28);
   intValue8 = 4;
   mode2 = (*(int32_t *)(mode2 + 8) >> 1) + *(int32_t *)(cameraMode + 0x24) + -0xef;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   uintPtr7 = localVar_98;
   do {
     uintPtr7[-1] = 0;
@@ -87,14 +87,14 @@ void ControlsMenu_DrawFrame(ControlsMenu * controlsMenu, float floatValue)
     floatPtr10 = floatPtr10 + 1;
   }
   localVar_b8 = localVar_b4;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   localVar_b4[0] = floatValue3 + 210.0;
   localVar_b8 = localVar_b4;
   localVar_bc = 2;
   localVar_8c = ((float)intValue1 + floatValue4) - 1.0;
   localVar_b4[1] = floatValue4;
   localVar_90 = localVar_b4[0];
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   return;
 
 }

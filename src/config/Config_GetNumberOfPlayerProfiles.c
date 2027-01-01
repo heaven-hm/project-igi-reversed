@@ -22,7 +22,7 @@ ScriptValue * Config_GetNumberOfPlayerProfiles(ScriptValue * scriptValue)
   int32_t value;
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
-  value = globalData_00bc2380;
+  value = g_profile_count;
 
   converted.number = (__typeof__(1.0))value;
   out[0] = value;

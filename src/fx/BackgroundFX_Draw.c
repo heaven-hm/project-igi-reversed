@@ -21,8 +21,8 @@ void BackgroundFX_Draw(BackgroundFX * backgroundFX)
   float floatValue1;
 
   floatValue1 = *(float *)(effect + 0x20);
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   BackgroundFX_DrawLayers((BackgroundFX *)(uintptr_t)(effect), (float)(floatValue1));
   BackgroundFX_DrawLayers((BackgroundFX *)(uintptr_t)(effect), (float)(floatValue1 + 1.0));
   return;

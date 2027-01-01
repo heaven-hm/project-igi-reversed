@@ -18,5 +18,5 @@
 void Computer_Close(void)
 {
   rt_native_method_enter(0x0046C010u, "Computer_Close", 0u);
-  TaskType_Free(globalData_005be2c4);
+  TaskType_Free(g_computer_type);
 }

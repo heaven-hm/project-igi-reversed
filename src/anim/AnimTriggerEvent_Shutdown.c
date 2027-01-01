@@ -18,7 +18,7 @@
 void AnimTriggerEvent_Shutdown(void)
 {
   rt_native_method_enter(0x004EC180u, "AnimTriggerEvent_Shutdown", 0u);
-  TaskEvent_Free(globalData_00a5ef88);
+  TaskEvent_Free(g_anim_trigger_unused_event);
   return;
 
 }

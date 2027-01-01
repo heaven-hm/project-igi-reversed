@@ -284,7 +284,7 @@ void Sector_CreateMagicObjs(Sector * sector, void * dataPtr)
         }
         localVar_dc = 0;
         localVar_178 = 0;
-        if (globalData_00a4433c < 1) {
+        if (g_magic_obj_def_count < 1) {
 label_004e06e5:
           Warning_Show((const char *)(uintptr_t)(string_Magic_object_type_s_not_defin_00547fc0), attach, *(int32_t *)(text + 0x6c) + 0x14);
         }
@@ -318,7 +318,7 @@ label_004e06af:
             localVar_178 = localVar_178 + 1;
             bytePtr16 = bytePtr16 + 0x28;
             bytePtr6 = localVar_174;
-          } while (localVar_178 < globalData_00a4433c);
+          } while (localVar_178 < g_magic_obj_def_count);
           if (localVar_174 == (uint8_t *)0x0) goto label_004e06e5;
 label_004e06ff:
           localVar_ac = *(uint32_t *)(bytePtr6 + 0x24);
@@ -337,7 +337,7 @@ label_004e06ff:
               uintValue10 = *(uint32_t *)(text + 0xe8);
             }
             else {
-              event3 = ((uint32_t)(((uint64_t)((int16_t)((uint32_t)intValue9 >> 0x10)) << 16) | ((uint64_t)((uint16_t)globalData_00548694) & 0xFFFFULL)));
+              event3 = ((uint32_t)(((uint64_t)((int16_t)((uint32_t)intValue9 >> 0x10)) << 16) | ((uint64_t)((uint16_t)g_sector_type) & 0xFFFFULL)));
               uintValue10 = *(uint32_t *)(text + 0x148);
             }
             intValue9 = Task_New(uintValue10,event3,&localVar_138);

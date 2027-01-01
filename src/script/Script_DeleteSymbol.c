@@ -40,7 +40,7 @@ void Script_DeleteSymbol(const char * text)
   if (symbol != 0) {
     /* Retail keeps the caller's name in esi across the lookup, pushes it at 0x004BAB45
        and passes that name - not the slot the lookup overwrote - to SymbolTable_Remove. */
-    SymbolTable_Remove(((SymbolTable *)igi_ptr((uintptr_t)((((SymbolTable *)igi_ptr((uintptr_t)((globalData_00a43e88)))))))), ((const char *)igi_ptr((uintptr_t)((uintValue1)))));
+    SymbolTable_Remove(((SymbolTable *)igi_ptr((uintptr_t)((((SymbolTable *)igi_ptr((uintptr_t)((g_script_symbols)))))))), ((const char *)igi_ptr((uintptr_t)((uintValue1)))));
     Script_ClearRefs(((ScriptSymbol *)igi_ptr((uintptr_t)((name)))));
     Mem_Free(((void *)igi_ptr((uintptr_t)((name)))));
     return;

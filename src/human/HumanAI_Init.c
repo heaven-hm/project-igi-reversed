@@ -90,7 +90,7 @@ void HumanAI_Init(void)
 {
   Unresolved_004A54A0();
   Task_GetRootType();
-  globalData_0053c920 = TaskType_New();
+  g_human_ai_type = TaskType_New();
   TaskType_SetHandler();
   TaskType_SetHandler2();
   TaskType_SetHandler2();
@@ -105,7 +105,7 @@ void HumanAI_Init(void)
   Level_GetDeactivateEvent();
   TaskType_SetHandler2();
   TaskType_SetHandler();
-  globalData_0058a9d4 = ParamTable_New((int)((int)0));
+  g_human_ai_params = ParamTable_New((int)((int)0));
   Param_String32();
   ParamTable_Add();
   Param_Int32();

@@ -18,11 +18,11 @@
 void Stream_Init(void)
 {
   rt_native_method_enter(0x00495A60u, "Stream_Init", 0u);
-  if (globalData_006840e9 != '\0') {
-    globalData_005ca194 = 0;
-    globalData_005ca190 = 0;
+  if (g_sound_ready != '\0') {
+    g_stream_file = 0;
+    g_stream_buffer = 0;
   }
-  globalData_005ca1b4 = globalData_006840e9 != '\0';
+  g_stream_ready = g_sound_ready != '\0';
   return;
 
 }

@@ -19,8 +19,8 @@ void DynCubeObj_Shutdown(void)
 {
   rt_native_method_enter(0x004E53A0u, "DynCubeObj_Shutdown", 0u);
 
-  TaskEvent_Free(globalData_0054875e);
-  TaskType_Free(globalData_0054875c);
+  TaskEvent_Free(g_dyn_cube_obj_mask_visible_event);
+  TaskType_Free(g_dyn_cube_obj_type);
   return;
 
 }

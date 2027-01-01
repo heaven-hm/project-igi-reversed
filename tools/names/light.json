@@ -43,7 +43,7 @@
           "name": "light_entry"
         }
       ],
-      "body_digest": "8a88bcfeae01defabff561bd7f61a656b1a8301fc9dc9a40ca7e4d01c596e99e"
+      "body_digest": "e02833a3fb1edbcdb8ba41214f1dcb44ed8465c6ef35cad52c7ec5acaf9e794b"
     },
     "Light_GetActive": {
       "address": "004DAA20",
@@ -67,7 +67,7 @@
           "name": "active_entry"
         }
       ],
-      "body_digest": "1031adbe5a03925448e6f71a45a7b7d86c5454a79c3e8258b8b4f88d516dff73"
+      "body_digest": "af1e6e07199662ff46bf55b8116e4a2e1cd2fc0d3ae109cb6b6ce89709d9434d"
     },
     "Light_PushPoint": {
       "address": "004DA8D0",
@@ -123,7 +123,7 @@
           "name": "word_index"
         }
       ],
-      "body_digest": "8ba50de657c8ea08765eaed4ccc577d90c8f3ed1204e0dafbbb83ea4280157dc"
+      "body_digest": "5494b62e738b4af3b8a6f0408afffbe06ae26f4d0dd53efed03ed498058b501f"
     },
     "Light_PushSpot": {
       "address": "004DA950",
@@ -179,7 +179,7 @@
           "name": "half_angle_cosine"
         }
       ],
-      "body_digest": "1b59ca7f87cdec85153236ae0dbcf78b3e2302c4011fd2751f636871bdcbd6ea"
+      "body_digest": "64a0940e7491d1d38c3256848c5dfbf9c9e4854802e446facf6a092f6c71328f"
     },
     "Light_Remove": {
       "address": "004DAAF0",
@@ -223,7 +223,7 @@
           "name": "last_entry_offset"
         }
       ],
-      "body_digest": "c05675fc07e3e706d239b331b9e16b802756de85b84700bc29dacf3066b17bff"
+      "body_digest": "af3d3c8f4136e4a4e657895e0c8df9bd8b4ec600ecc2bcf8f3789fe06b0f6307"
     }
   }
 }

@@ -18,15 +18,15 @@
 void Weapon_InitEvents(void)
 {
   rt_native_method_enter(0x004F1EE0u, "Weapon_InitEvents", 0u);
-  globalData_00a76c02 = TaskEvent_Alloc(0);
-  globalData_00a76c03 = TaskEvent_Alloc(0);
-  globalData_00a76c09 = TaskEvent_Alloc(0);
-  globalData_00a76c00 = TaskEvent_Alloc(0);
-  globalData_00a76c01 = TaskEvent_Alloc(0);
-  globalData_00a76c10 = TaskEvent_Alloc(0);
-  globalData_00a76bfc = TaskEvent_Alloc2((uint16_t)(0));
-  globalData_00a76c04 = TaskEvent_Alloc2((uint16_t)(0));
-  globalData_00a76c08 = TaskEvent_Alloc(0);
+  g_weapon_slots_event = TaskEvent_Alloc(0);
+  g_weapon_state_event = TaskEvent_Alloc(0);
+  g_weapon_move_event = TaskEvent_Alloc(0);
+  g_weapon_trigger_event = TaskEvent_Alloc(0);
+  g_weapon_use_ammo_event = TaskEvent_Alloc(0);
+  g_weapon_ammo_event = TaskEvent_Alloc(0);
+  g_weapon_select_event = TaskEvent_Alloc2((uint16_t)(0));
+  g_weapon_deselect_event = TaskEvent_Alloc2((uint16_t)(0));
+  g_weapon_drop_event = TaskEvent_Alloc(0);
   return;
 
 }

@@ -24,10 +24,10 @@ uint32_t Mem_PushMode(uint8_t mode)
   /* Retail saves the current mode byte at 0x009422FD, decrements the mode stack
    * index at 0x00A960E0 and stores the saved byte at index+0x009422E8; eax at
    * return is the decremented index. */
-  previous_mode = globalData_009422fd;
-  globalData_009422fd = mode;
-  mode_stack_index = globalData_00a960e0 - 1;
-  globalData_00a960e0 = mode_stack_index;
+  previous_mode = g_mem_mode;
+  g_mem_mode = mode;
+  mode_stack_index = g_mem_mode_top - 1;
+  g_mem_mode_top = mode_stack_index;
   *((uint8_t *)igi_ptr((uintptr_t)(0x009422E8u + (uint32_t)mode_stack_index))) = previous_mode;
   return (uint32_t)mode_stack_index;
 }

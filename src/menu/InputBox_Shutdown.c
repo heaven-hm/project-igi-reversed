@@ -19,9 +19,9 @@ void InputBox_Shutdown(void)
 {
   rt_native_method_enter(0x0041DBF0u, "InputBox_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbc4)))));
-  TaskType_Free(globalData_0053b640);
-  globalData_0053b640 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_input_box_params)))));
+  TaskType_Free(g_input_box_type);
+  g_input_box_type = 0x181;
   return;
 
 }

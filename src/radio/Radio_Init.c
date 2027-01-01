@@ -33,37 +33,37 @@ void Radio_Init(void)
 
   type = ExplodeObject_GetType(0,0);
   type = TaskType_New(string_Radio_0053c2f4,0x2e8,type);
-  globalData_0053c2e0 = (uint16_t)type;
+  g_radio_type = (uint16_t)type;
   TaskType_SetHandler(type,0,Radio_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053c2e0) & 0xFFFFULL))),1,Radio_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053c2e0) & 0xFFFFULL))),2,Radio_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_radio_type) & 0xFFFFULL))),1,Radio_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_radio_type) & 0xFFFFULL))),2,Radio_Delete);
   type = Param_GetTableEvent(Radio_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053c2e0) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_radio_type) & 0xFFFFULL))),type);
   type = Param_GetChangedEvent(Radio_Changed);
-  TaskType_SetHandler(globalData_0053c2e0,type);
+  TaskType_SetHandler(g_radio_type,type);
   type = Level_GetActivateEvent(Radio_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053c2e0) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_radio_type) & 0xFFFFULL))),type);
   type = Level_GetDeactivateEvent(Radio_Deactivate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0053c2e0) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_radio_type) & 0xFFFFULL))),type);
   type = ComputerObject_GetEvent0();
-  TaskType_SetHandler(globalData_0053c2e0,type);
+  TaskType_SetHandler(g_radio_type,type);
   type = ExplodeObject_GetParams();
-  globalData_0057bef8 = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
+  g_radio_params = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
   sound_index = 0;
   default_sound_value = default_sound_values;
   sound_binding = &globalData_0057befc;
   do {
     Game_DataSymbolLoad(sound_binding,string_Radio_sound_d_0053c2e4,sound_index);
     type = Param_String16(7,0);
-    ParamTable_Add(globalData_0057bef8,param_name_buffer,default_sound_value,type);
+    ParamTable_Add(g_radio_params,param_name_buffer,default_sound_value,type);
     sound_binding = sound_binding + 0xf;
     sound_index = sound_index + 1;
     default_sound_value = default_sound_value + 0x10;
   } while ((int32_t)sound_binding < 0x57bf38);
   type = Param_String16(7,0);
-  ParamTable_Add(globalData_0057bef8,param_name_buffer,default_spare_sound,type);
+  ParamTable_Add(g_radio_params,param_name_buffer,default_spare_sound,type);
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057bef8,param_name_buffer,default_var_string,type);
+  ParamTable_Add(g_radio_params,param_name_buffer,default_var_string,type);
   return;
 
 }

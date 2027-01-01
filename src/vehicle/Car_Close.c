@@ -19,8 +19,8 @@ void Car_Close(void)
 {
   rt_native_method_enter(0x0042FDA0u, "Car_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bd28)))));
-  TaskType_Free(globalData_0053bda8);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_car_params)))));
+  TaskType_Free(g_car_type);
   return;
 
 }

@@ -18,7 +18,7 @@
 void PolyList_SetStagesCB(void)
 {
   rt_native_method_enter(0x0049A5E0u, "PolyList_SetStagesCB", 0u);
-  uint32_t object = globalData_005ca114;
+  uint32_t object = g_d3_d_device;
   uint32_t vtable = *(uint32_t *)igi_ptr((uintptr_t)object);
   GuestCodePointer handler = igi_guest_code_pointer(vtable + 0x94u);
   uint32_t arguments[4] = { object, 0, 0x11, 2 };

@@ -29,12 +29,12 @@ void Computer_Init(void)
      igi_guest_function callbacks. */
   type = RigidDynCubeObj_GetType();
   type = TaskType_New(string_Computer_0053fda0,0x198,type,0,0);
-  globalData_005be2c4 = (uint16_t)type;
-  TaskType_SetHandler(globalData_005be2c4,0,(uint32_t)igi_guest_function("Computer_Create"));
-  TaskType_SetHandler2(globalData_005be2c4,1,(uint32_t)igi_guest_function("Computer_RunHandler"));
-  TaskType_SetHandler2(globalData_005be2c4,2,(uint32_t)igi_guest_function("Computer_Destroy"));
-  TaskType_SetHandler(globalData_005be2c4,Game_GetEvent7(),(uint32_t)igi_guest_function("Task_FalseHandler"));
-  TaskType_SetHandler(globalData_005be2c4,Game_GetEvent8(),(uint32_t)igi_guest_function("Task_FalseHandler"));
-  TaskType_SetHandler(globalData_005be2c4,Game_GetEvent13(),(uint32_t)igi_guest_function("Task_FalseHandler"));
+  g_computer_type = (uint16_t)type;
+  TaskType_SetHandler(g_computer_type,0,(uint32_t)igi_guest_function("Computer_Create"));
+  TaskType_SetHandler2(g_computer_type,1,(uint32_t)igi_guest_function("Computer_RunHandler"));
+  TaskType_SetHandler2(g_computer_type,2,(uint32_t)igi_guest_function("Computer_Destroy"));
+  TaskType_SetHandler(g_computer_type,Game_GetEvent7(),(uint32_t)igi_guest_function("Task_FalseHandler"));
+  TaskType_SetHandler(g_computer_type,Game_GetEvent8(),(uint32_t)igi_guest_function("Task_FalseHandler"));
+  TaskType_SetHandler(g_computer_type,Game_GetEvent13(),(uint32_t)igi_guest_function("Task_FalseHandler"));
   return;
 }

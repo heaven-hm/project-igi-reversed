@@ -21,7 +21,7 @@ void InputPort_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_InputPort_0054dbd0,0x20,rootType);
-  globalData_00a5efa0 = (uint16_t)rootType;
+  g_input_port_type = (uint16_t)rootType;
   TaskType_SetHandler2(rootType,1,InputPort_Run);
   globalData_00bc20a0 = 0;
   globalData_00bc2150 = 0;

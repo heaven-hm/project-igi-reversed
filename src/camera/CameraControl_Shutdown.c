@@ -18,5 +18,5 @@
 void CameraControl_Shutdown(void)
 {
   rt_native_method_enter(0x004E7D30u, "CameraControl_Shutdown", 0u);
-  TaskType_Free(globalData_0054d974);
+  TaskType_Free(g_camera_control_type);
 }

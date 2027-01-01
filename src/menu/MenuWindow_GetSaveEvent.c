@@ -18,6 +18,6 @@
 int MenuWindow_GetSaveEvent(void)
 {
   rt_native_method_enter(0x00424880u, "MenuWindow_GetSaveEvent", 0u);
-  return (int)(globalData_0053b918);
+  return (int)(g_menu_window_save_event);
 
 }

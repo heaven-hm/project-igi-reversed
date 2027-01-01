@@ -20,7 +20,7 @@ void Sprite3D_Shutdown(void)
   rt_native_method_enter(0x00531F40u, "Sprite3D_Shutdown", 0u);
 
   Pool_Free((Pool*)igi_ptr(0x00C28FA0U));
-  TaskType_Free(globalData_00c28f98);
+  TaskType_Free(g_sprite3_d_type);
   return;
 
 }

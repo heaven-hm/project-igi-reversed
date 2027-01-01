@@ -18,21 +18,21 @@
 void Lightmap_FreeBuffers(void)
 {
   rt_native_method_enter(0x00521040u, "Lightmap_FreeBuffers", 0u);
-  if (globalData_00a839d0 != 0) {
-    Mem_Free(((void *)igi_ptr((uintptr_t)((globalData_00a839d0)))));
-    globalData_00a839d0 = 0;
+  if (g_lightmap_buf_a != 0) {
+    Mem_Free(((void *)igi_ptr((uintptr_t)((g_lightmap_buf_a)))));
+    g_lightmap_buf_a = 0;
   }
-  if (globalData_00a839f0 != 0) {
-    Mem_Free(((void *)igi_ptr((uintptr_t)((globalData_00a839f0)))));
-    globalData_00a839f0 = 0;
+  if (g_lightmap_buf_b != 0) {
+    Mem_Free(((void *)igi_ptr((uintptr_t)((g_lightmap_buf_b)))));
+    g_lightmap_buf_b = 0;
   }
-  if (globalData_00a83c54 != 0) {
-    Mem_Free(((void *)igi_ptr((uintptr_t)((globalData_00a83c54)))));
-    globalData_00a83c54 = 0;
+  if (g_lightmap_buf_c != 0) {
+    Mem_Free(((void *)igi_ptr((uintptr_t)((g_lightmap_buf_c)))));
+    g_lightmap_buf_c = 0;
   }
-  if (globalData_00a839cc != 0) {
-    Mem_Free(((void *)igi_ptr((uintptr_t)((globalData_00a839cc)))));
-    globalData_00a839cc = 0;
+  if (g_lightmap_buf_d != 0) {
+    Mem_Free(((void *)igi_ptr((uintptr_t)((g_lightmap_buf_d)))));
+    g_lightmap_buf_d = 0;
   }
   _globalData_00a83d24 = 0;
   _globalData_00a83d28 = 0;

@@ -18,5 +18,5 @@
 uint8_t Vehicle_GetInputInfoEvent(void)
 {
   rt_native_method_enter(0x004F40E0u, "Vehicle_GetInputInfoEvent", 0u);
-  return globalData_0054e1dc;
+  return g_vehicle_input_info_event;
 }

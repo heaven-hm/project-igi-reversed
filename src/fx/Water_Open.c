@@ -20,7 +20,7 @@ void Water_Open(void)
   uint32_t * uintPtr1;
 
   Unresolved_004A54A0();
-  globalData_00a81020 = 0;
+  g_water_depth = 0;
   uintPtr1 = &globalData_00a80430;
   do {
     uintPtr1[-10] = 0xffffffff;
@@ -34,7 +34,7 @@ void Water_Open(void)
     uintPtr1 = uintPtr1 + 0xc;
   } while ((int32_t)uintPtr1 < 0xa81030);
   RigidDynCubeObj_GetType();
-  globalData_00a81014 = TaskType_New();
+  g_water_type = TaskType_New();
   TaskType_SetHandler();
   TaskType_SetHandler();
   TaskType_SetHandler();
@@ -57,9 +57,9 @@ void Water_Open(void)
   TaskType_SetHandler();
   Task_SetGlobalFlags((uint32_t)((uint32_t)0));
   TaskType_SetFlags((uint16_t)((uint16_t)0), (uint32_t)((uint32_t)0));
-  globalData_00a80304 = ParamTable_New((int)((int)0));
+  g_water_params = ParamTable_New((int)((int)0));
   Param_Real32();
-  globalData_00a80300 = ParamType_New();
+  g_water_level_type = ParamType_New();
   Param_ObjectPos();
   ParamTable_Add();
   Param_Int32();

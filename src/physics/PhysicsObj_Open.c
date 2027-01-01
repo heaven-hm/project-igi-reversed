@@ -30,16 +30,16 @@ void PhysicsObj_Open(void)
      body built the slot types from uninitialised host locals and passed bare callbacks;
      the body now passes the 16-bit type global and igi_guest_function callbacks. */
   type = RigidDynCubeObj_GetType();
-  globalData_00a774b0 = (uint16_t)TaskType_New(string_PhysicsObj_0054e4d0,0x720,type,0,0);
+  g_physics_obj_type = (uint16_t)TaskType_New(string_PhysicsObj_0054e4d0,0x720,type,0,0);
   globalData_0054e4cc = (uint8_t)TaskEvent_Alloc(0);
   globalData_0054e4cd = (uint8_t)TaskEvent_Alloc(0);
   globalData_0054e4ce = (uint8_t)TaskEvent_Alloc(0);
-  TaskType_SetHandler(globalData_00a774b0,0,(uint32_t)igi_guest_function("PhysicsObj_CreateHandler"));
-  TaskType_SetHandler2(globalData_00a774b0,2,(uint32_t)igi_guest_function("PhysicsObj_DeleteHandler"));
-  TaskType_SetHandler2(globalData_00a774b0,1,(uint32_t)igi_guest_function("PhysicsObj_RunHandler"));
-  TaskType_SetHandler(globalData_00a774b0,0xc,(uint32_t)igi_guest_function("Vehicle_CollFilter"));
-  TaskType_SetHandler(globalData_00a774b0,PhysicsObj_GetMotionEvent(),(uint32_t)igi_guest_function("PhysicsObj_GetPointMotion"));
-  TaskType_SetHandler(globalData_00a774b0,PhysicsObjType_GetFreeEvent(),(uint32_t)igi_guest_function("Rotor_FreeDef"));
+  TaskType_SetHandler(g_physics_obj_type,0,(uint32_t)igi_guest_function("PhysicsObj_CreateHandler"));
+  TaskType_SetHandler2(g_physics_obj_type,2,(uint32_t)igi_guest_function("PhysicsObj_DeleteHandler"));
+  TaskType_SetHandler2(g_physics_obj_type,1,(uint32_t)igi_guest_function("PhysicsObj_RunHandler"));
+  TaskType_SetHandler(g_physics_obj_type,0xc,(uint32_t)igi_guest_function("Vehicle_CollFilter"));
+  TaskType_SetHandler(g_physics_obj_type,PhysicsObj_GetMotionEvent(),(uint32_t)igi_guest_function("PhysicsObj_GetPointMotion"));
+  TaskType_SetHandler(g_physics_obj_type,PhysicsObjType_GetFreeEvent(),(uint32_t)igi_guest_function("Rotor_FreeDef"));
   _globalData_00a774b8 = 0;
   return;
 }

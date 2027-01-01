@@ -28,15 +28,15 @@ void EditorRigidObj_Open(void)
      locals; the body now passes the 16-bit type global. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_EditorRigidObj_0054e638,0x20,rootType,0,0);
-  globalData_0054e634 = (uint16_t)rootType;
-  TaskType_SetHandler(globalData_0054e634,4,0);
-  TaskType_SetHandler(globalData_0054e634,9,0);
-  TaskType_SetHandler(globalData_0054e634,0xa,0);
-  TaskType_SetHandler(globalData_0054e634,0xb,0);
-  TaskType_SetHandler(globalData_0054e634,QCube_GetNearClipEvent(),0);
-  TaskType_SetHandler(globalData_0054e634,7,0);
-  TaskType_SetHandler(globalData_0054e634,World_GetEvent1(),0);
-  TaskType_SetHandler(globalData_0054e634,World_GetEvent0(),0);
-  TaskType_SetHandler(globalData_0054e634,8,0);
+  g_editor_rigid_obj_type = (uint16_t)rootType;
+  TaskType_SetHandler(g_editor_rigid_obj_type,4,0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,9,0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,0xa,0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,0xb,0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,QCube_GetNearClipEvent(),0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,7,0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,World_GetEvent1(),0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,World_GetEvent0(),0);
+  TaskType_SetHandler(g_editor_rigid_obj_type,8,0);
   return;
 }

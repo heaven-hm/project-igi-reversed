@@ -35,7 +35,7 @@ void World_Init(void)
   globalData_00548176 = TaskEvent_Alloc(0x181);
   alloc = TaskEvent_Alloc(0x181);
   globalData_00548177 = (uint8_t)alloc;
-  TaskType_SetHandler(globalData_0054875c,alloc,DynCubeObj_DeactivateHandler);
+  TaskType_SetHandler(g_dyn_cube_obj_type,alloc,DynCubeObj_DeactivateHandler);
   _globalData_00a44348 = 0;
   _globalData_00a4434c = 0;
   _globalData_00a44350 = 0;

@@ -88,7 +88,7 @@ int Coll_Descend(Terrain * terrain, CollCursor * collCursor, CollCursor * collCu
         intValue10 = localVar_2c;
         break;
       }
-      if ((globalData_00b97d20 != 0) && (param != (double *)0x0)) {
+      if ((g_coll_walk_tasks != 0) && (param != (double *)0x0)) {
         if ((*(uint8_t *)(uintptr_t)(int64_t)(((int32_t)param + 0x38)) & 0x80) != 0) {
           task = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)param + 0x2c));
           do {
@@ -129,8 +129,8 @@ int Coll_Descend(Terrain * terrain, CollCursor * collCursor, CollCursor * collCu
   uintPtr2[5] = localVar_1c;
   uintPtr2[6] = localVar_40;
   uintPtr2[8] = (uint32_t)param;
-  if (6 < globalData_00b97df8) {
-    globalData_00b97df8 = 6;
+  if (6 < g_coll_hole_count) {
+    g_coll_hole_count = 6;
   }
   return (int)(intValue10);
 

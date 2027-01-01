@@ -38,13 +38,13 @@ void Switch_RunHandler(Switch * switch2)
       else {
         uintValue4 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue4;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue4;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr7[7] * 4) != (CodePointer *)0x0) {
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr7[7] * 4))(uintPtr7);
       }
-      uintPtr7 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr7 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr7 != (uint32_t *)0x0);
   }
   expr = VarString_HasExpr((VarString *)(uintptr_t)(text + 0x1d0));
@@ -53,7 +53,7 @@ void Switch_RunHandler(Switch * switch2)
     stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue8);
     *(uint8_t *)(text + 0x1c0) = stackUint_8;
   }
-  if (*(int32_t *)(text + 0x1c8) + 2 < *(int32_t *)(globalData_00bc2360 + 0x68)) {
+  if (*(int32_t *)(text + 0x1c8) + 2 < *(int32_t *)(g_level_flow + 0x68)) {
     uintValue1 = *(uint8_t *)(text + 0x1c4);
     *(uint8_t *)(text + 0x1c4) = 0;
     *(uint8_t *)(text + 0x1c5) = uintValue1;

@@ -21,7 +21,7 @@ uint32_t Screen_RequestMode(uint32_t * requested_mode, uint8_t mode_flags)
   uint32_t source = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((requested_mode)))));
   int32_t mode_word_count;
 
-  if (globalData_00a5ea65 != '\0') {
+  if (g_screen_mode_pending != '\0') {
     return 0;
   }
   /* Retail copies the 0x47 dwords of the requested mode into the pending-mode
@@ -31,7 +31,7 @@ uint32_t Screen_RequestMode(uint32_t * requested_mode, uint8_t mode_flags)
         *((uint32_t *)igi_ptr((uintptr_t)(source)));
     source = source + 4;
   }
-  globalData_00a5ea64 = mode_flags;
-  globalData_00a5ea65 = 1;
+  g_screen_mode_flag = mode_flags;
+  g_screen_mode_pending = 1;
   return 1;
 }

@@ -967,7 +967,7 @@ typedef struct GuestVehiclePart {
 } GuestVehiclePart;
 _Static_assert(offsetof(GuestVehiclePart, owner) == 0x130, "GuestVehiclePart.owner");
 
-/* flow/flow.h Flow guest layout; globalData_00567c8c is a Flow pointer. */
+/* flow/flow.h Flow guest layout; g_flow is a Flow pointer. */
 typedef struct GuestFlow {
     GuestTask task;                 /* 0x00 */
     uint32_t screen;                /* 0x20 */

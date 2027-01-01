@@ -18,5 +18,5 @@
 uint32_t Display_RemoveFrameCallback(uint32_t callback)
 {
   rt_native_method_enter(0x004916E0u, "Display_RemoveFrameCallback", 1u, (uint64_t)(uint32_t)(callback));
-  return Direct3D_RemoveCallback((int32_t)(callback), ((void *)igi_ptr((uintptr_t)((uint32_t *)&globalData_00bcae00))));
+  return Direct3D_RemoveCallback((int32_t)(callback), ((void *)igi_ptr((uintptr_t)((uint32_t *)&g_display_frame_callbacks))));
 }

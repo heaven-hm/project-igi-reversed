@@ -29,29 +29,29 @@ void SplinePathGuide_Open(void)
   uint8_t localVar_4 [4];
 
   rootType = Task_GetRootType(0,0);
-  globalData_0054ed50 = TaskType_New(string_SplinePathGuideQTask_0054edbc,0x44,rootType);
-  globalData_0054ed52 = TaskEvent_Alloc(0);
-  globalData_0054ed53 = TaskEvent_Alloc(0);
-  TaskType_SetHandler2(globalData_0054ed50,1,SplinePathGuide_Run);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054ed50) & 0xFFFFULL))),0,SplinePathGuide_Create);
+  g_spline_path_guide_type = TaskType_New(string_SplinePathGuideQTask_0054edbc,0x44,rootType);
+  g_guide_move_event = TaskEvent_Alloc(0);
+  g_guide_start_event = TaskEvent_Alloc(0);
+  TaskType_SetHandler2(g_spline_path_guide_type,1,SplinePathGuide_Run);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_path_guide_type) & 0xFFFFULL))),0,SplinePathGuide_Create);
   rootType = Param_GetTableEvent(SplinePathGuide_GetParamTable);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054ed50) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_spline_path_guide_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(SplinePathGuide_ParamsChanged);
-  TaskType_SetHandler(globalData_0054ed50,rootType);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054ed50) & 0xFFFFULL))),2,
+  TaskType_SetHandler(g_spline_path_guide_type,rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_spline_path_guide_type) & 0xFFFFULL))),2,
                      SplinePathGuide_Delete);
-  globalData_00a83754 = ParamTable_New((int)(5));
+  g_spline_path_guide_params = ParamTable_New((int)(5));
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a83754,localVar_44,localVar_24,rootType);
+  ParamTable_Add(g_spline_path_guide_params,localVar_44,localVar_24,rootType);
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a83754,localVar_44,localVar_20,rootType);
+  ParamTable_Add(g_spline_path_guide_params,localVar_44,localVar_20,rootType);
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a83754,localVar_44,localVar_14,rootType);
+  ParamTable_Add(g_spline_path_guide_params,localVar_44,localVar_14,rootType);
   rootType = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a83754,localVar_44,localVar_10,rootType);
+  ParamTable_Add(g_spline_path_guide_params,localVar_44,localVar_10,rootType);
   rootType = Param_Real32(7,0);
-  ParamTable_Add(globalData_00a83754,localVar_44,localVar_4,rootType);
-  globalData_00a83760 = QTaskList_New((int)(100));
+  ParamTable_Add(g_spline_path_guide_params,localVar_44,localVar_4,rootType);
+  g_spline_path_guides = QTaskList_New((int)(100));
   return;
 
 }

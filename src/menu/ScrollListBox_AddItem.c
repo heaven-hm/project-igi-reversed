@@ -20,7 +20,7 @@ void ScrollListBox_AddItem(const char * text2, int intValue)
   rt_native_method_enter(0x0041C690u, "ScrollListBox_AddItem", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text2)), (uint64_t)(uint32_t)(intValue));
   const char * text = (const char *)igi_ptr((uintptr_t)(text2));
   int32_t item_id = (int32_t)intValue;
-  uint32_t box_base = (uint32_t)globalData_0057bbb0;
+  uint32_t box_base = (uint32_t)g_scroll_list_box_filling;
   int32_t * count = (int32_t *)igi_ptr((uintptr_t)(box_base + 0x1254));
   int32_t index;
 

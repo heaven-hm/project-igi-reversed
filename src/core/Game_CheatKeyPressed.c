@@ -27,7 +27,7 @@ int Game_CheatKeyPressed(int intValue)
     active = Profile_GetActive();
     if (active != 0) {
       active = Profile_GetActive();
-      if ((0xd < *((int32_t *)igi_ptr((uintptr_t)((active + 0x560))))) && (globalData_0057b194 != 0)) {
+      if ((0xd < *((int32_t *)igi_ptr((uintptr_t)((active + 0x560))))) && (g_cheats_enabled != 0)) {
         return (int)(1);
       }
     }

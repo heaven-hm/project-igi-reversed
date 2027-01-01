@@ -18,5 +18,5 @@
 uint16_t PhysicsObj_GetType(void)
 {
   rt_native_method_enter(0x004FB5E0u, "PhysicsObj_GetType", 0u);
-  return globalData_00a774b0;
+  return g_physics_obj_type;
 }

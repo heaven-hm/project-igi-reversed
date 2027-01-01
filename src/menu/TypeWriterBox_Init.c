@@ -50,11 +50,11 @@ void TypeWriterBox_Init(void)
   TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_00539c40) & 0xFFFFULL))),type);
   type = MenuWindow_GetUpdateTextEvent();
   TaskType_SetHandler2(globalData_00539c40,type);
-  globalData_0057bb90 = ParamTable_New((int)(2));
+  g_type_writer_box_params = ParamTable_New((int)(2));
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057bb90,localVar_88,localVar_60,type);
+  ParamTable_Add(g_type_writer_box_params,localVar_88,localVar_60,type);
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057bb90,localVar_88,localVar_5c,type);
+  ParamTable_Add(g_type_writer_box_params,localVar_88,localVar_5c,type);
   return;
 
 }

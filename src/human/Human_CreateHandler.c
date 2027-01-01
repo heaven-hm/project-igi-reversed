@@ -23,7 +23,7 @@ void Human_CreateHandler(Human * human2)
   uint8_t * uintPtr3;
   int32_t intValue4;
 
-  QTaskList_Add((QTaskList *)(uintptr_t)(globalData_005bdc24), (void *)(uintptr_t)(human));
+  QTaskList_Add((QTaskList *)(uintptr_t)(g_human_list), (void *)(uintptr_t)(human));
   AIDetection_Add((void *)(uintptr_t)(human));
   taskList3 = Game_GetTaskList3();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList3)), (void *)(uintptr_t)(human2));
@@ -48,7 +48,7 @@ void Human_CreateHandler(Human * human2)
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x4ec)))) = taskList3;
   taskList3 = Shadow_New
                     (human,human + 2000,human + 0x7e8,((uint32_t *)igi_ptr((uintptr_t)((human + 0x7ec)))),
-                     human + 0x7f0,human + 0x7f4,0x4a7a0000,0x44e66666,globalData_005bdb0c + 0x18);
+                     human + 0x7f0,human + 0x7f4,0x4a7a0000,0x44e66666,g_shadow_tex + 0x18);
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x808)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x810)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x818)))) = 0;

@@ -19,9 +19,9 @@ void Cabinet_Close(void)
 {
   rt_native_method_enter(0x00444B00u, "Cabinet_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c1a8)))));
-  TaskType_Free(globalData_0057c1a4);
-  TaskType_Free(globalData_0057c1ac);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_cabinet_params)))));
+  TaskType_Free(g_drawer_type);
+  TaskType_Free(g_cabinet_type);
   return;
 
 }

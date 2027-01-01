@@ -27,7 +27,7 @@ void BoneObj_FreeFade(Fade * fade)
   intValue1 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54654 + filePtr))));
   globalData_00a54648 = globalData_00a54648 + -1;
   if (intValue1 != globalData_00a54648) {
-    intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54644 + globalData_00a54648 * 4)))) * globalData_00a54650 + globalData_00a54640;
+    intValue4 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54644 + globalData_00a54648 * 4)))) * globalData_00a54650 + g_fade_pool;
     uintValue2 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a54644 + intValue1 * 4))));
     intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54654 + intValue4))));
     *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a54644 + intValue1 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a54644 + intValue3 * 4))));

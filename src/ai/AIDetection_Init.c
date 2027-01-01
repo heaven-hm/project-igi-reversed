@@ -23,12 +23,12 @@ void AIDetection_Init(void)
   _globalData_005c8b0c = 0;
   _globalData_005c8b10 = 0;
   _globalData_005c8b14 = 0;
-  globalData_005c8ac0 = igi_guest_addr(QTaskList_New((int)(0xc0)));
+  g_ai_detect_list = igi_guest_addr(QTaskList_New((int)(0xc0)));
   for (slot_index = 0; slot_index != 0x10; slot_index = slot_index + 1) {
     *((uint32_t *)igi_ptr((uintptr_t)(0x005c8ac4u + (uint32_t)slot_index * 4u))) = 0x1810181;
   }
-  globalData_0054127c = TaskEvent_Alloc(0);
-  globalData_0054127d = TaskEvent_Alloc(0);
-  globalData_0054127e = TaskEvent_Alloc(0);
+  g_ai_detect_event0 = TaskEvent_Alloc(0);
+  g_ai_detect_event1 = TaskEvent_Alloc(0);
+  g_ai_detect_event2 = TaskEvent_Alloc(0);
   return;
 }

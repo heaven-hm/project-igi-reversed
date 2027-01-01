@@ -69,7 +69,7 @@ void HumanPlayer_HitHandler(HumanPlayer * humanPlayer, HumanHit * humanHit)
   }
   if ((((*(float *)(intValue8 + 600) <= *floatPtr1) && (*(int32_t *)(intValue8 + 0xde8) == 0)) && (hit[5] != 0)
       ) && (charValue9 = TaskType_IsA
-                              ((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(*(uint16_t *)(hit[5] + 0x1c)) & 0xFFFFULL)))), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00548638) & 0xFFFFULL))))), charValue9 != '\0')) {
+                              ((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(*(uint16_t *)(hit[5] + 0x1c)) & 0xFFFFULL)))), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_q_obj_type) & 0xFFFFULL))))), charValue9 != '\0')) {
     random = TaskRef_Add((Task *)(uintptr_t)(hit[5]));
     *(uint32_t *)(intValue8 + 0xde8) = random;
   }

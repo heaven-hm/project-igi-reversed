@@ -19,7 +19,7 @@ void Display_Clear(void)
 {
   int32_t clearMethod;
 
-  if (globalData_005ca02d != '\0') {
+  if (g_display_mode_set != '\0') {
     clearMethod = Display_GetClearMethod();
     (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[clearMethod]))(0);
   }

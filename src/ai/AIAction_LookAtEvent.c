@@ -26,7 +26,7 @@ ScriptValue * AIAction_LookAtEvent(ScriptValue * scriptValue, void * dataPtr, vo
   long double argReal;
   uint8_t * stackPtrArray_18 [6];
 
-  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(globalData_005bda58));
+  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(g_ai_current));
   AIEvent_GetPos((Vec3d *)(uintptr_t)(allocParam + 8));
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
   *(float *)(allocParam + 0x20) = (float)argReal;

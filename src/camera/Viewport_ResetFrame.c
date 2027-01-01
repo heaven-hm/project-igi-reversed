@@ -18,7 +18,7 @@
 void Viewport_ResetFrame(void)
 {
   rt_native_method_enter(0x004E7E20u, "Viewport_ResetFrame", 0u);
-  globalData_00a5ec6c = 0;
+  g_viewport_drawn_count = 0;
   return;
 
 }

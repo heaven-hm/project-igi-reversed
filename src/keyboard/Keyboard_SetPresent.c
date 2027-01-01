@@ -18,7 +18,7 @@
 void Keyboard_SetPresent(void)
 {
   rt_native_method_enter(0x00490340u, "Keyboard_SetPresent", 0u);
-  globalData_00c28c61 = 1;
+  g_keyboard_present = 1;
   return;
 
 }

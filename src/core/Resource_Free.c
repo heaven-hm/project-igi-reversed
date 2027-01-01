@@ -60,7 +60,7 @@ label_004b5cf2:
   intValue6 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00943e34 + result));
   if (intValue6 != globalData_00943e28) {
 label_004b5d30:
-    intValue5 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00943e24 + globalData_00943e28 * 4)) * globalData_00943e30 + globalData_00943e20;
+    intValue5 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00943e24 + globalData_00943e28 * 4)) * globalData_00943e30 + g_resource_pool;
     uintValue1 = *(uint32_t *)(uintptr_t)(int64_t)((globalData_00943e24 + intValue6 * 4));
     intValue2 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00943e34 + intValue5));
     *(uint32_t *)(uintptr_t)(int64_t)((globalData_00943e24 + intValue6 * 4)) = *(uint32_t *)(uintptr_t)(int64_t)((globalData_00943e24 + intValue2 * 4));

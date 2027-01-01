@@ -35,7 +35,7 @@ void RainObj_AllocDrops(RainObj * rainObj)
   }
   for (intValue3 = 0; intValue3 < 20; intValue3++)
     self->drops[intValue3] = alloc + (uint32_t)intValue3 * 0x28u;
-  globalData_00a76c9c = globalData_00a76c9c + 800;
+  g_rain_memory = g_rain_memory + 800;
   return;
 
 }

@@ -170,8 +170,8 @@ uint32_t * Lightmap_BuildLod(int32_t param1, int32_t param2, uint32_t param3, ui
                 shortPtr27 = shortPtr27 + 0x16;
               } while (intValue24 < (int32_t)uintPtr18[0xb]);
             }
-            globalData_00a83b4c = globalData_00a83b4c + uintPtr18[0xc];
-            globalData_00a839f4 = globalData_00a839f4 + uintPtr18[0xd];
+            g_lightmap_texel_count = g_lightmap_texel_count + uintPtr18[0xc];
+            g_lightmap_flagged_texel_count = g_lightmap_flagged_texel_count + uintPtr18[0xd];
             return uintPtr18;
           }
         }
@@ -255,7 +255,7 @@ uint32_t * Lightmap_BuildLod(int32_t param1, int32_t param2, uint32_t param3, ui
           alloc2 = Mem_Alloc((int32_t)*(int16_t *)igi_ptr((uintptr_t)((intptr_t)uintPtr18 + 0x2a)) * (int32_t)*(int16_t *)(uintPtr18 + 10),4)
           ;
           ptrVal16[6] = alloc2;
-          ptrVal16[7] = globalData_00a83b4c;
+          ptrVal16[7] = g_lightmap_texel_count;
           alloc2 = 0;
           ptrVal16[8] = 0;
           localVar_4f0 = 0;
@@ -665,14 +665,14 @@ label_00524ca6:
     *(uint32_t *)(ptrVal16[9] + alloc2 * 4) = 0xffffffff;
   }
   else {
-    *(int32_t *)(ptrVal16[9] + alloc2 * 4) = globalData_00a83b4c;
+    *(int32_t *)(ptrVal16[9] + alloc2 * 4) = g_lightmap_texel_count;
     *(uint8_t *)(ptrVal16[5] + alloc2) = *(uint8_t *)(localVar_520 + 0x1e);
     *(uint8_t *)(ptrVal16[6] + alloc2) = *(uint8_t *)(localVar_520 + 0x10);
     if ((*(char *)(localVar_520 + 0x1e) != '\0') && (param2 == 0)) {
-      globalData_00a839f4 = globalData_00a839f4 + 1;
+      g_lightmap_flagged_texel_count = g_lightmap_flagged_texel_count + 1;
       localVar_468[0xd] = localVar_468[0xd] + 1;
     }
-    globalData_00a83b4c = globalData_00a83b4c + 1;
+    g_lightmap_texel_count = g_lightmap_texel_count + 1;
     localVar_468[0xc] = localVar_468[0xc] + 1;
     ptrVal16[8] = ptrVal16[8] + 1;
   }

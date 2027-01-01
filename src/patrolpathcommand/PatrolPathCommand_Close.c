@@ -18,8 +18,8 @@
 void PatrolPathCommand_Close(void)
 {
   rt_native_method_enter(0x00453520u, "PatrolPathCommand_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0053dfcc));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bda68)))));
+  TaskType_Free((uint16_t)(g_patrol_command_type));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_patrol_command_params)))));
   return;
 
 }

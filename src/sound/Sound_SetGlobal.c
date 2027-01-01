@@ -17,7 +17,7 @@
 
 uint32_t Sound_SetGlobal(int32_t task, uint32_t enabled)
 {
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_0054881b * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_sound_set_global_event * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
             (task,&enabled);
   return 0;
 }

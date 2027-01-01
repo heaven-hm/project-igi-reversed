@@ -22,7 +22,7 @@ OrientData * BoneObj_AllocOrientation(void)
   int32_t slot_address;
 
   entry_index = globalData_00a54610;
-  slot_address = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5460c + entry_index * 4)))) * globalData_00a54618 + globalData_00a54608;
+  slot_address = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5460c + entry_index * 4)))) * globalData_00a54618 + g_orient_pool;
   *((int32_t *)igi_ptr((uintptr_t)((globalData_00a5461c + slot_address)))) = entry_index;
   globalData_00a54610 = entry_index + 1;
   /* Retail returns the slot address eax holds after the table add (0x004D5761). */

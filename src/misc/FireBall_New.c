@@ -33,7 +33,7 @@ FireBall * FireBall_New(Vec3d * pos, const char * text, float floatValue, int in
   int32_t find;
   long double radius;
 
-  dynamic = Level_GetDynamic(globalData_005c1168,0);
+  dynamic = Level_GetDynamic(g_fire_ball_type,0);
   intValue3 = Task_New(dynamic);
   find = VirModel_Find((const char *)(uintptr_t)(model));
   if (find == 0) {

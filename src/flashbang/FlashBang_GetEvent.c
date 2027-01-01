@@ -18,5 +18,5 @@
 uint8_t FlashBang_GetEvent(void)
 {
   rt_native_method_enter(0x0047E990u, "FlashBang_GetEvent", 0u);
-  return globalData_00540914;
+  return g_flash_event;
 }

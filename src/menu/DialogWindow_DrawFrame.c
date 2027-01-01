@@ -75,8 +75,8 @@ void DialogWindow_DrawFrame(DialogWindow * dialogWindow, float floatValue)
   intValue9 = 4;
   floatValue5 = (float)((*(int32_t *)(mode + 8) >> 1) + -0xf0) + (float)*(int32_t *)(dwordValue + 0x24);
   floatValue2 = (float)*(int32_t *)(dwordValue + 0x28) + floatValue1;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   floatValue4 = (float)*(int32_t *)(dwordValue + 0x2c) + floatValue5;
   floatValue3 = (floatValue2 + floatValue1) * 0.5;
   floatValue6 = (floatValue4 + floatValue5) * 0.5;
@@ -116,13 +116,13 @@ void DialogWindow_DrawFrame(DialogWindow * dialogWindow, float floatValue)
   localVar_c8 = 1;
   localVar_c0 = 0;
   localVar_bc = 5;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   localVar_bc = 2;
   localVar_b4[0] = floatValue1;
   localVar_b4[1] = floatValue6;
   localVar_90 = floatValue3;
   localVar_8c = floatValue6;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   localVar_9c = 0;
   localVar_98 = 0x3f800000;
   localVar_94 = 0;
@@ -163,7 +163,7 @@ void DialogWindow_DrawFrame(DialogWindow * dialogWindow, float floatValue)
   localVar_48 = floatValue3;
   localVar_44 = floatValue4;
   stackFloat_34 = alpha * 0.05;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   Draw_RectAZ((float)(floatValue1), (float)(floatValue2), (float)(floatValue3 - floatValue1), (float)(floatValue4 - floatValue2), (float)(0), (float)(0), (float)(0), (float)(alpha * 0.9), (float)(0x3f800000), (int)(0x80000), (int)(0));
   return;
 

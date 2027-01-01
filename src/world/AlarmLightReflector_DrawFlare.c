@@ -69,7 +69,7 @@ void AlarmLightReflector_DrawFlare(Reflector * reflector, int intValue)
       stackFloat_2c = point;
       stackFloat_24 = stackFloat_34;
       localVar_20 = stackFloat_28;
-      QVertex_DrawQuadEx((Sprite *)(uintptr_t)(globalData_0057bea4 + 0x18), (float)(stackFloat_34), (float)(stackFloat_28), (float)(point), (float)(stackFloat_28), (float)(stackFloat_34), (float)(stackFloat_38), (float)(point), (float)(stackFloat_38), (float)((float)((floatValue3 + floatValue3) * (long double)128.0)), (float)(0), (float)(0), (float)(task), (float)(0x3f000000), (int)(0), (unsigned int)(0x1040008), (int)(0));
+      QVertex_DrawQuadEx((Sprite *)(uintptr_t)(g_alarm_sprite + 0x18), (float)(stackFloat_34), (float)(stackFloat_28), (float)(point), (float)(stackFloat_28), (float)(stackFloat_34), (float)(stackFloat_38), (float)(point), (float)(stackFloat_38), (float)((float)((floatValue3 + floatValue3) * (long double)128.0)), (float)(0), (float)(0), (float)(task), (float)(0x3f000000), (int)(0), (unsigned int)(0x1040008), (int)(0));
     }
   }
   return;

@@ -34,8 +34,8 @@ void DirlightKeyframe_Changed(DirlightKeyframe * dirlightKeyframe)
   float stackFloat_c;
   float stackFloat_8;
 
-  if (globalData_00a83d54 == 0) {
-    globalData_00a83d54 = itemIndex;
+  if (g_dirlight_keyframe_changing == 0) {
+    g_dirlight_keyframe_changing = itemIndex;
   }
   *(uint32_t *)(itemIndex + 0x28) = 0x3f800000;
   *(uint32_t *)(itemIndex + 0x2c) = 0;
@@ -56,7 +56,7 @@ void DirlightKeyframe_Changed(DirlightKeyframe * dirlightKeyframe)
   *(float *)(itemIndex + 0x30) =
        stackFloat_10 * floatValue3 + stackFloat_c * floatValue2 + stackFloat_8 * *(float *)(itemIndex + 0x30);
   intValue4 = *(int32_t *)(itemIndex + 0x14);
-  if ((intValue4 != 0) && (*(int16_t *)(intValue4 + 0x1c) == globalData_00a83d34)) {
+  if ((intValue4 != 0) && (*(int16_t *)(intValue4 + 0x1c) == g_dirlight_type)) {
     changedEvent = Param_GetChangedEvent();
     (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(intValue4 + 0x1c)])
               (intValue4,itemIndex);
@@ -65,8 +65,8 @@ void DirlightKeyframe_Changed(DirlightKeyframe * dirlightKeyframe)
   type = Param_GetChangedEvent(type);
   type = Level_Get();
   Task_BroadcastType((Task *)(uintptr_t)((Task *)(type)), (uint8_t)((uint8_t)0), (uint16_t)((uint16_t)0), (void *)(uintptr_t)((void *)0));
-  if (globalData_00a83d54 == itemIndex) {
-    globalData_00a83d54 = 0;
+  if (g_dirlight_keyframe_changing == itemIndex) {
+    g_dirlight_keyframe_changing = 0;
   }
   return;
 

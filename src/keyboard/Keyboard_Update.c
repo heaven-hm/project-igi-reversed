@@ -21,12 +21,12 @@ void Keyboard_Update(void)
   uint32_t * source_cursor;
   uint32_t * destination_cursor;
 
-  if (globalData_005c8e30 == 0) {
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 0x1c)))(globalData_005c8e24);
+  if (g_keyboard_acquired == 0) {
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x1c)))(g_keyboard_dev);
     if (winInput != 0) {
       return;
     }
-    globalData_005c8e30 = 1;
+    g_keyboard_acquired = 1;
   }
   source_cursor = &globalData_00c28c62;
   destination_cursor = &globalData_00c28d62;
@@ -35,7 +35,7 @@ void Keyboard_Update(void)
     source_cursor = source_cursor + 1;
     destination_cursor = destination_cursor + 1;
   }
-  if (globalData_00c28c60 == '\0') {
+  if (g_keyboard_blocked == '\0') {
     winInput = AppContext_GetWinInput();
     if (winInput != 0) {
       source_cursor = &globalData_00c28e80;
@@ -47,13 +47,13 @@ void Keyboard_Update(void)
       }
       return;
     }
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 0x24)))(globalData_005c8e24,0x100,&globalData_00c28c62);
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x24)))(g_keyboard_dev,0x100,&globalData_00c28c62);
     if (winInput == 0) {
       return;
     }
-    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 0x1c)))(globalData_005c8e24);
+    winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x1c)))(g_keyboard_dev);
     if ((winInput == 0) &&
-       (winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 0x24)))(globalData_005c8e24,0x100,&globalData_00c28c62), winInput == 0))
+       (winInput = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x24)))(g_keyboard_dev,0x100,&globalData_00c28c62), winInput == 0))
     {
       return;
     }

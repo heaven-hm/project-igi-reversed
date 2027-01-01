@@ -23,8 +23,8 @@ void HeightMap_Collect(HeightMap * heightMap)
   int32_t *collBumpList = (int32_t *)igi_ptr((uintptr_t)(&globalData_00b97d40));
   if (self->hmpIndex >= 0 &&
       *((int32_t *)igi_ptr((uintptr_t)(&globalData_00ba2088 + self->slot * 0x30))) != 0) {
-    collBumpList[globalData_00b97df4] = self->slot;
-    globalData_00b97df4 = globalData_00b97df4 + 1;
+    collBumpList[g_coll_bump_depth] = self->slot;
+    g_coll_bump_depth = g_coll_bump_depth + 1;
   }
   return;
 

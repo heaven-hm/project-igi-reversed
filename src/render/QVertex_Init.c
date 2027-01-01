@@ -17,9 +17,9 @@
 
 void QVertex_Init(void)
 {
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
-  globalData_00a84a54 = RenderMode_CreateMethod((const char *)(uintptr_t)(string_QVertex_RegisterStrip_005470b8));
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
+  g_q_vertex_strip = RenderMode_CreateMethod((const char *)(uintptr_t)(string_QVertex_RegisterStrip_005470b8));
   QVertex_InitDriver();
   return;
 

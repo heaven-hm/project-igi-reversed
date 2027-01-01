@@ -22,5 +22,5 @@ void * Graph_GetParamTable(void)
 {
   rt_native_method_enter(0x004F9200u, "Graph_GetParamTable", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)globalData_00a76d10);
+  return (void *)igi_ptr((uintptr_t)g_graph_params);
 }

@@ -36,7 +36,7 @@ void FlashBang_Create(FlashBang * flashBang)
   stackUint_10 = 0x42fe0000;
   stackUint_20 = 0x4519999a;
   stackUint_1c = 0x4519999a;
-  world = Game_GetWorld(globalData_005c114c + 0x18,&stackUint_c,&stackUint_18,&stackUint_20,0x49480000,0x1000008,0,
+  world = Game_GetWorld(g_flash_sprite + 0x18,&stackUint_c,&stackUint_18,&stackUint_20,0x49480000,0x1000008,0,
                         0x3c6eeeef,0,0x14,0);
   world = Level_GetDynamic(world);
   world = Particle2D_New(world);

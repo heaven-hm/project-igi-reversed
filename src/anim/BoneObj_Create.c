@@ -49,8 +49,8 @@ void BoneObj_Create(BoneObj * boneObj, int intValue)
   if (mode == '\0') {
     Mem_ClearMode();
   }
-  globalData_00a5467c = object[2];
-  globalData_00a54638 = ptrVal1;
+  g_bone_build_bones = object[2];
+  g_bone_build = ptrVal1;
   BoneObj_Build((Bone *)(uintptr_t)(localVar_84), (int)(0xffffffff));
   for (; localVar_c != 0; localVar_c = *((int32_t *)igi_ptr((uintptr_t)((localVar_c + 0x7c))))) {
     *((uint32_t *)igi_ptr((uintptr_t)((localVar_c + 0x74)))) = 0;

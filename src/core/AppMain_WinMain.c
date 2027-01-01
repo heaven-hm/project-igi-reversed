@@ -138,7 +138,7 @@ uint32_t AppMain_WinMain(HINSTANCE instance, uint32_t previous_instance, uint32_
     for (intValue4 = 0; intValue4 != 0x30; intValue4 = intValue4 + 1) {
       *(uint32_t *)igi_ptr((uintptr_t)(0x005C8D28u + (uint32_t)intValue4 * 4u)) = 0;
     }
-    globalData_005c8df0 = 0x005C8DF4u;
+    g_win_proc_list = 0x005C8DF4u;
     _globalData_005c8df8 = 0x005C8DF0u;
     _globalData_005c8df4 = 0;
     AppMain_ParseCmdLineArgs(((void *)igi_ptr((uintptr_t)(string_Window_00541eb8))),0x0048F350u);
@@ -180,9 +180,9 @@ uint32_t AppMain_WinMain(HINSTANCE instance, uint32_t previous_instance, uint32_
       ShowWindow(windowHandle,10);
       AppContext_SethWnd(windowHandle);
       FPU_SetTruncate();
-      globalData_005c8de8 = Game_Start();
+      g_running = Game_Start();
       AppMain_ParseCmdLineArgs(((void *)igi_ptr((uintptr_t)(string_HardcoreGerman_00541e38))),0x0048F960u);
-      if (globalData_005c8de8 == '\0') {
+      if (g_running == '\0') {
         goto teardown;
       }
       do {
@@ -234,19 +234,19 @@ uint32_t AppMain_WinMain(HINSTANCE instance, uint32_t previous_instance, uint32_
         else {
           Game_Update();
         }
-        if (globalData_005c8de8 == '\0') {
+        if (g_running == '\0') {
           DestroyWindow(windowHandle);
         }
         while (PeekMessageA(((void *)igi_ptr((uintptr_t)(message))),(HWND)0x0,0,0,0) != 0) {
           if (GetMessageA(((void *)igi_ptr((uintptr_t)(message))),(HWND)0x0,0,0) == 0) {
             localVar_460 = (uint32_t)message->wParam;
-            globalData_005c8de8 = 0;
+            g_running = 0;
             goto teardown;
           }
           TranslateMessage(((void *)igi_ptr((uintptr_t)(message))));
           DispatchMessageA(((void *)igi_ptr((uintptr_t)(message))));
         }
-      } while (globalData_005c8de8 != '\0');
+      } while (g_running != '\0');
 teardown:
       SetForegroundWindow(windowHandle3);
       UnregisterClassA((const char *)igi_ptr((uintptr_t)(globalPointer_string_Innerloop_00541d68)),instance);

@@ -36,7 +36,7 @@ Fragment * Fragment_New(Explosion * explosion, Vec3d * pos, Vec3f * vel, int int
   floatValue4 = (long double)Random_Float((Random *)(uintptr_t)(random));
   Matrix_SetEuler((Matrix *)(uintptr_t)((Matrix *)(localVar_28)), (float)((float)((float)(floatValue4 * (long double)0.03141593))), (float)((float)0), (float)((float)0));
   intValue3 = SimpointObjContainer_Add
-                    ((SimpointObjContainer *)(uintptr_t)(*(uint32_t *)(entry + 0x80)), (uint16_t)(globalData_005c1156), (Vec3d *)(uintptr_t)(position), (Matrix *)(uintptr_t)(localVar_28), (Vec3f *)(uintptr_t)(velocity));
+                    ((SimpointObjContainer *)(uintptr_t)(*(uint32_t *)(entry + 0x80)), (uint16_t)(g_fragment_type), (Vec3d *)(uintptr_t)(position), (Matrix *)(uintptr_t)(localVar_28), (Vec3f *)(uintptr_t)(velocity));
   floatValue1 = size * 0.00048828125;
   random = *(uint32_t *)(*(int32_t *)(entry + 0x80) + 0x20);
   *(float *)(intValue3 + 0x110) = floatValue1;

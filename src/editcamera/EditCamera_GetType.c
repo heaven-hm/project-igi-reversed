@@ -18,5 +18,5 @@
 uint16_t EditCamera_GetType(void)
 {
   rt_native_method_enter(0x00508610u, "EditCamera_GetType", 0u);
-  return globalData_00a7b260;
+  return g_edit_camera_type;
 }

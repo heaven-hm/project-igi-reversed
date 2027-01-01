@@ -22,8 +22,8 @@ void HazeLayer_Enter(HazeLayer * layer)
   GuestHazeLayer *self = (GuestHazeLayer *)igi_ptr((uintptr_t)(layer));
   uint32_t layerAddress = igi_guest_addr(self);
   if (self->visible == 0) {
-    (&globalData_00a54694)[globalData_00a5e2fc] = layerAddress;
-    globalData_00a5e2fc = globalData_00a5e2fc + 1;
+    (&globalData_00a54694)[g_haze_visible_count] = layerAddress;
+    g_haze_visible_count = g_haze_visible_count + 1;
   }
   return;
 

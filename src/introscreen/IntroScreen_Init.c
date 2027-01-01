@@ -23,10 +23,10 @@ void IntroScreen_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_IntroScreen_005394cc,0x38,rootType);
-  globalData_0057b198 = (uint16_t)rootType;
+  g_intro_screen_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,IntroScreen_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057b198) & 0xFFFFULL))),1,IntroScreen_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057b198) & 0xFFFFULL))),2,IntroScreen_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_intro_screen_type) & 0xFFFFULL))),1,IntroScreen_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_intro_screen_type) & 0xFFFFULL))),2,IntroScreen_Delete);
   Alias_Set((const char *)(uintptr_t)(string_INTROSCREEN_005394a4), (const char *)(uintptr_t)(string_LOCAL_screens_intro_005394b4));
   SoundLoad((const char *)(uintptr_t)(string_LOCAL_screens_intro_005394b4));
   return;

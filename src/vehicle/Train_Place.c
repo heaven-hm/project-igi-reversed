@@ -63,7 +63,7 @@ void Train_Place(Train * train, int intValue)
   double localVar_1f0;
   double localVar_1e8;
 
-  child = Task_FindChild((Task *)(uintptr_t)(task), (uint16_t)(globalData_0057bcb8));
+  child = Task_FindChild((Task *)(uintptr_t)(task), (uint16_t)(g_train_type));
   localVar_2b8 = (float *)(uintptr_t)(int64_t)((*(float *)igi_ptr((uintptr_t)((intptr_t)task + 0x770)) * 4096.0));
   localVar_2b4 = *(float *)(uintptr_t)(int64_t)(((int32_t)task + 0x774)) * 4096.0;
   if (*(char *)(uintptr_t)(int64_t)(((int32_t)task + 0x880)) == '\0') {
@@ -81,7 +81,7 @@ void Train_Place(Train * train, int intValue)
         floatValue1 = -floatValue1;
       }
       *floatPtr7 = floatValue1;
-      child = Task_FindNext((Task *)(uintptr_t)(child), (uint16_t)(globalData_0057bcb8));
+      child = Task_FindNext((Task *)(uintptr_t)(child), (uint16_t)(g_train_type));
     } while (child != 0);
   }
   SplineObj_GetPoints(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x77c)),0,&localVar_210,&localVar_2c9,
@@ -201,16 +201,16 @@ void Train_Place(Train * train, int intValue)
           else {
             event4 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
           }
-          (&globalData_00afa6e0)[globalData_00afa7e0] = event4;
-          globalData_00afa7e0 = globalData_00afa7e0 + 1;
+          (&globalData_00afa6e0)[g_task_stack_top] = event4;
+          g_task_stack_top = g_task_stack_top + 1;
           event4 = RigidDynCubeObj_GetEvent4();
           if ((CodePointer *)(&globalData_00a96ae0)[(event4 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr11[7]] !=
               (CodePointer *)0x0) {
             (*(CodePointer *)(&globalData_00a96ae0)[(event4 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr11[7]])
                       (uintPtr11,&localVar_2bc);
           }
-          globalData_00afa7e0 = globalData_00afa7e0 + -1;
-          uintPtr11 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+          g_task_stack_top = g_task_stack_top + -1;
+          uintPtr11 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (uintPtr11 != (uint32_t *)0x0);
       }
     }
@@ -228,16 +228,16 @@ void Train_Place(Train * train, int intValue)
           else {
             event4 = -(uint32_t)(*ptrVal2 != 0) & (uint32_t)ptrVal2;
           }
-          (&globalData_00afa6e0)[globalData_00afa7e0] = event4;
-          globalData_00afa7e0 = globalData_00afa7e0 + 1;
+          (&globalData_00afa6e0)[g_task_stack_top] = event4;
+          g_task_stack_top = g_task_stack_top + 1;
           event4 = MagicObj_GetMoveEvent();
           if ((CodePointer *)(&globalData_00a96ae0)[(event4 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr11[7]] !=
               (CodePointer *)0x0) {
             (*(CodePointer *)(&globalData_00a96ae0)[(event4 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr11[7]])
                       (uintPtr11,&localVar_2b0);
           }
-          globalData_00afa7e0 = globalData_00afa7e0 + -1;
-          uintPtr11 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+          g_task_stack_top = g_task_stack_top + -1;
+          uintPtr11 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         }
       }
     }

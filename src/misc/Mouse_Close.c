@@ -17,14 +17,14 @@
 
 void Mouse_Close(void)
 {
-  if (globalData_005c8e14 != (int32_t *)0x0) {
-    if (globalData_005c8e1c != (int32_t *)0x0) {
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c)) + 0x20))(globalData_005c8e1c);
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c)) + 8))(globalData_005c8e1c);
-      globalData_005c8e1c = (int32_t *)0x0;
+  if (g_mouse_di != (int32_t *)0x0) {
+    if (g_mouse_dev != (int32_t *)0x0) {
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev)) + 0x20))(g_mouse_dev);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev)) + 8))(g_mouse_dev);
+      g_mouse_dev = (int32_t *)0x0;
     }
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e14)) + 8))(globalData_005c8e14);
-    globalData_005c8e14 = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_di)) + 8))(g_mouse_di);
+    g_mouse_di = (int32_t *)0x0;
   }
   AppMain_RemoveWinProcCallback(Mouse_WinProcCB);
   return;

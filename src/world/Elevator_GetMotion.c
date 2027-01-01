@@ -52,7 +52,7 @@ void Elevator_GetMotion(Elevator * elevator, void ** dataPtr)
   stackFloat_30 = *(float *)(entry + 0x168);
   stackInt_2c = *(int32_t *)(entry + 0x16c);
   floatPtr2 = afStack_50;
-  floatPtr3 = (float *)&globalData_0057c110;
+  floatPtr3 = (float *)&g_elevator_turn;
   for (intValue1 = 10; intValue1 != 0; intValue1 = intValue1 + -1) {
     *floatPtr3 = *floatPtr2;
     floatPtr2 = floatPtr2 + 1;
@@ -82,15 +82,15 @@ void Elevator_GetMotion(Elevator * elevator, void ** dataPtr)
   stackFloat_8 = afStack_50[2] * *(float *)(entry + 0x88) +
              stackFloat_30 * *(float *)(entry + 0x90) + stackFloat_3c * *(float *)(entry + 0x8c);
   floatPtr2 = afStack_28;
-  floatPtr3 = (float *)&globalData_0057c110;
+  floatPtr3 = (float *)&g_elevator_turn;
   for (intValue1 = 10; intValue1 != 0; intValue1 = intValue1 + -1) {
     *floatPtr3 = *floatPtr2;
     floatPtr2 = floatPtr2 + 1;
     floatPtr3 = floatPtr3 + 1;
   }
   *out = entry + 0x20;
-  out[2] = (int32_t)&globalData_0057c0f0;
-  out[1] = (int32_t)&globalData_0057c110;
+  out[2] = (int32_t)&g_elevator_move;
+  out[1] = (int32_t)&g_elevator_turn;
   return;
 
 }

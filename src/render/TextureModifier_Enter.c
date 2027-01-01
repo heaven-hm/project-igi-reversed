@@ -24,11 +24,11 @@ void TextureModifier_Enter(TextureModifier * textureModifier)
     *((uint32_t *)igi_ptr((uintptr_t)((timer + 0xdc)))) = 0;
     return;
   }
-  if (globalData_00b97df8 < 0x14) {
+  if (g_coll_hole_count < 0x14) {
     *((uint32_t *)igi_ptr((uintptr_t)((timer + 0xdc)))) = 1;
-    *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00b97da0 + globalData_00b97df8 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((timer + 0xe4))));
-    globalData_00ba5060 = globalData_00ba5060 << 8 | *((int32_t *)igi_ptr((uintptr_t)((timer + 0xe4)))) + 1U;
-    globalData_00b97df8 = globalData_00b97df8 + 1;
+    *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00b97da0 + g_coll_hole_count * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((timer + 0xe4))));
+    g_coll_hole_bits = g_coll_hole_bits << 8 | *((int32_t *)igi_ptr((uintptr_t)((timer + 0xe4)))) + 1U;
+    g_coll_hole_count = g_coll_hole_count + 1;
     return;
   }
   Error_Show(((const char *)igi_ptr((uintptr_t)((string_Too_many_items_in_texture_modifi_0054e778)))));

@@ -43,8 +43,8 @@ int Regex_Run(int * intPtr, int * intPtr2, const char * str, RegexState * regexS
   uint32_t localVar_4;
 
   uintValue5 = 0xffffffff;
-  globalData_009422e0 = (uint8_t *)0x0;
-  globalData_009422e4 = 0;
+  g_regex_result = (uint8_t *)0x0;
+  g_regex_result_count = 0;
   intValue7 = 0;
   charPtr8 = text;
   do {
@@ -91,8 +91,8 @@ int Regex_Run(int * intPtr, int * intPtr2, const char * str, RegexState * regexS
           if (groups != (int32_t *)0x0) {
             *groups = localVar_1c;
           }
-          globalData_009422e0 = &globalData_0093aa88;
-          globalData_009422e4 = localVar_1c;
+          g_regex_result = &globalData_0093aa88;
+          g_regex_result_count = localVar_1c;
           if (end != (int32_t *)0x0) {
             *end = localVar_8;
           }

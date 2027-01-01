@@ -18,6 +18,6 @@
 int Computer_IsMapEnabled(void)
 {
   rt_native_method_enter(0x0046C0B0u, "Computer_IsMapEnabled", 0u);
-  return (int)(globalData_0053fd98);
+  return (int)(g_computer_map_enabled);
 
 }

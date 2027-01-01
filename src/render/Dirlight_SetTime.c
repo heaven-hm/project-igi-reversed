@@ -24,7 +24,7 @@ void Dirlight_SetTime(float floatValue)
   intValue2 = 0;
   if (0 < globalData_00ba1e08) {
     do {
-      intValue1 = *(int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00ba1e04 + intValue2 * 4) * globalData_00ba1e10 + globalData_00ba1e00));
+      intValue1 = *(int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00ba1e04 + intValue2 * 4) * globalData_00ba1e10 + g_dirlight_pool));
       if (time != *(float *)(intValue1 + 0x5c)) {
         *(float *)(intValue1 + 0x5c) = time;
         Dirlight_Update((Dirlight *)(uintptr_t)(intValue1));

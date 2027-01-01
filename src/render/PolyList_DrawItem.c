@@ -21,7 +21,7 @@ void PolyList_DrawItem(PolyList ** polyListPtr)
   uint32_t * item = (uint32_t *)igi_ptr((uintptr_t)(polyListPtr));
   uint8_t * renderNode = igi_guest_ptr(scratch_alloc(16u, 4u));
 
-  *((uint32_t *)igi_ptr((uintptr_t)((renderNode + 4)))) = globalData_00c311bc;
+  *((uint32_t *)igi_ptr((uintptr_t)((renderNode + 4)))) = g_poly_list_prim;
   *((uint32_t *)igi_ptr((uintptr_t)((renderNode + 0xc)))) = *item;
   Primitive_Draw(((RenderNode *)igi_ptr((uintptr_t)((renderNode)))));
   return;

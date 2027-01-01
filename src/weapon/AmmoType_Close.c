@@ -18,7 +18,7 @@
 void AmmoType_Close(void)
 {
   rt_native_method_enter(0x0047CCE0u, "AmmoType_Close", 0u);
-  globalData_005c10e4 = 0;
+  g_ammo_type_count = 0;
   return;
 
 }

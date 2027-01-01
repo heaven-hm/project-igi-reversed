@@ -28,21 +28,21 @@ void Dragunov_Open(void)
   type = TaskType_New(string_GunDRAGUNOV_005403f8,0x1b8,type);
   _globalData_005be358 = ((uint32_t)(((uint64_t)(globalData_005be358_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,Dragunov_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be358) & 0xFFFFULL))),2,Gun_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_dragunov_type) & 0xFFFFULL))),2,Gun_Delete);
   type = Human_GetEvent0();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005be358) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_dragunov_type) & 0xFFFFULL))),type);
   type = StatusScreen_GetEvent(Dragunov_Render);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005be358) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_dragunov_type) & 0xFFFFULL))),type);
   type = WeaponType_GetInitEvent2(Gun_ReadZoomArg);
   TaskType_SetHandler(_globalData_005be358 & 0xffff,type);
   type = WeaponType_GetSizeEvent2(RocketPod_GetArgSize);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005be358) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_dragunov_type) & 0xFFFFULL))),type);
   type = WeaponConfig_GetEvent(Dragunov_Config);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_005be358) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_dragunov_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GUNDRAGUNOV_005403e0), (int)(_globalData_005be358 & 0xffff));
-  globalData_005be360 = Game_AddSprite((const char *)(uintptr_t)(string_snipersight_spr_005403d0));
-  globalData_005be364 = Game_AddSprite((const char *)(uintptr_t)(string_snipersight_x_spr_005403bc));
-  globalData_005be35c = Game_AddSprite((const char *)(uintptr_t)(string_snipersight_y_spr_005403a8));
+  g_sniper_sight = Game_AddSprite((const char *)(uintptr_t)(string_snipersight_spr_005403d0));
+  g_sniper_sight_x = Game_AddSprite((const char *)(uintptr_t)(string_snipersight_x_spr_005403bc));
+  g_sniper_sight_y = Game_AddSprite((const char *)(uintptr_t)(string_snipersight_y_spr_005403a8));
   return;
 
 }

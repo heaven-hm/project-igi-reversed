@@ -19,9 +19,9 @@ void AsciiBox_Shutdown(void)
 {
   rt_native_method_enter(0x0041D050u, "AsciiBox_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbbc)))));
-  TaskType_Free(globalData_0053b5f4);
-  globalData_0053b5f4 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_ascii_box_params)))));
+  TaskType_Free(g_ascii_box_type);
+  g_ascii_box_type = 0x181;
   return;
 
 }

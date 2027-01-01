@@ -20,7 +20,7 @@ void MenuManager_Init(void)
   Unresolved_004A54A0();
   Alias_Set(((const char *)igi_ptr((uintptr_t)(((const char *)0)))), ((const char *)igi_ptr((uintptr_t)(((const char *)0)))));
   Task_GetRootType();
-  globalData_00539824 = TaskType_New();
+  g_menu_manager_type = TaskType_New();
   TaskType_SetHandler();
   TaskType_SetHandler2();
   Param_GetTableEvent();
@@ -34,7 +34,7 @@ void MenuManager_Init(void)
   TaskType_SetHandler2();
   Level_GetDeactivateEvent();
   TaskType_SetHandler2();
-  globalData_0057bae0 = ParamTable_New((int)((int)0));
+  g_menu_manager_params = ParamTable_New((int)((int)0));
   Param_PushButton();
   ParamTable_Add();
   Param_Int32();

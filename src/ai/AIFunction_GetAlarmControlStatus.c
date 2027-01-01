@@ -20,7 +20,7 @@ uint32_t AIFunction_GetAlarmControlStatus(int32_t * param1)
   rt_native_method_enter(0x0044E4F0u, "AIFunction_GetAlarmControlStatus", 1u,
                          (uint64_t)(uint32_t)igi_guest_addr((const void *)(param1)));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(param1));
-  int32_t alarm_id = *(int32_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x3AC4u));
+  int32_t alarm_id = *(int32_t *)igi_ptr((uintptr_t)(g_ai_current + 0x3AC4u));
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
   if (alarm_id == -1) {

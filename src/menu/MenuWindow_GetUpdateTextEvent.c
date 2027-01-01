@@ -18,6 +18,6 @@
 int MenuWindow_GetUpdateTextEvent(void)
 {
   rt_native_method_enter(0x00424890u, "MenuWindow_GetUpdateTextEvent", 0u);
-  return (int)(globalData_0053b91c);
+  return (int)(g_menu_window_update_text_event);
 
 }

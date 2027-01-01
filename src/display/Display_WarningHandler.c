@@ -23,18 +23,18 @@ void Display_WarningHandler(const char * text2)
   uint32_t * uintPtr3;
   uint32_t stackBytes_11c [71];
 
-  uintPtr2 = &globalData_00c28b40;
+  uintPtr2 = &g_display_mode;
   uintPtr3 = stackBytes_11c;
   for (intValue1 = 0x47; intValue1 != 0; intValue1 = intValue1 + -1) {
     *uintPtr3 = *uintPtr2;
     uintPtr2 = uintPtr2 + 1;
     uintPtr3 = uintPtr3 + 1;
   }
-  if (globalData_005ca02c != '\0') {
+  if (g_display_open != '\0') {
     Display_UnsetMode((DisplayMode *)(uintptr_t)(0));
   }
   App_MessageBox((const char *)(uintptr_t)(text));
-  if (globalData_005ca02c != '\0') {
+  if (g_display_open != '\0') {
     Display_SetMode((DisplayMode *)(uintptr_t)(stackBytes_11c));
   }
   return;

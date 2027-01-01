@@ -72,7 +72,7 @@ void ComputerObject_DrawText(MapQuery * mapQuery)
       else {
         uintPtr10 = (uint8_t *)Resource_Load(quat[9],0);
       }
-      font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(globalData_00bc2360 + 0x120))), (const char *)(uintptr_t)((const char *)(string_font4_fnt_0053b550)));
+      font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(g_level_flow + 0x120))), (const char *)(uintptr_t)((const char *)(string_font4_fnt_0053b550)));
       igi_store_subpiece32((void *)&((__typeof__((const void *)&(localVar_114))){(const void *)&(localVar_114)}), 0, (uint32_t)(int64_t)ROUND(localVar_104));
       uintValue8 = (uint32_t)localVar_114;
       localVar_114 = (int64_t)ROUND(localVar_108);
@@ -100,7 +100,7 @@ void ComputerObject_DrawText(MapQuery * mapQuery)
         else {
           uintPtr10 = (uint8_t *)Resource_Load(quat[10],0);
         }
-        font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(globalData_00bc2360 + 0x120))), (const char *)(uintptr_t)((const char *)(string_font4_fnt_0053b550)));
+        font = MenuManager_FindFont((MenuManager *)(uintptr_t)((MenuManager *)(*(uint32_t *)(g_level_flow + 0x120))), (const char *)(uintptr_t)((const char *)(string_font4_fnt_0053b550)));
         igi_store_subpiece32((void *)&((__typeof__((const void *)&(localVar_114))){(const void *)&(localVar_114)}), 0, (uint32_t)(int64_t)ROUND(localVar_104));
         uintValue8 = (uint32_t)localVar_114;
         localVar_114 = (int64_t)ROUND(localVar_108);

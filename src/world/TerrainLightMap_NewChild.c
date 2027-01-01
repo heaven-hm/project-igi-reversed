@@ -31,11 +31,11 @@ TerrainLightMap * TerrainLightMap_NewChild(Task * task, TerrainLightMap * terrai
   mode = Mem_GetMode();
   if (mode == '\0') {
     Mem_SetDefaultMode();
-    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a76cdc) & 0xFFFFULL))),0);
+    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_terrain_light_map_type) & 0xFFFFULL))),0);
     Mem_ClearMode();
   }
   else {
-    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a76cdc) & 0xFFFFULL))),0);
+    intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_terrain_light_map_type) & 0xFFFFULL))),0);
   }
   *(uint8_t *)(intValue2 + 0xca) = 1;
   *(uint32_t *)(intValue2 + 0xb8) = *(uint32_t *)(lightmap + 0xb8);

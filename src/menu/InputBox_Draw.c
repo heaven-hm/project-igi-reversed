@@ -131,10 +131,10 @@ void InputBox_Draw(InputBox * inputBox)
         stackUint_188 = 1;
         stackUint_180 = 0;
         stackUint_17c = 2;
-        globalData_00a84a50 = 0;
-        globalData_00a84a58 = 0;
+        g_q_vertex_texture = 0;
+        g_q_vertex_palette = 0;
         stackFloat_14c = stackFloat_170;
-        (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&stackUint_188);
+        (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&stackUint_188);
       }
     }
   }

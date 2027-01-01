@@ -19,8 +19,8 @@ void FlashBang_Close(void)
 {
   rt_native_method_enter(0x0047E970u, "FlashBang_Close", 0u);
 
-  TaskEvent_Free(globalData_00540914);
-  TaskType_Free(globalData_005c1144);
+  TaskEvent_Free(g_flash_event);
+  TaskType_Free(g_flash_type);
   return;
 
 }

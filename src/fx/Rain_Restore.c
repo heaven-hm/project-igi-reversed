@@ -20,10 +20,10 @@ void Rain_Restore(void)
   int32_t intValue1;
   uint8_t stackBytes_e [14];
 
-  if (globalData_006e5bd0 != 0) {
-    intValue1 = globalData_006e5bd0 + 0x56cc;
-    (**(CodePointer **)(uintptr_t)(int64_t)((**(int32_t **)(globalData_006e5bd0 + 0x56cc) + 8)))(*(int32_t **)(uintptr_t)(int64_t)((globalData_006e5bd0 + 0x56cc)));
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110,stackBytes_e + -6,intValue1,0);
+  if (g_rain != 0) {
+    intValue1 = g_rain + 0x56cc;
+    (**(CodePointer **)(uintptr_t)(int64_t)((**(int32_t **)(g_rain + 0x56cc) + 8)))(*(int32_t **)(uintptr_t)(int64_t)((g_rain + 0x56cc)));
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d,stackBytes_e + -6,intValue1,0);
   }
   return;
 

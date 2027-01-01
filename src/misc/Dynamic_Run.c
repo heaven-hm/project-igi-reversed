@@ -17,7 +17,7 @@
 void Dynamic_Run(Task * task2)
 {
   rt_native_method_enter(0x004F0660u, "Dynamic_Run", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(task2)));
-  if (globalData_00a758bd != 0) return;
+  if (g_level_paused != 0) return;
   uint32_t object = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(task2))));
   uint32_t current = *(uint32_t *)igi_ptr((uintptr_t)(object + 8u));
   if (current != 0 && *(uint32_t *)igi_ptr((uintptr_t)current) != 0) {
@@ -26,17 +26,17 @@ void Dynamic_Run(Task * task2)
       uint32_t value = 0;
       if (child != 0 && *(uint32_t *)igi_ptr((uintptr_t)child) != 0)
         value = child;
-      uint32_t depth = globalData_00afa7e0;
+      uint32_t depth = g_task_stack_top;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + depth * 4u)) = value;
-      globalData_00afa7e0 = depth + 1u;
+      g_task_stack_top = depth + 1u;
       uint32_t event_type = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(current + 0x1cu));
       GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_type * 4u);
       if (handler != 0) {
         uint32_t arguments[1] = { current };
         (void)igi_call_guest(handler, 1u, arguments);
       }
-      uint32_t next = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + globalData_00afa7e0 * 4u));
-      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+      uint32_t next = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + g_task_stack_top * 4u));
+      g_task_stack_top = g_task_stack_top - 1u;
       current = next;
     }
   }

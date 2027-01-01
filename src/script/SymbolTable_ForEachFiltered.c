@@ -24,7 +24,7 @@ uint32_t SymbolTable_ForEachFiltered(int32_t * table, CodePointer * callback, ui
   int32_t localVar_4;
 
   intValue4 = 0;
-  if (globalData_00a44314 == (CodePointer *)0x0) {
+  if (g_symbol_filter == (CodePointer *)0x0) {
     SymbolTable_ForEach(table,callback,data);
   }
   else {
@@ -34,7 +34,7 @@ uint32_t SymbolTable_ForEachFiltered(int32_t * table, CodePointer * callback, ui
         uintPtr1 = *(uint32_t **)(*table + intValue4);
         for (uintPtr2 = (uint32_t *)**(uint32_t **)(*table + intValue4); uintPtr2 != (uint32_t *)0x0
             ; uintPtr2 = (uint32_t *)*uintPtr2) {
-          intValue3 = (*globalData_00a44314)(uintPtr1[2],uintPtr1[3],globalData_00a44318);
+          intValue3 = (*g_symbol_filter)(uintPtr1[2],uintPtr1[3],g_symbol_filter_data);
           if (intValue3 != 0) {
             (*callback)(uintPtr1[2],uintPtr1[3],data);
           }

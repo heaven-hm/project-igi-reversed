@@ -147,13 +147,13 @@ label_0044c685:
       else {
         uintValue13 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue13;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue13;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr14[7] * 4) != (CodePointer *)0x0) {
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr14[7] * 4))(uintPtr14);
       }
-      uintPtr14 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr14 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr14 != (uint32_t *)0x0);
   }
   return;

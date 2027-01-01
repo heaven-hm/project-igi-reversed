@@ -24,12 +24,12 @@ void StatusMessageScreen_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_StatusMessageScreen_00540b30,0x18440,rootType);
-  globalData_00540b08 = (uint16_t)rootType;
+  g_status_message_screen_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,StatusMessageScreen_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00540b08) & 0xFFFFULL))),1,StatusMessageScreen_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00540b08) & 0xFFFFULL))),2,StatusMessageScreen_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_status_message_screen_type) & 0xFFFFULL))),1,StatusMessageScreen_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_status_message_screen_type) & 0xFFFFULL))),2,StatusMessageScreen_Delete);
   rootType = Screen_GetDrawEvent(StatusMessageScreen_Draw);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00540b08) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_status_message_screen_type) & 0xFFFFULL))),rootType);
   Script_RegisterFunction(string_StatusMessageScreen_ClearMessage_00540b0c,StatusMessageScreen_ClearMessages,0
                      ,0);
   return;

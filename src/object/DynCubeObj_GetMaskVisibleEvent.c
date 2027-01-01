@@ -18,5 +18,5 @@
 uint8_t DynCubeObj_GetMaskVisibleEvent(void)
 {
   rt_native_method_enter(0x004E5360u, "DynCubeObj_GetMaskVisibleEvent", 0u);
-  return globalData_0054875e;
+  return g_dyn_cube_obj_mask_visible_event;
 }

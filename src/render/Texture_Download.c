@@ -34,10 +34,10 @@ uint32_t Texture_Download(uint32_t tex, uint32_t argValue2, uint32_t pitch, uint
   localVar_18 = width;
   localVar_4 = data;
   localVar_24 = pitch;
-  localVar_8 = (int32_t)globalData_00943b3c;
+  localVar_8 = (int32_t)g_tex_from_file;
   localVar_10 = format;
   localVar_c = 0;
   localVar_28 = 0;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00546fb0]))(&localVar_30);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_download_texture_id]))(&localVar_30);
   return 0;
 }

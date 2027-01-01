@@ -31,30 +31,30 @@ void BinocularOverlay_Open(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_BinocularOverlay_00540294,0x2e00,rootType);
-  globalData_005401f8 = (uint16_t)rootType;
+  g_binocular_overlay_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,BinocularOverlay_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005401f8) & 0xFFFFULL))),1,Task_Nothing);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005401f8) & 0xFFFFULL))),2,BinocularOverlay_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_binocular_overlay_type) & 0xFFFFULL))),1,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_binocular_overlay_type) & 0xFFFFULL))),2,BinocularOverlay_Delete);
   rootType = StatusScreen_GetEvent(BinocularOverlay_StatusDisplayHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_005401f8) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_binocular_overlay_type) & 0xFFFFULL))),rootType);
   rootType = Screen_GetDrawEvent(BinocularOverlay_DrawHandler);
-  TaskType_SetHandler2(globalData_005401f8,rootType);
+  TaskType_SetHandler2(g_binocular_overlay_type,rootType);
   rootType = Human_GetEvent0();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005401f8) & 0xFFFFULL))),rootType);
-  globalData_005be344 = Game_AddSprite((const char *)(uintptr_t)(string_binoculars_spr_00540284));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_binocular_overlay_type) & 0xFFFFULL))),rootType);
+  g_binocular_sprite = Game_AddSprite((const char *)(uintptr_t)(string_binoculars_spr_00540284));
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_BinocularOverlayHolder_0054026c,0x78,rootType);
-  globalData_005401fa = (uint16_t)rootType;
+  g_binocular_holder_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,BinocularHolder_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_005401fa) & 0xFFFFULL))),1,BinocularHolder_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005401fa) & 0xFFFFULL))),2,BinocularHolder_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_binocular_holder_type) & 0xFFFFULL))),1,BinocularHolder_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_binocular_holder_type) & 0xFFFFULL))),2,BinocularHolder_Delete);
   rootType = Param_GetTableEvent(BinocularHolder_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_005401fa) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_binocular_holder_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(BinocularHolder_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_005401fa) & 0xFFFFULL))),rootType);
-  globalData_005be348 = ParamTable_New((int)(1));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_binocular_holder_type) & 0xFFFFULL))),rootType);
+  g_binocular_holder_params = ParamTable_New((int)(1));
   rootType = Param_VarString(7,0);
-  ParamTable_Add(globalData_005be348,localVar_78,localVar_54,rootType);
+  ParamTable_Add(g_binocular_holder_params,localVar_78,localVar_54,rootType);
   return;
 
 }

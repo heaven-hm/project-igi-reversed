@@ -20,7 +20,7 @@ uint32_t FadeOutStart_New(uint32_t parent)
   rt_native_method_enter(0x004E9430u, "FadeOutStart_New", 1u, (uint64_t)(uint32_t)(parent));
   uint32_t uintValue1;
 
-  uintValue1 = Task_New(parent,globalData_00a5ec70,0);
+  uintValue1 = Task_New(parent,g_fade_out_start_type,0);
   FadeOut_InitTask(((FadeOut *)igi_ptr((uintptr_t)((uintValue1)))));
   return uintValue1;
 }

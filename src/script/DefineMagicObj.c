@@ -28,11 +28,11 @@ MagicScriptValue * DefineMagicObj(MagicScriptValue * ret, void * dataPtr, void *
   uint8_t * stackPtrArray_18 [6];
 
   uintValue2 = args;
-  entryOffset = globalData_00a4433c * 0x28;
-  (&globalData_00b97e24)[globalData_00a4433c * 10] = 0;
+  entryOffset = g_magic_obj_def_count * 0x28;
+  (&globalData_00b97e24)[g_magic_obj_def_count * 10] = 0;
   Script_GetArgString(args,0,&globalData_00b97e00 + entryOffset,0x10);
-  Script_GetArgString(uintValue2,1,&globalData_00b97e10 + globalData_00a4433c * 0x28,0x10);
-  entryOffset = globalData_00a4433c;
+  Script_GetArgString(uintValue2,1,&globalData_00b97e10 + g_magic_obj_def_count * 0x28,0x10);
+  entryOffset = g_magic_obj_def_count;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(uintValue2), (int)(2));
   (&globalData_00b97e20)[entryOffset * 0x14] = argInt;
   uintValue1 = globalData_00547f3c >> 8;
@@ -42,15 +42,15 @@ MagicScriptValue * DefineMagicObj(MagicScriptValue * ret, void * dataPtr, void *
     (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uintValue1 & 0xff) * 0x180 + (uint32_t)(uint16_t)(&globalData_00b97e20)[entryOffset * 0x14]]))
               (0,&args);
     stackPtrArray_18[0] = (uint8_t *)Mem_Alloc(args,4);
-    entryOffset = globalData_00a4433c;
+    entryOffset = g_magic_obj_def_count;
     stackPtrArray_18[1] = (uint8_t *)uintValue2;
     stackPtrArray_18[2] = (uint8_t *)0x3;
-    (&globalData_00b97e24)[globalData_00a4433c * 10] = stackPtrArray_18[0];
+    (&globalData_00b97e24)[g_magic_obj_def_count * 10] = stackPtrArray_18[0];
     (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)
               [(uint32_t)(uint16_t)(&globalData_00b97e20)[entryOffset * 0x14] + (globalData_00547f3c & 0xff) * 0x180]))
               (0,stackPtrArray_18);
   }
-  globalData_00a4433c = globalData_00a4433c + 1;
+  g_magic_obj_def_count = g_magic_obj_def_count + 1;
   stackPtrArray_18[0] = (uint8_t *)0x1;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x3ff00000;

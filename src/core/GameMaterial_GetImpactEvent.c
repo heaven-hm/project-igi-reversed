@@ -18,5 +18,5 @@
 uint8_t GameMaterial_GetImpactEvent(void)
 {
   rt_native_method_enter(0x00408340u, "GameMaterial_GetImpactEvent", 0u);
-  return globalData_0053851a;
+  return g_material_impact_event;
 }

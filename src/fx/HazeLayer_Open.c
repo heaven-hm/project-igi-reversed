@@ -25,12 +25,12 @@ void HazeLayer_Open(void)
      handler slots. The decompiled body built each slot's type argument from an
      uninitialised host local << 16 OR global&0xffff; retail loads the 16-bit type
      from 0x00A5E304. */
-  type = TaskType_New(string_Hazinglayers_0054866c,0x90,globalData_00548638,0, 0);
-  globalData_00a5e304 = (uint16_t)type;
+  type = TaskType_New(string_Hazinglayers_0054866c,0x90,g_q_obj_type,0, 0);
+  g_haze_type = (uint16_t)type;
   TaskType_SetHandler(type,0x11,(uint32_t)igi_guest_function("HazeLayer_Push"));
-  TaskType_SetHandler(globalData_00a5e304,0x12,(uint32_t)igi_guest_function("HazeLayer_Pop"));
-  TaskType_SetHandler(globalData_00a5e304,4,(uint32_t)igi_guest_function("HazeLayer_Enter"));
-  TaskType_SetHandler(globalData_00a5e304,5,(uint32_t)igi_guest_function("HazeLayer_Leave"));
+  TaskType_SetHandler(g_haze_type,0x12,(uint32_t)igi_guest_function("HazeLayer_Pop"));
+  TaskType_SetHandler(g_haze_type,4,(uint32_t)igi_guest_function("HazeLayer_Enter"));
+  TaskType_SetHandler(g_haze_type,5,(uint32_t)igi_guest_function("HazeLayer_Leave"));
   return;
 
 }

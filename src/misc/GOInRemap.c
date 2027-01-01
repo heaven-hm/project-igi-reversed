@@ -32,8 +32,8 @@ ScriptValue * GOInRemap(ScriptValue * scriptValue, void * dataPtr, void * dataPt
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
-  entryOffset = globalData_00bc2380 * 0x564;
-  intValue1 = globalData_00bc2380 * 0x73 + -0x73 + *((int32_t *)igi_ptr((uintptr_t)((0x00bc2358u + globalData_00bc2380 * 0x564))));
+  entryOffset = g_profile_count * 0x564;
+  intValue1 = g_profile_count * 0x73 + -0x73 + *((int32_t *)igi_ptr((uintptr_t)((0x00bc2358u + g_profile_count * 0x564))));
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
   *((uint32_t *)igi_ptr((uintptr_t)(0x00bc25bcu + (intValue1 * 0xc)))) = argInt;
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(1));

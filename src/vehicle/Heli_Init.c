@@ -60,7 +60,7 @@ void Heli_Init(void)
   TaskType_SetHandler();
   AIDetection_GetEvent2();
   TaskType_SetHandler();
-  globalData_0057bd40 = ParamTable_New((int)((int)0));
+  g_heli_params = ParamTable_New((int)((int)0));
   _globalData_0057bd38 = 0;
   _globalData_0057bd3c = 0x447a0000;
   Param_ObjectPos();

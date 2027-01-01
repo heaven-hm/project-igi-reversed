@@ -17,7 +17,7 @@
 
 void AmmoType_LoadAll(void)
 {
-  globalData_005c10e4 = 0;
+  g_ammo_type_count = 0;
   File_ScanDir(string_LOCAL_ammo_005408e0,AmmoType_Open,0);
   return;
 

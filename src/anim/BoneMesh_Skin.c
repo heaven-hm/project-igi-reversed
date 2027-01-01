@@ -53,12 +53,12 @@ int32_t BoneMesh_Skin(int32_t param1, int32_t param2)
     } while( true );
   }
   if (globalData_00bcad94 < intValue17 + globalData_00bcad98) {
-    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad90)) + 0xc))(globalData_00bcad90,0x2020,&param1,0);
+    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_normal)) + 0xc))(g_vb_normal,0x2020,&param1,0);
     intValue23 = *(int32_t *)(entryOffset + 0x10);
     intValue17 = 0;
   }
   else {
-    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad90)) + 0xc))(globalData_00bcad90,0x1020,&param1,0);
+    entryOffset2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_normal)) + 0xc))(g_vb_normal,0x1020,&param1,0);
     entryOffset3 = entryOffset3 + globalData_00bcad98 * 0x20;
     intValue23 = globalData_00bcad98 + *(int32_t *)(entryOffset + 0x10);
     intValue17 = globalData_00bcad98;
@@ -154,7 +154,7 @@ int32_t BoneMesh_Skin(int32_t param1, int32_t param2)
                      floatPtr22[2];
         floatPtr20 = floatPtr20 + 10;
       } while (intValue23 != 0);
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad90)) + 0x10))(globalData_00bcad90);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_normal)) + 0x10))(g_vb_normal);
       return intValue17;
     }
   }
@@ -205,6 +205,6 @@ int32_t BoneMesh_Skin(int32_t param1, int32_t param2)
       floatPtr22 = floatPtr22 + 8;
     } while (intValue23 != 0);
   }
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad90)) + 0x10))(globalData_00bcad90);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vb_normal)) + 0x10))(g_vb_normal);
   return intValue17;
 }

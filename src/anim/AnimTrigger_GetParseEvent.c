@@ -18,5 +18,5 @@
 uint8_t AnimTrigger_GetParseEvent(void)
 {
   rt_native_method_enter(0x004EC060u, "AnimTrigger_GetParseEvent", 0u);
-  return globalData_0054db82;
+  return g_anim_trigger_parse_event;
 }

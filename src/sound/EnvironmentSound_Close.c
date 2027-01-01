@@ -19,8 +19,8 @@ void EnvironmentSound_Close(void)
 {
   rt_native_method_enter(0x004374E0u, "EnvironmentSound_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bda8)))));
-  TaskType_Free(globalData_0057bdb0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_env_sound_params)))));
+  TaskType_Free(g_env_sound_type);
   return;
 
 }

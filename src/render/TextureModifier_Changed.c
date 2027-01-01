@@ -72,13 +72,13 @@ void TextureModifier_Changed(TextureModifier * textureModifier)
       Task_Delete((Task *)(uintptr_t)(*(int32_t *)(timer + 0xe8)));
       *(uint32_t *)(timer + 0xe8) = 0;
     }
-    intValue11 = globalData_00a7ad08;
+    intValue11 = g_tex_mod_count;
     localVar_10c = *(int32_t **)(*(int32_t *)(timer + 0x68) + 0xdcc);
     if (*(int32_t *)(timer + 0xe4) == -1) {
-      *(int32_t *)(&globalData_00a7a8f4 + globalData_00a7ad08 * 4) = timer;
+      *(int32_t *)(&globalData_00a7a8f4 + g_tex_mod_count * 4) = timer;
       *(int32_t *)(timer + 0xe4) = intValue11;
-      globalData_00a7ad08 = globalData_00a7ad08 + 1;
-      if (0xff < globalData_00a7ad08) {
+      g_tex_mod_count = g_tex_mod_count + 1;
+      if (0xff < g_tex_mod_count) {
         Error_Show((const char *)(uintptr_t)(string_Too_many_texturemodfiers_0054e7c4));
         do {
                     // WARNING: Do nothing block with infinite loop

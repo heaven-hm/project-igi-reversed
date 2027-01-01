@@ -22,5 +22,5 @@ void * Mine_GetList(void)
 {
   rt_native_method_enter(0x00476030u, "Mine_GetList", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)globalData_005be3a8);
+  return (void *)igi_ptr((uintptr_t)g_mine_list);
 }

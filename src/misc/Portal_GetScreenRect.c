@@ -90,7 +90,7 @@ int Portal_GetScreenRect(Sector * sector, int intValue, int intValue3, float * f
   localVar_b10 = 0;
   intValue16 = *(int32_t *)(*(int32_t *)(*(int32_t *)(*(int32_t *)(text + 0x6c) + lod * 4) + 0xc) + 0xc);
   ptrVal15 = (int32_t *)(*(int32_t *)(intValue16 + 0x98) + itemIndex * 0x14);
-  if (*(char *)(uintptr_t)(int64_t)((*(int32_t *)(*(int32_t *)(intValue16 + 0x98) + 0x10 + itemIndex * 0x14) + 0x14c + globalData_00a5e354)) !=
+  if (*(char *)(uintptr_t)(int64_t)((*(int32_t *)(*(int32_t *)(intValue16 + 0x98) + 0x10 + itemIndex * 0x14) + 0x14c + g_current_sector_obj)) !=
       '\0') {
     intValue13 = ptrVal15[2];
     intValue11 = *(int32_t *)(intValue16 + 0x90);
@@ -188,7 +188,7 @@ int Portal_GetScreenRect(Sector * sector, int intValue, int intValue3, float * f
         floatValue4 = localVar_b60 + localVar_b08;
         floatValue6 = localVar_b5c + localVar_b04;
         floatValue5 = localVar_b58 + floatValue1;
-        localVar_b70 = floatValue4 * globalData_00bcaae0 + floatValue6 * globalData_00bcaae4 + floatValue5 * _globalData_00bcaae8;
+        localVar_b70 = floatValue4 * g_trans_context + floatValue6 * globalData_00bcaae4 + floatValue5 * _globalData_00bcaae8;
         floatPtr14[-4] = localVar_b70;
         localVar_b6c = floatValue4 * _globalData_00bcaaec + floatValue6 * _globalData_00bcaaf0 + floatValue5 * _globalData_00bcaaf4;
         floatPtr14[-3] = localVar_b6c;

@@ -18,8 +18,8 @@
 void Fence_Close(void)
 {
   rt_native_method_enter(0x00440250u, "Fence_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0057c154));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057c150)))));
+  TaskType_Free((uint16_t)(g_fence_type));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_fence_params)))));
   return;
 
 }

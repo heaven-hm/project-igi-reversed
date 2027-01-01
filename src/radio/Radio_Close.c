@@ -19,8 +19,8 @@ void Radio_Close(void)
 {
   rt_native_method_enter(0x0043B2D0u, "Radio_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bef8)))));
-  TaskType_Free(globalData_0053c2e0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_radio_params)))));
+  TaskType_Free(g_radio_type);
   return;
 
 }

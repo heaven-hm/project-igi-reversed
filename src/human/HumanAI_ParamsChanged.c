@@ -23,7 +23,7 @@ void HumanAI_ParamsChanged(HumanAI * humanAI)
   uint32_t position;
 
   ptrVal1 = aiState;
-  globalData_005bda58 = aiState;
+  g_ai_current = aiState;
   find = Script_EvalExpr((const char *)(uintptr_t)((int32_t)aiState + 0x3d15));
   ptrVal1[0xf4e] = find;
   if (ptrVal1[0xf1c] != 0) {

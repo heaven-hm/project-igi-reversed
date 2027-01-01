@@ -41,7 +41,7 @@ int32_t Explosion_New(uint32_t * position, uint32_t count, uint32_t delay, uint3
   int32_t stackInt_8;
   uint32_t stackUint_4;
 
-  dynamic = Level_GetDynamic(globalData_005c1154,0);
+  dynamic = Level_GetDynamic(g_explosion_type,0);
   intValue5 = Task_New(dynamic);
   uintPtr9 = position;
   uintPtr11 = (uint32_t *)(intValue5 + 0x20);
@@ -76,7 +76,7 @@ int32_t Explosion_New(uint32_t * position, uint32_t count, uint32_t delay, uint3
   if ((burn != (int32_t *)0x0) && (*burn != 0)) {
     event = BulletHole_GetEvent();
     if ((&globalData_00a96ae0)[(event & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(*burn + 0x1c)] != 0) {
-      localVar_14 = globalData_005c1164 + 0x18;
+      localVar_14 = g_burn_texture + 0x18;
       localVar_1c = burn;
       intValue7 = *burn;
       localVar_18 = 0;

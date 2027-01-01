@@ -29,15 +29,15 @@ ScriptValue * AIFunction_SetAnimationInterval(ScriptValue * scriptValue, void * 
 
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
   stackUint_20 = (uint32_t)(int64_t)ROUND(argReal * (long double)30.0);
-  *(uint32_t *)(globalData_005bda58 + 0x3b58) = stackUint_20;
+  *(uint32_t *)(g_ai_current + 0x3b58) = stackUint_20;
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(1));
   stackUint_20 = (uint32_t)(int64_t)ROUND(argReal * (long double)30.0);
-  *(uint32_t *)(globalData_005bda58 + 0x3b5c) = stackUint_20;
+  *(uint32_t *)(g_ai_current + 0x3b5c) = stackUint_20;
   random = Game_GetRandom();
   intValue2 = Random_Int(random);
   stackPtrArray_18[0] = (uint8_t *)0x2;
   stackPtrArray_18[2] = (uint8_t *)0x0;
-  *(int32_t *)(globalData_005bda58 + 0x3b60) = intValue2 + *(int32_t *)(globalData_005bda58 + 0x3b58);
+  *(int32_t *)(g_ai_current + 0x3b60) = intValue2 + *(int32_t *)(g_ai_current + 0x3b58);
   stackPtrArray_18[3] = (uint8_t *)0x40000000;
   stackPtrArray_18[4] = &globalData_00567c74;
   uintPtrPtr3 = stackPtrArray_18;

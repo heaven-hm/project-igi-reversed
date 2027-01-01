@@ -34,7 +34,7 @@ void BoneObj_DeleteBlendSource(BlendSource * blendSource)
   intValue1 = *(int32_t *)igi_ptr((uintptr_t)(globalData_00a54604 + (intptr_t)text));
   globalData_00a545f8 = globalData_00a545f8 + -1;
   if (intValue1 != globalData_00a545f8) {
-    intValue4 = *(int32_t *)(globalData_00a545f4 + globalData_00a545f8 * 4) * globalData_00a54600 + globalData_00a545f0;
+    intValue4 = *(int32_t *)(globalData_00a545f4 + globalData_00a545f8 * 4) * globalData_00a54600 + g_source_pool;
     uintValue2 = *(uint32_t *)(globalData_00a545f4 + intValue1 * 4);
     intValue3 = *(int32_t *)(globalData_00a54604 + intValue4);
     *(uint32_t *)(globalData_00a545f4 + intValue1 * 4) = *(uint32_t *)(globalData_00a545f4 + intValue3 * 4);

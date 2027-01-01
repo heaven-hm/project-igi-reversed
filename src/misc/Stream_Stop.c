@@ -17,12 +17,12 @@
 
 void Stream_Stop(void)
 {
-  if ((globalData_005ca1b4 != '\0') && (globalData_005ca194 != 0)) {
-    File_Close((File *)(uintptr_t)(globalData_005ca194));
-    globalData_005ca194 = 0;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca190)) + 0x48))(globalData_005ca190);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca190)) + 8))(globalData_005ca190);
-    globalData_005ca190 = (int32_t *)0x0;
+  if ((g_stream_ready != '\0') && (g_stream_file != 0)) {
+    File_Close((File *)(uintptr_t)(g_stream_file));
+    g_stream_file = 0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_stream_buffer)) + 0x48))(g_stream_buffer);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_stream_buffer)) + 8))(g_stream_buffer);
+    g_stream_buffer = (int32_t *)0x0;
   }
   return;
 

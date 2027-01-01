@@ -20,8 +20,8 @@ void BandFilter_DrawPrim(FilterPrim * filterPrim)
 {
   rt_native_method_enter(0x004A36B0u, "BandFilter_DrawPrim", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(filterPrim)));
   GuestFilterPrim *self = (GuestFilterPrim *)igi_ptr((uintptr_t)filterPrim);
-  if (igi_guest_code_pointer(0x00a94e84u + ((globalData_00935c00) * 4u)) != 0u) {
-    GuestCodePointer handler = igi_guest_code_pointer(0x00a94e84u + ((globalData_00935c00) * 4u));
+  if (igi_guest_code_pointer(0x00a94e84u + ((g_band_draw_method) * 4u)) != 0u) {
+    GuestCodePointer handler = igi_guest_code_pointer(0x00a94e84u + ((g_band_draw_method) * 4u));
     uint32_t arguments[1] = { self->state };
     (void)igi_call_guest(handler, 1u, arguments);
   }

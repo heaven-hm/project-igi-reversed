@@ -27,7 +27,7 @@ ScriptValue * AIFunction_SetScriptRealValue(ScriptValue * scriptValue, void * da
 
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(1));
-  *(double *)(globalData_005bda58 + 0x3ae8 + argInt * 8) = (double)argReal;
+  *(double *)(g_ai_current + 0x3ae8 + argInt * 8) = (double)argReal;
   stackPtrArray_18[0] = (uint8_t *)0x1;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x3ff00000;

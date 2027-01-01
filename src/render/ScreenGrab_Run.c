@@ -21,20 +21,20 @@ void ScreenGrab_Run(void)
   if (((((globalData_00c28c7f & 0x80) != 0) && ((globalData_00c28d17 & 0x80) != 0)) &&
       ((globalData_00c28e17 & 0x80) == 0)) ||
      (((globalData_00c28ca8 & 0x80) != 0 && ((globalData_00c28da8 & 0x80) == 0)))) {
-    globalData_0054dcbc = 100000;
-    globalData_00a70c5a = 1;
+    g_screen_grab_step = 100000;
+    g_screen_grab_single = 1;
   }
   if ((((globalData_00c28c9a & 0x80) != 0) && ((globalData_00c28d17 & 0x80) != 0)) && ((globalData_00c28e17 & 0x80) == 0)
      ) {
-    if (globalData_00a70c5b == '\0') {
-      globalData_0054dcbc = 100000;
+    if (g_screen_grab_recording == '\0') {
+      g_screen_grab_step = 100000;
     }
-    globalData_00a70c5b = '\x01';
+    g_screen_grab_recording = '\x01';
   }
   if (((((globalData_00c28c9a & 0x80) != 0) && ((globalData_00c28c8c & 0x80) != 0)) &&
       ((globalData_00c28d17 & 0x80) != 0)) && ((globalData_00c28e17 & 0x80) == 0)) {
-    globalData_0054dcbc = 100000;
-    globalData_00a70c5b = '\0';
+    g_screen_grab_step = 100000;
+    g_screen_grab_recording = '\0';
   }
   return;
 

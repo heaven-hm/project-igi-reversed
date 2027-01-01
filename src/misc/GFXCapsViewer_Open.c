@@ -19,9 +19,9 @@ void GFXCapsViewer_Open(void)
 {
   uint32_t debugInfoEvent;
 
-  globalData_00ba2028 = TaskType_New(string_GFXCapsViewer_0054ed2c,0x20,0x181,0,0);
+  g_gfx_caps_viewer_type = TaskType_New(string_GFXCapsViewer_0054ed2c,0x20,0x181,0,0);
   debugInfoEvent = Level_GetDebugInfoEvent(GFXCapsViewer_GetCaps);
-  TaskType_SetHandler(globalData_00ba2028,debugInfoEvent);
+  TaskType_SetHandler(g_gfx_caps_viewer_type,debugInfoEvent);
   return;
 
 }

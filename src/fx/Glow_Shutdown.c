@@ -18,8 +18,8 @@
 void Glow_Shutdown(void)
 {
   rt_native_method_enter(0x00512920u, "Glow_Shutdown", 0u);
-  Primitive_Unregister((int)(globalData_00a7dbd8));
-  Primitive_Unregister((int)(globalData_00a7dc60));
+  Primitive_Unregister((int)(g_glow_read_prim));
+  Primitive_Unregister((int)(g_glow_instance_prim));
   return;
 
 }

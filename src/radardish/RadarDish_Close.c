@@ -18,7 +18,7 @@
 void RadarDish_Close(void)
 {
   rt_native_method_enter(0x00449290u, "RadarDish_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0057c20c));
+  TaskType_Free((uint16_t)(g_radar_dish_type));
   return;
 
 }

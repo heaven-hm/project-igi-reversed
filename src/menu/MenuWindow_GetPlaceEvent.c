@@ -18,5 +18,5 @@
 uint8_t MenuWindow_GetPlaceEvent(void)
 {
   rt_native_method_enter(0x00424B80u, "MenuWindow_GetPlaceEvent", 0u);
-  return globalData_0053b920;
+  return g_place_event;
 }

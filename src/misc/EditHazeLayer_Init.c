@@ -31,27 +31,27 @@ void EditHazeLayer_Init(void)
 
   type = EditorRigidObj_GetType(0,0);
   type = TaskType_New(string_EditHazinglayer_0054f6a0,0x88,type);
-  globalData_00a84398 = (uint16_t)type;
+  g_edit_haze_layer_type = (uint16_t)type;
   TaskType_SetHandler(type,0,EditHazinglayer_Create);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a84398) & 0xFFFFULL))),7,0);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a84398) & 0xFFFFULL))),2,EditHazeLayer_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_edit_haze_layer_type) & 0xFFFFULL))),7,0);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_edit_haze_layer_type) & 0xFFFFULL))),2,EditHazeLayer_Delete);
   type = Param_GetTableEvent(EditHazeLayer_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_00a84398) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_edit_haze_layer_type) & 0xFFFFULL))),type);
   type = Param_GetChangedEvent(EditHazeLayer_Changed);
-  TaskType_SetHandler(globalData_00a84398,type);
+  TaskType_SetHandler(g_edit_haze_layer_type,type);
   type = DynCubeObj_GetMaskVisibleEvent(DiscardTerrain_MaskVisible);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a84398) & 0xFFFFULL))),type);
-  globalData_00a8439c = ParamTable_New((int)(5));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_edit_haze_layer_type) & 0xFFFFULL))),type);
+  g_edit_haze_layer_params = ParamTable_New((int)(5));
   type = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_00a8439c,localVar_88,localVar_60,type);
+  ParamTable_Add(g_edit_haze_layer_params,localVar_88,localVar_60,type);
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a8439c,localVar_88,localVar_18,type);
+  ParamTable_Add(g_edit_haze_layer_params,localVar_88,localVar_18,type);
   type = Param_Real32(7,0);
-  ParamTable_Add(globalData_00a8439c,localVar_88,localVar_14,type);
+  ParamTable_Add(g_edit_haze_layer_params,localVar_88,localVar_14,type);
   type = Param_Real64(7,0);
-  ParamTable_Add(globalData_00a8439c,localVar_88,localVar_10,type);
+  ParamTable_Add(g_edit_haze_layer_params,localVar_88,localVar_10,type);
   type = Param_Real64(7,0);
-  ParamTable_Add(globalData_00a8439c,localVar_88,localVar_8,type);
+  ParamTable_Add(g_edit_haze_layer_params,localVar_88,localVar_8,type);
   return;
 
 }

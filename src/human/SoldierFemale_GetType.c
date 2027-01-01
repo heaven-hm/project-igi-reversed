@@ -18,5 +18,5 @@
 uint16_t SoldierFemale_GetType(void)
 {
   rt_native_method_enter(0x00455980u, "SoldierFemale_GetType", 0u);
-  return globalData_005bda88;
+  return g_soldier_female_type;
 }

@@ -21,8 +21,8 @@ void ControlsMenu_Shutdown(void)
 
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_ControlsMenu_ConvertFloatFromOff_0053b89c)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_ControlsMenu_ConvertOffsetFromFl_0053b878)))));
-  TaskType_Free(globalData_0053b874);
-  globalData_0053b874 = 0x181;
+  TaskType_Free(g_controls_menu_type);
+  g_controls_menu_type = 0x181;
   return;
 
 }

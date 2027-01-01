@@ -19,8 +19,8 @@ void StationaryGun_Close(void)
 {
   rt_native_method_enter(0x004752E0u, "StationaryGun_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005be38c)))));
-  TaskType_Free(globalData_005be388);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_stat_gun_params)))));
+  TaskType_Free(g_stat_gun_type);
   return;
 
 }

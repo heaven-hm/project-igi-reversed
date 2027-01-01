@@ -22,5 +22,5 @@ void * DebugText_GetFont(void)
 {
   rt_native_method_enter(0x004E7C40u, "DebugText_GetFont", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)globalData_00a5ebd4);
+  return (void *)igi_ptr((uintptr_t)g_debug_text_font);
 }

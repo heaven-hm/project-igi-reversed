@@ -19,9 +19,9 @@ void Sync_Shutdown(void)
 {
   rt_native_method_enter(0x00508F30u, "Sync_Shutdown", 0u);
 
-  TaskEvent_Free(globalData_0054e830);
-  TaskEvent_Free(globalData_0054e831);
-  TaskType_Free(globalData_00a7b298);
+  TaskEvent_Free(g_sync_event0);
+  TaskEvent_Free(g_sync_event1);
+  TaskType_Free(g_sync_type);
   return;
 
 }

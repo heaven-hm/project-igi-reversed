@@ -20,9 +20,9 @@ void HumanCamera_Close(void)
   rt_native_method_enter(0x00484CF0u, "HumanCamera_Close", 0u);
   uint32_t walker;
 
-  TaskEvent_Free(globalData_00540992);
+  TaskEvent_Free(g_human_camera_event);
   /* Retail reads only `mov cx, word ptr [0x540990]`, so TaskType_Free takes that word. */
-  TaskType_Free(globalData_00540990);
+  TaskType_Free(g_human_camera_type);
   /* The list walk reads one byte every 8 bytes from 0x5c118d up to 0x5c158d. */
   for (walker = 0x005c118du; walker < 0x005c158du; walker = walker + 8u) {
     if (*(uint8_t *)igi_ptr((uintptr_t)walker) != 0) {

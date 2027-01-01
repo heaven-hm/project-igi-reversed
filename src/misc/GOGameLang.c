@@ -31,13 +31,13 @@ ScriptValue * GOGameLang(ScriptValue * scriptValue, void * dataPtr, void * dataP
   _Str1 = (char *)AppContext_GetCountry();
   intValue1 = Crt_StringCompareInsensitive(_Str1,(char *)_Str2);
   if (intValue1 == 0) {
-    *(uint32_t *)(&globalData_00bc1e28 + globalData_00bc2380 * 0x564) = 5;
+    *(uint32_t *)(&globalData_00bc1e28 + g_profile_count * 0x564) = 5;
   }
   else {
     argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-    *(uint32_t *)(&globalData_00bc1e28 + globalData_00bc2380 * 0x564) = argInt;
-    if (*(int32_t *)(&globalData_00bc1e28 + globalData_00bc2380 * 0x564) == 5) {
-      *(uint32_t *)(&globalData_00bc1e28 + globalData_00bc2380 * 0x564) = 0;
+    *(uint32_t *)(&globalData_00bc1e28 + g_profile_count * 0x564) = argInt;
+    if (*(int32_t *)(&globalData_00bc1e28 + g_profile_count * 0x564) == 5) {
+      *(uint32_t *)(&globalData_00bc1e28 + g_profile_count * 0x564) = 0;
     }
   }
   stackPtrArray_18[0] = (uint8_t *)0x0;

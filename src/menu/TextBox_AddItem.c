@@ -20,7 +20,7 @@ void TextBox_AddItem(const char * text2, int intValue)
   rt_native_method_enter(0x0041B290u, "TextBox_AddItem", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text2)), (uint64_t)(uint32_t)(intValue));
   const char * text = (const char *)igi_ptr((uintptr_t)(text2));
   int32_t item_id = (int32_t)intValue;
-  uint32_t box_base = (uint32_t)globalData_0057bba0;
+  uint32_t box_base = (uint32_t)g_text_box_filling;
   int32_t * count = (int32_t *)igi_ptr((uintptr_t)(box_base + 0x21a0));
   int32_t index;
 

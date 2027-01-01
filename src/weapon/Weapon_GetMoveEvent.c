@@ -18,5 +18,5 @@
 uint8_t Weapon_GetMoveEvent(void)
 {
   rt_native_method_enter(0x004F1FE0u, "Weapon_GetMoveEvent", 0u);
-  return globalData_00a76c09;
+  return g_weapon_move_event;
 }

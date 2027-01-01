@@ -24,7 +24,7 @@ void SortRender_Flush(SortTask * sortTask)
 
   ptrVal1 = *(int32_t **)(task + 0xc);
   if (*ptrVal1 == 0) {
-    globalData_00a43e54 = 0;
+    g_sort_data_used = 0;
     return;
   }
   ptrVal3 = ptrVal1 + 2;
@@ -38,7 +38,7 @@ void SortRender_Flush(SortTask * sortTask)
     } while (intValue2 < *ptrVal1);
   }
   *ptrVal1 = 0;
-  globalData_00a43e54 = 0;
+  g_sort_data_used = 0;
   return;
 
 }

@@ -35,9 +35,9 @@ void GameMaterial_Close(void)
     }
     ptrVal1 = ptrVal1 + 0x9a;
   } while ((int32_t)ptrVal1 < 0x56e170);
-  TaskEvent_Free(globalData_00538518);
-  TaskEvent_Free(globalData_00538519);
-  TaskEvent_Free(globalData_0053851a);
+  TaskEvent_Free(g_material_size_event);
+  TaskEvent_Free(g_material_parse_event);
+  TaskEvent_Free(g_material_impact_event);
   return;
 
 }

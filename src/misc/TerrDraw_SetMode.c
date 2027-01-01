@@ -24,13 +24,13 @@ void TerrDraw_SetMode(void)
 
   stackUint_10 = 0x10;
   stackUint_c = 0x10000;
-  if (globalData_00bcad74 == 0) {
+  if (g_d3_d_tn_l == 0) {
     stackUint_c = 0x10800;
   }
   stackUint_8 = 0x1c4;
   stackUint_4 = 0x8000;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110,&stackUint_10,&globalData_00a7f890,0);
-  Pool_Init(&globalData_00a7f878,0x2ef4,0x80,0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d,&stackUint_10,&g_terrain_vb,0);
+  Pool_Init(&g_terrain_chunk_pool,0x2ef4,0x80,0);
   return;
 
 }

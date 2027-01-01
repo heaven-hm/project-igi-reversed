@@ -27,7 +27,7 @@ void Anim_FadeOut(BoneObj * boneObj, int intValue, float floatValue)
   int32_t allocBlendSource;
   int32_t * ptrVal6;
 
-  floatValue3 = (time * 4800.0) / globalData_00a54658;
+  floatValue3 = (time * 4800.0) / g_ticks_per_frame;
   ptrVal2 = *(int32_t **)(*(int32_t *)(object + 8) + 0x80 + track * 0x84);
   entryOffset = *(int32_t *)(object + 8) + track * 0x84;
   if (1.0 <= floatValue3) {

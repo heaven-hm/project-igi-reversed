@@ -28,8 +28,8 @@ void Sector_RemoveObject(RigidDynCubeObj * obj)
 
   if ((*(int32_t *)(object + 0x60) != 0) && (intValue7 = 0, 0 < globalData_00a5e320)) {
     ptrVal5 = globalData_00a5e31c;
-    while (ptrVal4 = (int32_t *)(uintptr_t)(int64_t)((*ptrVal5 * globalData_00a5e328 + globalData_00a5e318)),
-          **(int32_t **)(uintptr_t)(int64_t)((*ptrVal5 * globalData_00a5e328 + globalData_00a5e318)) != object) {
+    while (ptrVal4 = (int32_t *)(uintptr_t)(int64_t)((*ptrVal5 * globalData_00a5e328 + g_sector_links)),
+          **(int32_t **)(uintptr_t)(int64_t)((*ptrVal5 * globalData_00a5e328 + g_sector_links)) != object) {
       intValue7 = intValue7 + 1;
       ptrVal5 = ptrVal5 + 1;
       if (globalData_00a5e320 <= intValue7) {
@@ -54,7 +54,7 @@ void Sector_RemoveObject(RigidDynCubeObj * obj)
     intValue7 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e32c + (int32_t)ptrVal4));
     globalData_00a5e320 = globalData_00a5e320 + -1;
     if (intValue7 != globalData_00a5e320) {
-      intValue6 = globalData_00a5e31c[globalData_00a5e320] * globalData_00a5e328 + globalData_00a5e318;
+      intValue6 = globalData_00a5e31c[globalData_00a5e320] * globalData_00a5e328 + g_sector_links;
       intValue1 = globalData_00a5e31c[intValue7];
       intValue2 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e32c + intValue6));
       globalData_00a5e31c[intValue7] = globalData_00a5e31c[intValue2];

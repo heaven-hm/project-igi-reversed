@@ -18,5 +18,5 @@
 uint8_t SoundSysMicrophone_GetPlayEvent(void)
 {
   rt_native_method_enter(0x004EBDD0u, "SoundSysMicrophone_GetPlayEvent", 0u);
-  return globalData_0054db6a;
+  return g_sound_sys_microphone_play_event;
 }

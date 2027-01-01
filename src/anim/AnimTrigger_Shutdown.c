@@ -22,7 +22,7 @@ void AnimTrigger_Shutdown(void)
   int32_t intValue2;
 
   intValue2 = 0;
-  if (0 < globalData_00a5ef84) {
+  if (0 < g_anim_trigger_count) {
     ptrVal1 = &globalData_00a5ec88;
     do {
       if (*ptrVal1 != 0) {
@@ -31,14 +31,14 @@ void AnimTrigger_Shutdown(void)
       }
       intValue2 = intValue2 + 1;
       ptrVal1 = ptrVal1 + 3;
-    } while (intValue2 < globalData_00a5ef84);
+    } while (intValue2 < g_anim_trigger_count);
   }
-  TaskEvent_Free(((uint32_t)(((uint64_t)((int3)((uint32_t)globalData_00a5ef84 >> 8)) << 8) | ((uint64_t)(globalData_0054db80) & 0xFFULL))));
-  globalData_0054db80 = 0xff;
-  TaskEvent_Free(globalData_0054db81);
-  globalData_0054db81 = 0xff;
-  TaskEvent_Free(globalData_0054db82);
-  globalData_0054db82 = 0xff;
+  TaskEvent_Free(((uint32_t)(((uint64_t)((int3)((uint32_t)g_anim_trigger_count >> 8)) << 8) | ((uint64_t)(g_anim_trigger_fire_event) & 0xFFULL))));
+  g_anim_trigger_fire_event = 0xff;
+  TaskEvent_Free(g_anim_trigger_size_event);
+  g_anim_trigger_size_event = 0xff;
+  TaskEvent_Free(g_anim_trigger_parse_event);
+  g_anim_trigger_parse_event = 0xff;
   return;
 
 }

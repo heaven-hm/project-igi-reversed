@@ -19,9 +19,9 @@ void BinocularOverlay_Close(void)
 {
   rt_native_method_enter(0x004725D0u, "BinocularOverlay_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005be348)))));
-  TaskType_Free(globalData_005401f8);
-  TaskType_Free(globalData_005401fa);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_binocular_holder_params)))));
+  TaskType_Free(g_binocular_overlay_type);
+  TaskType_Free(g_binocular_holder_type);
   return;
 
 }

@@ -24,7 +24,7 @@ void WeaponType_Close(void)
   ParamEnum_Free(((ParamEnum *)igi_ptr((uintptr_t)((g_mem + 0x0056E238u)))));
   ParamEnum_Free(((ParamEnum *)igi_ptr((uintptr_t)((g_mem + 0x0056E218u)))));
   ParamEnum_Free(((ParamEnum *)igi_ptr((uintptr_t)((g_mem + 0x0056E228u)))));
-  for (intValue2 = 0; intValue2 < globalData_0057b18c; intValue2 = intValue2 + 1) {
+  for (intValue2 = 0; intValue2 < g_weapon_type_count; intValue2 = intValue2 + 1) {
     uint32_t slot = 0x0056E938u + (uint32_t)intValue2 * 0x6E8u;
     uint32_t second = *(uint32_t *)igi_ptr((uintptr_t)(slot + 4));
     if (second != 0) {
@@ -37,14 +37,14 @@ void WeaponType_Close(void)
       *(uint32_t *)igi_ptr((uintptr_t)(slot)) = 0;
     }
   }
-  TaskEvent_Free((uint8_t)globalData_005391ac);
+  TaskEvent_Free((uint8_t)g_weapon_size_event);
   TaskEvent_Free(*(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x005391ADu))))));
   TaskEvent_Free(*(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x005391AEu))))));
   TaskEvent_Free(*(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x005391AFu))))));
-  TaskEvent_Free((uint8_t)globalData_005391b0);
+  TaskEvent_Free((uint8_t)g_weapon_init_event2);
   TaskEvent_Free(*(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x005391B1u))))));
   TaskEvent_Free(*(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x005391B2u))))));
-  globalData_0057b18c = 0;
+  g_weapon_type_count = 0;
   return;
 
 }

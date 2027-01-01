@@ -21,13 +21,13 @@ uint32_t AIFunction_SendResponse(uint32_t * param1)
   uint8_t ** uintPtrPtr2;
   uint8_t * stackPtrArray_18 [6];
 
-  if (*(int32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60)) == 0) {
+  if (*(int32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_ai_event_list)) == 0) {
     Error_Show((const char *)(uintptr_t)(string_No_EVENT_to_respond_0053dad0));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  HumanAI_SendSimple(*(uint32_t *)((int32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60)))[10],6,0x24);
+  HumanAI_SendSimple(*(uint32_t *)((int32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_ai_event_list)))[10],6,0x24);
   stackPtrArray_18[0] = (uint8_t *)0x0;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x0;

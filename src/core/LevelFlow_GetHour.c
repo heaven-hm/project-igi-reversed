@@ -20,8 +20,8 @@ long double LevelFlow_GetHour(void)
   int32_t intValue1;
   int32_t fps;
 
-  intValue1 = *(int32_t *)(globalData_00bc2360 + 0x68);
+  intValue1 = *(int32_t *)(g_level_flow + 0x68);
   fps = Flow_GetFps();
   return (long double)intValue1 / ((long double)fps * (long double)3600.0) +
-         (long double)*(float *)(globalData_00bc2360 + 0x6c);
+         (long double)*(float *)(g_level_flow + 0x6c);
 }

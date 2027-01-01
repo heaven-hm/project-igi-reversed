@@ -17,5 +17,5 @@
 
 uint8_t Mesh3D_GetEvent4(void)
 {
-  return globalData_00548368;
+  return g_mesh3_d_event4;
 }

@@ -17,7 +17,7 @@
 
 uint32_t Rain_Free(int32_t param1)
 {
-  globalData_006e5bd0 = 0;
+  g_rain = 0;
   (**(CodePointer **)(**(int32_t **)(param1 + 0x56cc) + 8))(*(int32_t **)(param1 + 0x56cc));
   DynCube_ListRemove((Terrain *)(uintptr_t)(param1), (DynCubeObj *)(uintptr_t)(param1), (int)(0));
   Task_Delete((Task *)(uintptr_t)(param1));

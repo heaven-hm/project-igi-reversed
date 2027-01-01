@@ -27,7 +27,7 @@ void ComputerMap_DropCamera(ComputerMap * computerMap)
 
   localVar_78 = 0;
   localVar_74 = 0xc13c2000;
-  world = Game_GetWorld(localVar_70,&globalData_005bdd78,1,&localVar_78,0xff,0,0x80000000);
+  world = Game_GetWorld(localVar_70,&g_map_pos,1,&localVar_78,0xff,0,0x80000000);
   Coll_DropPointsMat(world);
   if (localVar_18 != 0) {
     ComputerMap_LookAt((ComputerMap *)(uintptr_t)(map), (const Vec3d *)(uintptr_t)(localVar_68));

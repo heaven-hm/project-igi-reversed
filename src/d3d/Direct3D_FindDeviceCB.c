@@ -35,7 +35,7 @@ bool Direct3D_FindDeviceCB(uint32_t desc, uint32_t name, uint32_t * dev, uint32_
     ptrVal3 = ptrVal3 + 1;
   } while (byteValue5);
   if (byteValue5) {
-    globalData_00bcacf4 = 1;
+    g_d3_d_found_hal = 1;
   }
   intValue1 = 4;
   byteValue5 = true;
@@ -49,10 +49,10 @@ bool Direct3D_FindDeviceCB(uint32_t desc, uint32_t name, uint32_t * dev, uint32_
     ptrVal3 = ptrVal3 + 1;
   } while (byteValue5);
   if (byteValue5) {
-    globalData_00bcad74 = 1;
-    globalData_00bcacf4 = 1;
+    g_d3_d_tn_l = 1;
+    g_d3_d_found_hal = 1;
   }
-  else if (globalData_00bcacf4 == 0) {
+  else if (g_d3_d_found_hal == 0) {
     return true;
   }
   uintPtr4 = out;
@@ -62,5 +62,5 @@ bool Direct3D_FindDeviceCB(uint32_t desc, uint32_t name, uint32_t * dev, uint32_
     uintPtr4 = uintPtr4 + 1;
   }
   _globalData_005ca108 = (uint32_t)out[0x11] >> 8 & 1;
-  return globalData_00bcad74 == 0;
+  return g_d3_d_tn_l == 0;
 }

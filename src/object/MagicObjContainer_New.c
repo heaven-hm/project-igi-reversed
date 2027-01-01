@@ -22,7 +22,7 @@ Task * MagicObjContainer_New(Task * task, void * dataPtr)
   uint32_t owner = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   int32_t new_task;
 
-  new_task = Task_New(parent,globalData_00a5e364,0);
+  new_task = Task_New(parent,g_magic_obj_container_type,0);
   *((uint32_t *)igi_ptr((uintptr_t)((new_task + 0x20)))) = owner;
   return ((Task *)igi_ptr((uintptr_t)(new_task)));
 

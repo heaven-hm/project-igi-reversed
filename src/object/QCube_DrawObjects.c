@@ -31,30 +31,30 @@ void QCube_DrawObjects(Terrain * terrain)
   byteValue2 = true;
   TerrainMesh_SetUnusedTextures((Terrain *)(uintptr_t)(weight));
   Coll_SendEventAll(weight,0x11,0,&globalData_00bcab08,0x20000000);
-  if (globalData_00a538d0 == 0) {
+  if (g_q_cube_enclosing == 0) {
     intValue4 = 0;
-    bytePtr3 = globalData_00b16c98;
-    if (0 < globalData_00b12c20) {
+    bytePtr3 = g_q_cube_list;
+    if (0 < g_q_cube_count) {
       do {
         intValue1 = *(int32_t *)(bytePtr3 + 4);
         (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)*bytePtr3 * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
                   (intValue1,*(uint32_t *)(intValue1 + 0x48));
         bytePtr3 = bytePtr3 + 8;
         intValue4 = intValue4 + 1;
-      } while (intValue4 < globalData_00b12c20);
+      } while (intValue4 < g_q_cube_count);
     }
   }
   else {
     intValue4 = 0;
-    bytePtr3 = globalData_00b16c98;
-    if (0 < globalData_00b12c20) {
+    bytePtr3 = g_q_cube_list;
+    if (0 < g_q_cube_count) {
       do {
-        if ((*(int16_t *)(*(int32_t *)(bytePtr3 + 4) + 0x1c) == globalData_00c30064) ||
+        if ((*(int16_t *)(*(int32_t *)(bytePtr3 + 4) + 0x1c) == g_q_cube_never_set_type) ||
            (floatValue5 = (long double)Vec3d_DistanceSq(&globalData_00b16c80,*(int32_t *)(bytePtr3 + 4) + 0x20),
            (long double)_globalData_00b04264 * (long double)_globalData_00b04264 < floatValue5)) {
-          if (globalData_0054843c != 0) {
+          if (g_q_cube_draw_outside != 0) {
             if (byteValue2) {
-              Scene_SetBounds((Scene *)(uintptr_t)(&globalData_00bcaba0), (const float *)(uintptr_t)(&globalData_00b12b78), (const float *)(uintptr_t)(&globalData_00b16c60));
+              Scene_SetBounds((Scene *)(uintptr_t)(&g_scene), (const float *)(uintptr_t)(&globalData_00b12b78), (const float *)(uintptr_t)(&globalData_00b16c60));
             }
             intValue1 = *(int32_t *)(bytePtr3 + 4);
             (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)*bytePtr3 * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
@@ -68,7 +68,7 @@ void QCube_DrawObjects(Terrain * terrain)
             localVar_8 = globalData_00bcabb8;
             localVar_c = _globalData_00bcabc4 + globalData_00bcabbc;
             localVar_4 = globalData_00bcabbc;
-            Scene_SetBounds((Scene *)(uintptr_t)(&globalData_00bcaba0), (const float *)(uintptr_t)(&localVar_8), (const float *)(uintptr_t)(&localVar_10));
+            Scene_SetBounds((Scene *)(uintptr_t)(&g_scene), (const float *)(uintptr_t)(&localVar_8), (const float *)(uintptr_t)(&localVar_10));
           }
           intValue1 = *(int32_t *)(bytePtr3 + 4);
           (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)*bytePtr3 * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
@@ -77,13 +77,13 @@ void QCube_DrawObjects(Terrain * terrain)
         }
         bytePtr3 = bytePtr3 + 8;
         intValue4 = intValue4 + 1;
-      } while (intValue4 < globalData_00b12c20);
+      } while (intValue4 < g_q_cube_count);
     }
   }
   Coll_SendEventAll(weight,0x12,0,&globalData_00bcab08,0x20000000);
-  localVar_8 = globalData_00b16c98;
-  localVar_4 = (float)globalData_00b12c20;
-  QCube_RunCallbacks((QCallback *)(uintptr_t)(globalData_00a538e4), (void *)(uintptr_t)(&localVar_8));
+  localVar_8 = g_q_cube_list;
+  localVar_4 = (float)g_q_cube_count;
+  QCube_RunCallbacks((QCallback *)(uintptr_t)(g_q_cube_callbacks), (void *)(uintptr_t)(&localVar_8));
   return;
 
 }

@@ -18,5 +18,5 @@
 uint8_t MenuItemTask_GetListEvent(void)
 {
   rt_native_method_enter(0x00504DF0u, "MenuItemTask_GetListEvent", 0u);
-  return globalData_0054e70b;
+  return g_menu_item_task_list_event;
 }

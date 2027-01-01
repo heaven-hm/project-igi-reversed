@@ -20,9 +20,9 @@ void Task_Broadcast(Task * task2, uint8_t byteValue, void * dataPtr)
   int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(task2))));
   uint32_t slot = (uint32_t)byteValue;
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(dataPtr))));
-  uint32_t depth = globalData_00afa7e0;
+  uint32_t depth = g_task_stack_top;
   *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + depth * 4u)) = (uint32_t)task;
-  globalData_00afa7e0 = depth + 1u;
+  g_task_stack_top = depth + 1u;
   uint32_t event_type = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(task + 0x1cu));
   GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + ((slot & 0xffu) * 0x180u + event_type) * 4u);
   if (handler != 0) {
@@ -30,21 +30,21 @@ void Task_Broadcast(Task * task2, uint8_t byteValue, void * dataPtr)
     (void)igi_call_guest(handler, 2u, arguments);
   }
   uint32_t child_head = *(uint32_t *)igi_ptr((uintptr_t)(task + 8u));
-  if (task == *(int32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + globalData_00afa7e0 * 4u)) && child_head != 0 && *(uint32_t *)igi_ptr((uintptr_t)child_head) != 0) {
+  if (task == *(int32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + g_task_stack_top * 4u)) && child_head != 0 && *(uint32_t *)igi_ptr((uintptr_t)child_head) != 0) {
     uint32_t current = child_head;
     while (current != 0) {
       uint32_t child = *(uint32_t *)igi_ptr((uintptr_t)current);
       uint32_t value = 0;
       if (child != 0 && *(uint32_t *)igi_ptr((uintptr_t)child) != 0)
         value = child;
-      uint32_t child_depth = globalData_00afa7e0;
+      uint32_t child_depth = g_task_stack_top;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + child_depth * 4u)) = value;
-      globalData_00afa7e0 = child_depth + 1u;
+      g_task_stack_top = child_depth + 1u;
       Task_Broadcast(((Task *)igi_ptr((uintptr_t)(current))), slot, ((void *)igi_ptr((uintptr_t)(arg))));
-      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
-      current = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + globalData_00afa7e0 * 4u));
+      g_task_stack_top = g_task_stack_top - 1u;
+      current = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u));
     }
   }
-  globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+  g_task_stack_top = g_task_stack_top - 1u;
   return;
 }

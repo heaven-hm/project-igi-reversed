@@ -118,7 +118,7 @@ void D3DQVertex_ClipRect(QVertexStrip * qVertexStrip)
   stackUintPtrPtr_140 = localVar_80;
   localVar_8c = localVar_104;
   stackCharPtr_144 = D3DQVertex_EmitTriangle;
-  stackUint_148 = globalData_00bcadc0;
+  stackUint_148 = g_near_plane;
   localVar_94 = localVar_10c;
   localVar_88 = localVar_100;
   floatPtr5 = localVar_d0;
@@ -145,7 +145,7 @@ void D3DQVertex_ClipRect(QVertexStrip * qVertexStrip)
   QVertex_ClipTriangle();
   stackUintPtrPtr_140 = localVar_80;
   stackCharPtr_144 = D3DQVertex_EmitTriangle;
-  stackUint_148 = globalData_00bcadc0;
+  stackUint_148 = g_near_plane;
   floatPtr5 = localVar_a8;
   floatPtr7 = afStack_170;
   for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {

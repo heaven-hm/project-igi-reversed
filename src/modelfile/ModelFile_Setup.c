@@ -35,7 +35,7 @@ void ModelFile_Setup(ModelFile * modelFile, const char * text, int intValue)
   int32_t * localVar_104;
   uint8_t localVar_100 [256];
 
-  intValue1 = globalData_00a4ec60;
+  intValue1 = g_model_files;
   ModelFile_LoadAnims((ModelFile *)(uintptr_t)(filePtr));
   if (textures != 0) {
     Game_DataSymbolLoad(localVar_100,string_stextures_s_res_00548280,&globalData_00a4ed6c,name);

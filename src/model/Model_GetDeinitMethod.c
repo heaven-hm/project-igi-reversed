@@ -18,6 +18,6 @@
 int Model_GetDeinitMethod(void)
 {
   rt_native_method_enter(0x004CEA70u, "Model_GetDeinitMethod", 0u);
-  return (int)(globalData_00548204);
+  return (int)(g_model_deinit_method);
 
 }

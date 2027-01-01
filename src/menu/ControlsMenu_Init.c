@@ -27,24 +27,24 @@ void ControlsMenu_Init(void)
 
   type = MenuWindow_GetType(0,0);
   type = TaskType_New(string_ControlsMenu_0053b8c0,0x364,type);
-  globalData_0053b874 = (uint16_t)type;
+  g_controls_menu_type = (uint16_t)type;
   TaskType_SetHandler2(type,1,ControlsMenu_Run);
   type = Screen_GetDrawEvent(ControlsMenu_Draw);
-  TaskType_SetHandler2(globalData_0053b874,type);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053b874) & 0xFFFFULL))),2,ControlsMenu_Delete);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053b874) & 0xFFFFULL))),0,ControlsMenu_Process);
+  TaskType_SetHandler2(g_controls_menu_type,type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_controls_menu_type) & 0xFFFFULL))),2,ControlsMenu_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_controls_menu_type) & 0xFFFFULL))),0,ControlsMenu_Process);
   type = Param_GetTableEvent(ControlsMenu_GetParams);
-  TaskType_SetHandler(globalData_0053b874,type);
+  TaskType_SetHandler(g_controls_menu_type,type);
   type = Param_GetChangedEvent(ControlsMenu_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053b874) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_controls_menu_type) & 0xFFFFULL))),type);
   type = Level_GetActivateEvent(ControlsMenu_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0053b874) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_controls_menu_type) & 0xFFFFULL))),type);
   type = Level_GetDeactivateEvent(ControlsMenu_Deactivate);
-  TaskType_SetHandler2(globalData_0053b874,type);
+  TaskType_SetHandler2(g_controls_menu_type,type);
   type = MenuWindow_GetLoadEvent();
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053b874) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_controls_menu_type) & 0xFFFFULL))),type);
   type = MenuWindow_GetSaveEvent();
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0053b874) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_controls_menu_type) & 0xFFFFULL))),type);
   Script_RegisterFunction(string_ControlsMenu_ConvertFloatFromOff_0053b89c,ControlsMenu_ConvertFloatFromOffset
                      ,0,1);
   Script_RegisterFunction(string_ControlsMenu_ConvertOffsetFromFl_0053b878,ControlsMenu_ConvertOffsetFromFloat

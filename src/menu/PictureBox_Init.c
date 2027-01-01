@@ -30,29 +30,29 @@ void PictureBox_Init(void)
 
   type = MenuWindow_GetType(0,0);
   type = TaskType_New(string_PictureBox_0053b590,0x9fc,type);
-  globalData_0053b58c = (uint16_t)type;
+  g_picture_box_type = (uint16_t)type;
   TaskType_SetHandler2(type,1,PictureBox_Run);
   type = Screen_GetDrawEvent(PictureBox_Draw);
-  TaskType_SetHandler2(globalData_0053b58c,type);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053b58c) & 0xFFFFULL))),2,PictureBox_Delete);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053b58c) & 0xFFFFULL))),0,PictureBox_Create);
+  TaskType_SetHandler2(g_picture_box_type,type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_picture_box_type) & 0xFFFFULL))),2,PictureBox_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_picture_box_type) & 0xFFFFULL))),0,PictureBox_Create);
   type = Param_GetTableEvent(PictureBox_GetParams);
-  TaskType_SetHandler(globalData_0053b58c,type);
+  TaskType_SetHandler(g_picture_box_type,type);
   type = Param_GetChangedEvent(PictureBox_Update);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053b58c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_picture_box_type) & 0xFFFFULL))),type);
   type = MenuWindow_GetLoadEvent();
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053b58c) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_picture_box_type) & 0xFFFFULL))),type);
   type = MenuWindow_GetSaveEvent();
-  TaskType_SetHandler2(globalData_0053b58c,type);
-  globalData_0057bba8 = ParamTable_New((int)(4));
+  TaskType_SetHandler2(g_picture_box_type,type);
+  g_picture_box_params = ParamTable_New((int)(4));
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057bba8,localVar_9fc,localVar_9d4,type);
+  ParamTable_Add(g_picture_box_params,localVar_9fc,localVar_9d4,type);
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_0057bba8,localVar_9fc,localVar_9d0,type);
+  ParamTable_Add(g_picture_box_params,localVar_9fc,localVar_9d0,type);
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057bba8,localVar_9fc,localVar_a0,type);
+  ParamTable_Add(g_picture_box_params,localVar_9fc,localVar_a0,type);
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057bba8,localVar_9fc,localVar_50,type);
+  ParamTable_Add(g_picture_box_params,localVar_9fc,localVar_50,type);
   return;
 
 }

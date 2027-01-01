@@ -18,9 +18,9 @@
 void GlobalLight_SetTime(float floatValue)
 {
   double time = (double)(floatValue);
-  if ((globalData_00a8437c != 0) && (time != *(float *)(globalData_00a8437c + 0x194))) {
-    *(float *)(globalData_00a8437c + 0x194) = time;
-    GlobalLight_Apply((GlobalLight *)(uintptr_t)(globalData_00a8437c));
+  if ((g_current_global_light != 0) && (time != *(float *)(g_current_global_light + 0x194))) {
+    *(float *)(g_current_global_light + 0x194) = time;
+    GlobalLight_Apply((GlobalLight *)(uintptr_t)(g_current_global_light));
   }
   return;
 

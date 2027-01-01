@@ -53,8 +53,8 @@ void Sector_FloodPortals(Sector * sector, float * floatPtr, float * floatPtr2, i
         if (*max <= localVar_10) {
           localVar_10 = *max;
         }
-        ptrVal6 = globalData_00a5e354;
-        ptrVal4 = globalData_00a5e354;
+        ptrVal6 = g_current_sector_obj;
+        ptrVal4 = g_current_sector_obj;
         if (max[1] <= localVar_c) {
           localVar_c = max[1];
         }
@@ -76,7 +76,7 @@ void Sector_FloodPortals(Sector * sector, float * floatPtr, float * floatPtr2, i
                 } while (intValue7 < *(int16_t *)(intValue3 + 0x84));
               }
             }
-            ptrVal6 = globalData_00a5e354;
+            ptrVal6 = g_current_sector_obj;
           }
           if (ptrVal4 == ptrVal6) {
             if (ptrVal4[0x52] == 0) break;

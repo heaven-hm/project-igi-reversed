@@ -59,14 +59,14 @@ void AsciiBox_Reload(AsciiBox * asciiBox)
       else {
         uintValue5 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue5;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue5;
+      g_task_stack_top = g_task_stack_top + 1;
       updateTextEvent = MenuWindow_GetUpdateTextEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[updateTextEvent * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[updateTextEvent * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]])(uintPtr6);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr6 != (uint32_t *)0x0);
   }
   return;

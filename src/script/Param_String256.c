@@ -18,5 +18,5 @@
 uint32_t Param_String256(void)
 {
   rt_native_method_enter(0x004F0FF0u, "Param_String256", 0u);
-  return globalData_00a7186c;
+  return g_param_string256;
 }

@@ -28,7 +28,7 @@ void * Water_FindById(int intValue)
   int32_t result = 0;
 
   /* Scan the pointer list; the last entry whose id matches wins. */
-  for (int32_t index = 0; index < globalData_00a8101c; index++) {
+  for (int32_t index = 0; index < g_water_count; index++) {
     int32_t water = (int32_t)(&globalData_00a80200)[index];
     GuestWater *entry = (GuestWater *)igi_ptr((uintptr_t)water);
     if (entry->id == itemId) {

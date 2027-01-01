@@ -21,7 +21,7 @@ void Config_WriteStart(void * dataPtr)
   uint32_t uintValue1;
   uint8_t localVar_100 [256];
 
-  uintValue1 = Game_DataSymbolLoad(localVar_100,string_s_d_00538358,"GOStart",globalData_00bc2384);
+  uintValue1 = Game_DataSymbolLoad(localVar_100,string_s_d_00538358,"GOStart",g_active_profile);
   File_Write(filePtr,localVar_100,uintValue1);
   return;
 

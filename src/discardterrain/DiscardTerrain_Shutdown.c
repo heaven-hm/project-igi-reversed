@@ -19,8 +19,8 @@ void DiscardTerrain_Shutdown(void)
 {
   rt_native_method_enter(0x0052C5F0u, "DiscardTerrain_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a84550)))));
-  TaskType_Free(globalData_00a8454c);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_discard_terrain_params)))));
+  TaskType_Free(g_discard_terrain_type);
   return;
 
 }

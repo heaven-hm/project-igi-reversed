@@ -33,7 +33,7 @@ ComputerTextItem * ComputerTextItem_New(Task * task, int intValue, int intValue2
   int32_t intValue1;
   int32_t width;
 
-  intValue1 = Task_New(parent,globalData_005be2bc,0);
+  intValue1 = Task_New(parent,g_text_item_type,0);
   MenuItem_Setup(intValue1,itemId,valueA,valueB,count,data,(int32_t)entry,handler);
   width = Text_New((Sprite *)(uintptr_t)(font), (float)(coordX), (float)(coordY), (const char *)(uintptr_t)(text));
   *(int32_t *)(intValue1 + 0x78) = width;

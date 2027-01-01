@@ -84,7 +84,7 @@ void RainObj_RenderHandler(RainObj * rainObj)
     uintPtr5 = uintPtr5 + 1;
     doublePtr6 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr6 + 4));
   }
-  uintPtr5 = &globalData_00bcaae0;
+  uintPtr5 = &g_trans_context;
   uintPtr7 = stackBytes_28;
   for (intValue4 = 10; intValue4 != 0; intValue4 = intValue4 + -1) {
     *uintPtr7 = *uintPtr5;

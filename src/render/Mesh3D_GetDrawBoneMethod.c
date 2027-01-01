@@ -18,6 +18,6 @@
 int Mesh3D_GetDrawBoneMethod(void)
 {
   rt_native_method_enter(0x004CFC40u, "Mesh3D_GetDrawBoneMethod", 0u);
-  return (int)(globalData_00b81880);
+  return (int)(g_draw_bone_mesh_method);
 
 }

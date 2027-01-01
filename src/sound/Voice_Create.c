@@ -34,10 +34,10 @@ int32_t Voice_Create(uint32_t param1, uint32_t param2, uint32_t param3)
   int32_t localVar_24 [4];
   uint16_t * localVar_14;
 
-  if (((globalData_006840e9 != '\0') &&
-      (intValue2 = Sound_Find(param1,param2), intValue1 = globalData_006840f8, intValue2 != 0)) &&
-     (globalData_006840f8 != 0)) {
-    Voice_Unlink((Voice *)(uintptr_t)(globalData_006840f8), (Voice **)(uintptr_t)(&globalData_006840f8));
+  if (((g_sound_ready != '\0') &&
+      (intValue2 = Sound_Find(param1,param2), intValue1 = g_free_voices, intValue2 != 0)) &&
+     (g_free_voices != 0)) {
+    Voice_Unlink((Voice *)(uintptr_t)(g_free_voices), (Voice **)(uintptr_t)(&g_free_voices));
     *(int32_t *)(intValue1 + 0xc) = intValue2;
     *(uint32_t *)(intValue1 + 8) = param3;
     switch(*(uint16_t *)(intValue2 + 0x14)) {
@@ -61,8 +61,8 @@ int32_t Voice_Create(uint32_t param1, uint32_t param2, uint32_t param3)
       localVar_24[0] = 0x24;
       localVar_24[2] = (int32_t)((uintValue4 & 0xffff) * open_004B1510 * 4000) / 1000;
       localVar_24[1] = 0x100e8;
-      open_004B1510 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 0xc))
-                        (globalData_0067a498,localVar_24,(uint32_t *)(intValue1 + 0x10),0);
+      open_004B1510 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 0xc))
+                        (g_d_sound,localVar_24,(uint32_t *)(intValue1 + 0x10),0);
       if (open_004B1510 == 0) {
         Adpcm_Init(intValue1 + 0x40,(int32_t)*(int16_t *)(intValue2 + 0x18));
         open_004B1510 = File_Open_004B1510(*(uint32_t *)(intValue2 + 0x28),&globalData_0053b604);
@@ -77,7 +77,7 @@ int32_t Voice_Create(uint32_t param1, uint32_t param2, uint32_t param3)
           *(uint32_t *)(intValue1 + 0x2c) = 0;
           *(uint32_t *)(intValue1 + 0x30) = 0;
           *(uint8_t *)(intValue1 + 0x38) = 0;
-          *(uint32_t *)(intValue1 + 0x1c) = globalData_00c28c5c;
+          *(uint32_t *)(intValue1 + 0x1c) = g_flow_frames;
           *(int32_t *)(intValue1 + 0x34) = (*(int32_t *)(intValue2 + 0x1c) * 4000) / 2000;
           Voice_Fill((Voice *)(uintptr_t)(intValue1), (int)((((*(int32_t *)(intValue2 + 0x1c) * 4000) / 1000) * 9) / 10));
           goto switchTable_004968c5_default;
@@ -88,16 +88,16 @@ int32_t Voice_Create(uint32_t param1, uint32_t param2, uint32_t param3)
       break;
     case 1:
     case 3:
-      intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 0x14))
-                        (globalData_0067a498,*(uint32_t *)(intValue2 + 0x24),intValue1 + 0x10);
+      intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 0x14))
+                        (g_d_sound,*(uint32_t *)(intValue2 + 0x24),intValue1 + 0x10);
       if (intValue2 == 0) goto switchTable_004968c5_default;
       break;
     default:
 switchTable_004968c5_default:
-      Sound_ListPush((SoundNode *)(uintptr_t)(intValue1), (SoundNode **)(uintptr_t)(&globalData_006840f4));
+      Sound_ListPush((SoundNode *)(uintptr_t)(intValue1), (SoundNode **)(uintptr_t)(&g_active_voices));
       return intValue1;
     }
-    Sound_ListPush((SoundNode *)(uintptr_t)(intValue1), (SoundNode **)(uintptr_t)(&globalData_006840f8));
+    Sound_ListPush((SoundNode *)(uintptr_t)(intValue1), (SoundNode **)(uintptr_t)(&g_free_voices));
   }
   return 0;
 }

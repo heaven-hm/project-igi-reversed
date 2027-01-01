@@ -30,15 +30,15 @@ ScriptValue * GOGfxDisp(ScriptValue * scriptValue, void * dataPtr, void * dataPt
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
-  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e30u + globalData_00bc2380 * 0x564)))) = argInt;
+  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e30u + g_profile_count * 0x564)))) = argInt;
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(1));
-  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e34u + globalData_00bc2380 * 0x564)))) = argInt;
+  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e34u + g_profile_count * 0x564)))) = argInt;
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(2));
   value_words[0] = 0u;
   value_words[2] = 0u;
   value_words[3] = 0u;
   value_words[4] = 0x00567C74u;
-  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e38u + globalData_00bc2380 * 0x564)))) = argInt;
+  *((uint32_t *)igi_ptr((uintptr_t)((0x00bc1e38u + g_profile_count * 0x564)))) = argInt;
   for (word_index = 0; word_index != 6; word_index = word_index + 1) {
     out[word_index] = value_words[word_index];
   }

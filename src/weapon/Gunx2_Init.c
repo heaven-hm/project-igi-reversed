@@ -27,14 +27,14 @@ void Gunx2_Init(void)
   type = TaskType_New(string_Gunx2_0053fe7c,0x138,type);
   _globalData_0053fe68 = ((uint32_t)(((uint64_t)(globalData_0053fe68_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,Gunx2_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053fe68) & 0xFFFFULL))),1,Gunx2_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053fe68) & 0xFFFFULL))),2,Gunx2_Destroy);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_gunx2_type) & 0xFFFFULL))),1,Gunx2_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_gunx2_type) & 0xFFFFULL))),2,Gunx2_Destroy);
   type = Param_GetChangedEvent(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053fe68) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_gunx2_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent2(GunCABarrel_Follow);
   TaskType_SetHandler(_globalData_0053fe68 & 0xffff,type);
   type = Game_GetEvent7(Human_ClearResult);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053fe68) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_gunx2_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GUNX2_0053fe6c), (int)(_globalData_0053fe68 & 0xffff));
   return;
 

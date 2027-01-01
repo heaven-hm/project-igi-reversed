@@ -85,7 +85,7 @@ void SCamera_Create(SCamera * sCamera)
   *(uint16_t *)(count + 0x14c) = 0x2d;
   *(uint16_t *)(count + 0x154) = 0x5a;
   *(uint16_t *)(count + 0x156) = 0x5a;
-  position = Task_New(count,((uint32_t)(((uint64_t)((int16_t)((uint32_t)position >> 0x10)) << 16) | ((uint64_t)(globalData_0057c190) & 0xFFFFULL))),0);
+  position = Task_New(count,((uint32_t)(((uint64_t)((int16_t)((uint32_t)position >> 0x10)) << 16) | ((uint64_t)(g_lens_type) & 0xFFFFULL))),0);
   *(uint32_t *)(count + 0x15c) = position;
   *(uint32_t *)(count + 0x164) = 0;
   *(uint8_t *)(count + 0x168) = 0;

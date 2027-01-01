@@ -25,8 +25,8 @@ long double SplineObj_GetLength(double itemId)
   if (byId == 0) {
     return (long double)0.0;
   }
-  for (byId = Task_FindChild((Task *)(uintptr_t)(byId), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL))))); byId != 0;
-      byId = Task_FindNext((Task *)(uintptr_t)(byId), (uint16_t)(globalData_00a7a620))) {
+  for (byId = Task_FindChild((Task *)(uintptr_t)(byId), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL))))); byId != 0;
+      byId = Task_FindNext((Task *)(uintptr_t)(byId), (uint16_t)(g_spline_obj_waypoint_type))) {
     if (*(int32_t *)(byId + 0xf0) != 0) {
       itemId = itemId + *(float *)(*(int32_t *)(byId + 0xf0) + 0xf8);
     }

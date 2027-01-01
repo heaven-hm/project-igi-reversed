@@ -18,11 +18,11 @@ void Direct3DRender_DeinitModels(void)
 {
   rt_native_method_enter(0x0049C800u, "Direct3DRender_DeinitModels", 0u);
   int32_t intValue3 = 0;
-  if (globalData_0072350c < 1) {
-    globalData_0072350c = 0;
+  if (g_mesh_vb_count < 1) {
+    g_mesh_vb_count = 0;
     return;
   }
-  int32_t count = globalData_0072350c;
+  int32_t count = g_mesh_vb_count;
   uint32_t entry_base = 0x007ac0a0u;
   for (intValue3 = 0; intValue3 < count; intValue3++) {
     uint32_t entry = entry_base + (uint32_t)intValue3 * 36u;
@@ -33,6 +33,6 @@ void Direct3DRender_DeinitModels(void)
     (void)igi_call_guest(handler, 1u, arguments);
     *(uint32_t *)igi_ptr(entry) = 0;
   }
-  globalData_0072350c = 0;
+  g_mesh_vb_count = 0;
   return;
 }

@@ -21,7 +21,7 @@ void Offscreen_ClipWindow(ClipWindowPrim * clipWindowPrim)
   int32_t param = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((clipWindowPrim)))));
   uint32_t scaled = *((uint32_t *)igi_ptr((uintptr_t)((param + 0xc))));
   uint32_t scaled_y = *((uint32_t *)igi_ptr((uintptr_t)((param + 0x10))));
-  uint32_t limit_x = igi_float_bits((__typeof__(1.0f))globalData_00bcaaa0);
+  uint32_t limit_x = igi_float_bits((__typeof__(1.0f))g_offscreen_target);
   uint32_t limit_y = igi_float_bits((__typeof__(1.0f))globalData_00bcaaa4);
 
   if (igi_bits_float(scaled) < 0.0) {

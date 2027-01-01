@@ -19,7 +19,7 @@ uint32_t QCube_RemoveCallback(int32_t param1)
 {
   rt_native_method_enter(0x004D2BD0u, "QCube_RemoveCallback", 1u, (uint64_t)(uint32_t)(param1));
   uint32_t previous = 0;
-  uint32_t current = globalData_00a538e4;
+  uint32_t current = g_q_cube_callbacks;
 
   while (1) {
     if (current == 0) {
@@ -32,7 +32,7 @@ uint32_t QCube_RemoveCallback(int32_t param1)
     current = *(uint32_t *)igi_ptr((uintptr_t)current);
   }
   if (previous == 0) {
-    globalData_00a538e4 = *(uint32_t *)igi_ptr((uintptr_t)current);
+    g_q_cube_callbacks = *(uint32_t *)igi_ptr((uintptr_t)current);
     *(uint32_t *)igi_ptr((uintptr_t)(current + 4)) = 0;
     return current;
   }

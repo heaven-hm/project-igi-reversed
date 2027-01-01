@@ -43,9 +43,9 @@ void MenuManager_Create(MenuManager * menuManager)
   Script_RegisterConstant((const char *)(uintptr_t)(string_MENUMANAGER_IDLE_00539874), (int)(9));
   Script_RegisterConstant((const char *)(uintptr_t)(string_MENUMANAGER_RESTARTLEVEL_00539858), (int)(0xc));
   *(uint8_t *)(minimap + 0x26be) = 0;
-  if (globalData_00c28c61 != '\0') {
+  if (g_keyboard_present != '\0') {
     keys = 0;
-    if (globalData_00c28f80 != '\0') {
+    if (g_mouse != '\0') {
       keys = 3;
     }
     keys = Profile_GetKeys(keys,0x3d4ccccd,0x3b5a740e,0x3b5a740e,0x3e800000,0x3b5a740e,0x3b5a740e,

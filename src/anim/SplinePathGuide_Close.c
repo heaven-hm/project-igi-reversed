@@ -19,14 +19,14 @@ void SplinePathGuide_Close(void)
 {
   rt_native_method_enter(0x0051B3A0u, "SplinePathGuide_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83760)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83754)))));
-  TaskEvent_Free(globalData_0054ed52);
-  globalData_0054ed52 = 0xff;
-  TaskEvent_Free(globalData_0054ed53);
-  globalData_0054ed53 = 0xff;
-  TaskType_Free(globalData_0054ed50);
-  globalData_0054ed50 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_spline_path_guides)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_spline_path_guide_params)))));
+  TaskEvent_Free(g_guide_move_event);
+  g_guide_move_event = 0xff;
+  TaskEvent_Free(g_guide_start_event);
+  g_guide_start_event = 0xff;
+  TaskType_Free(g_spline_path_guide_type);
+  g_spline_path_guide_type = 0x181;
   return;
 
 }

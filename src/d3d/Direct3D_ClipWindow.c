@@ -37,10 +37,10 @@ void Direct3D_ClipWindow(ClipRect * clipRect)
   localVar_420[3] = *(float *)(result + 0x14) + *(float *)(result + 0xc);
   localVar_420[2] = *(float *)(result + 0xc);
   localVar_410 = *(uint32_t *)(result + 0x10);
-  localVar_404 = globalData_00bcadc8;
+  localVar_404 = g_d3_d_max_z;
   localVar_40c = *(float *)(result + 0x18) + *(float *)(result + 0x10);
-  localVar_408 = globalData_00bcada0;
-  intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x6c))(globalData_005ca114,localVar_420);
+  localVar_408 = g_d3_d_min_z;
+  intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x6c))(g_d3_d_device,localVar_420);
   if (intValue2 == 0) {
     return;
   }

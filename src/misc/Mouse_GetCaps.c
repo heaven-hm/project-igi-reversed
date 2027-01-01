@@ -22,9 +22,9 @@ void Mouse_GetCaps(void)
   uint8_t stackUint_24;
 
   localVar_2c[0] = 0x2c;
-  intValue1 = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c)) + 0xc)))(globalData_005c8e1c,localVar_2c);
+  intValue1 = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev)) + 0xc)))(g_mouse_dev,localVar_2c);
   if (intValue1 == 0) {
-    globalData_00c28f80 = 1;
+    g_mouse = 1;
     globalData_00c28f81 = stackUint_24;
     return;
   }

@@ -20,7 +20,7 @@ void Display_Close(void)
   uint32_t closeMethod;
   uint32_t localVar_4;
 
-  if (globalData_005ca02d != '\0') {
+  if (g_display_mode_set != '\0') {
     Display_UnsetMode((DisplayMode *)(uintptr_t)(0));
   }
   closeMethod = Display_GetCloseMethod();
@@ -28,7 +28,7 @@ void Display_Close(void)
   RenderMode_ForEach(Display_CallMethodCB,&closeMethod);
   Direct3D_Shutdown();
   Offscreen_Shutdown();
-  globalData_005ca02c = 0;
+  g_display_open = 0;
   return;
 
 }

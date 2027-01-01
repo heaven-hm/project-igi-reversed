@@ -19,7 +19,7 @@ ScriptValue * Config_GraphicOptionsGetDevice(ScriptValue * scriptValue)
 {
   rt_native_method_enter(0x00404710u, "Config_GraphicOptionsGetDevice", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(scriptValue)));
   int32_t * out = (int32_t *)igi_ptr((uintptr_t)(scriptValue));
-  int32_t count = globalData_00567c90;
+  int32_t count = g_driver_count;
   int32_t value = 0;
   int32_t index;
   int32_t equal;

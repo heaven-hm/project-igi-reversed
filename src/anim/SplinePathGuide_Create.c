@@ -28,7 +28,7 @@ void SplinePathGuide_Create(SplinePathGuide * splinePathGuide)
   *((uint32_t *)igi_ptr((uintptr_t)((group + 0x40)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((group + 0x30)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((group + 0x34)))) = 0;
-  QTaskList_Add(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83760)))), ((void *)igi_ptr((uintptr_t)((group)))));
+  QTaskList_Add(((QTaskList *)igi_ptr((uintptr_t)((g_spline_path_guides)))), ((void *)igi_ptr((uintptr_t)((group)))));
   return;
 
 }

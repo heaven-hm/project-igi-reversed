@@ -18,5 +18,5 @@
 uint8_t WeaponType_GetSizeEvent(void)
 {
   rt_native_method_enter(0x00413B00u, "WeaponType_GetSizeEvent", 0u);
-  return (uint8_t)globalData_005391ac;
+  return (uint8_t)g_weapon_size_event;
 }

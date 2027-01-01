@@ -18,5 +18,5 @@
 uint16_t MenuManager_GetType(void)
 {
   rt_native_method_enter(0x00418AF0u, "MenuManager_GetType", 0u);
-  return globalData_00539824;
+  return g_menu_manager_type;
 }

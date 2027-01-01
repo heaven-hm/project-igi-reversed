@@ -70,7 +70,7 @@ void Rain_FillVB(Rain * rain)
         floatValue2 = floatPtr13[6];
         floatPtr9 = (float *)(uintptr_t)(int64_t)(localVar_20[(int32_t)floatValue2]);
         if (*(int32_t *)(result + 0x5650) == 1) {
-          floatValue3 = _globalData_00bcaae8 * floatPtr13[2] + globalData_00bcaae0 * *floatPtr13 + globalData_00bcaae4 * floatPtr13[1];
+          floatValue3 = _globalData_00bcaae8 * floatPtr13[2] + g_trans_context * *floatPtr13 + globalData_00bcaae4 * floatPtr13[1];
           floatValue4 = _globalData_00bcaaf4 * floatPtr13[2] + _globalData_00bcaaec * *floatPtr13 + _globalData_00bcaaf0 * floatPtr13[1]
           ;
           floatValue1 = globalData_00bcaafc * floatPtr13[1];
@@ -148,21 +148,21 @@ void Rain_FillVB(Rain * rain)
       } while (intValue12 < *(int32_t *)(result + 0xe3c));
     }
     (**(CodePointer **)(**(int32_t **)(result + 0x56cc) + 0x10))(*(int32_t **)(result + 0x56cc));
-    floatValue2 = globalData_00bcabec;
+    floatValue2 = g_world_scale;
     if (*(int32_t *)(result + 0x5650) == 1) {
-      *(float *)(result + 0x5658) = globalData_00bcaae0 * globalData_00bcabec;
-      *(float *)(result + 0x565c) = globalData_00bcaae4 * globalData_00bcabec;
-      floatValue2 = _globalData_00bcaae8 * globalData_00bcabec;
+      *(float *)(result + 0x5658) = g_trans_context * g_world_scale;
+      *(float *)(result + 0x565c) = globalData_00bcaae4 * g_world_scale;
+      floatValue2 = _globalData_00bcaae8 * g_world_scale;
       *(uint32_t *)(result + 0x5664) = 0;
       *(float *)(result + 0x5660) = floatValue2;
-      *(float *)(result + 0x5668) = _globalData_00bcaaec * globalData_00bcabec;
-      *(float *)(result + 0x566c) = _globalData_00bcaaf0 * globalData_00bcabec;
-      floatValue2 = _globalData_00bcaaf4 * globalData_00bcabec;
+      *(float *)(result + 0x5668) = _globalData_00bcaaec * g_world_scale;
+      *(float *)(result + 0x566c) = _globalData_00bcaaf0 * g_world_scale;
+      floatValue2 = _globalData_00bcaaf4 * g_world_scale;
       *(uint32_t *)(result + 0x5674) = 0;
       *(float *)(result + 0x5670) = floatValue2;
-      *(float *)(result + 0x5678) = globalData_00bcaaf8 * globalData_00bcabec;
-      *(float *)(result + 0x567c) = globalData_00bcaafc * globalData_00bcabec;
-      floatValue2 = globalData_00bcab00 * globalData_00bcabec;
+      *(float *)(result + 0x5678) = globalData_00bcaaf8 * g_world_scale;
+      *(float *)(result + 0x567c) = globalData_00bcaafc * g_world_scale;
+      floatValue2 = globalData_00bcab00 * g_world_scale;
       *(uint32_t *)(result + 0x5684) = 0;
       *(float *)(result + 0x5680) = floatValue2;
       return;
@@ -172,13 +172,13 @@ void Rain_FillVB(Rain * rain)
     *(uint32_t *)(result + 0x5660) = 0;
     *(uint32_t *)(result + 0x5664) = 0;
     *(uint32_t *)(result + 0x5668) = 0;
-    floatValue2 = globalData_00bcabec;
+    floatValue2 = g_world_scale;
     *(uint32_t *)(result + 0x5670) = 0;
     *(float *)(result + 0x566c) = floatValue2;
     *(uint32_t *)(result + 0x5674) = 0;
     *(uint32_t *)(result + 0x5678) = 0;
     *(uint32_t *)(result + 0x567c) = 0;
-    floatValue2 = globalData_00bcabec;
+    floatValue2 = g_world_scale;
     *(uint32_t *)(result + 0x5684) = 0;
     *(float *)(result + 0x5680) = floatValue2;
   }

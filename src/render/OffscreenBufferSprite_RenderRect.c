@@ -44,7 +44,7 @@ void OffscreenBufferSprite_RenderRect(OffscreenSprite * offscreenSprite)
   if (globalData_00bcaaa8 != 0) {
     igi_store_subpiece32((void *)&((__typeof__((const void *)&(localVar_10))){(const void *)&(localVar_10)}), 0, (int32_t)(int64_t)ROUND(*(float *)(text + 0x50)));
     intValue14 = (int32_t)localVar_10;
-    intValue15 = globalData_00bcaaa0 * (int32_t)localVar_10;
+    intValue15 = g_offscreen_target * (int32_t)localVar_10;
     igi_store_subpiece32((void *)&((__typeof__((const void *)&(localVar_10))){(const void *)&(localVar_10)}), 0, (int32_t)(int64_t)ROUND(*(float *)(text + 0x4c)));
     intValue3 = (int32_t)localVar_10;
     localVar_50 = (uint32_t *)(globalData_00bcaaa8 + (intValue15 + (int32_t)localVar_10) * 4);
@@ -105,7 +105,7 @@ void OffscreenBufferSprite_RenderRect(OffscreenSprite * offscreenSprite)
                 intValue13 = intValue13 + 1;
               } while ((float)localVar_54 < *(float *)(text + 0x6c));
             }
-            localVar_50 = localVar_50 + globalData_00bcaaa0;
+            localVar_50 = localVar_50 + g_offscreen_target;
             localVar_8 = (int32_t)(int64_t)ROUND(*(float *)(text + 0x70));
             localVar_44 = localVar_44 + 1;
             intValue14 = intValue14 + 1;

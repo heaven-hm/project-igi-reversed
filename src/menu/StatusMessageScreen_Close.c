@@ -18,7 +18,7 @@
 void StatusMessageScreen_Close(void)
 {
   rt_native_method_enter(0x00486610u, "StatusMessageScreen_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00540b08));
+  TaskType_Free((uint16_t)(g_status_message_screen_type));
   return;
 
 }

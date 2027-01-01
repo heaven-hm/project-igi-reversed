@@ -39,12 +39,12 @@ uint32_t Texture_Alloc(uint32_t * tex, uint32_t argValue2, uint32_t pitch, uint3
   localVar_30[0] = tex;
   localVar_30[3] = (uint32_t *)pitch;
   localVar_14 = height;
-  localVar_8 = (int32_t)globalData_00943b3c;
+  localVar_8 = (int32_t)g_tex_from_file;
   localVar_18 = width;
   localVar_c = argValue8;
   localVar_10 = format;
   localVar_4 = 0;
   localVar_30[2] = (uint32_t *)argValue7;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00546fa8]))(localVar_30);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_alloc_texture_id]))(localVar_30);
   return 0;
 }

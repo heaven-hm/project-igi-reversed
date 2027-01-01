@@ -22,7 +22,7 @@ ScriptValue * LevelFlow_LevelFailed(ScriptValue * scriptValue)
   int32_t value;
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
-  value = (int32_t)*(signed char *)igi_ptr((uintptr_t)(globalData_00bc2360 + 0x61u));
+  value = (int32_t)*(signed char *)igi_ptr((uintptr_t)(g_level_flow + 0x61u));
 
   converted.number = (__typeof__(1.0))value;
   out[0] = value;

@@ -18,8 +18,8 @@
 void SplinePath_Close(void)
 {
   rt_native_method_enter(0x0051A260u, "SplinePath_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0054ed4e));
-  globalData_0054ed4e = 0x181;
+  TaskType_Free((uint16_t)(g_spline_path_type));
+  g_spline_path_type = 0x181;
   return;
 
 }

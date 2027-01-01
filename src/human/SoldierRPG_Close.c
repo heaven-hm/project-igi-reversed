@@ -19,8 +19,8 @@ void SoldierRPG_Close(void)
 {
   rt_native_method_enter(0x004577E0u, "SoldierRPG_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bda98)))));
-  TaskType_Free(globalData_005bda94);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_soldier_rpg_list)))));
+  TaskType_Free(g_soldier_rpg_type);
   return;
 
 }

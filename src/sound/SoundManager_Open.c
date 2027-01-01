@@ -27,19 +27,19 @@ void SoundManager_Open(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_SoundManager_0054ee40,0x44,rootType);
-  globalData_0054ee3c = (uint16_t)rootType;
+  g_sound_manager_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,SoundManager_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054ee3c) & 0xFFFFULL))),1,SubLevel_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054ee3c) & 0xFFFFULL))),2,SoundManager_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_sound_manager_type) & 0xFFFFULL))),1,SubLevel_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_sound_manager_type) & 0xFFFFULL))),2,SoundManager_Delete);
   rootType = Sound_GetInfoEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054ee3c) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_sound_manager_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(SoundManager_ParamsChanged);
-  TaskType_SetHandler(globalData_0054ee3c,rootType);
+  TaskType_SetHandler(g_sound_manager_type,rootType);
   rootType = Param_GetTableEvent(SoundManager_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054ee3c) & 0xFFFFULL))),rootType);
-  globalData_00a83780 = ParamTable_New((int)(1));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_sound_manager_type) & 0xFFFFULL))),rootType);
+  g_sound_manager_params = ParamTable_New((int)(1));
   rootType = Param_String32(7,0);
-  ParamTable_Add(globalData_00a83780,localVar_44,localVar_24,rootType);
+  ParamTable_Add(g_sound_manager_params,localVar_44,localVar_24,rootType);
   return;
 
 }

@@ -18,11 +18,11 @@
 void ParamEnum_FreeTypes(void)
 {
   rt_native_method_enter(0x004F1EA0u, "ParamEnum_FreeTypes", 0u);
-  ParamType_Free((int)(globalData_0054e160));
-  ParamType_Free((int)(globalData_0054e150));
-  ParamType_Free((int)(globalData_0054e154));
-  ParamType_Free((int)(globalData_0054e158));
-  ParamType_Free((int)(globalData_0054e15c));
+  ParamType_Free((int)(g_param_enum_int32));
+  ParamType_Free((int)(g_param_enum_real32));
+  ParamType_Free((int)(g_param_enum_string16));
+  ParamType_Free((int)(g_param_enum_string32));
+  ParamType_Free((int)(g_param_enum_string256));
   return;
 
 }

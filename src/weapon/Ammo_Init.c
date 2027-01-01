@@ -25,7 +25,7 @@ void Ammo_Init(void)
 
   ParamEnum_Init(((void *)igi_ptr((uintptr_t)(ammoEnum))));
   ParamEnum_AddConstants(((void *)igi_ptr((uintptr_t)(ammoEnum))), (const char *)igi_ptr((uintptr_t)US_AMMO_ID_NAME));
-  globalData_005c10e8 = TaskEvent_Alloc(0);
+  g_ammo_list_event = TaskEvent_Alloc(0);
   return;
 
 }

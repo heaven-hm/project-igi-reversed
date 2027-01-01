@@ -26,7 +26,7 @@ int32_t StatusMessageShow(uint32_t owner, char * text, char * portrait, char * s
   char * charPtr6;
 
   Mem_PushMode(1);
-  intValue2 = Task_New(owner,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00540a8c) & 0xFFFFULL))),0);
+  intValue2 = Task_New(owner,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_status_message_type) & 0xFFFFULL))),0);
   uintValue4 = 0xffffffff;
   alloc = text;
   do {

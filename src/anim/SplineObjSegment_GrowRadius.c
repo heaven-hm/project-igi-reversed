@@ -31,29 +31,29 @@ void SplineObjSegment_GrowRadius(void)
   int32_t intValue12;
   int32_t localVar_c [3];
 
-  intValue4 = (&globalData_00a5e374)[globalData_00a5e400];
+  intValue4 = (&globalData_00a5e374)[g_sphere_depth];
   *(uint32_t *)(intValue4 + 0xc) = 0;
-  globalData_00a5e400 = globalData_00a5e400 + 1;
+  g_sphere_depth = g_sphere_depth + 1;
   if (*(uint16_t *)(intValue4 + 0x14) != 0) {
-    entryOffset = (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e3f0)) + (uint32_t)*(uint16_t *)(intValue4 + 0x14) * 0x18;
-    (&globalData_00a5e374)[globalData_00a5e400] = entryOffset;
+    entryOffset = (*(uint32_t *)igi_ptr((uintptr_t)g_sphere_nodes)) + (uint32_t)*(uint16_t *)(intValue4 + 0x14) * 0x18;
+    (&globalData_00a5e374)[g_sphere_depth] = entryOffset;
     ((uint32_t (*)())SplineObjSegment_GrowRadius)();
     uintValue3 = *(uint16_t *)(entryOffset + 0x16);
     while (uintValue3 != 0) {
-      entryOffset = (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e3f0)) + (uint32_t)uintValue3 * 0x18;
-      (&globalData_00a5e374)[globalData_00a5e400] = entryOffset;
+      entryOffset = (*(uint32_t *)igi_ptr((uintptr_t)g_sphere_nodes)) + (uint32_t)uintValue3 * 0x18;
+      (&globalData_00a5e374)[g_sphere_depth] = entryOffset;
       ((uint32_t (*)())SplineObjSegment_GrowRadius)();
       uintValue3 = *(uint16_t *)(entryOffset + 0x16);
     }
   }
-  entryOffset = globalData_00a5e400;
+  entryOffset = g_sphere_depth;
   if ((*(uint16_t *)(intValue4 + 0x12) != 0) &&
      (uintValue10 = (uint32_t)*(uint16_t *)(intValue4 + 0x10), uintValue10 < *(uint16_t *)(intValue4 + 0x12) + uintValue10)) {
-    intValue8 = globalData_00a5e3ec;
+    intValue8 = g_sphere_verts;
     do {
       intValue12 = 0;
-      intValue1 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00a5e3f8 + 0x10)) + uintValue10 * 8;
-      localVar_c[0] = intValue8 + (uint32_t)*(uint16_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00a5e3f8 + 0x10) + uintValue10 * 8)) * 0xc;
+      intValue1 = *(int32_t *)(uintptr_t)(int64_t)((g_sphere_mesh + 0x10)) + uintValue10 * 8;
+      localVar_c[0] = intValue8 + (uint32_t)*(uint16_t *)(uintptr_t)(int64_t)((*(int32_t *)(g_sphere_mesh + 0x10) + uintValue10 * 8)) * 0xc;
       localVar_c[1] = intValue8 + (uint32_t)*(uint16_t *)(intValue1 + 2) * 0xc;
       localVar_c[2] = intValue8 + (uint32_t)*(uint16_t *)(intValue1 + 4) * 0xc;
       if (0 < entryOffset) {
@@ -76,15 +76,15 @@ void SplineObjSegment_GrowRadius(void)
           } while (entryOffset != 0);
           intValue12 = intValue12 + 1;
           uintPtr9 = uintPtr9 + 1;
-        } while (intValue12 < globalData_00a5e400);
-        intValue8 = globalData_00a5e3ec;
-        entryOffset = globalData_00a5e400;
+        } while (intValue12 < g_sphere_depth);
+        intValue8 = g_sphere_verts;
+        entryOffset = g_sphere_depth;
       }
       uintValue10 = uintValue10 + 1;
     } while ((int32_t)uintValue10 < (int32_t)((uint32_t)*(uint16_t *)(intValue4 + 0x12) + (uint32_t)*(uint16_t *)(intValue4 + 0x10)))
     ;
   }
-  globalData_00a5e400 = entryOffset + -1;
+  g_sphere_depth = entryOffset + -1;
   return;
 
 }

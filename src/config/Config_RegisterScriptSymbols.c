@@ -164,7 +164,7 @@ void Config_RegisterScriptSymbols(void)
   renderMode = Direct3D_GetRenderMode();
   RenderMode_Push((int)(renderMode));
   intValue8 = Display_EnumModes(localVar_500,5);
-  globalData_00567c90 = intValue8;
+  g_driver_count = intValue8;
   if (0 < intValue8) {
     uintPtr3 = &globalData_00568098;
     uintPtr4 = localVar_500;

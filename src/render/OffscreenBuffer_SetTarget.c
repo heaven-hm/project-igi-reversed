@@ -19,7 +19,7 @@ void OffscreenBuffer_SetTarget(OffscreenBuffer * offscreenBuffer)
 {
   rt_native_method_enter(0x00498410u, "OffscreenBuffer_SetTarget", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(offscreenBuffer)));
   int32_t * valueB = (int32_t *)igi_ptr((uintptr_t)(offscreenBuffer));
-  globalData_00bcaaa0 = *valueB;
+  g_offscreen_target = *valueB;
   globalData_00bcaaa4 = valueB[1];
   globalData_00bcaac0 = 0;
   globalData_00bcaaa8 = valueB[2];

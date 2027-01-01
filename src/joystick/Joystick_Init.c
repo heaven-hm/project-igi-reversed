@@ -25,8 +25,8 @@ void Joystick_Init(void)
   uint32_t * uintPtr6;
 
   intValue5 = 0;
-  globalData_00a7b638 = 0;
-  hInstance = AppContext_GethInstance(0x700,&globalData_00a7b4f0,0);
+  g_joy_count = 0;
+  hInstance = AppContext_GethInstance(0x700,&g_joy_di,0);
   intValue3 = ImportThunk_DirectInputCreateA(hInstance);
   if (intValue3 != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_create_DirectInput_joy_0054e950));
@@ -34,8 +34,8 @@ void Joystick_Init(void)
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00a7b4f0)) + 0x10))(globalData_00a7b4f0,4,Joystick_EnumDevice,0,1);
-  if ((globalData_00a7b638 != 0) && (0 < globalData_00a7b638)) {
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_joy_di)) + 0x10))(g_joy_di,4,Joystick_EnumDevice,0,1);
+  if ((g_joy_count != 0) && (0 < g_joy_count)) {
     uintPtr4 = &globalData_00a7b4e0;
     uintPtr6 = &globalData_00a7b430;
     do {
@@ -59,7 +59,7 @@ void Joystick_Init(void)
       intValue5 = intValue5 + 1;
       uintPtr6 = uintPtr6 + 0xb;
       uintPtr4 = uintPtr4 + 1;
-    } while (intValue5 < globalData_00a7b638);
+    } while (intValue5 < g_joy_count);
   }
   return;
 

@@ -22,7 +22,7 @@ void Flow_CheckCD(void)
   char charValue3;
   uint32_t localVar_4;
 
-  localVar_4 = globalData_00536408;
+  localVar_4 = g_cd_root;
   charValue3 = 'A';
   do {
     GetDriveTypeA((LPCSTR)&localVar_4);

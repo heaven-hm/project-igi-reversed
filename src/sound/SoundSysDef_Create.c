@@ -49,7 +49,7 @@ void SoundSysDef_Create(SoundSysDef * soundSysDef, const char * text)
     charPtr5 = charPtr5 + 1;
     charPtr6 = charPtr6 + 1;
   }
-  QTaskList_Add((QTaskList *)(uintptr_t)(globalData_00a5e610), (void *)(uintptr_t)(data));
+  QTaskList_Add((QTaskList *)(uintptr_t)(g_sound_defs), (void *)(uintptr_t)(data));
   Script_SetSymbolContext((const char *)(uintptr_t)(string_DefineGroup_00548858), (void *)(uintptr_t)(data));
   Script_SetSymbolContext((const char *)(uintptr_t)(string_DefineSound_0054884c), (void *)(uintptr_t)(data));
   Script_SetSymbolContext((const char *)(uintptr_t)(string_DefineGraph_00548840), (void *)(uintptr_t)(data));

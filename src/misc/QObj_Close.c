@@ -18,13 +18,13 @@
 void QObj_Close(void)
 {
   rt_native_method_enter(0x004D9790u, "QObj_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_00548638));
-  globalData_00548638 = 0x181;
+  TaskType_Free((uint16_t)(g_q_obj_type));
+  g_q_obj_type = 0x181;
   TaskEvent_Free(7);
   TaskEvent_Free(4);
   TaskEvent_Free(5);
   TaskEvent_Free(6);
-  TaskEvent_Free(globalData_0054863a);
+  TaskEvent_Free(g_q_obj_event);
   return;
 
 }

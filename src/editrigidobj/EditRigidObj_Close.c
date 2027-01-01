@@ -19,8 +19,8 @@ void EditRigidObj_Close(void)
 {
   rt_native_method_enter(0x004F3360u, "EditRigidObj_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a76c14)))));
-  TaskType_Free(globalData_0054e1ac);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_edit_rigid_obj_params)))));
+  TaskType_Free(g_edit_rigid_obj_type);
   return;
 
 }

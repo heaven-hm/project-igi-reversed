@@ -55,7 +55,7 @@
           "name": "active_mode"
         }
       ],
-      "body_digest": "10fa4bd7d08a739161b9fb726a52949677710ac782afcd9a4ed1e035c7ae4117"
+      "body_digest": "b7c0be659a569b556bdcfb0f17abbc84dfad29d0a60fc85ffd7cae41aa82e46e"
     },
     "Screen_Init": {
       "address": "004E7370",
@@ -67,7 +67,7 @@
           "name": "mode_word_count"
         }
       ],
-      "body_digest": "4f695259bb520dd073733d265068773278a9392fab5dfa51fe886b956895ccf8"
+      "body_digest": "a14b99d462be28d2cc6d4e62e48f6ff97c67416cdfce3bfe1383f1c96cfa95c5"
     },
     "Screen_RequestMode": {
       "address": "004E7540",
@@ -86,7 +86,7 @@
         }
       ],
       "locals": [],
-      "body_digest": "e32bc8bd3cb317f556210fbaf2c1e0e13e49d1f38c41837bc936a3c137cadd4f"
+      "body_digest": "8e59e627509ba511ae2ab54040bbf91efa9c2680a184b26ee98cdafd5307139f"
     }
   }
 }

@@ -21,11 +21,11 @@ void WeaponConfig_Shutdown(void)
 
   ParamEnum_Free((ParamEnum*)igi_ptr(0x005691F0U));
   ParamEnum_Free((ParamEnum*)igi_ptr(0x005690E0U));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00569208)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_weapon_config_params)))));
   QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((_globalData_00569204)))));
-  TaskType_Free(globalData_005384c2);
-  TaskType_Free(globalData_005384c0);
-  TaskEvent_Free(globalData_005690d8);
+  TaskType_Free(g_weapon_config_type);
+  TaskType_Free(g_weapon_config_container_type);
+  TaskEvent_Free(g_weapon_config_event);
   return;
 
 }

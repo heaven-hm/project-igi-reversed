@@ -18,5 +18,5 @@
 uint8_t Particle2D_GetCollideEvent(void)
 {
   rt_native_method_enter(0x004FDEF0u, "Particle2D_GetCollideEvent", 0u);
-  return globalData_0054e56a;
+  return g_particle2_d_event;
 }

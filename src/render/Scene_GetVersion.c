@@ -18,6 +18,6 @@
 int Scene_GetVersion(void)
 {
   rt_native_method_enter(0x00497670u, "Scene_GetVersion", 0u);
-  return (int)(globalData_00684110);
+  return (int)(g_scene_version);
 
 }

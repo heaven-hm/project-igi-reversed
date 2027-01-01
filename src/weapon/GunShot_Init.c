@@ -24,15 +24,15 @@ void GunShot_Init(void)
   uint16_t extraOutVar02;
 
   rootType = Task_GetRootType(0,0);
-  globalData_005be3ce = TaskType_New(string_GunShot_00540890,0xc38,rootType);
-  globalData_005be3cc = TaskEvent_Alloc(0);
-  TaskType_SetHandler(globalData_005be3ce,0,GunShot_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005be3ce) & 0xFFFFULL))),1,GunShot_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005be3ce) & 0xFFFFULL))),2,GunShot_Delete);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be3ce) & 0xFFFFULL))),4,GunShot_Render);
+  g_gun_shot_type = TaskType_New(string_GunShot_00540890,0xc38,rootType);
+  g_gun_shot_event = TaskEvent_Alloc(0);
+  TaskType_SetHandler(g_gun_shot_type,0,GunShot_Create);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_gun_shot_type) & 0xFFFFULL))),1,GunShot_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_gun_shot_type) & 0xFFFFULL))),2,GunShot_Delete);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_gun_shot_type) & 0xFFFFULL))),4,GunShot_Render);
   rootType = Weapon_GetFireEvent(GunShot_FireHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005be3ce) & 0xFFFFULL))),rootType);
-  Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GUNSHOT_0054087c), (int)(globalData_005be3ce));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_gun_shot_type) & 0xFFFFULL))),rootType);
+  Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GUNSHOT_0054087c), (int)(g_gun_shot_type));
   return;
 
 }

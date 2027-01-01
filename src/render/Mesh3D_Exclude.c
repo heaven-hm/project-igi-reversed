@@ -31,14 +31,14 @@ int Mesh3D_Exclude(float * pos, float floatValue, void * dataPtr)
   uint32_t stackUint_4;
 
   selectCount = TransContext_GetSelectCount();
-  if (globalData_00a4eea0 == selectCount) {
+  if (g_excl_select_count == selectCount) {
     selectCount = Scene_GetVersion();
-    if (globalData_00a4ee9c == selectCount) goto label_004d04dd;
+    if (g_excl_scene_version == selectCount) goto label_004d04dd;
   }
   floatValue1 = globalData_00bcabb8 + _globalData_00bcabc8;
   floatValue2 = globalData_00bcabbc + _globalData_00bcabcc;
-  globalData_00a4eea0 = TransContext_GetSelectCount();
-  globalData_00a4ee9c = Scene_GetVersion();
+  g_excl_select_count = TransContext_GetSelectCount();
+  g_excl_scene_version = Scene_GetVersion();
   _globalData_00b46ce4 = ((globalData_00bcabd0 - floatValue1) / _globalData_00bcabc8) * globalData_00bcab20;
   _globalData_00b46d1c = ((globalData_00bcabd8 - floatValue1) / _globalData_00bcabc8) * globalData_00bcab20;
   _globalData_00b816fc = ((globalData_00bcabd4 - floatValue2) / _globalData_00bcabcc) * globalData_00bcab24;

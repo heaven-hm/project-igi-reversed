@@ -35,7 +35,7 @@ void AnimTask_InitType(void)
   TaskType_SetHandler2();
   Level_GetDeactivateEvent();
   TaskType_SetHandler2();
-  globalData_00a76c3c = ParamTable_New((int)((int)0));
+  g_anim_task_params = ParamTable_New((int)((int)0));
   Param_ObjectPos();
   ParamTable_Add();
   Param_Real32x9();
@@ -54,7 +54,7 @@ void AnimTask_InitType(void)
   RigidDynCubeObj_GetType();
   TaskType_SetHandler();
   _globalData_00a76c28 = &globalData_00a76c2c;
-  _globalData_00a76c30 = &globalData_00a76c28;
+  _globalData_00a76c30 = &g_anim_tasks;
   _globalData_00a76c2c = 0;
   _globalData_00a76c20 = 0x3c;
   _globalData_00a76c34 = 0x400;

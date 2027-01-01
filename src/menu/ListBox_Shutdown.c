@@ -19,9 +19,9 @@ void ListBox_Shutdown(void)
 {
   rt_native_method_enter(0x0041F2A0u, "ListBox_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbdc)))));
-  TaskType_Free(globalData_0053b694);
-  globalData_0053b694 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_list_box_params)))));
+  TaskType_Free(g_list_box_type);
+  g_list_box_type = 0x181;
   return;
 
 }

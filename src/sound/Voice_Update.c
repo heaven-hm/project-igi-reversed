@@ -27,14 +27,14 @@ char Voice_Update(Voice * voice)
   uint32_t uintValue6;
 
   intValue2 = vector;
-  intValue3 = *(int32_t *)(*(int32_t *)(vector + 0xc) + 0x1c) / globalData_0054391c;
+  intValue3 = *(int32_t *)(*(int32_t *)(vector + 0xc) + 0x1c) / g_voice_update_rate;
   (**(CodePointer **)(**(int32_t **)(vector + 0x10) + 0x10))(*(int32_t **)(vector + 0x10),&vector,0);
   intValue1 = *(int32_t *)(intValue2 + 0xc);
   intValue4 = (int32_t)*(int16_t *)(intValue1 + 0x18) * (int32_t)*(int16_t *)(intValue1 + 0x16);
   intValue4 = unaffEBP / ((int32_t)(intValue4 + (intValue4 >> 0x1f & 7U)) >> 3);
   uintValue5 = *(uint32_t *)(intValue2 + 0x3c);
   *(int32_t *)(intValue2 + 0x20) = intValue4;
-  if ((uintValue5 == 1) && (*(int32_t *)(intValue2 + 0x2c) < globalData_00c28c5c)) {
+  if ((uintValue5 == 1) && (*(int32_t *)(intValue2 + 0x2c) < g_flow_frames)) {
     *(uint32_t *)(intValue2 + 0x3c) = 2;
     return (char)(0);
   }

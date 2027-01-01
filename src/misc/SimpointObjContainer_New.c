@@ -25,7 +25,7 @@ int32_t SimpointObjContainer_New(uint32_t frames, char * model, char * name2, ui
   char * charPtr6;
   char * charPtr7;
 
-  dynamic = Level_GetDynamic(globalData_00a7a628,0);
+  dynamic = Level_GetDynamic(g_simpoint_obj_container_type,0);
   intValue3 = Task_New(dynamic);
   *(uint32_t *)(intValue3 + 0x20) = frames;
   uintValue4 = 0xffffffff;

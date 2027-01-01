@@ -18,7 +18,7 @@
 void GlassShatter_Close(void)
 {
   rt_native_method_enter(0x0044A1C0u, "GlassShatter_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0057c240));
+  TaskType_Free((uint16_t)(g_shatter_type));
   return;
 
 }

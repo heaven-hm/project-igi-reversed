@@ -22,13 +22,13 @@ void Game_FreeTextures(void)
   uint8_t * uintPtr2;
 
   intValue1 = 0;
-  if (0 < globalData_0057bab4) {
+  if (0 < g_game_texture_count) {
     uintPtr2 = &globalData_0057b600;
     do {
       Texture_Free(((Texture *)igi_ptr((uintptr_t)((uintPtr2)))));
       intValue1 = intValue1 + 1;
       uintPtr2 = uintPtr2 + 0x3c;
-    } while (intValue1 < globalData_0057bab4);
+    } while (intValue1 < g_game_texture_count);
   }
   return;
 

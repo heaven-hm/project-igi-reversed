@@ -27,9 +27,9 @@ void FreeCamera_Init(void)
      argument is the leftover 0 from the Task_GetRootType push. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_FreeCamera_0054f7d4,0x90,rootType,0, 0);
-  globalData_0054f7d0 = (uint16_t)rootType;
+  g_free_camera_type = (uint16_t)rootType;
   TaskType_SetHandler2(rootType,1,(uint32_t)igi_guest_function("FreeCamera_Run"));
-  TaskType_SetHandler2(globalData_0054f7d0,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  TaskType_SetHandler2(g_free_camera_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
   return;
 
 }

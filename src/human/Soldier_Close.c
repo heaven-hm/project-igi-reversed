@@ -19,8 +19,8 @@ void Soldier_Close(void)
 {
   rt_native_method_enter(0x0045D580u, "Soldier_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bdab4)))));
-  TaskType_Free(globalData_005bdabc);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_soldier_params)))));
+  TaskType_Free(g_soldier_type);
   return;
 
 }

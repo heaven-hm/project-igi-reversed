@@ -23,5 +23,5 @@ ComputerMenu * ComputerMenu_Get2(void)
 {
   rt_native_method_enter(0x0046B040u, "ComputerMenu_Get2", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (ComputerMenu *)igi_ptr((uintptr_t)(globalData_005be2b0 + US_COMPUTERMENU_GET2_OFFSET));
+  return (ComputerMenu *)igi_ptr((uintptr_t)(g_menu + US_COMPUTERMENU_GET2_OFFSET));
 }

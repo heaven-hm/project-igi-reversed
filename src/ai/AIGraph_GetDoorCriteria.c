@@ -18,5 +18,5 @@
 uint32_t AIGraph_GetDoorCriteria(void)
 {
   rt_native_method_enter(0x00509860u, "AIGraph_GetDoorCriteria", 0u);
-  return globalData_00a7b2d0;
+  return g_criteria_door;
 }

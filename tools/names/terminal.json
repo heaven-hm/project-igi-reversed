@@ -121,7 +121,7 @@
           "name": "param_value_text"
         }
       ],
-      "body_digest": "32c77151978b0be5a2351586a2d4e0cc9d9eb679c6ae671a202f431cac0dfa4a"
+      "body_digest": "d96d0fa052f15b7ced6a56ea8d1953636f66c0727d282fb2d878ea2b20df12ae"
     },
     "Terminal_CheckUse": {
       "address": "00443C80",
@@ -239,7 +239,7 @@
           "name": "rounded_value"
         }
       ],
-      "body_digest": "a4eec8bbfc1a8a980fced775f0ca95684e54edbfb0b8e98e1104a7cc4d6cb9e1"
+      "body_digest": "3c54176fd6d20aa7c565c1a5d9b97baf88b5410f4897578ce269b99f2fdb9f1b"
     }
   }
 }

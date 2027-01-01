@@ -50,7 +50,7 @@ void WaterMesh_Draw(WaterDrawNode * waterDrawNode)
   stackUint_c = 0;
   stackUint_8 = 0;
   stackUint_4 = 0x3f800000;
-  globalData_00a8457c = 0;
+  g_water_unused_node_count = 0;
   _globalData_00a84580 = 0;
   WaterMesh_Light((WaterMesh *)(uintptr_t)(intValue3), (float *)(uintptr_t)(intValue3 + 0x4a6c), (const float *)(uintptr_t)(&stackUint_c));
   floatValue2 = *(float *)(intValue3 + 0x4a94);

@@ -19,7 +19,7 @@ void AIDetection_Remove(void * dataPtr)
 {
   rt_native_method_enter(0x004896A0u, "AIDetection_Remove", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  QTaskList_Remove(((QTaskList *)igi_ptr((uintptr_t)((globalData_005c8ac0)))), ((void *)igi_ptr((uintptr_t)((task)))));
+  QTaskList_Remove(((QTaskList *)igi_ptr((uintptr_t)((g_ai_detect_list)))), ((void *)igi_ptr((uintptr_t)((task)))));
   return;
 
 }

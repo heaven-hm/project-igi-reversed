@@ -112,7 +112,7 @@ void D3DQVertex_ClipLines(QVertexStrip * qVertexStrip)
           ppfStack_c8 = localVar_5c;
           localVar_5c[0] = (float *)0x0;
           stackCharPtr_cc = D3DQVertex_EmitLine;
-          stackUint_d0 = globalData_00bcadc0;
+          stackUint_d0 = g_near_plane;
           localVar_64 = localVar_84[2] * floatPtr2[8];
           floatPtr2 = localVar_ac;
           floatPtr6 = afStack_f8;

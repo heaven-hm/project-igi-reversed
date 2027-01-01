@@ -18,8 +18,8 @@
 void Train_Close(void)
 {
   rt_native_method_enter(0x0042BC00u, "Train_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0057bcb8));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bcbc)))));
+  TaskType_Free((uint16_t)(g_train_type));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_train_params)))));
   return;
 
 }

@@ -18,5 +18,5 @@
 uint16_t Dirlight_GetType(void)
 {
   rt_native_method_enter(0x005274C0u, "Dirlight_GetType", 0u);
-  return globalData_00a83d34;
+  return g_dirlight_type;
 }

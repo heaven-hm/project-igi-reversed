@@ -89,19 +89,19 @@ void Smoke_Changed(Smoke * smoke)
   }
   intValue3 = *(int32_t *)(task + 0x118);
   if (intValue3 == 0) {
-    intValue3 = globalData_0057bdc8;
+    intValue3 = g_smoke_fireball;
 label_00438168:
     intValue3 = intValue3 + 0x18;
   }
   else if (intValue3 == 1) {
-    intValue3 = globalData_0057be44 + 0x18;
+    intValue3 = g_smoke_blood + 0x18;
   }
   else {
     if (intValue3 == 2) {
-      intValue3 = globalData_0057be48;
+      intValue3 = g_smoke_smoke2;
       goto label_00438168;
     }
-    intValue3 = globalData_0057be4c + 0x18;
+    intValue3 = g_smoke_smoke1 + 0x18;
   }
   stackFloat_94 = *(float *)(task + 0x84) * 4096.0;
   stackFloat_84 = *(float *)(task + 0x104) * 63.0;

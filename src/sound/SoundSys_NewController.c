@@ -18,6 +18,6 @@
 uint32_t SoundSys_NewController(uint32_t parent)
 {
   rt_native_method_enter(0x004E6530u, "SoundSys_NewController", 1u, (uint64_t)(uint32_t)(parent));
-  Task_New(parent,globalData_00548808,0);
+  Task_New(parent,g_sound_sys_controller_type,0);
   return 0;
 }

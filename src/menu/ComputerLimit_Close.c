@@ -18,8 +18,8 @@
 void ComputerLimit_Close(void)
 {
   rt_native_method_enter(0x00466F40u, "ComputerLimit_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_005bdc60));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bdc5c)))));
+  TaskType_Free((uint16_t)(g_limit_type));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_limit_params)))));
   return;
 
 }

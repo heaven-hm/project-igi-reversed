@@ -18,5 +18,5 @@
 uint8_t MenuItem_GetSelectEvent(void)
 {
   rt_native_method_enter(0x00505C60u, "MenuItem_GetSelectEvent", 0u);
-  return globalData_0054e71d;
+  return g_menu_item_select_event;
 }

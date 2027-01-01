@@ -25,7 +25,7 @@ void RainObj_RunHandler(RainObj * rainObj)
   RainObj_Simulate((RainObj *)(uintptr_t)(result));
   RainObj_MoveDrops((RainObj *)(uintptr_t)(uintValue1));
   *(int32_t *)(uintValue1 + 0x2d0c) = *(int32_t *)(uintValue1 + 0x2d0c) + 1;
-  if (globalData_00a76cc4 == (CodePointer *)0x0) {
+  if (g_rain_callback == (CodePointer *)0x0) {
     return;
   }
   if (*(int32_t *)(uintValue1 + 0x2cac) != 0) {
@@ -36,7 +36,7 @@ void RainObj_RunHandler(RainObj * rainObj)
   result = result & 0xffffff00;
 label_004f71cb:
   igi_store_subpiece16((void *)&((__typeof__((const void *)&(result))){(const void *)&(result)}), 0, ((uint16_t)(((uint64_t)(*(uint8_t *)(uintValue1 + 0x2d10)) << 8) | ((uint64_t)((uint8_t)result) & 0xFFULL))));
-  (*globalData_00a76cc4)(&result);
+  (*g_rain_callback)(&result);
   return;
 
 }

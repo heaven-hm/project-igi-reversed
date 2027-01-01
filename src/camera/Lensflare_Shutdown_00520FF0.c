@@ -20,11 +20,11 @@ void Lensflare_Shutdown(void)
   uint16_t extraOutVar;
   uint16_t extraOutVar00;
 
-  ParamType_Free((int)(globalData_00a83898));
-  QTaskList_Free((QTaskList *)(uintptr_t)(globalData_00a83970));
-  QTaskList_Free((QTaskList *)(uintptr_t)(globalData_00a8389c));
-  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a83968) & 0xFFFFULL)))));
-  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a83894) & 0xFFFFULL)))));
+  ParamType_Free((int)(g_range_real32_type));
+  QTaskList_Free((QTaskList *)(uintptr_t)(g_lensflare_item_params));
+  QTaskList_Free((QTaskList *)(uintptr_t)(g_lensflare_params));
+  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_lensflare_item_type) & 0xFFFFULL)))));
+  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_lensflare_type) & 0xFFFFULL)))));
   return;
 
 }

@@ -27,14 +27,14 @@ void Light_PushSpot(const Vec3d * position_in, const Vec3f * color_in, float ran
   uint32_t * entry_cursor;
   long double half_angle_cosine;
 
-  globalData_00b03f90 = globalData_00b03f90 + 1;
-  if ((globalData_00b0425c < 10) && (globalData_00b03f90 < 0x18)) {
+  g_light_nest = g_light_nest + 1;
+  if ((g_spot_count < 10) && (g_light_nest < 0x18)) {
     half_angle_cosine = (long double)fcos((long double)angle * (long double)0.5);
-    (&globalData_00b04200)[globalData_00b03df0] = globalData_00b0425c + 0x20000;
-    globalData_00b03df0 = globalData_00b03df0 + 1;
-    entryOffset = globalData_00b0425c * 0x38;
+    (&globalData_00b04200)[g_light_stack_count] = g_spot_count + 0x20000;
+    g_light_stack_count = g_light_stack_count + 1;
+    entryOffset = g_spot_count * 0x38;
     entry_cursor = (uint32_t *)(&globalData_00b03fa0 + entryOffset);
-    globalData_00b0425c = globalData_00b0425c + 1;
+    g_spot_count = g_spot_count + 1;
     for (word_count = 6; word_count != 0; word_count = word_count + -1) {
       *entry_cursor = *position;
       position = position + 1;

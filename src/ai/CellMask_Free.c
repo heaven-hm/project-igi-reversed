@@ -26,7 +26,7 @@ void CellMask_Free(CellMask * cellMask)
   intValue1 = *((int32_t *)igi_ptr((uintptr_t)((*matrix + globalData_00b019f4))));
   globalData_00b019e8 = globalData_00b019e8 + -1;
   if (intValue1 != globalData_00b019e8) {
-    intValue4 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00b019e4 + globalData_00b019e8 * 4)) * globalData_00b019f0 + globalData_00b019e0;
+    intValue4 = *(int32_t *)(uintptr_t)(int64_t)((globalData_00b019e4 + globalData_00b019e8 * 4)) * globalData_00b019f0 + g_cell_mask_pool;
     uintValue2 = *(uint32_t *)(uintptr_t)(int64_t)((globalData_00b019e4 + intValue1 * 4));
     intValue3 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00b019f4 + intValue4))));
     *(uint32_t *)(uintptr_t)(int64_t)((globalData_00b019e4 + intValue1 * 4)) = *(uint32_t *)(uintptr_t)(int64_t)((globalData_00b019e4 + intValue3 * 4));

@@ -26,7 +26,7 @@ void SplineObj_GetInfo(SplineObj * splineObj, ObjInfo * objInfo)
   uint32_t * uintPtr5;
   long double radius;
 
-  child = Task_FindChild((Task *)(uintptr_t)(object), (uint16_t)(globalData_00a7a620));
+  child = Task_FindChild((Task *)(uintptr_t)(object), (uint16_t)(g_spline_obj_waypoint_type));
   *out = 0;
   out[2] = 0;
   out[4] = 0;

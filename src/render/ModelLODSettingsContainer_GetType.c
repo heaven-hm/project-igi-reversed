@@ -18,5 +18,5 @@
 uint16_t ModelLODSettingsContainer_GetType(void)
 {
   rt_native_method_enter(0x004EDCB0u, "ModelLODSettingsContainer_GetType", 0u);
-  return globalData_0054dbe0;
+  return g_model_lod_settings_container_type;
 }

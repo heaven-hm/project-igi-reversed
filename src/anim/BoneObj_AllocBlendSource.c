@@ -22,7 +22,7 @@ BlendSource * BoneObj_AllocBlendSource(void)
   int32_t slot_address;
 
   entry_index = globalData_00a545f8;
-  slot_address = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a545f4 + entry_index * 4)))) * globalData_00a54600 + globalData_00a545f0;
+  slot_address = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a545f4 + entry_index * 4)))) * globalData_00a54600 + g_source_pool;
   *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54604 + slot_address)))) = entry_index;
   globalData_00a545f8 = entry_index + 1;
   /* Retail returns the slot address eax holds after the table add (0x004D4721). */

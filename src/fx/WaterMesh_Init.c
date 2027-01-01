@@ -112,7 +112,7 @@ void WaterMesh_Init(WaterMesh * waterMesh)
     ptrVal5 = globalData_00b041e4;
     intValue6 = globalData_00b041e8;
     do {
-      intValue3 = globalData_00b041f0 * *ptrVal5 + globalData_00b041e0;
+      intValue3 = globalData_00b041f0 * *ptrVal5 + g_light_pool;
       ptrVal5 = ptrVal5 + 1;
       intValue6 = intValue6 + -1;
       localVar_14 = localVar_14 + *(float *)(intValue3 + 0xc);

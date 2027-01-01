@@ -18,8 +18,8 @@
 void FlashTask_Shutdown(void)
 {
   rt_native_method_enter(0x00530C60u, "FlashTask_Shutdown", 0u);
-  TaskType_Free((uint16_t)(globalData_0054f7a0));
-  globalData_00a845ec = 0;
+  TaskType_Free((uint16_t)(g_flash_task_type));
+  g_flash_task_ready = 0;
   return;
 
 }

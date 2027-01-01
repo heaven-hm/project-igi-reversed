@@ -18,6 +18,6 @@
 int Display_GetClipWindowPrim(void)
 {
   rt_native_method_enter(0x00491DB0u, "Display_GetClipWindowPrim", 0u);
-  return (int)(globalData_00542340);
+  return (int)(g_prim_clip_window);
 
 }

@@ -18,7 +18,7 @@ void D3DQVertex_SetTextureStates(StripState * stripState)
 {
   rt_native_method_enter(0x0050DE00u, "D3DQVertex_SetTextureStates", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(stripState)));
   uint32_t *state = (uint32_t *)igi_ptr((uintptr_t)stripState);
-  uint32_t object = globalData_005ca114;
+  uint32_t object = g_d3_d_device;
   uint32_t vtable = *(uint32_t *)igi_ptr((uintptr_t)object);
   GuestCodePointer h94 = igi_guest_code_pointer(vtable + 0x94u);
   GuestCodePointer h8c = igi_guest_code_pointer(vtable + 0x8cu);

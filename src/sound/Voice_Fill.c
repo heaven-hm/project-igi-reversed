@@ -96,7 +96,7 @@ void Voice_Fill(Voice * voice, int intValue)
         if ((*(uint8_t *)(vector + 8) & 0x10) == 0) {
           if (uintPtr7 == (uint8_t *)0x0) {
             uintPtr7 = (uint8_t *)0x1;
-            intValue4 = (globalData_0054391c * 4000) / 1000 + globalData_00c28c5c;
+            intValue4 = (g_voice_update_rate * 4000) / 1000 + g_flow_frames;
             *(int32_t *)(vector + 0x2c) = intValue4;
             intValue5 = *(int32_t *)(vector + 0x20) - intValue4;
             if (intValue5 < 0) {

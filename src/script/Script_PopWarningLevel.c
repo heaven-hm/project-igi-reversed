@@ -18,9 +18,9 @@
 void Script_PopWarningLevel(void)
 {
   rt_native_method_enter(0x004B89C0u, "Script_PopWarningLevel", 0u);
-  if (globalData_00a9659c < 0x100) {
-    globalData_00a96598 = *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00a965c0 + globalData_00a9659c * 4))));
-    globalData_00a9659c = globalData_00a9659c + 1;
+  if (g_script_warning_sp < 0x100) {
+    g_script_warning_level = *((uint32_t *)igi_ptr((uintptr_t)((&globalData_00a965c0 + g_script_warning_sp * 4))));
+    g_script_warning_sp = g_script_warning_sp + 1;
     return;
   }
   Error_Show(((const char *)igi_ptr((uintptr_t)((string_Script_Stack_overflow_00547328)))));

@@ -19,9 +19,9 @@ void ScrollListBox_Shutdown(void)
 {
   rt_native_method_enter(0x0041C660u, "ScrollListBox_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbb4)))));
-  TaskType_Free(globalData_0053b59c);
-  globalData_0053b59c = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_scroll_list_box_params)))));
+  TaskType_Free(g_scroll_list_box_type);
+  g_scroll_list_box_type = 0x181;
   return;
 
 }

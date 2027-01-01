@@ -35,11 +35,11 @@ void Direct3D_GetGFXCaps(char * text)
   uint8_t stackBytes_408 [1032];
 
   uintPtr4 = &globalData_005349e0;
-  if (globalData_00bcad74 == 0) {
+  if (g_d3_d_tn_l == 0) {
     uintPtr4 = &globalData_00534a00;
   }
   *(uint32_t *)(out + 10000) = 0xabcd1234;
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0xc))(globalData_005ca114,stackBytes_7e4);
+  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0xc))(g_d3_d_device,stackBytes_7e4);
   if (intValue1 != 0) {
     Game_DataSymbolLoad(stackBytes_408,string_Couldn_t_get_device_caps_00542844);
     errorString = DDraw_GetErrorString(intValue1);
@@ -50,7 +50,7 @@ void Direct3D_GetGFXCaps(char * text)
   }
   stackBytes_700[0] = 0x17c;
   stackBytes_584[0] = 0x17c;
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x2c))(globalData_005ca10c,stackBytes_700,stackBytes_584);
+  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x2c))(g_d_draw,stackBytes_700,stackBytes_584);
   if (intValue1 != 0) {
     Game_DataSymbolLoad(stackBytes_414,string_Couldn_t_get_driver_caps_00542488);
     errorString = DDraw_GetErrorString(intValue1);
@@ -65,7 +65,7 @@ void Direct3D_GetGFXCaps(char * text)
   intValue5 = out;
   Game_DataSymbolLoad();
   Game_DataSymbolLoad(out,string_s_ZBuffer_formats_005427e4,out,intValue5,charPtr6,intValue1);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x18))(globalData_005ca110,uintPtr4,Direct3D_ZBufferCapsCB,out);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x18))(g_d3_d,uintPtr4,Direct3D_ZBufferCapsCB,out);
   uintPtrPtr3 = &globalPointer_globalData_0053b688;
   if ((stackUint_7c4 & 0x40000) == 0) {
     uintPtrPtr3 = (uint8_t **)&globalData_0053b684;
@@ -143,7 +143,7 @@ void Direct3D_GetGFXCaps(char * text)
   }
   Game_DataSymbolLoad(out,string_s_Can_have_size_not_2_x_s_005425f4,out,uintPtrPtr3);
   Game_DataSymbolLoad(out,string_sResources_in_use_005425e0,out);
-  Game_DataSymbolLoad(out,string_s_Textures_created_d_005425c0,out,globalData_005ca124);
+  Game_DataSymbolLoad(out,string_s_Textures_created_d_005425c0,out,g_textures_created);
   Game_DataSymbolLoad(out,string_s_Texture_footprint_2f_mb_0054259c,out,
                       (double)((float)_globalData_005ca128 * 9.536743e-07));
   Game_DataSymbolLoad(out,string_s_VRAM_usage_2f_mb_00542578,out,

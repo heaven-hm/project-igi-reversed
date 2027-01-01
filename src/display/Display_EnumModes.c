@@ -28,8 +28,8 @@ uint32_t Display_EnumModes(uint32_t out, uint32_t max)
   localVar_4 = max;
   localVar_10 = 0;
   uintValue1 = 0;
-  if ((CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00542334]) != (CodePointer *)0x0) {
-    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00542334]))(&localVar_c);
+  if ((CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_method_enum]) != (CodePointer *)0x0) {
+    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_method_enum]))(&localVar_c);
     uintValue1 = localVar_10;
   }
   return uintValue1;

@@ -27,18 +27,18 @@ void ComputerLimit_Open(void)
 
   type = RigidDynCubeObj_GetType(0,0);
   type = TaskType_New(string_DefineComputerLimit_0053f550,0x40,type);
-  globalData_005bdc60 = (uint16_t)type;
+  g_limit_type = (uint16_t)type;
   TaskType_SetHandler(type,0,ComputerLimit_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005bdc60) & 0xFFFFULL))),2,ComputerLimit_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_limit_type) & 0xFFFFULL))),2,ComputerLimit_Delete);
   type = Param_GetTableEvent(ComputerLimit_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005bdc60) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_limit_type) & 0xFFFFULL))),type);
   type = Param_GetChangedEvent(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005bdc60) & 0xFFFFULL))),type);
-  globalData_005bdc5c = ParamTable_New((int)(2));
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_limit_type) & 0xFFFFULL))),type);
+  g_limit_params = ParamTable_New((int)(2));
   type = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_005bdc5c,localVar_40,localVar_20,type);
+  ParamTable_Add(g_limit_params,localVar_40,localVar_20,type);
   type = Param_Real32(7,0);
-  ParamTable_Add(globalData_005bdc5c,localVar_40,localVar_8,type);
+  ParamTable_Add(g_limit_params,localVar_40,localVar_8,type);
   return;
 
 }

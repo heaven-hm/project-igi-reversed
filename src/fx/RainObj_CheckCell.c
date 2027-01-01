@@ -44,7 +44,7 @@ void RainObj_CheckCell(RainObj * rainObj, RainCell * rainCell)
       return;
     }
   }
-  globalData_00a76c88 = globalData_00a76c88 + 1;
+  g_rain_visible_cubes = g_rain_visible_cubes + 1;
   *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)count + 0x1c)) = 1;
   return;
 

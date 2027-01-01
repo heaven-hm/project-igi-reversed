@@ -19,9 +19,9 @@ uint32_t QvmAsm_Log(uint32_t param1, uint32_t param2)
 {
   uint8_t localVar_400 [1024];
 
-  if (globalData_00a43ed4 != (CodePointer *)0x0) {
+  if (g_qvm_asm_log_fn != (CodePointer *)0x0) {
     String_VFormat(localVar_400,param1,&param2);
-    (*globalData_00a43ed4)(localVar_400,globalData_00a43ec8);
+    (*g_qvm_asm_log_fn)(localVar_400,g_qvm_asm_log_data);
   }
   return 0;
 }

@@ -28,16 +28,16 @@ void AIStationaryGun_Open(void)
   type = TaskType_New(string_AIStationaryGun_0053fee0,0x1e8,type);
   _globalData_0053fec0 = ((uint32_t)(((uint64_t)(globalData_0053fec0_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,AIStationaryGun_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053fec0) & 0xFFFFULL))),1,AIStationaryGun_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053fec0) & 0xFFFFULL))),2,VehiclePart_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_ai_stationary_gun_type) & 0xFFFFULL))),1,AIStationaryGun_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_ai_stationary_gun_type) & 0xFFFFULL))),2,VehiclePart_Delete);
   type = RigidDynCubeObj_GetEvent0(AIStationaryGun_ParseDef);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0053fec0) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_ai_stationary_gun_type) & 0xFFFFULL))),type);
   type = RigidDynCubeObj_GetEvent1(AIStationaryGun_GetDefSize);
   TaskType_SetHandler(_globalData_0053fec0 & 0xffff,type);
   type = AIDetection_GetEvent0(AIStationaryGun_CanSee);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053fec0) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_ai_stationary_gun_type) & 0xFFFFULL))),type);
   type = MagicObj_GetMoveEvent(AIStationaryGun_Move);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0053fec0) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_ai_stationary_gun_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_AISTATIONARYGUN_0053fec4), (int)(_globalData_0053fec0 & 0xffff));
   return;
 

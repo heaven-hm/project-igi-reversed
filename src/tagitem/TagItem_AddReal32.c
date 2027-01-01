@@ -24,7 +24,7 @@ int32_t TagItem_AddReal32(uint32_t parent, char * name, uint32_t value)
   char * name_source;
   char * name_target;
 
-  tag_task = Task_New(parent,globalData_00a7a4e0,0);
+  tag_task = Task_New(parent,g_tag_item_real32_type,0);
   name_length = 0xffffffff;
   name_source = name;
   do {

@@ -18,7 +18,7 @@
 void DiscardTerrain_Visit(void)
 {
   rt_native_method_enter(0x0052C0B0u, "DiscardTerrain_Visit", 0u);
-  globalData_00b12bb8 = 1;
+  g_q_cube_skip_cells = 1;
   return;
 
 }

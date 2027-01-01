@@ -28,18 +28,18 @@ void Screen_Init(void)
      and sets the two tail bytes. The decompiled body built three slot types from
      uninitialised host locals and dropped the callbacks; the body now passes them
      explicitly. */
-  globalData_005488c8 = TaskEvent_Alloc2((uint16_t)0);
+  g_screen_draw_event = TaskEvent_Alloc2((uint16_t)0);
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_Screen_005488d0,0x20,rootType,0, 0);
-  globalData_00a5e618 = (uint16_t)rootType;
+  g_screen_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,(uint32_t)igi_guest_function("Task_Nothing"));
-  TaskType_SetHandler2(globalData_00a5e618,1,(uint32_t)igi_guest_function("SubLevel_Run"));
-  TaskType_SetHandler2(globalData_00a5e618,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("Screen_Draw"));
+  TaskType_SetHandler2(g_screen_type,1,(uint32_t)igi_guest_function("SubLevel_Run"));
+  TaskType_SetHandler2(g_screen_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("Screen_Draw"));
   for (mode_word_count = 0x47; mode_word_count != 0; mode_word_count = mode_word_count + -1) {
     *(uint32_t *)igi_ptr((uintptr_t)(0x00A5E940u + (uint32_t)(0x47 - mode_word_count) * 4u)) = 0u;
   }
-  globalData_00a5ea65 = 0;
-  globalData_00a5ea66 = 1;
+  g_screen_mode_pending = 0;
+  g_screen_ready = 1;
   return;
 
 }

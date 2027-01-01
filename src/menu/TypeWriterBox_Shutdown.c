@@ -19,7 +19,7 @@ void TypeWriterBox_Shutdown(void)
 {
   rt_native_method_enter(0x0041AAC0u, "TypeWriterBox_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bb90)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_type_writer_box_params)))));
   TaskType_Free(globalData_00539c40);
   globalData_00539c40 = 0x181;
   return;

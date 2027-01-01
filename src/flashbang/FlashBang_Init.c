@@ -21,15 +21,15 @@ void FlashBang_Init(void)
   uint16_t extraOutVar;
   uint16_t extraOutVar00;
 
-  globalData_00540914 = TaskEvent_Alloc(0);
+  g_flash_event = TaskEvent_Alloc(0);
   rootType = Task_GetRootType(4,0);
   rootType = TaskType_New(string_FlashBang_00540924,0x48,rootType);
-  globalData_005c1144 = (uint16_t)rootType;
+  g_flash_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,FlashBang_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005c1144) & 0xFFFFULL))),1,FlashBang_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005c1144) & 0xFFFFULL))),2,Task_Nothing);
-  globalData_005c1148 = Game_AddTexture((const char *)(uintptr_t)(string_burn1_tex_00540918));
-  globalData_005c114c = Game_AddSprite((const char *)(uintptr_t)(string_smoke1_spr_0053c13c));
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_flash_type) & 0xFFFFULL))),1,FlashBang_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_flash_type) & 0xFFFFULL))),2,Task_Nothing);
+  g_flash_texture = Game_AddTexture((const char *)(uintptr_t)(string_burn1_tex_00540918));
+  g_flash_sprite = Game_AddSprite((const char *)(uintptr_t)(string_smoke1_spr_0053c13c));
   return;
 
 }

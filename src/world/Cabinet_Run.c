@@ -26,16 +26,16 @@ void Cabinet_Run(Cabinet * cabinet)
       uint32_t value = 0u;
       if (first != 0u && *(uint32_t *)igi_ptr((uintptr_t)first) != 0u)
         value = first;
-      *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + globalData_00afa7e0 * 4u)) = value;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1u;
+      *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u)) = value;
+      g_task_stack_top = g_task_stack_top + 1u;
       uint32_t event_index = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
       GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_index * 4u);
       if (handler != 0u) {
         uint32_t arguments[1] = { node };
         (void)igi_call_guest(handler, 1u, arguments);
       }
-      node = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + globalData_00afa7e0 * 4u));
-      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+      node = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + g_task_stack_top * 4u));
+      g_task_stack_top = g_task_stack_top - 1u;
     } while (node != 0u);
   }
   uint32_t secondary = *(uint32_t *)igi_ptr((uintptr_t)(count + 0xe8u));

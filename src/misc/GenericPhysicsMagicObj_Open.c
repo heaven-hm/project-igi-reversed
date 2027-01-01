@@ -26,11 +26,11 @@ void GenericPhysicsMagicObj_Open(void)
   type = TaskType_New(string_GenericPhysicsMagicObj_0053c490,0x768,type);
   _globalData_0053c46c = ((uint32_t)(((uint64_t)(globalData_0053c46c_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler2(type,1,GenericPhysicsMagicObj_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0053c46c) & 0xFFFFULL))),2,GenericPhysicsObj_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_generic_physics_magic_obj_type) & 0xFFFFULL))),2,GenericPhysicsObj_Delete);
   type = Game_GetEvent9(GenericPhysicsMagicObj_Hit);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0053c46c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_generic_physics_magic_obj_type) & 0xFFFFULL))),type);
   type = Game_GetEvent11(GenericPhysicsObj_Explode);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0053c46c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_generic_physics_magic_obj_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GENERICPHYSICSMAGICOBJ_0053c470), (int)(_globalData_0053c46c & 0xffff));
   return;
 

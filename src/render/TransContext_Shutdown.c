@@ -17,9 +17,9 @@
 
 void TransContext_Shutdown(void)
 {
-  RenderMode_DeleteMethod((int)(globalData_006e5ba8));
-  RenderMode_DeleteMethod((int)(globalData_006e5ba4));
-  globalData_00543a68 = 0xffffffff;
+  RenderMode_DeleteMethod((int)(g_set_near_clipping_plane_method));
+  RenderMode_DeleteMethod((int)(g_set_active_trans_context_method));
+  g_trans_context_prim = 0xffffffff;
   TransContext_Invalidate();
   return;
 

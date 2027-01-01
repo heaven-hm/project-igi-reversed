@@ -26,14 +26,14 @@ ScriptValue * DefineHumanPlayerWeaponCycle(ScriptValue * ret, void * dataPtr, in
   uint8_t ** uintPtrPtr4;
   uint8_t * stackPtrArray_18 [6];
 
-  globalData_0056df18 = 0;
+  g_weapon_cycle_count = 0;
   intValue2 = 0;
   if (0 < *args) {
     do {
       intValue3 = intValue2 + 1;
       argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(intValue2));
-      (&globalData_0056df1c)[globalData_0056df18] = argInt;
-      globalData_0056df18 = globalData_0056df18 + 1;
+      (&globalData_0056df1c)[g_weapon_cycle_count] = argInt;
+      g_weapon_cycle_count = g_weapon_cycle_count + 1;
       intValue2 = intValue3;
     } while (intValue3 < *args);
   }

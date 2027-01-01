@@ -18,5 +18,5 @@
 uint8_t Grenade_GetEvent(void)
 {
   rt_native_method_enter(0x00477030u, "Grenade_GetEvent", 0u);
-  return globalData_005be3b8;
+  return g_grenade_event;
 }

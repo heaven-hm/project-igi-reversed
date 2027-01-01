@@ -25,7 +25,7 @@ void Weapon_Move(Task * task, Vec3d * pos, Matrix * matrix2)
 
   localVar_8 = position;
   localVar_4 = matrix;
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00a76c09 * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_weapon_move_event * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])
             (weight,&localVar_8);
   return;
 

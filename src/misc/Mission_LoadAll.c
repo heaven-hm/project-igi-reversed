@@ -17,7 +17,7 @@
 
 void Mission_LoadAll(void)
 {
-  globalData_005c89fc = 0;
+  g_mission_count = 0;
   File_ScanDir(string_LOCAL_missions_00540a70,MissionOpen,0);
   return;
 

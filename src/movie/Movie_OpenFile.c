@@ -52,7 +52,7 @@ char Movie_OpenFile(Movie * movie, const char * text)
   aiStack_4bc[1] = 0x6c;
   intValue3 = ImportThunk_AVIFileInfoA(*(uint32_t *)(matrix + 0x2c));
   if (intValue3 != 0) {
-    Movie_Close((Movie *)(uintptr_t)(&globalData_005c8e48)); uintValue2 = 0;
+    Movie_Close((Movie *)(uintptr_t)(&g_movie)); uintValue2 = 0;
     return (char)(uintValue2 & 0xffffff00);
   }
   uintValue2 = 0;
@@ -90,18 +90,18 @@ char Movie_OpenFile(Movie * movie, const char * text)
       Sound_SetUpdateRate((int)(0x3c));
       ImportThunk_AVIStreamReadFormat(*(uint32_t *)(matrix + 0x9c),0,0,&stackUint_4ac);
       if (aiStack_4bc[0] != 0x28) {
-        Movie_Close((Movie *)(uintptr_t)(&globalData_005c8e48)); uintValue2 = 0;
+        Movie_Close((Movie *)(uintptr_t)(&g_movie)); uintValue2 = 0;
         return (char)(uintValue2 & 0xffffff00);
       }
       intValue3 = ImportThunk_AVIStreamReadFormat(*(uint32_t *)(matrix + 0x9c),0,matrix + 300,aiStack_4bc);
       if (intValue3 == 0) {
         return (char)(1);
       }
-      Movie_Close((Movie *)(uintptr_t)(&globalData_005c8e48)); uintValue2 = 0;
+      Movie_Close((Movie *)(uintptr_t)(&g_movie)); uintValue2 = 0;
       return (char)(uintValue2 & 0xffffff00);
     }
   }
-  Movie_Close((Movie *)(uintptr_t)(&globalData_005c8e48)); uintValue2 = 0;
+  Movie_Close((Movie *)(uintptr_t)(&g_movie)); uintValue2 = 0;
   return (char)(uintValue2 & 0xffffff00);
 
 }

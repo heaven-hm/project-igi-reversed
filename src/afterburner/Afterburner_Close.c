@@ -18,8 +18,8 @@
 void Afterburner_Close(void)
 {
   rt_native_method_enter(0x0042C4E0u, "Afterburner_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0057bcf8));
-  Primitive_Unregister((int)(globalData_00bc2364));
+  TaskType_Free((uint16_t)(g_afterburner_type));
+  Primitive_Unregister((int)(g_afterburner_prim));
   return;
 
 }

@@ -30,6 +30,6 @@ uint32_t GameMaterial_Impact(uint32_t type, uint32_t valueA, uint32_t valueB, ui
   localVar_10 = *position;
   localVar_c = position[1];
   localVar_8 = position[2];
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_0053851a * 0x180 + (type & 0xffff)])(0,&localVar_18);
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_material_impact_event * 0x180 + (type & 0xffff)])(0,&localVar_18);
   return 0;
 }

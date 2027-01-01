@@ -195,13 +195,13 @@ uint32_t TerrainMesh_DrawD3D(uint32_t param1, double param2)
   inStack000000b0 = globalData_00bcabd4;
   inStack000000bc = globalData_00bcabdc;
   inStack000000b8 = globalData_00bcabd8;
-  floatValue2 = 1.0 / (1.0 - globalData_00bcada0 / globalData_00bcadc8);
-  _globalData_00a7f894 = -((globalData_00bcad8c - globalData_00bcadb4) * _globalData_00bcad70 * globalData_00bcada0 * floatValue2);
-  _globalData_00a7e074 = (globalData_00bcad8c - globalData_00bcadb4) * floatValue2 + globalData_00bcadb4;
-  *(uint32_t *)(globalData_00bcade8 + 4) = 0xffffffff;
-  *(uint32_t *)(globalData_00bcad7c + 4) = 0xffffffff;
-  *(uint32_t *)(globalData_00bcadac + 4) = 0xffffffff;
-  *(uint32_t *)(globalData_00bcadc4 + 4) = 0xffffffff;
+  floatValue2 = 1.0 / (1.0 - g_d3_d_min_z / g_d3_d_max_z);
+  _globalData_00a7f894 = -((g_layer1_max_z - g_layer1_min_z) * _globalData_00bcad70 * g_d3_d_min_z * floatValue2);
+  _globalData_00a7e074 = (g_layer1_max_z - g_layer1_min_z) * floatValue2 + g_layer1_min_z;
+  *(uint32_t *)(g_d3_d_texture_states + 4) = 0xffffffff;
+  *(uint32_t *)(g_d3_d_blend_states + 4) = 0xffffffff;
+  *(uint32_t *)(g_d3_d_render_states + 4) = 0xffffffff;
+  *(uint32_t *)(g_d3_d_clip_states + 4) = 0xffffffff;
   _globalData_00a7f860 = 0;
   _globalData_00a7f864 = 0;
   stackFloatPtr_14 = (float *)0x512cf6;
@@ -211,14 +211,14 @@ uint32_t TerrainMesh_DrawD3D(uint32_t param1, double param2)
   mode = Display_GetMode();
   _globalData_00a7f86c = *(uint32_t *)(mode + 8);
   iStack00000070 = (int32_t)(int64_t)ROUND(_globalData_00a7da30 * -255.0);
-  _globalData_00a7f870 = globalData_00bcadb4;
+  _globalData_00a7f870 = g_layer1_min_z;
   mode = iStack00000070 * 0x100;
-  _globalData_00a7f874 = globalData_00bcad8c;
+  _globalData_00a7f874 = g_layer1_max_z;
   iStack00000070 = (int32_t)(int64_t)ROUND(_globalData_00a7da34 * -255.0);
   mode = mode + iStack00000070;
   stackFloatPtr_14 = &fStack00000198;
   stackInt_00000070 = (int64_t)ROUND(_globalData_00a7da38 * 255.0);
-  globalData_00a7e068 = iStack00000070 + mode * -0x100;
+  g_terrain_fog_color_d3_d = iStack00000070 + mode * -0x100;
   uintPtr21 = &fStack00000198;
   for (mode = 0x10; mode != 0; mode = mode + -1) {
     *uintPtr21 = 0;
@@ -229,169 +229,169 @@ uint32_t TerrainMesh_DrawD3D(uint32_t param1, double param2)
   _bStack000001c0 = 0x3f800000;
   inStack000001d4 = 0x3f800000;
   piStack_18 = (int32_t *)0x1;
-  stackFloatPtr_1c = globalData_005ca114;
+  stackFloatPtr_1c = g_d3_d_device;
   stackUintPtr_20 = (uint32_t *)0x512dd0;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x2c))();
-  stackUintPtr_20 = (uint32_t *)&globalData_00a7f860;
-  stackFloatPtr_24 = globalData_005ca114;
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x2c))();
+  stackUintPtr_20 = (uint32_t *)&g_terr_viewport;
+  stackFloatPtr_24 = g_d3_d_device;
   stackFloatPtr_28 = (float *)0x512de0;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x34))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x34))();
   stackFloatPtr_28 = (float *)0x1;
   ppfStack_2c = (float **)0x88;
-  stackFloatPtr_30 = globalData_005ca114;
+  stackFloatPtr_30 = g_d3_d_device;
   stackUintPtr_34 = (uint32_t *)0x512df2;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
-  stackUintPtr_34 = globalData_00a7da18;
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
+  stackUintPtr_34 = g_terrain_fog_scale;
   stackFloatPtr_38 = (float *)0x26;
-  stackFloatPtr_3c = globalData_005ca114;
+  stackFloatPtr_3c = g_d3_d_device;
   stackUint_40 = 0x512e06;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackUint_40 = 0;
   stackUint_44 = 0x23;
-  stackFloatPtr_48 = globalData_005ca114;
+  stackFloatPtr_48 = g_d3_d_device;
   stackUint_4c = 0x512e14;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackUint_4c = 3;
   stackUint_50 = 0x8c;
-  stackFloatPtr_54 = globalData_005ca114;
+  stackFloatPtr_54 = g_d3_d_device;
   stackUint_58 = 0x512e26;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackUint_58 = 1;
   stackUint_5c = 0x30;
-  stackFloatPtr_60 = globalData_005ca114;
+  stackFloatPtr_60 = g_d3_d_device;
   stackUint_64 = 0x512e35;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackUint_40 = 0x46ea6000;
   stackUint_64 = 0x461c4000;
   stackUint_68 = 0x24;
-  stackFloatPtr_6c = globalData_005ca114;
+  stackFloatPtr_6c = g_d3_d_device;
   stackUint_70 = 0x512e57;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackUint_70 = stackUint_4c;
   stackFloat_74 = 5.1848e-44;
-  stackFloatPtr_78 = globalData_005ca114;
+  stackFloatPtr_78 = g_d3_d_device;
   stackUint_7c = 0x512e69;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackUint_7c = 0;
   stackUint_80 = 0x2f;
-  stackFloatPtr_84 = globalData_005ca114;
+  stackFloatPtr_84 = g_d3_d_device;
   stackFloat_88 = 7.455344e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_88 = 0.0;
   stackFloat_8c = 3.78351e-44;
-  stackFloatPtr_90 = globalData_005ca114;
+  stackFloatPtr_90 = g_d3_d_device;
   stackFloat_94 = 7.455363e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_94 = 1.4013e-45;
   stackUint_98 = 0x16;
-  stackFloatPtr_9c = globalData_005ca114;
+  stackFloatPtr_9c = g_d3_d_device;
   stackUint_a0 = 0x512e94;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackUint_a0 = 0;
   stackFloat_a4 = 1.91978e-43;
-  stackFloatPtr_a8 = globalData_005ca114;
+  stackFloatPtr_a8 = g_d3_d_device;
   stackFloat_ac = 7.455408e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_ac = 1.4013e-45;
   stackFloat_b0 = 1.97583e-43;
-  stackFloatPtr_b4 = globalData_005ca114;
+  stackFloatPtr_b4 = g_d3_d_device;
   stackFloat_b8 = 7.455433e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_b8 = 1.4013e-45;
   stackFloat_bc = 3.64338e-44;
-  stackFloatPtr_c0 = globalData_005ca114;
+  stackFloatPtr_c0 = g_d3_d_device;
   stackFloat_c4 = 7.455454e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_c4 = 0.0;
   stackFloat_c8 = 2.10195e-44;
-  stackFloatPtr_cc = globalData_005ca114;
+  stackFloatPtr_cc = g_d3_d_device;
   stackUint_d0 = 0x512ed4;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
-  stackUint_d0 = globalData_00bcad78;
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
+  stackUint_d0 = g_d3_dz_enable;
   stackFloat_d4 = 9.80909e-45;
-  stackFloatPtr_d8 = globalData_005ca114;
+  stackFloatPtr_d8 = g_d3_d_device;
   stackFloat_dc = 7.455502e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_dc = 1.4013e-45;
   stackFloat_e0 = 1.96182e-44;
-  stackFloatPtr_e4 = globalData_005ca114;
+  stackFloatPtr_e4 = g_d3_d_device;
   stackFloat_e8 = 7.455523e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_e8 = 0.0;
   stackFloat_ec = 4.06377e-44;
-  stackFloatPtr_f0 = globalData_005ca114;
+  stackFloatPtr_f0 = g_d3_d_device;
   stackFloat_f4 = 7.455543e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
   stackFloat_f4 = 2.8026e-45;
   stackFloat_f8 = 2.38221e-44;
   stackFloat_fc = 0.0;
-  stackFloatPtr_100 = globalData_005ca114;
+  stackFloatPtr_100 = g_d3_d_device;
   stackFloat_104 = 7.455569e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackFloat_104 = 2.8026e-45;
   stackFloat_108 = 2.24208e-44;
   stackUintPtr_10c = (uint32_t *)0x0;
-  stackFloatPtr_110 = globalData_005ca114;
+  stackFloatPtr_110 = g_d3_d_device;
   stackFloatPtr_114 = (float *)0x512f2b;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackFloatPtr_114 = (float *)0x3;
   stackFloatPtr_118 = (float *)0xc;
   stackUint_11c = 0;
-  stackFloatPtr_120 = globalData_005ca114;
+  stackFloatPtr_120 = g_d3_d_device;
   stackFloat_124 = 7.455622e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackFloat_124 = 2.8026e-45;
   stackFloat_128 = 2.52234e-44;
   stackFloat_12c = 0.0;
-  stackFloatPtr_130 = globalData_005ca114;
+  stackFloatPtr_130 = g_d3_d_device;
   stackFloat_134 = 7.455649e-39;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackFloat_134 = 0.0;
   stackFloatPtr_138 = (float *)0xb;
   stackFloat_13c = 0.0;
-  stackFloatPtr_140 = globalData_005ca114;
+  stackFloatPtr_140 = g_d3_d_device;
   stackFloatPtr_144 = (float *)0x512f63;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackFloatPtr_144 = (float *)0x1;
   stackUint_148 = 4;
   stackUint_14c = 0;
   igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_154))){(const void *)&(stackUint_154)}), 0, (uint8_t *)0x512f76);
-  igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_154))){(const void *)&(stackUint_154)}), 4, globalData_005ca114);
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  igi_store_subpiece32((void *)&((__typeof__((const void *)&(stackUint_154))){(const void *)&(stackUint_154)}), 4, g_d3_d_device);
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackUint_154 = ((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(stackUint_154), 4)) << 32) | ((uint64_t)(4) & 0xFFFFFFFFULL)));
   stackFloatPtr_158 = (float *)0x1;
   stackFloatPtr_15c = (float *)0x0;
-  stackFloatPtr_160 = globalData_005ca114;
+  stackFloatPtr_160 = g_d3_d_device;
   aiStack_168[1] = 0x512f89;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   aiStack_168[1] = 2;
   aiStack_168[0] = 2;
   stackFloatPtr_16c = (float *)0x0;
-  stackFloatPtr_170 = globalData_005ca114;
+  stackFloatPtr_170 = g_d3_d_device;
   _stackU_174 = 0x512f9c;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackUint_174 = 0;
   stackByte_171 = 0;
   apfStack_184[3] = (float *)0x3;
   apfStack_184[2] = (float *)0x0;
-  apfStack_184[1] = globalData_005ca114;
+  apfStack_184[1] = g_d3_d_device;
   apfStack_184[0] = (float *)0x512fae;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   apfStack_184[0] = (float *)0x1;
   get = (uint8_t *)0x1;
   stackUint_18c = 1;
-  stackFloatPtr_190 = globalData_005ca114;
+  stackFloatPtr_190 = g_d3_d_device;
   stackUint_194 = 0x512fc2;
-  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x94))();
+  (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x94))();
   stackUint_194 = 0;
-  globalData_00a7e078 = (float *)0x0;
-  stackUintPtr_198 = &globalData_00a7f89c;
+  g_terr_vert_count = (float *)0x0;
+  stackUintPtr_198 = &g_terr_vb_data;
   stackUint_19c = 0x2020;
-  piStack_1a0 = globalData_00a7f890;
+  piStack_1a0 = g_terrain_vb;
   ppfStack_1a4 = (float **)0x512fde;
-  mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00a7f890)) + 0xc))();
+  mode = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_terrain_vb)) + 0xc))();
   if (mode == 0) {
-    globalData_00c28fbc = globalData_00c28fbc + globalData_00b16c9c;
+    g_terr_mesh_total = g_terr_mesh_total + g_terrain_mesh_count;
     stackFloatPtr_84 = (float *)(uintptr_t)(int64_t)((float)_globalData_00c31088);
     uintPtr21 = &globalData_00bcab08;
     uintPtr18 = (uint32_t *)((int32_t)register0x00000010 + -0x10);
@@ -402,17 +402,17 @@ uint32_t TerrainMesh_DrawD3D(uint32_t param1, double param2)
     }
     _globalData_00c28fb8 = 0;
     stackUintPtr_10c = &globalData_00b12c60;
-    floatPtr9 = (float *)&globalData_00bcaae0;
+    floatPtr9 = (float *)&g_trans_context;
     floatPtr19 = &stackFloat_c4;
     for (mode = 10; mode != 0; mode = mode + -1) {
       *floatPtr19 = *floatPtr9;
       floatPtr9 = floatPtr9 + 1;
       floatPtr19 = floatPtr19 + 1;
     }
-    stackFloatPtr_90 = (float *)globalData_00b16c9c;
-    stackFloatPtr_78 = (float *)globalData_00c28fc0;
+    stackFloatPtr_90 = (float *)g_terrain_mesh_count;
+    stackFloatPtr_78 = (float *)g_morph_scale;
     stackFloatPtr_140 = (float *)0x0;
-    if (0 < globalData_00b16c9c) {
+    if (0 < g_terrain_mesh_count) {
       stackFloat_94 = (float)(double)((uint64_t)(((uint64_t)(unaffESI) << 32) | ((uint64_t)(unaffEDI) & 0xFFFFFFFFULL)));
       stackFloat_8c = (float)(double)((uint64_t)(((uint64_t)(unaffEBX) << 32) | ((uint64_t)(unaffEBP) & 0xFFFFFFFFULL)));
       stackFloat_74 = (float)(double)((uint64_t)(((uint64_t)(param1) << 32) | ((uint64_t)(0x461c4000) & 0xFFFFFFFFULL)));
@@ -441,7 +441,7 @@ label_0051308b:
             (double)stackFloat_ac * (uStack00000048 - (double)((uint64_t)(((uint64_t)(unaffESI) << 32) | ((uint64_t)(unaffEDI) & 0xFFFFFFFFULL)))) +
             (double)igi_pointer_float(stackFloatPtr_a8) * (inStack00000050 - (double)((uint64_t)(((uint64_t)(unaffEBX) << 32) | ((uint64_t)(unaffEBP) & 0xFFFFFFFFULL))))
             + (double)stackFloat_a4 * (inStack00000058 - (double)((uint64_t)(((uint64_t)(param1) << 32) | ((uint64_t)(0x461c4000) & 0xFFFFFFFFULL)))) <
-            (double)globalData_00bcadcc) {
+            (double)g_far_z) {
           stackUint_148 = 0;
           stackUint_18c = 0;
           apfStack_184[3] = (float *)0x0;
@@ -506,7 +506,7 @@ label_0051308b:
                          igi_pointer_float(apfStack_184[1]) * igi_pointer_float(stackFloatPtr_b4) + floatValue2 * stackFloat_b0;
             stackFloatPtr_100 = (float *)(uintptr_t)(int64_t)((igi_pointer_float(floatPtr20) * stackFloat_ac +
                                    igi_pointer_float(apfStack_184[1]) * igi_pointer_float(stackFloatPtr_a8) + floatValue2 * stackFloat_a4));
-            if (igi_pointer_float(stackFloatPtr_100) < globalData_00bcadc0) {
+            if (igi_pointer_float(stackFloatPtr_100) < g_near_plane) {
               apfStack_184[3] = (float *)0x1;
               *floatPtr25 = stackFloat_108;
               floatPtr25[1] = stackFloat_104;
@@ -526,8 +526,8 @@ label_0051308b:
               *(float *)(uintptr_t)(int64_t)(((int32_t)floatPtr25 + (int32_t)register0x00000010 + mode + 0x368)) =
                    floatValue2 * _globalData_00a7f894 + _globalData_00a7e074;
               floatValue30 = (long double)1.4426950408889634 *
-                       (long double)igi_pointer_float(stackFloatPtr_100) * (long double)globalData_00bcabec *
-                       (long double)(float)globalData_00a7da18;
+                       (long double)igi_pointer_float(stackFloatPtr_100) * (long double)g_world_scale *
+                       (long double)(float)g_terrain_fog_scale;
               floatValue29 = ROUND(floatValue30);
               floatValue30 = (long double)f2xm1(floatValue30 - floatValue29);
               floatValue29 = (long double)fscale((long double)1 + floatValue30,floatValue29);
@@ -582,7 +582,7 @@ label_0051308b:
               stackFloat_fc = floatValue2 * stackFloat_c4 + floatValue6 * igi_pointer_float(stackFloatPtr_c0) + floatValue5 * stackFloat_bc;
               stackFloat_f8 = floatValue2 * stackFloat_b8 + floatValue6 * igi_pointer_float(stackFloatPtr_b4) + floatValue5 * stackFloat_b0;
               stackFloat_f4 = floatValue2 * stackFloat_ac + floatValue6 * igi_pointer_float(stackFloatPtr_a8) + floatValue5 * stackFloat_a4;
-              if (stackFloat_f4 < globalData_00bcadc0) {
+              if (stackFloat_f4 < g_near_plane) {
                 floatPtr20[3] = 0.0;
                 floatPtr20[5] = -1.7014118e+38;
                 *floatPtr20 = stackFloat_fc;
@@ -601,7 +601,7 @@ label_0051308b:
                 floatPtr20[3] = igi_pointer_float(get) * _globalData_00bcad70;
                 floatPtr20[2] = igi_pointer_float(get) * _globalData_00a7f894 + _globalData_00a7e074;
                 floatValue30 = (long double)1.4426950408889634 *
-                         (long double)stackFloat_f4 * (long double)globalData_00bcabec * (long double)(float)globalData_00a7da18;
+                         (long double)stackFloat_f4 * (long double)g_world_scale * (long double)(float)g_terrain_fog_scale;
                 floatValue29 = ROUND(floatValue30);
                 floatValue30 = (long double)f2xm1(floatValue30 - floatValue29);
                 floatValue29 = (long double)fscale((long double)1 + floatValue30,floatValue29);
@@ -738,12 +738,12 @@ label_0051308b:
               }
               else {
                 stackFloat_1a8 = *floatPtr9;
-                stackFloatPtr_16c = globalData_00a7e078;
+                stackFloatPtr_16c = g_terr_vert_count;
                 stackFloatPtr_190 = &param2;
                 floatPtr9 = floatPtr9 + 1;
                 floatPtr19 = (float *)((int32_t)register0x00000010 + 0x360);
                 stackUint_18c = 0;
-                floatPtr25 = globalData_00a7f89c;
+                floatPtr25 = g_terr_vb_data;
                 do {
                   charValue4 = *(char *)stackFloatPtr_190;
                   stackFloatPtr_190 = (float *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_190 + 1));
@@ -805,7 +805,7 @@ label_0051308b:
                 }
                 stackFloatPtr_170 = &fStack000000a0;
                 floatPtr25 = (float *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_16c * 0x10001));
-                stackFloatPtr_190 = globalData_00a7f89c;
+                stackFloatPtr_190 = g_terr_vb_data;
                 stackFloatPtr_114 = stackFloatPtr_15c + (int32_t)stackFloatPtr_160;
                 floatPtr19 = (float *)(get + *(int32_t *)(get + 0x2ee8) * 6 + 8);
                 apfStack_184[3] = stackFloatPtr_15c;
@@ -846,11 +846,11 @@ label_0051308b:
                         stackFloatPtr_54 = (float *)0x0;
                         stackFloatPtr_3c = (float *)0x0;
                         stackUint_4c = 0;
-                        *(float *)(bytePtr15 + -0x18) = globalData_00bcabec * *(float *)(bytePtr15 + -0x14);
+                        *(float *)(bytePtr15 + -0x18) = g_world_scale * *(float *)(bytePtr15 + -0x14);
                         stackUint_68 = *(uint32_t *)(bytePtr15 + -0x10) >> 0x10 & 0xff;
                         *(float *)(bytePtr15 + 8) =
                              (float)(*(uint32_t *)(bytePtr15 + -0x10) >> 0x10 & 0xff) *
-                             globalData_00bcabec * *(float *)(bytePtr15 + -0x14);
+                             g_world_scale * *(float *)(bytePtr15 + -0x14);
                         stackUint_58 = *(uint32_t *)(bytePtr15 + -0x10) >> 8 & 0xff;
                         *(float *)(bytePtr15 + 0xc) =
                              (float)(*(uint32_t *)(bytePtr15 + -0x10) >> 8 & 0xff) *
@@ -909,8 +909,8 @@ label_0051308b:
                 } while (apfStack_184[3] < stackFloatPtr_114);
                 *(int32_t *)(bytePtr15 + 0x2ee8) =
                      *(int32_t *)(bytePtr15 + 0x2ee8) + ((int32_t)floatPtr19 - (int32_t)apfStack_184[2]) / 6;
-                globalData_00a7f89c = globalData_00a7f89c + stackUint_18c * 8;
-                globalData_00a7e078 = (float *)(uintptr_t)(int64_t)(((int32_t)globalData_00a7e078 + stackUint_18c));
+                g_terr_vb_data = g_terr_vb_data + stackUint_18c * 8;
+                g_terr_vert_count = (float *)(uintptr_t)(int64_t)(((int32_t)g_terr_vert_count + stackUint_18c));
               }
               stackFloatPtr_158 = (float *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_158 + 1));
             } while ((int32_t)stackFloatPtr_158 < 3);
@@ -920,11 +920,11 @@ label_0051308b:
           floatPtr9 = floatPtr9 + 1;
           stackUint_154 = ((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(stackUint_154), 4)) << 32) | ((uint64_t)(stackFloat_1a8) & 0xFFFFFFFFULL)));
           if (stackFloat_1a8 != 0.0) {
-            stackFloatPtr_158 = globalData_00a7e078;
+            stackFloatPtr_158 = g_terr_vert_count;
             stackFloatPtr_190 = &param2;
             floatPtr19 = (float *)((int32_t)register0x00000010 + 0x360);
             stackUint_18c = 0;
-            floatPtr25 = globalData_00a7f89c;
+            floatPtr25 = g_terr_vb_data;
             do {
               byteValue14 = *(uint8_t *)stackFloatPtr_190;
               stackFloatPtr_190 = (float *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_190 + 1));
@@ -972,7 +972,7 @@ label_0051308b:
             ppfStack_1a4 = (float **)0x2;
             stackUint_1ac = 0x5140bd;
             get = (uint8_t *)TerrChunk_Get();
-            stackFloatPtr_114 = globalData_00a7f89c;
+            stackFloatPtr_114 = g_terr_vb_data;
             floatPtr25 = (float *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_158 * 0x10001));
             floatPtr19 = (float *)(get + *(int32_t *)(get + 0x2ee8) * 6 + 8);
             stackFloatPtr_118 = stackFloatPtr_15c + (int32_t)stackFloatPtr_160;
@@ -1014,11 +1014,11 @@ label_00514327:
                     stackUint_5c = 0;
                     stackFloatPtr_6c = (float *)0x0;
                     stackUint_11c = 0;
-                    *(float *)(bytePtr15 + -0x18) = globalData_00bcabec * *(float *)(bytePtr15 + -0x14);
+                    *(float *)(bytePtr15 + -0x18) = g_world_scale * *(float *)(bytePtr15 + -0x14);
                     stackFloatPtr_48 = (float *)(*(uint32_t *)(bytePtr15 + -0x10) >> 0x10 & 0xff);
                     *(float *)(bytePtr15 + 8) =
                          (float)(*(uint32_t *)(bytePtr15 + -0x10) >> 0x10 & 0xff) *
-                         globalData_00bcabec * *(float *)(bytePtr15 + -0x14);
+                         g_world_scale * *(float *)(bytePtr15 + -0x14);
                     stackFloatPtr_60 = (float *)(*(uint32_t *)(bytePtr15 + -0x10) >> 8 & 0xff);
                     *(float *)(bytePtr15 + 0xc) =
                          (float)(*(uint32_t *)(bytePtr15 + -0x10) >> 8 & 0xff) *
@@ -1079,9 +1079,9 @@ label_00514327:
       goto label_0051438a;
     }
 label_005143b5:
-    ppfStack_1a4 = (float **)globalData_00a7f890;
+    ppfStack_1a4 = (float **)g_terrain_vb;
     stackFloat_1a8 = 7.46298e-39;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00a7f890)) + 0x10))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_terrain_vb)) + 0x10))();
     mode = 0;
     do {
       intValue28 = globalData_00a7f880;
@@ -1092,23 +1092,23 @@ label_005143b5:
       while (intValue28 != 0) {
         intValue22 = intValue28 + -1;
         intValue28 = intValue28 + -1;
-        intValue22 = ptrVal12[intValue22] * globalData_00a7f888 + globalData_00a7f878;
+        intValue22 = ptrVal12[intValue22] * globalData_00a7f888 + g_terrain_chunk_pool;
         if ((*(int32_t *)(intValue22 + 0x2ee8) != 0) && (*(int32_t *)(intValue22 + 0x2ef0) == mode)) {
           stackFloat_1a8 = *(float *)(*(int32_t *)(intValue22 + 0x2eec) + 0x20);
           stackUint_1ac = 0;
           stackUint_1b4 = 0x514416;
-          stackFloatPtr_1b0 = globalData_005ca114;
-          (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))();
+          stackFloatPtr_1b0 = g_d3_d_device;
+          (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))();
           stackUint_1b4 = 0;
           stackInt_1b8 = *(int32_t *)(intValue22 + 0x2ee8) * 3;
           stackInt_1bc = intValue22 + 8;
-          stackFloatPtr_1c0 = globalData_00a7e078;
+          stackFloatPtr_1c0 = g_terr_vert_count;
           stackUint_1c4 = 0;
-          piStack_1c8 = globalData_00a7f890;
+          piStack_1c8 = g_terrain_vb;
           stackUint_1cc = 4;
-          stackFloatPtr_1d0 = globalData_005ca114;
+          stackFloatPtr_1d0 = g_d3_d_device;
           stackUint_1d4 = 0x514443;
-          (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x80))();
+          (**(CodePointer **)((int32_t)(*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x80))();
           *(uint32_t *)(intValue22 + 0x2ee8) = 0;
           ptrVal12 = globalData_00a7f87c;
         }
@@ -1117,12 +1117,12 @@ label_005143b5:
     } while (mode < 3);
     if (globalData_00a7f880 != 0) {
       while( true ) {
-        stackFloat_1a8 = (float)(globalData_00a7f888 * *ptrVal12 + globalData_00a7f878);
+        stackFloat_1a8 = (float)(globalData_00a7f888 * *ptrVal12 + g_terrain_chunk_pool);
         globalData_00a7f880 = globalData_00a7f880 + -1;
         mode = *(int32_t *)(uintptr_t)(int64_t)((globalData_00a7f88c + (int32_t)stackFloat_1a8));
         if (mode != globalData_00a7f880) {
           intValue28 = ptrVal12[mode];
-          intValue10 = ptrVal12[globalData_00a7f880] * globalData_00a7f888 + globalData_00a7f878;
+          intValue10 = ptrVal12[globalData_00a7f880] * globalData_00a7f888 + g_terrain_chunk_pool;
           intValue22 = *(int32_t *)(globalData_00a7f88c + intValue10);
           ptrVal12[mode] = ptrVal12[intValue22];
           globalData_00a7f87c[intValue22] = intValue28;
@@ -1139,8 +1139,8 @@ label_005143b5:
 code_r0x00514341:
   *(int32_t *)(get + 0x2ee8) = *(int32_t *)(get + 0x2ee8) + ((int32_t)floatPtr9 - (int32_t)floatPtr19) / 6
   ;
-  globalData_00a7f89c = globalData_00a7f89c + stackUint_18c * 8;
-  globalData_00a7e078 = (float *)(uintptr_t)(int64_t)(((int32_t)globalData_00a7e078 + stackUint_18c));
+  g_terr_vb_data = g_terr_vb_data + stackUint_18c * 8;
+  g_terr_vert_count = (float *)(uintptr_t)(int64_t)(((int32_t)g_terr_vert_count + stackUint_18c));
 label_0051438a:
   stackFloatPtr_140 = (float *)(uintptr_t)(int64_t)(((int32_t)stackFloatPtr_140 + 1));
   stackUintPtr_10c = stackUintPtr_10c + 1;

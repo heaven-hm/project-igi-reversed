@@ -18,5 +18,5 @@
 uint16_t SoundDefGraph_GetType(void)
 {
   rt_native_method_enter(0x004EAD10u, "SoundDefGraph_GetType", 0u);
-  return globalData_0054dada;
+  return g_sound_def_graph_type2;
 }

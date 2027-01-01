@@ -33,7 +33,7 @@ ComputerStartup * ComputerStartup_New(void * dataPtr, int intValue, const float 
   uint32_t stackUint_8;
   uint32_t stackUint_4;
 
-  intValue2 = Task_New(parent,globalData_0053f520,0);
+  intValue2 = Task_New(parent,g_startup_type,0);
   *(uint32_t *)(intValue2 + 0x58) = depth;
   *(uint32_t *)(intValue2 + 0x20) = 0;
   *(int32_t *)(intValue2 + 0x24) = count;
@@ -64,7 +64,7 @@ ComputerStartup * ComputerStartup_New(void * dataPtr, int intValue, const float 
   stackUint_8 = 0x44;
   stackUint_4 = 0x32;
   *(uint32_t *)(intValue2 + 0x88) = 0;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110,&stackUint_10,(uint32_t *)(intValue2 + 0x88),0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d,&stackUint_10,(uint32_t *)(intValue2 + 0x88),0);
   mode = Mem_GetMode();
   if (mode == '\0') {
     Mem_SetDefaultMode();

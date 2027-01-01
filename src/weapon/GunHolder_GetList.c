@@ -22,5 +22,5 @@ void * GunHolder_GetList(void)
 {
   rt_native_method_enter(0x0046EAD0u, "GunHolder_GetList", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)globalData_005be330);
+  return (void *)igi_ptr((uintptr_t)g_gun_holder_list);
 }

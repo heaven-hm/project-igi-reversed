@@ -24,7 +24,7 @@ uint32_t DisplayRender_ProcessCouldntsetrender(void)
 
   stackUint_408 = 1;
   stackUint_40c = 0x88;
-  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114);
+  intValue1 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device);
   if (intValue1 == 0) {
     return 0;
   }

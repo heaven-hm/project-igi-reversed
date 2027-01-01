@@ -53,7 +53,7 @@ void Mixer_Init(void)
   UVar2 = mixerGetNumDevs();
   localVar_18c = 0;
   if ((int32_t)UVar2 < 1) {
-    globalData_005ca150 = 0;
+    g_mixer_count = 0;
     return;
   }
   do {
@@ -136,7 +136,7 @@ label_004957ca:
                 if ((localVar_150.dwComponentType == 0x1009) || (localVar_150.dwComponentType == 0x1005))
                 {
 label_0049583f:
-                  if (globalData_006840e8 != '\0') {
+                  if (g_cd_audio_open != '\0') {
                     entryOffset2 = &globalData_00676fdc + intValue7 * 0xd9;
                     entryOffset3 = &globalData_006771b4 + intValue7 * 0xd9;
                     entryOffset4 = &globalData_006771b8 + intValue7 * 0xd9;
@@ -235,7 +235,7 @@ label_0049583b:
     localVar_18c = localVar_18c + 1;
     intValue7 = intValue4;
     if ((int32_t)UVar2 <= (int32_t)localVar_18c) {
-      globalData_005ca150 = intValue4;
+      g_mixer_count = intValue4;
       return;
     }
   } while( true );

@@ -29,7 +29,7 @@ bool Coll_LineOfSight(uint32_t task, uint32_t from, uint32_t targetOffset, uint3
   uint8_t localVar_70 [88];
   int32_t localVar_18;
 
-  globalData_00a44394 = globalData_00a44394 + 1;
+  g_coll_sight_calls = g_coll_sight_calls + 1;
   localVar_8c = from;
   localVar_88 = targetOffset;
   localVar_84 = unknownValue;

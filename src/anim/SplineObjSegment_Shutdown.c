@@ -20,7 +20,7 @@ void SplineObjSegment_Shutdown(void)
   rt_native_method_enter(0x004E43B0u, "SplineObjSegment_Shutdown", 0u);
 
   Task_ClearGlobalFlags((uint32_t)(0x10000000));
-  TaskType_Free(globalData_00a5e3f4);
+  TaskType_Free(g_spline_obj_segment_type);
   return;
 
 }

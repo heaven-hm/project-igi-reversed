@@ -24,7 +24,7 @@ void Human_DeleteHandler(Human * human2)
 
   taskList3 = Game_GetTaskList3();
   QTaskList_Remove((QTaskList *)(uintptr_t)((QTaskList *)(taskList3)), (void *)(uintptr_t)(human2));
-  QTaskList_Remove((QTaskList *)(uintptr_t)(globalData_005bdc24), (void *)(uintptr_t)(human));
+  QTaskList_Remove((QTaskList *)(uintptr_t)(g_human_list), (void *)(uintptr_t)(human));
   AIDetection_Remove((void *)(uintptr_t)(human));
   HumanCamera_RemoveHuman((Task *)(uintptr_t)(human));
   Human_RemoveRefs((Human *)(uintptr_t)(human));

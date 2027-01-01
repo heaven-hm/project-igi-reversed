@@ -19,8 +19,8 @@ void ScreenGrab_Close(void)
 {
   rt_native_method_enter(0x004EE690u, "ScreenGrab_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a70c60)))));
-  TaskType_Free(globalData_0054dcb8);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_screen_grab_params)))));
+  TaskType_Free(g_screen_grab_type);
   return;
 
 }

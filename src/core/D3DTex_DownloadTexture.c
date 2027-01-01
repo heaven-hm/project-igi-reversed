@@ -65,14 +65,14 @@ void D3DTex_DownloadTexture(TextureDesc * textureDesc)
   }
   stackCharPtr_5ac = (char *)0x0;
   stackInt_5b0 = 0;
-  piStack_5b4 = globalData_005ca114;
+  piStack_5b4 = g_d3_d_device;
   stackCharPtr_5b8 = (CodePointer *)0x50adee;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))();
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))();
   stackCharPtr_5b8 = (CodePointer *)0x0;
   piStack_5bc = (int32_t *)0x1;
-  piStack_5c0 = globalData_005ca114;
+  piStack_5c0 = g_d3_d_device;
   piStack_5c4 = (int32_t *)0x50ae00;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))();
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))();
   piStack_5c4 = (int32_t *)0x4;
   alloc = Mem_Alloc(data[7] * data[6] * 8);
   stackInt_5b0 = data[6];
@@ -126,13 +126,13 @@ switchTable_0050ae48_caseD_6:
   intValue8 = 0;
   *(float *)(*data + 0x18) = (float)floatValue10;
   if (*(int32_t *)(*data + 0x20) != 0) {
-    globalData_00a7ceb4 = globalData_00a7ceb4 + -1;
+    g_tex_count = g_tex_count + -1;
     piStack_5c4 = *(int32_t **)(*data + 0x20);
     _globalData_005ca128 = D3DTex_SurfaceBytes((IDirectDrawSurface7 *)(uintptr_t)((IDirectDrawSurface7 *)0));
-    _globalData_005ca128 = globalData_00a7ceb8 - _globalData_005ca128;
-    globalData_005ca124 = globalData_00a7ceb4;
+    _globalData_005ca128 = g_tex_bytes - _globalData_005ca128;
+    g_textures_created = g_tex_count;
     piStack_5c4 = *(int32_t **)(*data + 0x20);
-    globalData_00a7ceb8 = _globalData_005ca128;
+    g_tex_bytes = _globalData_005ca128;
     (**(CodePointer **)(*piStack_5c4 + 8))();
     *(uint32_t *)(*data + 0x20) = 0;
   }
@@ -145,7 +145,7 @@ switchTable_0050ae48_caseD_6:
   aiStack_58c[1] = 0x1007;
   stackUint_524 = 0x1000;
   stackUint_520 = 8;
-  if ((globalData_00bcac00 & 0x80000) != 0) {
+  if ((g_d3_d_device_desc & 0x80000) != 0) {
     stackUint_520 = 0x18;
   }
   if ((data[10] == 0) && ((globalData_00bcac5c & 0x100) != 0)) {
@@ -176,7 +176,7 @@ switchTable_0050ae48_caseD_6:
     *(float *)(*data + 0x10) = (float)intValue6 / (float)stackInt_598;
     *(float *)(*data + 0x14) = (float)unaffEBX / (float)(int32_t)apiStack_594[0];
   }
-  if (globalData_00a7ceac != -1) {
+  if (g_active_tmu != -1) {
     aiStack_58c[1] = aiStack_58c[1] | 0x100000;
     piStack_5c4 = (int32_t *)0x50b073;
     activeTMU = Texture_GetActiveTMU();
@@ -193,7 +193,7 @@ switchTable_0050ae48_caseD_6:
   piStack_5c4 = *(int32_t **)(*data + 0x18);
   D3DTex_FindFormat((DDPIXELFORMAT *)(uintptr_t)((DDPIXELFORMAT *)(stackBytes_544)), (int)((int)(data[8])), (unsigned)((unsigned)(data[9])), (float)((float)0));
   piStack_5c4 = (int32_t *)0x0;
-  intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))(globalData_005ca10c,aiStack_58c,*data + 0x20);
+  intValue6 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))(g_d_draw,aiStack_58c,*data + 0x20);
   if (intValue6 != 0) {
     Game_DataSymbolLoad(stackBytes_428,string_Couldn_t_create_texture_surface_005422f0);
     sizeId = DDraw_GetErrorString(intValue6);
@@ -292,11 +292,11 @@ switchTable_0050ae48_caseD_6:
             ((IDirectDrawSurface7 *)(uintptr_t)(*(uint32_t *)(*data + 0x20)), (int)(stackInt_598), (int)(unaffEBX), (const uint32_t *)(uintptr_t)(unaffEDI), (int)(intValue6), (int)(intValue5));
 label_0050b407:
   Mem_Free((void *)(uintptr_t)(unaffEDI));
-  globalData_00a7ceb4 = globalData_00a7ceb4 + 1;
+  g_tex_count = g_tex_count + 1;
   intValue8 = D3DTex_SurfaceBytes((IDirectDrawSurface7 *)(uintptr_t)(*(uint32_t *)(*data + 0x20)));
-  globalData_00a7ceb8 = globalData_00a7ceb8 + intValue8;
-  globalData_005ca124 = globalData_00a7ceb4;
-  _globalData_005ca128 = globalData_00a7ceb8;
+  g_tex_bytes = g_tex_bytes + intValue8;
+  g_textures_created = g_tex_count;
+  _globalData_005ca128 = g_tex_bytes;
   return;
 
 }

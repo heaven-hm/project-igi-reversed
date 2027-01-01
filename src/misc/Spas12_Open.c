@@ -26,7 +26,7 @@ void Spas12_Open(void)
   _globalData_005be350 = ((uint32_t)(((uint64_t)(globalData_005be350_2) << 16) | ((uint64_t)(uintValue1) & 0xFFFFULL)));
   type = Human_GetEvent1();
   TaskType_SetHandler(_globalData_005be350 & 0xffff,type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be350) & 0xFFFFULL))),0,Spas12_Create);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spas12_type) & 0xFFFFULL))),0,Spas12_Create);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_GUNSPAS12_00540374), (int)(_globalData_005be350 & 0xffff));
   return;
 

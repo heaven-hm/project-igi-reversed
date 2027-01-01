@@ -23,17 +23,17 @@ void Model_Init(void)
     *((uint32_t *)igi_ptr((uintptr_t)((g_mem + 0x00A443A0u + word_count * 4)))) = 0;
   }
   uint32_t * model_list_sentinel = &globalData_00a4ec64;
-  uint32_t * model_list_head = &globalData_00a4ec60;
-  globalData_00a4ec60 = igi_guest_addr(model_list_sentinel);
+  uint32_t * model_list_head = &g_model_files;
+  g_model_files = igi_guest_addr(model_list_sentinel);
   globalData_00a4ec68 = igi_guest_addr(model_list_head);
   _globalData_00a4ec64 = 0;
   *(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x00A4ED6Cu))))) = (0);
-  globalData_00a4edec = 0;
-  globalData_00a4edf0 = 0;
-  globalData_00548200 = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_InitModels_00548258)))));
-  globalData_00548204 = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_DeinitModels_00548248)))));
-  globalData_00548208 = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_LoadModel_0054823c)))));
-  globalData_0054820c = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_UnloadModel_00548230)))));
+  g_vir_model_count = 0;
+  g_vir_model_saved = 0;
+  g_model_init_method = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_InitModels_00548258)))));
+  g_model_deinit_method = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_DeinitModels_00548248)))));
+  g_model_load_method = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_LoadModel_0054823c)))));
+  g_model_unload_method = RenderMode_CreateMethod(((const char *)igi_ptr((uintptr_t)((string_UnloadModel_00548230)))));
   return;
 
 }

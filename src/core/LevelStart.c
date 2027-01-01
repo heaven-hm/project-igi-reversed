@@ -29,9 +29,9 @@ void LevelStart(Game * game)
 
   FramesSet((int)(0x1e));
   Flow_PauseBegin();
-  find = Mission_Find((int)(globalData_00539560));
+  find = Mission_Find((int)(g_mission));
   if (find == 0) {
-    Error_Show((const char *)(uintptr_t)(string_The_mission_ID_d_does_not_exist_00539788), globalData_00539560);
+    Error_Show((const char *)(uintptr_t)(string_The_mission_ID_d_does_not_exist_00539788), g_mission);
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
@@ -109,9 +109,9 @@ void LevelStart(Game * game)
   CameraControl_AddListener(screen);
   *(uint32_t *)(g_game + 0x48) = 0;
   BoneObj_SetFrameRate((float)(0x41f00000));
-  if (globalData_00c28c61 != '\0') {
+  if (g_keyboard_present != '\0') {
     screen = 0;
-    if (globalData_00c28f80 != '\0') {
+    if (g_mouse != '\0') {
       screen = 3;
     }
     screen = Profile_GetKeys(screen,0x3dcccccd,0x3d162fc9,0x3d162fc9,0x3dcccccd,0x3d162fc9,0x3d162fc9,

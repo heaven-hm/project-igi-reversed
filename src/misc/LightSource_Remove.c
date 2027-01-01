@@ -30,13 +30,13 @@ void LightSource_Remove(void * dataPtr)
   if (0 < globalData_00a83d00) {
     ptrVal6 = globalData_00a83cfc;
     do {
-      ptrVal4 = (int32_t *)(*ptrVal6 * globalData_00a83d08 + globalData_00a83cf8);
+      ptrVal4 = (int32_t *)(*ptrVal6 * globalData_00a83d08 + g_light_source_pool);
       if (*ptrVal4 == light) {
         globalData_00a83d00 = globalData_00a83d00 + -1;
         intValue1 = *(int32_t *)igi_ptr((uintptr_t)(globalData_00a83d0c + (intptr_t)ptrVal4));
         if (intValue1 != globalData_00a83d00) {
           intValue2 = globalData_00a83cfc[intValue1];
-          intValue5 = globalData_00a83cfc[globalData_00a83d00] * globalData_00a83d08 + globalData_00a83cf8;
+          intValue5 = globalData_00a83cfc[globalData_00a83d00] * globalData_00a83d08 + g_light_source_pool;
           intValue3 = *(int32_t *)(globalData_00a83d0c + intValue5);
           globalData_00a83cfc[intValue1] = globalData_00a83cfc[intValue3];
           globalData_00a83cfc[intValue3] = intValue2;

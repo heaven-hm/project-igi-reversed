@@ -30,7 +30,7 @@ void SCameraLens_GetTargetPos(Vec3d * vec3D, Task * task2)
     Human_GetEyePos((double *)(uintptr_t)(out), (Human *)(uintptr_t)(task));
     return;
   }
-  if (*(int16_t *)(task + 0x1c) == globalData_0057c180) {
+  if (*(int16_t *)(task + 0x1c) == g_s_camera_type) {
     uintPtr4 = (uint32_t *)(task + 0xf0);
     for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
       *out = *uintPtr4;

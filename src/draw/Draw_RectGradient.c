@@ -119,13 +119,13 @@ void Draw_RectGradient(float floatValue, float floatValue2, float floatValue3, f
   localVar_44 = coordY + handle;
   localVar_a4 = 0;
   localVar_a0 = unk4;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   localVar_9c = unk8;
   localVar_98 = 4;
   localVar_24 = localVar_6c;
   localVar_20 = localVar_44;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_a4);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_a4);
   return;
 
 }

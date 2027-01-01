@@ -20,9 +20,9 @@ void Mouse_Open(void)
   uint32_t hInstance;
   int32_t intValue2;
 
-  globalData_005c8e14 = (int32_t *)0x0;
-  globalData_005c8e1c = (int32_t *)0x0;
-  hInstance = AppContext_GethInstance(0x700,&globalData_005349d0,&globalData_005c8e14,0);
+  g_mouse_di = (int32_t *)0x0;
+  g_mouse_dev = (int32_t *)0x0;
+  hInstance = AppContext_GethInstance(0x700,&globalData_005349d0,&g_mouse_di,0);
   intValue2 = ImportThunk_DirectInputCreateEx(hInstance);
   if (intValue2 != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_create_DirectInput_mou_005421f0));
@@ -30,29 +30,29 @@ void Mouse_Open(void)
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  intValue2 = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e14)) + 0x24)))
-                    (globalData_005c8e14,&globalData_00534910,&globalData_005349b0,&globalData_005c8e1c,0);
+  intValue2 = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_di)) + 0x24)))
+                    (g_mouse_di,&globalData_00534910,&globalData_005349b0,&g_mouse_dev,0);
   if (intValue2 != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_create_DirectInput_dev_005421c4));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  intValue2 = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c)) + 0x2c)))(globalData_005c8e1c,&globalData_005348b0);
+  intValue2 = (**(CodePointer **)(uintptr_t)(int64_t)(((*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev)) + 0x2c)))(g_mouse_dev,&globalData_005348b0);
   if (intValue2 != 0) {
     Error_Show((const char *)(uintptr_t)(string_Could_not_set_data_format_for_mo_0054219c));
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e1c));
+  intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)g_mouse_dev));
   hInstance = AppContext_GethWnd(6);
-  intValue2 = (**(CodePointer **)(intValue2 + 0x34))(globalData_005c8e1c,hInstance);
+  intValue2 = (**(CodePointer **)(intValue2 + 0x34))(g_mouse_dev,hInstance);
   if (intValue2 == 0) {
     Mouse_GetCaps();
-    globalData_005c8e10 = 0;
-    globalData_005c8e0c = 0;
-    globalData_005c8e08 = 0;
+    g_mouse_left = 0;
+    g_mouse_right = 0;
+    g_mouse_wheel = 0;
     AppMain_AddWinProcCallback(Mouse_WinProcCB);
     return;
   }

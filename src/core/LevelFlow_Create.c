@@ -22,7 +22,7 @@ void LevelFlow_Create(LevelFlow * levelFlow)
   int32_t get;
   uint32_t uintValue3;
 
-  globalData_00bc2360 = left;
+  g_level_flow = left;
   Game_ResetState();
   VarString_Init(((VarString *)igi_ptr((uintptr_t)((left + 0x7c)))));
   VarString_Init(((VarString *)igi_ptr((uintptr_t)((left + 0xcc)))));

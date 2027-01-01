@@ -20,17 +20,17 @@ void PolyList_Init(void)
   uint32_t renderMode;
   uint16_t extraOutVar;
 
-  renderMode = TaskType_New(string_PolyListDynCubeObj_00543c84,0xb8,globalData_0054875c,0,0);
-  globalData_00543c64 = (uint16_t)renderMode;
+  renderMode = TaskType_New(string_PolyListDynCubeObj_00543c84,0xb8,g_dyn_cube_obj_type,0,0);
+  g_poly_list_type = (uint16_t)renderMode;
   TaskType_SetHandler(renderMode,4,PolyList_Render);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00543c64) & 0xFFFFULL))),2,PolyList_Delete);
-  globalData_00c311bc = Primitive_Register((const char *)(uintptr_t)(string_PolyListDynCubeObjPrimitive_00543c68));
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_poly_list_type) & 0xFFFFULL))),2,PolyList_Delete);
+  g_poly_list_prim = Primitive_Register((const char *)(uintptr_t)(string_PolyListDynCubeObjPrimitive_00543c68));
   renderMode = Direct3D_GetRenderMode();
   RenderMode_SetMethod(renderMode);
-  globalData_0072057c = PtrList_Add((PtrList *)(uintptr_t)(globalData_00bcade8), (void *)(uintptr_t)(PolyList_SetStagesCB));
-  globalData_007205a4 = PtrList_Add((PtrList *)(uintptr_t)(globalData_00bcad7c), (void *)(uintptr_t)(Task_Nothing));
-  globalData_007205a8 = PtrList_Add((PtrList *)(uintptr_t)(globalData_00bcadac), (void *)(uintptr_t)(PolyList_SetLightsCB));
-  globalData_007205a0 = PtrList_Add((PtrList *)(uintptr_t)(globalData_00bcadc4), (void *)(uintptr_t)(Task_Nothing));
+  g_poly_list_stage_state = PtrList_Add((PtrList *)(uintptr_t)(g_d3_d_texture_states), (void *)(uintptr_t)(PolyList_SetStagesCB));
+  g_poly_list_nothing_b = PtrList_Add((PtrList *)(uintptr_t)(g_d3_d_blend_states), (void *)(uintptr_t)(Task_Nothing));
+  g_poly_list_light_state = PtrList_Add((PtrList *)(uintptr_t)(g_d3_d_render_states), (void *)(uintptr_t)(PolyList_SetLightsCB));
+  g_poly_list_nothing_d = PtrList_Add((PtrList *)(uintptr_t)(g_d3_d_clip_states), (void *)(uintptr_t)(Task_Nothing));
   return;
 
 }

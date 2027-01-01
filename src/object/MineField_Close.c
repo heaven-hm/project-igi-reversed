@@ -19,8 +19,8 @@ void MineField_Close(void)
 {
   rt_native_method_enter(0x0043AD60u, "MineField_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bef4)))));
-  TaskType_Free(globalData_0053c2d0);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_mine_field_params)))));
+  TaskType_Free(g_mine_field_type);
   return;
 
 }

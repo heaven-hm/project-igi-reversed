@@ -19,10 +19,10 @@ void LevelScript_Shutdown(void)
 {
   rt_native_method_enter(0x0052CA00u, "LevelScript_Shutdown", 0u);
 
-  TaskEvent_Free(globalData_0054f6f2);
-  globalData_0054f6f2 = 0xff;
-  TaskType_Free(globalData_0054f6f0);
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a84564)))));
+  TaskEvent_Free(g_level_script_event);
+  g_level_script_event = 0xff;
+  TaskType_Free(g_level_script_type);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_level_script_params)))));
   return;
 
 }

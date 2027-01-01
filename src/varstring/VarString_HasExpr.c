@@ -28,7 +28,7 @@
 static int igi_scamera_expression_off(VarString * varString)
 {
   uint32_t address = (uint32_t)igi_guest_addr((const void *)(varString));
-  uint16_t scamera_type = globalData_0057c180;
+  uint16_t scamera_type = g_s_camera_type;
   if (igi_scamera_mode() != 0 || scamera_type == 0 || address < 0x174u)
     return 0;
   uint32_t camera_address = address - 0x174u;

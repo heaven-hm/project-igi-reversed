@@ -33,13 +33,13 @@ void Fog_SetRange(const Vec3d * pos, float floatValue)
   floatValue1 = (float)(floatValue5 - (long double)radius);
   floatValue2 = (float)(floatValue5 + (long double)radius);
   floatValue6 = (long double)1.4426950408889634 *
-          (long double)globalData_00bcabec * (long double)floatValue1 * (long double)globalData_00b46d04;
+          (long double)g_world_scale * (long double)floatValue1 * (long double)g_fog_density;
   floatValue5 = ROUND(floatValue6);
   floatValue6 = (long double)f2xm1(floatValue6 - floatValue5);
   floatValue5 = (long double)fscale((long double)1 + floatValue6,floatValue5);
   floatValue3 = (float)((long double)1.0 / floatValue5);
   floatValue6 = (long double)1.4426950408889634 *
-          (long double)globalData_00bcabec * (long double)floatValue2 * (long double)globalData_00b46d04;
+          (long double)g_world_scale * (long double)floatValue2 * (long double)g_fog_density;
   floatValue5 = ROUND(floatValue6);
   floatValue6 = (long double)f2xm1(floatValue6 - floatValue5);
   floatValue5 = (long double)fscale((long double)1 + floatValue6,floatValue5);
@@ -49,10 +49,10 @@ void Fog_SetRange(const Vec3d * pos, float floatValue)
   }
   else {
     floatValue2 = ((float)((long double)1.0 / floatValue5) * floatValue1 - floatValue3 * floatValue2) / (float)floatValue6;
-    radius = (floatValue2 - (floatValue2 - floatValue1) / floatValue3) * globalData_00bcabec;
+    radius = (floatValue2 - (floatValue2 - floatValue1) / floatValue3) * g_world_scale;
   }
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x24,radius);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x25,(float)doubleValue4);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x24,radius);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x25,(float)doubleValue4);
   return;
 
 }

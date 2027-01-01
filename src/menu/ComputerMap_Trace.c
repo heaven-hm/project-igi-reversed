@@ -91,16 +91,16 @@ void ComputerMap_Trace(ComputerMap * computerMap)
       }
     }
     if (((((globalData_00c28f8c & 0x100) != 0) && ((*(uint32_t *)(map + 0xa8) & 0x100) == 0)) || (byteValue4))
-       && (globalData_005bdda0 < 3)) {
-      globalData_005bdda0 = globalData_005bdda0 + 1;
-      aspect = (long double)fptan((long double)*(float *)(&globalData_0053f750 + (int16_t)globalData_005bdda0 * 4));
+       && (g_map_zoom < 3)) {
+      g_map_zoom = g_map_zoom + 1;
+      aspect = (long double)fptan((long double)*(float *)(&globalData_0053f750 + (int16_t)g_map_zoom * 4));
       ComputerMap_SetFov((ComputerMap *)(uintptr_t)(map), (float)((float)aspect));
       ComputerStartup_Start((ComputerStartup *)(uintptr_t)(*(uint32_t *)(map + 0x9c)));
     }
     if (((((globalData_00c28f8c & 0x200) != 0) && ((*(uint32_t *)(map + 0xa8) & 0x200) == 0)) || (byteValue5))
-       && (globalData_005bdda0 != 0)) {
-      globalData_005bdda0 = globalData_005bdda0 - 1;
-      aspect = (long double)fptan((long double)*(float *)(&globalData_0053f750 + (int16_t)globalData_005bdda0 * 4));
+       && (g_map_zoom != 0)) {
+      g_map_zoom = g_map_zoom - 1;
+      aspect = (long double)fptan((long double)*(float *)(&globalData_0053f750 + (int16_t)g_map_zoom * 4));
       ComputerMap_SetFov((ComputerMap *)(uintptr_t)(map), (float)((float)aspect));
       ComputerStartup_Start((ComputerStartup *)(uintptr_t)(*(uint32_t *)(map + 0x9c)));
     }

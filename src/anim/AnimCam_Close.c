@@ -19,8 +19,8 @@ void AnimCam_Close(void)
 {
   rt_native_method_enter(0x0052A210u, "AnimCam_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a84388)))));
-  TaskType_Free(globalData_0054f198);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_anim_cam_params)))));
+  TaskType_Free(g_anim_cam_type);
   return;
 
 }

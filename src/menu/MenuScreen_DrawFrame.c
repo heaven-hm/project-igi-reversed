@@ -86,8 +86,8 @@ void MenuScreen_DrawFrame(MenuScreen * menuScreen)
           320.0;
   mode3 = Display_GetMode();
   uintPtr8 = &localVar_98;
-  globalData_00a84a50 = 0;
-  globalData_00a84a58 = 0;
+  g_q_vertex_texture = 0;
+  g_q_vertex_palette = 0;
   mode2 = 4;
   floatValue4 = (((float)mode + 1.0) - 320.0) * localVar_e4 + (float)((*(int32_t *)(mode3 + 4) >> 1) + -0x140) +
           320.0;
@@ -122,13 +122,13 @@ void MenuScreen_DrawFrame(MenuScreen * menuScreen)
   localVar_c8 = 1;
   localVar_c0 = 0;
   localVar_bc = 5;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   localVar_bc = 2;
   localVar_b4[0] = floatValue3;
   localVar_b4[1] = floatValue1 + 20.0;
   localVar_90 = floatValue4;
   localVar_8c = floatValue1 + 20.0;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   localVar_9c = 0;
   localVar_98 = 0x3f800000;
   localVar_94 = 0;
@@ -169,7 +169,7 @@ void MenuScreen_DrawFrame(MenuScreen * menuScreen)
   localVar_48 = floatValue4;
   localVar_44 = floatValue2;
   stackFloat_34 = localVar_e4 * 0.05;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_c8);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_c8);
   if (*(int32_t *)(milliseconds + 0x94) == 0) {
     Draw_RectAZ((float)(floatValue3), (float)(floatValue1), (float)(floatValue4 - floatValue3), (float)(floatValue2 - floatValue1), (float)(0), (float)(0), (float)(0), (float)(localVar_e4 * 0.66), (float)(0x3f800000), (int)(0x80000), (int)(0));
   }

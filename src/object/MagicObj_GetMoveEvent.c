@@ -18,5 +18,5 @@
 uint8_t MagicObj_GetMoveEvent(void)
 {
   rt_native_method_enter(0x004D9FB0u, "MagicObj_GetMoveEvent", 0u);
-  return globalData_0054864a;
+  return g_magic_move_event;
 }

@@ -34,7 +34,7 @@ void Level_Load(const char * text, int intValue)
     }
     ptrVal3 = ptrVal3 + 1;
   } while ((int32_t)ptrVal3 < 0xa75890);
-  Script_SetSymbolContext((const char *)(uintptr_t)(string_Task_New_00539abc), (void *)(uintptr_t)(globalData_00a758a4));
+  Script_SetSymbolContext((const char *)(uintptr_t)(string_Task_New_00539abc), (void *)(uintptr_t)(g_level));
   intValue1 = Script_Load((const char *)(uintptr_t)(path));
   if (intValue1 != 0) {
     ScriptInit(path,1,0,0);
@@ -42,11 +42,11 @@ void Level_Load(const char * text, int intValue)
     Script_Free((Script *)(uintptr_t)(intValue1));
     stackUint_4 = ((uint32_t)(((uint64_t)(1) << 24) | ((uint64_t)((uint32_t)stackUint_4) & 0xFFFFFFULL)));
     changedEvent = Param_GetChangedEvent((int32_t)&stackUint_4 + 3);
-    Task_Broadcast((Task *)(uintptr_t)((Task *)(globalData_00a758a4)), (uint8_t)((uint8_t)(changedEvent)), (void *)(uintptr_t)((void *)0));
-    *(uint32_t *)(globalData_00a758a4 + 0x24) = 0;
-    *(uint32_t *)(globalData_00a758a4 + 0x28) = 0;
-    *(int32_t *)(globalData_00a758a4 + 0x2c) = fps;
-    *(int32_t *)(globalData_00a758a4 + 0x30) = (int32_t)(1000 / (int64_t)fps);
+    Task_Broadcast((Task *)(uintptr_t)((Task *)(g_level)), (uint8_t)((uint8_t)(changedEvent)), (void *)(uintptr_t)((void *)0));
+    *(uint32_t *)(g_level + 0x24) = 0;
+    *(uint32_t *)(g_level + 0x28) = 0;
+    *(int32_t *)(g_level + 0x2c) = fps;
+    *(int32_t *)(g_level + 0x30) = (int32_t)(1000 / (int64_t)fps);
     return;
   }
   Error_Show((const char *)(uintptr_t)(string_Level_Load_Couldn_t_load_scri_0054e068), path);

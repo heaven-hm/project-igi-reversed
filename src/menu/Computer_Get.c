@@ -19,5 +19,5 @@ Computer * Computer_Get(void)
 {
   rt_native_method_enter(0x0046C060u, "Computer_Get", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (Computer *)igi_ptr((uintptr_t)globalData_005be2cc);
+  return (Computer *)igi_ptr((uintptr_t)g_computer);
 }

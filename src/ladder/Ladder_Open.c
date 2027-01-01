@@ -28,17 +28,17 @@ void Ladder_Open(void)
   type = TaskType_New(string_Ladder_0053c538,0x140,type);
   _globalData_0057c15c = ((uint32_t)(((uint64_t)(globalData_0057c15c_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,Ladder_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057c15c) & 0xFFFFULL))),2,Ladder_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_ladder_type) & 0xFFFFULL))),2,Ladder_Delete);
   type = Param_GetChangedEvent(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057c15c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_ladder_type) & 0xFFFFULL))),type);
   type = Game_GetEvent2(Ladder_Use);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0057c15c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_ladder_type) & 0xFFFFULL))),type);
   type = Game_GetEvent3(Ladder_GetUseKind);
   TaskType_SetHandler(_globalData_0057c15c & 0xffff,type);
   type = Game_GetEvent4(Task_Nothing);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057c15c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_ladder_type) & 0xFFFFULL))),type);
   type = Game_GetEvent6(Ladder_DrawIcon);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0057c15c) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_ladder_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_LADDER_0053c528), (int)(_globalData_0057c15c & 0xffff));
   return;
 

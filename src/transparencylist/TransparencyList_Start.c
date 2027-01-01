@@ -24,7 +24,7 @@ void TransparencyList_Start(TransListNode * transListNode)
   list_state = *((int32_t *)igi_ptr((uintptr_t)((list_address + 0xc))));
   _globalData_00a84620 = *((int32_t *)igi_ptr((uintptr_t)((list_state + 0x74)))) + *((int32_t *)igi_ptr((uintptr_t)((list_state + 0x70))));
   _globalData_00a8462c = list_state + 0x70;
-  globalData_00a84630 = list_state + 0x6c;
+  g_trans_count = list_state + 0x6c;
   _globalData_00a84624 = *((int32_t *)igi_ptr((uintptr_t)((list_state + 0x78)))) + *((int32_t *)igi_ptr((uintptr_t)((list_state + 0x6c)))) * 8;
   return;
 

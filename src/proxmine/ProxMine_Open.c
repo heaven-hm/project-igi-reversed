@@ -28,17 +28,17 @@ void ProxMine_Open(void)
   type = TaskType_New(string_ProximityMine_00540554,0x1b0,type);
   _globalData_005be394 = ((uint32_t)(((uint64_t)(globalData_005be394_2) << 16) | ((uint64_t)((int16_t)type) & 0xFFFFULL)));
   TaskType_SetHandler(type,0,ProxMine_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be394) & 0xFFFFULL))),2,Gun_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_prox_mine_type) & 0xFFFFULL))),2,Gun_Delete);
   type = Weapon_GetMoveEvent(ProxMine_Move);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005be394) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_prox_mine_type) & 0xFFFFULL))),type);
   type = Human_GetEvent0();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005be394) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_prox_mine_type) & 0xFFFFULL))),type);
   type = WeaponType_GetInitEvent2(ProxMine_ReadArgs);
   TaskType_SetHandler(_globalData_005be394 & 0xffff,type);
   type = WeaponType_GetSizeEvent2(Missile_GetModelSize);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005be394) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_prox_mine_type) & 0xFFFFULL))),type);
   type = WeaponConfig_GetEvent(ProxMine_Config);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_005be394) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_prox_mine_type) & 0xFFFFULL))),type);
   Script_RegisterConstant((const char *)(uintptr_t)(string_TASKTYPE_PROXIMITYMINE_0054053c), (int)(_globalData_005be394 & 0xffff));
   return;
 

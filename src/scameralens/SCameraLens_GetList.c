@@ -23,5 +23,5 @@ void * SCameraLens_GetList(void)
 {
   rt_native_method_enter(0x00443660u, "SCameraLens_GetList", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)(globalData_0057c18c + US_SCAMERALENS_GETLIST_OFFSET));
+  return (void *)igi_ptr((uintptr_t)(g_lens_list + US_SCAMERALENS_GETLIST_OFFSET));
 }

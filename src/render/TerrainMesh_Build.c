@@ -128,13 +128,13 @@ void TerrainMesh_Build(void)
 
   uintValue25 = _globalData_0054eba4;
   uintValue24 = globalData_0054eba0;
-  globalData_00c31090 = globalData_00c31090 + globalData_00b16ca4;
+  g_terrain_unused_cell_total = g_terrain_unused_cell_total + g_terrain_cell_count;
   localVar_a90 = 0;
   localVar_b48 = 0xffffffff;
   localVar_b98 = &globalData_00b16ce0;
-  localVar_b08 = globalData_00b16ca4;
+  localVar_b08 = g_terrain_cell_count;
   localVar_b58 = 0;
-  if (0 < globalData_00b16ca4) {
+  if (0 < g_terrain_cell_count) {
     do {
       entryOffset2 = localVar_b98[6];
       uintValue51 = localVar_b98[9];
@@ -152,7 +152,7 @@ void TerrainMesh_Build(void)
       uintValue51 = uintValue51 & 0xffff;
       if (globalData_00b12b6c + -3 < globalData_00b12b68) {
         if (globalData_00b12c48 <= globalData_00b12c4c + -3) {
-          entryOffset = *(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + globalData_00b12c40;
+          entryOffset = *(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + g_q_cube_pool1;
           *(int32_t *)(globalData_00b12c54 + entryOffset) = globalData_00b12c48;
           globalData_00b12c48 = globalData_00b12c48 + 1;
           *(int32_t *)(intValue35 + 0x18) = entryOffset;
@@ -160,7 +160,7 @@ void TerrainMesh_Build(void)
           goto label_005101bf;
         }
         if (globalData_00b16cc8 <= globalData_00b16ccc + -3) {
-          entryOffset = *(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + globalData_00b16cc0;
+          entryOffset = *(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + g_q_cube_pool2;
           *(int32_t *)(globalData_00b16cd4 + entryOffset) = globalData_00b16cc8;
           globalData_00b16cc8 = globalData_00b16cc8 + 1;
           *(int32_t *)(intValue35 + 0x18) = entryOffset;
@@ -170,15 +170,15 @@ void TerrainMesh_Build(void)
         *(uint32_t *)(intValue35 + 0x10) = 0xffffffff;
       }
       else {
-        entryOffset = *(int32_t *)(globalData_00b12b64 + globalData_00b12b68 * 4) * globalData_00b12b70 + globalData_00b12b60;
+        entryOffset = *(int32_t *)(globalData_00b12b64 + globalData_00b12b68 * 4) * globalData_00b12b70 + g_q_cube_pool0;
         *(int32_t *)(globalData_00b12b74 + entryOffset) = globalData_00b12b68;
         globalData_00b12b68 = globalData_00b12b68 + 1;
         *(int32_t *)(intValue35 + 0x18) = entryOffset;
         *(uint32_t *)(intValue35 + 0x14) = 0;
 label_005101bf:
         shortPtr5 = (int16_t *)localVar_b98[8];
-        (&globalData_00b12c60)[globalData_00b16c9c] = *(uint32_t *)(intValue35 + 0x18);
-        globalData_00b16c9c = globalData_00b16c9c + 1;
+        (&globalData_00b12c60)[g_terrain_mesh_count] = *(uint32_t *)(intValue35 + 0x18);
+        g_terrain_mesh_count = g_terrain_mesh_count + 1;
         uintPtr28 = *(uint32_t **)(intValue35 + 0x18);
         uintPtr26 = (uint32_t *)((int32_t)shortPtr5 + shortPtr5[1] + 8);
         if (uintValue51 != 0xffff) {
@@ -194,10 +194,10 @@ label_005101bf:
         }
         else if (localVar_c20 != (uint32_t *)0x0) {
           entryOffset = (int32_t)localVar_c20 * 0x30;
-          localVar_bbc = (&globalData_00ba2058)[(int32_t)localVar_c20 * 0xc];
+          localVar_bbc = (&g_coll_bump_top)[(int32_t)localVar_c20 * 0xc];
           localVar_b50 = (float)*(double *)(&globalData_00ba2048 + entryOffset);
           localVar_b4c = (float)*(double *)(&globalData_00ba2050 + entryOffset);
-          localVar_ba0 = *(float *)(&globalData_00ba2040 + entryOffset);
+          localVar_ba0 = *(float *)(&g_water_level + entryOffset);
           localVar_ba8 = *(int32_t *)(&globalData_00ba203c + entryOffset) + 3;
         }
         uintValue38 = localVar_b98[10];
@@ -216,7 +216,7 @@ label_005101bf:
               *(uint32_t *)(uintPtr27 + -4) = *(uint32_t *)(&globalData_00ba5050 + entryOffset);
               doubleValue4 = *(double *)(&globalData_00ba5070 + entryOffset);
               *(uint32_t *)(uintPtr27 + -8) = *(uint32_t *)(&globalData_00ba5078 + entryOffset);
-              uintValue6 = (&globalData_00ba5060)[uintValue37 * 0xc];
+              uintValue6 = (&g_coll_hole_bits)[uintValue37 * 0xc];
               *(float *)(uintPtr27 + -0xc) = (float)doubleValue4;
               *(float *)(uintPtr27 + -0x10) = (float)*(double *)(&globalData_00ba5068 + entryOffset);
               uintValue7 = *(uint32_t *)(&globalData_00ba505c + entryOffset);
@@ -456,7 +456,7 @@ label_00510a9d:
             if ((intValue39 < 1) && ((entryOffset < 0xc80 && (globalData_00b12c48 < globalData_00b12c4c + -2)))) {
               uintValue52 = (int32_t)uintPtr30 - (int32_t)uintPtr28;
               uintPtr59 = (uint32_t *)
-                        (*(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + globalData_00b12c40);
+                        (*(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + g_q_cube_pool1);
               *(int32_t *)igi_ptr((uintptr_t)((intptr_t)uintPtr59 + globalData_00b12c54)) = globalData_00b12c48;
               globalData_00b12c48 = globalData_00b12c48 + 1;
               *(uint32_t **)(intValue35 + 0x18) = uintPtr59;
@@ -473,14 +473,14 @@ label_00510a9d:
               }
               *(uint32_t *)(intValue35 + 0x14) = 1;
               uintPtr30 = (uint32_t *)(uintValue52 + *(int32_t *)(intValue35 + 0x18));
-              *(int32_t *)(&globalData_00b12c5c + globalData_00b16c9c * 4) = *(int32_t *)(intValue35 + 0x18);
+              *(int32_t *)(&globalData_00b12c5c + g_terrain_mesh_count * 4) = *(int32_t *)(intValue35 + 0x18);
 label_00510bba:
               byteValue22 = true;
             }
             else if (((intValue39 < 2) && (entryOffset < 8000)) && (globalData_00b16cc8 < globalData_00b16ccc + -2)) {
               uintValue52 = (int32_t)uintPtr30 - (int32_t)uintPtr28;
               uintPtr59 = (uint32_t *)
-                        (*(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + globalData_00b16cc0);
+                        (*(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + g_q_cube_pool2);
               *(int32_t *)igi_ptr((uintptr_t)((intptr_t)uintPtr59 + globalData_00b16cd4)) = globalData_00b16cc8;
               globalData_00b16cc8 = globalData_00b16cc8 + 1;
               *(uint32_t **)(intValue35 + 0x18) = uintPtr59;
@@ -497,14 +497,14 @@ label_00510bba:
               }
               *(uint32_t *)(intValue35 + 0x14) = 2;
               uintPtr30 = (uint32_t *)(uintValue52 + *(int32_t *)(intValue35 + 0x18));
-              *(int32_t *)(&globalData_00b12c5c + globalData_00b16c9c * 4) = *(int32_t *)(intValue35 + 0x18);
+              *(int32_t *)(&globalData_00b12c5c + g_terrain_mesh_count * 4) = *(int32_t *)(intValue35 + 0x18);
               goto label_00510bba;
             }
             if (intValue39 == 0) {
               globalData_00b12b68 = globalData_00b12b68 + -1;
               entryOffset = *(int32_t *)igi_ptr((uintptr_t)(globalData_00b12b74 + (intptr_t)uintPtr28));
               if (entryOffset != globalData_00b12b68) {
-                intValue45 = *(int32_t *)(globalData_00b12b64 + globalData_00b12b68 * 4) * globalData_00b12b70 + globalData_00b12b60;
+                intValue45 = *(int32_t *)(globalData_00b12b64 + globalData_00b12b68 * 4) * globalData_00b12b70 + g_q_cube_pool0;
                 uintValue6 = *(uint32_t *)(globalData_00b12b64 + entryOffset * 4);
                 intValue39 = *(int32_t *)(intValue45 + globalData_00b12b74);
                 *(uint32_t *)(globalData_00b12b64 + entryOffset * 4) =
@@ -519,7 +519,7 @@ label_00510ce2:
               globalData_00b12c48 = globalData_00b12c48 + -1;
               entryOffset = *(int32_t *)igi_ptr((uintptr_t)(globalData_00b12c54 + (intptr_t)uintPtr28));
               if (entryOffset != globalData_00b12c48) {
-                intValue45 = *(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + globalData_00b12c40;
+                intValue45 = *(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + g_q_cube_pool1;
                 intValue39 = *(int32_t *)(intValue45 + globalData_00b12c54);
                 uintValue6 = *(uint32_t *)(globalData_00b12c44 + entryOffset * 4);
                 *(uint32_t *)(globalData_00b12c44 + entryOffset * 4) =
@@ -533,7 +533,7 @@ label_00510ce2:
               globalData_00b16cc8 = globalData_00b16cc8 + -1;
               entryOffset = *(int32_t *)igi_ptr((uintptr_t)(globalData_00b16cd4 + (intptr_t)uintPtr28));
               if (entryOffset != globalData_00b16cc8) {
-                intValue45 = *(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + globalData_00b16cc0;
+                intValue45 = *(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + g_q_cube_pool2;
                 uintValue6 = *(uint32_t *)(globalData_00b16cc4 + entryOffset * 4);
                 intValue39 = *(int32_t *)(intValue45 + globalData_00b16cd4);
                 *(uint32_t *)(globalData_00b16cc4 + entryOffset * 4) =
@@ -546,7 +546,7 @@ label_00510ce2:
             if (!byteValue22) {
               *(uint32_t *)(intValue35 + 0x18) = 0;
               *(uint32_t *)(intValue35 + 0x10) = 0xffffffff;
-              globalData_00b16c9c = globalData_00b16c9c + -1;
+              g_terrain_mesh_count = g_terrain_mesh_count + -1;
               goto label_005114c4;
             }
           }
@@ -609,7 +609,7 @@ label_00510ce2:
           floatPtr31 = localVar_9f8;
           uintPtr40 = uintPtr30;
           while( true ) {
-            entryOffset2 = globalData_00c30060;
+            entryOffset2 = g_terrain_textures;
             floatValue49 = *floatPtr31;
             floatValue8 = floatPtr31[1];
             floatValue56 = 0.0;
@@ -621,7 +621,7 @@ label_00510ce2:
             floatValue12 = floatPtr31[7];
             uintValue46 = *localVar_c20;
             floatValue13 = floatPtr31[9];
-            *uintPtr40 = globalData_00c30060 + 0xc + (int32_t)floatPtr31[8] * 0x24;
+            *uintPtr40 = g_terrain_textures + 0xc + (int32_t)floatPtr31[8] * 0x24;
             uintPtr41 = uintPtr40 + uintValue38 * -2 + localVar_bd8 * 5 + 1;
             uintPtr30 = uintPtr41 + uintValue38 * -2 + localVar_bd8 * 5 + 1;
             localVar_bf4 = localVar_904;

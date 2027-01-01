@@ -26,7 +26,7 @@ int32_t EditRigidObj_New(uint32_t parent, char * model, uint32_t * position, uin
   uint32_t * uintPtr7;
   char * charPtr8;
 
-  intValue2 = Task_New(parent,globalData_0054e1ac,0);
+  intValue2 = Task_New(parent,g_edit_rigid_obj_type,0);
   uintPtr7 = (uint32_t *)(intValue2 + 0xf0);
   for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
     *uintPtr7 = *position;

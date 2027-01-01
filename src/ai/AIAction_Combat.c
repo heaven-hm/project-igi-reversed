@@ -27,14 +27,14 @@ ScriptValue * AIAction_Combat(ScriptValue * scriptValue, void * dataPtr, void * 
   CodePointer * charPtr5;
   uint8_t * stackPtrArray_18 [6];
 
-  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(globalData_005bda58));
+  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(g_ai_current));
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  uintValue1 = globalData_005bda60;
+  uintValue1 = g_ai_event_list;
   *(uint8_t *)(allocParam + 0x28) = 1;
   *(uint32_t *)(allocParam + 8) = uintValue1;
   *(uint8_t *)(allocParam + 0x29) = 0;
   *(uint32_t *)(allocParam + 0x24) = 0;
-  switch(*(uint32_t *)(globalData_005bda58 + 0x3d38)) {
+  switch(*(uint32_t *)(g_ai_current + 0x3d38)) {
   case 0:
     charPtr5 = AI_CombatRPGStand;
     break;

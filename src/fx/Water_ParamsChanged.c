@@ -137,7 +137,7 @@ void Water_ParamsChanged(Water * water)
   *(uint32_t *)(weight + 0x4984) = (&globalData_00a80414)[intValue8 * 0xc];
   *(uint32_t *)(weight + 0x4988) = (&globalData_00a80418)[intValue8 * 0xc];
   *(uint32_t *)(weight + 0x498c) = (&globalData_00a8041c)[intValue8 * 0xc];
-  *(uint32_t *)(weight + 0x4b4c) = globalData_00b818a0;
+  *(uint32_t *)(weight + 0x4b4c) = g_ambient;
   *(uint32_t *)(weight + 0x4b50) = globalData_00b818a4;
   *(uint32_t *)(weight + 0x4b54) = globalData_00b818a8;
   byId = Water_FindById((int)(*(uint32_t *)(weight + 0x4c38)));

@@ -18,6 +18,6 @@
 int Display_GetBlitPrim(void)
 {
   rt_native_method_enter(0x00491DC0u, "Display_GetBlitPrim", 0u);
-  return (int)(globalData_00542338);
+  return (int)(g_prim_blit);
 
 }

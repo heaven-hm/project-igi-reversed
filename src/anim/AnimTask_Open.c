@@ -20,27 +20,27 @@ void AnimTask_Open(void)
   uint32_t type;
 
   type = EditorRigidObj_GetType(0,0);
-  globalData_0054e1d8 = TaskType_New(string_AnimTask_0054e1f4,0x20160,type);
-  globalData_0054e1da = TaskEvent_Alloc(0);
-  globalData_0054e1db = TaskEvent_Alloc(0);
-  globalData_0054e1dc = TaskEvent_Alloc(0);
-  globalData_0054e1dd = TaskEvent_Alloc(0);
-  globalData_0054e1de = TaskEvent_Alloc(0);
-  globalData_0054e1df = TaskEvent_Alloc(0);
-  globalData_0054e1e0 = TaskEvent_Alloc(0);
-  globalData_0054e1e4 = ParamType_New(string_AnimData_0054e1e8,0xffffffff);
+  g_anim_task_type = TaskType_New(string_AnimTask_0054e1f4,0x20160,type);
+  g_vehicle_control_event = TaskEvent_Alloc(0);
+  g_anim_event_db = TaskEvent_Alloc(0);
+  g_vehicle_input_info_event = TaskEvent_Alloc(0);
+  g_vehicle_state_size_event = TaskEvent_Alloc(0);
+  g_vehicle_save_event = TaskEvent_Alloc(0);
+  g_vehicle_load_event = TaskEvent_Alloc(0);
+  g_vehicle_keys_event = TaskEvent_Alloc(0);
+  g_anim_data_type = ParamType_New(string_AnimData_0054e1e8,0xffffffff);
   type = ParamOp_Parse(AnimData_Parse);
-  ParamType_SetOp(globalData_0054e1e4,type);
+  ParamType_SetOp(g_anim_data_type,type);
   type = ParamOp_Format(Task_Nothing);
-  ParamType_SetOp(globalData_0054e1e4,type);
+  ParamType_SetOp(g_anim_data_type,type);
   type = ParamOp_Copy(AnimData_Copy);
-  ParamType_SetOp(globalData_0054e1e4,type);
+  ParamType_SetOp(g_anim_data_type,type);
   type = ParamOp_Paste(AnimData_Paste);
-  ParamType_SetOp(globalData_0054e1e4,type);
+  ParamType_SetOp(g_anim_data_type,type);
   type = ParamOp_Size(AnimData_GetSize);
-  ParamType_SetOp(globalData_0054e1e4,type);
+  ParamType_SetOp(g_anim_data_type,type);
   type = ParamOp_ArgCount(AnimData_ArgCount);
-  ParamType_SetOp(globalData_0054e1e4,type);
+  ParamType_SetOp(g_anim_data_type,type);
   return;
 
 }

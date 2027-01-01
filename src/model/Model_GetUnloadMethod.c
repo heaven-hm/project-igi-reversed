@@ -18,6 +18,6 @@
 int Model_GetUnloadMethod(void)
 {
   rt_native_method_enter(0x004CEA90u, "Model_GetUnloadMethod", 0u);
-  return (int)(globalData_0054820c);
+  return (int)(g_model_unload_method);
 
 }

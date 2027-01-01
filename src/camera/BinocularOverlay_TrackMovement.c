@@ -90,7 +90,7 @@ void BinocularOverlay_TrackMovement(BinocularOverlay * binocularOverlay)
             floatValue11 = (long double)localVar_28 - (long double)_globalData_00bcab10;
             floatValue12 = (long double)localVar_20 - (long double)_globalData_00bcab18;
             floatValue4 = *(float *)(intValue7 + 0xa0);
-            localVar_58 = (float)((long double)globalData_00bcaae0 * floatValue10 +
+            localVar_58 = (float)((long double)g_trans_context * floatValue10 +
                               (long double)globalData_00bcaae4 * floatValue11 + (long double)_globalData_00bcaae8 * floatValue12);
             localVar_54 = (float)((long double)_globalData_00bcaaec * floatValue10 +
                               (long double)_globalData_00bcaaf0 * floatValue11 + (long double)_globalData_00bcaaf4 * floatValue12);
@@ -110,7 +110,7 @@ void BinocularOverlay_TrackMovement(BinocularOverlay * binocularOverlay)
               type = AIDetection_GetEvent0(localVar_40,0xffffffff,0xffffffff,&localVar_80);
               type = Game_GetWorld(&globalData_00bcab08,localVar_18,type);
               Coll_LineOfSight(type);
-              View_Project((TransContext *)(uintptr_t)(&globalData_00bcaae0), (float *)(uintptr_t)(&localVar_64), (float *)(uintptr_t)(&localVar_7c), (const Vec3d *)(uintptr_t)(&localVar_30));
+              View_Project((TransContext *)(uintptr_t)(&g_trans_context), (float *)(uintptr_t)(&localVar_64), (float *)(uintptr_t)(&localVar_7c), (const Vec3d *)(uintptr_t)(&localVar_30));
               if (0.0 < localVar_7c) {
                 BinocularOverlay_AddTarget
                           ((BinocularOverlay *)(uintptr_t)(overlap), (char *)(uintptr_t)(intValue7), (float)(localVar_7c), (float)(floatValue4), (float *)(uintptr_t)(&localVar_64), (int)(localVar_80 == 0.0), (int)(*(int32_t *)(intValue7 + 0xfc) != 1), (int)((int32_t)*(char *)(intValue7 + 0xcf5)));
@@ -163,7 +163,7 @@ void BinocularOverlay_TrackMovement(BinocularOverlay * binocularOverlay)
           localVar_68 = (float)(int32_t)localVar_80 * 0.004 * 1.5707964;
           localVar_6c = (1.0 - (float)(int32_t)localVar_80 * 0.004) * 10.0 + 1.0;
           localVar_70 = localVar_74;
-          View_ScaleSize((TransContext *)(uintptr_t)(&globalData_00bcaae0), (float *)(uintptr_t)(&localVar_7c), (const float *)(uintptr_t)(&localVar_74), (float)(ptrVal3[3]));
+          View_ScaleSize((TransContext *)(uintptr_t)(&g_trans_context), (float *)(uintptr_t)(&localVar_7c), (const float *)(uintptr_t)(&localVar_74), (float)(ptrVal3[3]));
           QVertex_DrawPolyline
                     ((const float *)(uintptr_t)(&globalData_005340b0), (int)(5), (float)(ptrVal3[6]), (float)(ptrVal3[7]), (float)(0x3f800000), (float)(localVar_64), (float)(localVar_60), (float)(localVar_5c), (float)(0x3f000000), (float)(localVar_68), (float)(localVar_7c * localVar_6c), (float)(localVar_78 * localVar_6c), (unsigned int)(0), (int)(0));
         }

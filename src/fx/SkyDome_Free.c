@@ -18,7 +18,7 @@
 void SkyDome_Free(SkyDome * skyDome)
 {
   int32_t data = (int32_t)igi_guest_addr((const void *)(skyDome));
-  globalData_00a84568 = 0;
+  g_sky_dome = 0;
   (**(CodePointer **)(**(int32_t **)(data + 0x50) + 8))(*(int32_t **)(data + 0x50));
   Mem_Free((void *)(uintptr_t)(data));
   return;

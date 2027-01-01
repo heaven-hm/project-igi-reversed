@@ -31,7 +31,7 @@ void Joystick_Poll(void)
 
   intValue3 = 0;
   localVar_4 = 0;
-  if (0 < globalData_00a7b638) {
+  if (0 < g_joy_count) {
     localVar_8 = &globalData_00a7b4e0;
     do {
       ptrVal8 = (int32_t *)*localVar_8;
@@ -59,11 +59,11 @@ void Joystick_Poll(void)
       localVar_4 = localVar_4 + 1;
       localVar_8 = localVar_8 + 1;
       intValue3 = intValue3 + 0x50;
-    } while (localVar_4 < globalData_00a7b638);
+    } while (localVar_4 < g_joy_count);
   }
-  if (0 < globalData_00a7b638) {
+  if (0 < g_joy_count) {
     uintPtr2 = &globalData_00bcaa20;
-    intValue3 = globalData_00a7b638;
+    intValue3 = g_joy_count;
     ptrVal8 = &globalData_00a7b2f0;
     do {
       intValue1 = 0;

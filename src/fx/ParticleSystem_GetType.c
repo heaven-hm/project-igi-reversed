@@ -18,5 +18,5 @@
 uint16_t ParticleSystem_GetType(void)
 {
   rt_native_method_enter(0x005310D0u, "ParticleSystem_GetType", 0u);
-  return globalData_0054f7b0;
+  return g_particle_system_type;
 }

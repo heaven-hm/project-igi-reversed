@@ -19,9 +19,9 @@ void SlideBar_Shutdown(void)
 {
   rt_native_method_enter(0x004201B0u, "SlideBar_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbe4)))));
-  TaskType_Free(globalData_0053b6bc);
-  globalData_0053b6bc = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_slide_bar_params)))));
+  TaskType_Free(g_slide_bar_type);
+  g_slide_bar_type = 0x181;
   return;
 
 }

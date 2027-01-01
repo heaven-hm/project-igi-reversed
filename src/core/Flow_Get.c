@@ -19,5 +19,5 @@ Flow * Flow_Get(void)
 {
   rt_native_method_enter(0x00402880u, "Flow_Get", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (Flow *)igi_ptr((uintptr_t)globalData_00567c8c);
+  return (Flow *)igi_ptr((uintptr_t)g_flow);
 }

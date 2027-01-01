@@ -24,7 +24,7 @@ ExplosionSmoke * ExplosionSmoke_New(Vec3d * pos, float floatValue, int intValue)
   uint32_t dynamic;
   int32_t intValue2;
 
-  dynamic = Level_GetDynamic(globalData_005c115c,0);
+  dynamic = Level_GetDynamic(g_explosion_smoke_type,0);
   intValue2 = Task_New(dynamic);
   GuestExplosionSmoke *self = (GuestExplosionSmoke *)igi_ptr((uintptr_t)intValue2);
   self->pos = *position;

@@ -35,7 +35,7 @@
           "name": "entry_count"
         }
       ],
-      "body_digest": "c25adc544daeb38342d99682ef51d74d8c7da7821528394ddb6ca03d01c916e3"
+      "body_digest": "2204e464ac55dff439b9e086d3673293e2db9836ef67609b609cae7a5581e825"
     },
     "TransparencyList_Render": {
       "address": "00532140",
@@ -59,7 +59,7 @@
           "name": "frame_record"
         }
       ],
-      "body_digest": "67118d2748073a9b18314e0cf8e565b9d7addbd95e353f55c9bff035c5850297"
+      "body_digest": "e95a128f11c43bf6d2c931804c7b6e304a5d550dae5447ee834cdf2bc0ed5bde"
     },
     "TransparencyList_Start": {
       "address": "00532100",
@@ -77,7 +77,7 @@
           "name": "list_state"
         }
       ],
-      "body_digest": "8c83dd250b755019a1f2de1be181379448e53924ccf8d764956f54960c90ae40"
+      "body_digest": "ae1e77e813fcc6851f1c19bb373752939aced80b32769213f8ce09cca36cd3a3"
     }
   }
 }

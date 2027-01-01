@@ -18,8 +18,8 @@
 void Offscreen_Shutdown(void)
 {
   rt_native_method_enter(0x00498350u, "Offscreen_Shutdown", 0u);
-  RenderMode_Delete((int)(globalData_006e5bb8));
-  globalData_006e5bbc = 0;
+  RenderMode_Delete((int)(g_offscreen_mode));
+  g_offscreen_ready = 0;
   return;
 
 }

@@ -28,15 +28,15 @@ void BoneObj_Build(Bone * bone, int intValue)
 
   intValue4 = 0;
   intValue5 = 0;
-  if (0 < (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a54638))) {
+  if (0 < (*(uint32_t *)igi_ptr((uintptr_t)g_bone_build))) {
     localVar_4 = 0;
-    ptrVal2 = globalData_00a54638;
+    ptrVal2 = g_bone_build;
     do {
       if (*(int32_t *)(ptrVal2[1] + intValue5 * 4) == index) {
-        ptrVal2 = (int32_t *)(intValue4 + globalData_00a5467c);
+        ptrVal2 = (int32_t *)(intValue4 + g_bone_build_bones);
         Bone_Init((Bone *)(uintptr_t)(ptrVal2), (Bone *)(uintptr_t)(parent));
         *ptrVal2 = intValue5;
-        floatPtr3 = (float *)(((uint32_t *)igi_ptr((uintptr_t)globalData_00a54638))[2] + localVar_4);
+        floatPtr3 = (float *)(((uint32_t *)igi_ptr((uintptr_t)g_bone_build))[2] + localVar_4);
         ptrVal2[2] = (int32_t)*floatPtr3;
         ptrVal2[3] = (int32_t)floatPtr3[1];
         ptrVal2[4] = (int32_t)floatPtr3[2];
@@ -44,7 +44,7 @@ void BoneObj_Build(Bone * bone, int intValue)
         ptrVal2[5] = (int32_t)SQRT((float)ptrVal2[4] * (float)ptrVal2[4] +
                               (float)ptrVal2[3] * (float)ptrVal2[3] + floatValue1 * floatValue1);
         ((uint32_t (*)())BoneObj_Build)(ptrVal2,intValue5);
-        ptrVal2 = globalData_00a54638;
+        ptrVal2 = g_bone_build;
       }
       intValue5 = intValue5 + 1;
       intValue4 = intValue4 + 0x84;

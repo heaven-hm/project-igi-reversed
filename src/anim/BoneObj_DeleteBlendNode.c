@@ -43,7 +43,7 @@ void BoneObj_DeleteBlendNode(BlendNode * blendNode)
   globalData_00a54668 = globalData_00a54668 + -1;
   intValue1 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54674 + num))));
   if (intValue1 != globalData_00a54668) {
-    intValue5 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54664 + globalData_00a54668 * 4)))) * globalData_00a54670 + globalData_00a54660;
+    intValue5 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54664 + globalData_00a54668 * 4)))) * globalData_00a54670 + g_node_pool;
     intValue2 = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a54674 + intValue5))));
     uintValue3 = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a54664 + intValue1 * 4))));
     *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a54664 + intValue1 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00a54664 + intValue2 * 4))));

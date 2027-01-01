@@ -127,7 +127,7 @@ int Coll_VerticalHit(CollHit * collHit, CollCursor * collCursor, const Vec3d * v
   localVar_2b8 = localVar_2f0;
   localVar_2b4 = localVar_2c4;
   Coll_SaveMods();
-  if (((globalData_00b97d20 != 0) && (localVar_308 != 0)) && ((*(uint8_t *)(localVar_308 + 0x38) & 0x80) != 0)) {
+  if (((g_coll_walk_tasks != 0) && (localVar_308 != 0)) && ((*(uint8_t *)(localVar_308 + 0x38) & 0x80) != 0)) {
     localVar_300 = *(int32_t *)(localVar_308 + 0x2c);
     do {
       if ((*(uint8_t *)(localVar_300 + 0x5c) & 0x80) != 0) {
@@ -142,7 +142,7 @@ int Coll_VerticalHit(CollHit * collHit, CollCursor * collCursor, const Vec3d * v
     localVar_2f4 = localVar_2fc + -1;
     do {
       if (0xf < intValue10) break;
-      if (((globalData_00b97d20 != 0) && (localVar_308 != 0)) &&
+      if (((g_coll_walk_tasks != 0) && (localVar_308 != 0)) &&
          ((localVar_308 = *(int32_t *)igi_ptr((uintptr_t)(localVar_308 + 0xc +
                                ((intptr_t)localVar_2c0 >> ((uint8_t)localVar_2f4 - 1 & 0x1f) & 4U |
                                 (intptr_t)localVar_2c4 >> ((uint8_t)localVar_2f4 & 0x1f) & 2U |
@@ -247,7 +247,7 @@ label_004cb7f2:
       localVar_2f8 = localVar_2f8 + 1;
       intValue10 = intValue10 + -1;
       if (intValue10 < depth) goto label_004cb7f2;
-      if (((globalData_00b97d20 != 0) && (localVar_308 != 0)) &&
+      if (((g_coll_walk_tasks != 0) && (localVar_308 != 0)) &&
          ((*(uint16_t *)(localVar_308 + 0x38) & 0x100) != 0)) {
         hitMaterial = *(int32_t *)(localVar_308 + 0x2c);
         do {
@@ -295,7 +295,7 @@ label_004cb7f2:
         aiStack_200[intValue10] = localVar_304;
         hitMaterial = (uint32_t)uintValue2 * 0x20 + localVar_2cc;
         aiStack_100[intValue10] = hitMaterial;
-        if ((globalData_00b97d20 != 0) && (localVar_308 != 0)) {
+        if ((g_coll_walk_tasks != 0) && (localVar_308 != 0)) {
           if (intValue10 == 0) {
             uintValue5 = 7 - uintValue5;
           }

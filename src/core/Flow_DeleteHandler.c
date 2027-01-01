@@ -21,7 +21,7 @@ uint32_t Flow_DeleteHandler(void)
   AppContext_SetActiveCallback(0,0);
   Config_Write(((const char *)igi_ptr((uintptr_t)((string_LOCAL_config_qsc_005362f4)))));
   PhysicsObjType_FreeAll();
-  Task_Delete(((Task *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((globalData_00567c8c + 0x48)))))))));
-  globalData_00567c8c = 0;
+  Task_Delete(((Task *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((g_flow + 0x48)))))))));
+  g_flow = 0;
   return 0;
 }

@@ -23,8 +23,8 @@ uint32_t Cursor_WinProc(uint32_t hwnd, int32_t message, uint32_t wparam, uint32_
   if (message == 0x200) {
     fullscreen = AppContext_IsFullscreen();
     if (fullscreen == 0) {
-      globalData_0057bc58 = (int32_t)(int16_t)lparam;
-      globalData_0057bc5c = (int32_t)(int16_t)((uint32_t)lparam >> 0x10);
+      g_cursor_window_x = (int32_t)(int16_t)lparam;
+      g_cursor_window_y = (int32_t)(int16_t)((uint32_t)lparam >> 0x10);
     }
   }
   return 1;

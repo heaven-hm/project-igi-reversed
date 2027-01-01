@@ -19,8 +19,8 @@ void SoldierPistol_Close(void)
 {
   rt_native_method_enter(0x0045A7C0u, "SoldierPistol_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005bdaa4)))));
-  TaskType_Free(globalData_005bdaa8);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_soldier_pistol_list)))));
+  TaskType_Free(g_soldier_pistol_type);
   return;
 
 }

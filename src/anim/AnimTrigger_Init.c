@@ -17,9 +17,9 @@
 
 void AnimTrigger_Init(void)
 {
-  globalData_0054db80 = TaskEvent_Alloc(0);
-  globalData_0054db81 = TaskEvent_Alloc(0);
-  globalData_0054db82 = TaskEvent_Alloc(0);
+  g_anim_trigger_fire_event = TaskEvent_Alloc(0);
+  g_anim_trigger_size_event = TaskEvent_Alloc(0);
+  g_anim_trigger_parse_event = TaskEvent_Alloc(0);
   Script_RegisterFunction(string_DefineAnimTrigger_0054db84,DefineAnimTrigger,0,0xffffffff);
   return;
 

@@ -25,21 +25,21 @@ void Level_Run(Task * task2)
       uint32_t value = 0;
       if (child != 0 && *(uint32_t *)igi_ptr((uintptr_t)child) != 0)
         value = child;
-      uint32_t depth = globalData_00afa7e0;
+      uint32_t depth = g_task_stack_top;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + depth * 4u)) = value;
-      globalData_00afa7e0 = depth + 1u;
+      g_task_stack_top = depth + 1u;
       uint32_t event_type = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(current + 0x1cu));
       GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_type * 4u);
       if (handler != 0) {
         uint32_t arguments[1] = { current };
         (void)igi_call_guest(handler, 1u, arguments);
       }
-      uint32_t next = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + globalData_00afa7e0 * 4u));
-      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+      uint32_t next = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + g_task_stack_top * 4u));
+      g_task_stack_top = g_task_stack_top - 1u;
       current = next;
     }
   }
-  uint32_t level = globalData_00a758a4;
+  uint32_t level = g_level;
   int32_t value24 = *(int32_t *)igi_ptr((uintptr_t)(level + 0x24u));
   int32_t value30 = *(int32_t *)igi_ptr((uintptr_t)(level + 0x30u));
   *(int32_t *)igi_ptr((uintptr_t)(level + 0x24u)) = value24 + value30;

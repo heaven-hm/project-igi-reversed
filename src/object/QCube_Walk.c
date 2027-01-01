@@ -114,14 +114,14 @@ void QCube_Walk(Terrain * terrain)
     localVar_5bc = localVar_634;
   }
   localVar_5a8 = &globalData_00b16d10;
-  uintValue12 = globalData_00c10380 & 0xffff;
+  uintValue12 = g_display_frame & 0xffff;
   _globalData_00b12b80 = 0;
   localVar_61c = (int32_t *)0x0;
   localVar_5d4 = 0;
   localVar_578 = *(int32_t *)(weight + 0xc);
-  uintValue24 = globalData_00c10380 - 1 & 0xffff;
+  uintValue24 = g_display_frame - 1 & 0xffff;
   localVar_5ac = &globalData_00b12c60;
-  localVar_580 = globalData_00b16c6c;
+  localVar_580 = g_q_cube_min_size;
   Coll_ResetMods();
   floatValue10 = globalData_00bcab24;
   floatValue9 = globalData_00bcab20;
@@ -148,7 +148,7 @@ void QCube_Walk(Terrain * terrain)
     intValue13 = intValue13 + 1;
   } while (intValue13 < 0x40);
   localVar_5a4[2] = (float)_globalData_00bcab18;
-  floatPtr29 = (float *)&globalData_00bcaae0;
+  floatPtr29 = (float *)&g_trans_context;
   floatPtr39 = localVar_570;
   for (intValue13 = 10; intValue13 != 0; intValue13 = intValue13 + -1) {
     *floatPtr39 = *floatPtr29;
@@ -274,7 +274,7 @@ void QCube_Walk(Terrain * terrain)
         localVar_5d8 = (uint32_t)*(uint8_t *)(uintptr_t)(int64_t)(((int32_t)*floatPtr29 + 0x18));
       }
       byteValue20 = 0;
-      globalData_00b12bb8 = 0;
+      g_q_cube_skip_cells = 0;
       if (uintValue28 != 0) {
         localVar_62c = localVar_5a4;
         localVar_63c = (float *)0x1;
@@ -298,10 +298,10 @@ void QCube_Walk(Terrain * terrain)
               intValue25 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue3 + 0x2c));
               do {
                 if (((*(uint8_t *)(intValue25 + 0x5c) & 1) != 0) && (*(int32_t *)(intValue25 + 0x60) == 0)) {
-                  *(int32_t *)(globalData_00b12c58 + 4) = intValue25;
-                  (*(uint32_t *)igi_ptr((uintptr_t)globalData_00b12c58)) = 4;
-                  globalData_00b12c58 = globalData_00b12c58 + 8;
-                  globalData_00b12c20 = globalData_00b12c20 + 1;
+                  *(int32_t *)(g_q_cube_out + 4) = intValue25;
+                  (*(uint32_t *)igi_ptr((uintptr_t)g_q_cube_out)) = 4;
+                  g_q_cube_out = g_q_cube_out + 8;
+                  g_q_cube_count = g_q_cube_count + 1;
                 }
                 intValue25 = *(int32_t *)(intValue25 + 0x58);
               } while (intValue25 != 0);
@@ -327,7 +327,7 @@ void QCube_Walk(Terrain * terrain)
       stackBytePtr_5c0 = abStack_488 + localVar_638 * 8;
       intValue25 = localVar_638 * 8;
       stackCharPtr_574 = localVar_448 + intValue25;
-      if (globalData_00b12bb8 != 0) {
+      if (g_q_cube_skip_cells != 0) {
         localVar_5d8 = 0;
       }
       localVar_620 = 0;
@@ -453,19 +453,19 @@ label_004d22a2:
                               *(uint32_t *)(&globalData_00b04348 + entryOffset) = uintValue33;
                               (&globalData_00b04350)[uintValue18 * 7] = uintValue12;
                             }
-                            uintValue4 = globalData_00ba5060;
+                            uintValue4 = g_coll_hole_bits;
                             if ((int32_t)localVar_61c < 0x1000) {
                               if (byteValue40) {
                                 localVar_5a8[-1] = &globalData_00b04340 + entryOffset;
-                                intValue15 = globalData_00b97d24;
-                                byteValue40 = globalData_00b97d24 == 0;
+                                intValue15 = g_visible_light_map_count;
+                                byteValue40 = g_visible_light_map_count == 0;
                                 localVar_5a8[-2] = uintValue4;
                                 if (byteValue40) {
-                                  localVar_5a8[-3] = globalData_00ba2058 << 0x10 | 0xffff;
+                                  localVar_5a8[-3] = g_coll_bump_top << 0x10 | 0xffff;
                                 }
                                 else {
                                   localVar_5a8[-3] =
-                                       *(uint32_t *)(&globalData_00b97b1c + intValue15 * 4) | globalData_00ba2058 << 0x10;
+                                       *(uint32_t *)(&globalData_00b97b1c + intValue15 * 4) | g_coll_bump_top << 0x10;
                                 }
                                 localVar_5a8[-4] = *(uint32_t *)(stackInt_5b4 + 0x1c);
                                 localVar_5a8[-5] = intValue17;
@@ -527,10 +527,10 @@ label_004d22e6:
               intValue25 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue3 + 0x2c));
               do {
                 if (((*(uint8_t *)(intValue25 + 0x5c) & 2) != 0) && (*(int32_t *)(intValue25 + 0x60) == 0)) {
-                  *(int32_t *)(globalData_00b12c58 + 4) = intValue25;
-                  (*(uint32_t *)igi_ptr((uintptr_t)globalData_00b12c58)) = 5;
-                  globalData_00b12c58 = globalData_00b12c58 + 8;
-                  globalData_00b12c20 = globalData_00b12c20 + 1;
+                  *(int32_t *)(g_q_cube_out + 4) = intValue25;
+                  (*(uint32_t *)igi_ptr((uintptr_t)g_q_cube_out)) = 5;
+                  g_q_cube_out = g_q_cube_out + 8;
+                  g_q_cube_count = g_q_cube_count + 1;
                 }
                 intValue25 = *(int32_t *)(intValue25 + 0x58);
               } while (intValue25 != 0);
@@ -573,8 +573,8 @@ label_004d22e6:
     uintPtr19 = uintPtr19 + 0x10;
     intValue13 = intValue13 + 1;
   } while (uintPtr19 < &globalData_00a4f078);
-  globalData_00b16ca4 = (int32_t)localVar_61c;
-  globalData_00b16c9c = localVar_5d4;
+  g_terrain_cell_count = (int32_t)localVar_61c;
+  g_terrain_mesh_count = localVar_5d4;
   localVar_624 = 0;
   localVar_61c = &globalData_00b04358;
   do {
@@ -588,7 +588,7 @@ label_004d22e6:
           intValue13 = *(int32_t *)(globalData_00b12b74 + intValue13);
           globalData_00b12b68 = globalData_00b12b68 + -1;
           if (intValue13 != globalData_00b12b68) {
-            intValue14 = *(int32_t *)(globalData_00b12b64 + globalData_00b12b68 * 4) * globalData_00b12b70 + globalData_00b12b60;
+            intValue14 = *(int32_t *)(globalData_00b12b64 + globalData_00b12b68 * 4) * globalData_00b12b70 + g_q_cube_pool0;
             uintValue4 = *(uint32_t *)(globalData_00b12b64 + intValue13 * 4);
             intValue25 = *(int32_t *)(globalData_00b12b74 + intValue14);
             *(uint32_t *)(globalData_00b12b64 + intValue13 * 4) = *(uint32_t *)(globalData_00b12b64 + intValue25 * 4);
@@ -601,7 +601,7 @@ label_004d22e6:
           intValue13 = *(int32_t *)(globalData_00b12c54 + intValue13);
           globalData_00b12c48 = globalData_00b12c48 + -1;
           if (intValue13 != globalData_00b12c48) {
-            intValue14 = *(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + globalData_00b12c40;
+            intValue14 = *(int32_t *)(globalData_00b12c44 + globalData_00b12c48 * 4) * globalData_00b12c50 + g_q_cube_pool1;
             uintValue4 = *(uint32_t *)(globalData_00b12c44 + intValue13 * 4);
             intValue25 = *(int32_t *)(globalData_00b12c54 + intValue14);
             *(uint32_t *)(globalData_00b12c44 + intValue13 * 4) = *(uint32_t *)(globalData_00b12c44 + intValue25 * 4);
@@ -620,7 +620,7 @@ label_004d22e6:
           intValue13 = *(int32_t *)(globalData_00b16cd4 + intValue13);
           globalData_00b16cc8 = globalData_00b16cc8 + -1;
           if (intValue13 != globalData_00b16cc8) {
-            intValue14 = *(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + globalData_00b16cc0;
+            intValue14 = *(int32_t *)(globalData_00b16cc4 + globalData_00b16cc8 * 4) * globalData_00b16cd0 + g_q_cube_pool2;
             uintValue4 = *(uint32_t *)(globalData_00b16cc4 + intValue13 * 4);
             intValue25 = *(int32_t *)(globalData_00b16cd4 + intValue14);
             *(uint32_t *)(globalData_00b16cc4 + intValue13 * 4) = *(uint32_t *)(globalData_00b16cc4 + intValue25 * 4);

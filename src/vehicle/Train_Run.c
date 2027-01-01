@@ -63,7 +63,7 @@ label_0042b79f:
   ptrVal1 = (int32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x884));
   if (*ptrVal1 != 0) {
     frames = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)task + 0x14));
-    if (*(int16_t *)(frames + 0x1c) == globalData_0057bcb8) {
+    if (*(int16_t *)(frames + 0x1c) == g_train_type) {
       floatValue3 = *(float *)(frames + 0x720);
       task = *(float *)(frames + 0x720);
     }
@@ -94,13 +94,13 @@ label_0042b79f:
       else {
         uintValue8 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue8;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue8;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr9[7] * 4) != (CodePointer *)0x0) {
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr9[7] * 4))(uintPtr9);
       }
-      uintPtr9 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr9 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr9 != (uint32_t *)0x0);
   }
   if (((*(int32_t *)(intValue2 + 0xe8) != 0) && (*(int32_t *)(intValue2 + 0x778) == 0)) &&
@@ -113,13 +113,13 @@ label_0042b79f:
       else {
         uintValue8 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue8;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue8;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr9[7] * 4) != (CodePointer *)0x0) {
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr9[7] * 4))(uintPtr9);
       }
-      intValue2 = globalData_00afa7e0 * 4;
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      intValue2 = g_task_stack_top * 4;
+      g_task_stack_top = g_task_stack_top + -1;
       uintPtr9 = *(uint32_t **)(&globalData_00afa6dc + intValue2);
     }
   }

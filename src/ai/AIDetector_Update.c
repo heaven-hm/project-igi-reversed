@@ -36,7 +36,7 @@ void AIDetector_Update(AIDetector * aiDetector, DetectView * detectView, Task * 
   uint32_t stackUint_4;
 
   intValue5 = data;
-  intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8ac0));
+  intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)g_ai_detect_list));
   frames = Flow_GetFrames();
   frames = frames & 0x80000003;
   if ((int32_t)frames < 0) {
@@ -47,7 +47,7 @@ void AIDetector_Update(AIDetector * aiDetector, DetectView * detectView, Task * 
     intValue4 = intValue5;
     do {
       intValue7 = intValue4 + 0x30;
-      intValue3 = *(int32_t *)igi_ptr((uintptr_t)(localVar_30 + (intptr_t)globalData_005c8ac0));
+      intValue3 = *(int32_t *)igi_ptr((uintptr_t)(localVar_30 + (intptr_t)g_ai_detect_list));
       if (intValue3 == self) {
         charValue1 = *(char *)(intValue4 + 0x5a);
 joined_r0x0048989e:

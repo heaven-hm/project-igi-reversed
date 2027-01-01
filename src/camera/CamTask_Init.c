@@ -21,7 +21,7 @@ void CamTask_Init(void)
   uint32_t rootType;
 
   rootType = Task_GetRootType();
-  globalData_0054f768 = TaskType_New(string_CamTask_0054f76c,0x88,rootType, 0, 0);
+  g_cam_task_type = TaskType_New(string_CamTask_0054f76c,0x88,rootType, 0, 0);
   return;
 
 }

@@ -18,5 +18,5 @@
 uint8_t AnimTrigger_GetSizeEvent(void)
 {
   rt_native_method_enter(0x004EC050u, "AnimTrigger_GetSizeEvent", 0u);
-  return globalData_0054db81;
+  return g_anim_trigger_size_event;
 }

@@ -20,7 +20,7 @@ void EditCamera_GetParams(EditCamera * editCamera, void ** dataPtr)
   rt_native_method_enter(0x00508400u, "EditCamera_GetParams", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(editCamera)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t errorCode = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((editCamera)))));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(dataPtr));
-  *out = globalData_00a7b278;
+  *out = g_edit_camera_params;
   return;
 
 }

@@ -18,5 +18,5 @@
 int32_t Game_IsRaining(void)
 {
   rt_native_method_enter(0x00416FB0u, "Game_IsRaining", 0u);
-  return (int32_t)globalData_0057b1a0;
+  return (int32_t)g_raining;
 }

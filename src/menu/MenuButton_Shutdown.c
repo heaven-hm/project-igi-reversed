@@ -19,9 +19,9 @@ void MenuButton_Shutdown(void)
 {
   rt_native_method_enter(0x00421700u, "MenuButton_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bbfc)))));
-  TaskType_Free(globalData_0053b7f0);
-  globalData_0053b7f0 = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_menu_button_params)))));
+  TaskType_Free(g_menu_button_type);
+  g_menu_button_type = 0x181;
   return;
 
 }

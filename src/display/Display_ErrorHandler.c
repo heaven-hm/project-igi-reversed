@@ -29,7 +29,7 @@ void Display_ErrorHandler(const char * text2)
   if (igi_message_box_show(message_text, AppContext_GetName(), 0x10u)) {
     return;
   }
-  if (globalData_005ca02c != '\0') {
+  if (g_display_open != '\0') {
     Display_UnsetMode(((DisplayMode *)igi_ptr((uintptr_t)((0)))));
   }
   App_MessageBox(message_text);

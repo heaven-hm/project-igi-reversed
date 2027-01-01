@@ -22,9 +22,9 @@ int Regex_GetGroup(char * text, int intValue, const char * src, int intValue3)
   int32_t size = (int32_t)intValue;
   uint32_t source_address = igi_guest_addr((const void *)igi_ptr((uintptr_t)(src)));
   int32_t group = (int32_t)intValue3;
-  if (group < (int32_t)globalData_009422e4) {
+  if (group < (int32_t)g_regex_result_count) {
     if (size != 0) {
-      uint32_t match_base = globalData_009422e0;
+      uint32_t match_base = g_regex_result;
       int32_t start_offset = (int32_t)*(uint32_t *)igi_ptr((uintptr_t)(match_base + (uint32_t)group * 8u));
       int32_t group_length = (int32_t)*(uint32_t *)igi_ptr((uintptr_t)(match_base + 4u + (uint32_t)group * 8u));
       int32_t index = 0;

@@ -63,7 +63,7 @@ void OffscreenBufferSprite_RenderSprite(OffscreenSprite * offscreenSprite)
     localVar_80 = (uint32_t)localVar_88 - intValue21;
     igi_store_subpiece32((void *)&((__typeof__((const void *)&(localVar_88))){(const void *)&(localVar_88)}), 0, (uint32_t)(int64_t)ROUND(*(float *)(text + 0x50)));
     intValue11 = (uint32_t)localVar_88;
-    intValue17 = globalData_00bcaaa0 * (uint32_t)localVar_88;
+    intValue17 = g_offscreen_target * (uint32_t)localVar_88;
     igi_store_subpiece32((void *)&((__typeof__((const void *)&(localVar_88))){(const void *)&(localVar_88)}), 0, (uint32_t)(int64_t)ROUND(*(float *)(text + 0x4c)));
     intValue7 = (uint32_t)localVar_88;
     localVar_74 = (uint32_t *)(globalData_00bcaaa8 + (intValue17 + (uint32_t)localVar_88) * 4);
@@ -117,7 +117,7 @@ void OffscreenBufferSprite_RenderSprite(OffscreenSprite * offscreenSprite)
                   localVar_6c = localVar_6c + -1;
                 } while (localVar_6c != 0);
               }
-              localVar_74 = localVar_74 + globalData_00bcaaa0;
+              localVar_74 = localVar_74 + g_offscreen_target;
               intValue11 = intValue11 + 1;
               localVar_80 = localVar_80 + -1;
               localVar_70 = (uint8_t *)((int32_t)localVar_70 + ((int32_t)*(int16_t *)(text + 0x14) & 0xfffffffeU));
@@ -193,7 +193,7 @@ void OffscreenBufferSprite_RenderSprite(OffscreenSprite * offscreenSprite)
                   localVar_6c = localVar_6c + -1;
                 } while (localVar_6c != 0);
               }
-              localVar_74 = localVar_74 + globalData_00bcaaa0;
+              localVar_74 = localVar_74 + g_offscreen_target;
               intValue11 = intValue11 + 1;
               localVar_78 = localVar_78 + ((int32_t)*(int16_t *)(text + 0x14) & 0xfffffffcU);
               localVar_7c = localVar_7c + -1;
@@ -235,7 +235,7 @@ void OffscreenBufferSprite_RenderSprite(OffscreenSprite * offscreenSprite)
                 uintPtr15 = uintPtr15 + 1;
               } while (intValue21 < intValue12);
             }
-            localVar_74 = localVar_74 + globalData_00bcaaa0;
+            localVar_74 = localVar_74 + g_offscreen_target;
             localVar_70 = localVar_70 + *(int16_t *)(text + 0x14);
             localVar_6c = localVar_6c + 1;
             intValue11 = intValue11 + 1;

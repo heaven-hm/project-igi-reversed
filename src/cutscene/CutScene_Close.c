@@ -19,8 +19,8 @@ void CutScene_Close(void)
 {
   rt_native_method_enter(0x004F6590u, "CutScene_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a76c58)))));
-  TaskType_Free(globalData_00a76c68);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_cut_scene_params)))));
+  TaskType_Free(g_cut_scene_type);
   return;
 
 }

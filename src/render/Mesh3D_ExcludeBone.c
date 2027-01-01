@@ -29,7 +29,7 @@ int Mesh3D_ExcludeBone(BoneMeshObj * boneMeshObj, void * dataPtr)
   floatValue1 = (long double)*(double *)(object + 0x20) - (long double)_globalData_00bcab08;
   floatValue2 = (long double)*(double *)(object + 0x28) - (long double)_globalData_00bcab10;
   floatValue3 = (long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18;
-  localVar_c = (float)((long double)globalData_00bcaae0 * floatValue1 +
+  localVar_c = (float)((long double)g_trans_context * floatValue1 +
                    (long double)globalData_00bcaae4 * floatValue2 + (long double)_globalData_00bcaae8 * floatValue3);
   localVar_8 = (float)((long double)_globalData_00bcaaec * floatValue1 +
                    (long double)_globalData_00bcaaf0 * floatValue2 + (long double)_globalData_00bcaaf4 * floatValue3);

@@ -78,7 +78,7 @@ uint32_t FlatWater_Render(float * param1, double param2, double param3, double p
     floatValue25 = -floatValue25;
   }
   if ((long double)409.6 <= floatValue25) {
-    uintPtr15 = &globalData_00bcaae0;
+    uintPtr15 = &g_trans_context;
     uintPtr24 = &uStack00000110;
     for (lastChild = 10; lastChild != 0; lastChild = lastChild + -1) {
       *uintPtr24 = *uintPtr15;
@@ -402,7 +402,7 @@ uint32_t FlatWater_Render(float * param1, double param2, double param3, double p
             }
             *(float *)((int32_t)register0x00000010 + lastChild * 4 + 0x3028) = floatValue4;
             intValue23 = Float_Log2();
-            floatValue4 = ((float)intValue23 - 130.0) * globalData_00a7da18 * 2000.0 * 0.00390625;
+            floatValue4 = ((float)intValue23 - 130.0) * g_terrain_fog_scale * 2000.0 * 0.00390625;
             if (0.0 <= floatValue4) {
               if (1.0 < floatValue4) {
                 floatValue4 = 1.0;
@@ -417,10 +417,10 @@ uint32_t FlatWater_Render(float * param1, double param2, double param3, double p
         }
         if (2 < localVar_8) {
           if (*(int32_t *)(iStack0000003c + 0x44) == 0) {
-            globalData_00a84a50 = 0;
+            g_q_vertex_texture = 0;
           }
           else {
-            globalData_00a84a50 = iStack0000003c + 0x20;
+            g_q_vertex_texture = iStack0000003c + 0x20;
           }
           if (0 < localVar_8) {
             uintPtr15 = (uint32_t *)(uintptr_t)(int64_t)(((int32_t)register0x00000010 + 0x7e60));
@@ -443,11 +443,11 @@ uint32_t FlatWater_Render(float * param1, double param2, double param3, double p
               lastChild = lastChild + -1;
             } while (lastChild != 0);
           }
-          (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))();
+          (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))();
         }
         lastChild = Task_FindLastChild((Task *)(uintptr_t)((Task *)0), (uint16_t)((uint16_t)0));
         if ((iStack0000003c == lastChild) && (2 < localVar_8)) {
-          globalData_00a84a50 = 0;
+          g_q_vertex_texture = 0;
           if (0 < localVar_8) {
             ptrVal21 = (int32_t *)((int32_t)register0x00000010 + 0x3fc8);
             floatPtr16 = (float *)(uintptr_t)(int64_t)(((int32_t)register0x00000010 + 0x7e60));
@@ -468,7 +468,7 @@ uint32_t FlatWater_Render(float * param1, double param2, double param3, double p
               floatPtr16 = floatPtr16 + 9;
             } while (localVar_8 != 0);
           }
-          (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))();
+          (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))();
         }
         iStack0000003c = Task_FindNext((Task *)(uintptr_t)((Task *)0), (uint16_t)((uint16_t)0));
       } while (iStack0000003c != 0);

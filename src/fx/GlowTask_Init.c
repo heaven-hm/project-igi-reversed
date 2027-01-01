@@ -27,9 +27,9 @@ void GlowTask_Init(void)
      uninitialised host local; the body now passes both explicitly. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_GlowTask_0054da54,0x20,rootType,0, 0);
-  globalData_0054da50 = (uint16_t)rootType;
-  TaskType_SetHandler2(globalData_0054da50,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("GlowTask_Draw"));
-  TaskType_SetHandler2(globalData_0054da50,2,(uint32_t)igi_guest_function("Task_Nothing"));
+  g_glow_task_type = (uint16_t)rootType;
+  TaskType_SetHandler2(g_glow_task_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("GlowTask_Draw"));
+  TaskType_SetHandler2(g_glow_task_type,2,(uint32_t)igi_guest_function("Task_Nothing"));
   return;
 
 }

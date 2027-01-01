@@ -18,7 +18,7 @@
 void ProxMine_Close(void)
 {
   rt_native_method_enter(0x00475AB0u, "ProxMine_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_005be394));
+  TaskType_Free((uint16_t)(g_prox_mine_type));
   return;
 
 }

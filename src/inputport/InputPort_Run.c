@@ -29,7 +29,7 @@ void InputPort_Run(Task * task2)
   controller_entry = &globalData_00bc20f0;
   do {
     if (*((int32_t *)igi_ptr((uintptr_t)((controller_entry + -0x50)))) != 0) {
-      globalData_00a5ef9c = port_index;
+      g_input_port_index = port_index;
       Controller_Update(((Controller *)igi_ptr((uintptr_t)((controller_entry)))), ((void *)igi_ptr((uintptr_t)((task)))));
     }
     controller_entry = controller_entry + 0xb0;

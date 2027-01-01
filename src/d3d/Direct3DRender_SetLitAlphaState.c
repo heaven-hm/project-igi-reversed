@@ -46,16 +46,16 @@ void Direct3DRender_SetLitAlphaState(void)
   }
   if (0 < globalData_00b041e8) {
     do {
-      floatPtr1 = (float *)(uintptr_t)(int64_t)((*(int32_t *)(((uint32_t *)((uint8_t *)(globalData_00b041e4) + (intValue3 * 4)))) * globalData_00b041f0 + globalData_00b041e0));
+      floatPtr1 = (float *)(uintptr_t)(int64_t)((*(int32_t *)(((uint32_t *)((uint8_t *)(globalData_00b041e4) + (intValue3 * 4)))) * globalData_00b041f0 + g_light_pool));
       afStack_68[0] = 4.2039e-45;
-      afStack_68[1] = globalData_00bcabec * floatPtr1[3];
-      afStack_68[2] = globalData_00bcabec * floatPtr1[4];
-      afStack_68[3] = globalData_00bcabec * floatPtr1[5];
+      afStack_68[1] = g_world_scale * floatPtr1[3];
+      afStack_68[2] = g_world_scale * floatPtr1[4];
+      afStack_68[3] = g_world_scale * floatPtr1[5];
       stackFloat_28 = -*floatPtr1;
       stackFloat_24 = -floatPtr1[1];
       stackFloat_20 = -floatPtr1[2];
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x48))(globalData_005ca114,intValue3,afStack_68,uintValue9);
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0xb0))(globalData_005ca114,intValue3,1);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x48))(g_d3_d_device,intValue3,afStack_68,uintValue9);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0xb0))(g_d3_d_device,intValue3,1);
       intValue3 = intValue3 + 1;
     } while (intValue3 < globalData_00b041e8);
   }
@@ -71,36 +71,36 @@ void Direct3DRender_SetLitAlphaState(void)
   stackUint_9c = 0x3f800000;
   stackUint_98 = 0x3f800000;
   stackUint_94 = 0x3f800000;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x40))(globalData_005ca114,uintPtr8);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))
-            (globalData_005ca114,0x22,
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x40))(g_d3_d_device,uintPtr8);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))
+            (g_d3_d_device,0x22,
              (int32_t)(int64_t)ROUND(globalData_00b818f4 * 255.0) +
              ((int32_t)(int64_t)ROUND(globalData_00b818ec * -255.0) * 0x100 +
              (int32_t)(int64_t)ROUND(globalData_00b818f0 * -255.0)) * -0x100);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x26,uintPtr8);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x23,0);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x8c,3);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x1c,globalData_005470b4);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x26,uintPtr8);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x23,0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x8c,3);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x1c,g_fog_enable);
   uintValue7 = 3;
   uintValue6 = 0x2f;
-  ptrVal5 = globalData_005ca114;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))();
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x1d,0,ptrVal5,uintValue6,uintValue7);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))
-            (globalData_005ca114,0x8b,
+  ptrVal5 = g_d3_d_device;
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))();
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x1d,0,ptrVal5,uintValue6,uintValue7);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))
+            (g_d3_d_device,0x8b,
              ((int32_t)(int64_t)ROUND(globalData_00b818ac * 255.0) << 8 |
              (uint32_t)(int64_t)ROUND(globalData_00b818b0 * 255.0)) << 8 |
              (uint32_t)(int64_t)ROUND(globalData_00b818b4 * 255.0));
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x16,3);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x89,1);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x8d,0);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x1a,1);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0xf,1);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x18,1);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x19,5);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,7,globalData_00bcad78);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0xe,0);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x50))(globalData_005ca114,0x17,4);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x16,3);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x89,1);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x8d,0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x1a,1);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0xf,1);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x18,1);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x19,5);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,7,g_d3_dz_enable);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0xe,0);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x50))(g_d3_d_device,0x17,4);
   return;
 
 }

@@ -30,28 +30,28 @@ void Siren_Open(void)
 
   type = ExplodeObject_GetType(0,0);
   type = TaskType_New(string_Siren_0053c860,0x2d8,type);
-  globalData_0057c214 = (uint16_t)type;
+  g_siren_type = (uint16_t)type;
   TaskType_SetHandler(type,0,Siren_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057c214) & 0xFFFFULL))),1,Siren_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057c214) & 0xFFFFULL))),2,Siren_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_siren_type) & 0xFFFFULL))),1,Siren_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_siren_type) & 0xFFFFULL))),2,Siren_Delete);
   type = Param_GetTableEvent(Siren_GetParamsHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0057c214) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_siren_type) & 0xFFFFULL))),type);
   type = Param_GetChangedEvent(Siren_ParamsChanged);
-  TaskType_SetHandler(globalData_0057c214,type);
+  TaskType_SetHandler(g_siren_type,type);
   type = Level_GetActivateEvent(Siren_AddSymbols);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057c214) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_siren_type) & 0xFFFFULL))),type);
   type = Level_GetDeactivateEvent(Siren_RemoveSymbols);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0057c214) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_siren_type) & 0xFFFFULL))),type);
   type = Sound_GetInfoEvent();
-  TaskType_SetHandler(globalData_0057c214,type);
+  TaskType_SetHandler(g_siren_type,type);
   type = ExplodeObject_GetParams();
-  globalData_0057c21c = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
+  g_siren_params = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
   type = Param_String32(7,0);
-  ParamTable_Add(globalData_0057c21c,localVar_2d8,localVar_a0,type);
+  ParamTable_Add(g_siren_params,localVar_2d8,localVar_a0,type);
   type = Param_String32(7,0);
-  ParamTable_Add(globalData_0057c21c,localVar_2d8,localVar_80,type);
+  ParamTable_Add(g_siren_params,localVar_2d8,localVar_80,type);
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057c21c,localVar_2d8,localVar_60,type);
+  ParamTable_Add(g_siren_params,localVar_2d8,localVar_60,type);
   return;
 
 }

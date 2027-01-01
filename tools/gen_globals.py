@@ -18,6 +18,7 @@ Run from the repository root:  python3 tools/gen_globals.py
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from collections import Counter
@@ -25,18 +26,27 @@ from pathlib import Path
 
 # Names the decompiler gave to data. `label_` and `switchTable_*_caseD_*` are
 # code labels, not data, and are deliberately excluded.
-# Verified global address -> readable name overrides. Only globals whose purpose
-# is certain are listed; everything else keeps its decompiler globalData_<addr>
-# name. Keep the retail address on the emitted declaration.
-GLOBAL_NAME_OVERRIDES = {
-    "globalData_0057babc": "g_game",    # Game object pointer used by Game_GetPlayer
-    "globalData_00a44344": "g_terrain", # World/Terrain object pointer
-}
-
-SYMBOL = re.compile(
-    r"\b((?:_?globalData|_?globalPointer|byteData|wordData|dwordData|qwordData"
-    r"|unknownData|string_)[A-Za-z0-9_]*)\b"
+# Verified global address -> readable name overrides. The map lives in JSON so
+# every renamed symbol keeps its original decompiler name and retail address on
+# the generated declaration. Only globals with a unique reference name are
+# listed; ambiguous and string addresses keep their globalData_<addr> name.
+GLOBAL_NAME_OVERRIDES: dict[str, str] = json.loads(
+    (Path(__file__).resolve().with_name("global_name_overrides.json")).read_text()
 )
+GLOBAL_OLD_NAME: dict[str, str] = {new: old for old, new in GLOBAL_NAME_OVERRIDES.items()}
+
+SYMBOL_BASE = (
+    r"(?:_?globalData|_?globalPointer|byteData|wordData|dwordData|qwordData"
+    r"|unknownData|string_)[A-Za-z0-9_]*"
+)
+
+def symbol_regex() -> re.Pattern[str]:
+    extra = "|".join(
+        re.escape(name) for name in sorted(GLOBAL_NAME_OVERRIDES.values(), key=len, reverse=True)
+    )
+    return re.compile(rf"\b({SYMBOL_BASE}{'|' + extra if extra else ''})\b")
+
+SYMBOL = symbol_regex()
 ASSIGNMENT = re.compile(r"\s*[-+*/%&|^]?=[^=]")
 
 # Decompiler prefix -> scalar C type (32-bit target widths on g_mem).
@@ -82,7 +92,8 @@ def scan(root: Path):
     for path in sorted(root.glob("src/*/*.c")):
         text = path.read_text().split("#include", 1)[-1]
         for match in SYMBOL.finditer(text):
-            name = match.group(1)
+            matched = match.group(1)
+            name = GLOBAL_OLD_NAME.get(matched, matched)
             seen[name] += 1
             tail = text[match.end():match.end() + 40]
             if tail.lstrip().startswith("["):
@@ -261,7 +272,7 @@ def rewrite_pointer_global_arithmetic(root: Path, names: set[str]) -> int:
     """
     if not names:
         return 0
-    names = set(names)
+    names = {GLOBAL_NAME_OVERRIDES.get(name, name) for name in names}
     changed = 0
     ident = re.compile(r"[A-Za-z_]\w*")
     for path in sorted(root.glob("src/*/*.c")):
@@ -356,10 +367,6 @@ def main() -> int:
     seen, assigned, indexed, dereferenced, called, byte_arith = scan(root)
     us_widths = scan_us_binary_widths(root)
     ref_scalars = reference_scalar_types(root)
-    for old_name in GLOBAL_NAME_OVERRIDES:
-        if old_name not in seen:
-            seen[old_name] = 1
-            assigned[old_name] = 1
     names = sorted(seen)
     lines = [
         "/*",

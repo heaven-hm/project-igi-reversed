@@ -31,15 +31,15 @@ void ScreenGrab_ParamsChanged(ScreenGrab * screenGrab)
   }
   if (*((char *)igi_ptr((uintptr_t)((group + 0x24)))) != '\0') {
     if (*((char *)igi_ptr((uintptr_t)((group + 0x25)))) == '\0') {
-      globalData_0054dcbc = 100000;
-      globalData_00a70c5b = 1;
+      g_screen_grab_step = 100000;
+      g_screen_grab_recording = 1;
     }
     if (*((char *)igi_ptr((uintptr_t)((group + 0x24)))) != '\0') {
       *((uint8_t *)igi_ptr((uintptr_t)((group + 0x25)))) = *((uint8_t *)igi_ptr((uintptr_t)((group + 0x24))));
       return;
     }
   }
-  globalData_00a70c5b = 0;
+  g_screen_grab_recording = 0;
   *((uint8_t *)igi_ptr((uintptr_t)((group + 0x25)))) = *((uint8_t *)igi_ptr((uintptr_t)((group + 0x24))));
   return;
 

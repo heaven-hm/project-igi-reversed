@@ -21,7 +21,7 @@ void QVertex_ShutdownDriver(void)
   Debug_Log();
   Debug_Log();
   Debug_Log();
-  RenderMode_DeleteMethod((int)(globalData_0054e890));
+  RenderMode_DeleteMethod((int)(g_q_vertex_draw_strip));
   return;
 
 }

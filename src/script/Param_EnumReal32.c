@@ -18,5 +18,5 @@
 uint32_t Param_EnumReal32(void)
 {
   rt_native_method_enter(0x004F1E10u, "Param_EnumReal32", 0u);
-  return globalData_0054e150;
+  return g_param_enum_real32;
 }

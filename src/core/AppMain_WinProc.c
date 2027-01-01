@@ -27,9 +27,9 @@ LRESULT AppMain_WinProc(HWND hwnd, uint32_t message, WPARAM wparam, LPARAM lpara
   WPARAM wParam;
   LPARAM lParam;
 
-  if (globalData_005c8de8 != '\0') {
-    uintPtr3 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8df0));
-    uintPtr2 = globalData_005c8df0;
+  if (g_running != '\0') {
+    uintPtr3 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_win_proc_list));
+    uintPtr2 = g_win_proc_list;
     while (uintPtr1 = uintPtr3, uintPtr1 != (uint32_t *)0x0) {
       intValue4 = (*(CodePointer *)uintPtr2[2])(hwnd,message,wparam,lparam);
       if (intValue4 == 0) {
@@ -46,7 +46,7 @@ LRESULT AppMain_WinProc(HWND hwnd, uint32_t message, WPARAM wparam, LPARAM lpara
     }
     if (message != 1) {
       if (message == 2) {
-        globalData_005c8de8 = 0;
+        g_running = 0;
         ShowCursor(1);
         Game_Shutdown();
         PostQuitMessage(0);
@@ -59,7 +59,7 @@ label_0048fa04:
   }
   else if (message == 0x104) {
     if (wparam == 0x73) {
-      if (globalData_005c8e04 != 0) {
+      if (g_alt_down != 0) {
         lParam = 0;
         wParam = 0;
         Msg = 2;
@@ -69,13 +69,13 @@ label_0048fa04:
       }
     }
     else if (wparam == 0x12) {
-      globalData_005c8e04 = 1;
+      g_alt_down = 1;
     }
   }
   else {
     if (message != 0x105) goto label_0048fa04;
     if (wparam == 0x12) {
-      globalData_005c8e04 = 0;
+      g_alt_down = 0;
       return 0;
     }
   }

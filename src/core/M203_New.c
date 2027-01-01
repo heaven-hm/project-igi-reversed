@@ -24,7 +24,7 @@ int32_t M203_New(uint32_t parent, int32_t owner, int32_t other, uint32_t * posit
   uint32_t * uintPtr4;
 
   Mem_PushMode(1);
-  intValue1 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be3b0) & 0xFFFFULL))),0);
+  intValue1 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_m203_type) & 0xFFFFULL))),0);
   if (owner != 0) {
     find = TaskRef_Add((Task *)(uintptr_t)(owner));
     *(uint32_t *)(intValue1 + 0x114) = find;

@@ -30,7 +30,7 @@ void PhysicsObjType_FreeAll(void)
       intValue2 = intValue2 + 1;
     } while (intValue2 < count);
   }
-  globalData_00a5efd8 = 0;
+  g_physics_obj_type_count = 0;
   return;
 
 }

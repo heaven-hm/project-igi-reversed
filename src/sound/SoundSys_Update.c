@@ -22,7 +22,7 @@ void SoundSys_Update(void)
   char charValue3;
   uint32_t uintValue4;
 
-  intValue1 = globalData_00a5e5f4;
+  intValue1 = g_sound_active;
   do {
     while( true ) {
       intValue2 = intValue1;
@@ -44,15 +44,15 @@ label_004e6354:
             Voice_Free((Voice *)(uintptr_t)(uintValue4));
           }
 label_004e635c:
-          SoundInst_Unlink((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&globalData_00a5e5f4));
-          SoundInst_Push((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&globalData_00a5e5ec));
+          SoundInst_Unlink((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&g_sound_active));
+          SoundInst_Push((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&g_sound_free));
         }
       }
       else {
         Voice_Stop((Voice *)(uintptr_t)(*(uint32_t *)(intValue2 + 0x1c)));
         Voice_Free((Voice *)(uintptr_t)(*(uint32_t *)(intValue2 + 0x1c)));
-        SoundInst_Unlink((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&globalData_00a5e5f4));
-        SoundInst_Push((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&globalData_00a5e5ec));
+        SoundInst_Unlink((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&g_sound_active));
+        SoundInst_Push((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&g_sound_free));
       }
     }
     if (*(int32_t *)(intValue2 + 0x18) != 0) {

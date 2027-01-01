@@ -21,10 +21,10 @@ void MagicObjContainer_Open(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_MagicObjContainer_005486f0,0x24,rootType);
-  globalData_00a5e364 = (uint16_t)rootType;
+  g_magic_obj_container_type = (uint16_t)rootType;
   TaskType_SetHandler2(rootType,1,SubLevel_Run);
   rootType = RigidDynCubeObj_GetEvent2(MagicObjContainer_Event);
-  TaskType_SetHandler(globalData_00a5e364,rootType);
+  TaskType_SetHandler(g_magic_obj_container_type,rootType);
   return;
 
 }

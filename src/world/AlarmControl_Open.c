@@ -29,24 +29,24 @@ void AlarmControl_Open(void)
 
   type = Terminal_GetType(0,0);
   type = TaskType_New(string_AlarmControl_0053c540,0x350,type);
-  globalData_0057c164 = (uint16_t)type;
+  g_alarm_control_type = (uint16_t)type;
   TaskType_SetHandler(type,0,AlarmControl_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057c164) & 0xFFFFULL))),1,AlarmControl_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057c164) & 0xFFFFULL))),2,AlarmControl_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_alarm_control_type) & 0xFFFFULL))),1,AlarmControl_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_alarm_control_type) & 0xFFFFULL))),2,AlarmControl_Delete);
   type = Param_GetTableEvent(AlarmControl_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0057c164) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_alarm_control_type) & 0xFFFFULL))),type);
   type = Param_GetChangedEvent(AlarmControl_ParamsChanged);
-  TaskType_SetHandler(globalData_0057c164,type);
+  TaskType_SetHandler(g_alarm_control_type,type);
   type = Level_GetActivateEvent(AlarmControl_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057c164) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_alarm_control_type) & 0xFFFFULL))),type);
   type = Level_GetDeactivateEvent(AlarmControl_Deactivate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0057c164) & 0xFFFFULL))),type);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_alarm_control_type) & 0xFFFFULL))),type);
   type = Terminal_GetParams();
-  globalData_0057c168 = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
+  g_alarm_control_params = ParamTable_Extend((ParamTable *)(uintptr_t)((ParamTable *)(type)), (int)((int)0));
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057c168,localVar_350,localVar_a4,type);
+  ParamTable_Add(g_alarm_control_params,localVar_350,localVar_a4,type);
   type = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057c168,localVar_350,localVar_54,type);
+  ParamTable_Add(g_alarm_control_params,localVar_350,localVar_54,type);
   return;
 
 }

@@ -56,7 +56,7 @@ void AIFireAtTask_Update(HumanAI * humanAI, AIAction * aiAction)
       return;
     }
     charValue2 = TaskType_IsA
-                      ((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(*(uint16_t *)(byId + 0x1c)) & 0xFFFFULL)))), (uint16_t)(globalData_00548638));
+                      ((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(*(uint16_t *)(byId + 0x1c)) & 0xFFFFULL)))), (uint16_t)(g_q_obj_type));
     if (charValue2 == '\0') {
       Warning_Show((const char *)(uintptr_t)(string_FireAtTask_target_not_based_on_q_00541ccc));
       HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));

@@ -27,9 +27,9 @@ void Task_Delete(Task * task2)
   uint32_t uintValue7;
   int32_t entryOffset;
 
-  globalData_00567c58 = globalData_00567c58 + -1;
+  g_task_count = g_task_count + -1;
   intValue3 = 0;
-  if (0 < globalData_00afa7e0) {
+  if (0 < g_task_stack_top) {
     ptrVal6 = &globalData_00afa6e0;
     do {
       if ((uint32_t *)*ptrVal6 == task) {
@@ -45,7 +45,7 @@ void Task_Delete(Task * task2)
       }
       intValue3 = intValue3 + 1;
       ptrVal6 = ptrVal6 + 1;
-    } while (intValue3 < globalData_00afa7e0);
+    } while (intValue3 < g_task_stack_top);
   }
   if (*(CodePointer **)(&globalData_00a97ce0 + (uint32_t)(uint16_t)task[7] * 4) != (CodePointer *)0x0) {
     (**(CodePointer **)(&globalData_00a97ce0 + (uint32_t)(uint16_t)task[7] * 4))(task);
@@ -62,8 +62,8 @@ void Task_Delete(Task * task2)
   if ((task[6] != 0) && (entryOffset = 0, 0 < globalData_00567c40)) {
     do {
       intValue4 = *(int32_t *)(globalData_00567c3c + entryOffset * 4) * globalData_00567c48;
-      if (*(uint32_t **)(intValue4 + globalData_00567c38) == task) {
-        *(uint32_t *)(intValue4 + globalData_00567c38) = 0;
+      if (*(uint32_t **)(intValue4 + g_task_refs) == task) {
+        *(uint32_t *)(intValue4 + g_task_refs) = 0;
       }
       entryOffset = entryOffset + 1;
     } while (entryOffset < intValue3);

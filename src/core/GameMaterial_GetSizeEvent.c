@@ -18,5 +18,5 @@
 uint8_t GameMaterial_GetSizeEvent(void)
 {
   rt_native_method_enter(0x00408320u, "GameMaterial_GetSizeEvent", 0u);
-  return globalData_00538518;
+  return g_material_size_event;
 }

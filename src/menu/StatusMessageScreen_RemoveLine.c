@@ -25,11 +25,11 @@ void StatusMessageScreen_RemoveLine(StatusMessageScreen * statusMessageScreen, i
 
   message = StatusMessageScreen_GetMessage(((StatusMessageScreen *)igi_ptr((uintptr_t)((text)))), (int)(index));
   if (message != 0) {
-    if (globalData_00bc2360 == 0) {
+    if (g_level_flow == 0) {
       *((uint32_t *)igi_ptr((uintptr_t)((message + 0x1cc)))) = 0;
     }
     else {
-      *((uint32_t *)igi_ptr((uintptr_t)((message + 0x1cc)))) = *((uint32_t *)igi_ptr((uintptr_t)((globalData_00bc2360 + 0x68))));
+      *((uint32_t *)igi_ptr((uintptr_t)((message + 0x1cc)))) = *((uint32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x68))));
     }
     *((uint8_t *)igi_ptr((uintptr_t)((message + 0x1d6)))) = 1;
     *((uint32_t *)igi_ptr((uintptr_t)((message + 0x1d0)))) = 0;

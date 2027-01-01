@@ -27,7 +27,7 @@ AmbientArea * AmbientArea_New(void * dataPtr)
      it with `and eax, 0xffff` (0x004012FF). The return is whatever Task_New
      produced, held across the Mem_PopMode call. */
   Mem_PushMode(1);
-  new_task = Task_New(parent, globalData_0057c734, 0);
+  new_task = Task_New(parent, g_ambient_area_type, 0);
   Mem_PopMode();
   return ((AmbientArea *)igi_ptr((uintptr_t)(new_task)));
 }

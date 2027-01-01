@@ -29,26 +29,26 @@ void Vehicle_Open(void)
 
   type = PhysicsObj_GetType(0,0);
   type = TaskType_New(string_Vehicle_0054e298,0x748,type);
-  globalData_0054e200 = (uint16_t)type;
+  g_vehicle_type = (uint16_t)type;
   TaskType_SetHandler(type,0,Vehicle_CreateHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),2,Vehicle_DeleteHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),1,Vehicle_RunHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),2,Vehicle_DeleteHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),1,Vehicle_RunHandler);
   TaskType_SetHandler
-            (((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),7,Vehicle_GetInfo);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),0xc,Vehicle_CollFilter);
+            (((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),7,Vehicle_GetInfo);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),0xc,Vehicle_CollFilter);
   type = Vehicle_GetSaveEvent(Vehicle_SaveState);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),type);
   type = PhysicsObjType_GetParseEvent(Vehicle_ParseArgs);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),type);
   type = PhysicsObjType_GetSizeEvent(Vehicle_GetConfigSize);
-  TaskType_SetHandler(globalData_0054e200,type);
+  TaskType_SetHandler(g_vehicle_type,type);
   type = World_GetEvent0(Vehicle_Activate);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),type);
   type = World_GetEvent1(Vehicle_Deactivate);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_0054e200) & 0xFFFFULL))),type);
-  globalData_00a76c48 = AreaActivate_AddCriteria(string_CRITERIA_VEHICLE_0054e284,Vehicle_CountInCriteria);
-  globalData_0054e202 = TaskEvent_Alloc(0);
-  globalData_0054e203 = TaskEvent_Alloc(0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_vehicle_type) & 0xFFFFULL))),type);
+  g_vehicle_criteria = AreaActivate_AddCriteria(string_CRITERIA_VEHICLE_0054e284,Vehicle_CountInCriteria);
+  g_vehicle_explode_event = TaskEvent_Alloc(0);
+  g_vehicle_clear_hit_event = TaskEvent_Alloc(0);
   return;
 
 }

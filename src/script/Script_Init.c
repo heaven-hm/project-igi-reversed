@@ -17,10 +17,10 @@
 
 void Script_Init(void)
 {
-  globalData_00a43e70 = 0;
+  g_script_error_handler = 0;
   _globalData_00a43e74 = 0;
   _globalData_00a43e64 = 0;
-  globalData_00a43e68 = 0;
+  g_script_error_context = 0;
   _globalData_00a43e6c = 0;
   _globalData_00a43e60 = 0;
   Script_InitSymbols();
@@ -36,7 +36,7 @@ void Script_Init(void)
   Script_RegisterFunction(string_BreakScript_00547340,BreakScript,0,0);
   Script_SetLineSize((int)(0x800));
   Script_SetMaxArgs((int)(0x2000));
-  globalData_00a9659c = 0x100;
+  g_script_warning_sp = 0x100;
   Qvm_Init();
   QscGen_Init();
   QvmAsm_Init();

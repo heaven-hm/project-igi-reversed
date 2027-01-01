@@ -29,7 +29,7 @@ void HumanCamera_RunHandler(HumanCamera * humanCamera)
     HumanCamera_FindHuman((HumanCamera *)(uintptr_t)(count));
     return;
   }
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00540992 * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_human_camera_event * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
             (intValue1,count + 0x70);
   intValue1 = *(int32_t *)(count + 0xe0);
   byteValue3 = *(int32_t *)(count + 0xe8) != intValue1;

@@ -30,11 +30,11 @@ void Direct3DRender_RestoreVertexBuffers(void)
   int32_t stackInt_4;
 
   stackInt_8 = 0;
-  if (0 < globalData_0072350c) {
+  if (0 < g_mesh_vb_count) {
     uintPtr7 = &globalData_007ac0a0;
     do {
       (**(CodePointer **)(*(int32_t *)*uintPtr7 + 8))((int32_t *)*uintPtr7);
-      ptrVal3 = globalData_005ca110;
+      ptrVal3 = g_d3_d;
       *uintPtr7 = 0;
       (**(CodePointer **)(*ptrVal3 + 0x14))(ptrVal3,uintPtr7 + 1,uintPtr7,0);
       uintPtr1 = (uint32_t *)uintPtr7[6];
@@ -61,7 +61,7 @@ void Direct3DRender_RestoreVertexBuffers(void)
       }
       stackInt_8 = stackInt_8 + 1;
       uintPtr7 = uintPtr7 + 9;
-    } while (stackInt_8 < globalData_0072350c);
+    } while (stackInt_8 < g_mesh_vb_count);
   }
   return;
 

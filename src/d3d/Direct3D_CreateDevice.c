@@ -65,16 +65,16 @@ int32_t * Direct3D_CreateDevice(uint32_t param1, uint32_t param2, int32_t param3
   }
   else {
     ShowCursor(0);
-    piStack_dc = globalData_005ca10c;
+    piStack_dc = g_d_draw;
     piStack_e0 = (int32_t *)0x49432e;
     stackUint_d8 = (uint32_t *)param3;
-    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x54))();
+    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x54))();
     if (ptrVal2 != (int32_t *)0x0) {
       return ptrVal2;
     }
   }
-  globalData_005ca044 = param4;
-  globalData_005ca0d8 = param3;
+  g_screen_height = param4;
+  g_screen_width = param3;
   fullscreen = AppContext_IsFullscreen();
   intValue3 = 0x1f;
   if (fullscreen == 0) {
@@ -87,7 +87,7 @@ int32_t * Direct3D_CreateDevice(uint32_t param1, uint32_t param2, int32_t param3
     localVar_a0[1] = 1;
     stackBytes_40[2] = 0x80200;
     stackUint_d8 = (uint32_t *)0x494426;
-    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))();
+    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))();
     if (ptrVal2 != (int32_t *)0x0) {
       return ptrVal2;
     }
@@ -95,20 +95,20 @@ int32_t * Direct3D_CreateDevice(uint32_t param1, uint32_t param2, int32_t param3
     stackBytes_50[2] = 0x82000;
     stackUint_68 = 0x20;
     stackUint_64 = 0x40;
-    piStack_dc = globalData_005ca0fc;
+    piStack_dc = g_d3_d_primary;
     piStack_e0 = (int32_t *)0x494474;
-    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 0x54))();
+    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 0x54))();
     if (ptrVal2 != (int32_t *)0x0) goto label_00494662;
     stackCharPtr_e8 = (CodePointer *)(stackBytes_b2 + -6);
-    piStack_e4 = (int32_t *)&globalData_005ca100;
-    piStack_ec = globalData_005ca10c;
+    piStack_e4 = (int32_t *)&g_d3_d_back;
+    piStack_ec = g_d_draw;
     piStack_f0 = (int32_t *)0x494494;
     piStack_e0 = ptrVal2;
-    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))();
+    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))();
     if (ptrVal2 != (int32_t *)0x0) {
-      piStack_e4 = globalData_005ca0fc;
+      piStack_e4 = g_d3_d_primary;
       stackCharPtr_e8 = (CodePointer *)0x4944a5;
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 8))();
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 8))();
       return ptrVal2;
     }
   }
@@ -123,19 +123,19 @@ int32_t * Direct3D_CreateDevice(uint32_t param1, uint32_t param2, int32_t param3
     localVar_a0[1] = 0x21;
     stackBytes_40[2] = 0x82218;
     stackUint_d8 = (uint32_t *)0x494395;
-    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))();
+    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))();
     if (ptrVal2 != (int32_t *)0x0) {
       return ptrVal2;
     }
     piStack_dc = (int32_t *)(stackBytes_b2 + -0xe);
-    stackUint_d8 = &globalData_005ca100;
-    piStack_e0 = globalData_005ca0fc;
+    stackUint_d8 = &g_d3_d_back;
+    piStack_e0 = g_d3_d_primary;
     piStack_e4 = (int32_t *)0x4943ca;
-    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 0x30))();
+    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 0x30))();
     if (ptrVal2 != (int32_t *)0x0) {
-      piStack_e4 = globalData_005ca0fc;
+      piStack_e4 = g_d3_d_primary;
       stackCharPtr_e8 = (CodePointer *)0x4943df;
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 8))();
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 8))();
       return ptrVal2;
     }
   }
@@ -183,9 +183,9 @@ label_004944fd:
   piStack_e4 = stackBytes_40;
   stackCharPtr_e8 = Direct3D_FindZBufferCB;
   piStack_ec = piStack_4;
-  piStack_f0 = globalData_005ca110;
+  piStack_f0 = g_d3_d;
   piStack_f4 = (int32_t *)0x49455a;
-  ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x18))();
+  ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x18))();
   if (stackBytes_50[3] == 0) {
     piStack_f4 = (int32_t *)(uintptr_t)(int64_t)(string_Couldn_t_find_zbuffer_format_005437e0);
     piStack_f8 = (int32_t *)0x494571;
@@ -195,14 +195,14 @@ label_004944fd:
     } while( true );
   }
   if (ptrVal2 != (int32_t *)0x0) {
-    piStack_f4 = globalData_005ca100;
+    piStack_f4 = g_d3_d_back;
     piStack_f8 = (int32_t *)0x494585;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 8))();
-    piStack_f8 = globalData_005ca0fc;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 8))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 8))();
+    piStack_f8 = g_d3_d_primary;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 8))();
     return ptrVal2;
   }
-  globalData_00bcada4 = (uint32_t)(stackBytes_50[3] < 0x19);
+  g_d3_dz24 = (uint32_t)(stackBytes_50[3] < 0x19);
   piStack_f4 = (int32_t *)0x0;
   uintPtr4 = stackBytes_50;
   uintPtr7 = stackBytes_84;
@@ -211,29 +211,29 @@ label_004944fd:
     uintPtr4 = uintPtr4 + 1;
     uintPtr7 = uintPtr7 + 1;
   }
-  piStack_f8 = (int32_t *)&globalData_005ca104;
-  ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca10c)) + 0x18))(globalData_005ca10c,stackBytes_b2 + -0x1a);
+  piStack_f8 = (int32_t *)&g_d3_dz_buffer;
+  ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_draw)) + 0x18))(g_d_draw,stackBytes_b2 + -0x1a);
   if (ptrVal2 != (int32_t *)0x0) {
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 8))(globalData_005ca100);
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 8))(globalData_005ca0fc);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 8))(g_d3_d_back);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 8))(g_d3_d_primary);
     return ptrVal2;
   }
-  ptrVal5 = globalData_005ca100;
-  ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0xc))(globalData_005ca100,globalData_005ca104);
+  ptrVal5 = g_d3_d_back;
+  ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0xc))(g_d3_d_back,g_d3_dz_buffer);
   if (ptrVal2 == (int32_t *)0x0) {
-    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x10))
-                              (globalData_005ca110,piStack_4,globalData_005ca100,&piStack_f8);
-    globalData_005ca114 = ptrVal5;
+    ptrVal2 = (int32_t *)(**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x10))
+                              (g_d3_d,piStack_4,g_d3_d_back,&piStack_f8);
+    g_d3_d_device = ptrVal5;
     if (ptrVal2 == (int32_t *)0x0) {
       return (int32_t *)0x0;
     }
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 0x20))(globalData_005ca100,0,globalData_005ca104);
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 0x20))(g_d3_d_back,0,g_d3_dz_buffer);
   }
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca104)) + 8))(globalData_005ca104);
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca100)) + 8))(globalData_005ca100);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_dz_buffer)) + 8))(g_d3_dz_buffer);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_back)) + 8))(g_d3_d_back);
 label_00494662:
-  piStack_e0 = globalData_005ca0fc;
+  piStack_e0 = g_d3_d_primary;
   piStack_e4 = (int32_t *)0x49466d;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca0fc)) + 8))();
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_primary)) + 8))();
   return ptrVal2;
 }

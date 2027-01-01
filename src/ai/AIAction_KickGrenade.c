@@ -38,7 +38,7 @@ ScriptValue * AIAction_KickGrenade(ScriptValue * scriptValue, void * dataPtr, vo
 
   arg_int = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
   if (*((uint32_t *)igi_ptr((uintptr_t)(target_slot))) != 0) {
-    alloc_param = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((globalData_005bda58)))));
+    alloc_param = HumanAI_AllocParam(((HumanAI *)igi_ptr((uintptr_t)((g_ai_current)))));
     for (word_index = 0; word_index != 6; word_index = word_index + 1) {
       *((uint32_t *)igi_ptr((uintptr_t)((alloc_param + 8 + 4 * word_index)))) =
         *((uint32_t *)igi_ptr((uintptr_t)((current_event + 0x10 + 4 * word_index))));

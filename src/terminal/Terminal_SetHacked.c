@@ -22,7 +22,7 @@ void Terminal_SetHacked(Terminal * terminal)
   GuestTerminal *self = (GuestTerminal *)igi_ptr((uintptr_t)(terminal));
   self->hacked = 1;
   self->hacked_tick = 1;
-  self->hack_tick = *((int32_t *)igi_ptr((uintptr_t)((globalData_00bc2360 + 0x68))));
+  self->hack_tick = *((int32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x68))));
   return;
 
 }

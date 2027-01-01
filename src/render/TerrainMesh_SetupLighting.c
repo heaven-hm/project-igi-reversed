@@ -34,7 +34,7 @@ uint32_t TerrainMesh_SetupLighting(int32_t task)
 
   if (globalData_00b041e8 != 0) {
     floatValue4 = 0.0;
-    floatPtr9 = (float *)(uintptr_t)(int64_t)((*globalData_00b041e4 * globalData_00b041f0 + 0xc + globalData_00b041e0));
+    floatPtr9 = (float *)(uintptr_t)(int64_t)((*globalData_00b041e4 * globalData_00b041f0 + 0xc + g_light_pool));
     intValue12 = 0x100;
     floatValue1 = *floatPtr9;
     floatValue2 = floatPtr9[1];
@@ -74,9 +74,9 @@ uint32_t TerrainMesh_SetupLighting(int32_t task)
     floatPtr9 = &globalData_00c310a0;
     intValue12 = 0x19;
     do {
-      floatValue1 = (float)(1 << ((uint8_t)intValue12 & 0x1f)) * (float)globalData_00b16c6c;
+      floatValue1 = (float)(1 << ((uint8_t)intValue12 & 0x1f)) * (float)g_q_cube_min_size;
       intValue6 = Float_Log2(floatValue1 + floatValue1 + (float)(0x40000000 >> (byteValue11 & 0x1f)));
-      floatValue1 = ((float)intValue6 - 130.0) * globalData_00a7da18;
+      floatValue1 = ((float)intValue6 - 130.0) * g_terrain_fog_scale;
       if (0.0 <= floatValue1) {
         if (255.0 < floatValue1) {
           floatValue1 = 255.0;

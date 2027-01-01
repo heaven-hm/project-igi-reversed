@@ -21,7 +21,7 @@ void ModelLODSettingsContainer_Create(Task * task2)
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((task2)))));
   int32_t intValue1;
 
-  globalData_00a5efd4 = task;
+  g_model_lod_settings_container = task;
   Script_SetSymbolContext(((const char *)igi_ptr((uintptr_t)((string_Task_New_00539abc)))), ((void *)igi_ptr((uintptr_t)((task)))));
   intValue1 = Script_Load(((const char *)igi_ptr((uintptr_t)((string_LOCAL_lod_qsc_0054dc20)))));
   if (intValue1 != 0) {

@@ -18,6 +18,6 @@
 ComputerRes * ComputerRes_Get(void)
 {
   rt_native_method_enter(0x0046B4D0u, "ComputerRes_Get", 0u);
-  return ((ComputerRes *)igi_ptr((uintptr_t)((&globalData_005bddb0))));
+  return ((ComputerRes *)igi_ptr((uintptr_t)((&g_computer_res))));
 
 }

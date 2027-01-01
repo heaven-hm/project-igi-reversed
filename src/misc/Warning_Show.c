@@ -29,14 +29,14 @@ void Warning_Show(const char * fmt, ...)
   if (!fmt) {
     fmt = "";
   }
-  if (globalData_00936274 != (CodePointer *)0x0) {
+  if (g_warning_handler != (CodePointer *)0x0) {
     buffer = (char *)&globalData_00a84640;
     snprintf(buffer, 1024, "Warning:\n\n");
     length = (uint32_t)strlen(buffer);
     va_start(argList, fmt);
     vsnprintf(buffer + length, 1024 - length, fmt, argList);
     va_end(argList);
-    (*globalData_00936274)(buffer);
+    (*g_warning_handler)(buffer);
   }
 
 }

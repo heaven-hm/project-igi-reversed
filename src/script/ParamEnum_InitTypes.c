@@ -21,15 +21,15 @@ void ParamEnum_InitTypes(void)
   uint32_t uintValue1;
 
   uintValue1 = Param_Int32();
-  globalData_0054e160 = ParamType_New(string_EnumInt32_0054e1a0,uintValue1);
+  g_param_enum_int32 = ParamType_New(string_EnumInt32_0054e1a0,uintValue1);
   uintValue1 = Param_Real32();
-  globalData_0054e150 = ParamType_New(string_EnumReal32_0054e194,uintValue1);
+  g_param_enum_real32 = ParamType_New(string_EnumReal32_0054e194,uintValue1);
   uintValue1 = Param_String16();
-  globalData_0054e154 = ParamType_New(string_EnumString16_0054e184,uintValue1);
+  g_param_enum_string16 = ParamType_New(string_EnumString16_0054e184,uintValue1);
   uintValue1 = Param_String32();
-  globalData_0054e158 = ParamType_New(string_EnumString32_0054e174,uintValue1);
+  g_param_enum_string32 = ParamType_New(string_EnumString32_0054e174,uintValue1);
   uintValue1 = Param_String256();
-  globalData_0054e15c = ParamType_New(string_EnumString256_0054e164,uintValue1);
+  g_param_enum_string256 = ParamType_New(string_EnumString256_0054e164,uintValue1);
   return;
 
 }

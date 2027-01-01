@@ -19,12 +19,12 @@ void ComputerLog_Add(const char * text)
 {
   rt_native_method_enter(0x00468DE0u, "ComputerLog_Add", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)));
   uint32_t line = (uint32_t)igi_guest_addr(text);
-  int32_t count = globalData_005bdd6c;
+  int32_t count = g_log_count;
   uint32_t *entries = (uint32_t *)igi_ptr((uintptr_t)0x005BDC9Cu);
 
   if (count < 0x32) {
     entries[count] = line;
-    globalData_005bdd6c = count + 1;
+    g_log_count = count + 1;
     return;
   }
   for (int32_t entry = 0; entry < 0x31; entry++) {

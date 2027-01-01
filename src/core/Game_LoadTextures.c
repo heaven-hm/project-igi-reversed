@@ -31,7 +31,7 @@ void Game_LoadTextures(void)
   uint32_t localVar_e9 [58];
 
   intValue6 = 0;
-  if (0 < globalData_0057bab4) {
+  if (0 < g_game_texture_count) {
     charPtr5 = (char *)&globalData_0057b5e8;
     do {
       charPtr7 = string_LOCAL_common_textures_005397b8;
@@ -85,7 +85,7 @@ void Game_LoadTextures(void)
       Texture_LoadFile(charPtr5 + 0x18,0,localVar_100);
       intValue6 = intValue6 + 1;
       charPtr5 = charPtr5 + 0x3c;
-    } while (intValue6 < globalData_0057bab4);
+    } while (intValue6 < g_game_texture_count);
   }
   return;
 

@@ -29,11 +29,11 @@ void ComputerMenu_Init(void)
      type global and igi_guest_function callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_ComputerMenu_0053fa08,0x3c,rootType,0,0);
-  globalData_005bdda8 = (uint16_t)rootType;
+  g_menu_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,(uint32_t)igi_guest_function("ComputerMenu_Create"));
-  TaskType_SetHandler2(globalData_005bdda8,1,(uint32_t)igi_guest_function("ComputerMenu_Run"));
-  TaskType_SetHandler2(globalData_005bdda8,2,(uint32_t)igi_guest_function("ComputerMenu_Delete"));
-  TaskType_SetHandler2(globalData_005bdda8,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerMenu_Draw"));
+  TaskType_SetHandler2(g_menu_type,1,(uint32_t)igi_guest_function("ComputerMenu_Run"));
+  TaskType_SetHandler2(g_menu_type,2,(uint32_t)igi_guest_function("ComputerMenu_Delete"));
+  TaskType_SetHandler2(g_menu_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ComputerMenu_Draw"));
   Alias_Set((const char *)igi_ptr((uintptr_t)(string_COMPUTER_0053f9ec)),(const char *)igi_ptr((uintptr_t)(string_LOCAL_computer_0053f9f8)));
   return;
 }

@@ -21,10 +21,10 @@ uint32_t * Reader_Init(uint32_t * param1, uint32_t param2, uint32_t param3, uint
   uint32_t uintValue2;
   uint32_t uintValue3;
 
-  alloc = (uint32_t *)Mem_Alloc(globalData_00a969c4,4);
+  alloc = (uint32_t *)Mem_Alloc(g_script_line_size,4);
   param1[1] = alloc;
-  uintValue3 = globalData_00a969c4;
-  for (uintValue2 = globalData_00a969c4 >> 2; uintValue2 != 0; uintValue2 = uintValue2 - 1) {
+  uintValue3 = g_script_line_size;
+  for (uintValue2 = g_script_line_size >> 2; uintValue2 != 0; uintValue2 = uintValue2 - 1) {
     *alloc = 0;
     alloc = alloc + 1;
   }

@@ -18,7 +18,7 @@
 void Texture_EndFileLoad(void)
 {
   rt_native_method_enter(0x004B26B0u, "Texture_EndFileLoad", 0u);
-  globalData_00943b3c = 0;
+  g_tex_from_file = 0;
   return;
 
 }

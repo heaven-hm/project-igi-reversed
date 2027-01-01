@@ -17,8 +17,8 @@
 
 uint32_t Debug_printf(uint32_t param1, uint32_t param2)
 {
-  if (globalData_00a5ea75 != '\0') {
-    TextWin_VPrintf(globalData_00a5ebd0,param1,&param2);
+  if (g_debug_text_enabled != '\0') {
+    TextWin_VPrintf(g_debug_text_win,param1,&param2);
   }
   return 0;
 }

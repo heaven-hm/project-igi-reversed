@@ -27,12 +27,12 @@ void PictureBox_Layout(PictureBox * pictureBox)
   int32_t loadEvent;
 
   *(uint32_t *)(progressBar + 0x954) = 0;
-  globalData_0057bba4 = progressBar;
+  g_picture_box_filling = progressBar;
   expr = VarString_HasExpr((VarString *)(uintptr_t)(progressBar + 0x95c));
   if (expr != '\0') {
     VarString_EvalReal((VarString *)(uintptr_t)(progressBar + 0x95c), (Task *)(uintptr_t)(progressBar));
   }
-  globalData_0057bba4 = 0;
+  g_picture_box_filling = 0;
   intValue5 = 0;
   loadEvent = progressBar + 0x54;
   if (0 < *(int32_t *)(progressBar + 0x958)) {
@@ -53,14 +53,14 @@ void PictureBox_Layout(PictureBox * pictureBox)
       else {
         uintValue4 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue4;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue4;
+      g_task_stack_top = g_task_stack_top + 1;
       loadEvent = MenuWindow_GetLoadEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr6[7]])(uintPtr6);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr6 != (uint32_t *)0x0);
   }
   return;

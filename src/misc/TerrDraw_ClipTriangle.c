@@ -69,7 +69,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
   float localVar_4;
 
   localVar_44[1] = (uint8_t *)&fStack00000044;
-  intValue9 = globalData_00a7e070 + 1;
+  intValue9 = g_clip_count + 1;
   localVar_44[0] = (uint8_t *)&param1;
   localVar_44[2] = (uint8_t *)&fStack00000084;
   uintValue14 = inStack00000024 & 0xff | inStack00000064 & 0xff | inStack000000a4 & 0xff;
@@ -77,7 +77,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
     return 0;
   }
   uintValue5 = 0;
-  globalData_00a7e070 = intValue9;
+  g_clip_count = intValue9;
   if ((uintValue14 & 0x10) != 0) {
     uintPtrPtr10 = localVar_44;
     intValue18 = 3;
@@ -133,7 +133,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
       }
       floatPtr8 = *(float **)(uintPtr6 + 0x24);
       floatPtr11 = (float *)(uintptr_t)(int64_t)(floatPtr7[9]);
-      floatValue1 = (globalData_00bcadc0 - floatPtr8[2]) / (floatPtr11[2] - floatPtr8[2]);
+      floatValue1 = (g_near_plane - floatPtr8[2]) / (floatPtr11[2] - floatPtr8[2]);
       *floatPtr11 = (*floatPtr11 - *floatPtr8) * floatValue1 + *floatPtr8;
       *(float *)(uintptr_t)(int64_t)(((int32_t)floatPtr7[9] + 4)) =
            (*(float *)(uintptr_t)(int64_t)(((int32_t)floatPtr7[9] + 4)) - *(float *)(*(int32_t *)(uintPtr6 + 0x24) + 4)) * floatValue1 +
@@ -157,7 +157,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
            floatPtr7[1] < globalData_00bcabd4) << 1 | *floatPtr7 < globalData_00bcabd0;
       floatPtr7 = *(float **)(uintPtr19 + 0x24);
       floatPtr8 = (float *)(uintptr_t)(int64_t)(floatPtr12[9]);
-      floatValue1 = (globalData_00bcadc0 - floatPtr7[2]) / (floatPtr8[2] - floatPtr7[2]);
+      floatValue1 = (g_near_plane - floatPtr7[2]) / (floatPtr8[2] - floatPtr7[2]);
       *floatPtr8 = (*floatPtr8 - *floatPtr7) * floatValue1 + *floatPtr7;
       *(float *)(uintptr_t)(int64_t)(((int32_t)floatPtr12[9] + 4)) =
            (*(float *)(uintptr_t)(int64_t)(((int32_t)floatPtr12[9] + 4)) - *(float *)(*(int32_t *)(uintPtr19 + 0x24) + 4)) * floatValue1 +
@@ -232,7 +232,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
       localVar_4 = floatPtr12[2];
       floatPtr12 = *(float **)(uintPtr6 + 0x24);
       floatPtr8 = (float *)(uintptr_t)(int64_t)(floatPtr7[9]);
-      floatValue1 = (globalData_00bcadc0 - floatPtr12[2]) / (floatPtr8[2] - floatPtr12[2]);
+      floatValue1 = (g_near_plane - floatPtr12[2]) / (floatPtr8[2] - floatPtr12[2]);
       *floatPtr8 = (*floatPtr8 - *floatPtr12) * floatValue1 + *floatPtr12;
       *(float *)(uintptr_t)(int64_t)(((int32_t)floatPtr7[9] + 4)) =
            (*(float *)(uintptr_t)(int64_t)(((int32_t)floatPtr7[9] + 4)) - *(float *)(*(int32_t *)(uintPtr6 + 0x24) + 4)) * floatValue1 +
@@ -255,7 +255,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
            (((globalData_00bcabdc < floatPtr7[1]) << 1 | globalData_00bcabd8 < *floatPtr7) << 1 |
            floatPtr7[1] < globalData_00bcabd4) << 1 | *floatPtr7 < globalData_00bcabd0;
       floatPtr12 = (float *)uintPtr15[9];
-      floatValue3 = (globalData_00bcadc0 - floatPtr12[2]) / (localVar_4 - floatPtr12[2]);
+      floatValue3 = (g_near_plane - floatPtr12[2]) / (localVar_4 - floatPtr12[2]);
       localVar_c = (localVar_c - *floatPtr12) * floatValue3 + *floatPtr12;
       localVar_8 = (localVar_8 - *(float *)(uintPtr15[9] + 4)) * floatValue3 + *(float *)(uintPtr15[9] + 4);
       localVar_4 = (localVar_4 - *(float *)(uintPtr15[9] + 8)) * floatValue3 + *(float *)(uintPtr15[9] + 8);
@@ -317,7 +317,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
     }
   }
   if (uintValue5 != 0) {
-    globalData_00a7e070 = globalData_00a7e070 + -1;
+    g_clip_count = g_clip_count + -1;
     return 0;
   }
   if ((uintValue14 & 1) != 0) {
@@ -446,7 +446,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
       ((uint32_t (*)())TerrDraw_ClipTriangle)();
     }
     if (uintValue5 != 0) {
-      globalData_00a7e070 = globalData_00a7e070 + -1;
+      g_clip_count = g_clip_count + -1;
       return 0;
     }
   }
@@ -567,7 +567,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
       ((uint32_t (*)())TerrDraw_ClipTriangle)();
     }
     if (uintValue5 != 0) {
-      globalData_00a7e070 = globalData_00a7e070 + -1;
+      g_clip_count = g_clip_count + -1;
       return 0;
     }
   }
@@ -691,7 +691,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
       ((uint32_t (*)())TerrDraw_ClipTriangle)();
     }
     if (uintValue5 != 0) {
-      globalData_00a7e070 = globalData_00a7e070 + -1;
+      g_clip_count = g_clip_count + -1;
       return 0;
     }
   }
@@ -818,7 +818,7 @@ uint32_t TerrDraw_ClipTriangle(double param1)
       ((uint32_t (*)())TerrDraw_ClipTriangle)();
     }
     if (uintValue14 != 0) {
-      globalData_00a7e070 = globalData_00a7e070 + -1;
+      g_clip_count = g_clip_count + -1;
       return 0;
     }
   }

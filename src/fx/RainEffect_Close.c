@@ -19,8 +19,8 @@ void RainEffect_Close(void)
 {
   rt_native_method_enter(0x00436AF0u, "RainEffect_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_0057bd88)))));
-  TaskType_Free(globalData_0057bd84);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_rain_effect_params)))));
+  TaskType_Free(g_rain_effect_type);
   return;
 
 }

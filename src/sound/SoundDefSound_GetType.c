@@ -18,5 +18,5 @@
 uint16_t SoundDefSound_GetType(void)
 {
   rt_native_method_enter(0x004E8C50u, "SoundDefSound_GetType", 0u);
-  return globalData_0054d9b6;
+  return g_sound_def_sound_type2;
 }

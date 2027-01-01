@@ -22,10 +22,10 @@ void Model_Shutdown(void)
   int32_t current_file;
   int32_t following_file;
 
-  RenderMode_DeleteMethod((int)(globalData_0054820c));
-  RenderMode_DeleteMethod((int)(globalData_00548208));
-  RenderMode_DeleteMethod((int)(globalData_00548204));
-  RenderMode_DeleteMethod((int)(globalData_00548200));
+  RenderMode_DeleteMethod((int)(g_model_unload_method));
+  RenderMode_DeleteMethod((int)(g_model_load_method));
+  RenderMode_DeleteMethod((int)(g_model_deinit_method));
+  RenderMode_DeleteMethod((int)(g_model_init_method));
   following_file = *((int32_t *)igi_ptr((uintptr_t)((globalData_00a4ec68 + 4))));
   current_file = globalData_00a4ec68;
   while (next_file = following_file, next_file != 0) {

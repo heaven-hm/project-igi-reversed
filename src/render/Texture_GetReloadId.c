@@ -18,6 +18,6 @@
 int Texture_GetReloadId(void)
 {
   rt_native_method_enter(0x004B26F0u, "Texture_GetReloadId", 0u);
-  return (int)(globalData_00546f98);
+  return (int)(g_reload_texture_id);
 
 }

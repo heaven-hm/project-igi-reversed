@@ -23,7 +23,7 @@ void Sound_FreeResourceEntry(ResourceEntry * resourceEntry)
   int32_t hName;
   uint8_t stackBytes_400 [1024];
 
-  intValue1 = globalData_00a5e5f4;
+  intValue1 = g_sound_active;
   Sound_GetName((char *)(uintptr_t)(stackBytes_400), (const char *)(uintptr_t)(*entry));
   hName = Sound_HashName(stackBytes_400);
   while (intValue2 = intValue1, intValue2 != 0) {
@@ -33,8 +33,8 @@ void Sound_FreeResourceEntry(ResourceEntry * resourceEntry)
         Voice_Stop((Voice *)(uintptr_t)(*(int32_t *)(intValue2 + 0x1c)));
         Voice_Free((Voice *)(uintptr_t)(*(uint32_t *)(intValue2 + 0x1c)));
       }
-      SoundInst_Unlink((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&globalData_00a5e5f4));
-      SoundInst_Push((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&globalData_00a5e5ec));
+      SoundInst_Unlink((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&g_sound_active));
+      SoundInst_Push((SoundInst *)(uintptr_t)(intValue2), (SoundInst **)(uintptr_t)(&g_sound_free));
     }
   }
   Sound_Unload((const char *)(uintptr_t)(*entry));

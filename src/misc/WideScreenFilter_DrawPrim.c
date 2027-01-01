@@ -29,7 +29,7 @@ void WideScreenFilter_DrawPrim(FilterPrim * filterPrim)
   stackUint_14 = *(uint32_t *)(intValue1 + 0x3c);
   stackUint_10 = *(uint32_t *)(intValue1 + 0x30);
   stackUint_c = *(uint32_t *)(intValue1 + 0x34);
-  Scene_SetRect((Scene *)(uintptr_t)(&globalData_00bcaba0), (const float *)(uintptr_t)(&stackUint_18));
+  Scene_SetRect((Scene *)(uintptr_t)(&g_scene), (const float *)(uintptr_t)(&stackUint_18));
   Draw_RectZ(*(uint32_t *)(intValue1 + 0x38),
              (*(float *)(intValue1 + 0x3c) + *(float *)(intValue1 + 0x34)) - *(float *)(intValue1 + 0x40),
              *(uint32_t *)(intValue1 + 0x30),*(uint32_t *)(intValue1 + 0x40),

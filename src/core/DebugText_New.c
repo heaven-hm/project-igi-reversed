@@ -22,16 +22,16 @@ uint32_t DebugText_New(uint32_t parent, int32_t ownScene)
   uint32_t localVar_10;
   uint32_t localVar_c;
 
-  globalData_00a5ea70 = Task_New(parent,globalData_00a5ea76,0);
-  globalData_00a5ea75 = AppContext_GetDebugText();
-  globalData_005488d8 = ownScene;
+  g_debug_text_task = Task_New(parent,g_debug_text_type,0);
+  g_debug_text_enabled = AppContext_GetDebugText();
+  g_debug_text_own_scene = ownScene;
   if (ownScene != '\0') {
     localVar_18 = 0;
     localVar_14 = 0;
     localVar_10 = 0;
     localVar_c = 0;
-    Scene_Init((Scene *)(uintptr_t)(&globalData_00a5eb80), (int)(1));
-    Scene_SetRect((Scene *)(uintptr_t)(&globalData_00a5eb80), (const float *)(uintptr_t)(&localVar_18));
+    Scene_Init((Scene *)(uintptr_t)(&g_debug_text_scene), (int)(1));
+    Scene_SetRect((Scene *)(uintptr_t)(&g_debug_text_scene), (const float *)(uintptr_t)(&localVar_18));
   }
-  return globalData_00a5ea70;
+  return g_debug_text_task;
 }

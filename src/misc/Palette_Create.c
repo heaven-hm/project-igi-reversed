@@ -30,7 +30,7 @@ void Palette_Create(Palette * palette, void * dataPtr, int intValue)
   localVar_4 = colors;
   *param = current;
   localVar_8 = count;
-  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a48]))(&localVar_c);
+  (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_alloc_palette]))(&localVar_c);
   return;
 
 }

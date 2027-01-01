@@ -23,7 +23,7 @@ void Game_Init(void)
 
   AppMain_ParseCmdLineArgs(string_Level_00539688,Game_ParseLevelArg);
   rootType = Task_GetRootType(0,0);
-  globalData_0057b1a2 = TaskType_New(&globalData_00539680,0x158,rootType);
+  g_game_type = TaskType_New(&globalData_00539680,0x158,rootType);
   globalData_00539540 = TaskEvent_Alloc(0);
   globalData_00539541 = TaskEvent_Alloc(0);
   globalData_00539542 = TaskEvent_Alloc(0);
@@ -39,15 +39,15 @@ void Game_Init(void)
   globalData_0053954c = TaskEvent_Alloc(0);
   globalData_0053954d = TaskEvent_Alloc(0);
   globalData_0053954e = TaskEvent_Alloc(0);
-  TaskType_SetHandler(globalData_0057b1a2,0,LevelStart);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057b1a2) & 0xFFFFULL))),1,Game_RunHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057b1a2) & 0xFFFFULL))),2,LevelQuit);
+  TaskType_SetHandler(g_game_type,0,LevelStart);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_game_type) & 0xFFFFULL))),1,Game_RunHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_game_type) & 0xFFFFULL))),2,LevelQuit);
   globalData_0057ba9c = QTaskList_New((int)(0x200));
   globalData_0057baa0 = QTaskList_New((int)(0x40));
   globalData_0057baa4 = QTaskList_New((int)(0x100));
   globalData_0057baa8 = QTaskList_New((int)(0x100));
   globalData_0057baac = QTaskList_New((int)(0x10));
-  globalData_0057bab0 = QTaskList_New((int)(0x80));
+  g_cutscene_list = QTaskList_New((int)(0x80));
   Vehicle_SetTaskList((void *)(uintptr_t)(globalData_0057baac));
   Script_RegisterConstant((const char *)(uintptr_t)(string_GAME_FREQUENCY_00539670), (int)(0x1e));
   Script_RegisterRealConstant((const char *)(uintptr_t)(string_WORLD_METER_00539664), (double *)(uintptr_t)(&globalData_00539558));

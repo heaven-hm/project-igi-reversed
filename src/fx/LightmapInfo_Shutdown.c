@@ -20,16 +20,16 @@ void LightmapInfo_Shutdown(void)
   rt_native_method_enter(0x00526860u, "LightmapInfo_Shutdown", 0u);
 
   Lightmap_FreeBuffers();
-  Mem_Free(((void *)igi_ptr((uintptr_t)((globalData_00a83b28)))));
-  globalData_00a83b28 = 0;
+  Mem_Free(((void *)igi_ptr((uintptr_t)((g_lightmap_buffer)))));
+  g_lightmap_buffer = 0;
   Scene_Free((Scene*)igi_ptr(0x00A83980U));
-  TaskEvent_Free(globalData_00a83b44);
-  TaskEvent_Free(globalData_00a8397c);
-  TaskEvent_Free(globalData_00a83a18);
+  TaskEvent_Free(g_light_source_vertex_event);
+  TaskEvent_Free(g_light_source_trace_event);
+  TaskEvent_Free(g_light_source_is_event);
   Pool_Free((Pool*)igi_ptr(0x00A83CF8U));
   Pool_Free((Pool*)igi_ptr(0x00A83A00U));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a83b3c)))));
-  TaskType_Free(globalData_0054f040);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_lightmap_info_params)))));
+  TaskType_Free(g_lightmap_info_type);
   return;
 
 }

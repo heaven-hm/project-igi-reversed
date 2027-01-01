@@ -27,12 +27,12 @@ void ListBox_Layout(ListBox * listBox2)
   int32_t stackInt_8;
 
   ListBox_Clear((ListBox *)(uintptr_t)(listBox));
-  globalData_0057bbd8 = listBox;
+  g_list_box_filling = listBox;
   expr = VarString_HasExpr((VarString *)(uintptr_t)(listBox + 0xbf8));
   if (expr != '\0') {
     VarString_EvalReal((VarString *)(uintptr_t)(listBox + 0xbf8), (Task *)(uintptr_t)(listBox));
   }
-  globalData_0057bbd8 = 0;
+  g_list_box_filling = 0;
   expr = VarString_HasExpr((VarString *)(uintptr_t)(listBox + 0xc48));
   if (expr != '\0') {
     floatValue6 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(listBox + 0xc48), (Task *)(uintptr_t)(listBox));
@@ -61,14 +61,14 @@ void ListBox_Layout(ListBox * listBox2)
       else {
         uintValue3 = -(uint32_t)(*ptrVal4 != 0) & (uint32_t)ptrVal4;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue3;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue3;
+      g_task_stack_top = g_task_stack_top + 1;
       loadEvent = MenuWindow_GetLoadEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[loadEvent * 0x180 + (uint32_t)(uint16_t)uintPtr5[7]])(uintPtr5);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr5 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr5 != (uint32_t *)0x0);
   }
   return;

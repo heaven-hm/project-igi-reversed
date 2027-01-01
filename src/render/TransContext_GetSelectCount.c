@@ -18,6 +18,6 @@
 int TransContext_GetSelectCount(void)
 {
   rt_native_method_enter(0x00497EC0u, "TransContext_GetSelectCount", 0u);
-  return (int)(globalData_006e5bb4);
+  return (int)(g_trans_context_selects);
 
 }

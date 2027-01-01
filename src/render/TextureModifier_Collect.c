@@ -21,8 +21,8 @@ void TextureModifier_Collect(TextureModifier * textureModifier)
   int32_t timer = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((textureModifier)))));
   if ((-1 < *((int32_t *)igi_ptr((uintptr_t)((timer + 0xbc))))) &&
      (*((int32_t *)igi_ptr((uintptr_t)((&globalData_00ba50a8 + *((int32_t *)igi_ptr((uintptr_t)((timer + 0xe4)))) * 0x30)))) != 0)) {
-    *((int32_t *)igi_ptr((uintptr_t)((&globalData_00b97da0 + globalData_00b97df8 * 4)))) = *((int32_t *)igi_ptr((uintptr_t)((timer + 0xe4))));
-    globalData_00b97df8 = globalData_00b97df8 + 1;
+    *((int32_t *)igi_ptr((uintptr_t)((&globalData_00b97da0 + g_coll_hole_count * 4)))) = *((int32_t *)igi_ptr((uintptr_t)((timer + 0xe4))));
+    g_coll_hole_count = g_coll_hole_count + 1;
   }
   return;
 

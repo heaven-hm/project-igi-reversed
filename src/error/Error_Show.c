@@ -29,18 +29,18 @@ void Error_Show(const char * fmt, ...)
   if (!fmt) {
     fmt = "";
   }
-  if (globalData_00936268 != (CodePointer *)0x0) {
+  if (g_error_handler != (CodePointer *)0x0) {
     buffer = (char *)&globalData_00a84640;
     snprintf(buffer, 1024, "Fatal error:\n\n");
     length = (uint32_t)strlen(buffer);
     va_start(argList, fmt);
     vsnprintf(buffer + length, 1024 - length, fmt, argList);
     va_end(argList);
-    (*globalData_00936268)(buffer);
+    (*g_error_handler)(buffer);
   }
-  if (globalData_0093626c == (CodePointer *)0x0) {
+  if (g_error_exit_handler == (CodePointer *)0x0) {
     return;
   }
-  (*globalData_0093626c)(fmt);
+  (*g_error_exit_handler)(fmt);
 
 }

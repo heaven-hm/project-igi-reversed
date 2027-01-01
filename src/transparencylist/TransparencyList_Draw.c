@@ -40,7 +40,7 @@ void TransparencyList_Draw(TransListNode * transListNode)
     record_address = record_address + 0x20;
     if (0 < sprite_count) {
       do {
-        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 100))(globalData_005ca114,4,texture_handle,record_address,3,0);
+        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 100))(g_d3_d_device,4,texture_handle,record_address,3,0);
         record_address = record_address + sprite_stride * 3;
         sprite_count = sprite_count + -1;
       } while (sprite_count != 0);

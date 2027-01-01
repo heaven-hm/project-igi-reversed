@@ -29,23 +29,23 @@ void EditRigidObjAttachedToBone_Open(void)
 
   type = RigidDynCubeObj_GetType(0,0);
   type = TaskType_New(string_EditRigidObjAttachedToBone_0054e6ec,0x138,type);
-  globalData_00ba8084 = (uint16_t)type;
+  g_attached_to_bone_type = (uint16_t)type;
   TaskType_SetHandler(type,0,EditRigidObjAttachedToBone_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00ba8084) & 0xFFFFULL))),2,EditorMagicObj_Delete);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00ba8084) & 0xFFFFULL))),1,Debug_Log);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_attached_to_bone_type) & 0xFFFFULL))),2,EditorMagicObj_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_attached_to_bone_type) & 0xFFFFULL))),1,Debug_Log);
   type = Param_GetChangedEvent(EditRigidObjAttachedToBone_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00ba8084) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_attached_to_bone_type) & 0xFFFFULL))),type);
   type = Param_GetTableEvent(EditRigidObjAttachedToBone_GetParams);
-  TaskType_SetHandler(globalData_00ba8084,type);
-  globalData_00ba8080 = ParamTable_New((int)(4));
+  TaskType_SetHandler(g_attached_to_bone_type,type);
+  g_attached_to_bone_params = ParamTable_New((int)(4));
   type = Param_Real32x3(7,0);
-  ParamTable_Add(globalData_00ba8080,param_name_buffer,default_position,type);
+  ParamTable_Add(g_attached_to_bone_params,param_name_buffer,default_position,type);
   type = Param_Real32x9(7,0);
-  ParamTable_Add(globalData_00ba8080,param_name_buffer,default_rotation,type);
+  ParamTable_Add(g_attached_to_bone_params,param_name_buffer,default_rotation,type);
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_00ba8080,param_name_buffer,default_int,type);
+  ParamTable_Add(g_attached_to_bone_params,param_name_buffer,default_int,type);
   type = Param_String16(7,0);
-  ParamTable_Add(globalData_00ba8080,param_name_buffer,default_string,type);
+  ParamTable_Add(g_attached_to_bone_params,param_name_buffer,default_string,type);
   return;
 
 }

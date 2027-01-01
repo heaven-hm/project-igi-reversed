@@ -19,6 +19,6 @@ MenuButton * MenuButton_New(void * dataPtr)
 {
   rt_native_method_enter(0x00421730u, "MenuButton_New", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t parent = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  return ((MenuButton *)igi_ptr((uintptr_t)(Task_New(parent, globalData_0053b7f0, parent))));
+  return ((MenuButton *)igi_ptr((uintptr_t)(Task_New(parent, g_menu_button_type, parent))));
 
 }

@@ -46,6 +46,6 @@ uint32_t IntroScreen_New(uint32_t parent, int32_t mode, uint32_t loop)
     movie_count = 1;
   }
   loop_flag = loop;
-  Task_New(parent,((uint32_t)(((uint64_t)(type_high) << 16) | ((uint64_t)(globalData_0057b198) & 0xFFFFULL))),&movie_count);
+  Task_New(parent,((uint32_t)(((uint64_t)(type_high) << 16) | ((uint64_t)(g_intro_screen_type) & 0xFFFFULL))),&movie_count);
   return 0;
 }

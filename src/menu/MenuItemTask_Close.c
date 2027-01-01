@@ -19,9 +19,9 @@ void MenuItemTask_Close(void)
 {
   rt_native_method_enter(0x005055A0u, "MenuItemTask_Close", 0u);
 
-  TaskEvent_Free(globalData_0054e70a);
-  TaskEvent_Free(globalData_0054e70b);
-  TaskType_Free(globalData_0054e708);
+  TaskEvent_Free(g_menu_item_task_pointer_event);
+  TaskEvent_Free(g_menu_item_task_list_event);
+  TaskType_Free(g_menu_item_task_type);
   return;
 
 }

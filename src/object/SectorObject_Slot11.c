@@ -27,7 +27,7 @@ void SectorObject_Slot11(SectorObject * sectorObject, SectorQuery * sectorQuery)
   uint32_t stackUint_104;
   uint32_t stackBytes_100 [64];
 
-  (**(CodePointer **)(&globalData_00a9ace0 + (globalData_00548694 & 0xffff) * 4))(sectorObj,quat);
+  (**(CodePointer **)(&globalData_00a9ace0 + (g_sector_type & 0xffff) * 4))(sectorObj,quat);
   if ((*(int32_t *)(sectorObj + 0x148) != 0) &&
      (ptrVal1 = *(int32_t **)(*(int32_t *)(sectorObj + 0x148) + 8), *ptrVal1 != 0)) {
     while (ptrVal1 != (int32_t *)0x0) {

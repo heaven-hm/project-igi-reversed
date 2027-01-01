@@ -28,13 +28,13 @@ uint32_t Light_GetActive(int32_t * count)
      0x00b04200 to 0x00b01a00 + count*4), bumps the active count and returns the first slot it
      wrote, which `lea eax,[eax*4+0xb01a00]` leaves in eax. */
   pending_entry = &globalData_00b04200;
-  active_entry = (uint32_t *)igi_ptr((uintptr_t)(0x00B01A00u + (uint32_t)globalData_00b041d0 * 4u));
-  for (pending_count = globalData_00b03df0; pending_count != 0; pending_count = pending_count + -1) {
+  active_entry = (uint32_t *)igi_ptr((uintptr_t)(0x00B01A00u + (uint32_t)g_light_frame_used * 4u));
+  for (pending_count = g_light_stack_count; pending_count != 0; pending_count = pending_count + -1) {
     *active_entry = *pending_entry;
     pending_entry = (uint32_t *)igi_ptr((uintptr_t)((uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(pending_entry)))) + 4u));
     active_entry = (uint32_t *)igi_ptr((uintptr_t)((uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(active_entry)))) + 4u));
   }
-  globalData_00b041d0 = globalData_00b041d0 + globalData_00b03df0;
-  *count = globalData_00b03df0;
-  return (uint32_t)(0x00B01A00u + (uint32_t)(globalData_00b041d0 - globalData_00b03df0) * 4u);
+  g_light_frame_used = g_light_frame_used + g_light_stack_count;
+  *count = g_light_stack_count;
+  return (uint32_t)(0x00B01A00u + (uint32_t)(g_light_frame_used - g_light_stack_count) * 4u);
 }

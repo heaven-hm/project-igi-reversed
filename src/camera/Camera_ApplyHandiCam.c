@@ -22,10 +22,10 @@ uint32_t Camera_ApplyHandiCam(void)
   int32_t intValue2;
 
   Task_ClearGlobalFlags((uint32_t)(0x8000000));
-  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00547f42) & 0xFFFFULL)))));
+  TaskType_Free((uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_rigid_type) & 0xFFFFULL)))));
   intValue2 = 0;
-  globalData_00547f42 = 0x181;
-  if (0 < globalData_00a4433c) {
+  g_rigid_type = 0x181;
+  if (0 < g_magic_obj_def_count) {
     ptrVal1 = &globalData_00b97e24;
     do {
       if (*ptrVal1 != 0) {
@@ -34,7 +34,7 @@ uint32_t Camera_ApplyHandiCam(void)
       }
       intValue2 = intValue2 + 1;
       ptrVal1 = ptrVal1 + 10;
-    } while (intValue2 < globalData_00a4433c);
+    } while (intValue2 < g_magic_obj_def_count);
   }
   TaskEvent_Free((uint8_t)globalData_00547f3c);
   TaskEvent_Free(igi_subpiece8((const void *)&(globalData_00547f3c), 1));

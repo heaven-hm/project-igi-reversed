@@ -28,7 +28,7 @@ int32_t Mine_New(uint32_t parent, uint32_t * position, uint32_t * matrix, char *
   char * charPtr8;
 
   Mem_PushMode(1);
-  intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be3a0) & 0xFFFFULL))),0);
+  intValue2 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_mine_type) & 0xFFFFULL))),0);
   uintPtr7 = (uint32_t *)(intValue2 + 0xf0);
   for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
     *uintPtr7 = *position;

@@ -42,7 +42,7 @@ ComputerButtonItem * ComputerButtonItem_New(Task * task, int intValue, int intVa
   int32_t width;
   char * charPtr7;
 
-  intValue3 = Task_New(parent,globalData_005be2b4,0);
+  intValue3 = Task_New(parent,g_button_item_type,0);
   MenuItem_Setup(intValue3,itemId,valueA,valueB,count,data,(int32_t)entry,handler);
   *(uint8_t *)(intValue3 + 0x80) = pressed;
   *(uint32_t *)(intValue3 + 0x88) = normal;

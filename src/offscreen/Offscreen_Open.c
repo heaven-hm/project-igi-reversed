@@ -22,7 +22,7 @@ int Offscreen_Open(void)
   rt_native_method_enter(0x00498230u, "Offscreen_Open", 0u);
   uint32_t *slot = &globalData_00bcaac0;
 
-  globalData_00bcaaa0 = 0;
+  g_offscreen_target = 0;
   globalData_00bcaaa4 = 0;
   for (int32_t remaining = OFFSCREEN_SLOT_COUNT; remaining != 0; remaining--) {
     *slot = 0;

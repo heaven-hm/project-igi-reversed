@@ -19,10 +19,10 @@ void AnimScaleTask_Open(void)
 {
   Unresolved_004A54A0();
   AnimTask_GetType();
-  globalData_0054f68c = TaskType_New();
+  g_anim_scale_task_type = TaskType_New();
   TaskType_SetHandler();
   TaskType_SetHandler2();
-  globalData_00a84394 = ParamTable_New((int)((int)0));
+  g_anim_scale_task_params = ParamTable_New((int)((int)0));
   Param_ObjectPos();
   ParamTable_Add();
   Param_Real32x9();

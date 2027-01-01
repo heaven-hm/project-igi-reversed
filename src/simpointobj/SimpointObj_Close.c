@@ -19,8 +19,8 @@ void SimpointObj_Close(void)
 {
   rt_native_method_enter(0x00503BD0u, "SimpointObj_Close", 0u);
 
-  TaskType_Free((uint16_t)(globalData_00a7a628));
-  TaskType_Free(globalData_00a7a62a);
+  TaskType_Free((uint16_t)(g_simpoint_obj_container_type));
+  TaskType_Free(g_simpoint_obj_type);
   return;
 
 }

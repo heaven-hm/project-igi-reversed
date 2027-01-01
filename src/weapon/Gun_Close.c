@@ -19,14 +19,14 @@ void Gun_Close(void)
 {
   rt_native_method_enter(0x0047AA40u, "Gun_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005be3c0)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_gun_params)))));
   TaskEvent_Free(globalData_005407bc);
   TaskEvent_Free(globalData_005407bb);
   TaskEvent_Free(globalData_005407ba);
   TaskEvent_Free(globalData_005407b9);
   TaskEvent_Free(globalData_005407b8);
-  TaskType_Free(globalData_005be3c4);
-  TaskType_Free(globalData_005be3c6);
+  TaskType_Free(g_gun_casing_type);
+  TaskType_Free(g_gun_type);
   return;
 
 }

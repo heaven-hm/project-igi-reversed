@@ -27,9 +27,9 @@ void SplineObjWaypoint_Delete(Waypoint * waypoint)
   uint16_t extraOutVar;
 
   intValue1 = *(int32_t *)(weight + 0x14);
-  next = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(globalData_00a7a620));
-  prev = Task_FindPrev((Task *)(uintptr_t)(weight), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a7a620) & 0xFFFFULL)))));
-  child = Task_FindChild((Task *)(uintptr_t)(weight), (uint16_t)(globalData_00a7a620));
+  next = Task_FindNext((Task *)(uintptr_t)(weight), (uint16_t)(g_spline_obj_waypoint_type));
+  prev = Task_FindPrev((Task *)(uintptr_t)(weight), (uint16_t)(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_spline_obj_waypoint_type) & 0xFFFFULL)))));
+  child = Task_FindChild((Task *)(uintptr_t)(weight), (uint16_t)(g_spline_obj_waypoint_type));
   *(int32_t *)(weight + 0xf0) = child;
   if (child != 0) {
     MenuManager_Free((void *)(uintptr_t)(child));

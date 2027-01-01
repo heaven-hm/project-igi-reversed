@@ -19,8 +19,8 @@ void SoundSysMicrophone_Shutdown(void)
 {
   rt_native_method_enter(0x004EBDB0u, "SoundSysMicrophone_Shutdown", 0u);
 
-  TaskEvent_Free(globalData_0054db6a);
-  TaskType_Free(globalData_0054db68);
+  TaskEvent_Free(g_sound_sys_microphone_play_event);
+  TaskType_Free(g_sound_sys_microphone_type);
   return;
 
 }

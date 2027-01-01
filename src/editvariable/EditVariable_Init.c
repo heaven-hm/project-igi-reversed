@@ -31,28 +31,28 @@ void EditVariable_Init(void)
 
   call_result = EditorRigidObj_GetType(0,0);
   call_result = TaskType_New(string_EditVariable_005410d4,0xe0,call_result);
-  globalData_005410d0 = (uint16_t)call_result;
+  g_edit_variable_type = (uint16_t)call_result;
   TaskType_SetHandler(call_result,0,EditVariable_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(globalData_005410d0) & 0xFFFFULL))),1,EditVariable_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(globalData_005410d0) & 0xFFFFULL))),2,EditVariable_Delete);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_d) << 16) | ((uint64_t)(globalData_005410d0) & 0xFFFFULL))),3,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(g_edit_variable_type) & 0xFFFFULL))),1,EditVariable_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(g_edit_variable_type) & 0xFFFFULL))),2,EditVariable_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_d) << 16) | ((uint64_t)(g_edit_variable_type) & 0xFFFFULL))),3,Task_Nothing);
   call_result = Param_GetTableEvent(EditVariable_GetParams);
-  TaskType_SetHandler(globalData_005410d0,call_result);
+  TaskType_SetHandler(g_edit_variable_type,call_result);
   call_result = Param_GetChangedEvent(EditVariable_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(globalData_005410d0) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(g_edit_variable_type) & 0xFFFFULL))),call_result);
   call_result = Level_GetActivateEvent(EditVariable_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_e) << 16) | ((uint64_t)(globalData_005410d0) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_e) << 16) | ((uint64_t)(g_edit_variable_type) & 0xFFFFULL))),call_result);
   call_result = Level_GetDeactivateEvent(EditVariable_Deactivate);
-  TaskType_SetHandler2(globalData_005410d0,call_result);
-  globalData_005c8a9c = ParamTable_New((int)(4));
+  TaskType_SetHandler2(g_edit_variable_type,call_result);
+  g_edit_variable_params = ParamTable_New((int)(4));
   call_result = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_005c8a9c,param_name,param_position,call_result);
+  ParamTable_Add(g_edit_variable_params,param_name,param_position,call_result);
   call_result = Param_Int32(7,0);
-  ParamTable_Add(globalData_005c8a9c,param_name,param_value_int,call_result);
+  ParamTable_Add(g_edit_variable_params,param_name,param_value_int,call_result);
   call_result = Param_VarString(7,0);
-  ParamTable_Add(globalData_005c8a9c,param_name,param_text_a,call_result);
+  ParamTable_Add(g_edit_variable_params,param_name,param_text_a,call_result);
   call_result = Param_VarString(7,0);
-  ParamTable_Add(globalData_005c8a9c,param_name,param_text_b,call_result);
+  ParamTable_Add(g_edit_variable_params,param_name,param_text_b,call_result);
   return;
 
 }

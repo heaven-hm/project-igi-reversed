@@ -41,12 +41,12 @@ void Fragment_InitSmoke(Fragment * fragment, float floatValue)
   localVar_1c = localVar_20;
   if (*(int32_t *)(filePtr + 0x104) == 2) {
     floatValue1 = 1.0 / floatValue1;
-    world = Game_GetWorld(globalData_005c1158 + 0x18,&localVar_c,&localVar_18,&localVar_20,0x49480000,8,0,floatValue1,0,
+    world = Game_GetWorld(g_fireball_sprite + 0x18,&localVar_c,&localVar_18,&localVar_20,0x49480000,8,0,floatValue1,0,
                           200,0);
     world = Particle2D_New(filePtr,world);
     *(uint32_t *)(filePtr + 0x108) = world;
     Particle2D_SetAutoDelete(world,0);
-    world = Game_GetWorld(globalData_005c1160 + 0x18,&localVar_c,&localVar_18,&localVar_20,0x49480000,0x10,0,floatValue1,0
+    world = Game_GetWorld(g_smoke2_sprite + 0x18,&localVar_c,&localVar_18,&localVar_20,0x49480000,0x10,0,floatValue1,0
                           ,200,0);
     world = Level_GetDynamic(world);
     world = Particle2D_New(world);
@@ -55,7 +55,7 @@ void Fragment_InitSmoke(Fragment * fragment, float floatValue)
     return;
   }
   if (*(int32_t *)(filePtr + 0x104) == 1) {
-    world = Game_GetWorld(globalData_005c1160 + 0x18,&localVar_c,&localVar_18,&localVar_20,0x49480000,8,0,
+    world = Game_GetWorld(g_smoke2_sprite + 0x18,&localVar_c,&localVar_18,&localVar_20,0x49480000,8,0,
                           1.0 / floatValue1,0,200,0);
     world = Level_GetDynamic(world);
     world = Particle2D_New(world);

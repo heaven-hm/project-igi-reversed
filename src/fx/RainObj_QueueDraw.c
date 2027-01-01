@@ -24,7 +24,7 @@ void RainObj_QueueDraw(RainObj * rainObj)
 
   alloc = Frame_Alloc((int)(0x10));
   GuestGlowFrame *frame = (GuestGlowFrame *)igi_ptr((uintptr_t)alloc);
-  frame->context = globalData_00a76c8c;
+  frame->context = g_rain_line_id;
   frame->values[0] = result;
   RenderQueue_Add((int)(0), ((void *)frame));
   return;

@@ -26,27 +26,27 @@ ScriptValue * DefineMission(ScriptValue * scriptValue, void * dataPtr, void * da
   uint8_t * stackPtrArray_18 [6];
 
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  (&globalData_005c1590)[globalData_005c89fc * 0x12a] = argInt;
+  (&globalData_005c1590)[g_mission_count * 0x12a] = argInt;
   find = Mission_Find((int)(argInt));
   if (find != 0) {
-    Error_Show((const char *)(uintptr_t)(string_Mission_ID_d_not_unique_00540a54), (&globalData_005c1590)[globalData_005c89fc * 0x12a]);
+    Error_Show((const char *)(uintptr_t)(string_Mission_ID_d_not_unique_00540a54), (&globalData_005c1590)[g_mission_count * 0x12a]);
     do {
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  Script_GetArgString(args,1,&globalData_005c1594 + globalData_005c89fc * 0x4a8,0x20);
-  Script_GetArgString(args,2,&globalData_005c15b4 + globalData_005c89fc * 0x4a8,0x100);
-  Script_GetArgString(args,3,&globalData_005c16b4 + globalData_005c89fc * 0x4a8,0x20);
-  find = globalData_005c89fc * 0x4a8;
+  Script_GetArgString(args,1,&globalData_005c1594 + g_mission_count * 0x4a8,0x20);
+  Script_GetArgString(args,2,&globalData_005c15b4 + g_mission_count * 0x4a8,0x100);
+  Script_GetArgString(args,3,&globalData_005c16b4 + g_mission_count * 0x4a8,0x20);
+  find = g_mission_count * 0x4a8;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(4));
   *((uint32_t *)igi_ptr((uintptr_t)((&globalData_005c1a34 + find)))) = argInt;
   Script_GetArgString(args,5,&globalData_005c16d4 + find,0x100);
-  Script_GetArgString(args,6,&globalData_005c17d4 + globalData_005c89fc * 0x4a8,0x100);
-  Script_GetArgString(args,7,&globalData_005c18d4 + globalData_005c89fc * 0x4a8,0x100);
-  Script_GetArgString(args,8,&globalData_005c19d4 + globalData_005c89fc * 0x4a8,0x20);
-  Script_GetArgString(args,9,&globalData_005c19f4 + globalData_005c89fc * 0x4a8,0x20);
-  Script_GetArgString(args,10,&globalData_005c1a14 + globalData_005c89fc * 0x4a8,0x20);
-  globalData_005c89fc = globalData_005c89fc + 1;
+  Script_GetArgString(args,6,&globalData_005c17d4 + g_mission_count * 0x4a8,0x100);
+  Script_GetArgString(args,7,&globalData_005c18d4 + g_mission_count * 0x4a8,0x100);
+  Script_GetArgString(args,8,&globalData_005c19d4 + g_mission_count * 0x4a8,0x20);
+  Script_GetArgString(args,9,&globalData_005c19f4 + g_mission_count * 0x4a8,0x20);
+  Script_GetArgString(args,10,&globalData_005c1a14 + g_mission_count * 0x4a8,0x20);
+  g_mission_count = g_mission_count + 1;
   stackPtrArray_18[0] = ((uint8_t *)igi_ptr((uintptr_t)(0x1)));
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = ((uint8_t *)igi_ptr((uintptr_t)(0x3ff00000)));

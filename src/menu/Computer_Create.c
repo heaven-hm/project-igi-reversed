@@ -44,7 +44,7 @@ void Computer_Create(Computer * computer)
   stackUint_34 = 0;
   stackUint_30 = 0;
   stackUint_2c = 0;
-  globalData_005be2cc = task;
+  g_computer = task;
   mapEnabled = Computer_IsMapEnabled();
   if (mapEnabled == 0) {
     find = 0;
@@ -86,7 +86,7 @@ void Computer_Create(Computer * computer)
   Viewport_SetDrawWorld(*(uint32_t *)(task + 0x130),0);
   Viewport_SetList(*(uint32_t *)(task + 0x130),0,0);
   Viewport_SetFog((Viewport *)(uintptr_t)(*(uint32_t *)(task + 0x130)), (int)(0));
-  globalData_0053fd9c = Rain_IsEnabled();
+  g_computer_saved_rain = Rain_IsEnabled();
   Rain_Enable((int)(0));
   mapEnabled = Game_Get();
   find = GameScreen_GetView(*(uint32_t *)(mapEnabled + 0x44));

@@ -21,7 +21,7 @@ void SplinePathNode_Create(SplinePathNode * splinePathNode)
   int32_t intValue1;
   uint32_t * uintPtr2;
 
-  if (*(int16_t *)(*(int32_t *)(num + 0x14) + 0x1c) != globalData_0054ed4e) {
+  if (*(int16_t *)(*(int32_t *)(num + 0x14) + 0x1c) != g_spline_path_type) {
     Warning_Show((const char *)(uintptr_t)(string_Parent_must_be_of_type_SplinePat_0054ed78));
   }
   *(uint32_t *)(num + 0x38) = 0x3f800000;

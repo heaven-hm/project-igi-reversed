@@ -26,7 +26,7 @@ ScriptValue * AIAction_Stunned(ScriptValue * scriptValue, void * dataPtr, void *
   long double argReal;
   uint8_t * stackPtrArray_18 [6];
 
-  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(globalData_005bda58));
+  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(g_ai_current));
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
   *(float *)(allocParam + 8) = (float)argReal;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(1));

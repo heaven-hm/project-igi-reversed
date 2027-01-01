@@ -26,7 +26,7 @@ ScriptValue * Game_EnableMusic(ScriptValue * scriptValue)
   uint32_t * slots = (uint32_t *)igi_ptr((uintptr_t)(frame));
   int32_t slotIndex;
 
-  globalData_0057bac0 = 1;
+  g_music_enabled = 1;
   slots[0] = 1u;
   slots[2] = 0u;
   slots[3] = 0x3ff00000u;

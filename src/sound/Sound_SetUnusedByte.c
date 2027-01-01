@@ -18,6 +18,6 @@
 void Sound_SetUnusedByte(uint8_t value)
 {
   rt_native_method_enter(0x004E6060u, "Sound_SetUnusedByte", 1u, (uint64_t)(uint32_t)(value));
-  globalData_00a5e608 = value;
+  g_sound_unused_byte = value;
   return;
 }

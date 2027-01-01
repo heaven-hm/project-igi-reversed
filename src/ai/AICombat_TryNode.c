@@ -49,9 +49,9 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
   float localVar_14;
 
   if (visible != '\0') {
-    step = AIGraph_GetStep((AIGraph *)(uintptr_t)(node[0x4d]), (int)(*node), (int)(globalData_005c8bb4));
-    step2 = AIGraph_GetStep((AIGraph *)(uintptr_t)(node[0x4d]), (int)(*node), (int)(globalData_005c8bac));
-    step3 = AIGraph_GetStep((AIGraph *)(uintptr_t)(node[0x4d]), (int)(globalData_005c8bac), (int)(globalData_005c8bb4));
+    step = AIGraph_GetStep((AIGraph *)(uintptr_t)(node[0x4d]), (int)(*node), (int)(g_cover_target_node));
+    step2 = AIGraph_GetStep((AIGraph *)(uintptr_t)(node[0x4d]), (int)(*node), (int)(g_cover_from_node));
+    step3 = AIGraph_GetStep((AIGraph *)(uintptr_t)(node[0x4d]), (int)(g_cover_from_node), (int)(g_cover_target_node));
     if (step == 0) {
       return (char)(0);
     }
@@ -127,8 +127,8 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
     }
     if ((*(int32_t *)(step + 0x10) < *(int32_t *)(step + 0x18) * *(int32_t *)(step + 0x14)) &&
        ((check == '\0' || (charValue4 = AICombat_CanSeeFrom((GraphNode *)(uintptr_t)(node), (HumanAI *)(uintptr_t)(aiState)), charValue4 != '\0')))) {
-      globalData_005c8bb8 = globalData_005c8bb8 + 1;
-      switch(globalData_005c8bb8) {
+      g_cover_cell_order = g_cover_cell_order + 1;
+      switch(g_cover_cell_order) {
       case 1:
         localVar_74 = 0;
         if (0 < *(int32_t *)(step + 0x18)) {
@@ -178,7 +178,7 @@ char AICombat_TryNode(HumanAI * humanAI, GraphNode * graphNode, char character, 
         }
         break;
       default:
-        globalData_005c8bb8 = 0;
+        g_cover_cell_order = 0;
       case 0:
         localVar_70 = 0.0;
         if (0 < *(int32_t *)(step + 0x14)) {

@@ -158,9 +158,9 @@ label_00410ae3:
   }
   get = Game_CheatKeyPressed((int)((int)0));
   if (get != 0) {
-    globalData_0056df94 = globalData_0056df94 ^ 1;
+    g_show_position = g_show_position ^ 1;
   }
-  if (globalData_0056df94 != 0) {
+  if (g_show_position != 0) {
     Debug_printf(string_Player_position_2f_2f_2_00538f24,
                  *(double *)(human + 0x20) * 0.000244140625,
                  *(double *)(human + 0x28) * 0.000244140625,

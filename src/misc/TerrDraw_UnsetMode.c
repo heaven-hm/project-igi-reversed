@@ -17,9 +17,9 @@
 
 void TerrDraw_UnsetMode(void)
 {
-  Pool_Free((Pool *)(uintptr_t)(&globalData_00a7f878));
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00a7f890)) + 8))(globalData_00a7f890);
-  globalData_00a7f890 = (int32_t *)0x0;
+  Pool_Free((Pool *)(uintptr_t)(&g_terrain_chunk_pool));
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_terrain_vb)) + 8))(g_terrain_vb);
+  g_terrain_vb = (int32_t *)0x0;
   return;
 
 }

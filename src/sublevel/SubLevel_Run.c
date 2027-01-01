@@ -26,17 +26,17 @@ void SubLevel_Run(SubLevel * sub_level)
       if (first_child != 0 && *(uint32_t *)igi_ptr((uintptr_t)first_child) != 0) {
         child_address = first_child;
       }
-      uint32_t depth = globalData_00afa7e0;
+      uint32_t depth = g_task_stack_top;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + depth * 4u)) = child_address;
-      globalData_00afa7e0 = depth + 1u;
+      g_task_stack_top = depth + 1u;
       uint32_t event_type = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(current_node + 0x1cu));
       GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_type * 4u);
       if (handler != 0) {
         uint32_t arguments[1] = { current_node };
         (void)igi_call_guest(handler, 1u, arguments);
       }
-      uint32_t next = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + globalData_00afa7e0 * 4u));
-      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
+      uint32_t next = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6DCu + g_task_stack_top * 4u));
+      g_task_stack_top = g_task_stack_top - 1u;
       current_node = next;
     }
   }

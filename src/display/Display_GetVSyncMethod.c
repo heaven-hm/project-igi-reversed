@@ -18,6 +18,6 @@
 int Display_GetVSyncMethod(void)
 {
   rt_native_method_enter(0x00491E30u, "Display_GetVSyncMethod", 0u);
-  return (int)(globalData_00542328);
+  return (int)(g_method_v_sync);
 
 }

@@ -46,7 +46,7 @@ void GlobalLight_Create(GlobalLight * globalLight)
   Texture_ResetColorParams(((void *)igi_ptr((uintptr_t)((group + 0x198)))));
   *((uint8_t *)igi_ptr((uintptr_t)((group + 0x1b5)))) = 1;
   *((uint8_t *)igi_ptr((uintptr_t)((group + 0x1b4)))) = 0;
-  globalData_00a8437c = group;
+  g_current_global_light = group;
   return;
 
 }

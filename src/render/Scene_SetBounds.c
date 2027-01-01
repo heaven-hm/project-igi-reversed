@@ -26,7 +26,7 @@ void Scene_SetBounds(Scene * scene, const float * min, const float * max)
   self->minY = minimum[1];
   self->maxX = maximum[0];
   self->maxY = maximum[1];
-  globalData_00684110 = globalData_00684110 + 1;
+  g_scene_version = g_scene_version + 1;
   return;
 
 }

@@ -29,23 +29,23 @@ void DiscardTerrainArea_Init(void)
 
   type = RigidDynCubeObj_GetType(0,0);
   type = TaskType_New(string_DiscardTerrainArea_0054f6c0,0x78,type);
-  globalData_00a84540 = (uint16_t)type;
+  g_discard_area_type = (uint16_t)type;
   TaskType_SetHandler(type,0,DiscardTerrainArea_Create);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_00a84540) & 0xFFFFULL))),7,DiscardTerrainArea_GetInfo);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_00a84540) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_discard_area_type) & 0xFFFFULL))),7,DiscardTerrainArea_GetInfo);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_discard_area_type) & 0xFFFFULL))),2,Task_Nothing);
   type = Param_GetTableEvent(DiscardTerrainArea_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_00a84540) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_discard_area_type) & 0xFFFFULL))),type);
   type = Param_GetChangedEvent(DiscardTerrainArea_Changed);
-  TaskType_SetHandler(globalData_00a84540,type);
-  globalData_00a84544 = ParamTable_New((int)(4));
+  TaskType_SetHandler(g_discard_area_type,type);
+  g_discard_area_params = ParamTable_New((int)(4));
   type = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_00a84544,localVar_78,localVar_58,type);
+  ParamTable_Add(g_discard_area_params,localVar_78,localVar_58,type);
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a84544,localVar_78,localVar_10,type);
+  ParamTable_Add(g_discard_area_params,localVar_78,localVar_10,type);
   type = Param_Int32(7,0);
-  ParamTable_Add(globalData_00a84544,localVar_78,localVar_c,type);
+  ParamTable_Add(g_discard_area_params,localVar_78,localVar_c,type);
   type = Param_Bool8(7,0);
-  ParamTable_Add(globalData_00a84544,localVar_78,localVar_8,type);
+  ParamTable_Add(g_discard_area_params,localVar_78,localVar_8,type);
   return;
 
 }

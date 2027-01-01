@@ -23,7 +23,7 @@ void Train_CreateHandler(Train * train)
   uint32_t world;
   long double radius;
 
-  if (*(int16_t *)(*(int32_t *)(task + 0x14) + 0x1c) == globalData_0057bcb8) {
+  if (*(int16_t *)(*(int32_t *)(task + 0x14) + 0x1c) == g_train_type) {
     ptrVal1 = (int32_t *)(*(int32_t *)(task + 0x14) + 0x778);
     *ptrVal1 = *ptrVal1 + 1;
   }

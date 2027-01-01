@@ -18,5 +18,5 @@
 uint8_t ParamOp_ArgCount(void)
 {
   rt_native_method_enter(0x004F1B70u, "ParamOp_ArgCount", 0u);
-  return globalData_0054e0e6;
+  return g_param_op_arg_count;
 }

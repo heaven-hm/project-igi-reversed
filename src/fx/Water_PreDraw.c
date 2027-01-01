@@ -38,8 +38,8 @@ void Water_PreDraw(Water * water)
   level.value = (__typeof__(1.0))object->level;
   *((uint64_t *)igi_ptr((uintptr_t)0x00ba2040u)) = level.bits;
   *((uint32_t *)igi_ptr((uintptr_t)((uint32_t)g_terrain + 0xdfc))) = 0x00ba2040u;
-  level_index = (uint32_t)globalData_00a81020 + 1u;
-  globalData_00a81020 = (int32_t)level_index;
+  level_index = (uint32_t)g_water_depth + 1u;
+  g_water_depth = (int32_t)level_index;
   *((uint32_t *)igi_ptr((uintptr_t)(0x00a80308u + level_index * 4u))) = weight;
   return;
 

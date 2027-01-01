@@ -25,12 +25,12 @@ void Light_PushPoint(const Vec3d * position_in, const Vec3f * color_in, float ra
   uint32_t word_index;
 
   range_bits = igi_float_bits(range_in);
-  globalData_00b03f90 = globalData_00b03f90 + 1;
-  if ((globalData_00b04260 < 10) && (globalData_00b03f90 < 0x18)) {
-    entry_offset = globalData_00b04260 * 0x28;
-    (&globalData_00b04200)[globalData_00b03df0] = globalData_00b04260 + 0x10000;
-    globalData_00b03df0 = globalData_00b03df0 + 1;
-    globalData_00b04260 = globalData_00b04260 + 1;
+  g_light_nest = g_light_nest + 1;
+  if ((g_point_count < 10) && (g_light_nest < 0x18)) {
+    entry_offset = g_point_count * 0x28;
+    (&globalData_00b04200)[g_light_stack_count] = g_point_count + 0x10000;
+    g_light_stack_count = g_light_stack_count + 1;
+    g_point_count = g_point_count + 1;
     for (word_index = 0; word_index < 6; word_index = word_index + 1) {
       *(uint32_t *)((char *)&globalData_00b03e00 + entry_offset + word_index * 4) = position[word_index];
     }

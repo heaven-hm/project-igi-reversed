@@ -23,7 +23,7 @@ void Rain_Enable(int intValue)
    * draw pass stays enabled even when the performance profile turns it off. */
   if (igi_weather_mode() != 0)
     enabled = 1u;
-  globalData_00543c58 = enabled;
+  g_rain_enabled = enabled;
   return;
 
 }

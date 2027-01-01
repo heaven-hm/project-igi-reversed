@@ -30,7 +30,7 @@ ScriptValue * AIFunction_SetInstantDeath(ScriptValue * scriptValue, void * dataP
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
-  *((bool *)igi_ptr((uintptr_t)((globalData_005bda58 + 0x3abd)))) = argInt == '\0';
+  *((bool *)igi_ptr((uintptr_t)((g_ai_current + 0x3abd)))) = argInt == '\0';
   value_words[0] = 0x1u;
   value_words[2] = 0u;
   value_words[3] = 0x3ff00000u;

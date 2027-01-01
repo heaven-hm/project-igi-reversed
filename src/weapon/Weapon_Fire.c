@@ -43,7 +43,7 @@ uint32_t Weapon_Fire(uint32_t argValue0, uint32_t argValue1, uint32_t argValue2,
     localVar_10 = type;
     localVar_14 = 0;
     localVar_18 = 0;
-    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)igi_subpiece8((const void *)&(globalData_005391ac), 2) * 0x180 + (uint32_t)*(uint16_t *)(type + 0x6d4)]
+    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)igi_subpiece8((const void *)&(g_weapon_size_event), 2) * 0x180 + (uint32_t)*(uint16_t *)(type + 0x6d4)]
     )(0,&localVar_30);
   }
   return 0;

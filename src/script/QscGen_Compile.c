@@ -44,7 +44,7 @@ int QscGen_Compile(const char * text, QscScript * qscScript)
   _globalData_00a442dc = 0x20202020;
   _globalData_00a442e0 = 0x20202020;
   localVar_858 = 0;
-  globalData_00a442c8 = 0;
+  g_qsc_gen_errors = 0;
   globalData_00a442e4 = 0;
   open_004B1510 = 0;
   uintPtr6 = &globalData_00a43ee0;
@@ -71,7 +71,7 @@ int QscGen_Compile(const char * text, QscScript * qscScript)
     uintPtr6 = uintPtr6 + 5;
     open_004B1510 = open_004B1510 + 1;
   } while ((int32_t)uintPtr6 < 0xa442b4);
-  globalData_00a965a8 = 0;
+  g_script_error = 0;
   Lexer_Init(localVar_830,localVar_850,localVar_800,0x800);
   Reader_InitMem(localVar_850,*(uint32_t *)(script + 0x80),*(uint32_t *)(script + 0x84));
   open_004B1510 = File_Open_004B1510(path,&globalData_00538354);
@@ -86,7 +86,7 @@ int QscGen_Compile(const char * text, QscScript * qscScript)
       if (intValue3 == 0) break;
       intValue3 = Parse_Block((Lexer *)(uintptr_t)(localVar_830), (Block **)(uintptr_t)(&localVar_864));
       if (intValue3 == 0) {
-        globalData_00a442c8 = globalData_00a442c8 + 1;
+        g_qsc_gen_errors = g_qsc_gen_errors + 1;
         break;
       }
       List_AddTail((List *)(uintptr_t)(&localVar_85c), (Node *)(uintptr_t)(localVar_864));
@@ -105,6 +105,6 @@ int QscGen_Compile(const char * text, QscScript * qscScript)
     uintPtr5 = (uint32_t *)*uintPtr1;
   }
   Reader_Free((Reader *)(uintptr_t)(localVar_850));
-  return (int)(globalData_00a442c8);
+  return (int)(g_qsc_gen_errors);
 
 }

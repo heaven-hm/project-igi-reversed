@@ -21,12 +21,12 @@ void OffscreenBuffer_InitTextures(void)
   uint32_t mode;
 
   mode = Offscreen_GetMode();
-  RenderMode_SetMethod(mode,globalData_00546fa8,(uint32_t)igi_guest_function("OffscreenBuffer_AllocTexture"));
-  RenderMode_SetMethod(mode,globalData_00546fac,(uint32_t)igi_guest_function("OffscreenBuffer_DeAllocTexture"));
-  RenderMode_SetMethod(mode,globalData_00546fb0,(uint32_t)igi_guest_function("Task_Nothing"));
-  RenderMode_SetMethod(mode,globalData_00a84a48,(uint32_t)igi_guest_function("OffscreenBuffer_AllocPalette"));
-  RenderMode_SetMethod(mode,globalData_00a84a40,(uint32_t)igi_guest_function("OffscreenBuffer_DeAllocPalette"));
-  RenderMode_SetMethod(mode,globalData_00a84a44,(uint32_t)igi_guest_function("Task_Nothing"));
+  RenderMode_SetMethod(mode,g_alloc_texture_id,(uint32_t)igi_guest_function("OffscreenBuffer_AllocTexture"));
+  RenderMode_SetMethod(mode,g_de_alloc_texture_id,(uint32_t)igi_guest_function("OffscreenBuffer_DeAllocTexture"));
+  RenderMode_SetMethod(mode,g_download_texture_id,(uint32_t)igi_guest_function("Task_Nothing"));
+  RenderMode_SetMethod(mode,g_alloc_palette,(uint32_t)igi_guest_function("OffscreenBuffer_AllocPalette"));
+  RenderMode_SetMethod(mode,g_de_alloc_palette,(uint32_t)igi_guest_function("OffscreenBuffer_DeAllocPalette"));
+  RenderMode_SetMethod(mode,g_download_palette,(uint32_t)igi_guest_function("Task_Nothing"));
   _globalData_00a7cec8 = 0;
   _globalData_00a7cecc = 0;
   return;

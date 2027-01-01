@@ -19,11 +19,11 @@ void AreaActivate_Close(void)
 {
   rt_native_method_enter(0x005049F0u, "AreaActivate_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a7a7b4)))));
-  TaskEvent_Free(globalData_0054e69e);
-  globalData_0054e69e = 0xff;
-  TaskType_Free(globalData_0054e69c);
-  globalData_0054e69c = 0x181;
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_area_activate_params)))));
+  TaskEvent_Free(g_area_activate_event);
+  g_area_activate_event = 0xff;
+  TaskType_Free(g_area_activate_type);
+  g_area_activate_type = 0x181;
   return;
 
 }

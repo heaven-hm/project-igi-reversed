@@ -18,5 +18,5 @@
 uint8_t Graph_GetSaveEvent(void)
 {
   rt_native_method_enter(0x004F9230u, "Graph_GetSaveEvent", 0u);
-  return globalData_0054e36c;
+  return g_graph_save_event;
 }

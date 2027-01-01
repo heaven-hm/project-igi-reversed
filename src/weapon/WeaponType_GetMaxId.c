@@ -18,6 +18,6 @@
 int WeaponType_GetMaxId(void)
 {
   rt_native_method_enter(0x00413BC0u, "WeaponType_GetMaxId", 0u);
-  return (int)(globalData_005391b4);
+  return (int)(g_weapon_max_id);
 
 }

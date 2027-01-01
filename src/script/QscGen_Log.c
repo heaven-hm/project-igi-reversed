@@ -19,9 +19,9 @@ uint32_t QscGen_Log(uint32_t param1, uint32_t param2)
 {
   uint8_t localVar_400 [1024];
 
-  if (globalData_00a442c0 != (CodePointer *)0x0) {
+  if (g_qsc_gen_log_fn != (CodePointer *)0x0) {
     String_VFormat(localVar_400,param1,&param2);
-    (*globalData_00a442c0)(localVar_400,globalData_00a442cc);
+    (*g_qsc_gen_log_fn)(localVar_400,g_qsc_gen_log_data);
   }
   return 0;
 }

@@ -31,7 +31,7 @@ ScriptValue * AIFunction_SetAlarmTriggerID(ScriptValue * scriptValue, void * dat
 
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
   value_words[0] = 0x1u;
-  *((uint32_t *)igi_ptr((uintptr_t)((globalData_005bda58 + 0x3ac0)))) = argInt;
+  *((uint32_t *)igi_ptr((uintptr_t)((g_ai_current + 0x3ac0)))) = argInt;
   value_words[2] = 0u;
   value_words[3] = 0x3ff00000u;
   value_words[4] = 0x00567C74u;

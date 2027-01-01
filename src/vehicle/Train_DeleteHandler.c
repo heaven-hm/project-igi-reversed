@@ -22,7 +22,7 @@ void Train_DeleteHandler(Train * train)
   uint32_t world;
 
   Vehicle_Free(((Vehicle *)igi_ptr((uintptr_t)((task)))));
-  if (*((int16_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((task + 0x14)))) + 0x1c)))) == globalData_0057bcb8) {
+  if (*((int16_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((task + 0x14)))) + 0x1c)))) == g_train_type) {
     ptrVal1 = ((int32_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((task + 0x14)))) + 0x778))));
     *ptrVal1 = *ptrVal1 + -1;
   }

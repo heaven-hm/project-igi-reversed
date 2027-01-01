@@ -24,19 +24,19 @@ void PatrolPath_Open(void)
   uint8_t ** constant_names;
   int32_t constant_value;
 
-  globalData_005bda70 = &globalData_005bda74;
-  _globalData_005bda78 = &globalData_005bda70;
+  g_patrol_paths = &globalData_005bda74;
+  _globalData_005bda78 = &g_patrol_paths;
   _globalData_005bda74 = 0;
   call_result = Task_GetRootType(0,0);
   call_result = TaskType_New(string_PatrolPath_0053e3d0,0x34,call_result);
-  globalData_0053e29c = (uint16_t)call_result;
+  g_patrol_path_type = (uint16_t)call_result;
   TaskType_SetHandler(call_result,0,PatrolPath_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(globalData_0053e29c) & 0xFFFFULL))),2,PatrolPath_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(g_patrol_path_type) & 0xFFFFULL))),2,PatrolPath_Delete);
   call_result = Param_GetTableEvent(PatrolPath_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(globalData_0053e29c) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(g_patrol_path_type) & 0xFFFFULL))),call_result);
   call_result = Param_GetChangedEvent(PatrolPath_Changed);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(globalData_0053e29c) & 0xFFFFULL))),call_result);
-  globalData_005bda7c = 0;
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(g_patrol_path_type) & 0xFFFFULL))),call_result);
+  g_patrol_path_params = 0;
   constant_value = 0;
   constant_names = &globalPointer_string_PATROLPATHCOMMAND_NONE_0053e2a0;
   do {

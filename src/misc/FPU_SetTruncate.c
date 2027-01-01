@@ -24,7 +24,7 @@ void FPU_SetTruncate(void)
   uint32_t controlWord = igi_x87_control() | 0xc00;
 
   igi_x87_set_control(controlWord);
-  globalData_006e5bc4 = (uint16_t)controlWord;
+  g_fpu_control_word = (uint16_t)controlWord;
   return;
 
 }

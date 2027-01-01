@@ -21,7 +21,7 @@ void Texture_Free(Texture * texture)
   uint32_t * tex = (uint32_t *)igi_ptr((uintptr_t)(texture));
   int32_t intValue1;
 
-  RenderMode_Call(*tex,globalData_00546fac,tex);
+  RenderMode_Call(*tex,g_de_alloc_texture_id,tex);
   for (intValue1 = 9; intValue1 != 0; intValue1 = intValue1 + -1) {
     *tex = 0;
     tex = tex + 1;

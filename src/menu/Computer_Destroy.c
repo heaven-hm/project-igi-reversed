@@ -24,7 +24,7 @@ void Computer_Destroy(Computer * computer)
   get = ComputerMenu_Get();
   world = Game_GetWorld(task,1);
   DynCube_ListRemove(((Terrain *)igi_ptr((uintptr_t)((((Terrain *)igi_ptr((uintptr_t)((world)))))))), ((DynCubeObj *)igi_ptr((uintptr_t)((computer)))), (int)((int)0));
-  globalData_005be2cc = 0;
+  g_computer = 0;
   if (get != 0) {
     Task_Delete(((Task *)igi_ptr((uintptr_t)((get)))));
   }
@@ -36,7 +36,7 @@ void Computer_Destroy(Computer * computer)
   Viewport_SetDrawWorld(world,1);
   Viewport_SetList(world,0xffffffff,1);
   Viewport_SetList(world,0,1);
-  Rain_Enable((int)(globalData_0053fd9c));
+  Rain_Enable((int)(g_computer_saved_rain));
   return;
 
 }

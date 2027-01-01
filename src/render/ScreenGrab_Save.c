@@ -33,11 +33,11 @@ void ScreenGrab_Save(char * dir)
 
   active = ScreenGrab_IsActive();
   if (active != '\0') {
-    if (globalData_00a70c5a != '\0') {
-      globalData_00a70c5a = '\0';
+    if (g_screen_grab_single != '\0') {
+      g_screen_grab_single = '\0';
     }
-    if (globalData_0054dcbc == 100000) {
-      globalData_00a70c64 = (globalData_00a70c64 / 100000) * 100000;
+    if (g_screen_grab_step == 100000) {
+      g_screen_grab_frame = (g_screen_grab_frame / 100000) * 100000;
     }
     if (direction == (char *)0x0) {
       direction = string_LOCAL_grab_0054dccc;
@@ -68,12 +68,12 @@ void ScreenGrab_Save(char * dir)
       Game_DataSymbolLoad(localVar_400,string_s_A_07d_tga_0054dcd8,localVar_800);
       open_004B1510 = File_Open_004B1510(localVar_400,&globalData_0053b604);
       if (open_004B1510 == 0) {
-        globalData_0054dcbc = 1;
+        g_screen_grab_step = 1;
       }
       else {
         File_Close(((File *)igi_ptr((uintptr_t)((open_004B1510)))));
       }
-      globalData_00a70c64 = globalData_00a70c64 + globalData_0054dcbc;
+      g_screen_grab_frame = g_screen_grab_frame + g_screen_grab_step;
     } while (open_004B1510 != 0);
     active = Mem_GetMode();
     if (active == '\0') {

@@ -20,7 +20,7 @@ void LensflareItem_GetParams(LensflareItem * item, void ** outParams)
   rt_native_method_enter(0x00520E70u, "LensflareItem_GetParams", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(item)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(outParams)));
   uint32_t *out = (uint32_t *)igi_ptr((uintptr_t)(outParams));
   (void)item;
-  *out = globalData_00a83970;
+  *out = g_lensflare_item_params;
   return;
 
 }

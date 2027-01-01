@@ -105,7 +105,7 @@ label_004d533c:
     intValue4 = ptrVal8[2];
     if (intValue4 != 0) {
       entryOffset2 = entryOffset3 + intValue3 * 0xd;
-      if (globalData_00a54678 == 0) {
+      if (g_bone_smooth_anims == 0) {
         floatValue1 = *(float *)(intValue4 + intValue6 * 8);
         floatValue11 = (long double)*(float *)(intValue4 + intValue6 * 8);
         entryOffset = afStack_3c;

@@ -20,7 +20,7 @@ BlendNode * BoneObj_AllocBlendNode(void)
   rt_native_method_enter(0x004D35B0u, "BoneObj_AllocBlendNode", 0u);
   uint32_t block_index = globalData_00a54668;
   uint32_t slot_table_address = globalData_00a54664;
-  uint32_t block_base_address = globalData_00a54660;
+  uint32_t block_base_address = g_node_pool;
   uint32_t block_stride = globalData_00a54670;
   uint32_t owner_table_address = globalData_00a54674;
   uint32_t slot = *((uint32_t *)igi_ptr((uintptr_t)((slot_table_address + block_index * 4))));

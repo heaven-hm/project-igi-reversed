@@ -226,7 +226,7 @@ void GunShot_MoveBullets(GunShot * gunShot)
                           [(event9 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(localVar_654[0] + 0x1c)])
                           (localVar_654[0],&localVar_570);
               }
-              if (globalData_00540838 == -1) {
+              if (g_impact_sound_time == -1) {
 label_0047ba93:
                 event7 = Game_GetRandom();
                 frames2 = Random_Int(event7);
@@ -236,22 +236,22 @@ label_0047ba93:
                   Sound_SetPos((Task *)(uintptr_t)(frames2), (Vec3d *)(uintptr_t)(&stackDouble_64c));
                 }
                 GunShot_PlayRicochet((Vec3d *)(uintptr_t)(&stackDouble_64c));
-                globalData_00540838 = Flow_GetFrames();
+                g_impact_sound_time = Flow_GetFrames();
                 event7 = Game_GetRandom();
                 frames2 = Random_Int(event7);
-                globalData_005be3d8 = frames2 + 6;
+                g_impact_sound_delay = frames2 + 6;
               }
               else {
                 frames2 = Flow_GetFrames();
-                if (frames2 - globalData_00540838 < 0) {
+                if (frames2 - g_impact_sound_time < 0) {
                   frames2 = Flow_GetFrames();
-                  frames = globalData_00540838;
+                  frames = g_impact_sound_time;
                 }
                 else {
                   frames = Flow_GetFrames();
-                  frames2 = globalData_00540838;
+                  frames2 = g_impact_sound_time;
                 }
-                if (globalData_005be3d8 < frames - frames2) goto label_0047ba93;
+                if (g_impact_sound_delay < frames - frames2) goto label_0047ba93;
               }
               if (localVar_694 == 0) {
                 stackFloat_6b4 = -(localVar_6fc * localVar_704);

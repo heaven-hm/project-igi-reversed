@@ -59,7 +59,7 @@ void BackgroundFX_DrawLines(BgLines * bgLines, BgTransform * bgTransform)
       localVar_44 = *floatPtr3 * task[1] + floatPtr3[1] * task[3] + task[5];
       localVar_24 = floatPtr3[2] * *task + floatPtr3[3] * task[2] + task[4];
       localVar_20 = floatPtr3[3] * task[3] + floatPtr3[2] * task[1] + task[5];
-      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[globalData_00a84a54]))(&localVar_5c);
+      (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[g_q_vertex_strip]))(&localVar_5c);
       intValue2 = intValue2 + 1;
       floatPtr3 = floatPtr3 + 4;
     } while (intValue2 < *length);

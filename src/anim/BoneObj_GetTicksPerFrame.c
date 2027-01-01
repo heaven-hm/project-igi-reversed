@@ -17,5 +17,5 @@
 
 long double BoneObj_GetTicksPerFrame(void)
 {
-  return (long double)globalData_00a54658;
+  return (long double)g_ticks_per_frame;
 }

@@ -23,5 +23,5 @@ ComputerMap * ComputerMap_Get(void)
 {
   rt_native_method_enter(0x0046AB10u, "ComputerMap_Get", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (ComputerMap *)igi_ptr((uintptr_t)(globalData_005bdd98 + US_COMPUTERMAP_GET_OFFSET));
+  return (ComputerMap *)igi_ptr((uintptr_t)(g_map + US_COMPUTERMAP_GET_OFFSET));
 }

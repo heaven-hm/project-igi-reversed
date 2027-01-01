@@ -50,14 +50,14 @@ void StatusScreen_Draw(StatusScreen * statusScreen)
       else {
         uintValue7 = -(uint32_t)(*ptrVal1 != 0) & (uint32_t)ptrVal1;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = uintValue7;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = uintValue7;
+      g_task_stack_top = g_task_stack_top + 1;
       drawEvent = Screen_GetDrawEvent();
       if ((CodePointer *)(&globalData_00a96ae0)[drawEvent * 0x180 + (uint32_t)(uint16_t)uintPtr11[7]] != (CodePointer *)0x0) {
         (*(CodePointer *)(&globalData_00a96ae0)[drawEvent * 0x180 + (uint32_t)(uint16_t)uintPtr11[7]])(uintPtr11);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr11 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr11 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr11 != (uint32_t *)0x0);
   }
   if ((*(int32_t *)(get2 + 0xb4) == get) && (get2 = Computer_Get(), get2 == 0)) {
@@ -68,7 +68,7 @@ void StatusScreen_Draw(StatusScreen * statusScreen)
       (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_00540b5c & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])
                 (get,&text);
     }
-    if (*(char *)(globalData_00bc2360 + 0x70) != '\0') {
+    if (*(char *)(g_level_flow + 0x70) != '\0') {
       get = LevelFlow_GetTicksLeft();
       get2 = LevelFlow_GetTicksLeft();
       get2 = (get2 / 0x1e) % 0x3c;

@@ -22,5 +22,5 @@ void * Game_GetCutsceneList(void)
 {
   rt_native_method_enter(0x004168F0u, "Game_GetCutsceneList", 0u);
   /* The slot holds a 32-bit guest address; igi_ptr resolves it to a host pointer. */
-  return (void *)igi_ptr((uintptr_t)globalData_0057bab0);
+  return (void *)igi_ptr((uintptr_t)g_cutscene_list);
 }

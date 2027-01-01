@@ -18,5 +18,5 @@
 uint8_t QCube_GetNearClipEvent(void)
 {
   rt_native_method_enter(0x004D14D0u, "QCube_GetNearClipEvent", 0u);
-  return globalData_00548440;
+  return g_q_cube_near_clip_event;
 }

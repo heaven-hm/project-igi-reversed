@@ -33,7 +33,7 @@ void D3DQVertex_Emit(QVertexStrip * qVertexStrip)
   uint8_t localVar_14;
   int32_t localVar_8;
 
-  if ((((text[1] & 0x60000) == 0) || (globalData_00a84a4c == 0)) || ((text[1] & 0x40000000) != 0)) {
+  if ((((text[1] & 0x60000) == 0) || (g_sort_active == 0)) || ((text[1] & 0x40000000) != 0)) {
     byteValue4 = false;
     if ((int32_t)text[2] < 0) {
       alloc = &globalData_00a7cedc;
@@ -49,9 +49,9 @@ void D3DQVertex_Emit(QVertexStrip * qVertexStrip)
                             *(uint32_t *)(text[4] + 8));
   }
   if (alloc != (uint8_t *)0x0) {
-    *(uint32_t *)(alloc + 4) = globalData_0054e890;
-    *(uint32_t *)(alloc + 0xc) = globalData_00a84a50;
-    *(uint32_t *)(alloc + 0x10) = globalData_00a84a58;
+    *(uint32_t *)(alloc + 4) = g_q_vertex_draw_strip;
+    *(uint32_t *)(alloc + 0xc) = g_q_vertex_texture;
+    *(uint32_t *)(alloc + 0x10) = g_q_vertex_palette;
     *(uint32_t *)(alloc + 0x14) = text[1];
     *(uint32_t *)(alloc + 0x1c) = text[3];
     *(uint32_t *)(alloc + 0x20) = *text;
@@ -68,25 +68,25 @@ void D3DQVertex_Emit(QVertexStrip * qVertexStrip)
         floatPtr9 = (float *)(*(int32_t *)(alloc + 0x24) + localVar_18);
         *floatPtr9 = *floatPtr8 - 0.5;
         floatPtr9[1] = floatPtr8[1] - 0.5;
-        if ((floatPtr8[2] <= 0.0) || (globalData_006e5bb0 == 0)) {
+        if ((floatPtr8[2] <= 0.0) || (g_trans_context_valid == 0)) {
           floatPtr9[2] = 0.5;
-          floatPtr9[3] = 1.0 / ((globalData_00bcadc8 - globalData_00bcada0) * 0.5);
+          floatPtr9[3] = 1.0 / ((g_d3_d_max_z - g_d3_d_min_z) * 0.5);
         }
         else {
-          floatValue3 = globalData_00bcabec * floatPtr8[2];
-          floatValue1 = globalData_00bcada0 * 1.01;
-          if (globalData_00bcada0 * 1.01 <= floatValue3) {
-            if (floatValue3 <= globalData_00bcadc8) {
+          floatValue3 = g_world_scale * floatPtr8[2];
+          floatValue1 = g_d3_d_min_z * 1.01;
+          if (g_d3_d_min_z * 1.01 <= floatValue3) {
+            if (floatValue3 <= g_d3_d_max_z) {
               floatValue1 = floatValue3;
             }
             else {
-              floatValue1 = globalData_00bcadc8;
+              floatValue1 = g_d3_d_max_z;
             }
           }
           floatPtr9[3] = 1.0 / floatValue1;
-          floatValue1 = (1.0 - (1.0 / floatValue1) * globalData_00bcada0) * _globalData_00bcab6c;
+          floatValue1 = (1.0 - (1.0 / floatValue1) * g_d3_d_min_z) * _globalData_00bcab6c;
           floatPtr9[2] = floatValue1;
-          floatPtr9[2] = (globalData_00bcad8c - globalData_00bcadb4) * floatValue1 + globalData_00bcadb4;
+          floatPtr9[2] = (g_layer1_max_z - g_layer1_min_z) * floatValue1 + g_layer1_min_z;
         }
         uintValue2 = *(uint32_t *)(alloc + 0x14);
         floatValue1 = floatPtr8[5];

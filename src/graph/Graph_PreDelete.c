@@ -19,8 +19,8 @@ void Graph_PreDelete(Graph * graph)
 {
   rt_native_method_enter(0x004FADB0u, "Graph_PreDelete", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(graph)));
   uint32_t group = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((graph)))));
-  uint32_t list_node = *(const uint32_t *)igi_ptr((uintptr_t)globalData_00a77248);
-  uint32_t link_node = globalData_00a77248;
+  uint32_t list_node = *(const uint32_t *)igi_ptr((uintptr_t)g_graph_refs);
+  uint32_t link_node = g_graph_refs;
   uint32_t current;
   uint32_t task_reference;
   int32_t node_index;

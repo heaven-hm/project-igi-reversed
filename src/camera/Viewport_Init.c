@@ -31,11 +31,11 @@ void Viewport_Init(void)
      igi_ptr stores. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_ViewportQTask_0054d990,0xc8,rootType,0,0);
-  globalData_0054d98c = (uint16_t)rootType;
+  g_viewport_type = (uint16_t)rootType;
   TaskType_SetHandler2(rootType,1,(uint32_t)igi_guest_function("SubLevel_Run"));
-  TaskType_SetHandler2(globalData_0054d98c,2,(uint32_t)igi_guest_function("Viewport_Delete"));
-  TaskType_SetHandler2(globalData_0054d98c,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ViewportQTask_DrawHandler"));
-  globalData_00a5ec64 = 1;
+  TaskType_SetHandler2(g_viewport_type,2,(uint32_t)igi_guest_function("Viewport_Delete"));
+  TaskType_SetHandler2(g_viewport_type,Screen_GetDrawEvent(),(uint32_t)igi_guest_function("ViewportQTask_DrawHandler"));
+  g_viewport_ready = 1;
   Display_AddFrameCallback((uint32_t)igi_guest_function("Viewport_ResetFrame"));
   Viewport_ResetFrame();
   for (mode_word_count = 0xf; mode_word_count != 0; mode_word_count = mode_word_count + -1) {

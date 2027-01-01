@@ -27,7 +27,7 @@ void ComputerStartup_Draw(ComputerStartup * computerStartup)
 
   if ((*(uint8_t *)(task + 0x70) & 1) != 0) {
     height = SortRender_Add(ComputerStartup_SortDraw,0x10,*(uint32_t *)(task + 0x58));
-    *(uint32_t *)(height + 4) = globalData_005bdc50;
+    *(uint32_t *)(height + 4) = g_startup_draw;
     *(int32_t *)(height + 0xc) = task;
     mode = Mem_GetMode();
     if (mode == '\0') {

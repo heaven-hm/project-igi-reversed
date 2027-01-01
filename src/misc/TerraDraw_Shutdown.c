@@ -18,8 +18,8 @@
 void TerraDraw_Shutdown(void)
 {
   rt_native_method_enter(0x004E8350u, "TerraDraw_Shutdown", 0u);
-  TaskType_Free((uint16_t)(globalData_0054d9a0));
-  globalData_0054d9a0 = 0x181;
+  TaskType_Free((uint16_t)(g_terra_draw_type));
+  g_terra_draw_type = 0x181;
   return;
 
 }

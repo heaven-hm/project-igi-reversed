@@ -43,7 +43,7 @@ int32_t GunPickup_New(uint32_t parent, uint32_t * position, uint32_t matrix, uin
   localVar_b0 = 0.0;
   localVar_ac = 0;
   Mem_PushMode(1);
-  intValue3 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005be2e0) & 0xFFFFULL))),0);
+  intValue3 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_gun_pickup_type) & 0xFFFFULL))),0);
   uintPtr7 = position;
   uintPtr8 = (uint32_t *)(intValue3 + 0xf0);
   for (intValue6 = 6; intValue6 != 0; intValue6 = intValue6 + -1) {

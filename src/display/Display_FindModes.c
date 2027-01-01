@@ -26,7 +26,7 @@ int32_t Display_FindModes(int32_t param1, uint32_t param2, CodePointer * param3)
   intValue2 = 0;
   intValue3 = 0;
   localVar_4 = 0;
-  if (globalData_00c10384 < 1) {
+  if (g_display_mode_count < 1) {
     return 0;
   }
   ptrVal4 = &globalData_00bcae28;
@@ -56,7 +56,7 @@ label_004919ec:
     }
     intValue3 = intValue3 + 1;
     ptrVal4 = ptrVal4 + 0x47;
-    if (globalData_00c10384 <= intValue3) {
+    if (g_display_mode_count <= intValue3) {
       return intValue2;
     }
   } while( true );

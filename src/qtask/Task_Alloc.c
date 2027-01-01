@@ -24,7 +24,7 @@ Task * Task_Alloc(Task * task, uint16_t uint16Value)
   uint32_t * alloc;
   int32_t entryOffset;
 
-  globalData_00567c58 = globalData_00567c58 + 1;
+  g_task_count = g_task_count + 1;
   entryOffset = (uint32_t)type * 0x30;
   if (((&globalData_00af5f04)[entryOffset] == '\0') ||
      (intValue1 = *(int32_t *)(&globalData_00af5ef4 + entryOffset), *(int32_t *)(&globalData_00af5ef8 + entryOffset) <= intValue1)) {

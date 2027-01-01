@@ -45,7 +45,7 @@ void HumanCamera_DeathCameraControlInput(HumanCamera * humanCamera)
     if (killer != 0) {
       *(float *)(count + 0x114) = *(float *)(count + 0x114) + 512.0;
     }
-    HumanCamera_DeathCameraCollide((HumanCamera *)(uintptr_t)(count), (float)(globalData_00bc20f8 * 0.69813174), (float)(globalData_00bc20f4 * 0.69813174));
+    HumanCamera_DeathCameraCollide((HumanCamera *)(uintptr_t)(count), (float)(g_mouse_dy * 0.69813174), (float)(g_mouse_dx * 0.69813174));
     if (*(float *)(count + 0x108) < -1.3089969) {
       *(uint32_t *)(count + 0x108) = 0xbfa78d36;
       return;

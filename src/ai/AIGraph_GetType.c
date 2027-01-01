@@ -18,5 +18,5 @@
 uint16_t AIGraph_GetType(void)
 {
   rt_native_method_enter(0x005098A0u, "AIGraph_GetType", 0u);
-  return globalData_0054e83c;
+  return g_ai_graph_type;
 }

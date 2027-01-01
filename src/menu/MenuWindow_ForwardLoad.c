@@ -26,8 +26,8 @@ void MenuWindow_ForwardLoad(MenuWindow * obj)
       uint32_t value = 0u;
       if (first != 0u && *(uint32_t *)igi_ptr((uintptr_t)first) != 0u)
         value = first;
-      *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + globalData_00afa7e0 * 4u)) = value;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1u;
+      *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u)) = value;
+      g_task_stack_top = g_task_stack_top + 1u;
       uint32_t event_id = MenuWindow_GetLoadEvent();
       uint32_t event_slot = event_id * 0x180u + (uint32_t)(uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
       GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + event_slot * 4u);
@@ -35,8 +35,8 @@ void MenuWindow_ForwardLoad(MenuWindow * obj)
         uint32_t arguments[1] = { node };
         (void)igi_call_guest(handler, 1u, arguments);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 - 1u;
-      node = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + globalData_00afa7e0 * 4u));
+      g_task_stack_top = g_task_stack_top - 1u;
+      node = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u));
     } while (node != 0u);
   }
   return;

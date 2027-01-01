@@ -18,6 +18,6 @@
 void Sound_SetSilent(uint8_t enabled)
 {
   rt_native_method_enter(0x004E7340u, "Sound_SetSilent", 1u, (uint64_t)(uint32_t)(enabled));
-  globalData_00a5e60b = enabled;
+  g_sound_silent = enabled;
   return;
 }

@@ -22,7 +22,7 @@ void OffscreenBuffer_Free(OffscreenBuffer * offscreenBuffer)
   if (*((int32_t *)igi_ptr((uintptr_t)((valueB + 8)))) == globalData_00bcaaa8) {
     globalData_00bcaaa8 = 0;
     globalData_00bcaaa4 = 0;
-    globalData_00bcaaa0 = 0;
+    g_offscreen_target = 0;
   }
   Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((valueB + 8)))))))));
   *((uint32_t *)igi_ptr((uintptr_t)((valueB + 8)))) = 0;

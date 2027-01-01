@@ -31,8 +31,8 @@ void QCube_Render(Terrain * terrain, const char * text, int intValue)
   uint32_t localVar_20 [6];
   uint32_t localVar_8;
 
-  _globalData_00b12bcc = globalData_00b16c68;
-  globalData_00b16c68 = 0;
+  _globalData_00b12bcc = g_q_cube_unused_count;
+  g_q_cube_unused_count = 0;
   if (*(int32_t *)(weight + 0xdc8) == 0) {
     TerrainMesh_SetupLighting(weight,0);
     *(uint32_t *)(weight + 0xdc8) = 1;
@@ -41,10 +41,10 @@ void QCube_Render(Terrain * terrain, const char * text, int intValue)
   Light_ResetFrame();
   Haze_ResetFrame();
   if (globalData_00bcab38 == 0) {
-    globalData_0054843c = 1;
-    globalData_00a538cc = 0;
-    globalData_00a538d0 = 0;
-    globalData_00a538d4 = 0;
+    g_q_cube_draw_outside = 1;
+    g_q_cube_inside = 0;
+    g_q_cube_enclosing = 0;
+    g_view_sector = 0;
     return;
   }
   if (full != 0) {
@@ -65,7 +65,7 @@ void QCube_Render(Terrain * terrain, const char * text, int intValue)
     localVar_2c = 0;
     enclosingEvent = QCube_GetEnclosingEvent(&localVar_30,&globalData_00bcab08,0xffffffff,5);
     Coll_SendEvent(weight,enclosingEvent);
-    globalData_00a538d4 = localVar_28;
+    g_view_sector = localVar_28;
     uintPtr3 = localVar_20;
     uintPtr4 = &globalData_00b16c80;
     for (intValue2 = 6; intValue2 != 0; intValue2 = intValue2 + -1) {
@@ -73,12 +73,12 @@ void QCube_Render(Terrain * terrain, const char * text, int intValue)
       uintPtr3 = uintPtr3 + 1;
       uintPtr4 = uintPtr4 + 1;
     }
-    globalData_00a538d0 = localVar_24;
+    g_q_cube_enclosing = localVar_24;
     _globalData_00b04264 = localVar_8;
     if (localVar_24 != 0) {
-      globalData_0054843c = 0;
+      g_q_cube_draw_outside = 0;
       (**(CodePointer **)(&globalData_00a982e0 + (uint32_t)*(uint16_t *)(localVar_24 + 0x1c) * 4))(localVar_24,0);
-      globalData_00a538cc = 1;
+      g_q_cube_inside = 1;
     }
   }
   if (*(int32_t *)(weight + 0xc) != 0) {
@@ -99,10 +99,10 @@ label_004d27a2:
     intValue2 = intValue2 + 1;
     uintPtr3 = uintPtr3 + 1;
   } while (intValue2 < 8);
-  globalData_00a538d4 = 0;
-  globalData_00a538d0 = 0;
-  globalData_00a538cc = 0;
-  globalData_0054843c = 1;
+  g_view_sector = 0;
+  g_q_cube_enclosing = 0;
+  g_q_cube_inside = 0;
+  g_q_cube_draw_outside = 1;
   return;
 
 }

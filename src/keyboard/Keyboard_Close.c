@@ -17,14 +17,14 @@
 
 void Keyboard_Close(void)
 {
-  if (globalData_005c8e28 != (int32_t *)0x0) {
-    if (globalData_005c8e24 != (int32_t *)0x0) {
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 0x20))(globalData_005c8e24);
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e24)) + 8))(globalData_005c8e24);
-      globalData_005c8e24 = (int32_t *)0x0;
+  if (g_keyboard_di != (int32_t *)0x0) {
+    if (g_keyboard_dev != (int32_t *)0x0) {
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 0x20))(g_keyboard_dev);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_dev)) + 8))(g_keyboard_dev);
+      g_keyboard_dev = (int32_t *)0x0;
     }
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005c8e28)) + 8))(globalData_005c8e28);
-    globalData_005c8e28 = (int32_t *)0x0;
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_keyboard_di)) + 8))(g_keyboard_di);
+    g_keyboard_di = (int32_t *)0x0;
   }
   AppMain_RemoveWinProcCallback(Keyboard_WinProcCB);
   return;

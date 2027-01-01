@@ -28,7 +28,7 @@ uint32_t AIFunction_GetAnimationToPlay(int32_t * param1)
   double localVar_18;
   uint8_t * localVar_10;
 
-  intValue4 = *(int32_t *)(globalData_005bda58 + 0x3b64);
+  intValue4 = *(int32_t *)(g_ai_current + 0x3b64);
   if (intValue4 < 1) {
     Warning_Show((const char *)(uintptr_t)(string_No_animation_entries_defined_0053dab0));
     localVar_20[0] = -1;
@@ -44,7 +44,7 @@ uint32_t AIFunction_GetAnimationToPlay(int32_t * param1)
   }
   doubleValue1 = 0.0;
   if (0 < intValue4) {
-    doublePtr2 = (double *)(globalData_005bda58 + 0x3b10);
+    doublePtr2 = (double *)(g_ai_current + 0x3b10);
     intValue5 = intValue4;
     do {
       doubleValue1 = doubleValue1 + *doublePtr2;
@@ -56,12 +56,12 @@ uint32_t AIFunction_GetAnimationToPlay(int32_t * param1)
       floatValue7 = (long double)Random_Float((Random *)(uintptr_t)(random));
       floatValue7 = floatValue7 * (long double)doubleValue1;
       intValue4 = 0;
-      if (0 < *(int32_t *)(globalData_005bda58 + 0x3b64)) {
-        doublePtr2 = (double *)(globalData_005bda58 + 0x3b10);
+      if (0 < *(int32_t *)(g_ai_current + 0x3b64)) {
+        doublePtr2 = (double *)(g_ai_current + 0x3b10);
         do {
           floatValue7 = floatValue7 - (long double)*doublePtr2;
           if (floatValue7 <= (long double)0.0) {
-            localVar_20[0] = *(int32_t *)(intValue4 * 0x10 + 0x3b08 + globalData_005bda58);
+            localVar_20[0] = *(int32_t *)(intValue4 * 0x10 + 0x3b08 + g_ai_current);
             localVar_10 = &globalData_00567c74;
             localVar_18 = (double)localVar_20[0];
             ptrVal6 = localVar_20;
@@ -74,9 +74,9 @@ uint32_t AIFunction_GetAnimationToPlay(int32_t * param1)
           }
           intValue4 = intValue4 + 1;
           doublePtr2 = doublePtr2 + 2;
-        } while (intValue4 < *(int32_t *)(globalData_005bda58 + 0x3b64));
+        } while (intValue4 < *(int32_t *)(g_ai_current + 0x3b64));
       }
-      localVar_20[0] = *(int32_t *)(intValue4 * 0x10 + 0x3af8 + globalData_005bda58);
+      localVar_20[0] = *(int32_t *)(intValue4 * 0x10 + 0x3af8 + g_ai_current);
       localVar_10 = &globalData_00567c74;
       localVar_18 = (double)localVar_20[0];
       ptrVal6 = localVar_20;
@@ -91,7 +91,7 @@ uint32_t AIFunction_GetAnimationToPlay(int32_t * param1)
   random = Game_GetRandom();
   intValue4 = Random_Int(random);
   localVar_10 = &globalData_00567c74;
-  localVar_20[0] = *(int32_t *)(intValue4 * 0x10 + 0x3b08 + globalData_005bda58);
+  localVar_20[0] = *(int32_t *)(intValue4 * 0x10 + 0x3b08 + g_ai_current);
   localVar_18 = (double)localVar_20[0];
   ptrVal6 = localVar_20;
   for (intValue4 = 6; intValue4 != 0; intValue4 = intValue4 + -1) {

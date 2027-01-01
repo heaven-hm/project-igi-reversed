@@ -18,7 +18,7 @@
 void GunShotEffect_Close(void)
 {
   rt_native_method_enter(0x00438890u, "GunShotEffect_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_0057be78));
+  TaskType_Free((uint16_t)(g_gun_shot_effect_type));
   return;
 
 }

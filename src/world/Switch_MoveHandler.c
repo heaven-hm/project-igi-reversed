@@ -131,16 +131,16 @@ void Switch_MoveHandler(Switch * switch2, MoveArg * msg)
       else {
         event4 = -(uint32_t)(*ptrVal4 != 0) & (uint32_t)ptrVal4;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = event4;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = event4;
+      g_task_stack_top = g_task_stack_top + 1;
       event4 = RigidDynCubeObj_GetEvent4();
       if ((CodePointer *)(&globalData_00a96ae0)[(event4 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]] != (CodePointer *)0x0)
       {
         (*(CodePointer *)(&globalData_00a96ae0)[(event4 & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr8[7]])
                   (uintPtr8,&localVar_38);
       }
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
-      uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+      g_task_stack_top = g_task_stack_top + -1;
+      uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr8 != (uint32_t *)0x0);
   }
   return;

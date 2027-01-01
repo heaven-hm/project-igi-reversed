@@ -33,33 +33,33 @@ void ConditionalSound_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_ConditionalSound_0053ba00,0x128,rootType);
-  globalData_0057bc68 = (uint16_t)rootType;
+  g_conditional_sound_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,ConditionalSound_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057bc68) & 0xFFFFULL))),1,ConditionalSound_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057bc68) & 0xFFFFULL))),2,ConditionalSound_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_conditional_sound_type) & 0xFFFFULL))),1,ConditionalSound_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_conditional_sound_type) & 0xFFFFULL))),2,ConditionalSound_Delete);
   rootType = Param_GetTableEvent(ConditionalSound_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_0057bc68) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_conditional_sound_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(ConditionalSound_Changed);
-  TaskType_SetHandler(globalData_0057bc68,rootType);
+  TaskType_SetHandler(g_conditional_sound_type,rootType);
   rootType = Level_GetActivateEvent(ConditionalSound_Activate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057bc68) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_conditional_sound_type) & 0xFFFFULL))),rootType);
   rootType = Level_GetDeactivateEvent(ConditionalSound_Deactivate);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_0057bc68) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_conditional_sound_type) & 0xFFFFULL))),rootType);
   rootType = World_GetEvent1(ConditionalSound_Reset);
-  TaskType_SetHandler(globalData_0057bc68,rootType);
-  globalData_0057bc6c = ParamTable_New((int)(6));
+  TaskType_SetHandler(g_conditional_sound_type,rootType);
+  g_conditional_sound_params = ParamTable_New((int)(6));
   rootType = Param_VarString(7,0);
-  ParamTable_Add(globalData_0057bc6c,localVar_128,localVar_108,rootType);
+  ParamTable_Add(g_conditional_sound_params,localVar_128,localVar_108,rootType);
   rootType = Param_String32(7,0);
-  ParamTable_Add(globalData_0057bc6c,localVar_128,localVar_b8,rootType);
+  ParamTable_Add(g_conditional_sound_params,localVar_128,localVar_b8,rootType);
   rootType = Param_ObjectPos(7,0);
-  ParamTable_Add(globalData_0057bc6c,localVar_128,localVar_98,rootType);
+  ParamTable_Add(g_conditional_sound_params,localVar_128,localVar_98,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bc6c,localVar_128,&localVar_80,rootType);
+  ParamTable_Add(g_conditional_sound_params,localVar_128,&localVar_80,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bc6c,localVar_128,localVar_7f,rootType);
+  ParamTable_Add(g_conditional_sound_params,localVar_128,localVar_7f,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bc6c,localVar_128,localVar_75,rootType);
+  ParamTable_Add(g_conditional_sound_params,localVar_128,localVar_75,rootType);
   return;
 
 }

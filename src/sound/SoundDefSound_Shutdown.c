@@ -18,9 +18,9 @@
 void SoundDefSound_Shutdown(void)
 {
   rt_native_method_enter(0x004E8C20u, "SoundDefSound_Shutdown", 0u);
-  TaskType_Free((uint16_t)(globalData_0054d9b4));
-  globalData_0054d9b4 = 0x181;
-  globalData_0054d9b6 = 0x181;
+  TaskType_Free((uint16_t)(g_sound_def_sound_type));
+  g_sound_def_sound_type = 0x181;
+  g_sound_def_sound_type2 = 0x181;
   return;
 
 }

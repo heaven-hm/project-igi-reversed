@@ -19,8 +19,8 @@ void StatusMessage_Close(void)
 {
   rt_native_method_enter(0x00485950u, "StatusMessage_Close", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005c8a38)))));
-  TaskType_Free(globalData_00540a8c);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_status_message_params)))));
+  TaskType_Free(g_status_message_type);
   return;
 
 }

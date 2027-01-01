@@ -26,7 +26,7 @@ uint32_t Sound_PlayName(uint32_t name, uint32_t flags, uint32_t * params)
   localVar_58 = (uint32_t *)igi_ptr(scratch_alloc(88u, 4u));
 
 
-  if (globalData_00a5e60a == '\0') {
+  if (g_sound_disabled == '\0') {
     hBucket = Sound_HashBucket(((char *)igi_ptr((uintptr_t)((name)))));
     hName = Sound_HashName(((void *)igi_ptr((uintptr_t)(name))));
     if (params == (uint32_t *)0x0) {
@@ -40,8 +40,8 @@ uint32_t Sound_PlayName(uint32_t name, uint32_t flags, uint32_t * params)
         uintPtr4 = igi_ptr((uintptr_t)(uintPtr4 + 1));
       }
     }
-    intValue3 = globalData_00a5e5f8;
-    globalData_00a5e5f8 = globalData_00a5e5f8 + 1;
+    intValue3 = g_sound_next_id;
+    g_sound_next_id = g_sound_next_id + 1;
     SoundInst_Request((int)(intValue3), (int)(hBucket), (int)(hName), (uint32_t)(flags | 1), ((const SoundParams *)igi_ptr((uintptr_t)((localVar_58)))));
   }
   return 1;

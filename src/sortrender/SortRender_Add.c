@@ -18,19 +18,19 @@
 int32_t SortRender_Add(int32_t param1, int32_t param2, int32_t param3)
 {
   rt_native_method_enter(0x004B72E0u, "SortRender_Add", 3u, (uint64_t)(uint32_t)(param1), (uint64_t)(uint32_t)(param2), (uint64_t)(uint32_t)(param3));
-  uint32_t table = globalData_00a43e50;
+  uint32_t table = g_sort_list;
   int32_t count = *(const int32_t *)igi_ptr((uintptr_t)(table));
   uint32_t entry;
   uint32_t entry_id;
 
   /* Retail bumps the count at the table head, appends a three-dword entry at
      table + (count*3 + 2)*4 (param1, the id, param3) and returns the id word. The id is
-     `0x00943e4c + globalData_00a43e54`, computed before the offset grows by param2. */
+     `0x00943e4c + g_sort_data_used`, computed before the offset grows by param2. */
   *(int32_t *)igi_ptr((uintptr_t)(table)) = count + 1;
   entry = table + (uint32_t)(count * 3 + 2) * 4u;
-  entry_id = 0x00943E4Cu + (uint32_t)globalData_00a43e54;
+  entry_id = 0x00943E4Cu + (uint32_t)g_sort_data_used;
   *(uint32_t *)igi_ptr((uintptr_t)(entry + 4u)) = entry_id;
-  globalData_00a43e54 = globalData_00a43e54 + param2;
+  g_sort_data_used = g_sort_data_used + param2;
   *(uint32_t *)igi_ptr((uintptr_t)(entry)) = (uint32_t)param1;
   *(uint32_t *)igi_ptr((uintptr_t)(entry + 8u)) = (uint32_t)param3;
   return (int32_t)entry_id;

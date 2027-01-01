@@ -18,6 +18,6 @@
 AIEvent * AIEvent_GetCurrent(void)
 {
   rt_native_method_enter(0x0044C8C0u, "AIEvent_GetCurrent", 0u);
-  return ((AIEvent *)igi_ptr((uintptr_t)(igi_guest_ptr((uint32_t)(-(uint32_t)(*((int32_t *)igi_ptr((uintptr_t)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60))))) != 0) & (*(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60)))))));
+  return ((AIEvent *)igi_ptr((uintptr_t)(igi_guest_ptr((uint32_t)(-(uint32_t)(*((int32_t *)igi_ptr((uintptr_t)((*(uint32_t *)igi_ptr((uintptr_t)g_ai_event_list))))) != 0) & (*(uint32_t *)igi_ptr((uintptr_t)g_ai_event_list)))))));
 
 }

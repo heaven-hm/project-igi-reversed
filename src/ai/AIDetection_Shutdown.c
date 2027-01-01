@@ -18,10 +18,10 @@
 void AIDetection_Shutdown(void)
 {
   rt_native_method_enter(0x004895D0u, "AIDetection_Shutdown", 0u);
-  TaskEvent_Free(globalData_0054127c);
-  TaskEvent_Free(globalData_0054127d);
-  TaskEvent_Free(globalData_0054127e);
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_005c8ac0)))));
+  TaskEvent_Free(g_ai_detect_event0);
+  TaskEvent_Free(g_ai_detect_event1);
+  TaskEvent_Free(g_ai_detect_event2);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_ai_detect_list)))));
   return;
 
 }

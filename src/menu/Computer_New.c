@@ -25,7 +25,7 @@ Task * Computer_New(void * dataPtr)
      register to Task_New and returns its eax across Mem_PopMode; Task_Alloc masks
      the type with `and eax, 0xffff`. */
   Mem_PushMode(1);
-  new_task = Task_New(parent, globalData_005be2c4, 0);
+  new_task = Task_New(parent, g_computer_type, 0);
   Mem_PopMode();
   return ((Task *)igi_ptr((uintptr_t)(new_task)));
 }

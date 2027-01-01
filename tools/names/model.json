@@ -143,7 +143,7 @@
           "name": "word_count"
         }
       ],
-      "body_digest": "1838db9ebecf11140a55fa6f278ae877133267e904debf297f5fda32d0a8aab9"
+      "body_digest": "1d114bc341620df8cb27e927bc69e10d1c8789bd6827c428a169f99df3d753b1"
     },
     "Model_Shutdown": {
       "address": "004CEF40",
@@ -167,7 +167,7 @@
           "name": "following_file"
         }
       ],
-      "body_digest": "3e5c4b07e3c22ef097f5a712ad522285f8b76c6dd1f0d9c84180073e4e1344e5"
+      "body_digest": "f15df0419104d85ef426ef6e31aca28d8cc0a796b2683654d7565e936e1cc861"
     }
   }
 }

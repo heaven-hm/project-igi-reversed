@@ -20,7 +20,7 @@ uint32_t AIFunction_GetCurrentEventType(int32_t * param1)
   rt_native_method_enter(0x0044DFA0u, "AIFunction_GetCurrentEventType", 1u,
                          (uint64_t)(uint32_t)igi_guest_addr((const void *)(param1)));
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(param1));
-  uint32_t event_stack = *(uint32_t *)igi_ptr((uintptr_t)globalData_005bda60);
+  uint32_t event_stack = *(uint32_t *)igi_ptr((uintptr_t)g_ai_event_list);
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
   if (*(int32_t *)igi_ptr((uintptr_t)event_stack) == 0) {

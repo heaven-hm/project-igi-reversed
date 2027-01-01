@@ -30,10 +30,10 @@ ScriptValue * AIFunction_SetEventPriority(ScriptValue * scriptValue, void * data
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
-  if (*((uint8_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x8e4u + (uint32_t)argInt))) == 0u) {
-    *((uint8_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x8e4u + (uint32_t)argInt))) = 1u;
-    *((int32_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x81cu + (uint32_t)(*((int32_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x8dcu)))) * 4u))) = argInt;
-    *((int32_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x8dcu))) = *((int32_t *)igi_ptr((uintptr_t)(globalData_005bda58 + 0x8dcu))) + 1;
+  if (*((uint8_t *)igi_ptr((uintptr_t)(g_ai_current + 0x8e4u + (uint32_t)argInt))) == 0u) {
+    *((uint8_t *)igi_ptr((uintptr_t)(g_ai_current + 0x8e4u + (uint32_t)argInt))) = 1u;
+    *((int32_t *)igi_ptr((uintptr_t)(g_ai_current + 0x81cu + (uint32_t)(*((int32_t *)igi_ptr((uintptr_t)(g_ai_current + 0x8dcu)))) * 4u))) = argInt;
+    *((int32_t *)igi_ptr((uintptr_t)(g_ai_current + 0x8dcu))) = *((int32_t *)igi_ptr((uintptr_t)(g_ai_current + 0x8dcu))) + 1;
   }
   value_words[0] = 0x1u;
   value_words[2] = 0u;

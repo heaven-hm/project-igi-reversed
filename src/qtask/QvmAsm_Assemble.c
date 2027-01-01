@@ -117,18 +117,18 @@ int QvmAsm_Assemble(const char * text, const char * text2)
   else {
     Regex_Substitute((char *)(uintptr_t)(localVar_554), (int)(0x104), (const char *)(uintptr_t)(string_0qvmbin_tmp_00547960), (const char *)(uintptr_t)(path));
   }
-  globalData_00a43ed0 = 0;
+  g_asm_error_count = 0;
   open_004B1510 = File_Open_004B1510(path,&globalData_00538354);
   localVar_644 = open_004B1510;
   if (open_004B1510 == 0) {
     Asm_Error(localVar_620,string_Failed_to_open_file_s_for_wri_0054775c,path);
-    return (int)(globalData_00a43ed0);
+    return (int)(g_asm_error_count);
   }
   intValue6 = Resource_Exists((const char *)(uintptr_t)(source));
   if (intValue6 == 0) {
     Asm_Error(localVar_620,string_Failed_to_load_assembler_source_f_00547784,source);
     File_Close((File *)(uintptr_t)(localVar_644));
-    return (int)(globalData_00a43ed0);
+    return (int)(g_asm_error_count);
   }
   uintValue7 = Resource_Load(source,&localVar_5c8);
   localVar_5d0 = uintValue7;
@@ -519,6 +519,6 @@ label_004bbaa2:
   ParamEnum_Free((ParamEnum *)(uintptr_t)(localVar_634));
   Resource_Flush((void *)(uintptr_t)(localVar_5d0));
   File_Close((File *)(uintptr_t)(intValue11));
-  return (int)(globalData_00a43ed0);
+  return (int)(g_asm_error_count);
 
 }

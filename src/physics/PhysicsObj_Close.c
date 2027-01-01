@@ -22,7 +22,7 @@ void PhysicsObj_Close(void)
   TaskEvent_Free(globalData_0054e4cc);
   TaskEvent_Free(globalData_0054e4cd);
   TaskEvent_Free(globalData_0054e4ce);
-  TaskType_Free(globalData_00a774b0);
+  TaskType_Free(g_physics_obj_type);
   return;
 
 }

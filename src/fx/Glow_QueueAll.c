@@ -25,21 +25,21 @@ void Glow_QueueAll(void)
   int32_t index;
   int32_t alloc;
 
-  if (globalData_00a800ec < 1) {
-    globalData_00a800ec = 0;
+  if (g_glow_count < 1) {
+    g_glow_count = 0;
     return;
   }
   /* Each queued glow is a 0x28-byte frame record carrying the shared render
    * context word and seven dwords read from the 0x1c-stride glow table. */
-  for (index = 0; index < globalData_00a800ec; index++) {
+  for (index = 0; index < g_glow_count; index++) {
     uint32_t *record = (uint32_t *)igi_ptr(
         (uintptr_t)(GLOW_TABLE_BASE + (uint32_t)index * GLOW_RECORD_STRIDE));
     alloc = (int32_t)Frame_Alloc(0x28);
     GuestGlowFrame *frame = (GuestGlowFrame *)igi_ptr((uintptr_t)alloc);
-    frame->context = globalData_00a7dc60;
+    frame->context = g_glow_instance_prim;
     for (int word = 0; word < 7; word++)
       frame->values[word] = record[word];
     RenderQueue_Add(0, (void *)frame);
   }
-  globalData_00a800ec = 0;
+  g_glow_count = 0;
 }

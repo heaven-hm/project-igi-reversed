@@ -18,8 +18,8 @@
 void Game_SetRaining(const char * text)
 {
   int32_t weather = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((text)))));
-  globalData_0057b1a0 = *((char *)igi_ptr((uintptr_t)((weather + 1))));
-  if (globalData_0057b1a0 != '\0') {
+  g_raining = *((char *)igi_ptr((uintptr_t)((weather + 1))));
+  if (g_raining != '\0') {
     Debug_printf(string_Raining_005397ac);
   }
   return;

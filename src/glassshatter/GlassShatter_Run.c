@@ -77,7 +77,7 @@ void GlassShatter_Run(GlassShatter * glassShatter)
   floatValue2 = *(float *)(group + 0xa8);
   floatValue3 = *(float *)(group + 0xac);
   floatValue4 = *(float *)(group + 0xb0);
-  globalData_0057c248 = (float)*(int32_t *)(group + 0xbc) * 0.033333335;
+  g_shatter_alpha = (float)*(int32_t *)(group + 0xbc) * 0.033333335;
   intValue50 = *(int32_t *)(group + 0x2b040);
   if (0 < *(int32_t *)(intValue50 + 0x9c)) {
     intValue53 = 0;
@@ -85,9 +85,9 @@ void GlassShatter_Run(GlassShatter * glassShatter)
       intValue50 = *(int32_t *)(intValue50 + 0x6c) + intValue53;
       entryOffset = entryOffset + 1;
       intValue53 = intValue53 + 0x50;
-      *(float *)(intValue50 + 0x30) = globalData_0057c248;
-      *(float *)(intValue50 + 0x34) = globalData_0057c248;
-      *(float *)(intValue50 + 0x38) = globalData_0057c248;
+      *(float *)(intValue50 + 0x30) = g_shatter_alpha;
+      *(float *)(intValue50 + 0x34) = g_shatter_alpha;
+      *(float *)(intValue50 + 0x38) = g_shatter_alpha;
       intValue50 = *(int32_t *)(group + 0x2b040);
     } while (entryOffset < *(int32_t *)(intValue50 + 0x9c));
   }

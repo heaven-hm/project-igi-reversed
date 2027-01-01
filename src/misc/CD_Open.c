@@ -25,10 +25,10 @@ void CD_Open(void)
   localVar_c = string_cdaudio_005439e4;
   MVar1 = mciSendCommandA(0,0x803,0x2000,(uintptr_t)localVar_14);
   if (MVar1 == 0) {
-    globalData_006840e8 = 1;
-    globalData_005ca130 = localVar_10;
-    globalData_005ca188 = 0;
-    globalData_00676ab4 = 0;
+    g_cd_audio_open = 1;
+    g_cd_device_id = localVar_10;
+    g_cd_unused0 = 0;
+    g_cd_unused1 = 0;
   }
   return;
 

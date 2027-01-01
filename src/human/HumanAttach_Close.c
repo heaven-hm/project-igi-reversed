@@ -18,7 +18,7 @@
 void HumanAttach_Close(void)
 {
   rt_native_method_enter(0x00465BB0u, "HumanAttach_Close", 0u);
-  TaskType_Free((uint16_t)(globalData_005bdc48));
+  TaskType_Free((uint16_t)(g_human_attach_type));
   return;
 
 }

@@ -36,7 +36,7 @@ void Script_RegisterSymbol(const char * text, void * dataPtr, void * dataPtr2, i
     *uintPtr4 = 0;
     uintPtr4 = uintPtr4 + 1;
   }
-  uintValue2 = SymbolTable_Add((SymbolTable *)(uintptr_t)(globalData_00a43e88), (const char *)(uintptr_t)(name), (void *)(uintptr_t)(alloc));
+  uintValue2 = SymbolTable_Add((SymbolTable *)(uintptr_t)(g_script_symbols), (const char *)(uintptr_t)(name), (void *)(uintptr_t)(alloc));
   alloc[5] = uintValue2;
   alloc[4] = handler;
   alloc[6] = data;

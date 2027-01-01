@@ -30,7 +30,7 @@ HandiCamFilter * HandiCamFilter_New(void * dataPtr, float floatValue, float floa
   if (mode == '\0') {
     Mem_SetDefaultMode();
   }
-  intValue2 = Task_New(parent,globalData_00543d58,0);
+  intValue2 = Task_New(parent,g_handi_cam_filter_type,0);
   *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + 0x20)))) = result;
   *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + 0x24)))) = group;
   *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + 0x28)))) = valueB;
@@ -39,9 +39,9 @@ HandiCamFilter * HandiCamFilter_New(void * dataPtr, float floatValue, float floa
   uintValue3 = Timer_GetMs();
   *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + 0x50)))) = uintValue3;
   *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + 0x30)))) = 0;
-  uintValue3 = Sprite_New((const char *)(uintptr_t)(globalData_00936024));
+  uintValue3 = Sprite_New((const char *)(uintptr_t)(g_timecode_font));
   *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + 0x30)))) = uintValue3;
-  Sprite_Load(intValue2 + 0x34,globalData_00936020);
+  Sprite_Load(intValue2 + 0x34,g_battery_sprite);
   if (mode == '\0') {
     Mem_ClearMode();
   }

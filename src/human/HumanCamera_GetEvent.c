@@ -18,5 +18,5 @@
 uint8_t HumanCamera_GetEvent(void)
 {
   rt_native_method_enter(0x00484D30u, "HumanCamera_GetEvent", 0u);
-  return globalData_00540992;
+  return g_human_camera_event;
 }

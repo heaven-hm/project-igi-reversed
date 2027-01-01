@@ -23,7 +23,7 @@ void WideScreenFilter_Draw(WideScreenFilter * wideScreenFilter)
   uint8_t * stackBytes_24 = igi_guest_ptr(scratch_alloc(0x24u, 4u));
 
   alloc = Frame_Alloc((int)(0x10));
-  *((uint32_t *)igi_ptr((uintptr_t)((alloc + 4)))) = globalData_00936018;
+  *((uint32_t *)igi_ptr((uintptr_t)((alloc + 4)))) = g_wide_screen_prim;
   *((int32_t *)igi_ptr((uintptr_t)((alloc + 0xc)))) = task;
   RenderQueue_Add((int)(0), ((void *)igi_ptr((uintptr_t)((alloc)))));
   *((uint32_t *)igi_ptr((uintptr_t)((stackBytes_24 + 0xc)))) = *((uint32_t *)igi_ptr((uintptr_t)((task + 0x38))));

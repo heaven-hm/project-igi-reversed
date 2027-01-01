@@ -24,15 +24,15 @@ ScriptRef * Script_RefSymbol(const char * text)
   if (symbol == 0) {
     return (ScriptRef *)igi_guest_ptr((uint32_t)(0));
   }
-  if (globalData_00a43eb0 == &globalData_00a43eb4) {
+  if (g_script_ref_free == &globalData_00a43eb4) {
     Script_AllocRefs((int)(0x400));
   }
-  symbol = List_RemHead((List *)(uintptr_t)(&globalData_00a43eb0));
+  symbol = List_RemHead((List *)(uintptr_t)(&g_script_ref_free));
   *((uint32_t *)igi_ptr((uintptr_t)((symbol + 8)))) = name;
-  List_AddHead((List *)(uintptr_t)(&globalData_00a43e90), (Node *)(uintptr_t)(symbol));
-  globalData_00a43e8c = globalData_00a43e8c + 1;
-  if (globalData_00a43eac < globalData_00a43e8c) {
-    globalData_00a43eac = globalData_00a43e8c;
+  List_AddHead((List *)(uintptr_t)(&g_script_refs), (Node *)(uintptr_t)(symbol));
+  g_script_ref_count = g_script_ref_count + 1;
+  if (g_script_ref_peak < g_script_ref_count) {
+    g_script_ref_peak = g_script_ref_count;
   }
   return (ScriptRef *)igi_guest_ptr((uint32_t)(symbol));
 

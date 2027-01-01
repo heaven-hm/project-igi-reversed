@@ -34,48 +34,48 @@ void D3DQVertex_DrawStrip(StripNode * stripNode)
   stackUint_8 = *(uint32_t *)(num + 0x14);
   stackInt_4 = *(int32_t *)(num + 0xc);
   uintPtr4 = *(uint32_t **)(num + 0x24);
-  if ((((globalData_00a7da00 & 0x8000003c) == 0) != ((stackUint_8 & 0x8000003c) == 0)) ||
-     (((globalData_00a7da00 ^ stackUint_8) & 0x60000) != 0)) {
-    *(uint32_t *)(globalData_00bcadac + 4) = 0xffffffff;
+  if ((((g_qv_last_flags & 0x8000003c) == 0) != ((stackUint_8 & 0x8000003c) == 0)) ||
+     (((g_qv_last_flags ^ stackUint_8) & 0x60000) != 0)) {
+    *(uint32_t *)(g_d3_d_render_states + 4) = 0xffffffff;
   }
-  if (((globalData_00a7da00 ^ stackUint_8) & 0x8000003c) != 0) {
-    *(uint32_t *)(globalData_00bcad7c + 4) = 0xffffffff;
+  if (((g_qv_last_flags ^ stackUint_8) & 0x8000003c) != 0) {
+    *(uint32_t *)(g_d3_d_blend_states + 4) = 0xffffffff;
   }
-  if (((globalData_00a7da04 == 0) != (stackInt_4 == 0)) || (((globalData_00a7da00 ^ stackUint_8) & 0x1400000) != 0)) {
-    *(uint32_t *)(globalData_00bcade8 + 4) = 0xffffffff;
+  if (((g_qv_last_texture == 0) != (stackInt_4 == 0)) || (((g_qv_last_flags ^ stackUint_8) & 0x1400000) != 0)) {
+    *(uint32_t *)(g_d3_d_texture_states + 4) = 0xffffffff;
   }
-  globalData_00a7da00 = stackUint_8;
-  globalData_00a7da04 = stackInt_4;
-  if (*(int32_t *)(globalData_00bcade8 + 4) != globalData_00a7ced8) {
-    *(int32_t *)(globalData_00bcade8 + 4) = globalData_00a7ced8;
-    (**(CodePointer **)(globalData_00bcade8 + 0x14 + globalData_00a7ced8 * 4))(&stackUint_8);
+  g_qv_last_flags = stackUint_8;
+  g_qv_last_texture = stackInt_4;
+  if (*(int32_t *)(g_d3_d_texture_states + 4) != g_qv_texture_states_index) {
+    *(int32_t *)(g_d3_d_texture_states + 4) = g_qv_texture_states_index;
+    (**(CodePointer **)(g_d3_d_texture_states + 0x14 + g_qv_texture_states_index * 4))(&stackUint_8);
   }
-  if (*(int32_t *)(globalData_00bcad7c + 4) != globalData_00a7d9f8) {
-    *(int32_t *)(globalData_00bcad7c + 4) = globalData_00a7d9f8;
-    (**(CodePointer **)(globalData_00bcad7c + 0x14 + globalData_00a7d9f8 * 4))(&stackUint_8);
+  if (*(int32_t *)(g_d3_d_blend_states + 4) != g_qv_blend_states_index) {
+    *(int32_t *)(g_d3_d_blend_states + 4) = g_qv_blend_states_index;
+    (**(CodePointer **)(g_d3_d_blend_states + 0x14 + g_qv_blend_states_index * 4))(&stackUint_8);
   }
-  if (*(int32_t *)(globalData_00bcadac + 4) != globalData_00a7d9f4) {
-    *(int32_t *)(globalData_00bcadac + 4) = globalData_00a7d9f4;
-    (**(CodePointer **)(globalData_00bcadac + 0x14 + globalData_00a7d9f4 * 4))(&stackUint_8);
+  if (*(int32_t *)(g_d3_d_render_states + 4) != g_qv_render_states_index) {
+    *(int32_t *)(g_d3_d_render_states + 4) = g_qv_render_states_index;
+    (**(CodePointer **)(g_d3_d_render_states + 0x14 + g_qv_render_states_index * 4))(&stackUint_8);
   }
-  if (*(int32_t *)(globalData_00bcadc4 + 4) != globalData_00bcacec) {
-    *(int32_t *)(globalData_00bcadc4 + 4) = globalData_00bcacec;
-    (**(CodePointer **)(globalData_00bcadc4 + 0x14 + globalData_00bcacec * 4))(&stackUint_8);
+  if (*(int32_t *)(g_d3_d_clip_states + 4) != g_d3_d_clipping_on_index) {
+    *(int32_t *)(g_d3_d_clip_states + 4) = g_d3_d_clipping_on_index;
+    (**(CodePointer **)(g_d3_d_clip_states + 0x14 + g_d3_d_clipping_on_index * 4))(&stackUint_8);
   }
   if (stackInt_4 != 0) {
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x8c))
-              (globalData_005ca114,0,*(uint32_t *)(*(int32_t *)(intValue2 + 0xc) + 0x20));
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x8c))
+              (g_d3_d_device,0,*(uint32_t *)(*(int32_t *)(intValue2 + 0xc) + 0x20));
   }
   index = *(int32_t *)(intValue2 + 0x1c);
   if (*(int32_t *)(intValue2 + 0x20) == 0) {
     if (index < 3) {
       if (globalData_00bcad04 < globalData_00bcad08 + 4) {
-        intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0xc))(globalData_00bcad00,0x2020,&num,0);
+        intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0xc))(g_vbtl,0x2020,&num,0);
         globalData_00bcad08 = 4;
         intValue8 = 0;
       }
       else {
-        intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0xc))(globalData_00bcad00,0x20);
+        intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0xc))(g_vbtl,0x20);
         stackUintPtr_c = stackUintPtr_c + globalData_00bcad08 * 7;
         intValue8 = globalData_00bcad08;
         globalData_00bcad08 = globalData_00bcad08 + 4;
@@ -118,21 +118,21 @@ void D3DQVertex_DrawStrip(StripNode * stripNode)
       }
       stackUintPtr_c[0xf] = uintPtr4[8];
       stackUintPtr_c[0x14] = uintPtr4[0xd];
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0x10))(globalData_00bcad00);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0x10))(g_vbtl);
       uintValue7 = 4;
-      intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114));
+      intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device));
     }
     else {
       intValue8 = 0;
       if (globalData_00bcad04 < index + globalData_00bcad08) {
-        index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0xc))(globalData_00bcad00,0x2020,&num,0);
+        index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0xc))(g_vbtl,0x2020,&num,0);
         globalData_00bcad08 = *(int32_t *)(intValue2 + 0x1c);
         if (index != 0) {
           return;
         }
       }
       else {
-        index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0xc))(globalData_00bcad00,0x20);
+        index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0xc))(g_vbtl,0x20);
         stackUintPtr_c = stackUintPtr_c + globalData_00bcad08 * 7;
         globalData_00bcad08 = globalData_00bcad08 + *(int32_t *)(intValue2 + 0x1c);
         if (index != 0) {
@@ -152,23 +152,23 @@ void D3DQVertex_DrawStrip(StripNode * stripNode)
         uintPtr4 = (uint32_t *)((int32_t)uintPtr4 + 1);
         stackUintPtr_c = (uint32_t *)((int32_t)stackUintPtr_c + 1);
       }
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0x10))(globalData_00bcad00);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0x10))(g_vbtl);
       uintValue7 = *(uint32_t *)(intValue2 + 0x1c);
-      intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114));
+      intValue2 = (*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device));
     }
-    (**(CodePointer **)(intValue2 + 0x7c))(globalData_005ca114,5,globalData_00bcad00,intValue8,uintValue7,0);
+    (**(CodePointer **)(intValue2 + 0x7c))(g_d3_d_device,5,g_vbtl,intValue8,uintValue7,0);
   }
   else {
     uintValue7 = 0;
     if (globalData_00bcad04 < index + globalData_00bcad08) {
-      index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0xc))(globalData_00bcad00,0x2020,&num,0);
+      index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0xc))(g_vbtl,0x2020,&num,0);
       globalData_00bcad08 = *(int32_t *)(intValue2 + 0x1c);
       if (index != 0) {
         return;
       }
     }
     else {
-      index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0xc))(globalData_00bcad00,0x20);
+      index = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0xc))(g_vbtl,0x20);
       stackUintPtr_c = stackUintPtr_c + globalData_00bcad08 * 7;
       globalData_00bcad08 = globalData_00bcad08 + *(int32_t *)(intValue2 + 0x1c);
       if (index != 0) {
@@ -186,9 +186,9 @@ void D3DQVertex_DrawStrip(StripNode * stripNode)
         uintPtr4 = (uint32_t *)((int32_t)uintPtr4 + 1);
         stackUintPtr_c = (uint32_t *)((int32_t)stackUintPtr_c + 1);
       }
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_00bcad00)) + 0x10))(globalData_00bcad00);
-      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x7c))
-                (globalData_005ca114,3,globalData_00bcad00,uintValue7,*(uint32_t *)(intValue2 + 0x1c),0);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_vbtl)) + 0x10))(g_vbtl);
+      (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d_device)) + 0x7c))
+                (g_d3_d_device,3,g_vbtl,uintValue7,*(uint32_t *)(intValue2 + 0x1c),0);
       return;
     }
   }

@@ -19,46 +19,46 @@ void SoundSys_Shutdown(void)
 {
   rt_native_method_enter(0x004E63E0u, "SoundSys_Shutdown", 0u);
 
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a5e60c)))));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a5e610)))));
-  Mem_Free(((void *)igi_ptr((uintptr_t)((globalData_00a5e600)))));
-  globalData_00a5e600 = 0;
-  if (globalData_00548812 != 0xff) {
-    TaskEvent_Free(globalData_00548812);
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_sound_tasks)))));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_sound_defs)))));
+  Mem_Free(((void *)igi_ptr((uintptr_t)((g_sound_insts)))));
+  g_sound_insts = 0;
+  if (g_sound_list_event != 0xff) {
+    TaskEvent_Free(g_sound_list_event);
   }
-  if (globalData_00548813 != 0xff) {
-    TaskEvent_Free(globalData_00548813);
+  if (g_sound_info_event != 0xff) {
+    TaskEvent_Free(g_sound_info_event);
   }
-  if (globalData_00548814 != 0xff) {
-    TaskEvent_Free(globalData_00548814);
+  if (g_sound_find_event != 0xff) {
+    TaskEvent_Free(g_sound_find_event);
   }
-  if (globalData_00548815 != 0xff) {
-    TaskEvent_Free(globalData_00548815);
+  if (g_sound_name_event != 0xff) {
+    TaskEvent_Free(g_sound_name_event);
   }
-  if (globalData_00548816 != 0xff) {
-    TaskEvent_Free(globalData_00548816);
+  if (g_sound_set_pos_event != 0xff) {
+    TaskEvent_Free(g_sound_set_pos_event);
   }
-  if (globalData_00548817 != 0xff) {
-    TaskEvent_Free(globalData_00548817);
+  if (g_sound_set_volume_event != 0xff) {
+    TaskEvent_Free(g_sound_set_volume_event);
   }
-  if (globalData_00548818 != 0xff) {
-    TaskEvent_Free(globalData_00548818);
+  if (g_sound_set_pitch_event != 0xff) {
+    TaskEvent_Free(g_sound_set_pitch_event);
   }
-  if (globalData_0054881b != 0xff) {
-    TaskEvent_Free(globalData_0054881b);
+  if (g_sound_set_global_event != 0xff) {
+    TaskEvent_Free(g_sound_set_global_event);
   }
-  if (globalData_00548819 != 0xff) {
-    TaskEvent_Free(globalData_00548819);
+  if (g_sound_range_event != 0xff) {
+    TaskEvent_Free(g_sound_range_event);
   }
-  if (globalData_0054881a != 0xff) {
-    TaskEvent_Free(globalData_0054881a);
+  if (g_sound_duration_event != 0xff) {
+    TaskEvent_Free(g_sound_duration_event);
   }
-  if (globalData_0054881c != 0xff) {
-    TaskEvent_Free2(globalData_0054881c);
+  if (g_sound_stop_event != 0xff) {
+    TaskEvent_Free2(g_sound_stop_event);
   }
-  TaskType_Free((uint16_t)(globalData_00548808));
-  TaskType_Free(globalData_0054880e);
-  TaskType_Free(globalData_0054880a);
+  TaskType_Free((uint16_t)(g_sound_sys_controller_type));
+  TaskType_Free(g_sound_sys_def_parent_type);
+  TaskType_Free(g_sound_sys_def_type);
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_DefineGroup_00548858)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_DefineSound_0054884c)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_DefineGraph_00548840)))));

@@ -164,14 +164,14 @@ void BinocularOverlay_Draw(BinocularOverlay * binocularOverlay)
     uSA = uSA + 0x14;
     intValue16 = intValue16 + -1;
   } while (intValue16 != 0);
-  uSA = Sprite_Width((Sprite *)(uintptr_t)(globalData_005be344 + 0x18));
+  uSA = Sprite_Width((Sprite *)(uintptr_t)(g_binocular_sprite + 0x18));
   floatValue4 = floatValue1 / (float)uSA;
   floatValue5 = floatValue3 + floatValue4;
   floatValue6 = floatValue1 * 0.5;
   floatValue7 = -floatValue4;
-  QVertex_DrawQuad(globalData_005be344 + 0x18,floatValue7,floatValue7,floatValue6,floatValue7,floatValue7,floatValue5,floatValue6,floatValue5,0x43000000,
+  QVertex_DrawQuad(g_binocular_sprite + 0x18,floatValue7,floatValue7,floatValue6,floatValue7,floatValue7,floatValue5,floatValue6,floatValue5,0x43000000,
                    0x43000000,0x43000000,0,0x1000000,0);
-  QVertex_DrawQuad(globalData_005be344 + 0x18,floatValue1 + floatValue4,floatValue7,floatValue6,floatValue7,floatValue1 + floatValue4,floatValue5,floatValue6,
+  QVertex_DrawQuad(g_binocular_sprite + 0x18,floatValue1 + floatValue4,floatValue7,floatValue6,floatValue7,floatValue1 + floatValue4,floatValue5,floatValue6,
                    floatValue5,0x43000000,0x43000000,0x43000000,0,0x1000000,0);
   floatValue4 = (float)(mode2 / 2);
   floatValue5 = (float)(mode / 2);

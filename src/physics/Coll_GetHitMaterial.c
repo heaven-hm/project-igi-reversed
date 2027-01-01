@@ -35,12 +35,12 @@ unsigned int Coll_GetHitMaterial(Terrain * terrain, const Vec3d * vec3D)
   uint32_t localVar_10;
   int32_t localVar_8;
 
-  if (globalData_00b97d20 == 0) {
+  if (g_coll_walk_tasks == 0) {
     Coll_ResetMods();
     Coll_SendEventAll(task,0xd,0,param,0x20000000);
   }
   localVar_10 = 0;
-  localVar_14 = globalData_00b97df8 + -1;
+  localVar_14 = g_coll_hole_count + -1;
   if (-1 < localVar_14) {
     localVar_18 = (int32_t *)(&globalData_00b97da0 + localVar_14 * 4);
     do {
@@ -74,7 +74,7 @@ unsigned int Coll_GetHitMaterial(Terrain * terrain, const Vec3d * vec3D)
       localVar_18 = localVar_18 + -1;
     } while (-1 < localVar_14);
   }
-  if (globalData_00b97d20 == 0) {
+  if (g_coll_walk_tasks == 0) {
     Coll_ResetMods();
   }
   return (unsigned int)((&globalData_00c28fe0)[localVar_10 * 900]);

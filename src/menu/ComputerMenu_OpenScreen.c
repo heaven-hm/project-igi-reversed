@@ -23,16 +23,16 @@ void ComputerMenu_OpenScreen(int intValue)
   uint32_t view;
 
   Mem_PushMode(1);
-  if (globalData_005be2b0 == 0) {
+  if (g_menu == 0) {
     get = Game_Get();
     view = GameScreen_GetView(*(uint32_t *)(get + 0x44));
     Task_New(view);
   }
   if (screen == 1) {
-    ComputerMap_New((void *)(uintptr_t)(globalData_005be2b0));
+    ComputerMap_New((void *)(uintptr_t)(g_menu));
   }
   else if (screen == 2) {
-    ComputerObjectives_New((void *)(uintptr_t)(globalData_005be2b0));
+    ComputerObjectives_New((void *)(uintptr_t)(g_menu));
   }
   else {
     if (screen != 3) {
@@ -41,7 +41,7 @@ void ComputerMenu_OpenScreen(int intValue)
                     // WARNING: Do nothing block with infinite loop
       } while( true );
     }
-    ComputerLog_New((void *)(uintptr_t)(globalData_005be2b0));
+    ComputerLog_New((void *)(uintptr_t)(g_menu));
   }
   Mem_PopMode();
   return;

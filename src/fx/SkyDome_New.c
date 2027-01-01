@@ -34,14 +34,14 @@ SkyDome * SkyDome_New(void)
   stackInt_40 = 0xedc;
   stackUintPtr_44 = (uint32_t *)0x52cb40;
   alloc = Mem_Alloc();
-  localVar_c = (-(uint32_t)(globalData_00bcad74 != 0) & 0xfffff800) + 0x800 | 0x10000;
+  localVar_c = (-(uint32_t)(g_d3_d_tn_l != 0) & 0xfffff800) + 0x800 | 0x10000;
   stackInt_40 = alloc + 0x50;
   stackUint_3c = 0;
   stackUintPtr_44 = &localVar_10;
   localVar_10 = 0x10;
   localVar_4 = 0x141;
   localVar_8 = 0x42;
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca110)) + 0x14))(globalData_005ca110);
+  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d3_d)) + 0x14))(g_d3_d);
   stackUintPtr_44 = (uint32_t *)0x3f800000;
   stackInt_40 = 0;
   stackUint_3c = 0;
@@ -52,7 +52,7 @@ SkyDome * SkyDome_New(void)
   SkyDome_SetAngle((SkyDome *)(uintptr_t)(alloc), (float)(0x3ec90fdb));
   SkyDome_InitIndices((SkyDome *)(uintptr_t)(alloc));
   SkyDome_Fill((SkyDome *)(uintptr_t)(alloc));
-  globalData_00a84568 = alloc;
+  g_sky_dome = alloc;
   return (SkyDome *)igi_guest_ptr((uint32_t)(alloc));
 
 }

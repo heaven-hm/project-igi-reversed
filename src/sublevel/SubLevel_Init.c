@@ -26,18 +26,18 @@ void SubLevel_Init(void)
 
   call_result = Task_GetRootType(0,0);
   call_result = TaskType_New(string_SubLevel_005410c4,0x120,call_result);
-  globalData_005c8a90 = (uint16_t)call_result;
+  g_sub_level_type = (uint16_t)call_result;
   TaskType_SetHandler(call_result,0,SubLevel_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(globalData_005c8a90) & 0xFFFFULL))),1,SubLevel_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(handler_high_a) << 16) | ((uint64_t)(g_sub_level_type) & 0xFFFFULL))),1,SubLevel_Run);
   call_result = RigidDynCubeObj_GetEvent2(MagicObjContainer_Event);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(globalData_005c8a90) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_b) << 16) | ((uint64_t)(g_sub_level_type) & 0xFFFFULL))),call_result);
   call_result = Param_GetTableEvent(SubLevel_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(globalData_005c8a90) & 0xFFFFULL))),call_result);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(handler_high_c) << 16) | ((uint64_t)(g_sub_level_type) & 0xFFFFULL))),call_result);
   call_result = Param_GetChangedEvent(SubLevel_Load);
-  TaskType_SetHandler(globalData_005c8a90,call_result);
-  globalData_005c8a94 = ParamTable_New((int)(1));
+  TaskType_SetHandler(g_sub_level_type,call_result);
+  g_sub_level_params = ParamTable_New((int)(1));
   call_result = Param_String256(7,0);
-  ParamTable_Add(globalData_005c8a94,param_name,param_value_text,call_result);
+  ParamTable_Add(g_sub_level_params,param_name,param_value_text,call_result);
   return;
 
 }

@@ -29,9 +29,9 @@ ScriptValue * AIFunction_GetScriptRealValue(ScriptValue * scriptValue, void * da
 
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
   stackUintPtr_8 = &globalData_00567c74;
-  stackUint_20 = (uint32_t)(int64_t)ROUND(*(double *)(globalData_005bda58 + 0x3ae8 + argInt * 8));
+  stackUint_20 = (uint32_t)(int64_t)ROUND(*(double *)(g_ai_current + 0x3ae8 + argInt * 8));
   stackBytes_18[0] = stackUint_20;
-  stackUint_10 = *(uint64_t *)(globalData_005bda58 + 0x3ae8 + argInt * 8);
+  stackUint_10 = *(uint64_t *)(g_ai_current + 0x3ae8 + argInt * 8);
   uintPtr2 = stackBytes_18;
   for (argInt = 6; argInt != 0; argInt = argInt + -1) {
     *out = *uintPtr2;

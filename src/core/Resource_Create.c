@@ -30,7 +30,7 @@ Resource * Resource_Create(const char * text, const char * text2, void * dataPtr
   char charValue5;
   uint32_t * uintPtr6;
 
-  uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00943e24 + globalData_00943e28 * 4) * globalData_00943e30 + globalData_00943e20));
+  uintPtr6 = (uint32_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00943e24 + globalData_00943e28 * 4) * globalData_00943e30 + g_resource_pool));
   *(int32_t *)(uintptr_t)(int64_t)((globalData_00943e34 + (int32_t)uintPtr6)) = globalData_00943e28;
   globalData_00943e28 = globalData_00943e28 + 1;
   charPtr1 = (char *)(uintPtr6 + 0xe);
@@ -66,7 +66,7 @@ Resource * Resource_Create(const char * text, const char * text2, void * dataPtr
   uintPtr6[5] = uintPtr6 + 6;
   uintPtr6[7] = uintPtr6 + 5;
   uintPtr6[6] = 0;
-  List_AddTail((List *)(uintptr_t)(&globalData_00943e38), (Node *)(uintptr_t)(uintPtr6));
+  List_AddTail((List *)(uintptr_t)(&g_resource_list), (Node *)(uintptr_t)(uintPtr6));
   uintPtr6[4] = uintPtr6;
   if (time == (uint32_t *)0x0) {
     uintPtr6[0x8f] = 0;

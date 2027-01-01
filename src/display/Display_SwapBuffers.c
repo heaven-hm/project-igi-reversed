@@ -19,11 +19,11 @@ void Display_SwapBuffers(void)
 {
   int32_t swapBuffersMethod;
 
-  if (globalData_005ca02d != '\0') {
+  if (g_display_mode_set != '\0') {
     swapBuffersMethod = Display_GetSwapBuffersMethod();
     (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a94e84)[swapBuffersMethod]))(0);
   }
-  globalData_00c10380 = globalData_00c10380 + 1;
+  g_display_frame = g_display_frame + 1;
   return;
 
 }

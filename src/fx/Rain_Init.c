@@ -25,8 +25,8 @@ void Rain_Init(void)
      Rain_Render through TaskType_SetHandler and adds Rain_Restore as a Direct3D restore
      callback. */
   Random_Init((Random *)igi_ptr((uintptr_t)(0x00C311D0u)));
-  type = TaskType_New(0x00543C5Cu,0x56d0,globalData_0054875c,0, 0);
-  globalData_00c311c0 = (uint16_t)type;
+  type = TaskType_New(0x00543C5Cu,0x56d0,g_dyn_cube_obj_type,0, 0);
+  g_rain_type = (uint16_t)type;
   TaskType_SetHandler(type,4,(uint32_t)igi_guest_function("Rain_Render"));
   Direct3D_AddRestoreCallback((uint32_t)igi_guest_function("Rain_Restore"));
   return;

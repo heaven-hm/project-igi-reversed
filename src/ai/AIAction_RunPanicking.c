@@ -26,7 +26,7 @@ ScriptValue * AIAction_RunPanicking(ScriptValue * scriptValue, void * dataPtr, v
   long double argReal;
   uint8_t * stackPtrArray_18 [6];
 
-  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(globalData_005bda58));
+  allocParam = HumanAI_AllocParam((HumanAI *)(uintptr_t)(g_ai_current));
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
   *(double *)(allocParam + 0x20) = (double)argReal;
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(1));

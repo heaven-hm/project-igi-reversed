@@ -22,18 +22,18 @@ void HumanMonitor_Reset(void)
   uint32_t * uintPtr3;
   uint32_t * uintPtr4;
 
-  uintPtr1 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)globalData_0058aa18));
-  uintPtr4 = globalData_0058aa18;
+  uintPtr1 = (uint32_t *)(*(uint32_t *)igi_ptr((uintptr_t)g_monitor_graphs_used));
+  uintPtr4 = g_monitor_graphs_used;
   while (uintPtr3 = uintPtr1, uintPtr3 != (uint32_t *)0x0) {
     uintPtr1 = ((uint32_t *)igi_ptr((uintptr_t)(uintPtr4[3])));
     for (uintPtr2 = *((uint32_t **)igi_ptr((uintptr_t)(uintPtr4[3]))); uintPtr2 != (uint32_t *)0x0;
         uintPtr2 = ((uint32_t *)igi_ptr((uintptr_t)(*uintPtr2)))) {
       List_Remove((Node *)(uintptr_t)(uintPtr1));
-      List_AddTail((List *)(uintptr_t)(&globalData_0057e1b8), (Node *)(uintptr_t)(uintPtr1));
+      List_AddTail((List *)(uintptr_t)(&g_monitor_targets_free), (Node *)(uintptr_t)(uintPtr1));
       uintPtr1 = uintPtr2;
     }
     List_Remove((Node *)(uintptr_t)(uintPtr4));
-    List_AddTail((List *)(uintptr_t)(&globalData_0057c748), (Node *)(uintptr_t)(uintPtr4));
+    List_AddTail((List *)(uintptr_t)(&g_monitor_graphs_free), (Node *)(uintptr_t)(uintPtr4));
     uintPtr4 = uintPtr3;
     uintPtr1 = ((uint32_t *)igi_ptr((uintptr_t)(*uintPtr3)));
   }

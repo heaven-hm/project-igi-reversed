@@ -98,8 +98,8 @@ void LightmapInfo_Changed(LightmapInfo * lightmapInfo)
     if (stackInt_14 != 0) {
       *(uint32_t *)(info + 0xa8) = 0;
       *(uint32_t *)(info + 0xac) = 0;
-      globalData_00a83b4c = 0;
-      globalData_00a839f4 = 0;
+      g_lightmap_texel_count = 0;
+      g_lightmap_flagged_texel_count = 0;
       ptrVal7 = *(int32_t **)(info + 0x88);
       stackInt_10 = 0;
       if (0 < *ptrVal7) {
@@ -143,8 +143,8 @@ void LightmapInfo_Changed(LightmapInfo * lightmapInfo)
         } while (stackInt_10 < *ptrVal7);
       }
       intValue10 = 0;
-      *(uint32_t *)(info + 0xc0) = globalData_00a83b4c;
-      *(uint32_t *)(info + 0xc4) = globalData_00a839f4;
+      *(uint32_t *)(info + 0xc0) = g_lightmap_texel_count;
+      *(uint32_t *)(info + 0xc4) = g_lightmap_flagged_texel_count;
       ptrVal7 = *(int32_t **)(info + 0x88);
       if (0 < *ptrVal7) {
         lightmapsUsed = 0;

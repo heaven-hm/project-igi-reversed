@@ -21,7 +21,7 @@ int32_t Shadow_New(uint32_t parent, uint32_t position, uint32_t visible, uint32_
   int32_t intValue2;
   uint32_t uintValue3;
 
-  intValue2 = Task_New(parent,globalData_00a5e36c,0);
+  intValue2 = Task_New(parent,g_shadow_type,0);
   *(uint32_t *)(intValue2 + 0x20) = g_terrain;
   *(uint32_t *)(intValue2 + 0x24) = position;
   *(uint32_t *)(intValue2 + 0x28) = visible;
@@ -31,7 +31,7 @@ int32_t Shadow_New(uint32_t parent, uint32_t position, uint32_t visible, uint32_
   *(uint32_t *)(intValue2 + 0x38) = maxHeight;
   *(uint32_t *)(intValue2 + 0x3c) = size;
   *(uint32_t *)(intValue2 + 0x70) = texture;
-  uintValue3 = PolyList_New(*(uint32_t *)(intValue2 + 0x20),0,*(uint32_t *)(intValue2 + 0x24),&globalData_00548718,
+  uintValue3 = PolyList_New(*(uint32_t *)(intValue2 + 0x20),0,*(uint32_t *)(intValue2 + 0x24),&g_identity,
                        (int32_t *)(intValue2 + 0x78),2,0,0,0,0,0);
   *(uint32_t *)(intValue2 + 0x74) = uintValue3;
   intValue1 = intValue2 + 0x118;

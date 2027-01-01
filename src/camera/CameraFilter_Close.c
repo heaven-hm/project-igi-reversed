@@ -19,17 +19,17 @@ void CameraFilter_Close(void)
 {
   rt_native_method_enter(0x004A4F60u, "CameraFilter_Close", 0u);
 
-  Primitive_Unregister((int)(globalData_00935c08));
-  Primitive_Unregister((int)(globalData_00935c0c));
-  Primitive_Unregister((int)(globalData_00936018));
-  Primitive_Unregister((int)(globalData_00936014));
-  RenderMode_DeleteMethod((int)(globalData_00935bfc));
-  RenderMode_DeleteMethod((int)(globalData_00935c00));
-  RenderMode_DeleteMethod((int)(globalData_00936010));
-  TaskType_Free(globalData_00543d58);
-  TaskType_Free(globalData_00543d50);
-  TaskType_Free(globalData_00543d4e);
-  TaskType_Free(globalData_00543d4c);
+  Primitive_Unregister((int)(g_handi_cam_filter_prim));
+  Primitive_Unregister((int)(g_band_filter_prim));
+  Primitive_Unregister((int)(g_wide_screen_prim));
+  Primitive_Unregister((int)(g_line_filter_prim));
+  RenderMode_DeleteMethod((int)(g_handi_cam_draw_method));
+  RenderMode_DeleteMethod((int)(g_band_draw_method));
+  RenderMode_DeleteMethod((int)(g_line_draw_method));
+  TaskType_Free(g_handi_cam_filter_type);
+  TaskType_Free(g_band_filter_type);
+  TaskType_Free(g_wide_screen_filter_type);
+  TaskType_Free(g_line_filter_type);
   return;
 
 }

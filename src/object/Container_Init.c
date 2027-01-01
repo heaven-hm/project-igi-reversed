@@ -30,11 +30,11 @@ void Container_Init(void)
      16-bit type global and igi_guest_function callbacks. */
   rootType = Task_GetRootType();
   rootType = TaskType_New(string_Container_0054e76c,0x20,rootType,0,0);
-  globalData_00a7a7bc = (uint16_t)rootType;
-  TaskType_SetHandler2(globalData_00a7a7bc,1,(uint32_t)igi_guest_function("SubLevel_Run"));
-  TaskType_SetHandler(globalData_00a7a7bc,RigidDynCubeObj_GetEvent2(),(uint32_t)igi_guest_function("MagicObjContainer_Event"));
-  TaskType_SetHandler(globalData_00a7a7bc,RigidDynCubeObj_GetEvent4(),(uint32_t)igi_guest_function("ConditionalContainer_ForwardEvent4"));
-  TaskType_SetHandler(globalData_00a7a7bc,World_GetEvent1(),(uint32_t)igi_guest_function("GuardGenerator_WorldRemove"));
-  TaskType_SetHandler(globalData_00a7a7bc,World_GetEvent0(),(uint32_t)igi_guest_function("GuardGenerator_WorldAdd"));
+  g_container_type = (uint16_t)rootType;
+  TaskType_SetHandler2(g_container_type,1,(uint32_t)igi_guest_function("SubLevel_Run"));
+  TaskType_SetHandler(g_container_type,RigidDynCubeObj_GetEvent2(),(uint32_t)igi_guest_function("MagicObjContainer_Event"));
+  TaskType_SetHandler(g_container_type,RigidDynCubeObj_GetEvent4(),(uint32_t)igi_guest_function("ConditionalContainer_ForwardEvent4"));
+  TaskType_SetHandler(g_container_type,World_GetEvent1(),(uint32_t)igi_guest_function("GuardGenerator_WorldRemove"));
+  TaskType_SetHandler(g_container_type,World_GetEvent0(),(uint32_t)igi_guest_function("GuardGenerator_WorldAdd"));
   return;
 }

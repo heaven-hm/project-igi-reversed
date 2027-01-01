@@ -22,14 +22,14 @@ void Scene_Select(Scene * scene, int intValue)
   const uint32_t * source = (const uint32_t *)igi_ptr((uintptr_t)(scene_address));
   uint32_t index;
 
-  globalData_00684110 = globalData_00684110 + 1;
+  g_scene_version = g_scene_version + 1;
   for (index = 0; index < 0x13; index = index + 1) {
     *(uint32_t *)igi_ptr((uintptr_t)(0x00bcaba0u + index * 4u)) = source[index];
   }
   if (intValue != 0) {
     *(uint32_t *)igi_ptr((uintptr_t)(scene_address)) = 0;
     *(uint32_t *)igi_ptr((uintptr_t)(scene_address + 4u)) = 0;
-    List_AddTail(((List *)igi_ptr((uintptr_t)((&globalData_00684100)))), ((Node *)igi_ptr((uintptr_t)((scene_address)))));
+    List_AddTail(((List *)igi_ptr((uintptr_t)((&g_scene_list)))), ((Node *)igi_ptr((uintptr_t)((scene_address)))));
   }
   return;
 

@@ -19,9 +19,9 @@ void ComputerObject_Close(void)
 {
   rt_native_method_enter(0x00467D30u, "ComputerObject_Close", 0u);
 
-  TaskEvent_Free(globalData_0053f582);
-  TaskEvent_Free(globalData_0053f583);
-  TaskEvent_Free(globalData_0053f584);
+  TaskEvent_Free(g_object_event0);
+  TaskEvent_Free(g_object_event1);
+  TaskEvent_Free(g_object_event2);
   TaskType_Free(globalData_0053f580);
   return;
 

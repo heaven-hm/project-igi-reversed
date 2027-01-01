@@ -29,20 +29,20 @@ uint32_t Sound_Play(uint32_t owner, char * name)
   int32_t * piStack_8;
   uint8_t stackUint_4;
 
-  if (((globalData_00a5e60a == '\0') && ((*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e610)) != 0)) && (*name != '\0')) {
+  if (((g_sound_disabled == '\0') && ((*(uint32_t *)igi_ptr((uintptr_t)g_sound_defs)) != 0)) && (*name != '\0')) {
     localVar_10 = name;
     localVar_c = (int32_t *)0x0;
     intValue6 = 0;
-    if (0 < (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e610))) {
+    if (0 < (*(uint32_t *)igi_ptr((uintptr_t)g_sound_defs))) {
       intValue4 = 8;
       do {
-        intValue1 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)globalData_00a5e610 + intValue4));
+        intValue1 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)g_sound_defs + intValue4));
         findEvent = Sound_GetFindEvent();
         (*(CodePointer *)(&globalData_00a96ae0)[(findEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c)])
                   (intValue1,&localVar_10);
         intValue6 = intValue6 + 1;
         intValue4 = intValue4 + 4;
-      } while (intValue6 < (*(uint32_t *)igi_ptr((uintptr_t)globalData_00a5e610)));
+      } while (intValue6 < (*(uint32_t *)igi_ptr((uintptr_t)g_sound_defs)));
       if (localVar_c != (int32_t *)0x0) {
         piStack_8 = localVar_c;
         stackUint_4 = 0;

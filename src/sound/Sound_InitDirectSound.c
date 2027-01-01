@@ -46,7 +46,7 @@ void Sound_InitDirectSound(void)
   uint32_t stackBytes_78 [30];
 
   stackUintPtr_c8 = &globalData_005ca1b8;
-  globalData_006840e9 = 0;
+  g_sound_ready = 0;
   stackUintPtr_cc = (uint32_t *)0x49530a;
   Sound_InitLists((SoundList *)(uintptr_t)((SoundList *)0));
   _globalData_0067a4a0 = 0xffffd8f0;
@@ -67,33 +67,33 @@ void Sound_InitDirectSound(void)
     localVar_b8 = localVar_b8 + -1;
   } while (0x67a4a0 < (int32_t)ptrVal6);
   stackUintPtr_c8 = (uint8_t *)0x0;
-  stackUintPtr_cc = &globalData_0067a498;
+  stackUintPtr_cc = &g_d_sound;
   stackUint_d0 = 0;
   stackUint_d4 = 0x49537a;
   localVar_8c = longValue1;
   intValue5 = ImportThunk_DirectSoundCreate();
   if (intValue5 == 0) {
     stackUint_d4 = 3;
-    intValue5 = (*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498));
+    intValue5 = (*(uint32_t *)igi_ptr((uintptr_t)g_d_sound));
     hWnd = 0x495390;
     hWnd = AppContext_GethWnd();
-    piStack_dc = globalData_0067a498;
+    piStack_dc = g_d_sound;
     stackUint_e0 = (int32_t *)0x49539b;
     intValue5 = (**(CodePointer **)(intValue5 + 0x18))();
     if (intValue5 == 0) {
       stackUint_e0 = stackBytes_78;
       stackBytes_78[0] = 0x60;
-      piStack_e4 = globalData_0067a498;
+      piStack_e4 = g_d_sound;
       stackUint_e8 = 0x53bb;
       stackUint_e6 = 0x49;
-      intValue5 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 0x10))();
+      intValue5 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 0x10))();
       if (intValue5 != 0) {
-        stackUint_e8 = igi_subpiece32((const void *)&(globalData_0067a498), 0);
-        stackUint_e6 = (uint16_t)((uint32_t)globalData_0067a498 >> 0x10);
+        stackUint_e8 = igi_subpiece32((const void *)&(g_d_sound), 0);
+        stackUint_e6 = (uint16_t)((uint32_t)g_d_sound >> 0x10);
         stackUint_ec = 0x53ca;
         stackShort_ea = 0x49;
-        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 8))();
-        globalData_0067a498 = (int32_t *)0x0;
+        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 8))();
+        g_d_sound = (int32_t *)0x0;
         return;
       }
       uintPtr9 = stackBytes_a4;
@@ -101,8 +101,8 @@ void Sound_InitDirectSound(void)
         *uintPtr9 = 0;
         uintPtr9 = uintPtr9 + 1;
       }
-      globalData_00543900 = (uint8_t)(stackUint_7c >> 1) & 1;
-      globalData_006840ea = 0;
+      g_sound_stereo = (uint8_t)(stackUint_7c >> 1) & 1;
+      g_sound3_d = 0;
       uintPtr9 = stackBytes_a4;
       for (intValue5 = 9; intValue5 != 0; intValue5 = intValue5 + -1) {
         *uintPtr9 = 0;
@@ -114,41 +114,41 @@ void Sound_InitDirectSound(void)
       stackBytes_a4[1] = 9;
       stackUint_ec = 0xa154;
       stackShort_ea = 0x5c;
-      intValue5 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 0xc))(globalData_0067a498,stackBytes_a4);
+      intValue5 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 0xc))(g_d_sound,stackBytes_a4);
       if (intValue5 != 0) {
-        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 8))(globalData_0067a498);
-        globalData_0067a498 = (int32_t *)0x0;
+        (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 8))(g_d_sound);
+        g_d_sound = (int32_t *)0x0;
         return;
       }
       stackUint_d0 = 0x14;
       stackUintPtr_cc = (uint32_t *)0x0;
       stackUintPtr_c8 = (uint8_t *)0x0;
-      intValue5 = (**(CodePointer **)(*globalData_005ca154 + 0xc))(globalData_005ca154,&stackUint_d0);
+      intValue5 = (**(CodePointer **)(*g_ds_primary + 0xc))(g_ds_primary,&stackUint_d0);
       if (intValue5 == 0) {
         stackUint_e8 = 0x5622;
         stackUint_e6 = 0;
-        stackShort_ea = (globalData_00543900 != 0) + 1;
+        stackShort_ea = (g_sound_stereo != 0) + 1;
         _globalData_00676e50 = 1;
-        globalData_005ca134 = 0x20;
+        g_sound_voice_count = 0x20;
         piStack_dc = (int32_t *)((uint32_t)(((uint64_t)(igi_subpiece16((const void *)&(piStack_dc), 2)) << 16) | ((uint64_t)(0x12) & 0xFFFFULL)));
         stackUint_ec = 1;
         uintValue3 = (-(uint16_t)((stackUint_94 & 8) != 0) & 8) + 8;
         uintValue4 = (uintValue3 >> 3) * stackShort_ea;
         stackUint_e0 = (int32_t *)((uint32_t)(((uint64_t)(uintValue3) << 16) | ((uint64_t)(uintValue4) & 0xFFFFULL)));
         piStack_e4 = (int32_t *)((uint32_t)uintValue4 * 0x5622);
-        intValue5 = (**(CodePointer **)(*globalData_005ca154 + 0x38))(globalData_005ca154,&stackUint_ec);
+        intValue5 = (**(CodePointer **)(*g_ds_primary + 0x38))(g_ds_primary,&stackUint_ec);
         if (intValue5 != 0) {
-          (**(CodePointer **)(*globalData_005ca154 + 8))(globalData_005ca154);
-          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 8))(globalData_0067a498);
-          globalData_0067a498 = (int32_t *)0x0;
+          (**(CodePointer **)(*g_ds_primary + 8))(g_ds_primary);
+          (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 8))(g_d_sound);
+          g_d_sound = (int32_t *)0x0;
           return;
         }
-        intValue5 = (**(CodePointer **)(*globalData_005ca154 + 0x30))(globalData_005ca154,0,0,1);
+        intValue5 = (**(CodePointer **)(*g_ds_primary + 0x30))(g_ds_primary,0,0,1);
         if (intValue5 == 0) {
-          globalData_006840f0 = (uint32_t *)Mem_Alloc(globalData_005ca134 * 0x4c,4);
+          g_sound_voices = (uint32_t *)Mem_Alloc(g_sound_voice_count * 0x4c,4);
           intValue5 = 0;
-          uintPtr9 = globalData_006840f0;
-          for (uintValue7 = (uint32_t)(globalData_005ca134 * 0x4c) >> 2; uintValue7 != 0; uintValue7 = uintValue7 - 1) {
+          uintPtr9 = g_sound_voices;
+          for (uintValue7 = (uint32_t)(g_sound_voice_count * 0x4c) >> 2; uintValue7 != 0; uintValue7 = uintValue7 - 1) {
             *uintPtr9 = 0;
             uintPtr9 = uintPtr9 + 1;
           }
@@ -156,26 +156,26 @@ void Sound_InitDirectSound(void)
             *(uint8_t *)uintPtr9 = 0;
             uintPtr9 = (uint32_t *)((int32_t)uintPtr9 + 1);
           }
-          if (0 < globalData_005ca134) {
+          if (0 < g_sound_voice_count) {
             index = 0;
             do {
-              Sound_ListPush((SoundNode *)(uintptr_t)((uint8_t *)(index + (int32_t)globalData_006840f0)), (SoundNode **)(uintptr_t)(&globalData_006840f8));
+              Sound_ListPush((SoundNode *)(uintptr_t)((uint8_t *)(index + (int32_t)g_sound_voices)), (SoundNode **)(uintptr_t)(&g_free_voices));
               intValue5 = intValue5 + 1;
               index = index + 0x4c;
-            } while (intValue5 < globalData_005ca134);
+            } while (intValue5 < g_sound_voice_count);
           }
           _globalData_006840f4 = 0;
-          globalData_006840e9 = 1;
+          g_sound_ready = 1;
           return;
         }
       }
-      (**(CodePointer **)(*globalData_005ca154 + 8))(globalData_005ca154);
+      (**(CodePointer **)(*g_ds_primary + 8))(g_ds_primary);
     }
-    stackUint_e0 = globalData_0067a498;
+    stackUint_e0 = g_d_sound;
     piStack_e4 = (int32_t *)0x49555b;
-    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_0067a498)) + 8))();
+    (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_d_sound)) + 8))();
   }
-  globalData_0067a498 = (int32_t *)0x0;
+  g_d_sound = (int32_t *)0x0;
   return;
 
 }

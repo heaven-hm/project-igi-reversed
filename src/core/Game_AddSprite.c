@@ -29,7 +29,7 @@ GameSprite * Game_AddSprite(const char * text)
   bool byteValue9;
 
   intValue6 = 0;
-  if (0 < globalData_0057bab8) {
+  if (0 < g_game_sprite_count) {
     bytePtr8 = (uint8_t *)&globalData_0057b1a8;
     do {
       bytePtr2 = bytePtr8;
@@ -56,7 +56,7 @@ label_00416a14:
       }
       intValue6 = intValue6 + 1;
       bytePtr8 = bytePtr8 + 0x30;
-    } while (intValue6 < globalData_0057bab8);
+    } while (intValue6 < g_game_sprite_count);
   }
   uintValue4 = 0xffffffff;
   do {
@@ -80,7 +80,7 @@ label_00416a14:
     bytePtr8 = bytePtr8 + 1;
     bytePtr2 = bytePtr2 + 1;
   }
-  globalData_0057bab8 = globalData_0057bab8 + 1;
+  g_game_sprite_count = g_game_sprite_count + 1;
   return (GameSprite *)((uint8_t *)(&globalData_0057b1a8 + intValue6 * 0xc));
 
 }

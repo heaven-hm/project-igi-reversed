@@ -80,7 +80,7 @@ void Direct3DRender_SplineNearZ(ModelObj * modelObj, NearZQuery * nearZQuery)
   float stackFloat_8;
   int32_t stackInt_4;
 
-  stackFloat_64 = globalData_00bcadc0;
+  stackFloat_64 = g_near_plane;
   if (*(int32_t **)(object + 0x6c) != (int32_t *)0x0) {
     floatPtr13 = *(float **)(object + 0x5a0);
     floatValue21 = (long double)*(double *)(object + 0x20) - (long double)_globalData_00bcab08;
@@ -88,7 +88,7 @@ void Direct3DRender_SplineNearZ(ModelObj * modelObj, NearZQuery * nearZQuery)
     if (floatPtr13 == (float *)0x0) {
       floatValue22 = (long double)*(double *)(object + 0x28) - (long double)_globalData_00bcab10;
       floatValue23 = (long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18;
-      stackFloat_40 = (float)((long double)globalData_00bcaae0 * floatValue21 +
+      stackFloat_40 = (float)((long double)g_trans_context * floatValue21 +
                          (long double)globalData_00bcaae4 * floatValue22 + (long double)_globalData_00bcaae8 * floatValue23);
       stackFloatPtr_8c = *(float **)(object + 0x44);
       stackFloat_3c = (float)((long double)_globalData_00bcaaec * floatValue21 +
@@ -100,7 +100,7 @@ void Direct3DRender_SplineNearZ(ModelObj * modelObj, NearZQuery * nearZQuery)
       floatValue17 = (float)floatValue21 + *floatPtr13;
       floatValue11 = (float)((long double)*(double *)(object + 0x28) - (long double)_globalData_00bcab10) + floatPtr13[1];
       floatValue2 = (float)((long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18) + floatPtr13[2];
-      stackFloat_40 = globalData_00bcaae0 * floatValue17 + globalData_00bcaae4 * floatValue11 + _globalData_00bcaae8 * floatValue2;
+      stackFloat_40 = g_trans_context * floatValue17 + globalData_00bcaae4 * floatValue11 + _globalData_00bcaae8 * floatValue2;
       stackFloat_3c = _globalData_00bcaaec * floatValue17 + _globalData_00bcaaf0 * floatValue11 + _globalData_00bcaaf4 * floatValue2;
       stackFloat_38 = globalData_00bcaaf8 * floatValue17 + globalData_00bcaafc * floatValue11 + globalData_00bcab00 * floatValue2;
       stackFloatPtr_8c = (float *)(uintptr_t)(int64_t)(floatPtr13[3]);
@@ -205,20 +205,20 @@ void Direct3DRender_SplineNearZ(ModelObj * modelObj, NearZQuery * nearZQuery)
       floatValue21 = (long double)*(double *)(object + 0x20) - (long double)_globalData_00bcab08;
       floatValue22 = (long double)*(double *)(object + 0x28) - (long double)_globalData_00bcab10;
       floatValue23 = (long double)*(double *)(object + 0x30) - (long double)_globalData_00bcab18;
-      stackFloat_34 = (float)(floatValue21 * (long double)globalData_00bcaae0 +
+      stackFloat_34 = (float)(floatValue21 * (long double)g_trans_context +
                          floatValue22 * (long double)globalData_00bcaae4 + floatValue23 * (long double)_globalData_00bcaae8);
       stackFloat_30 = (float)(floatValue21 * (long double)_globalData_00bcaaec +
                          floatValue22 * (long double)_globalData_00bcaaf0 + floatValue23 * (long double)_globalData_00bcaaf4);
       stackFloat_2c = (float)(floatValue21 * (long double)globalData_00bcaaf8 +
                          floatValue22 * (long double)globalData_00bcaafc + floatValue23 * (long double)globalData_00bcab00);
       stackFloat_28 = globalData_00bcaae4 * *(float *)(object + 0x7c) +
-                  globalData_00bcaae0 * *(float *)(object + 0x70) +
+                  g_trans_context * *(float *)(object + 0x70) +
                   _globalData_00bcaae8 * *(float *)(object + 0x88);
       stackFloat_24 = globalData_00bcaae4 * *(float *)(object + 0x80) +
-                  globalData_00bcaae0 * *(float *)(object + 0x74) +
+                  g_trans_context * *(float *)(object + 0x74) +
                   _globalData_00bcaae8 * *(float *)(object + 0x8c);
       stackFloat_20 = globalData_00bcaae4 * *(float *)(object + 0x84) +
-                  globalData_00bcaae0 * *(float *)(object + 0x78) +
+                  g_trans_context * *(float *)(object + 0x78) +
                   _globalData_00bcaae8 * *(float *)(object + 0x90);
       stackFloat_1c = _globalData_00bcaaf0 * *(float *)(object + 0x7c) +
                   _globalData_00bcaaec * *(float *)(object + 0x70) +

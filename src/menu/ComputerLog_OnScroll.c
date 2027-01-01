@@ -24,7 +24,7 @@ void ComputerLog_OnScroll(ComputerButtonItem * computerButtonItem, int * intPtr)
   int32_t intValue2;
   uint8_t buttons;
 
-  intValue2 = globalData_005bdd68;
+  intValue2 = g_log;
   if (*((int32_t *)igi_ptr((uintptr_t)((valueB + 0x38)))) == *itemId) {
     buttons = ComputerMenu_GetButtons();
     charValue1 = *((char *)igi_ptr((uintptr_t)((valueB + 0x80))));
@@ -37,7 +37,7 @@ void ComputerLog_OnScroll(ComputerButtonItem * computerButtonItem, int * intPtr)
         }
       }
       else if (((*((int32_t *)igi_ptr((uintptr_t)((valueB + 0x38)))) == 4) && (charValue1 == '\0')) &&
-              (*((int32_t *)igi_ptr((uintptr_t)((intValue2 + 0x20)))) < globalData_005bdd6c + -0xf)) {
+              (*((int32_t *)igi_ptr((uintptr_t)((intValue2 + 0x20)))) < g_log_count + -0xf)) {
         *((int32_t *)igi_ptr((uintptr_t)((intValue2 + 0x20)))) = *((int32_t *)igi_ptr((uintptr_t)((intValue2 + 0x20)))) + 1;
         return;
       }

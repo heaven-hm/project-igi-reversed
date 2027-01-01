@@ -43,29 +43,29 @@ void Dragunov_Render(ZoomGun * zoomGun, void * msg)
     return;
   }
   screen_extent_x = (float)screen_width_px;
-  sprite_extent = Sprite_Width((Sprite *)(uintptr_t)(globalData_005be360 + 0x18));
+  sprite_extent = Sprite_Width((Sprite *)(uintptr_t)(g_sniper_sight + 0x18));
   edge_offset = screen_extent_x / (float)sprite_extent;
   screen_extent_y = (float)screen_height_px;
   half_extent_y = screen_extent_y * 0.5;
   half_extent_x = screen_extent_x * 0.5;
   neg_edge_offset = -edge_offset;
-  QVertex_DrawQuad(globalData_005be360 + 0x18,neg_edge_offset,neg_edge_offset,half_extent_x,neg_edge_offset,neg_edge_offset,half_extent_y,half_extent_x,half_extent_y,0x43000000,
+  QVertex_DrawQuad(g_sniper_sight + 0x18,neg_edge_offset,neg_edge_offset,half_extent_x,neg_edge_offset,neg_edge_offset,half_extent_y,half_extent_x,half_extent_y,0x43000000,
                    0x43000000,0x43000000,0,0x1000000,0);
   right_edge_x = screen_extent_x + edge_offset;
-  QVertex_DrawQuad(globalData_005be360 + 0x18,right_edge_x,neg_edge_offset,half_extent_x,neg_edge_offset,right_edge_x,half_extent_y,half_extent_x,half_extent_y,0x43000000,
+  QVertex_DrawQuad(g_sniper_sight + 0x18,right_edge_x,neg_edge_offset,half_extent_x,neg_edge_offset,right_edge_x,half_extent_y,half_extent_x,half_extent_y,0x43000000,
                    0x43000000,0x43000000,0,0x1000000,0);
   edge_offset = screen_extent_y + edge_offset;
-  QVertex_DrawQuad(globalData_005be360 + 0x18,neg_edge_offset,edge_offset,half_extent_x,edge_offset,neg_edge_offset,half_extent_y,half_extent_x,half_extent_y,0x43000000,
+  QVertex_DrawQuad(g_sniper_sight + 0x18,neg_edge_offset,edge_offset,half_extent_x,edge_offset,neg_edge_offset,half_extent_y,half_extent_x,half_extent_y,0x43000000,
                    0x43000000,0x43000000,0,0x1000000,0);
-  QVertex_DrawQuad(globalData_005be360 + 0x18,right_edge_x,edge_offset,half_extent_x,edge_offset,right_edge_x,half_extent_y,half_extent_x,half_extent_y,0x43000000,
+  QVertex_DrawQuad(g_sniper_sight + 0x18,right_edge_x,edge_offset,half_extent_x,edge_offset,right_edge_x,half_extent_y,half_extent_x,half_extent_y,0x43000000,
                    0x43000000,0x43000000,0,0x1000000,0);
-  sprite_extent = Sprite_Height((Sprite *)(uintptr_t)(globalData_005be364 + 0x18));
+  sprite_extent = Sprite_Height((Sprite *)(uintptr_t)(g_sniper_sight_x + 0x18));
   edge_offset = (float)(screen_height_px / 2 - sprite_extent / 2);
-  QVertex_DrawQuad(globalData_005be364 + 0x18,0,edge_offset,screen_extent_x,edge_offset,0,(float)sprite_extent + edge_offset,screen_extent_x,
+  QVertex_DrawQuad(g_sniper_sight_x + 0x18,0,edge_offset,screen_extent_x,edge_offset,0,(float)sprite_extent + edge_offset,screen_extent_x,
                    (float)sprite_extent + edge_offset,0x43000000,0x43000000,0x43000000,0,0x1000000,0);
-  screen_height_px = Sprite_Width((Sprite *)(uintptr_t)(globalData_005be35c + 0x18));
+  screen_height_px = Sprite_Width((Sprite *)(uintptr_t)(g_sniper_sight_y + 0x18));
   screen_extent_x = (float)(screen_width_px / 2 - screen_height_px / 2);
-  QVertex_DrawQuad(globalData_005be35c + 0x18,screen_extent_x,0,(float)screen_height_px + screen_extent_x,0,screen_extent_x,screen_extent_y,
+  QVertex_DrawQuad(g_sniper_sight_y + 0x18,screen_extent_x,0,(float)screen_height_px + screen_extent_x,0,screen_extent_x,screen_extent_y,
                    (float)screen_height_px + screen_extent_x,screen_extent_y,0x43000000,0x43000000,0x43000000,0,0x1000000,0);
   return;
 

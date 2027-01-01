@@ -29,18 +29,18 @@ ScriptValue * DefineHumanPlayerAmmoLimit(ScriptValue * ret, void * dataPtr, int 
   uint8_t * stackPtrArray_18 [6];
 
   intValue4 = 0;
-  globalData_0056df98 = 0;
+  g_ammo_limit_count = 0;
   if (0 < *args) {
     do {
-      intValue2 = globalData_0056df98;
-      intValue1 = globalData_0056df98 * 2;
+      intValue2 = g_ammo_limit_count;
+      intValue1 = g_ammo_limit_count * 2;
       intValue5 = intValue4 + 1;
       argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(intValue4));
       (&globalData_0056df9c)[intValue1] = argInt;
       intValue4 = intValue4 + 2;
       argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(intValue5));
       (&globalData_0056dfa0)[intValue2 * 2] = argInt;
-      globalData_0056df98 = globalData_0056df98 + 1;
+      g_ammo_limit_count = g_ammo_limit_count + 1;
     } while (intValue4 < *args);
   }
   stackPtrArray_18[0] = ((uint8_t *)igi_ptr((uintptr_t)(0x1)));

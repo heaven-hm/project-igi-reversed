@@ -21,7 +21,7 @@ long double Sound_GetDuration(int intValue, int intValue2)
   uint32_t key2 = (uint32_t)(intValue2);
   int32_t find;
 
-  if (globalData_006840e9 == '\0') {
+  if (g_sound_ready == '\0') {
     return (long double)((long double)0.0);
   }
   find = Sound_Find(key1,key2);

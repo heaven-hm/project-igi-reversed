@@ -44,9 +44,9 @@ void GlassShatter_Spawn(void ** dataPtr, Vec3f * dir, Vec3d * pos, Matrix * matr
   long double floatValue20;
 
   intValue13 = *(int32_t *)(*(int32_t *)(*model + 0xc) + 0xc);
-  dynamic = Level_GetDynamic(globalData_0057c240,0);
+  dynamic = Level_GetDynamic(g_shatter_type,0);
   intValue12 = Task_New(dynamic);
-  globalData_0057c244 = 0;
+  g_shatter_mode = 0;
   ptrVal7 = *(int32_t **)(intValue13 + 0x2c);
   if (*ptrVal7 != 0) {
     floatPtr14 = (float *)(intValue12 + 0x6c);
@@ -109,18 +109,18 @@ void GlassShatter_Spawn(void ** dataPtr, Vec3f * dir, Vec3d * pos, Matrix * matr
     _globalData_0057c264 =
          *(float *)(arg + 0x38) * matrix[1] +
          *(float *)(arg + 0x3c) * matrix[4] + *(float *)(arg + 0x40) * matrix[7];
-    globalData_0057c27c = intValue12 + 0xc0;
+    g_shatter_shards = intValue12 + 0xc0;
     _globalData_0057c268 =
          *(float *)(arg + 0x3c) * matrix[5] +
          *(float *)(arg + 0x40) * matrix[8] + matrix[2] * *(float *)(arg + 0x38);
     _globalData_0057c23c = 0x41200000;
-    globalData_0057c228 = string_333_333_333_0053c8e0;
-    globalData_0057c26c = intValue12 + 0x177c0;
+    g_shatter_color = string_333_333_333_0053c8e0;
+    g_shatter_polys = intValue12 + 0x177c0;
     _globalData_0057c250 =
          (float)((long double)_globalData_0057c250 * (long double)*matrix +
                 (long double)_globalData_0057c254 * (long double)matrix[3] + floatValue20 * (long double)matrix[6]);
     _globalData_0057c254 = floatValue4 + _globalData_0057c254 * matrix[4] + floatValue3;
-    globalData_0057c25c = intValue12;
+    g_shatter_task = intValue12;
     _globalData_0057c270 =
          (float)((long double)_globalData_0057c270 * (long double)*matrix +
                 (long double)_globalData_0057c274 * (long double)matrix[3] + floatValue19 * (long double)matrix[6]);

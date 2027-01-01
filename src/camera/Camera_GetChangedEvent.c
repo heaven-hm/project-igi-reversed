@@ -18,5 +18,5 @@
 uint8_t Camera_GetChangedEvent(void)
 {
   rt_native_method_enter(0x004D9850u, "Camera_GetChangedEvent", 0u);
-  return globalData_00548644;
+  return g_camera_event;
 }

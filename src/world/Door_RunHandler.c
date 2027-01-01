@@ -60,13 +60,13 @@ void Door_RunHandler(Door * door)
       else {
         moveEvent = -(uint32_t)(*ptrVal4 != 0) & (uint32_t)ptrVal4;
       }
-      (&globalData_00afa6e0)[globalData_00afa7e0] = moveEvent;
-      globalData_00afa7e0 = globalData_00afa7e0 + 1;
+      (&globalData_00afa6e0)[g_task_stack_top] = moveEvent;
+      g_task_stack_top = g_task_stack_top + 1;
       if (*(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr9[7] * 4) != (CodePointer *)0x0) {
         (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)(uint16_t)uintPtr9[7] * 4))(uintPtr9);
       }
-      uintPtr9 = *(uint32_t **)(&globalData_00afa6dc + globalData_00afa7e0 * 4);
-      globalData_00afa7e0 = globalData_00afa7e0 + -1;
+      uintPtr9 = *(uint32_t **)(&globalData_00afa6dc + g_task_stack_top * 4);
+      g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr9 != (uint32_t *)0x0);
   }
   expr = *(char *)(uintptr_t)(int64_t)(((int32_t)data + 0x19a));
@@ -255,16 +255,16 @@ void Door_RunHandler(Door * door)
           else {
             moveEvent = -(uint32_t)(*ptrVal4 != 0) & (uint32_t)ptrVal4;
           }
-          (&globalData_00afa6e0)[globalData_00afa7e0] = moveEvent;
-          globalData_00afa7e0 = globalData_00afa7e0 + 1;
+          (&globalData_00afa6e0)[g_task_stack_top] = moveEvent;
+          g_task_stack_top = g_task_stack_top + 1;
           moveEvent = MagicObj_GetMoveEvent();
           if ((CodePointer *)(&globalData_00a96ae0)[(moveEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr9[7]] !=
               (CodePointer *)0x0) {
             (*(CodePointer *)(&globalData_00a96ae0)[(moveEvent & 0xff) * 0x180 + (uint32_t)(uint16_t)uintPtr9[7]])
                       (uintPtr9,&stackFloat_b8);
           }
-          globalData_00afa7e0 = globalData_00afa7e0 + -1;
-          uintPtr9 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[globalData_00afa7e0]);
+          g_task_stack_top = g_task_stack_top + -1;
+          uintPtr9 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (uintPtr9 != (uint32_t *)0x0);
       }
     }

@@ -20,9 +20,9 @@ void Lod_SendChanged(void)
   rt_native_method_enter(0x004EDCC0u, "Lod_SendChanged", 0u);
   uint32_t changedEvent;
 
-  if (globalData_00a5efd4 != 0) {
+  if (g_model_lod_settings_container != 0) {
     changedEvent = Param_GetChangedEvent();
-    Task_Broadcast(((Task *)igi_ptr((uintptr_t)((((Task *)igi_ptr((uintptr_t)((globalData_00a5efd4)))))))), (uint8_t)((uint8_t)(changedEvent)), ((void *)igi_ptr((uintptr_t)(((void *)0)))));
+    Task_Broadcast(((Task *)igi_ptr((uintptr_t)((((Task *)igi_ptr((uintptr_t)((g_model_lod_settings_container)))))))), (uint8_t)((uint8_t)(changedEvent)), ((void *)igi_ptr((uintptr_t)(((void *)0)))));
   }
   return;
 

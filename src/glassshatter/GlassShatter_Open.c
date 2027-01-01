@@ -41,9 +41,9 @@ void GlassShatter_Open(void)
   } while ((int32_t)uintPtr2 < 0x57c730);
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_333_333_333_GlassShatter_0053c8f0 + 0xc,0x2b048,rootType);
-  globalData_0057c240 = (uint16_t)rootType;
+  g_shatter_type = (uint16_t)rootType;
   TaskType_SetHandler2(rootType,1,GlassShatter_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057c240) & 0xFFFFULL))),2,GlassShatter_Delete);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_shatter_type) & 0xFFFFULL))),2,GlassShatter_Delete);
   return;
 
 }

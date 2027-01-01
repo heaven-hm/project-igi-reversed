@@ -24,10 +24,10 @@ void RigidDynCubeObj_Close(void)
   rt_native_method_enter(0x004C4820u, "RigidDynCubeObj_Close", 0u);
   Task_ClearGlobalFlags((uint32_t)(0x8000000));
   /* Retail frees the 16-bit type id with `mov ax, word ptr [0x547f42]`, then restores 0x181. */
-  TaskType_Free((uint16_t)globalData_00547f42);
-  globalData_00547f42 = 0x181;
+  TaskType_Free((uint16_t)g_rigid_type);
+  g_rigid_type = 0x181;
   slotAddress = 0x00B97E24u;
-  for (index = 0; index < globalData_00a4433c; index = index + 1) {
+  for (index = 0; index < g_magic_obj_def_count; index = index + 1) {
     uint32_t *slot = (uint32_t *)igi_ptr((uintptr_t)slotAddress);
     if (*slot != 0) {
       Mem_Free(((void *)igi_ptr((uintptr_t)((*slot)))));

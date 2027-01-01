@@ -29,26 +29,26 @@ void HumanView_Init(void)
 
   type = BoneDynCubeObj_GetType(0,0);
   type = TaskType_New(string_HumanView_0053f4d8,0x328,type);
-  globalData_005bdc40 = (uint16_t)type;
+  g_human_view_type = (uint16_t)type;
   TaskType_SetHandler(type,0,HumanView_CreateHandler);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),1,SubLevel_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),2,HumanView_DeleteHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),4,HumanView_EnterHandler);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),1,SubLevel_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),2,HumanView_DeleteHandler);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar04) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),4,HumanView_EnterHandler);
   type = World_GetEvent1(HumanView_LeaveWorldHandler);
-  TaskType_SetHandler(globalData_005bdc40,type);
+  TaskType_SetHandler(g_human_view_type,type);
   type = World_GetEvent0(HumanView_JoinWorldHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),type);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),7,0);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar05) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),7,0);
   type = Game_GetEvent7(Task_FalseHandler);
-  TaskType_SetHandler(globalData_005bdc40,type);
+  TaskType_SetHandler(g_human_view_type,type);
   type = Game_GetEvent8(Task_FalseHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar02) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),type);
   type = Game_GetEvent13(Task_FalseHandler);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar06) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),type);
   type = AIDetection_GetEvent0(HumanAttach_Detect);
-  TaskType_SetHandler(globalData_005bdc40,type);
+  TaskType_SetHandler(g_human_view_type,type);
   type = Sound_GetInfoEvent();
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(globalData_005bdc40) & 0xFFFFULL))),type);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar03) << 16) | ((uint64_t)(g_human_view_type) & 0xFFFFULL))),type);
   return;
 
 }

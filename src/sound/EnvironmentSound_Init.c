@@ -30,25 +30,25 @@ void EnvironmentSound_Init(void)
 
   rootType = Task_GetRootType(0,0);
   rootType = TaskType_New(string_EnvironmentSound_0053c0a4,0x5c,rootType);
-  globalData_0057bdb0 = (uint16_t)rootType;
+  g_env_sound_type = (uint16_t)rootType;
   TaskType_SetHandler(rootType,0,EnvironmentSound_Create);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(globalData_0057bdb0) & 0xFFFFULL))),1,EnvironmentSound_Run);
-  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(globalData_0057bdb0) & 0xFFFFULL))),2,Task_Nothing);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_env_sound_type) & 0xFFFFULL))),1,EnvironmentSound_Run);
+  TaskType_SetHandler2(((uint32_t)(((uint64_t)(extraOutVar00) << 16) | ((uint64_t)(g_env_sound_type) & 0xFFFFULL))),2,Task_Nothing);
   rootType = Param_GetTableEvent(EnvironmentSound_GetParams);
-  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(globalData_0057bdb0) & 0xFFFFULL))),rootType);
+  TaskType_SetHandler(((uint32_t)(((uint64_t)(extraOutVar01) << 16) | ((uint64_t)(g_env_sound_type) & 0xFFFFULL))),rootType);
   rootType = Param_GetChangedEvent(EnvironmentSound_Changed);
-  TaskType_SetHandler(globalData_0057bdb0,rootType);
-  globalData_0057bda8 = ParamTable_New((int)(5));
+  TaskType_SetHandler(g_env_sound_type,rootType);
+  g_env_sound_params = ParamTable_New((int)(5));
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bda8,localVar_5c,&localVar_3c,rootType);
+  ParamTable_Add(g_env_sound_params,localVar_5c,&localVar_3c,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bda8,localVar_5c,&localVar_3b,rootType);
+  ParamTable_Add(g_env_sound_params,localVar_5c,&localVar_3b,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bda8,localVar_5c,&localVar_3a,rootType);
+  ParamTable_Add(g_env_sound_params,localVar_5c,&localVar_3a,rootType);
   rootType = Param_Bool8(7,0);
-  ParamTable_Add(globalData_0057bda8,localVar_5c,&localVar_39,rootType);
+  ParamTable_Add(g_env_sound_params,localVar_5c,&localVar_39,rootType);
   rootType = Param_String16(7,0);
-  ParamTable_Add(globalData_0057bda8,localVar_5c,localVar_38,rootType);
+  ParamTable_Add(g_env_sound_params,localVar_5c,localVar_38,rootType);
   return;
 
 }

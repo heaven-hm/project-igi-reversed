@@ -19,7 +19,7 @@ void AIEvent_GetPos(Vec3d * vec3D)
 {
   rt_native_method_enter(0x0044D850u, "AIEvent_GetPos", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(vec3D)));
   int32_t * out = (int32_t *)igi_ptr((uintptr_t)(vec3D));
-  uint32_t event_holder = globalData_005bda60;
+  uint32_t event_holder = g_ai_event_list;
   uint32_t event_state = *((uint32_t *)igi_ptr((uintptr_t)(event_holder)));
   int32_t word_index;
 

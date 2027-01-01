@@ -27,7 +27,7 @@ ScriptValue * AIFunction_SetAlarmViewLength(ScriptValue * scriptValue, void * da
 
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
   stackPtrArray_18[0] = (uint8_t *)0x1;
-  *(double *)(globalData_005bda58 + 0xb8) = (double)(argReal * (long double)4096.0);
+  *(double *)(g_ai_current + 0xb8) = (double)(argReal * (long double)4096.0);
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x3ff00000;
   stackPtrArray_18[4] = &globalData_00567c74;

@@ -28,14 +28,14 @@ void MenuWindow_Shutdown(void)
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_LINEUPMODE_HOR_CENTRE_0053b954)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_LINEUPMODE_HOR_RIGHT_0053b93c)))));
   Script_UnregisterSymbol(((const char *)igi_ptr((uintptr_t)((string_LINEUPMODE_HOR_FILLOUT_0053b924)))));
-  TaskEvent_Free2(globalData_0053b910);
-  TaskEvent_Free2(globalData_0053b914);
-  TaskEvent_Free2(globalData_0053b918);
-  TaskEvent_Free2(globalData_0053b91c);
-  TaskEvent_Free(globalData_0053b920);
-  TaskEvent_Free(globalData_0053b921);
-  TaskType_Free(globalData_0053b90c);
-  globalData_0053b90c = 0x181;
+  TaskEvent_Free2(g_menu_window_arrange_event);
+  TaskEvent_Free2(g_menu_window_load_event);
+  TaskEvent_Free2(g_menu_window_save_event);
+  TaskEvent_Free2(g_menu_window_update_text_event);
+  TaskEvent_Free(g_place_event);
+  TaskEvent_Free(g_size_event);
+  TaskType_Free(g_menu_window_type);
+  g_menu_window_type = 0x181;
   return;
 
 }

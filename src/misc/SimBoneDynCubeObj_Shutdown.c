@@ -18,7 +18,7 @@
 void SimBoneDynCubeObj_Shutdown(void)
 {
   rt_native_method_enter(0x0052CA60u, "SimBoneDynCubeObj_Shutdown", 0u);
-  TaskType_Free((uint16_t)(globalData_0054f700));
+  TaskType_Free((uint16_t)(g_sim_bone_dyn_cube_obj_type));
   return;
 
 }

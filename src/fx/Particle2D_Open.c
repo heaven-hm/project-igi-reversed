@@ -27,17 +27,17 @@ void Particle2D_Open(void)
      0x00A7A4D4. The decompiled body built the slot types from uninitialised host locals
      and passed bare callbacks; the body now passes the 16-bit type global and
      igi_guest_function callbacks. */
-  globalData_0054e568 = (uint16_t)TaskType_New(string_Particle2DDynCubeObjTask_0054e56c,0x100,globalData_0054875c,0x19,0);
-  globalData_0054e56a = (uint8_t)TaskEvent_Alloc(0);
-  TaskType_SetHandler(globalData_0054e568,0,(uint32_t)igi_guest_function("Particle2D_Create"));
-  TaskType_SetHandler2(globalData_0054e568,1,(uint32_t)igi_guest_function("Particle2D_Run"));
-  TaskType_SetHandler2(globalData_0054e568,2,(uint32_t)igi_guest_function("Particle2D_Delete"));
-  TaskType_SetHandler(globalData_0054e568,4,(uint32_t)igi_guest_function("Particle2D_Draw"));
-  TaskType_SetHandler(globalData_0054e568,World_GetEvent0(),(uint32_t)igi_guest_function("Particle2D_AddToWorld"));
+  g_particle2_d_type = (uint16_t)TaskType_New(string_Particle2DDynCubeObjTask_0054e56c,0x100,g_dyn_cube_obj_type,0x19,0);
+  g_particle2_d_event = (uint8_t)TaskEvent_Alloc(0);
+  TaskType_SetHandler(g_particle2_d_type,0,(uint32_t)igi_guest_function("Particle2D_Create"));
+  TaskType_SetHandler2(g_particle2_d_type,1,(uint32_t)igi_guest_function("Particle2D_Run"));
+  TaskType_SetHandler2(g_particle2_d_type,2,(uint32_t)igi_guest_function("Particle2D_Delete"));
+  TaskType_SetHandler(g_particle2_d_type,4,(uint32_t)igi_guest_function("Particle2D_Draw"));
+  TaskType_SetHandler(g_particle2_d_type,World_GetEvent0(),(uint32_t)igi_guest_function("Particle2D_AddToWorld"));
   Random_Init((Random *)igi_ptr((uintptr_t)(0x00A7A4C0u)));
   Random_Seed((Random *)igi_ptr((uintptr_t)(0x00A7A4C0u)),0x12332153u);
-  globalData_00a7a4d0 = 0;
-  globalData_00a7a4d4 = 0;
+  g_particle2_d_mem = 0;
+  g_particle2_d_mem_max = 0;
   return;
 
 }

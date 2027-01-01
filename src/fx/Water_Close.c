@@ -19,10 +19,10 @@ void Water_Close(void)
 {
   rt_native_method_enter(0x00519650u, "Water_Close", 0u);
 
-  ParamType_Free((int)(globalData_00a80300));
-  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((globalData_00a80304)))));
+  ParamType_Free((int)(g_water_level_type));
+  QTaskList_Free(((QTaskList *)igi_ptr((uintptr_t)((g_water_params)))));
   Task_ClearGlobalFlags((uint32_t)(0x40000000));
-  TaskType_Free(globalData_00a81014);
+  TaskType_Free(g_water_type);
   return;
 
 }

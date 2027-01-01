@@ -21,10 +21,10 @@ void LightObj_Shutdown(void)
 
   Pool_Free((Pool*)igi_ptr(0x00AFA800U));
   Pool_Free((Pool*)igi_ptr(0x00AFA820U));
-  TaskType_Free(globalData_0054f800);
-  globalData_0054f800 = 0x181;
-  TaskType_Free(globalData_0054f802);
-  globalData_0054f802 = 0x181;
+  TaskType_Free(g_point_light_type);
+  g_point_light_type = 0x181;
+  TaskType_Free(g_spot_light_type);
+  g_spot_light_type = 0x181;
   return;
 
 }

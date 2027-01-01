@@ -27,10 +27,10 @@ Task * HumanView_New(Task * task)
      Task_New's eax. */
   if (Mem_GetMode() == 0) {
     Mem_SetDefaultMode();
-    new_task = Task_New(parent, globalData_005bdc40, 0);
+    new_task = Task_New(parent, g_human_view_type, 0);
     Mem_ClearMode();
   } else {
-    new_task = Task_New(parent, globalData_005bdc40, 0);
+    new_task = Task_New(parent, g_human_view_type, 0);
   }
   return ((Task *)igi_ptr((uintptr_t)(new_task)));
 }
