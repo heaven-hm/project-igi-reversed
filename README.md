@@ -255,22 +255,22 @@ Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
 
 | Mod Name | Native Used | Functionality |
 | --- | --- | --- |
-| Health | PlayerXPHit | Sets the engine invulnerability flag so damage handlers skip damage |
-| Ammo | HumanPlayer_SetUnlimitedAmmo | Turns on the retail unlimited-ammo cheat flag |
-| Magz | HumanPlayer_UpdateWeaponInput, Gun_Reload | Keeps the loaded magazine full and refills it without reserve |
-| Anaconda Ammo | WeaponType_Find | Points the Colt Anaconda at the .44 magnum ammo pool |
-| Slow Motion | Timer_GetMs | Scales the elapsed tick time through the toolkit clamp |
-| FPS Limit | FramesSet | Sets the game's frame rate (30/60/120/240) |
-| Teleport | Human_SendPosition | Writes the armed target position into the player |
-| Weapon/Add Weapon | HumanPlayer_UpdateWeaponInput | Grants a weapon and ammo through the game's own pickup path |
-| Jump | HumanPlayer_UpdateBodyInput | Applies the jump override captured when the player parameters load |
-| Speed | HumanPlayer_UpdateBodyInput | Applies the move-speed override captured when the player parameters load |
-| Weather | RainEffect_Create | Sets game weather to rain or snow |
-| Debug Overlay | StatusMessageScreen_GetMessage | Paints the overlay lines in the HUD draw pass |
-| Alarm | AlarmControl_IsAlarm, AlarmControl_IsLastAlarm, AlarmLight_Activate | Clears the alarm state and forces alarm lights and sirens off |
-| Camera | SCamera_GetDetectInfo, SCamera_GetDetectMask, VarString_HasExpr | Parks the security cameras so they stop detecting the player |
-| Save Game/Load Game | Game_GetPlayer, Flow_SetRequest | Writes and restores a binary snapshot of the mission state (F5/F6) |
-| Console | Flow_SetRequest, Game_ParseLevelArg | Runs level commands and any recovered native by name |
+| Health | [PlayerXPHit](src/human/PlayerXPHit.c#L18) | Sets the engine invulnerability flag so damage handlers skip damage |
+| Ammo | [HumanPlayer_SetUnlimitedAmmo](src/human/HumanPlayer_SetUnlimitedAmmo.c#L18) | Turns on the retail unlimited-ammo cheat flag |
+| Magz | [HumanPlayer_UpdateWeaponInput](src/human/HumanPlayer_UpdateWeaponInput.c#L18), [Gun_Reload](src/weapon/Gun_Reload.c#L18) | Keeps the loaded magazine full and refills it without reserve |
+| Anaconda Ammo | [WeaponType_Find](src/weapon/WeaponType_Find.c#L31) | Points the Colt Anaconda at the .44 magnum ammo pool |
+| Slow Motion | [Timer_GetMs](src/qtask/Timer_GetMs.c#L18) | Scales the elapsed tick time through the toolkit clamp |
+| FPS Limit | [FramesSet](src/misc/FramesSet.c#L18) | Sets the game's frame rate (30/60/120/240) |
+| Teleport | [Human_SendPosition](src/human/Human_SendPosition.c#L21) | Writes the armed target position into the player |
+| Weapon/Add Weapon | [HumanPlayer_UpdateWeaponInput](src/human/HumanPlayer_UpdateWeaponInput.c#L18) | Grants a weapon and ammo through the game's own pickup path |
+| Jump | [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Applies the jump override captured when the player parameters load |
+| Speed | [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Applies the move-speed override captured when the player parameters load |
+| Weather | [RainEffect_Create](src/fx/RainEffect_Create.c#L18) | Sets game weather to rain or snow |
+| Debug Overlay | [StatusMessageScreen_GetMessage](src/menu/StatusMessageScreen_GetMessage.c#L18) | Paints the overlay lines in the HUD draw pass |
+| Alarm | [AlarmControl_IsAlarm](src/world/AlarmControl_IsAlarm.c#L19), [AlarmControl_IsLastAlarm](src/world/AlarmControl_IsLastAlarm.c#L19), [AlarmLight_Activate](src/world/AlarmLight_Activate.c#L21) | Clears the alarm state and forces alarm lights and sirens off |
+| Camera | [SCamera_GetDetectInfo](src/scamera/SCamera_GetDetectInfo.c#L18), [SCamera_GetDetectMask](src/scamera/SCamera_GetDetectMask.c#L18), [VarString_HasExpr](src/varstring/VarString_HasExpr.c#L44) | Parks the security cameras so they stop detecting the player |
+| Save Game/Load Game | [Game_GetPlayer](src/core/Game_GetPlayer.c#L18), [Flow_SetRequest](src/core/Flow_SetRequest.c#L19) | Writes and restores a binary snapshot of the mission state (F5/F6) |
+| Console | [Flow_SetRequest](src/core/Flow_SetRequest.c#L19), [Game_ParseLevelArg](src/core/Game_ParseLevelArg.c#L18) | Runs level commands and any recovered native by name |
 | Screenshots | Host frame capture (no game native) | Saves the presented frame as a PNG (F12) |
 
 | Key | Action                   |
