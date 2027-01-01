@@ -31,14 +31,11 @@
  *   light_color   = R G B      light colour, 0..255 per channel
  *   light         = 1|0        add the directional light (default 1)
  *
- * The free camera (viewer_camera.c) reads its own keys out of the game's
- * `config.qvm`; these keys only tune what it does with them:
+ * The camera look (viewer_camera.c) runs the player's own mouse input through
+ * the game's code; this key switches it off for a deterministic capture:
  *
- *   input         = 1|0        move the camera from the player's input (default 1;
+ *   input         = 1|0        turn the camera from the player's input (default 1;
  *                              0 keeps the camera where the scene placed it)
- *   move_speed    = N          world units per frame (default: 2% of the model radius)
- *   fast_scale    = N          move multiplier while the run key is held (default 4)
- *   zoom_step     = N          field-of-view tangent divisor per zoom notch (default 1.25)
  */
 #ifndef IGI_VIEWER_SCENE_H
 #define IGI_VIEWER_SCENE_H
@@ -54,10 +51,7 @@ typedef struct ViewerSceneConfig {
     float light_dir[3];     /* from the scene towards the light (world) */
     int light_color[3];     /* light colour, 0..255 per channel */
     int light;              /* 1: add the directional light */
-    int input;              /* 1: free camera reads the player's input */
-    float move_speed;       /* world units per frame; 0: 2% of the model radius */
-    float fast_scale;       /* move multiplier while the run key is held */
-    float zoom_step;        /* field-of-view tangent divisor per zoom notch */
+    int input;              /* 1: the camera look reads the player's input */
 } ViewerSceneConfig;
 
 /* Built-in defaults (auto-frame on, 45 degree field of view, slate clear
@@ -87,9 +81,6 @@ void viewer_scene_camera_state(double eye[3], double forward[3], float *fov_degr
  * engine (`Camera_Set` for the current frame), so the next drawn frame looks
  * from the new pose. */
 void viewer_scene_camera_move(const double eye[3], const double forward[3], float fov_degrees);
-
-/* The model's bounding radius the scene framed (1.0 when there is no model). */
-float viewer_scene_model_bound(void);
 
 /* Draw one frame through the viewport: Display_NextFrame, the viewport's own
  * draw handler (ViewportQTask_DrawHandler) and Display_EndFrame. */

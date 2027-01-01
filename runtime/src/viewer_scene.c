@@ -116,7 +116,6 @@ static double g_camera_forward[3];
 static float g_camera_fov;
 static uint32_t g_camera_position; /* guest buffer: three doubles */
 static uint32_t g_camera_axes;     /* guest buffer: ten words */
-static float g_model_radius = 1.0f;
 
 static void viewer_scene_print(const char *fmt, ...)
 {
@@ -177,9 +176,6 @@ void viewer_scene_defaults(ViewerSceneConfig *config)
     config->light_color[2] = 255;
     config->light = 1;
     config->input = 1;
-    config->move_speed = 0.0f; /* 2% of the model radius, resolved at init */
-    config->fast_scale = 4.0f;
-    config->zoom_step = 1.25f;
 }
 
 static char *viewer_scene_trim(char *text)
@@ -284,18 +280,6 @@ void viewer_scene_load_config(const char *ini_path, const char *section, ViewerS
             config->light = atoi(value) != 0;
         } else if (strcmp(key, "input") == 0) {
             config->input = atoi(value) != 0;
-        } else if (strcmp(key, "move_speed") == 0) {
-            float speed = 0.0f;
-            if (viewer_scene_parse_floats(value, &speed, 1) == 1 && speed >= 0.0f)
-                config->move_speed = speed;
-        } else if (strcmp(key, "fast_scale") == 0) {
-            float scale = 0.0f;
-            if (viewer_scene_parse_floats(value, &scale, 1) == 1 && scale > 0.0f)
-                config->fast_scale = scale;
-        } else if (strcmp(key, "zoom_step") == 0) {
-            float step = 0.0f;
-            if (viewer_scene_parse_floats(value, &step, 1) == 1 && step > 1.0f)
-                config->zoom_step = step;
         }
     }
     fclose(file);
@@ -488,8 +472,6 @@ int viewer_scene_init(const ViewerSceneConfig *config, uint32_t vir_model)
         config = &fallback;
     }
 
-    g_model_radius = viewer_scene_model_radius(vir_model);
-
     g_world = viewer_scene_call1(ADDR_WORLD_NEW, VIEWER_WORLD_POOL);
     if (g_world == 0u) {
         viewer_scene_print("viewer: scene: World_New failed");
@@ -613,12 +595,7 @@ void viewer_scene_camera_move(const double eye[3], const double forward[3], floa
     viewer_scene_submit_camera();
 }
 
-float viewer_scene_model_bound(void)
-{
-    return g_model_radius;
-}
-
-/* Viewer camera hook the free camera (viewer_camera.c) fills; a build without
+/* Viewer camera hook the camera look (viewer_camera.c) fills; a build without
  * it keeps the camera the scene placed. */
 __attribute__((weak)) void viewer_camera_frame(void)
 {

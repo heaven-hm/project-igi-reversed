@@ -89,7 +89,7 @@ int viewer_model_init(const char *model_name)
     if (viewer_scene_init(&scene_config, vir_model) != 0)
         return 0;
     const uint32_t world = viewer_scene_world();
-    (void)viewer_camera_init(&scene_config, viewer_scene_model_bound());
+    (void)viewer_camera_init(&scene_config);
 
     /* The object that holds the model, in the world's dynamic list.  Its
      * position is zeroed the way the model view box does: the task allocator
