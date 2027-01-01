@@ -37,6 +37,18 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **Game Runtime playable mode (`kind = game`).** A section with `kind = game`
+  and `level = 3` boots the real game: the mission goes onto the guest command
+  line as the retail `level3` token that `Game_Init` (0x00415B10) parses into
+  the mission id with the intro off, so `Game_Start` requests the level and the
+  game's own 30 fps loop runs it with its own input (the `config.qvm` bindings)
+  and its own HUD. The run requires a shadow directory (`--shadow <dir>` or the
+  section's `shadow` key) and refuses before the guest starts without one: the
+  game loads the person's edited files from there and its own writes land
+  there, never in the install folder. `frames`/`seconds` bound the run, which
+  saves the last presented frame, clears the game's loop flag (0x005C8DE8) and
+  exits 0; `--level N` overrides the section's mission and `runtime list`
+  prints `level=`.
 - **Game Runtime: the section `kind` selects the presentation in one place.**
   `runtime/src/viewer_presentation.c` maps the kind to what the run shows:
   `model` is the 3D view with the free camera and no HUD, `human`/`player` the
