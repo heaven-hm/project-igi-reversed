@@ -16,6 +16,17 @@
 #include "ai.h"
 #include "../us_guest_types.h"
 
+/* GraphStreamValue guest layout (graphnode/graphnodetypes.h:11). */
+typedef struct GuestGraphStreamValue {
+    uint32_t stream;                /* 0x00 */
+    uint32_t graph;                 /* 0x04 */
+    uint32_t node;                  /* 0x08 */
+    uint32_t link;                  /* 0x0C */
+    int32_t type;                   /* 0x10 */
+} GuestGraphStreamValue;
+_Static_assert(sizeof(GuestGraphStreamValue) == 0x14, "GuestGraphStreamValue");
+_Static_assert(offsetof(GuestGraphStreamValue, graph) == 0x04, "GuestGraphStreamValue.graph");
+
 void AIGraph_ReadRouteTable(GraphStreamValue * graphStreamValue)
 {
   GuestGraphStreamValue *self = (GuestGraphStreamValue *)igi_ptr((uintptr_t)(graphStreamValue));

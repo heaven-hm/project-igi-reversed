@@ -4195,10 +4195,3 @@ typedef struct GuestNodeGrid {
 } GuestNodeGrid;
 _Static_assert(offsetof(GuestNodeGrid, w) == 0x14, "GuestNodeGrid.w");
 _Static_assert(offsetof(GuestNodeGrid, h) == 0x18, "GuestNodeGrid.h");
-
-/* graph/stream partial guest view. */
-typedef struct GuestGraphStreamValue {
-    uint8_t pad4[0x4];
-    int32_t graph;                  /* 0x04 */
-} GuestGraphStreamValue;
-_Static_assert(offsetof(GuestGraphStreamValue, graph) == 0x04, "GuestGraphStreamValue.graph");

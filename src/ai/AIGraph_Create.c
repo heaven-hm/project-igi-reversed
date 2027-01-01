@@ -14,29 +14,28 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
-#include "../us_guest_types.h"
 
 void AIGraph_Create(AIGraph * aiGraph, void * dataPtr)
 {
-  GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
+  int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((aiGraph)))));
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  Graph_Create((int32_t)igi_guest_addr(self),arg);
-  *((uint32_t *)&self->eyeHeight) = 0;
-  *((uint32_t *)&self->aiTail[16]) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x84)))) = 0x3ff00000;
-  *((uint32_t *)&self->aiTail[20]) = 0x3ff00000;
-  *((uint32_t *)&self->unk88) = 0;
-  *((uint32_t *)&self->aiTail[0]) = 0;
-  *((uint32_t *)&self->aiTail[8]) = 0x33333333;
-  *((uint32_t *)&self->aiTail[24]) = 0x9999999a;
-  *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x8c)))) = 0x40000000;
-  *((uint32_t *)&self->aiTail[4]) = 0x40080000;
-  *((uint32_t *)&self->aiTail[12]) = 0x3fd33333;
-  *((uint32_t *)&self->aiTail[28]) = 0x3fa99999;
-  *((uint8_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0xbc)))) = 0;
-  *((uint32_t *)&self->aiTail[32]) = 0xffffffff;
-  *((uint32_t *)&self->aiTail[36]) = 0xffffffff;
-  self->routes = 0;
+  Graph_Create(group,arg);
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x80)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0xa0)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x84)))) = 0x3ff00000;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0xa4)))) = 0x3ff00000;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x88)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x90)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x98)))) = 0x33333333;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0xa8)))) = 0x9999999a;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x8c)))) = 0x40000000;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x94)))) = 0x40080000;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x9c)))) = 0x3fd33333;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0xac)))) = 0x3fa99999;
+  *((uint8_t *)igi_ptr((uintptr_t)((group + 0xbc)))) = 0;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0xb0)))) = 0xffffffff;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0xb4)))) = 0xffffffff;
+  *((uint32_t *)igi_ptr((uintptr_t)((group + 0xb8)))) = 0;
   return;
 
 }

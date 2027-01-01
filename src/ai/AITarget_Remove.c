@@ -34,7 +34,7 @@ void AITarget_Remove(AITarget * aiTarget, HumanAI * humanAI, char character)
   }
   intValue2 = 0;
   if (0 < intValue1) {
-    ptrVal3 = ((int32_t *)&self->humans[0]);
+    ptrVal3 = (int32_t *)igi_ptr((uintptr_t)((int32_t)igi_guest_addr(self) + 0x10));
     while (*ptrVal3 != ai->humanTask) {
       intValue2 = intValue2 + 1;
       ptrVal3 = ptrVal3 + 1;
@@ -46,7 +46,7 @@ void AITarget_Remove(AITarget * aiTarget, HumanAI * humanAI, char character)
     *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x10 + intValue2 * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x10 + (intValue1 + -1) * 4))))
     ;
     *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x90 + intValue2 * 4)))) =
-         *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x90 + *((int32_t *)&self->count) * 4))));
+         *((uint32_t *)igi_ptr((uintptr_t)(((int32_t)igi_guest_addr(self) + 0x90 + self->count * 4))));
     if (count != '\0') {
       self->removed = self->removed + 1;
     }
