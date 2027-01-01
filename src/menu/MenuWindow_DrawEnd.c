@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuWindow_DrawEnd(MenuWindow * menuWindow, float floatValue, float floatValue2, int intValue)
 {
-  int32_t weight = (int32_t)igi_guest_addr((const void *)(menuWindow));
+  GuestMenuWindow *window = (GuestMenuWindow *)igi_ptr((uintptr_t)menuWindow);
   double fill = (double)(floatValue);
   double alpha = (double)(floatValue2);
   int32_t focused = (int32_t)(intValue);
@@ -45,13 +46,13 @@ void MenuWindow_DrawEnd(MenuWindow * menuWindow, float floatValue, float floatVa
   float localVar_44;
   float localVar_24 [9];
 
-  mode = Display_GetMode();
-  mode = (*(int32_t *)(mode + 4) >> 1) + -0x140 + *(int32_t *)(weight + 0x20);
-  mode2 = Display_GetMode();
-  intValue1 = *(int32_t *)(weight + 0x28);
+  GuestDisplayMode *display_mode = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  mode = (display_mode->width >> 1) + -0x140 + window->x;
+  GuestDisplayMode *display_mode2 = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  intValue1 = window->w;
   intValue7 = 4;
-  mode2 = (*(int32_t *)(mode2 + 8) >> 1) + -0xf0 + *(int32_t *)(weight + 0x24);
-  intValue2 = *(int32_t *)(weight + 0x2c);
+  mode2 = (display_mode2->height >> 1) + -0xf0 + window->y;
+  intValue2 = window->h;
   uintPtr6 = localVar_98;
   do {
     if (focused == 0) {

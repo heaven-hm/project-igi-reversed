@@ -1015,6 +1015,74 @@ _Static_assert(offsetof(GuestFlow, pauseAccum) == 0x50, "GuestFlow.pauseAccum");
 #define US_LEVEL_PTR_ADDR          0x00A758A4u
 #define US_LEVEL_FLOW_PTR_ADDR     0x00BC2360u
 
+/* menu/menutypes.h MenuInput guest layout (0x14). */
+typedef struct GuestMenuInput {
+    uint8_t button;                 /* 0x00 */
+    uint8_t pressed;                /* 0x01 */
+    uint8_t released;               /* 0x02 */
+    uint8_t entered;                /* 0x03 */
+    uint8_t back;                   /* 0x04 */
+    uint8_t select;                 /* 0x05 */
+    uint8_t pad06[2];               /* 0x06 */
+    int32_t wheel;                  /* 0x08 */
+    int32_t x;                      /* 0x0C */
+    int32_t y;                      /* 0x10 */
+} GuestMenuInput;
+_Static_assert(sizeof(GuestMenuInput) == 0x14, "GuestMenuInput");
+_Static_assert(offsetof(GuestMenuInput, wheel) == 0x08, "GuestMenuInput.wheel");
+_Static_assert(offsetof(GuestMenuInput, x) == 0x0C, "GuestMenuInput.x");
+_Static_assert(offsetof(GuestMenuInput, y) == 0x10, "GuestMenuInput.y");
+
+/* menu/menutypes.h MenuWindow/MenuButton guest layout (0x54 / 0x98). */
+typedef struct GuestMenuWindow {
+    GuestTask task;                 /* 0x00 */
+    int32_t x;                      /* 0x20 */
+    int32_t y;                      /* 0x24 */
+    int32_t w;                      /* 0x28 */
+    int32_t h;                      /* 0x2C */
+    int32_t spacingX;               /* 0x30 */
+    int32_t spacingY;               /* 0x34 */
+    int32_t lineup;                 /* 0x38 */
+    int32_t centreX;                /* 0x3C */
+    int32_t centreY;                /* 0x40 */
+    uint32_t menu;                  /* 0x44: MenuManager * */
+    uint8_t wasHover;               /* 0x48 */
+    uint8_t hover;                  /* 0x49 */
+    uint8_t held;                   /* 0x4A */
+    uint8_t clicked;                /* 0x4B */
+    uint8_t selectable;             /* 0x4C */
+    uint8_t focused;                /* 0x4D */
+    uint8_t pad4E[2];               /* 0x4E */
+    int32_t key;                    /* 0x50 */
+} GuestMenuWindow;
+_Static_assert(sizeof(GuestMenuWindow) == 0x54, "GuestMenuWindow");
+_Static_assert(offsetof(GuestMenuWindow, x) == 0x20, "GuestMenuWindow.x");
+_Static_assert(offsetof(GuestMenuWindow, w) == 0x28, "GuestMenuWindow.w");
+_Static_assert(offsetof(GuestMenuWindow, menu) == 0x44, "GuestMenuWindow.menu");
+_Static_assert(offsetof(GuestMenuWindow, held) == 0x4A, "GuestMenuWindow.held");
+_Static_assert(offsetof(GuestMenuWindow, clicked) == 0x4B, "GuestMenuWindow.clicked");
+_Static_assert(offsetof(GuestMenuWindow, key) == 0x50, "GuestMenuWindow.key");
+
+typedef struct GuestMenuButton {
+    GuestMenuWindow window;         /* 0x00 */
+    char sprite[0x40];              /* 0x54 */
+    uint32_t image;                 /* 0x94: Sprite * */
+} GuestMenuButton;
+_Static_assert(sizeof(GuestMenuButton) == 0x98, "GuestMenuButton");
+_Static_assert(offsetof(GuestMenuButton, sprite) == 0x54, "GuestMenuButton.sprite");
+_Static_assert(offsetof(GuestMenuButton, image) == 0x94, "GuestMenuButton.image");
+
+/* menu/menuscreen.h ChildSize guest layout (12 bytes). */
+typedef struct GuestChildSize {
+    uint8_t kind;                   /* 0x00 */
+    uint8_t pad01[3];               /* 0x01 */
+    uint32_t width;                 /* 0x04 */
+    uint32_t height;                /* 0x08 */
+} GuestChildSize;
+_Static_assert(sizeof(GuestChildSize) == 0x0C, "GuestChildSize");
+_Static_assert(offsetof(GuestChildSize, width) == 0x04, "GuestChildSize.width");
+_Static_assert(offsetof(GuestChildSize, height) == 0x08, "GuestChildSize.height");
+
 /* Partial menu/menutypes.h MenuManager view for simple state/input handlers. */
 typedef struct GuestMenuManager {
     uint8_t prefix0[0x28];
@@ -1856,6 +1924,7 @@ _Static_assert(offsetof(GuestSoundManager, sound) == 0x40, "GuestSoundManager.so
 #define US_HUMAN_CAMERA_LIST_BASE  0x005C1188u
 #define US_FILE_ALIASES_BASE       0x00942330u
 #define US_QCUBE_CACHE_BASE        0x00B04350u
+#define US_TASK_STACK_BASE         0x00AFA6E0u
 #define US_RENDER_MODES_BASE       0x00A950A0u
 #define US_RENDER_METHODS_BASE     0x00A94A80u
 #define US_RENDER_CURRENT_BASE     0x00A94E80u
