@@ -855,7 +855,10 @@ _Static_assert(offsetof(GuestMesh, animCount) == 0x10, "GuestMesh.animCount");
 _Static_assert(offsetof(GuestMesh, anims) == 0x14, "GuestMesh.anims");
 
 typedef struct GuestMeshHeader {
-    uint8_t prefix0[0x7C];
+    uint8_t prefix0[0x30];
+    float center[3];                /* 0x30 */
+    uint32_t sphereBits;            /* 0x3C: float bits, read through uint32 in the body */
+    uint8_t unk40[0x7C - 0x40];
     int16_t vertexCount;            /* 0x7C */
     int16_t attachCount;            /* 0x7E */
     uint8_t unk80[8];
@@ -863,6 +866,8 @@ typedef struct GuestMeshHeader {
     uint32_t attach;                /* 0x8C */
 } GuestMeshHeader;
 _Static_assert(sizeof(GuestMeshHeader) == 0x90, "GuestMeshHeader");
+_Static_assert(offsetof(GuestMeshHeader, center) == 0x30, "GuestMeshHeader.center");
+_Static_assert(offsetof(GuestMeshHeader, sphereBits) == 0x3C, "GuestMeshHeader.sphereBits");
 _Static_assert(offsetof(GuestMeshHeader, vertexCount) == 0x7C, "GuestMeshHeader.vertexCount");
 _Static_assert(offsetof(GuestMeshHeader, attachCount) == 0x7E, "GuestMeshHeader.attachCount");
 _Static_assert(offsetof(GuestMeshHeader, attach) == 0x8C, "GuestMeshHeader.attach");
@@ -3611,6 +3616,52 @@ typedef struct GuestStatusMessageScreen {
     GuestStatusLine lines[24];      /* 0x20 */
 } GuestStatusMessageScreen;
 _Static_assert(offsetof(GuestStatusMessageScreen, lines) == 0x20, "GuestStatusMessageScreen.lines");
+
+/* d3d/d3d.h ClipRect guest layout (left/top at 0xC/0x10, sizes at 0x14/0x18). */
+typedef struct GuestClipRect {
+    uint8_t prefix0[0x0C];
+    float left;                     /* 0x0C */
+    float top;                      /* 0x10 */
+    float width;                    /* 0x14 */
+    float height;                   /* 0x18 */
+} GuestClipRect;
+_Static_assert(offsetof(GuestClipRect, left) == 0x0C, "GuestClipRect.left");
+_Static_assert(offsetof(GuestClipRect, top) == 0x10, "GuestClipRect.top");
+_Static_assert(offsetof(GuestClipRect, width) == 0x14, "GuestClipRect.width");
+_Static_assert(offsetof(GuestClipRect, height) == 0x18, "GuestClipRect.height");
+
+/* d3d/ExcludeArg guest layout (16 bytes). */
+typedef struct GuestExcludeArg {
+    uint32_t center;                /* 0x00: GuestVec3f * */
+    uint32_t radius;                /* 0x04: float value read through a uint32 cast */
+    uint32_t inside;                /* 0x08: int * */
+    int32_t outside;                /* 0x0C */
+} GuestExcludeArg;
+_Static_assert(sizeof(GuestExcludeArg) == 0x10, "GuestExcludeArg");
+_Static_assert(offsetof(GuestExcludeArg, center) == 0x00, "GuestExcludeArg.center");
+_Static_assert(offsetof(GuestExcludeArg, radius) == 0x04, "GuestExcludeArg.radius");
+_Static_assert(offsetof(GuestExcludeArg, inside) == 0x08, "GuestExcludeArg.inside");
+_Static_assert(offsetof(GuestExcludeArg, outside) == 0x0C, "GuestExcludeArg.outside");
+
+/* modelobj/modelobj.h ModelObj guest view used by SetObjectFog. */
+typedef struct GuestModelObj {
+    uint8_t prefix0[0x20];
+    double position[3];             /* 0x20: world position */
+    uint8_t unk38[0x70 - 0x38];
+    float basis[3][3];              /* 0x70: orientation basis */
+} GuestModelObj;
+_Static_assert(offsetof(GuestModelObj, position) == 0x20, "GuestModelObj.position");
+_Static_assert(offsetof(GuestModelObj, basis) == 0x70, "GuestModelObj.basis");
+
+/* d3d/DDPIXELFORMAT fields read by the z-buffer caps callback. */
+typedef struct GuestDxPixelFormat {
+    uint32_t size;                  /* 0x00 */
+    uint32_t flags;                 /* 0x04 */
+    uint32_t fourCC;                /* 0x08 */
+    uint32_t bitCount;              /* 0x0C */
+} GuestDxPixelFormat;
+_Static_assert(offsetof(GuestDxPixelFormat, flags) == 0x04, "GuestDxPixelFormat.flags");
+_Static_assert(offsetof(GuestDxPixelFormat, bitCount) == 0x0C, "GuestDxPixelFormat.bitCount");
 
 /* display/display.h DisplayMode guest view. */
 typedef struct GuestDisplayMode {
