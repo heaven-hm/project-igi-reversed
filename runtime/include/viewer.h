@@ -9,7 +9,10 @@
  * CLI:  igi1 <gamedir> --viewer <name> [--capture out.png] [--frames N] [--logs]
  *       igi1vm start runtime-cli <name> [--frames N] [--logs]
  * Config: the [<name>] block of igi1vm.ini (runtime/include/runtime_vm.h), read
- * through runtime/src/runtime_cli.c.
+ * through runtime/src/runtime_cli.c.  The block's `kind` selects the
+ * presentation (runtime/include/viewer_presentation.h): the one table that
+ * decides whether a run draws a 3D scene, a HUD, a sound, a status message, a
+ * script or the game's playable mode.
  *
  * A section may also name a compiled script (`script = <path>.qvm`, see
  * viewer_script.h): the viewer runs it in the game's script VM once the
@@ -20,7 +23,11 @@
 
 #include <stdint.h>
 
+#include "viewer_presentation.h"
+
 typedef struct ViewerConfig {
+    ViewerKind kind;                        /* the normalised section kind */
+    const ViewerPresentation *presentation; /* what `kind` presents (never NULL) */
     int hud;                /* [hud] section: draw the game's HUD with the values below */
     const char *hud_weapon; /* [hud] weapon: the weapon the HUD names */
     int hud_ammo;           /* [hud] ammo: rounds in the magazine */

@@ -37,6 +37,17 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **Game Runtime: the section `kind` selects the presentation in one place.**
+  `runtime/src/viewer_presentation.c` maps the kind to what the run shows:
+  `model` is the 3D view with the free camera and no HUD, `human`/`player` the
+  3PP/1PP player view, `hud` the HUD view, `sound` the sound alone, `script`
+  the section's asset with its script run first, `status`/`message` the status
+  message, and `game` the playable mode (the viewer returns to the game's own
+  `Game_Start`). `viewer_config()` fills the configuration and every run gate
+  reads the selected presentation's flags, so a section cannot draw a HUD it
+  did not select; an unknown kind keeps the model view. Tests cover every kind
+  (`tests/test_viewer_section_kinds.py`).
+
 - **Viewer: the game's own HUD for a `kind = hud` section.** The section names
   the weapon the way the game does (`weapon = 4`, looked up with
   `WeaponType_Find`, or a model key with `WeaponType_FindByKey` after
