@@ -68,7 +68,8 @@ def _find_game_dir(exe: Path) -> Path:
     return exe.parent
 
 
-def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180, width: int = 0, height: int = 0):
+def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180, width: int = 0, height: int = 0,
+                model: str = MODEL_NAME):
     igi1 = find_igi1_binary()
     exe = find_retail_exe()
     verify_retail_sha256(exe)
@@ -81,9 +82,9 @@ def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180, width: int = 0,
     capture = tmp_path / "viewer.bmp"
     ini = tmp_path / "igi1vm.ini"
     section = (
-        f"[{MODEL_NAME}]\n"
+        f"[{model}]\n"
         "kind = model\n"
-        f"asset = {MODEL_NAME}\n"
+        f"asset = {model}\n"
         f"model_dir = {MODEL_DIR}\n"
         f"model_file = {MODEL_FILE}\n"
     )
@@ -91,7 +92,7 @@ def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180, width: int = 0,
         section += f"width = {width}\nheight = {height}\n"
     ini.write_text(section)
     proc = subprocess.run(
-        [str(igi1), str(game_dir), "--viewer", MODEL_NAME, "--ini", str(ini),
+        [str(igi1), str(game_dir), "--viewer", model, "--ini", str(ini),
          "--frames", str(frames), "--capture", str(capture)],
         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=timeout)
     return proc, capture
@@ -135,3 +136,21 @@ def test_viewer_capture_size_does_not_resize_the_display(tmp_path: Path) -> None
     assert capture.is_file(), output[-4000:]
     assert _bmp_size(capture) == (1280, 960)
     assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"
+
+
+def test_viewer_lightmapped_model_loads_and_draws_without_a_fault(tmp_path: Path) -> None:
+    """A type-3 (lightmapped) mesh model draws through the game's own fallback.
+
+    `switch` has a type-3 mesh and no lightmap set (`obj+0xdc == 0`); the game
+    draws it with its no-lightmap path (`Direct3DRender_UploadLightmapMesh`
+    returns because the mesh batch is already flushed). The run must not fault.
+    """
+    proc, capture = _run_viewer(tmp_path, 3, model="switch")
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-4000:]
+    assert "viewer: model 'switch' loaded" in output
+    assert "viewer: done (3 frames)" in output
+    assert "CRASH sig=" not in output
+    assert "fault_signal" not in output
+    assert capture.is_file(), output[-4000:]
+    assert capture.stat().st_size > 54
