@@ -259,7 +259,7 @@ Writing the game as C11 natives like this unlocks inbuilt mods, new features and
 - FPS limit
 - Debug Overlay
 - Console
-- Save Game / Load Game (F5/F6)
+- Save Game / Load Game (F5/F6, off by default — set `state = true` under `[toolkit]` in `igi-mods.ini`)
 
 **Mods release `v0.2.0-mods`** — the mods build carries its own version line, separate from the reverse-engineering app ([release notes](https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.2.0-mods)).
 
