@@ -98,6 +98,13 @@ int viewer_model_init(const char *model_name)
         WR32(object + 0x20u + word * 4u, 0u);
     (void)viewer_call3(VIEWER_RIGID_OBJ_INIT, world, object, vir_model);
     (void)viewer_call3(VIEWER_DYNCUBE_LISTADD, world, object, 1u);
+    /* `RigidDynCubeObj_Init` marks the object as drawn through the viewport's
+     * shared perspective (object+0xec = 1).  Its draw handler has a second
+     * branch for object+0xec = 0 that selects the model-view projection for the
+     * object instead; the shared view produces no pixels at all for several
+     * mesh sets (108_04_1 swept from 0.3 to 8 model radii stays empty), and
+     * the object's own projection draws them. */
+    WR32(object + 0xecu, 0u);
     viewer_object = object;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: model object %08X (type %u) virmodel %08X",
                    viewer_object, object_type, vir_model);
