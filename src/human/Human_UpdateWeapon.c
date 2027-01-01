@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_UpdateWeapon(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t intValue1;
   float floatValue2;
   int32_t get;
@@ -50,23 +52,23 @@ void Human_UpdateWeapon(Human * human2)
   float localVar_18;
   float localVar_c;
 
-  intValue1 = *(int32_t *)(human + 0x4ec);
-  *(uint8_t *)(human + 0x4d3) = 0;
+  intValue1 = humanView->view;
+  humanView->fired = 0;
   get = WeaponSlots_Get((Task **)(uintptr_t)(human + 0x4c4), (int)(0));
   if (get != 0) {
     type = Weapon_GetType((void *)(uintptr_t)(get));
-    HumanView_GetEye((double *)(uintptr_t)(&localVar_40), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
-    HumanView_GetMatrix((Matrix *)(uintptr_t)(localVar_28), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+    HumanView_GetEye((double *)(uintptr_t)(&localVar_40), (HumanView *)(uintptr_t)(humanView->view));
+    HumanView_GetMatrix((Matrix *)(uintptr_t)(localVar_28), (HumanView *)(uintptr_t)(humanView->view));
     localVar_48 = 0;
     localVar_44 = 0;
-    localVar_88 = *(float *)(human + 0x688);
+    localVar_88 = humanView->outVel[0];
     localVar_40 = (double)((float)localVar_40 + 0.0);
-    localVar_84 = *(float *)(human + 0x68c);
-    localVar_80 = *(float *)(human + 0x690);
+    localVar_84 = humanView->outVel[1];
+    localVar_80 = humanView->outVel[2];
     localVar_38 = (double)((float)localVar_38 + 0.0);
     localVar_30 = (double)((float)localVar_30 + 0.0);
     if (*(int32_t *)(type + 0x610) == 4) {
-      floatValue2 = (float)*(int32_t *)(uintptr_t)(int64_t)((human + 0x4e0));
+      floatValue2 = (float)humanView->cookTime;
       if (3.0 <= floatValue2) {
         if (60.0 < floatValue2) {
           floatValue2 = 60.0;
@@ -81,11 +83,11 @@ void Human_UpdateWeapon(Human * human2)
       localVar_84 = (float)(floatValue6 * (long double)localVar_18);
       localVar_80 = (float)(floatValue6 * (long double)localVar_c);
     }
-    localVar_7c = *(uint8_t *)(human + 0x4d1);
+    localVar_7c = humanView->fire;
     localVar_78 = &localVar_40;
     localVar_74 = localVar_28;
-    localVar_68 = (int32_t)*(char *)(human + 0x4d0);
-    localVar_64 = (int32_t)*(char *)(human + 0x4d2);
+    localVar_68 = (int32_t)humanView->weaponReady;
+    localVar_64 = (int32_t)humanView->altFire;
     localVar_70 = &localVar_88;
     localVar_54 = *(uint32_t *)(human + 0x4d4);
     localVar_60 = *(uint32_t *)(intValue1 + 0x1ec);
@@ -97,9 +99,9 @@ void Human_UpdateWeapon(Human * human2)
     event0 = Human_GetEvent0();
     (*(CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])
               (get,&localVar_7c);
-    *(uint8_t *)(human + 0x4d1) = 0;
-    *(uint8_t *)(human + 0x4d2) = 0;
-    *(uint8_t *)(human + 0x4d3) = localVar_7b;
+    humanView->fire = 0;
+    humanView->altFire = 0;
+    humanView->fired = localVar_7b;
     *(float *)(intValue1 + 0x128) = (localVar_5c + *(float *)(intValue1 + 0x128)) * 0.9;
     *(float *)(intValue1 + 0x134) = (localVar_58 + *(float *)(intValue1 + 0x134)) * 0.9;
   }

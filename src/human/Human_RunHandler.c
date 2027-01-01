@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_RunHandler(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t * ptrVal1;
   uint8_t * uintPtr2;
   uint32_t uintValue3;
@@ -31,8 +33,8 @@ void Human_RunHandler(Human * human2)
     uintPtr2 = uintPtr2 + 0x21;
     intValue4 = intValue4 + -1;
   } while (intValue4 != 0);
-  *(uint32_t *)(human + 0x850) = 0;
-  if (*(char *)(human + 0x7c8) != '\0') {
+  humanView->textCount = 0;
+  if (humanView->deleteMe != '\0') {
     Task_Delete((Task *)(uintptr_t)(human));
     return;
   }

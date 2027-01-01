@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_CreateHandler(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t taskList3;
   uint32_t * uintPtr2;
   uint8_t * uintPtr3;
@@ -56,7 +58,7 @@ void Human_CreateHandler(Human * human2)
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x828)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x830)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x7cc)))) = taskList3;
-  *(uint32_t *)(uintptr_t)(int64_t)((human + 0x7e8)) = 1;
+  humanView->unk7E8 = 1;
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x7ec)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x800)))) = 0;
   *((uint32_t *)igi_ptr((uintptr_t)((human + 0x80c)))) = 0;

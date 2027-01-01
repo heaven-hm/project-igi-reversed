@@ -14,20 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_UseRun(HumanSM * humanStateMachine, Human * human2)
 {
   rt_native_method_enter(0x0045CA80u, "Human_UseRun", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanStateMachine)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(human2)));
   uint32_t stateMachine = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanStateMachine)))));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((human2)))));
 
   if ((*(uint8_t *)igi_ptr((uintptr_t)(stateMachine + 8u)) & 1u) != 0u) {
-    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0xCu)) =
-        *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u));
-    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x10u)) = 0u;
-    uint32_t table = *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 4u));
+    stateMachineView->prev =
+        stateMachineView->state;
+    stateMachineView->state = 0u;
+    uint32_t table = stateMachineView->states;
     GuestCodePointer handler = igi_guest_code_pointer(table);
-    *(uint32_t *)igi_ptr((uintptr_t)(stateMachine + 0x14u)) = (uint32_t)handler;
+    stateMachineView->run = (uint32_t)handler;
     uint32_t arguments[2] = { stateMachine, human };
     (void)igi_call_guest(handler, 2u, arguments);
   }

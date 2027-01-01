@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_BlastHandler(Human * human2, void * msg)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t message = (uint32_t)igi_guest_addr((const void *)(msg));
   float * floatPtr1;
   char player;
@@ -27,20 +29,20 @@ void Human_BlastHandler(Human * human2, void * msg)
   floatPtr1 = (float *)(human + 0x254);
   player = Human_IsPlayer((Human *)(uintptr_t)(human));
   if (((player == '\0') || (player = PlayerXPHit(), player == '\0')) &&
-     (*(char *)(human + 0xcf6) != '\0')) {
-    *(uint32_t *)(uintptr_t)(int64_t)((human + 0x2e8)) = 0xd;
+     (humanView->active != '\0')) {
+    humanView->damage.hitZone = 0xd;
     HumanDamage_GetZone(floatPtr1,0xd);
     floatValue4 = (long double)Game_BlastFalloff(message,human,human + 0x20,
-                                       *(float *)(human + 0xa0) * 0.33333334,1);
+                                       humanView->radius * 0.33333334,1);
     if (floatValue4 != (long double)0.0) {
       floatValue4 = floatValue4 * (long double)*(float *)(human + 0x2cc);
       *(float *)(human + 0x2c8) = (float)(floatValue4 + (long double)*(float *)(human + 0x2c8));
       floatValue4 = floatValue4 + (long double)*floatPtr1;
       *floatPtr1 = (float)floatValue4;
       uintValue3 = *(uint32_t *)(human + 0x2f4);
-      if ((long double)*(float *)(human + 600) <= floatValue4) {
+      if ((long double)humanView->damage.max <= floatValue4) {
         uintValue3 = uintValue3 | 0x20000;
-        *(uint8_t *)(human + 0xcf5) = 1;
+        humanView->dead = 1;
       }
       *(uint32_t *)(human + 0x2f4) = uintValue3;
       return;

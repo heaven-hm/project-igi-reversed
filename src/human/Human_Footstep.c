@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_Footstep(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   float floatValue1;
   char crouching;
   int32_t intValue3;
@@ -34,12 +36,12 @@ void Human_Footstep(Human * human2)
   int32_t localVar_84;
   uint8_t localVar_80 [128];
 
-  if (*(int32_t *)(human + 0x538) == 0x3f2) {
+  if (humanView->animEvent.sound == 0x3f2) {
     intValue3 = Anim_GetId((BoneObj *)(uintptr_t)(human + 0x68), (int)(0));
-    if ((*(int32_t *)(human + 0x53c) == intValue3) && (*(int32_t *)(human + 0x6f8) != 0)) {
-      intValue3 = *(int32_t *)(human + 0x6ec);
-      intValue6 = *(int32_t *)(&globalData_0053f318 + *(int32_t *)(human + 0x84c) * 4);
-      *(uint32_t *)(human + 0x84c) = (*(int32_t *)(human + 0x84c) + 1U) % 0xc;
+    if ((humanView->animEvent.anim == intValue3) && (humanView->ground.found != 0)) {
+      intValue3 = humanView->ground.material;
+      intValue6 = *(int32_t *)(&globalData_0053f318 + humanView->footstep * 4);
+      humanView->footstep = (humanView->footstep + 1U) % 0xc;
       if (intValue3 != 0) {
         random = Game_GetRandom();
         floatValue7 = (long double)Random_Float((Random *)(uintptr_t)(random));
@@ -67,7 +69,7 @@ void Human_Footstep(Human * human2)
         crouching = Human_IsCrouching((Human *)(uintptr_t)(human));
         if (crouching == '\0') {
           localVar_90 = *(float *)(intValue3 + 0x50) * 4096.0;
-          localVar_98 = *(uint32_t *)(human + 0xfc);
+          localVar_98 = humanView->team;
           localVar_8c = human + 0x6a8;
           localVar_9c = 10;
           localVar_94 = 0x46;

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_SayTimed(Human * human2, const char * text, int intValue)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t name = (uint32_t)igi_guest_addr((const void *)(text));
   uint32_t num = (uint32_t)(intValue);
   int32_t frames;
@@ -29,27 +31,27 @@ void Human_SayTimed(Human * human2, const char * text, int intValue)
 
   intValue3 = 0;
   frames = Flow_GetFrames();
-  if (*(int32_t *)(human + 0x844) <= frames) {
+  if (humanView->voiceTime <= frames) {
     if (*(int32_t **)(human + 0x840) != (int32_t *)0x0) {
       intValue3 = **(int32_t **)(human + 0x840);
       if (intValue3 != 0) {
         Sound_Stop(intValue3);
       }
-      TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(human + 0x840)));
-      *(uint32_t *)(human + 0x840) = 0;
+      TaskRef_Remove((Task **)(uintptr_t)(humanView->voiceRef));
+      humanView->voiceRef = 0;
     }
     random = Game_GetRandom();
     floatValue4 = (long double)Random_Float((Random *)(uintptr_t)(random));
     localVar_28 = (int32_t)(int64_t)ROUND(floatValue4 * (long double)-30.0);
     frames = Flow_GetFrames();
-    *(int32_t *)(human + 0x844) = (0x1e - localVar_28) + frames;
+    humanView->voiceTime = (0x1e - localVar_28) + frames;
     random = Game_GetRandom();
     frames = Random_Int(random);
     Game_DataSymbolLoad(localVar_20,&globalData_0053f4d0,name,frames + 1);
-    Sound_Play(*(uint32_t *)(human + 0x4ec),localVar_20);
+    Sound_Play(humanView->view,localVar_20);
     if (intValue3 != 0) {
       random = TaskRef_Add((Task *)(uintptr_t)(intValue3));
-      *(uint32_t *)(human + 0x840) = random;
+      humanView->voiceRef = random;
     }
   }
   return;

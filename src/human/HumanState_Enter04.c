@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanState_Enter04(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *param1View = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(param1));
   int32_t param2 = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *param2View = (GuestHumanPlayer *)igi_ptr((uintptr_t)(param2));
   int32_t intValue1;
   long double phase;
   long double length;
@@ -26,18 +29,18 @@ void HumanState_Enter04(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * h
   uint32_t uintValue5;
 
   intValue1 = param2 + 0x68;
-  *(uint8_t *)(param2 + 0x33d) = 0;
+  param2View->human.crouch = 0;
   phase = (long double)Anim_GetPhase((BoneObj *)(uintptr_t)(intValue1), (int)(0));
-  if (*(int32_t *)(param1 + 0xc) == 0x1c) {
-    uintValue4 = *(uint32_t *)(param1 + 0x10);
+  if (param1View->prev == 0x1c) {
+    uintValue4 = param1View->state;
     uintValue5 = 0;
   }
   else {
-    uintValue4 = *(uint32_t *)(param1 + 0x10);
+    uintValue4 = param1View->state;
     uintValue5 = 0x3e4ccccd;
   }
   Human_PlayAnimSlot((Human *)(uintptr_t)(param2), (int)(uintValue4), (float)(uintValue5));
-  switch(*(uint32_t *)(param1 + 0xc)) {
+  switch(param1View->prev) {
   case 5:
   case 6:
   case 0xc:

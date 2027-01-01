@@ -14,20 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_AIEventHandler(Human * human2, Human ** msg)
 {
   rt_native_method_enter(0x0045FDA0u, "Human_AIEventHandler", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(human2)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(msg)));
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((human2)))));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t message = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((msg)))));
-  if (human != *(uint32_t *)igi_ptr((uintptr_t)(message + 0x14u)) ||
-      human != *(uint32_t *)igi_ptr((uintptr_t)(message + 0x18u))) {
-    uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(human + 8u));
-    if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
+  GuestHuman *messageView = (GuestHuman *)igi_ptr((uintptr_t)(message));
+  if (human != messageView->task.parent ||
+      human != messageView->task.refs) {
+    uint32_t node = humanView->task.head;
+  GuestHuman *nodeView = (GuestHuman *)igi_ptr((uintptr_t)(node));
+    if (node != 0u && nodeView->task.next != 0u) {
     do {
-      uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);
+      uint32_t first = nodeView->task.next;
+  GuestHuman *firstView = (GuestHuman *)igi_ptr((uintptr_t)(first));
       uint32_t value = 0u;
-      if (first != 0u && *(uint32_t *)igi_ptr((uintptr_t)first) != 0u)
+      if (first != 0u && firstView->task.next != 0u)
         value = first;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + globalData_00afa7e0 * 4u)) = value;
       globalData_00afa7e0 = globalData_00afa7e0 + 1u;

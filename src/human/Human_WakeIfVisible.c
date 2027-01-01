@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_WakeIfVisible(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   int32_t boneMeshLOD;
   long double floatValue2;
   long double floatValue3;
@@ -30,11 +32,11 @@ void Human_WakeIfVisible(Human * human2)
   float localVar_8;
   float localVar_4;
 
-  if (*(char *)(human + 0xd8) != '\0') {
+  if (humanView->frozen != '\0') {
     Viewport_GetCurrentCamera();
-    floatValue2 = (long double)*(double *)(human + 0x20) - (long double)_globalData_00bcab08;
-    floatValue3 = (long double)*(double *)(human + 0x28) - (long double)_globalData_00bcab10;
-    floatValue4 = (long double)*(double *)(human + 0x30) - (long double)_globalData_00bcab18;
+    floatValue2 = (long double)humanView->pos.x - (long double)_globalData_00bcab08;
+    floatValue3 = (long double)humanView->pos.y - (long double)_globalData_00bcab10;
+    floatValue4 = (long double)humanView->pos.z - (long double)_globalData_00bcab18;
     localVar_18 = (float)((long double)globalData_00bcaae0 * floatValue2 +
                       (long double)globalData_00bcaae4 * floatValue3 + (long double)_globalData_00bcaae8 * floatValue4);
     localVar_14 = (float)((long double)_globalData_00bcaaec * floatValue2 +
