@@ -4,6 +4,7 @@
  * Name      : Sound_SetGlobal
  * Module    : sound
  * Signature : uint32_t Sound_SetGlobal(int32_t task, uint32_t enabled)
+  GuestTask *taskView = (GuestTask *)(uintptr_t)task;
  * Evidence  : CFG gate FAIL, structural score 1.0, confidence 4/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -14,10 +15,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 uint32_t Sound_SetGlobal(int32_t task, uint32_t enabled)
 {
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_sound_set_global_event * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
+  GuestTask *taskView = (GuestTask *)(uintptr_t)task;
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_sound_set_global_event * 0x180 + (uint32_t)taskView->type])
             (task,&enabled);
   return 0;
 }

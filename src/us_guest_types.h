@@ -2177,7 +2177,8 @@ typedef struct GuestSoundParams {
     uint32_t unkC;                  /* 0x0C */
     uint32_t minDist[2];            /* 0x10: double bits */
     uint32_t maxDist[2];            /* 0x18: double bits */
-    uint8_t tail[0x58 - 0x20];
+    uint32_t field20[13];           /* 0x20 */
+    uint8_t pad54[4];
 } GuestSoundParams;
 _Static_assert(sizeof(GuestSoundParams) == 0x58, "GuestSoundParams");
 _Static_assert(offsetof(GuestSoundParams, volume) == 0x00, "GuestSoundParams.volume");
