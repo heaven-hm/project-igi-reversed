@@ -691,16 +691,24 @@ _Static_assert(offsetof(GuestCabinetUseArg, close) == 0x24, "GuestCabinetUseArg.
 
 /* vehicle/condsound.c ConditionalSound guest layout (0x128). */
 typedef struct GuestConditionalSound {
-    uint8_t taskPrefix[0x20];
-    uint8_t cond[0x90];             /* VarString at 0x20; following name/state bytes are reserved */
+    GuestTask task;                 /* 0x00 */
+    uint8_t cond[0x88];             /* 0x20: VarString and reserved state */
+    uint8_t isPlaying;              /* 0xA8 */
+    uint8_t enabled;                /* 0xA9 */
+    uint8_t padAA[6];               /* 0xAA */
     uint8_t isRun;                  /* 0xB0 */
     uint8_t isLastRun;              /* 0xB1 */
-    uint8_t tail[0x128 - 0xB2];
+    uint8_t playing;                /* 0xB2 */
+    uint8_t tail[0x120 - 0xB3];
+    uint32_t trigger;               /* 0x120 */
+    uint8_t field124;               /* 0x124 */
+    uint8_t pad125[3];
 } GuestConditionalSound;
 _Static_assert(sizeof(GuestConditionalSound) == 0x128, "GuestConditionalSound");
 _Static_assert(offsetof(GuestConditionalSound, cond) == 0x20, "GuestConditionalSound.cond");
 _Static_assert(offsetof(GuestConditionalSound, isRun) == 0xB0, "GuestConditionalSound.isRun");
 _Static_assert(offsetof(GuestConditionalSound, isLastRun) == 0xB1, "GuestConditionalSound.isLastRun");
+_Static_assert(offsetof(GuestConditionalSound, trigger) == 0x120, "GuestConditionalSound.trigger");
 
 /* model/modeltypes.h ModelLod -> Mesh -> MeshHeader guest layouts. */
 typedef struct GuestModelLod {
