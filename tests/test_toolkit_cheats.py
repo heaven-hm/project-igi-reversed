@@ -86,11 +86,25 @@ uint8_t Human_IsDead(int32_t human)
     return (uint8_t)RD32((uint32_t)human + TEST_HUMAN_DEAD_OFFSET);
 }
 
+static unsigned permanent_allocations;
+
+uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
+{
+    static uint32_t scratch = 0x00480000u;
+    uint32_t address = (scratch + align - 1u) & ~(align - 1u);
+    scratch = address + size;
+    if (scratch >= g_guest_mem_size)
+        return 0;
+    memset(g_mem + address, 0, size);
+    return address;
+}
+
 uint32_t scratch_strdup_permanent(const char *text)
 {
     static uint32_t scratch = 0x00400000u;
     uint32_t length = (uint32_t)strlen(text) + 1u;
     uint32_t address = scratch;
+    permanent_allocations++;
     scratch += (length + 15u) & ~15u;
     if (scratch >= g_guest_mem_size)
         return 0;
@@ -353,6 +367,18 @@ int main(void)
                  "status health=0 ammo=1 magz=0 anaconda=1 slow=100% teleport=0 weapon=1") != NULL &&
               strstr(console_output, "weather=off") != NULL,
           "cheat status line");
+
+    /* The alarm tick runs on every message pump, so switching the alarm off
+     * walks the level's alarm lights thousands of times a second.  A permanent
+     * scratch block per tick exhausted the 4 MB arena in minutes of play; the
+     * walk must allocate at most once. */
+    toolkit_cheat_alarm(0);
+    toolkit_alarm_tick();
+    unsigned after_first_tick = permanent_allocations;
+    for (int tick = 0; tick < 4096; tick++)
+        toolkit_alarm_tick();
+    check(permanent_allocations == after_first_tick,
+          "the alarm-off tick allocates no permanent scratch block");
 
     free(g_mem);
     if (failures) {

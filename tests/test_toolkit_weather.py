@@ -70,6 +70,17 @@ uint8_t Human_IsDead(int32_t human)
     return 0;
 }
 
+uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
+{
+    static uint32_t scratch = 0x00480000u;
+    uint32_t address = (scratch + align - 1u) & ~(align - 1u);
+    scratch = address + size;
+    if (scratch >= g_guest_mem_size)
+        return 0;
+    memset(g_mem + address, 0, size);
+    return address;
+}
+
 uint32_t scratch_strdup_permanent(const char *text)
 {
     static uint32_t scratch = 0x00400000u;

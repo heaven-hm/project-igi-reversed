@@ -300,9 +300,16 @@ static void toolkit_state_read_cheats(ToolkitStateSnapshot *snapshot)
  * is not up yet. */
 static int toolkit_state_task_type(const char *name)
 {
-    uint32_t argument = scratch_strdup_permanent(name);
+    static uint32_t argument;
+    if (!argument)
+        argument = scratch_alloc_permanent(32u, 1);
     if (!argument)
         return -1;
+    uint32_t length = (uint32_t)strlen(name) + 1u;
+    if (length > 32u)
+        length = 32u;
+    memcpy(g_mem + argument, name, length);
+    g_mem[argument + length - 1u] = 0u;
     return (int)(uint16_t)toolkit_state_call("TaskType_Find", 1, &argument);
 }
 

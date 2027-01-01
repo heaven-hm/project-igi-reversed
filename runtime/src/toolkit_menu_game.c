@@ -253,7 +253,10 @@ static uint32_t toolkit_menu_build_script_args(int first, int second)
 
 static uint32_t toolkit_menu_script_value_out(void)
 {
-    return scratch_alloc_permanent(24u, 4);
+    static uint32_t value;
+    if (!value)
+        value = scratch_alloc_permanent(24u, 4);
+    return value;
 }
 
 static int toolkit_menu_screen_of_manager(uint32_t manager)
@@ -979,7 +982,9 @@ static void toolkit_menu_task_changed(uint32_t task)
     if (!task)
         return;
     uint8_t changed_event = Param_GetChangedEvent();
-    uint32_t changed_flag = scratch_alloc_permanent(1u, 1);
+    static uint32_t changed_flag;
+    if (!changed_flag)
+        changed_flag = scratch_alloc_permanent(1u, 1);
     if (changed_flag)
         Guest_MemoryWriteU8(changed_flag, 1u);
     Task_Broadcast((void *)(uintptr_t)task, changed_event,

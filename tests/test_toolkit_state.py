@@ -135,6 +135,17 @@ static uint8_t vehicle_load_state[0x78];
 static int status_messages;
 static int yaw_set_calls;
 
+uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
+{
+    static uint32_t scratch = 0x00480000u;
+    uint32_t address = (scratch + align - 1u) & ~(align - 1u);
+    scratch = address + size;
+    if (scratch >= g_guest_mem_size)
+        return 0;
+    memset(g_mem + address, 0, size);
+    return address;
+}
+
 uint32_t scratch_strdup_permanent(const char *text)
 {
     size_t length = strlen(text) + 1;

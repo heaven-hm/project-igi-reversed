@@ -149,6 +149,17 @@ int toolkit_overlay_render(double fps, char lines[TOOLKIT_OVERLAY_LINES][TOOLKIT
 
 static uint32_t harness_scratch_next = 0x00400000u;
 
+uint32_t scratch_alloc_permanent(uint32_t size, uint32_t align)
+{
+    static uint32_t scratch = 0x00480000u;
+    uint32_t address = (scratch + align - 1u) & ~(align - 1u);
+    scratch = address + size;
+    if (scratch >= g_guest_mem_size)
+        return 0;
+    memset(g_mem + address, 0, size);
+    return address;
+}
+
 uint32_t scratch_strdup_permanent(const char *text)
 {
     uint32_t length = (uint32_t)strlen(text) + 1u;
