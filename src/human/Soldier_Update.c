@@ -17,6 +17,9 @@
 
 void Soldier_Update(Human * human2)
 {
+  /* Reversed Mods sandbox: the ai module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_AI))
+    return;
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
   float * floatPtr1;
   float floatValue2;

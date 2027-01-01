@@ -17,6 +17,9 @@
 
 uint32_t HumanAI_Update(int32_t param1)
 {
+  /* Reversed Mods sandbox: the ai switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_AI))
+    return 0;
   uint32_t uintValue1;
   uint8_t dead;
   char dead2;

@@ -17,6 +17,9 @@
 
 void Wheel_Run(Wheel * wheel)
 {
+  /* Reversed Mods sandbox: the vehicles module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_VEHICLES))
+    return;
   double weight = (double)igi_guest_addr((const void *)(wheel));
   int32_t * ptrVal1;
   int32_t intValue2;

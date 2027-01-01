@@ -17,6 +17,9 @@
 
 void Car_Run(Car * car)
 {
+  /* Reversed Mods sandbox: the vehicles module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_VEHICLES))
+    return;
   int32_t object = (int32_t)igi_guest_addr((const void *)(car));
   int32_t * ptrVal1;
   char expr;

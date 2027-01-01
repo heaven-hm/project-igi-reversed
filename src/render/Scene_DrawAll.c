@@ -17,6 +17,9 @@
 
 void Scene_DrawAll(void)
 {
+  /* Reversed Mods sandbox: the scene render module runs only while its ini switch is on. */
+  if (!igi_sandbox_scene(IGI_SANDBOX_SCENE_RENDER))
+    return;
   uint32_t * uintPtr1;
   uint32_t * uintPtr2;
   int32_t intValue3;

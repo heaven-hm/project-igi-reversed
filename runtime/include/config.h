@@ -10,6 +10,8 @@
 
 #include <stdint.h>
 
+#include "toolkit_sandbox.h"
+
 /* ---- logging ------------------------------------------------------------ */
 
 typedef enum {
@@ -36,6 +38,24 @@ typedef enum {
     RT_CAT_ANIMATION,
     RT_CAT_COUNT
 } RtLogCat;
+
+/* ---- sandbox profiles --------------------------------------------------- */
+
+/* One [<name>] subsystem block of the ini ([human], [weapon], [ui], ...).  The
+ * keys it writes are remembered separately from the base switches, and applied
+ * only when [sandbox] active names the block. */
+#define RT_SANDBOX_PROFILES 16
+#define RT_SANDBOX_PROFILE_NAME 24
+
+typedef struct RtSandboxProfile {
+    char name[RT_SANDBOX_PROFILE_NAME];
+    int module[TOOLKIT_SANDBOX_MODULE_COUNT];
+    unsigned module_written;            /* bit i: module i is written in this block */
+    int scene[TOOLKIT_SANDBOX_SCENE_COUNT];
+    unsigned scene_written;             /* bit i: scene i is written in this block */
+    int level;                          /* 0 = the block does not choose a level */
+    int status;                         /* -1 = the block does not touch [sandbox] status */
+} RtSandboxProfile;
 
 /* ---- execution modes ---------------------------------------------------- */
 
@@ -86,6 +106,18 @@ typedef struct RuntimeConfig {
     char toolkit_save_key[32];          /* snapshot save key ([toolkit] save_key; "" = F5) */
     char toolkit_load_key[32];          /* snapshot load key ([toolkit] load_key; "" = F6) */
     char toolkit_state_file[1024];      /* save file ([toolkit] state_file; "" = savedstate.dat) */
+
+    /* Reversed Mods sandbox ([sandbox] / [modules]): load a real level with only
+     * the named game modules running (runtime/src/toolkit_sandbox.c).  Every
+     * switch is off or minimal by default, so a stock run is unaffected. */
+    int sandbox_enabled;                /* master switch: [sandbox] enabled */
+    int sandbox_level;                  /* mission to load ([sandbox] level; 0 = none) */
+    int sandbox_status;                 /* show the sandbox status line ([sandbox] status) */
+    int sandbox_module[TOOLKIT_SANDBOX_MODULE_COUNT]; /* [modules] toggles */
+    int sandbox_scene[TOOLKIT_SANDBOX_SCENE_COUNT];   /* [sandbox] scene knobs */
+    char sandbox_active[RT_SANDBOX_PROFILE_NAME];     /* [sandbox] active: block to apply */
+    RtSandboxProfile sandbox_profiles[RT_SANDBOX_PROFILES];  /* one per [<name>] block */
+    int sandbox_profile_count;
 } RuntimeConfig;
 
 extern RuntimeConfig g_rt_config;

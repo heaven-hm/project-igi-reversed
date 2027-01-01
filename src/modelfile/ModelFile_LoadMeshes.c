@@ -17,6 +17,9 @@
 
 void ModelFile_LoadMeshes(ModelFile * modelFile)
 {
+  /* Reversed Mods sandbox: the scene models module runs only while its ini switch is on. */
+  if (!igi_sandbox_scene(IGI_SANDBOX_SCENE_MODELS))
+    return;
   int32_t filePtr = (int32_t)igi_guest_addr((const void *)(modelFile));
   int32_t intValue1;
   int32_t * ptrVal2;

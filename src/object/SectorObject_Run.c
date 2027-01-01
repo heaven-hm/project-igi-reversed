@@ -17,6 +17,9 @@
 
 void SectorObject_Run(SectorObject * sectorObject)
 {
+  /* Reversed Mods sandbox: the world module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WORLD))
+    return;
   int32_t sectorObj = (int32_t)igi_guest_addr((const void *)(sectorObject));
   int32_t * ptrVal1;
   int32_t * ptrVal2;

@@ -17,6 +17,9 @@
 
 void HumanPlayer_InputHandler(HumanPlayer * humanPlayer, float ** msg)
 {
+  /* Reversed Mods sandbox: the scene input module runs only while its ini switch is on. */
+  if (!igi_sandbox_scene(IGI_SANDBOX_SCENE_INPUT))
+    return;
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
   int32_t message = (int32_t)igi_guest_addr((const void *)(msg));
   int32_t intValue1;

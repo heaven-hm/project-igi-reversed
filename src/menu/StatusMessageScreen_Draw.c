@@ -18,6 +18,9 @@
 
 void StatusMessageScreen_Draw(StatusMessageScreen * statusMessageScreen)
 {
+  /* Reversed Mods sandbox: the hud module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_HUD))
+    return;
   GuestStatusMessageScreen *screen = (GuestStatusMessageScreen *)igi_ptr((uintptr_t)statusMessageScreen);
   float line_x;
   GuestDisplayMode *display_mode;

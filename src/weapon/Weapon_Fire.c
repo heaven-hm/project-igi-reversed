@@ -17,6 +17,9 @@
 
 uint32_t Weapon_Fire(uint32_t argValue0, uint32_t argValue1, uint32_t argValue2, uint32_t argValue3, uint32_t argValue4, uint32_t argValue5, int32_t type, uint32_t argValue7, uint32_t argValue8)
 {
+  /* Reversed Mods sandbox: the weapons switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WEAPONS))
+    return 0;
   uint32_t localVar_30;
   uint32_t localVar_2c;
   uint32_t localVar_28;

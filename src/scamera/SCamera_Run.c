@@ -18,6 +18,9 @@
 
 void SCamera_Run(SCamera * sCamera)
 {
+  /* Reversed Mods sandbox: the camera module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_CAMERA))
+    return;
   GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
   int32_t * ptrVal1;
   char expr;

@@ -17,6 +17,9 @@
 
 uint32_t Vehicle_RunHandler(void)
 {
+  /* Reversed Mods sandbox: the vehicles switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_VEHICLES))
+    return 0;
   rt_native_method_enter(0x004F4180u, "Vehicle_RunHandler", 0u);
   Error_Show(((const char *)igi_ptr((uintptr_t)((string_Vehicle_run_handler_must_be_over_0054e25c)))));
   do {

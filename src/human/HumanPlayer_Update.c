@@ -17,6 +17,9 @@
 
 void HumanPlayer_Update(HumanPlayer * humanPlayer)
 {
+  /* Reversed Mods sandbox: the human module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_HUMAN))
+    return;
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
   float * floatPtr1;
   float floatValue2;

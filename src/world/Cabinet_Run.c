@@ -18,6 +18,9 @@
 
 void Cabinet_Run(Cabinet * cabinet)
 {
+  /* Reversed Mods sandbox: the world module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WORLD))
+    return;
   rt_native_method_enter(0x00444590u, "Cabinet_Run", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(cabinet)));
   uint32_t count = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((cabinet)))));
   GuestCabinet *self = (GuestCabinet *)igi_ptr((uintptr_t)count);

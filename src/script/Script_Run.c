@@ -17,6 +17,9 @@
 
 void Script_Run(Script * script)
 {
+  /* Reversed Mods sandbox: the script module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_SCRIPT))
+    return;
   int32_t text = (int32_t)igi_guest_addr((const void *)(script));
   int32_t intValue1;
   uint32_t localVar_854;

@@ -17,6 +17,9 @@
 
 void Elevator_RunHandler(Elevator * elevator)
 {
+  /* Reversed Mods sandbox: the world module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WORLD))
+    return;
   int32_t entry = (int32_t)igi_guest_addr((const void *)(elevator));
   uint32_t * uintPtr1;
   float floatValue2;

@@ -17,6 +17,9 @@
 
 void CarAI_Run(CarAI * carAI)
 {
+  /* Reversed Mods sandbox: the vehicles module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_VEHICLES))
+    return;
   uint32_t * aiState = (uint32_t *)igi_ptr((uintptr_t)(carAI));
   uint32_t * uintPtr1;
   uint32_t * uintPtr2;

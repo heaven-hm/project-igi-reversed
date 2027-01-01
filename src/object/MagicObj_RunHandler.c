@@ -16,6 +16,9 @@
 #include "object.h"
 void MagicObj_RunHandler(MagicObj * magicObj)
 {
+  /* Reversed Mods sandbox: the world module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WORLD))
+    return;
   rt_native_method_enter(0x004D9970u, "MagicObj_RunHandler", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(magicObj)));
   uint32_t object = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(magicObj))));
   uint32_t current = *(uint32_t *)igi_ptr((uintptr_t)(object + 8u));

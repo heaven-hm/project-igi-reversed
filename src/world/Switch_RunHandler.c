@@ -17,6 +17,9 @@
 
 void Switch_RunHandler(Switch * switch2)
 {
+  /* Reversed Mods sandbox: the world module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WORLD))
+    return;
   int32_t text = (int32_t)igi_guest_addr((const void *)(switch2));
   uint8_t uintValue1;
   int32_t * ptrVal2;

@@ -17,6 +17,9 @@
 
 void CameraControl_Run(CameraControl * cameraControl)
 {
+  /* Reversed Mods sandbox: the camera module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_CAMERA))
+    return;
   int32_t callConv = (int32_t)igi_guest_addr((const void *)(cameraControl));
   GuestCameraControl *self = (GuestCameraControl *)(uintptr_t)callConv;
   int32_t * ptrVal1;

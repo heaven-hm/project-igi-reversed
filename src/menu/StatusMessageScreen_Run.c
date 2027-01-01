@@ -17,6 +17,9 @@
 
 void StatusMessageScreen_Run(StatusMessageScreen * statusMessageScreen)
 {
+  /* Reversed Mods sandbox: the hud module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_HUD))
+    return;
   int32_t text = (int32_t)igi_guest_addr((const void *)(statusMessageScreen));
   char paused;
   int32_t intValue2;

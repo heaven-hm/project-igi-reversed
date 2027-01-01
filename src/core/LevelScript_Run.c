@@ -18,6 +18,9 @@
 
 void LevelScript_Run(LevelScript * levelScript)
 {
+  /* Reversed Mods sandbox: the script module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_SCRIPT))
+    return;
   int32_t list = (int32_t)igi_guest_addr((const void *)(levelScript));
   GuestLevelScript *script = (GuestLevelScript *)igi_ptr((uintptr_t)list);
   int32_t * ptrVal1;

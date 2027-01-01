@@ -17,6 +17,9 @@
 
 AmmoEntry * AmmoList_Find(AmmoList * ammoList, int intValue)
 {
+  /* Reversed Mods sandbox: the ammo switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_AMMO))
+    return 0;
   rt_native_method_enter(0x0047CEE0u, "AmmoList_Find", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(ammoList)), (uint64_t)(uint32_t)(intValue));
   int32_t list_address = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((ammoList)))));
   uint32_t item_id = (uint32_t)intValue;

@@ -17,6 +17,9 @@
 
 uint32_t AmmoPickup_Update(int32_t param1)
 {
+  /* Reversed Mods sandbox: the ammo switch runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_AMMO))
+    return 0;
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 

@@ -17,6 +17,9 @@
 
 int32_t Timer_GetMs(void)
 {
+  /* Reversed Mods sandbox: the scene time switch runs only while its ini switch is on. */
+  if (!igi_sandbox_scene(IGI_SANDBOX_SCENE_TIME))
+    return 0;
   rt_native_method_enter(0x00490370u, "Timer_GetMs", 0u);
   DWORD DVar1;
 

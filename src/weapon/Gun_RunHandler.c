@@ -17,6 +17,9 @@
 
 void Gun_RunHandler(Gun * gun)
 {
+  /* Reversed Mods sandbox: the weapons module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WEAPONS))
+    return;
   int32_t group = (int32_t)igi_guest_addr((const void *)(gun));
   int32_t intValue1;
   int32_t * ptrVal2;

@@ -281,6 +281,75 @@ Inbuilt mods written as C natives — open the Reversed Mods page with **F8**.
 | F9  | Debug Overlay settings   |
 | F12 | Screenshot               |
 
+### 🧪 Minimal-runtime sandbox (`[sandbox]` / `[modules]`)
+
+A sandbox run loads a real level — its own data, its task tree and its scripts —
+with only the game modules you switch on. A module that is off returns from its
+own recovered natives before doing its work, so you can boot a level with only
+the human player alive, or only the AI, and watch what the script VM does.
+Every switch is a gate in the recovered C11 bodies (answered by
+`runtime/src/toolkit_sandbox.c`) and defaults to off, so a stock run is
+unchanged. Full reference: [docs/REVERSED_MODS_SANDBOX.md](docs/REVERSED_MODS_SANDBOX.md).
+
+```ini
+[toolkit]
+enabled = true          ; the sandbox rides on the toolkit master switch
+
+[sandbox]
+enabled = true          ; master switch (default false)
+level = 3               ; mission to load through the retail "level3" cmdline token
+render = false          ; draw the 3D scene                      (Scene_DrawAll)
+models = false          ; load model/building/geometry meshes     (ModelFile_LoadMeshes)
+input = false           ; deliver the player's input           (HumanPlayer_InputHandler)
+time = false            ; advance the game clock                (Timer_GetMs)
+status = true           ; show the sandbox status line on the HUD
+player = false          ; alias of [modules] human
+
+[modules]               ; only what is written runs; script and hud are on by default
+human = 0               ; HumanPlayer_Update
+weapons = 0             ; HumanPlayer_UpdateWeaponInput, Gun_RunHandler, Gun_FireHandler,
+                        ; Gun_ReloadHandler, Weapon_Fire
+ammo = 0                ; AmmoPickup_Run, AmmoPickup_Update, AmmoList_Find
+ai = 0                  ; Soldier_RunHandler, Soldier_Update, HumanAI_Update
+vehicles = 0            ; Vehicle_RunHandler, Car_Run, Heli_Run, Plane_Run, Train_Run,
+                        ; Rotor_Run, Wheel_Run, CarAI_Run
+world = 0               ; SectorObject_Run, MagicObj_RunHandler, Door_RunHandler,
+                        ; Switch_RunHandler, Cabinet_Run, Fence_Run, Elevator_RunHandler
+script = 1              ; LevelScript_Run, Script_Run
+camera = 0              ; HumanCamera_RunHandler, CameraControl_Run, SCamera_Run
+hud = 1                 ; StatusMessageScreen_Run, StatusMessageScreen_Draw
+```
+
+The switches can also live as named blocks inside the same `igi-mods.ini`, with
+`[sandbox] active` choosing which one runs — the file holds every environment at
+once and a test switches by changing that one line:
+
+```ini
+[sandbox]
+enabled = true
+level = 3
+active = human          ; the block that is applied
+
+[minimal]
+script = 1
+hud = 1
+
+[human]
+human = 1
+render = 1
+
+[weapon]
+weapons = 1
+ammo = 1
+```
+
+A block writes any module, any scene switch, and `level`/`status`; anything it
+omits keeps the default. An unknown block name or key is a configuration error.
+
+The same switches are available without the file as `IGI_SANDBOX`,
+`IGI_SANDBOX_LEVEL`, `IGI_SANDBOX_STATUS` and `IGI_SANDBOX_MODULES` (for
+example `IGI_SANDBOX_MODULES=human,script`).
+
 All of these are internal mods: every mod lives inside the recovered C11 native source of the game itself, gated behind toolkit flags, so the game engine owns the behaviour. Nothing here relies on external hooks, DLL injection or memory pokes, which is why the enhancements feel native and stay stable.
 
 ---

@@ -17,6 +17,9 @@
 
 void Door_RunHandler(Door * door)
 {
+  /* Reversed Mods sandbox: the world module runs only while its ini switch is on. */
+  if (!igi_sandbox_module(IGI_SANDBOX_MODULE_WORLD))
+    return;
   double data = (double)igi_guest_addr((const void *)(door));
   double * doublePtr1;
   float floatValue2;
