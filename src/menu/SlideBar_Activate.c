@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void SlideBar_Activate(SlideBar * slideBar2)
 {
@@ -21,8 +22,9 @@ void SlideBar_Activate(SlideBar * slideBar2)
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(slideBar + 0xb5) == '\0') {
-    *(uint8_t *)(slideBar + 0xb5) = 1;
+  GuestSlideBar *slide_bar_view = (GuestSlideBar *)igi_ptr((uintptr_t)slideBar);
+  if (slide_bar_view->activated == '\0') {
+    slide_bar_view->activated = 1;
     Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)(uintptr_t)(slideBar));
     Game_DataSymbolLoad(stackBytes_80,string_s_vValue_0053b6e4,stackBytes_c0);
     Script_RegisterReal((const char *)(uintptr_t)(stackBytes_80), (double *)(uintptr_t)(slideBar + 0xa0));

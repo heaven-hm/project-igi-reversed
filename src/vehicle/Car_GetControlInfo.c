@@ -27,7 +27,7 @@ void Car_GetControlInfo(Car * car, int * intPtr)
     arg[1] = 0;
     return;
   }
-  arg[1] = (int32_t)(&globalPointer_string_dGamma_0053bdb0 + intValue1 * 4);
+  arg[1] = (int32_t)igi_guest_addr((const void *)(&globalPointer_string_dGamma_0053bdb0 + intValue1 * 4));
   return;
 
 }

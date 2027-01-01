@@ -255,7 +255,7 @@ def parse_blocked_records(root: Path):
     """
     path = root / BLOCKED_RECORDS_REL
     try:
-        text = path.read_text(errors="replace")
+        text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return {}
     return parse_blocked_text(text, str(_rel(root, path)))
@@ -1489,7 +1489,7 @@ def _audit_records(text: str | None) -> dict:
 
 
 def _audit_document(root: Path, rev: str) -> dict:
-    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL}")
+    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL.as_posix()}")
     if show.returncode != 0:
         return {}
     try:
@@ -1542,7 +1542,7 @@ def audited_removals(root: Path, base: str) -> set[str]:
 
 
 def _audit_at(root: Path, rev: str) -> dict:
-    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL}")
+    show = _git(root, "show", f"{rev}:{ACTIVATION_AUDIT_REL.as_posix()}")
     if show.returncode != 0:
         return {}
     return _audit_records(show.stdout)
@@ -1566,12 +1566,12 @@ def activation_state(root: Path, base: str) -> dict:
     # had the same shape.
     head_audit = _audit_at(root, "HEAD")
     base_audit = _audit_at(root, base)
-    bridge_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", str(BRIDGE_SCRIPT_REL))
+    bridge_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", BRIDGE_SCRIPT_REL.as_posix())
     bridge_changed = bridge_diff.returncode == 0 and bool(bridge_diff.stdout.strip())
     # A rule that only rejects still has to *record* its measurement. Editing the
     # audit without adding records is a valid outcome ("this rule activates
     # nothing"), so a touched file counts, not only new record keys.
-    audit_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", str(ACTIVATION_AUDIT_REL))
+    audit_diff = _git(root, "diff", "--name-only", base, "HEAD", "--", ACTIVATION_AUDIT_REL.as_posix())
     audit_touched = audit_diff.returncode == 0 and bool(audit_diff.stdout.strip())
     return {
         "hooks": sorted(head_hooks - base_hooks),
@@ -1586,7 +1586,8 @@ def activation_state(root: Path, base: str) -> dict:
 
 def _git(root: Path, *args: str):
     return subprocess.run(
-        ["git", "-C", str(root), *args], capture_output=True, text=True, timeout=120
+        ["git", "-C", str(root), *args], capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=120,
     )
 
 
@@ -1998,7 +1999,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     record = index_records.get(name)
     if not isinstance(record, dict):
         issues.append(
-            f"{name} ({where}): it is named in {ENTRY_POINT_REGISTER_REL} but has no committed "
+            f"{name} ({where}): it is named in {ENTRY_POINT_REGISTER_REL.as_posix()} but has no committed "
             "evidence record; the register decides which statuses are allowed, not whether a record "
             "is required"
         )
@@ -2007,7 +2008,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     if status.upper() in ACCEPTED_RECORD_STATUSES:
         issues.append(
             f"{name} ({where}): its record claims {status}, but {name} is named in "
-            f"{ENTRY_POINT_REGISTER_REL} because it cannot be called in isolation. An entry point "
+            f"{ENTRY_POINT_REGISTER_REL.as_posix()} because it cannot be called in isolation. An entry point "
             f"cannot be VERIFIED -- that is the substitution section 6 forbids -- so its record must "
             f"carry {ENTRY_POINT_STATUS}"
         )
@@ -2015,7 +2016,7 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
     if status.upper() != ENTRY_POINT_STATUS:
         issues.append(
             f"{name} ({where}): its record status is {status or 'none'!r}; a native in "
-            f"{ENTRY_POINT_REGISTER_REL} must carry {ENTRY_POINT_STATUS}"
+            f"{ENTRY_POINT_REGISTER_REL.as_posix()} must carry {ENTRY_POINT_STATUS}"
         )
         return issues
     missing = [field for field in ENTRY_POINT_RECORD_FIELDS if not record.get(field)]
@@ -2027,6 +2028,66 @@ def _entry_point_issues(name: str, where: str, index_records: dict, issues: list
             "measured, precedent is one sentence for the next record"
         )
     return issues
+
+
+def check_live_state_trace(root: Path):
+    """The committed live-play state corpus is present, valid, and has a replay runner.
+
+    This is the deterministic half of the live-state Unicorn differential: the
+    replay itself (`tests/test_live_state_trace.py`) runs in the required pytest
+    leg with the retail executable, while this check cannot be made green by
+    deleting, emptying or corrupting the corpus. Every case must carry the US
+    retail pin, live in symbols.tsv at the recorded address, and reference pages
+    whose contents hash to their pool ids.
+    """
+    try:
+        from tools import live_state_trace
+    except Exception as exc:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"tools/live_state_trace.py is not importable: {exc}",
+            needed_input="Restore tools/live_state_trace.py and the committed corpus.",
+        )
+    corpus_path = root / live_state_trace.DEFAULT_CORPUS.relative_to(live_state_trace.ROOT)
+    runner_path = root / "tests" / "test_live_state_trace.py"
+    if not corpus_path.is_file():
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{corpus_path.relative_to(root)} is missing",
+            needed_input="Capture live states and commit the corpus produced by tools/live_state_trace.py build.",
+        )
+    if not runner_path.is_file():
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{runner_path.relative_to(root)} is missing",
+            needed_input="Restore tests/test_live_state_trace.py so the committed corpus is actually replayed.",
+        )
+    try:
+        corpus = live_state_trace.load_corpus(corpus_path)
+    except Exception as exc:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail=f"{corpus_path.relative_to(root)} is unreadable: {exc}",
+            needed_input="Regenerate the committed corpus.",
+        )
+    symbols = live_state_trace.read_symbol_addresses(root)
+    problems = live_state_trace.validate_corpus(corpus, symbols or None)
+    cases = corpus.get("cases") or []
+    if problems:
+        return make_check(
+            "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+            FAIL, detail="; ".join(problems[:6]),
+            evidence={"problems": problems[:20], "cases": len(cases)},
+            needed_input="Fix the corpus or the symbols it names, then re-run the replay test.",
+        )
+    symbols_seen = {case.get("symbol") for case in cases}
+    return make_check(
+        "live_state_trace", "Committed live-play states replay through the retail Unicorn oracle",
+        PASS,
+        detail=(f"{len(cases)} live-play state case(s) across {len(symbols_seen)} active native(s) "
+                "carry the retail pin, valid page hashes and a committed replay runner."),
+        evidence={"cases": len(cases), "symbols": len(symbols_seen)},
+    )
 
 
 def check_native_safety(root: Path, base_ref: str | None):
@@ -2167,7 +2228,7 @@ def check_native_safety(root: Path, base_ref: str | None):
     index, _rel = load_evidence_index(root)
     index_records = (index or {}).get("records", {})
     blocked = parse_blocked_records(root)
-    blocked_show = _git(root, "show", f"{base}:{BLOCKED_RECORDS_REL}")
+    blocked_show = _git(root, "show", f"{base}:{BLOCKED_RECORDS_REL.as_posix()}")
     blocked_base = (
         parse_blocked_text(blocked_show.stdout, str(BLOCKED_RECORDS_REL))
         if blocked_show.returncode == 0 else {}
@@ -2250,7 +2311,7 @@ def check_native_safety(root: Path, base_ref: str | None):
             if status.upper() == ENTRY_POINT_STATUS:
                 issues.append(
                     f"{name} ({where}): its record claims {ENTRY_POINT_STATUS}, but {name} is not "
-                    f"named in {ENTRY_POINT_REGISTER_REL}. That status exists for a native that cannot "
+                    f"named in {ENTRY_POINT_REGISTER_REL.as_posix()}. That status exists for a native that cannot "
                     "be called in isolation, so it is refused for every other native; a native that "
                     "can be compared must carry a comparison"
                 )
@@ -2477,7 +2538,7 @@ def check_active_native_tests(root: Path, base_ref: str | None):
     residual, by_module = active_untested_natives(root)
     ceiling, rows, register_problems = read_active_test_debt(root)
     base_ceiling: int | None = None
-    base_show = _git(root, "show", f"{base_ref}:{ACTIVE_TEST_DEBT_REL}")
+    base_show = _git(root, "show", f"{base_ref}:{ACTIVE_TEST_DEBT_REL.as_posix()}")
     if base_show.returncode == 0:
         base_ceiling, _base_rows, _base_problems = read_active_test_debt(root, base_show.stdout)
 
@@ -3216,16 +3277,19 @@ def _input_settle_seconds(root: Path) -> float:
     return settle
 
 
+LIVE_SOAK_SECONDS = 90
+
+
 def default_live_seconds(root: Path) -> int:
-    """Seconds per level that leave the scripted input room to run after the settle.
+    """Seconds per level for the live leg: a 60-120 s soak, never just the settle.
 
     scripts/config.ini holds the input settle delay (18 s today: lldb start plus the
-    level load) and the scripted plan. scripts/live_levels_check.py warns when
-    --seconds <= settle + 10, and PROJ-7's release run at 20 s delivered only 9 of 37
-    actions in both modes, so the gate asks for settle + 20 unless --live-seconds says
-    otherwise.
+    level load) and the scripted plan.  A 30 s window only reached gameplay and
+    missed two live crashes, so the live leg holds each level for a 90 s soak
+    (LIVE_SOAK_SECONDS) — inside the 60-120 s band — unless --live-seconds says
+    otherwise.  scripts/live_levels_check.py warns when --seconds <= settle + 10.
     """
-    return int(_input_settle_seconds(root)) + 20
+    return max(int(_input_settle_seconds(root)) + 20, LIVE_SOAK_SECONDS)
 
 
 LIVE_LEVELS_DEFAULT = "1-14"
@@ -3267,6 +3331,7 @@ def live_level_table(rows: list[dict]) -> list[dict]:
             "hybrid_status": hybrid.get("status"),
             "hybrid_gameplay_started": bool(hybrid.get("gameplay_started")),
             "hybrid_mode_verified": bool(hybrid.get("mode_verified")),
+            "hybrid_log_faults": hybrid.get("log_faults", []),
             "control_status": (control or {}).get("status"),
             "control_gameplay_started": (bool(control.get("gameplay_started"))
                                          if control else None),
@@ -3310,10 +3375,12 @@ def check_live_hybrid(root: Path, exe: str | None, igi1: str | None, exe_ok: boo
     UNMET required gate requirement that fails closed (BLOCKED, exit 2), never PASS.
 
     What it covers: the levels named by --live-levels (all fourteen levels by default),
-    each booted in hybrid mode for scripts/config.ini's input settle plus 20 s (38 s
-    today) so the whole scripted input plan is delivered. The per-level verdict table
-    (level, gameplay start, hybrid vs original control, verdict) is attached to the
-    check evidence and to the gate report's `live_gate` block.
+    each booted in hybrid mode for a 90 s soak (LIVE_SOAK_SECONDS, inside the 60-120 s
+    band) so the whole scripted input plan is delivered and late crashes surface; any
+    crash, fatal dispatch, scratch exhaustion or non-gameplay end is a FAIL. The
+    per-level verdict table (level, gameplay start, hybrid vs original control, log
+    scan, verdict) is attached to the check evidence and to the gate report's
+    `live_gate` block.
     """
     if seconds is None:
         seconds = default_live_seconds(root)
@@ -4327,6 +4394,7 @@ def run_gate(root: Path, *, strict: bool, exe: str | None, igi1: str | None,
         checks.append(check_zero_argument_tests(root))
         # The entry condition for required CI: a retail vector CI can replay without IGI.EXE.
         checks.append(check_golden_vectors(root, base_ref))
+        checks.append(check_live_state_trace(root))
         # Always included: without a base reference this check FAILS rather than
         # silently disappearing from the verdict.
         checks.append(check_native_safety(root, base_ref))

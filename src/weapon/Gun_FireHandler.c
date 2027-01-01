@@ -14,11 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 void Gun_FireHandler(Gun * gun, GunFire * msg)
 {
   int32_t group = (int32_t)igi_guest_addr((const void *)(gun));
-  char * message = (char *)igi_ptr((uintptr_t)(msg));
+  GuestGun *self = (GuestGun *)igi_ptr((uintptr_t)(gun));
+  GuestGunFire *message = (GuestGunFire *)igi_ptr((uintptr_t)(msg));
+  GuestWeaponType *weapon_type;
+  uint32_t dir_address = (uint32_t)group + 0x168u;
   double * doublePtr1;
   int32_t * ptrVal2;
   float floatValue3;
@@ -87,82 +91,83 @@ void Gun_FireHandler(Gun * gun, GunFire * msg)
   double stackDouble_30;
   float afStack_28 [10];
 
-  stackChar_131 = *message;
-  stackInt_124 = *(int32_t *)(group + 0x128);
-  if (*(uint32_t **)(message + 4) == (uint32_t *)0x0) {
-    doublePtr1 = (double *)(group + 0x150);
-    Model_GetPoint((int *)(uintptr_t)(doublePtr1), (ModelTask *)(uintptr_t)(group), (int)(2));
-    *doublePtr1 = *(double *)(group + 0x20) + *doublePtr1;
-    *(double *)(group + 0x158) = *(double *)(group + 0x28) + *(double *)(group + 0x158);
-    *(double *)(group + 0x160) = *(double *)(group + 0x30) + *(double *)(group + 0x160);
+  stackChar_131 = message->trigger;
+  stackInt_124 = (int32_t)self->wt;
+  weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)stackInt_124);
+  if (message->muzzle == 0) {
+    doublePtr1 = (double *)(uintptr_t)(group + 0x150);
+    Model_GetPoint((int *)(uintptr_t)(group + 0x150), (ModelTask *)(uintptr_t)(group), (int)(2));
+    self->muzzle.x = self->object.pos.x + self->muzzle.x;
+    self->muzzle.y = self->object.pos.y + self->muzzle.y;
+    self->muzzle.z = self->object.pos.z + self->muzzle.z;
   }
   else {
-    uintPtr11 = *(uint32_t **)(message + 4);
-    uintPtr7 = (uint32_t *)(group + 0x150);
+    uintPtr11 = (uint32_t *)igi_ptr((uintptr_t)message->muzzle);
+    uintPtr7 = self->muzzleWords;
     for (intValue9 = 6; intValue9 != 0; intValue9 = intValue9 + -1) {
       *uintPtr7 = *uintPtr11;
       uintPtr11 = uintPtr11 + 1;
       uintPtr7 = uintPtr7 + 1;
     }
   }
-  uintPtr11 = (uint32_t *)(group + 0x168);
-  if (*(int32_t *)(message + 8) == 0) {
-    *uintPtr11 = *(uint32_t *)(group + 0x74);
-    *(uint32_t *)(group + 0x16c) = *(uint32_t *)(group + 0x80);
-    *(uint32_t *)(group + 0x170) = *(uint32_t *)(group + 0x8c);
+  if (message->aim == 0) {
+    self->dir[0] = self->object.matrix.m[1];
+    self->dir[1] = self->object.matrix.m[4];
+    self->dir[2] = self->object.matrix.m[7];
   }
   else {
-    *uintPtr11 = *(uint32_t *)(*(int32_t *)(message + 8) + 4);
-    *(uint32_t *)(group + 0x16c) = *(uint32_t *)(*(int32_t *)(message + 8) + 0x10);
-    *(uint32_t *)(group + 0x170) = *(uint32_t *)(*(int32_t *)(message + 8) + 0x1c);
+    float *aim_matrix = (float *)igi_ptr((uintptr_t)message->aim);
+    self->dir[0] = aim_matrix[1];
+    self->dir[1] = aim_matrix[4];
+    self->dir[2] = aim_matrix[7];
   }
   if (stackChar_131 == '\0') {
-    *(uint32_t *)(group + 0x140) = 0;
+    self->burst = 0;
   }
-  else if (*(int32_t *)(group + 0x140) == *(int32_t *)(stackInt_124 + 0x64c)) {
+  else if (self->burst == weapon_type->burst) {
     stackChar_131 = '\0';
   }
   stackChar_132 = stackChar_131;
-  if (*(int32_t *)(group + 0x13c) != 0) {
+  if (self->cooldown != 0) {
     stackChar_132 = '\0';
   }
-  if ((*(int32_t *)(group + 300) != 0) && (*(int32_t *)(group + 0x144) == 0)) {
+  if ((self->ammoType != 0) && (self->rounds == 0)) {
     stackChar_132 = '\0';
     stackChar_131 = '\0';
   }
-  if (*(int32_t *)(stackInt_124 + 0x64c) < 2) {
+  if (weapon_type->burst < 2) {
     if (stackChar_132 == '\0') goto label_00478dca;
     random = Game_GetRandom();
     uintValue8 = Random_Next((Random *)(uintptr_t)(random));
     if ((uintValue8 & 1) == 0) {
-      intValue9 = stackInt_124 + 0x6c0;
+      intValue9 = (int32_t)igi_guest_addr(weapon_type->sound2);
     }
     else {
-      intValue9 = stackInt_124 + 0x6b0;
+      intValue9 = (int32_t)igi_guest_addr(weapon_type->sound);
     }
     random = Level_GetDynamic(intValue9);
     intValue9 = Sound_Play(random);
   }
   else {
-    ptrVal2 = *(int32_t **)(group + 0x194);
+    ptrVal2 = (int32_t *)igi_ptr((uintptr_t)self->loopSound);
     if (stackChar_131 == '\0') {
       if (ptrVal2 == (int32_t *)0x0) goto label_00478dca;
       if (*ptrVal2 != 0) {
         Sound_Stop(*ptrVal2);
       }
-      TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(group + 0x194)));
-      *(uint32_t *)(group + 0x194) = 0;
-      random = Level_GetDynamic(stackInt_124 + 0x6c0);
+      TaskRef_Remove((Task **)igi_ptr((uintptr_t)self->loopSound));
+      self->loopSound = 0;
+      random = Level_GetDynamic((int32_t)igi_guest_addr(weapon_type->sound2));
       intValue9 = Sound_Play(random);
     }
     else {
       if (ptrVal2 == (int32_t *)0x0) {
-        random = Level_GetDynamic(stackInt_124 + 0x6b0);
+        random = Level_GetDynamic((int32_t)igi_guest_addr(weapon_type->sound));
         intValue9 = Sound_Play(random);
         if (intValue9 != 0) {
           uintPtr7 = (uint32_t *)TaskRef_Add((Task *)(uintptr_t)(intValue9));
-          *(uint32_t **)(group + 0x194) = uintPtr7;
-          Sound_SetPos((Task *)(uintptr_t)(*uintPtr7), (Vec3d *)(uintptr_t)(group + 0x20));
+          self->loopSound = (uint32_t)igi_guest_addr((const void *)uintPtr7);
+          Sound_SetPos((Task *)(uintptr_t)(*uintPtr7), (Vec3d *)(uintptr_t)igi_guest_addr(&self->object.pos));
         }
         goto label_00478dca;
       }
@@ -173,10 +178,10 @@ void Gun_FireHandler(Gun * gun, GunFire * msg)
     Sound_SetPos((Task *)(uintptr_t)(intValue9), (Vec3d *)(uintptr_t)(group + 0x20));
   }
 label_00478dca:
-  message[1] = stackChar_132;
+  message->fired = stackChar_132;
   if (stackChar_132 != '\0') {
-    Matrix_SetYAxis((float *)(uintptr_t)(afStack_80), (const Vec3f *)(uintptr_t)(uintPtr11));
-    floatPtr13 = *(float **)(message + 0xc);
+    Matrix_SetYAxis((float *)(uintptr_t)(afStack_80), (const Vec3f *)(uintptr_t)(dir_address));
+    floatPtr13 = (float *)igi_ptr((uintptr_t)message->vel);
     floatPtr12 = afStack_80;
     floatPtr14 = afStack_28;
     for (intValue9 = 10; intValue9 != 0; intValue9 = intValue9 + -1) {
@@ -194,11 +199,11 @@ label_00478dca:
       stackFloat_b0 = floatPtr13[1];
       stackFloat_ac = floatPtr13[2];
     }
-    if (*(int32_t *)(group + 0x140) < 4) {
-      stackFloat_114 = *(float *)(stackInt_124 + 0x664);
+    if (self->burst < 4) {
+      stackFloat_114 = weapon_type->spread[0];
     }
     else {
-      stackFloat_114 = *(float *)(stackInt_124 + 0x668);
+      stackFloat_114 = weapon_type->spread[1];
     }
     stackFloat_114 = stackFloat_114 * 0.017453292;
     if (stackFloat_114 < 0.0) {
@@ -206,7 +211,7 @@ label_00478dca:
     }
     intValue10 = 0;
     intValue9 = stackInt_124;
-    if (0 < *(int32_t *)(stackInt_124 + 0x640)) {
+    if (0 < weapon_type->pellets) {
       do {
         if (stackFloat_114 != 0.0) {
           stackFloat_108 = 1.0;
@@ -291,18 +296,18 @@ label_00478dca:
           }
           intValue9 = stackInt_124;
         }
-        Weapon_Fire(group,*(uint32_t *)(group + 0x14),group + 0x150,group + 0x70,
-                    &stackFloat_b4,afStack_28,*(uint32_t *)(group + 0x128),
-                    *(uint32_t *)(group + 300),*(uint32_t *)(message + 0x28));
+        Weapon_Fire(group,self->object.task.parent,group + 0x150,group + 0x70,
+                    &stackFloat_b4,afStack_28,self->wt,
+                    self->ammoType,message->unk28);
         intValue10 = intValue10 + 1;
-      } while (intValue10 < *(int32_t *)(intValue9 + 0x640));
+      } while (intValue10 < weapon_type->pellets);
     }
     Model_GetPoint((int *)(uintptr_t)(&stackDouble_58), (ModelTask *)(uintptr_t)(group), (int)(3));
-    stackDouble_58 = stackDouble_58 + *(double *)(group + 0x20);
-    stackDouble_50 = stackDouble_50 + *(double *)(group + 0x28);
-    stackDouble_48 = stackDouble_48 + *(double *)(group + 0x30);
-    if ((*(char *)(intValue9 + 0x62c) != '\0') &&
-       (intValue10 = Game_GetPlayer(0), intValue10 == *(int32_t *)(group + 0x14))) {
+    stackDouble_58 = stackDouble_58 + self->object.pos.x;
+    stackDouble_50 = stackDouble_50 + self->object.pos.y;
+    stackDouble_48 = stackDouble_48 + self->object.pos.z;
+    if ((weapon_type->casing[0] != '\0') &&
+       (intValue10 = Game_GetPlayer(0), intValue10 == (int32_t)self->object.task.parent)) {
       random = Game_GetRandom();
       intValue10 = Random_Int(random);
       stackFloat_114 = (float)intValue10 * 0.017453292;
@@ -318,57 +323,58 @@ label_00478dca:
       floatValue3 = stackFloat_104 * stackFloat_130 + stackFloat_100 * stackFloat_12c + stackFloat_fc * stackFloat_128;
       floatValue5 = stackFloat_f8 * stackFloat_130 + stackFloat_f4 * stackFloat_12c + stackFloat_f0 * stackFloat_128;
       floatValue4 = stackFloat_ec * stackFloat_130 + stackFloat_e8 * stackFloat_12c + stackFloat_e4 * stackFloat_128;
-      stackFloat_120 = floatValue3 * *(float *)(group + 0x70) +
-                   floatValue5 * *(float *)(group + 0x74) + floatValue4 * *(float *)(group + 0x78);
-      stackFloat_11c = floatValue3 * *(float *)(group + 0x7c) +
-                   floatValue5 * *(float *)(group + 0x80) + floatValue4 * *(float *)(group + 0x84);
-      stackFloat_118 = floatValue3 * *(float *)(group + 0x88) +
-                   floatValue5 * *(float *)(group + 0x8c) + floatValue4 * *(float *)(group + 0x90);
+      stackFloat_120 = floatValue3 * self->object.matrix.m[0] +
+                   floatValue5 * self->object.matrix.m[1] + floatValue4 * self->object.matrix.m[2];
+      stackFloat_11c = floatValue3 * self->object.matrix.m[3] +
+                   floatValue5 * self->object.matrix.m[4] + floatValue4 * self->object.matrix.m[5];
+      stackFloat_118 = floatValue3 * self->object.matrix.m[6] +
+                   floatValue5 * self->object.matrix.m[7] + floatValue4 * self->object.matrix.m[8];
       stackFloat_130 = stackFloat_120 + stackFloat_b4;
       stackFloat_12c = stackFloat_11c + stackFloat_b0;
       stackFloat_128 = stackFloat_118 + stackFloat_ac;
-      random = Level_GetDynamic(&stackDouble_58,&stackFloat_130,(float *)(group + 0x70),intValue9 + 0x62c);
+      random = Level_GetDynamic(&stackDouble_58,&stackFloat_130,(float *)(group + 0x70),(int32_t)igi_guest_addr(weapon_type->casing));
       GunCasing_New(random);
     }
     Model_GetPoint((int *)(uintptr_t)(&stackDouble_40), (ModelTask *)(uintptr_t)(group), (int)(2));
-    stackDouble_40 = stackDouble_40 + *(double *)(group + 0x20);
-    stackDouble_38 = stackDouble_38 + *(double *)(group + 0x28);
-    stackDouble_30 = stackDouble_30 + *(double *)(group + 0x30);
-    if (*(int32_t **)(group + 400) != (int32_t *)0x0) {
-      intValue10 = **(int32_t **)(group + 400);
+    stackDouble_40 = stackDouble_40 + self->object.pos.x;
+    stackDouble_38 = stackDouble_38 + self->object.pos.y;
+    stackDouble_30 = stackDouble_30 + self->object.pos.z;
+    if (self->unk190 != 0) {
+      uint32_t *sound_ref = (uint32_t *)igi_ptr((uintptr_t)self->unk190);
+      intValue10 = (int32_t)(*sound_ref);
       if (intValue10 != 0) {
         Task_Delete((Task *)(uintptr_t)(intValue10));
       }
-      TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(group + 400)));
-      *(uint32_t *)(group + 400) = 0;
+      TaskRef_Remove((Task **)igi_ptr((uintptr_t)self->unk190));
+      self->unk190 = 0;
     }
-    intValue10 = *(int32_t *)(intValue9 + 0x644);
-    *(int32_t *)(group + 0x140) = *(int32_t *)(group + 0x140) + 1;
+    intValue10 = weapon_type->rate;
+    self->burst = self->burst + 1;
     lStack_110 = (int64_t)ROUND((60.0 / (double)intValue10) * 30.0);
-    *(int32_t *)(group + 0x13c) = (int32_t)lStack_110;
-    if ((*(int32_t *)(group + 300) != 0) && (0 < *(int32_t *)(group + 0x144))) {
-      *(int32_t *)(group + 0x144) = *(int32_t *)(group + 0x144) + -1;
+    self->cooldown = (int32_t)lStack_110;
+    if ((self->ammoType != 0) && (0 < self->rounds)) {
+      self->rounds = self->rounds - 1;
     }
     random = Screen_GetFrame();
-    *(uint32_t *)(group + 0x138) = random;
-    *(uint32_t *)(group + 0x198) = 0x42700000;
-    *(uint32_t *)(group + 0x1a4) = 0xfffffffe;
-    intValue10 = *(int32_t *)(intValue9 + 0x644);
-    *(uint32_t *)(group + 0x19c) = 0xfffffff7;
+    self->lastShot = (int32_t)random;
+    self->recoil = igi_bits_float(0x42700000u);
+    self->unk1A4 = (int32_t)0xfffffffeu;
+    intValue10 = weapon_type->rate;
+    self->unk19C = (int32_t)0xfffffff7u;
     igi_store_subpiece32((void *)&((__typeof__((const void *)&(lStack_110))){(const void *)&(lStack_110)}), 0, (int32_t)(int64_t)ROUND((60.0 / (double)intValue10) * 30.0));
-    *(int32_t *)(group + 0x1a8) = (int32_t)lStack_110 / 3;
-    igi_store_subpiece32((void *)&((__typeof__((const void *)&(lStack_110))){(const void *)&(lStack_110)}), 0, (int32_t)(int64_t)ROUND((60.0 / (double)*(int32_t *)(intValue9 + 0x644)) * 30.0));
-    *(int32_t *)(group + 0x1a0) = (int32_t)lStack_110 / 10;
+    self->unk1A8 = (int32_t)lStack_110 / 3;
+    igi_store_subpiece32((void *)&((__typeof__((const void *)&(lStack_110))){(const void *)&(lStack_110)}), 0, (int32_t)(int64_t)ROUND((60.0 / (double)weapon_type->rate) * 30.0));
+    self->unk1A0 = (int32_t)lStack_110 / 10;
   }
-  *(char *)(group + 0x134) = *message;
-  if (*message == '\0') {
-    *(uint32_t *)(group + 0x148) = 0;
+  self->firing = message->trigger;
+  if (message->trigger == '\0') {
+    self->spin = 0.0f;
   }
   else {
-    floatValue3 = *(float *)(group + 0x148) + 0.022222223;
-    *(float *)(group + 0x148) = floatValue3;
+    floatValue3 = self->spin + 0.022222223;
+    self->spin = floatValue3;
     if (1.0 < floatValue3) {
-      *(uint32_t *)(group + 0x148) = 0x3f800000;
+      self->spin = igi_bits_float(0x3f800000u);
       return;
     }
   }

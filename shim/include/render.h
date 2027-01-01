@@ -101,6 +101,9 @@ int render_draw_vb(void **slot, uint32_t gen, const RVertex *all, uint32_t count
                    int ntex);
 void render_vb_release(void **slot);
 void render_clear(uint32_t nrects, const Rect *rects, uint32_t flags, uint32_t color, float z);
+/* Save the next presented frame to `path` (.png: 8-bit RGB; otherwise 32-bit BMP).
+ * Used by the Game Runtime viewer's --capture; the request clears itself. */
+void render_request_capture(const char *path);
 
 /* ---- pack thread ------------------------------------------------------------
  * With the render thread on, the game thread only records each draw: copies of

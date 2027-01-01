@@ -5,7 +5,7 @@ Files:  tests/test_res_util.py (font/loop/loop1/ilff builders)
         tests/test_res_sprite.py (grid/text fixture construction)
 Commit: 022dc7bedf5e469743ffdc66e1b87ecf89c6b559 (local fork of the audited
         088950a517a18bfbb15c7dc6b28b09564f85c7d4 tree)
-License: GPL-2.0-or-later (see THIRD_PARTY_LICENSE_IGI-RE)
+License: GPL-2.0-or-later (see THIRD_PARTY_LICENSE)
 
 The upstream tests call original EU exe functions (Resource_Register,
 Sprite_Load, Text_New) to build live objects.  US retail and this project's

@@ -1,7 +1,10 @@
 """Regression tests for the src/ native bridge generator helpers."""
 from __future__ import annotations
 
+import re
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -583,6 +586,107 @@ class TestTrampolineCallAbi(unittest.TestCase):
         body = "  task = Task_New(parent, type);\n"
         once = bridge.marshal_trampoline_call_args(body, "Caller", sigs, set())
         self.assertEqual(bridge.marshal_trampoline_call_args(once, "Caller", sigs, set()), once)
+
+    def test_float_and_double_arguments_are_cast_to_the_promoted_type(self) -> None:
+        sigs = {"SyntheticScale": (0x00100000, "uint32_t",
+                                   [("float", "alpha"), ("double", "scale"), ("uint32_t", "count")], None)}
+        body = "  rv = SyntheticScale(alpha, scale, 7);\n"
+        out = bridge.marshal_trampoline_call_args(body, "Caller", sigs, set())
+        self.assertIn("SyntheticScale((double)(alpha), (double)(scale), (uint32_t)(7))", out)
+
+    def test_float_and_double_parameters_use_bit_preserving_slots(self) -> None:
+        params = [("float", "alpha"), ("uint32_t", "count"), ("double", "scale"), ("float", "beta")]
+        self.assertEqual(
+            bridge.trampoline_slot_expressions(params),
+            [
+                "(uintptr_t)src_float_slot_bits((float)a0)",
+                "(uintptr_t)(uint32_t)a1",
+                "(uintptr_t)src_double_slot_low_bits(a2)",
+                "(uintptr_t)src_double_slot_high_bits(a2)",
+                "(uintptr_t)src_float_slot_bits((float)a3)",
+            ],
+        )
+
+    def test_a_synthetic_trampoline_call_forwards_ieee_float_and_double_bits(self) -> None:
+        """Compile the emitted trampoline and record what guest_call_host receives.
+
+        The active caller compiles against a permissive declaration, so float
+        arrives promoted to double. The trampoline must put the float's IEEE bits
+        back into one 32-bit slot and split a double across two slots, not cast
+        the promoted value to an integer.
+        """
+        params = [("float", "alpha"), ("uint32_t", "count"), ("double", "scale"), ("float", "beta")]
+        trampoline = bridge.render_trampoline_definition(
+            "SyntheticFloatCallee", 0x00123456, "uint32_t", params, 0
+        )
+        harness = [
+            "#include <stdint.h>",
+            "#include <string.h>",
+            "typedef struct Ctx Ctx;",
+            "static int g_src_stats_on = 0;",
+            "static int g_src_trace_on = 0;",
+            "static uint64_t g_src_tramp_exec[1];",
+            "#define SRC_STAT_INC(counter) ((void)(counter))",
+            "static void src_trace_tramp(uint32_t idx, uint32_t addr, const char *name)",
+            "{ (void)idx; (void)addr; (void)name; }",
+            "static Ctx *rt_current_ctx(void) { return 0; }",
+            "typedef struct CallRecord { uint32_t fn; int nargs; uintptr_t args[16]; } CallRecord;",
+            "static CallRecord g_recorded;",
+            "uint32_t guest_call_host(Ctx *ctx, uint32_t fn, int nargs, const uintptr_t *hargs)",
+            "{",
+            "    (void)ctx;",
+            "    g_recorded.fn = fn;",
+            "    g_recorded.nargs = nargs;",
+            "    for (int i = 0; i < nargs && i < 16; i++) g_recorded.args[i] = hargs[i];",
+            "    return 0x13572468u;",
+            "}",
+            *bridge.TRAMPOLINE_SLOT_HELPER_LINES,
+            *trampoline,
+            "int main(void)",
+            "{",
+            "    float alpha = -3.25f;",
+            "    float beta = 0.1f;",
+            "    double scale = -1234.5;",
+            "    uint32_t alpha_bits, beta_bits;",
+            "    uint64_t scale_bits;",
+            "    uint32_t rv = SyntheticFloatCallee(alpha, 0xCAFEBABEu, scale, beta);",
+            "    memcpy(&alpha_bits, &alpha, 4);",
+            "    memcpy(&beta_bits, &beta, 4);",
+            "    memcpy(&scale_bits, &scale, 8);",
+            "    if (rv != 0x13572468u) return 1;",
+            "    if (g_recorded.fn != 0x00123456u) return 2;",
+            "    if (g_recorded.nargs != 5) return 3;",
+            "    if (g_recorded.args[0] != alpha_bits) return 4;",
+            "    if (g_recorded.args[1] != 0xCAFEBABEu) return 5;",
+            "    if (g_recorded.args[2] != (uint32_t)scale_bits) return 6;",
+            "    if (g_recorded.args[3] != (uint32_t)(scale_bits >> 32)) return 7;",
+            "    if (g_recorded.args[4] != beta_bits) return 8;",
+            "    return 0;",
+            "}",
+        ]
+        with tempfile.TemporaryDirectory() as temporary:
+            source = Path(temporary) / "trampoline_test.c"
+            binary = Path(temporary) / "trampoline_test"
+            source.write_text("\n".join(harness) + "\n")
+            compiled = subprocess.run(
+                ["cc", "-std=c11", str(source), "-o", str(binary)],
+                capture_output=True, text=True,
+            )
+            self.assertEqual(compiled.returncode, 0, compiled.stderr)
+            ran = subprocess.run([str(binary)], capture_output=True, text=True)
+            self.assertEqual(ran.returncode, 0, f"trampoline forwarded wrong slots (rc={ran.returncode})")
+
+
+
+def test_Soldier_EnsureWeapon_dispatches_inactive_callees_through_the_guest() -> None:
+    """#469: Task_FindWeapon and WeaponSlots_Set are inactive natives whose recovered bodies
+    read a 32-bit guest pointer as a host pointer. The active body must reach them through
+    igi_call_guest with igi_guest_function, not as a direct C call."""
+    body = (ROOT / "src/human/Soldier_EnsureWeapon.c").read_text()
+    assert 'igi_call_guest(igi_guest_function("Task_FindWeapon")' in body
+    assert 'igi_call_guest(igi_guest_function("WeaponSlots_Set")' in body
+    assert not re.search(r"(?<![A-Za-z0-9_])Task_FindWeapon\s*\(", body)
+    assert not re.search(r"(?<![A-Za-z0-9_])WeaponSlots_Set\s*\(", body)
 
 
 if __name__ == "__main__":

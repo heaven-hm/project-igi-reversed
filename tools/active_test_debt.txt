@@ -20,7 +20,7 @@
 # count measured from `src/` at HEAD. The gate refuses the register when those three disagree, so
 # a ceiling below its own row count cannot hide beside the rows it is supposed to cap.
 
-ceiling_active_untested	208
+ceiling_active_untested	204
 
 # addammo: 2
 AddAmmo_Changed	no tests/native/test_AddAmmo_Changed.py and no evidence record; nothing compares this body against retail
@@ -50,11 +50,10 @@ Asm_AddArgCountFixup	no tests/native/test_Asm_AddArgCountFixup.py and no evidenc
 Asm_AddLabelRef	no tests/native/test_Asm_AddLabelRef.py and no evidence record; nothing compares this body against retail
 Asm_NextToken	no tests/native/test_Asm_NextToken.py and no evidence record; nothing compares this body against retail
 
-# camera: 5
+# camera: 4
 BinocularHolder_Changed	no tests/native/test_BinocularHolder_Changed.py and no evidence record; nothing compares this body against retail
 CameraControl_AddListener	no tests/native/test_CameraControl_AddListener.py and no evidence record; nothing compares this body against retail
 Camera_Close	no tests/native/test_Camera_Close.py and no evidence record; nothing compares this body against retail
-Camera_Open	no tests/native/test_Camera_Open.py and no evidence record; nothing compares this body against retail
 Viewport_Delete	no tests/native/test_Viewport_Delete.py and no evidence record; nothing compares this body against retail
 
 # config: 2
@@ -247,14 +246,13 @@ TextureModifier_Enter	no tests/native/test_TextureModifier_Enter.py; its INSUFFI
 Texture_Free	no tests/native/test_Texture_Free.py and no evidence record; nothing compares this body against retail
 Wire_DrawIcon	no tests/native/test_Wire_DrawIcon.py and no evidence record; nothing compares this body against retail
 
-# script: 14
+# script: 13
 ParamEnum_AddConstants	no tests/native/test_ParamEnum_AddConstants.py and no evidence record; nothing compares this body against retail
 QscGen_WriteIndent	no tests/native/test_QscGen_WriteIndent.py and no evidence record; nothing compares this body against retail
 QscGen_WriteNewline	no tests/native/test_QscGen_WriteNewline.py and no evidence record; nothing compares this body against retail
 Script_EvalConst	no tests/native/test_Script_EvalConst.py and no evidence record; nothing compares this body against retail
 Script_Free	no tests/native/test_Script_Free.py and no evidence record; nothing compares this body against retail
 Script_FreeRefBlock	no tests/native/test_Script_FreeRefBlock.py and no evidence record; nothing compares this body against retail
-Script_InitSymbols	no tests/native/test_Script_InitSymbols.py and no evidence record; nothing compares this body against retail
 Script_RegisterFunction	no tests/native/test_Script_RegisterFunction.py and no evidence record; nothing compares this body against retail
 Script_RegisterFunctionEx	no tests/native/test_Script_RegisterFunctionEx.py and no evidence record; nothing compares this body against retail
 Script_RegisterIntFunction	no tests/native/test_Script_RegisterIntFunction.py and no evidence record; nothing compares this body against retail
@@ -282,9 +280,8 @@ SubLevel_Load	no tests/native/test_SubLevel_Load.py and no evidence record; noth
 # terminal: 1
 Terminal_DrawIcon	no tests/native/test_Terminal_DrawIcon.py and no evidence record; nothing compares this body against retail
 
-# transparencylist: 2
+# transparencylist: 1
 TransparencyList_Delete	no tests/native/test_TransparencyList_Delete.py and no evidence record; nothing compares this body against retail
-TransparencyList_Render	no tests/native/test_TransparencyList_Render.py and no evidence record; nothing compares this body against retail
 
 # vehicle: 19
 Car_Create	no tests/native/test_Car_Create.py and no evidence record; nothing compares this body against retail
@@ -314,8 +311,7 @@ GunHolder_Destroy	no tests/native/test_GunHolder_Destroy.py and no evidence reco
 Gunx2_Destroy	no tests/native/test_Gunx2_Destroy.py and no evidence record; nothing compares this body against retail
 WeaponAmmoPickup	no tests/native/test_WeaponAmmoPickup.py and no evidence record; nothing compares this body against retail
 
-# world: 12
-AlarmLight_Hit	no tests/native/test_AlarmLight_Hit.py; its INSUFFICIENT_EVIDENCE record describes a comparison nobody can re-run from the repository
+# world: 11
 Cabinet_DrawIcon	no tests/native/test_Cabinet_DrawIcon.py and no evidence record; nothing compares this body against retail
 Door_DrawIcon	no tests/native/test_Door_DrawIcon.py and no evidence record; nothing compares this body against retail
 ElevatorFloorIndicator_Delete	no tests/native/test_ElevatorFloorIndicator_Delete.py and no evidence record; nothing compares this body against retail

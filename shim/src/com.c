@@ -19,7 +19,7 @@ static void com_not_implemented(Ctx *c)
 
 uint32_t com_vtable(const char *iface, const ComMethod *methods, int count)
 {
-    uint32_t vt = scratch_alloc((uint32_t)count * 4u, 4);
+    uint32_t vt = scratch_alloc_permanent((uint32_t)count * 4u, 4);
     for (int i = 0; i < count; i++) {
         char *name = malloc(strlen(iface) + strlen(methods[i].name) + 3);
         sprintf(name, "%s::%s", iface, methods[i].name);

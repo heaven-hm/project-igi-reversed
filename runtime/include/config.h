@@ -66,6 +66,7 @@ typedef struct RuntimeConfig {
        blacklist applied to live detailed logs; filter remains the include list. */
     int inventory;                      /* write distinct entered natives to a file */
     char inventory_file[1024];          /* inventory output path ("" = native_inventory.log) */
+    char guest_calls_file[1024];        /* distinct executed guest functions ("" = guest_inventory.log) */
     char exclude_filter[256];           /* comma-separated names / hex addresses to suppress */
 } RuntimeConfig;
 

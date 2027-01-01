@@ -14,22 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 WeaponType * WeaponType_Find(int intValue)
 {
   rt_native_method_enter(0x00413BD0u, "WeaponType_Find", 1u, (uint64_t)(uint32_t)(intValue));
   int32_t itemId = (int32_t)(intValue);
   int32_t count;
-  int32_t * ptrVal2;
   int32_t intValue3;
 
   count = WeaponType_GetCount();
   intValue3 = 0;
   if (0 < count) {
     do {
-      ptrVal2 = ((int32_t *)igi_ptr((uintptr_t)(WeaponType_Get((int)(intValue3)))));
-      if (*ptrVal2 == itemId) {
-        return ((WeaponType *)igi_ptr((uintptr_t)((ptrVal2))));
+      GuestWeaponType *type = (GuestWeaponType *)igi_ptr((uintptr_t)(WeaponType_Get((int)(intValue3))));
+      if (type->id == itemId) {
+        return ((WeaponType *)igi_ptr((uintptr_t)(type)));
       }
       intValue3 = intValue3 + 1;
     } while (intValue3 < count);

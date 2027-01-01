@@ -14,18 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 uint32_t Game_GetPlayer(int32_t player_index)
 {
   rt_native_method_enter(0x00416A70u, "Game_GetPlayer", 1u, (uint64_t)(uint32_t)(player_index));
-  uint32_t * player_slot;
   uint32_t player_handle;
 
-  /* The player table lives at globalData_0057babc + 0xc0, four bytes per slot; a null slot reads as 0. */
-  player_slot = (uint32_t *)igi_ptr((uintptr_t)(*((uint32_t *)igi_ptr((uintptr_t)((globalData_0057babc + 0xc0 + player_index * 4))))));
+  /* The player table lives at g_game + 0xc0, four bytes per slot; a null slot reads as 0. */
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)g_game);
+  uint32_t player_slot = game->players[player_index];
   player_handle = 0;
-  if (player_slot != (uint32_t *)0x0) {
-    player_handle = *player_slot;
+  if (player_slot != 0u) {
+    player_handle = *(uint32_t *)igi_ptr((uintptr_t)player_slot);
   }
   return player_handle;
 }

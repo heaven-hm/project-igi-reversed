@@ -1,0 +1,491 @@
+{
+ "cases": [
+  {
+   "case_id": "test_AIFunction_GetCurrentEventType_writes_the_script_value-0",
+   "expected": {
+    "eax": 11665408,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000000000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "00000000000000000000000000000000747c560000000000"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "f497518bdc7bb6fd95aebe223660507dbb41e8488f9e34e797c83ea66caceb82",
+   "inputs": {
+    "args": [
+     11665408
+    ],
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000000000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "AIFunction_GetCurrentEventType:0",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  },
+  {
+   "case_id": "test_AIFunction_GetCurrentEventType_writes_the_script_value-1",
+   "expected": {
+    "eax": 11665408,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000001000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "0100000000000000000000000000f03f747c560000000000"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "062fad10376b9bd43bb9154e6f4c1f4b51b4f9f12374b7913b5bda247fe471f8",
+   "inputs": {
+    "args": [
+     11665408
+    ],
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000001000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "AIFunction_GetCurrentEventType:1",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  },
+  {
+   "case_id": "test_AIFunction_GetCurrentEventType_writes_the_script_value-2",
+   "expected": {
+    "eax": 11665408,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000007000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "07000000000000000000000000001c40747c560000000000"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "29f9aebf5fcb53e0f07d2eb953812b4f73f63bea4c797bd4ee325ea08679d230",
+   "inputs": {
+    "args": [
+     11665408
+    ],
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000007000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "AIFunction_GetCurrentEventType:2",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  },
+  {
+   "case_id": "test_AIFunction_GetCurrentEventType_writes_the_script_value-3",
+   "expected": {
+    "eax": 11665408,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "0100000000000000ffffff7f"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "ffffff7f000000000000c0ffffffdf41747c560000000000"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "b441042a5bb57acbdc019f32078ed8e102187bdeb0d40cf8aa48efc6054690d1",
+   "inputs": {
+    "args": [
+     11665408
+    ],
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "0100000000000000ffffff7f"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "AIFunction_GetCurrentEventType:3",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  },
+  {
+   "case_id": "test_AIFunction_GetCurrentEventType_writes_the_script_value-4",
+   "expected": {
+    "eax": 11665408,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "0100000000000000ffffffff"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "ffffffff00000000000000000000f0bf747c560000000000"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "8923f0aa71b447e76b25b8cf97d574ad1e89c3fd8ed11dc19c232ae8eebe3d26",
+   "inputs": {
+    "args": [
+     11665408
+    ],
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "0100000000000000ffffffff"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "AIFunction_GetCurrentEventType:4",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  },
+  {
+   "case_id": "test_AIFunction_GetCurrentEventType_writes_the_script_value-5",
+   "expected": {
+    "eax": 11665408,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000000000080"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "0000008000000000000000000000e0c1747c560000000000"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "536be64251cb4908360075c3a32901c4bc0a3b7be010c0ae21d959ff9c379e76",
+   "inputs": {
+    "args": [
+     11665408
+    ],
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "010000000000000000000080"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "AIFunction_GetCurrentEventType:5",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_writes_the_script_value"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  },
+  {
+   "case_id": "test_AIFunction_GetCurrentEventType_reads_a_nondefault_head_word-6",
+   "expected": {
+    "eax": 11665408,
+    "ebp": "uncompared",
+    "ebx": "uncompared",
+    "edi": "uncompared",
+    "esi": "uncompared",
+    "esp_delta": "uncompared",
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "00000080000000002a000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "2a000000000000000000000000004540747c560000000000"
+     }
+    ],
+    "status": "IDENTICAL",
+    "x87": null
+   },
+   "fixture_sha256": "58bb7f5082a63c083025596a484d4c328a678ef5980016149f7cf4542a8357fa",
+   "inputs": {
+    "args": [
+     11665408
+    ],
+    "mem": [
+     {
+      "addr": 6019680,
+      "bytes": "0000b000"
+     },
+     {
+      "addr": 11534336,
+      "bytes": "0010b000"
+     },
+     {
+      "addr": 11538432,
+      "bytes": "00000080000000002a000000"
+     },
+     {
+      "addr": 11665408,
+      "bytes": "000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "provenance": {
+    "fixture_id": "AIFunction_GetCurrentEventType:6",
+    "test_node": "tests/native/test_AIFunction_GetCurrentEventType.py::test_AIFunction_GetCurrentEventType_reads_a_nondefault_head_word"
+   },
+   "uncompared": {
+    "ebp": "the harness did not report the stack delta and callee-saved registers for this call",
+    "ebx": "the harness did not report the stack delta and callee-saved registers for this call",
+    "edi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esi": "the harness did not report the stack delta and callee-saved registers for this call",
+    "esp_delta": "the harness did not report the stack delta and callee-saved registers for this call"
+   }
+  }
+ ],
+ "content_hash": "cf53d33f1c3a1175a87d958a11690400bff5b0ff2382d84e9f5a25b21e455c55",
+ "observables_unavailable": [
+  "eflags"
+ ],
+ "recorded": {
+  "at": "2026-12-30T16:45:35Z",
+  "by": "tools/record_golden_vectors.py",
+  "exe_sha256": "dea34892d417715873ea61d7b2ba5556655f1ad65385104348146f9679915a01",
+  "igi1_sha256": "4f310c4cf09f33096a935e8b68057d606aed1391e9b975da4e1c224e7400a476",
+  "session": "from-scratch build, retail exe present, fixture replayed through tests/harness.py",
+  "tree": "HEAD@a7b55781a"
+ },
+ "schema": "igi-golden-vector/1",
+ "target": {
+  "address": 4513696,
+  "arg_is_ptr": [
+   0
+  ],
+  "module": "ai",
+  "nargs": 1,
+  "ret_mask": 4294967295,
+  "signature": "",
+  "source": "src/ai/AIFunction_GetCurrentEventType.c",
+  "symbol": "AIFunction_GetCurrentEventType"
+ }
+}

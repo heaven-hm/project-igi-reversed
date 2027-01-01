@@ -9,7 +9,70 @@ The version itself is single-sourced from [VERSION](VERSION); this file never
 restates it. Entries cite the pull request that landed the change. Verification
 claims are not made here — see the release notes and the ledgers named below.
 
-## [Unreleased] — planned as 0.3.1
+## [Unreleased] — planned as 0.4.1
+
+### Added
+
+- **Game Runtime viewer bring-up (`--viewer`)**: a viewer run boots the game but replaces
+  `Game_Start` (0x00401000) so the flow screen never starts — `Flow_New`/`Flow_SetRequest`
+  are not reached, so there is no intro, menu or level. The bring-up runs the engine's own
+  init (`Modules_Open`, which owns the single `Display_Open`), reads the profile
+  configuration (as the flow's create handler would), sets the display mode
+  (`Game_SetDisplayMode`, which creates the Direct3D device) and then runs a bounded frame
+  loop (clear, feature draws, `Display_SwapBuffers`). A `[viewer]` section (or `--runtime
+  <section>`) selects what is shown (`model`, `sound`, `message`, `frames`), `--frames`
+  bounds the loop and `--capture <file>.png` saves the last frame. No mod gates, no
+  recovered-body changes.
+
+## [0.4.0] - 2026-12-27
+
+### Fixed
+
+- **Enemies animate again in live play.** `BoneObj_AnimPositionCB` derived the smooth-key span
+  from an unassigned value, so the hermite tangents were scaled by stale data and animated bones
+  produced NaN; the span now subtracts the previous key's time, matching retail (#471).
+- **The cheat-key sequence no longer crashes on a null dispatch.** Scratch blocks that must
+  outlive a recovered call (COM vtables, driver strings, the command line, environment block and
+  TIB) now sit above a `scratch_alloc_permanent` floor the scoped release never reclaims, so the
+  next scratch temporary no longer zeroes the clipper vtable and the following store dispatches
+  through a null slot (#467).
+- **Pointers stored into the guest are guest addresses.** Host pointers written into guest slots
+  are converted with `igi_guest_addr` across the audited bodies, and five guest-address bodies
+  rejected by the bridge were restored while the remaining three were proven (#462, #464, #466).
+- **`SoundInst_Push` and `SoundSysMicrophone_Run` handle guest scratch correctly**: the pushed
+  node pointer is converted before the guest stores, and the microphone scratch record is scoped
+  to the recovered call (#465).
+- **`Soldier_EnsureWeapon` dispatches through the guest** for `Task_FindWeapon` and
+  `WeaponSlots_Set`, and its source note sits inside the body so the bridge parses the file and
+  the native stays active (#469, #474).
+- **The five global-link initialisers are guarded** against bridge safety rejection (#468).
+- **Float and double arguments to guest trampolines** are forwarded as IEEE bit patterns, so
+  live callbacks with floating-point arguments receive the right values (#472).
+- **Strict-native boot advances past the command-line parser.** `AppMain_ParseCmdLineArgs`
+  (0x0048F360) was refused by the bridge at `safety`/`indirect-call`; its `call dword ptr
+  [esp+0x224]` now goes through `igi_call_guest`, the tokenized copy uses
+  `src_guest_stack_alloc(512)` at retail's `entry_esp-0x200` address, the seven call sites pass
+  guest code addresses, and the dedicated differential test and golden vector cover the six
+  matching cases. The strict-native frontier is now `Crt_StringToken` (0x004A5A0C), a CRT
+  function outside the C11 native range (#475).
+
+### Changed
+
+- **The live-hybrid 14-level sweep is a required, fail-closed gate leg**: the gate no longer
+  passes without a live hybrid run, and a missing result blocks instead of skipping (#496).
+- **The portable pytest suite now runs on Windows** as a CI job, alongside the existing Linux
+  run (#473).
+
+### Added
+
+- **Human-like live input harness.** Each level is played for up to 90 seconds with WASD
+  movement, strafing, right-mouse aim bursts, fire and weapon switches, and crash logs are
+  scanned after the run (#461, #463).
+- **Automated Unicorn replay of live-state captures** so a recorded live trace can be replayed
+  into a deterministic comparison (#470).
+- **Catalog activation batch 1**: `Viewport_SetDrawWorld`, `Viewport_SetList` and
+  `Graph_ParamsChanged` gain dedicated differential tests, golden vectors and `VERIFIED`
+  records, bringing active direct-native C11 functions from 2,862 to 2,866 of 5,724 (#477).
 
 ## [0.3.0] - 2026-12-27
 

@@ -14,36 +14,52 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 void WeaponSlots_Set(Task ** taskPtr, int intValue, Task * task)
 {
-  int32_t slots = (int32_t)igi_guest_addr((const void *)(taskPtr));
-  uint8_t * index = (uint8_t *)igi_ptr((uintptr_t)(intValue));
-  int32_t weight = (int32_t)igi_guest_addr((const void *)(task));
-  uint8_t * uintPtr1;
-  int32_t get;
-  int32_t deselectEvent;
+  rt_native_method_enter(0x004F2070u, "WeaponSlots_Set", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(taskPtr)), (uint64_t)(uint32_t)(intValue), (uint64_t)(uint32_t)igi_guest_addr((const void *)(task)));
+  uint32_t slots = (uint32_t)igi_guest_addr((const void *)igi_ptr((uintptr_t)(taskPtr)));
+  int32_t index = (int32_t)intValue;
+  uint32_t new_weapon = (uint32_t)igi_guest_addr((const void *)igi_ptr((uintptr_t)(task)));
+  Task * old_task = WeaponSlots_Get(((Task **)igi_ptr((uintptr_t)((slots)))), (int)(index));
+  uint32_t state_slot = scratch_alloc(4u, 4u);
+  uint32_t *state_slot_value = (uint32_t *)igi_ptr((uintptr_t)state_slot);
 
-  uintPtr1 = index;
-  get = WeaponSlots_Get((Task **)(uintptr_t)(slots), (int)(index));
-  if (get != 0) {
-    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00a76c03 * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])
-              (get,&index);
-    *index = 0;
-    deselectEvent = Weapon_GetDeselectEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deselectEvent * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deselectEvent * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])(get);
+  if (old_task != 0) {
+    /* Retail deselects the task leaving the slot: the weapon state handler returns
+     * the WeaponState pointer, the byte at its start is cleared, then the deselect
+     * handler (when registered) runs on the weapon. */
+    uint32_t old_weapon = (uint32_t)igi_guest_addr((const void *)igi_ptr((uintptr_t)(old_task)));
+    uint32_t state_event = (uint32_t)Weapon_GetStateEvent() & 0xffu;
+    uint32_t type = ((GuestTask *)igi_ptr((uintptr_t)old_weapon))->type;
+    GuestCodePointer state_handler = igi_guest_code_pointer(0x00a96ae0u + (type + state_event * 0x180u) * 4u);
+    uint32_t state_arguments[2] = { old_weapon, state_slot };
+    (void)igi_call_guest(state_handler, 2u, state_arguments);
+    GuestWeaponState *weapon_state = (GuestWeaponState *)igi_ptr((uintptr_t)(*state_slot_value));
+    weapon_state->selected = 0u;
+    uint32_t deselect_event = Weapon_GetDeselectEvent();
+    GuestCodePointer deselect_handler = igi_guest_code_pointer(0x00a96ae0u + (type + deselect_event * 0x180u) * 4u);
+    if (deselect_handler != 0u) {
+      uint32_t deselect_arguments[1] = { old_weapon };
+      (void)igi_call_guest(deselect_handler, 1u, deselect_arguments);
     }
   }
-  get = weight;
-  if (weight != 0) {
-    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)globalData_00a76c03 * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])
-              (weight,&index);
-    *index = 1;
-    deselectEvent = Weapon_GetSelectEvent();
-    (*(CodePointer *)(&globalData_00a96ae0)[deselectEvent * 0x180 + (uint32_t)*(uint16_t *)(get + 0x1c)])(get);
+  if (new_weapon != 0) {
+    /* The incoming weapon is selected through the same state handler (the byte is
+     * set to 1) and the select handler; retail calls the latter unconditionally. */
+    uint32_t state_event = (uint32_t)Weapon_GetStateEvent() & 0xffu;
+    uint32_t type = ((GuestTask *)igi_ptr((uintptr_t)new_weapon))->type;
+    GuestCodePointer state_handler = igi_guest_code_pointer(0x00a96ae0u + (type + state_event * 0x180u) * 4u);
+    uint32_t state_arguments[2] = { new_weapon, state_slot };
+    (void)igi_call_guest(state_handler, 2u, state_arguments);
+    GuestWeaponState *weapon_state = (GuestWeaponState *)igi_ptr((uintptr_t)(*state_slot_value));
+    weapon_state->selected = 1u;
+    uint32_t select_event = Weapon_GetSelectEvent();
+    GuestCodePointer select_handler = igi_guest_code_pointer(0x00a96ae0u + (type + select_event * 0x180u) * 4u);
+    uint32_t select_arguments[1] = { new_weapon };
+    (void)igi_call_guest(select_handler, 1u, select_arguments);
   }
-  *(int32_t *)igi_ptr((uintptr_t)(slots + (intptr_t)uintPtr1 * 4)) = get;
-  return;
-
+  uint32_t *slot_array = (uint32_t *)igi_ptr((uintptr_t)slots);
+  slot_array[index] = new_weapon;
 }

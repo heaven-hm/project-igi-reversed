@@ -14,9 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ToggleBox_Create(ToggleBox * toggleBox, void * dataPtr)
 {
+  GuestToggleBox *self = (GuestToggleBox *)igi_ptr((uintptr_t)toggleBox);
+  GuestMenuWindow *left_window;
+  GuestMenuWindow *right_window;
   int32_t textBox = (int32_t)igi_guest_addr((const void *)(toggleBox));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t type;
@@ -26,27 +30,29 @@ void ToggleBox_Create(ToggleBox * toggleBox, void * dataPtr)
   (*(CodePointer *)(&globalData_00a96ae0)[type & 0xffff])(textBox,arg);
   type2 = MenuWindow_GetType(0);
   type2 = Task_New(0,type2);
-  *(uint32_t *)(textBox + 0x94) = type2;
+  self->left = type2;
   type2 = MenuWindow_GetType(0);
   type2 = Task_New(0,type2);
-  *(uint32_t *)(textBox + 0x98) = type2;
-  *(uint32_t *)(*(int32_t *)(textBox + 0x94) + 0x44) = *(uint32_t *)(textBox + 0x44);
-  *(uint32_t *)(*(int32_t *)(textBox + 0x98) + 0x44) = *(uint32_t *)(textBox + 0x44);
-  *(uint8_t *)(textBox + 0x54) = 0;
-  *(uint32_t *)(*(int32_t *)(textBox + 0x98) + 0x40) = 0;
-  *(uint32_t *)(*(int32_t *)(textBox + 0x94) + 0x40) = 0;
-  *(uint32_t *)(*(int32_t *)(textBox + 0x98) + 0x3c) = 0;
-  *(uint32_t *)(*(int32_t *)(textBox + 0x94) + 0x3c) = 0;
-  *(uint32_t *)(textBox + 0xa4) = 1;
-  *(uint32_t *)(textBox + 0x28) = 0x32;
-  *(uint32_t *)(textBox + 0x2c) = 0xf;
-  *(uint32_t *)(textBox + 0x9c) = 0;
-  *(uint32_t *)(textBox + 0xa0) = 0;
-  *(uint32_t *)(textBox + 0x3c) = 1;
-  *(uint32_t *)(textBox + 0x40) = 1;
-  VarString_Init((VarString *)(uintptr_t)(textBox + 0xac));
-  VarString_Init((VarString *)(uintptr_t)(textBox + 0xfc));
-  *(uint8_t *)(textBox + 0xa8) = 0;
+  self->right = type2;
+  left_window = (GuestMenuWindow *)igi_ptr((uintptr_t)self->left);
+  right_window = (GuestMenuWindow *)igi_ptr((uintptr_t)self->right);
+  left_window->menu = self->window.menu;
+  right_window->menu = self->window.menu;
+  self->label[0] = 0;
+  right_window->centreY = 0;
+  left_window->centreY = 0;
+  right_window->centreX = 0;
+  left_window->centreX = 0;
+  self->isOn = 1;
+  self->window.w = 0x32;
+  self->window.h = 0xf;
+  self->yes = 0;
+  self->no = 0;
+  self->window.centreX = 1;
+  self->window.centreY = 1;
+  VarString_Init((VarString *)&self->value);
+  VarString_Init((VarString *)&self->forward);
+  self->registered = 0;
   return;
 
 }

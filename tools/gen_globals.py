@@ -18,6 +18,7 @@ Run from the repository root:  python3 tools/gen_globals.py
 """
 from __future__ import annotations
 
+import json
 import re
 import sys
 from collections import Counter
@@ -25,10 +26,27 @@ from pathlib import Path
 
 # Names the decompiler gave to data. `label_` and `switchTable_*_caseD_*` are
 # code labels, not data, and are deliberately excluded.
-SYMBOL = re.compile(
-    r"\b((?:_?globalData|_?globalPointer|byteData|wordData|dwordData|qwordData"
-    r"|unknownData|string_)[A-Za-z0-9_]*)\b"
+# Verified global address -> readable name overrides. The map lives in JSON so
+# every renamed symbol keeps its original decompiler name and retail address on
+# the generated declaration. Only globals with a unique reference name are
+# listed; ambiguous and string addresses keep their globalData_<addr> name.
+GLOBAL_NAME_OVERRIDES: dict[str, str] = json.loads(
+    (Path(__file__).resolve().with_name("global_name_overrides.json")).read_text()
 )
+GLOBAL_OLD_NAME: dict[str, str] = {new: old for old, new in GLOBAL_NAME_OVERRIDES.items()}
+
+SYMBOL_BASE = (
+    r"(?:_?globalData|_?globalPointer|byteData|wordData|dwordData|qwordData"
+    r"|unknownData|string_)[A-Za-z0-9_]*"
+)
+
+def symbol_regex() -> re.Pattern[str]:
+    extra = "|".join(
+        re.escape(name) for name in sorted(GLOBAL_NAME_OVERRIDES.values(), key=len, reverse=True)
+    )
+    return re.compile(rf"\b({SYMBOL_BASE}{'|' + extra if extra else ''})\b")
+
+SYMBOL = symbol_regex()
 ASSIGNMENT = re.compile(r"\s*[-+*/%&|^]?=[^=]")
 
 # Decompiler prefix -> scalar C type (32-bit target widths on g_mem).
@@ -74,7 +92,8 @@ def scan(root: Path):
     for path in sorted(root.glob("src/*/*.c")):
         text = path.read_text().split("#include", 1)[-1]
         for match in SYMBOL.finditer(text):
-            name = match.group(1)
+            matched = match.group(1)
+            name = GLOBAL_OLD_NAME.get(matched, matched)
             seen[name] += 1
             tail = text[match.end():match.end() + 40]
             if tail.lstrip().startswith("["):
@@ -170,15 +189,16 @@ def declaration(name: str, assigned: bool, indexed: bool, called: bool = False,
                 byte_arith: bool = False, bin_widths: set[int] | None = None,
                 max_span: int | None = None, ref_scalar: str | None = None) -> str:
     kind = prefix_of(name)
+    emit_name = GLOBAL_NAME_OVERRIDES.get(name, name)
     addr = parse_address(name)
     if addr is None:
         if called:
-            return f"extern uint32_t (*{name})();"
+            return f"extern uint32_t (*{emit_name})();"
         if assigned and indexed:
-            return f"extern {ARRAY[kind]} *{name};"
+            return f"extern {ARRAY[kind]} *{emit_name};"
         if indexed:
-            return f"extern {ARRAY[kind]} {name}[];"
-        return f"extern {SCALAR[kind]} {name};"
+            return f"extern {ARRAY[kind]} {emit_name}[];"
+        return f"extern {SCALAR[kind]} {emit_name};"
 
     base_scalar = SCALAR[kind]
     base_array = ARRAY[kind]
@@ -211,9 +231,9 @@ def declaration(name: str, assigned: bool, indexed: bool, called: bool = False,
         base_array = ref_scalar
 
     if called:
-        return f"#define {name} (*(CodePointer *)(g_mem + 0x{addr:08X}u))"
+        return f"#define {emit_name} (*(CodePointer *)(g_mem + 0x{addr:08X}u))"
     if kind == "string":
-        return f"#define {name} (*( {base_array} (*)[256] )(g_mem + 0x{addr:08X}u))"
+        return f"#define {emit_name} (*( {base_array} (*)[256] )(g_mem + 0x{addr:08X}u))"
     if indexed and not assigned:
         # A non-string indexed/global-dereferenced symbol is a 32-bit global
         # holding a guest pointer (pool free list, COM object, ctype mapping,
@@ -221,9 +241,9 @@ def declaration(name: str, assigned: bool, indexed: bool, called: bool = False,
         # value from g_mem and translate it to a host pointer.  gPointer tables
         # are indexed as byte offsets in the decompiled bodies.
         elem = "uint8_t" if kind == "globalPointer" else base_array
-        return (f"#define {name} (({elem} *)"
+        return (f"#define {emit_name} (({elem} *)"
                 f"igi_ptr((uintptr_t)(*(uint32_t *)(g_mem + 0x{addr:08X}u))))")
-    return f"#define {name} (*({base_scalar} *)(g_mem + 0x{addr:08X}u))"
+    return f"#define {emit_name} (*({base_scalar} *)(g_mem + 0x{addr:08X}u))"
 
 
 def pointer_global_names(seen, assigned, indexed, dereferenced, called):
@@ -252,7 +272,7 @@ def rewrite_pointer_global_arithmetic(root: Path, names: set[str]) -> int:
     """
     if not names:
         return 0
-    names = set(names)
+    names = {GLOBAL_NAME_OVERRIDES.get(name, name) for name in names}
     changed = 0
     ident = re.compile(r"[A-Za-z_]\w*")
     for path in sorted(root.glob("src/*/*.c")):
@@ -373,18 +393,19 @@ def main() -> int:
     }
     for name in names:
         addr = parse_address(name)
-        lines.append(
-            declaration(
-                name,
-                bool(assigned[name]),
-                bool(indexed[name]) or bool(dereferenced[name]),
-                bool(called[name]),
-                bool(byte_arith[name]),
-                us_widths.get(addr) if addr is not None else None,
-                next_gap.get(addr) if addr is not None else None,
-                ref_scalars.get(addr) if addr is not None else None,
-            )
+        line = declaration(
+            name,
+            bool(assigned[name]),
+            bool(indexed[name]) or bool(dereferenced[name]),
+            bool(called[name]),
+            bool(byte_arith[name]),
+            us_widths.get(addr) if addr is not None else None,
+            next_gap.get(addr) if addr is not None else None,
+            ref_scalars.get(addr) if addr is not None else None,
         )
+        if name in GLOBAL_NAME_OVERRIDES:
+            line += f"\n#define {name} {GLOBAL_NAME_OVERRIDES[name]}"
+        lines.append(line)
     lines += ["", "#endif", ""]
     (root / "src" / "globals.h").write_text("\n".join(lines))
     ptr_names = pointer_global_names(seen, assigned, indexed, dereferenced, called)

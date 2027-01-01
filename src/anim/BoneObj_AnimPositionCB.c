@@ -96,7 +96,9 @@ int BoneObj_AnimPositionCB(float * pos, float * floatPtr, AnimInst * animInst)
         z = blend * (prevZ - z) + z;
       }
       else {
-        span = nextTime - span;
+        /* Retail derives the key span from the previous key's time (entry-0x1C is key[i-1].time):
+           0x004D4926 fsubs -0x1c(%eax) after loading nextTime and before the FSUBR 1.0-q blend. */
+        span = nextTime - (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(entry - 0x1C))));
         blend = 1.0 - (nextTime - currentTime) / span;
         blend2 = blend * blend;
         blend3 = blend2 * blend;

@@ -191,6 +191,8 @@ def canonical_abi_ctype(ctype: str) -> str:
         return "uintptr_t"
     if t in ("float", "double"):
         return t
+    if t == "long double":
+        return "long double"
     return canonical_scalar_ctype(t) or "uint32_t"
 
 
@@ -217,6 +219,93 @@ def trampoline_param_ctype(ctype: str) -> str:
     if abi == "float":
         return "double"
     return abi
+
+
+TRAMPOLINE_SLOT_HELPER_LINES = (
+    "/* A non-active callee is called through a permissive `Name()` declaration, so",
+    " * a float argument arrives promoted to double while a double still arrives as",
+    " * a double. The guest reads the original IEEE value from 32-bit stack slots,",
+    " * the low word first for a double. */",
+    "static inline uint32_t src_float_slot_bits(float value)",
+    "{",
+    "    uint32_t bits;",
+    "    memcpy(&bits, &value, sizeof bits);",
+    "    return bits;",
+    "}",
+    "",
+    "static inline uint32_t src_double_slot_low_bits(double value)",
+    "{",
+    "    uint64_t bits;",
+    "    memcpy(&bits, &value, sizeof bits);",
+    "    return (uint32_t)bits;",
+    "}",
+    "",
+    "static inline uint32_t src_double_slot_high_bits(double value)",
+    "{",
+    "    uint64_t bits;",
+    "    memcpy(&bits, &value, sizeof bits);",
+    "    return (uint32_t)(bits >> 32);",
+    "}",
+    "",
+)
+
+
+def trampoline_slot_expressions(params: list[tuple[str, str]]) -> list[str]:
+    """C initializers for the guest argument array a trampoline fills.
+
+    A guest argument slot is 32 bits and guest_call_host treats a value above
+    4 GiB as a host pointer to mirror. Narrow integer parameters must therefore
+    be zero-extended from 32 bits: an int32_t that sign-extends to
+    0xFFFFFFFFFFFFFFFF would be read as a host address (Script_RegisterSymbol's
+    argc is -1). A float parameter arrives as the promoted double and becomes
+    its IEEE bits; a double parameter fills two slots, low word first.
+    """
+    slots = []
+    for index, (ptype, _pname) in enumerate(params):
+        abi = canonical_abi_ctype(ptype)
+        if trampoline_param_ctype(ptype) == "uintptr_t":
+            slots.append(f"a{index}")
+        elif abi == "float":
+            slots.append(f"(uintptr_t)src_float_slot_bits((float)a{index})")
+        elif abi == "double":
+            slots.append(f"(uintptr_t)src_double_slot_low_bits(a{index})")
+            slots.append(f"(uintptr_t)src_double_slot_high_bits(a{index})")
+        else:
+            slots.append(f"(uintptr_t)(uint32_t)a{index}")
+    return slots
+
+
+def render_trampoline_definition(callee: str, callee_address: int, callee_return_type: str,
+                                 callee_params: list[tuple[str, str]], trampoline_index: int,
+                                 return_mask: str = "") -> list[str]:
+    """C lines for a non-active callee's guest trampoline."""
+    ret_sig = "void *" if is_pointer_ctype(callee_return_type) else (
+        "void" if callee_return_type == "void" else "uint32_t")
+    lines = []
+    if callee_params:
+        pdecl = ", ".join(
+            f"{trampoline_param_ctype(ptype)} a{index}"
+            for index, (ptype, _pname) in enumerate(callee_params)
+        )
+        slots = trampoline_slot_expressions(callee_params)
+        lines.append(f"{ret_sig} {callee}({pdecl})")
+        lines.append("{")
+        lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{trampoline_index}u]);")
+        lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({trampoline_index}u, 0x{callee_address:08X}u, \"{callee}\");")
+        lines.append(f"    uintptr_t args[{len(slots)}] = {{ {', '.join(slots)} }};")
+        lines.append(f"    uint32_t rv = guest_call_host(rt_current_ctx(), 0x{callee_address:08X}u, {len(slots)}, args);")
+    else:
+        lines.append(f"{ret_sig} {callee}(void)")
+        lines.append("{")
+        lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{trampoline_index}u]);")
+        lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({trampoline_index}u, 0x{callee_address:08X}u, \"{callee}\");")
+        lines.append(f"    uint32_t rv = guest_call(rt_current_ctx(), 0x{callee_address:08X}u, 0, NULL);")
+    if ret_sig == "void *":
+        lines.append(f"    return src_ptr(rv{return_mask});")
+    elif ret_sig != "void":
+        lines.append(f"    return rv{return_mask};")
+    lines.append("}")
+    return lines
 
 
 def marshal_trampoline_call_args(text: str, own_name: str, callee_sigs: dict,
@@ -252,8 +341,6 @@ def marshal_trampoline_call_args(text: str, own_name: str, callee_sigs: dict,
             if idx >= len(params):
                 break
             target = trampoline_param_ctype(params[idx][0])
-            if target in ("float", "double"):
-                continue
             arg = text[start:end]
             if re.match(r"^\s*\(\s*" + re.escape(target) + r"\s*\)", arg):
                 continue
@@ -677,6 +764,8 @@ def return_mask_for(ctype: str, fn_mask: str, is_inferred_void: bool = False) ->
     c = canonical_abi_ctype(ctype)
     if c == "void":
         return 0
+    if c == "long double":
+        return 0   # returned in x87 ST(0), not eax
     if c in ("_Bool", "uint8_t", "int8_t") or fn_mask == " & 0xFFu":
         return 0xFF
     if c in ("uint16_t", "int16_t") or fn_mask == " & 0xFFFFu":
@@ -1264,7 +1353,8 @@ def src_body_is_safe(row: dict, ret_type: str, params: list[tuple[str, str]], bo
         return fail("weak-verification", f"verification={row['verification']}")
     if len(params) > 6:
         return fail("too-many-params", f"params={len(params)}")
-    if not is_safe_scalar_or_ptr_ctype(ret_type, allow_void=True):
+    if not is_safe_scalar_or_ptr_ctype(ret_type, allow_void=True) and \
+            canonical_abi_ctype(ret_type) != "long double":
         return fail("unsafe-ret-type", ret_type)
     for ptype, _ in params:
         if not is_safe_param_ctype(ptype):
@@ -2598,6 +2688,7 @@ void src_stats_write_report(const char *path)
         "    return d;",
         "}",
         "",
+        *TRAMPOLINE_SLOT_HELPER_LINES,
         "static inline int src_should_run(uint32_t idx, uint32_t addr, const char *name)",
         "{",
         "    RtExecMode mode = rt_config_exec_mode();",
@@ -2701,6 +2792,13 @@ void src_stats_write_report(const char *path)
             lines.append(f"    uint32_t rv = (uint32_t)(uint8_t){call_str};")
         elif c_ret in ("uint16_t", "int16_t"):
             lines.append(f"    uint32_t rv = (uint32_t)(uint16_t){call_str};")
+        elif c_ret == "long double":
+            # The recovered function returns its result in x87 ST(0): the retail
+            # caller reads ST(0), not eax, so push the value on the guest x87 stack
+            # and leave eax as retail leaves it (the comparison does not read eax).
+            lines.append(f"    long double x87_result = {call_str};")
+            lines.append("    fpush(c, (x87_t)(double)x87_result);")
+            lines.append("    uint32_t rv = eax;")
         else:
             lines.append(f"    uint32_t rv = (uint32_t){call_str};")
         lines.append("    scratch_release(scratch_mark);")
@@ -2760,44 +2858,9 @@ void src_stats_write_report(const char *path)
     lines.append("")
     lines.append("/* ---- Non-active callees bridged back into guest_call ---------------- */")
     for callee, (c_addr, c_ret, c_params) in tramp_items:
-        tramp_idx = tramp_idx_by_name[callee]
-        ret_sig = "void *" if is_pointer_ctype(c_ret) else ("void" if c_ret == "void" else "uint32_t")
-        # Use permissive empty parameter list in C or fixed args matching caller usage
-        # Fixed args with default uint32_t/uintptr_t up to len(c_params):
-        # Note: verify_sources / natives.h uses permissive `Name()` declarations!
-        if c_params:
-            pdecl = ", ".join(
-                f"{trampoline_param_ctype(pt)} a{i}"
-                for i, (pt, _pname) in enumerate(c_params)
-            )
-            # A guest argument slot is 32 bits and guest_call_host treats a
-            # value above 4 GiB as a host pointer to mirror. Narrow integer
-            # parameters must therefore be zero-extended from 32 bits: an
-            # int32_t that sign-extends to 0xFFFFFFFFFFFFFFFF would be read as
-            # a host address (Script_RegisterSymbol's argc is -1).
-            arr_init = ", ".join(
-                f"a{i}" if trampoline_param_ctype(pt) == "uintptr_t"
-                else f"(uintptr_t)(uint32_t)a{i}"
-                for i, (pt, _pname) in enumerate(c_params)
-            )
-            lines.append(f"{ret_sig} {callee}({pdecl})")
-            lines.append("{")
-            lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{tramp_idx}u]);")
-            lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({tramp_idx}u, 0x{c_addr:08X}u, \"{callee}\");")
-            lines.append(f"    uintptr_t args[{len(c_params)}] = {{ {arr_init} }};")
-            lines.append(f"    uint32_t rv = guest_call_host(rt_current_ctx(), 0x{c_addr:08X}u, {len(c_params)}, args);")
-        else:
-            lines.append(f"{ret_sig} {callee}(void)")
-            lines.append("{")
-            lines.append(f"    if (__builtin_expect(g_src_stats_on != 0, 0)) SRC_STAT_INC(g_src_tramp_exec[{tramp_idx}u]);")
-            lines.append(f"    if (__builtin_expect(g_src_trace_on != 0, 0)) src_trace_tramp({tramp_idx}u, 0x{c_addr:08X}u, \"{callee}\");")
-            lines.append(f"    uint32_t rv = guest_call(rt_current_ctx(), 0x{c_addr:08X}u, 0, NULL);")
         rmask = detect_return_mask(funcs[c_addr]) if c_addr in funcs else ""
-        if ret_sig == "void *":
-            lines.append(f"    return src_ptr(rv{rmask});")
-        elif ret_sig != "void":
-            lines.append(f"    return rv{rmask};")
-        lines.append("}")
+        lines.extend(render_trampoline_definition(
+            callee, c_addr, c_ret, c_params, tramp_idx_by_name[callee], rmask))
 
     (gen_dir / "src_dispatch.c").write_text("\n".join(lines) + "\n")
 

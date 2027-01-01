@@ -14,14 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void DialogWindow_Delete(DialogWindow * dialogWindow)
 {
   rt_native_method_enter(0x00419C20u, "DialogWindow_Delete", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(dialogWindow)));
   uint32_t window = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dialogWindow)))));
   uint32_t deactivateEvent = (uint32_t)Level_GetDeactivateEvent();
+  GuestTask *task_view = (GuestTask *)igi_ptr((uintptr_t)window);
   uint32_t slotAddress = 0x00A96AE0u +
-      (deactivateEvent * 0x180u + (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(window + 0x1c))) * 4u;
+      (deactivateEvent * 0x180u + (uint32_t)task_view->type) * 4u;
   GuestCodePointer handler = igi_guest_code_pointer(slotAddress);
   uint32_t arguments[1] = { window };
   (void)igi_call_guest(handler, 1u, arguments);

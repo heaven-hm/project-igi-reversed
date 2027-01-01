@@ -5,20 +5,21 @@ Written by the PROJ-8 lane and taken here unchanged from its handoff so the stri
 (`tools/igi_verify.py`, check ``live-hybrid``) drives the same script the release lane does.
 
 Boots the built ``igi1`` through ``scripts/igi_live_run_testing.py`` once per
-level, requires the session to reach gameplay in hybrid mode, and runs the same
-level in original mode whenever hybrid does not reach gameplay.  A level that
-fails in both modes has failed for the same reason the retail game would: the
-mode-independent data or environment, not a C11 native.  A level that fails in
-hybrid only is a native regression and is reported as such.
+level, requires the session to reach gameplay in hybrid mode for the full soak
+window (90 s by default) with the log scanned clean for crash/fatal lines, and
+runs the same level in original mode whenever hybrid fails.  A level that
+fails in original too is reported with that diagnosis (mode-independent data or
+environment), but every crash, fatal dispatch, scratch exhaustion or
+non-gameplay end is a FAIL: only a clean, complete gameplay session passes.
 
 Level 14 is the terrain-free mission in the retail game, so its missing
 ``TERRAIN/TERRAIN.HMP`` is expected behaviour rather than a data gap.
 
-    # all levels, 30 s of gameplay each
+    # all levels, 90 s of gameplay each
     python3 scripts/live_levels_check.py --label milestone-2260
 
     # a subset while iterating
-    python3 scripts/live_levels_check.py --levels 1,3,6 --seconds 20
+    python3 scripts/live_levels_check.py --levels 1,3,6 --seconds 60
 
     # print the merged plan without launching anything
     python3 scripts/live_levels_check.py --dry-run
@@ -29,6 +30,7 @@ import argparse
 import configparser
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from datetime import datetime
@@ -38,6 +40,17 @@ REPO = Path(__file__).resolve().parent.parent
 HARNESS = REPO / "scripts" / "igi_live_run_testing.py"
 CONFIG = REPO / "scripts" / "config.ini"
 TERRAIN_FREE_LEVELS = {14}
+# Gameplay seconds held per level (inside the 60-120 s soak band).
+SOAK_SECONDS = 90
+DEFAULT_TIMEOUT = 600
+# Lines the runtime writes for a fatal path; none of them may appear in a
+# passing level log.
+_LOG_FAULT_PATTERNS = [
+    ("fatal", re.compile(r"(?m)^.*FATAL:.*$")),
+    ("crash", re.compile(r"(?m)^CRASH sig=\d+.*$")),
+    ("dispatch", re.compile(r"(?im)^.*dispatch to unknown address.*$")),
+    ("scratch", re.compile(r"(?im)^.*guest scratch area exhausted.*$")),
+]
 
 
 def input_settle_seconds(seconds: int) -> int:
@@ -89,6 +102,21 @@ def terrain_heightmap(game_dir: Path, level: int) -> bool:
     return (game_dir / "missions" / "location0" / f"LEVEL{level}" / "TERRAIN" / "TERRAIN.HMP").is_file()
 
 
+def scan_log_faults(log_path: Path | None) -> list[dict]:
+    """Scan one level log for the runtime's crash/fatal lines."""
+    if log_path is None or not log_path.is_file():
+        return []
+    text = log_path.read_text(errors="replace")
+    faults: list[dict] = []
+    for kind, pattern in _LOG_FAULT_PATTERNS:
+        for match in pattern.finditer(text):
+            line_no = text.count("\n", 0, match.start()) + 1
+            entry = {"kind": kind, "line": line_no, "message": " ".join(match.group(0).split())[:240]}
+            if entry not in faults:
+                faults.append(entry)
+    return faults[:12]
+
+
 def run_level(harness_args: list[str], level: int, mode: str, out_dir: Path,
               seconds: int, timeout: int) -> dict:
     """One harness invocation for one level in one mode."""
@@ -108,6 +136,14 @@ def run_level(harness_args: list[str], level: int, mode: str, out_dir: Path,
     record = json.loads(record_path.read_text()) if record_path.is_file() else {}
     diagnostics = record.pop("diagnostics", {}) or {}
     markers = diagnostics.get("markers", {}) or {}
+    log_path = Path(record["log"]) if record.get("log") else None
+    log_faults = scan_log_faults(log_path)
+    for error in diagnostics.get("runtime_errors", []) or []:
+        entry = {"kind": error.get("kind", "runtime"),
+                 "line": error.get("line"),
+                 "message": error.get("message", "")}
+        if entry not in log_faults:
+            log_faults.append(entry)
     return {
         "mode": mode,
         "status": record.get("status", "no-record"),
@@ -125,6 +161,7 @@ def run_level(harness_args: list[str], level: int, mode: str, out_dir: Path,
         "c11_traces": markers.get("c11_traces", 0),
         "runtime_errors": diagnostics.get("runtime_errors", []),
         "lldb_errors": diagnostics.get("lldb_errors", []),
+        "log_faults": log_faults,
         "stop_reason": diagnostics.get("stop_reason"),
         "exit_status": diagnostics.get("exit_status"),
     }
@@ -135,11 +172,15 @@ def reached_gameplay(result: dict) -> bool:
             and result["mode_verified"]
             and result["gameplay_started"]
             and not result["runtime_errors"]
+            and not result.get("log_faults")
             and not result["stop_reason"])
 
 
 def failure_signature(result: dict) -> str:
     """The part of a failure that says why, without timing or addresses."""
+    if result.get("log_faults"):
+        first = result["log_faults"][0]
+        return f"{result['status']}:{first['kind']}:{first['message'][:80]}"
     if result["runtime_errors"]:
         first = result["runtime_errors"][0]
         return f"{result['status']}:{first['kind']}:{first['message'][:80]}"
@@ -147,21 +188,35 @@ def failure_signature(result: dict) -> str:
 
 
 def classify(hybrid: dict, control: dict | None, level: int) -> tuple[str, str]:
+    """PASS only for a clean complete gameplay soak; every fault is a FAIL.
+
+    The original-mode control still runs, but only to diagnose *why* hybrid
+    failed: a crash, fatal dispatch, scratch exhaustion, or a non-gameplay end
+    is always FAIL, never excused as data or native.
+    """
     if reached_gameplay(hybrid):
         return "PASS", "hybrid reached gameplay"
+    reason = failure_signature(hybrid)
     if control is None:
-        return "FAIL", f"hybrid {failure_signature(hybrid)} (no control run)"
+        return "FAIL", f"hybrid {reason} (no control run)"
     if reached_gameplay(control):
-        return "NATIVE", (f"hybrid {failure_signature(hybrid)} while original reached gameplay")
-    if failure_signature(hybrid) == failure_signature(control):
-        reason = "terrain-free mission" if level in TERRAIN_FREE_LEVELS else "mode-independent"
-        return "DATA", f"both modes: {failure_signature(hybrid)} ({reason})"
-    return "FAIL", (f"hybrid {failure_signature(hybrid)}; original {failure_signature(control)}")
+        return "FAIL", f"hybrid {reason} while original reached gameplay (native regression)"
+    if failure_signature(control) == failure_signature(hybrid):
+        note = "terrain-free mission" if level in TERRAIN_FREE_LEVELS else "mode-independent"
+        return "FAIL", f"both modes: {reason} ({note})"
+    return "FAIL", f"hybrid {reason}; original {failure_signature(control)}"
+
+
+def log_scan_cell(result: dict) -> str:
+    faults = result.get("log_faults") or []
+    if not faults:
+        return "clean"
+    return f"{faults[0]['kind']}: {faults[0]['message'][:48]}"
 
 
 def print_table(rows: list[dict]) -> None:
     header = (f"{'Level':<6}{'TERRAIN.HMP':<13}{'Hybrid':<10}{'Gameplay':<10}"
-              f"{'Mode':<8}{'Control':<10}{'Verdict':<8}Detail")
+              f"{'Mode':<8}{'Control':<10}{'Log scan':<16}{'Verdict':<8}Detail")
     print(header)
     print("-" * len(header))
     for row in rows:
@@ -171,6 +226,7 @@ def print_table(rows: list[dict]) -> None:
               f"{hybrid['status']:<10}{'yes' if hybrid['gameplay_started'] else 'no':<10}"
               f"{'ok' if hybrid['mode_verified'] else 'bad':<8}"
               f"{(control['status'] if control else '-'):<10}"
+              f"{log_scan_cell(hybrid):<16}"
               f"{row['verdict']:<8}{row['reason']}")
 
 
@@ -178,12 +234,14 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--levels", default="1-14", help="e.g. 1-14 or 1,3,6")
-    parser.add_argument("--seconds", type=int, default=30, help="gameplay seconds per level")
+    parser.add_argument("--seconds", type=int, default=SOAK_SECONDS,
+                        help=f"gameplay seconds per level (soak, default {SOAK_SECONDS})")
     parser.add_argument("--label", default=None, help="milestone label for the output files")
     parser.add_argument("--out-dir", type=Path, default=None)
     parser.add_argument("--no-control", action="store_true",
                         help="skip the original-mode control for failing levels")
-    parser.add_argument("--timeout", type=int, default=300, help="per-level harness timeout")
+    parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT,
+                        help="per-level harness timeout")
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--binary", type=Path, default=None)
     parser.add_argument("--game-dir", type=Path, default=None)
@@ -213,7 +271,7 @@ def main(argv: list[str] | None = None) -> int:
         for level in levels:
             terrain = terrain_heightmap(game_dir, level)
             note = " (terrain-free by design)" if level in TERRAIN_FREE_LEVELS else ""
-            print(f"  L{level:<3} hybrid  terrain.hmp={'yes' if terrain else 'no'}{note}"
+            print(f"  L{level:<3} hybrid  {args.seconds}s soak  terrain.hmp={'yes' if terrain else 'no'}{note}"
                   f"  -> original control on failure")
         print(f"  {len(levels)} levels; binary present: {binary.is_file()}")
         return 0
@@ -257,8 +315,7 @@ def main(argv: list[str] | None = None) -> int:
     passed = sum(row["verdict"] == "PASS" for row in rows)
     print(f"\n{passed}/{len(rows)} levels reached gameplay in hybrid mode")
     print(f"report={report_path}")
-    return 0 if passed == len(rows) or all(
-        row["verdict"] in ("PASS", "DATA") for row in rows) else 1
+    return 0 if passed == len(rows) else 1
 
 
 if __name__ == "__main__":

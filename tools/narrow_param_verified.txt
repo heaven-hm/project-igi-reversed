@@ -44,3 +44,6 @@
 00530580 Lzss_ReplaceNode src/lzss/Lzss_ReplaceNode.c  # mov dx, word [esp+8]; mov dx, word [esp+0x1c] -- both node arguments are read as 16-bit words
 0x004017C0 TaskEvent_Alloc src/qtask/TaskEvent_Alloc.c  # mov dx, word [esp+4]; ... mov [ecx*6+0x54F930], dx (signature declares uint16_t type)
 0x00453300 AIClaim_Set src/ai/AIClaim_Set.c  # mov al, byte [esp+8]; test al, al -- the character argument is read as one byte
+0x004E8250 Viewport_SetDrawWorld src/camera/Viewport_SetDrawWorld.c  # movsx eax, byte [esp+8]; mov [ecx+0xc0], eax -- the enabled argument is read as one signed byte
+0x004E8220 Viewport_SetList src/camera/Viewport_SetList.c  # mov al, byte [esp+0xc]; mov [edx+ecx+0xb1], al -- the enabled argument is read as one byte
+0x004F2350 Weapon_UseAmmo src/weapon/Weapon_UseAmmo.c  # mov al, byte [esp+8]; mov byte [esp+8], al -- the full flag argument is read and stored as one byte

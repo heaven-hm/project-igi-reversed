@@ -205,7 +205,9 @@ typedef struct GuestHumanView {
     int32_t zoomed;
     float weaponPos[3];
     float unk1FC[3];
-    uint8_t animEvent[0x1C];
+    uint8_t animEventHead[4];       /* 0x208 */
+    int32_t weaponAnimState;        /* 0x20C */
+    uint8_t animEventTail[0x14];    /* 0x210 */
     uint8_t unk224[0xFC];
     float duck;
     float duckNow;
@@ -358,21 +360,85 @@ _Static_assert(sizeof(GuestHazeLayer) == 0x90, "GuestHazeLayer");
 _Static_assert(offsetof(GuestHazeLayer, world) == 0x68, "GuestHazeLayer.world");
 _Static_assert(offsetof(GuestHazeLayer, visible) == 0x8C, "GuestHazeLayer.visible");
 
-/* humanbase/humanbasetypes.h Human guest layout (0xCF8). Only fields used by
- * active simple accessors are named; the rest stays as reserved byte runs. */
+/* task/tasktypes.h common Task header (0x20). */
+typedef struct GuestTask {
+    uint32_t next;                  /* 0x00 */
+    uint32_t prev;                  /* 0x04 */
+    uint32_t head;                  /* 0x08 */
+    uint32_t tail;                  /* 0x0C */
+    uint32_t tailpred;              /* 0x10 */
+    uint32_t parent;                /* 0x14 */
+    int32_t refs;                   /* 0x18 */
+    uint16_t type;                  /* 0x1C */
+    uint8_t pooled;                 /* 0x1E */
+    uint8_t unk1F;                  /* 0x1F */
+} GuestTask;
+_Static_assert(sizeof(GuestTask) == 0x20, "GuestTask");
+_Static_assert(offsetof(GuestTask, next) == 0x00, "GuestTask.next");
+_Static_assert(offsetof(GuestTask, prev) == 0x04, "GuestTask.prev");
+_Static_assert(offsetof(GuestTask, parent) == 0x14, "GuestTask.parent");
+_Static_assert(offsetof(GuestTask, type) == 0x1C, "GuestTask.type");
+
+/* ammotype/ammotypetypes.h AmmoEntry / AmmoList guest layout (0x18C). */
+typedef struct GuestAmmoEntry {
+    int32_t id;                     /* 0x00 */
+    int32_t count;                  /* 0x04 */
+    int32_t limit;                  /* 0x08 */
+} GuestAmmoEntry;
+_Static_assert(sizeof(GuestAmmoEntry) == 0x0C, "GuestAmmoEntry");
+_Static_assert(offsetof(GuestAmmoEntry, id) == 0x00, "GuestAmmoEntry.id");
+_Static_assert(offsetof(GuestAmmoEntry, count) == 0x04, "GuestAmmoEntry.count");
+_Static_assert(offsetof(GuestAmmoEntry, limit) == 0x08, "GuestAmmoEntry.limit");
+
+typedef struct GuestAmmoList {
+    int32_t count;                  /* 0x00 */
+    GuestAmmoEntry entries[32];     /* 0x04 */
+} GuestAmmoList;
+_Static_assert(sizeof(GuestAmmoList) == 0x184, "GuestAmmoList");
+_Static_assert(offsetof(GuestAmmoList, count) == 0x00, "GuestAmmoList.count");
+_Static_assert(offsetof(GuestAmmoList, entries) == 0x04, "GuestAmmoList.entries");
+
+/* humanbase/humanbasetypes.h Human guest layout (0xCF8). Fields used by the
+ * active natives are named; the rest stays as reserved byte runs. */
 typedef struct GuestHuman {
-    uint8_t prefix0[0xFC];
-    int32_t team;                   /* 0x0FC */
-    uint8_t prefix100[0x250 - 0x100];
+    GuestTask task;                 /* 0x00 */
+    union {
+        GuestVec3d pos;             /* 0x20 */
+        uint32_t posWords[6];       /* 0x20: same three doubles as dwords */
+    };
+    uint8_t unk38[0x30];            /* 0x38 */
+    uint8_t anim[8];                /* 0x68 */
+    uint32_t motion;                /* 0x70: guest pointer (HumanMotion *) */
+    int32_t unk74;                  /* 0x74 */
+    Matrix matrix;                  /* 0x78 */
+    float radius;                   /* 0xA0 */
+    uint8_t unkA4[0x28];            /* 0xA4 */
+    int32_t unkCC;                  /* 0xCC */
+    uint8_t unkD0[8];               /* 0xD0 */
+    uint8_t frozen;                 /* 0xD8 */
+    uint8_t unkD9[7];               /* 0xD9 */
+    GuestVec3d placePos;            /* 0xE0 */
+    float yaw;                      /* 0xF8 */
+    int32_t team;                   /* 0xFC */
+    uint8_t prefix100[0x110 - 0x100];
+    float prevInput[40];            /* 0x110 */
+    float input[40];                /* 0x1B0 */
     uint8_t inputLocked;            /* 0x250 */
-    uint8_t unk251[3];
-    uint8_t damageAndSm[0x2FC - 0x254];
+    uint8_t unk251[3];              /* 0x251 */
+    float damageTotal;              /* 0x254 */
+    float damageMax;                /* 0x258 */
+    uint8_t damageRest[0x2F4 - 0x25C];
+    uint32_t smBits;                /* 0x2F4: embedded HumanSM input bits */
+    int32_t smPrev;                 /* 0x2F8 */
     int32_t state;                  /* 0x2FC */
     uint8_t unk300[0x33C - 0x300];
     uint8_t deadState;              /* 0x33C */
     uint8_t crouch;                 /* 0x33D */
     uint8_t unk33E[2];
-    int32_t ammo[0x61];             /* 0x340 */
+    union {
+        int32_t ammo[0x61];         /* 0x340 */
+        GuestAmmoList ammoList;
+    };
     uint32_t weapons[3];            /* 0x4C4 */
     uint8_t weaponReady;            /* 0x4D0 */
     uint8_t fire;                   /* 0x4D1 */
@@ -392,7 +458,9 @@ typedef struct GuestHuman {
     uint8_t exactMotion;            /* 0x52C: reference label deltaScaled */
     uint8_t unk52D[0x64C - 0x52D];
     uint8_t look;                   /* 0x64C */
-    uint8_t unk64D[0x694 - 0x64D];
+    uint8_t unk64D[0x664 - 0x64D];
+    float vel[3];                   /* 0x664 */
+    uint8_t unk670[0x694 - 0x670];
     uint8_t collisionDisabled;      /* 0x694: 0 enabled, 1 disabled */
     uint8_t unk695[0x7B8 - 0x695];
     uint8_t useActive;              /* 0x7B8 */
@@ -410,17 +478,30 @@ typedef struct GuestHuman {
     uint8_t unkCF7;
 } GuestHuman;
 _Static_assert(sizeof(GuestHuman) == 0xCF8, "GuestHuman");
+_Static_assert(offsetof(GuestHuman, pos) == 0x20, "GuestHuman.pos");
+_Static_assert(offsetof(GuestHuman, motion) == 0x70, "GuestHuman.motion");
+_Static_assert(offsetof(GuestHuman, matrix) == 0x78, "GuestHuman.matrix");
+_Static_assert(offsetof(GuestHuman, radius) == 0xA0, "GuestHuman.radius");
+_Static_assert(offsetof(GuestHuman, prevInput) == 0x110, "GuestHuman.prevInput");
+_Static_assert(offsetof(GuestHuman, input) == 0x1B0, "GuestHuman.input");
 _Static_assert(offsetof(GuestHuman, team) == 0xFC, "GuestHuman.team");
 _Static_assert(offsetof(GuestHuman, inputLocked) == 0x250, "GuestHuman.inputLocked");
+_Static_assert(offsetof(GuestHuman, damageTotal) == 0x254, "GuestHuman.damageTotal");
+_Static_assert(offsetof(GuestHuman, damageMax) == 0x258, "GuestHuman.damageMax");
+_Static_assert(offsetof(GuestHuman, smBits) == 0x2F4, "GuestHuman.smBits");
 _Static_assert(offsetof(GuestHuman, state) == 0x2FC, "GuestHuman.state");
 _Static_assert(offsetof(GuestHuman, deadState) == 0x33C, "GuestHuman.deadState");
 _Static_assert(offsetof(GuestHuman, crouch) == 0x33D, "GuestHuman.crouch");
 _Static_assert(offsetof(GuestHuman, ammo) == 0x340, "GuestHuman.ammo");
+_Static_assert(offsetof(GuestHuman, ammoList) == 0x340, "GuestHuman.ammoList");
 _Static_assert(offsetof(GuestHuman, weapons) == 0x4C4, "GuestHuman.weapons");
+_Static_assert(offsetof(GuestHuman, weaponReady) == 0x4D0, "GuestHuman.weaponReady");
+_Static_assert(offsetof(GuestHuman, fired) == 0x4D3, "GuestHuman.fired");
 _Static_assert(offsetof(GuestHuman, view) == 0x4EC, "GuestHuman.view");
 _Static_assert(offsetof(GuestHuman, frozenView) == 0x510, "GuestHuman.frozenView");
 _Static_assert(offsetof(GuestHuman, exactMotion) == 0x52C, "GuestHuman.exactMotion");
 _Static_assert(offsetof(GuestHuman, look) == 0x64C, "GuestHuman.look");
+_Static_assert(offsetof(GuestHuman, vel) == 0x664, "GuestHuman.vel");
 _Static_assert(offsetof(GuestHuman, collisionDisabled) == 0x694, "GuestHuman.collisionDisabled");
 _Static_assert(offsetof(GuestHuman, useActive) == 0x7B8, "GuestHuman.useActive");
 _Static_assert(offsetof(GuestHuman, useEnded) == 0x7B9, "GuestHuman.useEnded");
@@ -551,12 +632,70 @@ _Static_assert(offsetof(GuestCursor, sprite) == 0x34, "GuestCursor.sprite");
 _Static_assert(offsetof(GuestCursor, prevButtons) == 0x38, "GuestCursor.prevButtons");
 _Static_assert(offsetof(GuestCursor, buttons) == 0x3C, "GuestCursor.buttons");
 
-/* door/door.h Door guest layout (0x328); only active simple fields named. */
+
+/* haze/hazetypes.h RigidDynCubeObj guest layout (0xF0). */
+typedef struct GuestRigidDynCubeObj {
+    GuestTask task;                 /* 0x00 */
+    union {
+        GuestVec3d pos;             /* 0x20 */
+        uint32_t posWords[6];       /* 0x20: same three doubles as dwords */
+    };
+    uint8_t unk38[0x10];            /* 0x38 */
+    int32_t unk48;                  /* 0x48 */
+    uint8_t unk4C[0x14];            /* 0x4C */
+    int32_t inSector;               /* 0x60 */
+    int32_t unk64;                  /* 0x64 */
+    uint32_t world;                 /* 0x68: guest pointer */
+    uint32_t model;                 /* 0x6C: guest pointer */
+    Matrix matrix;                  /* 0x70 */
+    float scale[3];                 /* 0x98 */
+    int32_t lod;                    /* 0xA4 */
+    float rgb[2][3];                /* 0xA8 */
+    int32_t unkC0[5];               /* 0xC0 */
+    int32_t unkD4;                  /* 0xD4 */
+    int32_t unkD8;                  /* 0xD8 */
+    uint32_t lightmapRefs;          /* 0xDC: guest pointer */
+    int32_t unkE0;                  /* 0xE0 */
+    int32_t unkE4;                  /* 0xE4 */
+    uint32_t attached;              /* 0xE8: Task * */
+    int32_t hidden;                 /* 0xEC */
+} GuestRigidDynCubeObj;
+_Static_assert(sizeof(GuestRigidDynCubeObj) == 0xF0, "GuestRigidDynCubeObj");
+_Static_assert(offsetof(GuestRigidDynCubeObj, task) == 0x00, "GuestRigidDynCubeObj.task");
+_Static_assert(offsetof(GuestRigidDynCubeObj, pos) == 0x20, "GuestRigidDynCubeObj.pos");
+_Static_assert(offsetof(GuestRigidDynCubeObj, matrix) == 0x70, "GuestRigidDynCubeObj.matrix");
+_Static_assert(offsetof(GuestRigidDynCubeObj, attached) == 0xE8, "GuestRigidDynCubeObj.attached");
+_Static_assert(offsetof(GuestRigidDynCubeObj, hidden) == 0xEC, "GuestRigidDynCubeObj.hidden");
+
+/* sector/sectortypes.h Sector guest layout (0x148). */
+typedef struct GuestSector {
+    GuestRigidDynCubeObj obj;       /* 0x000 */
+    GuestVec3d offset;              /* 0x0F0 */
+    Matrix local;                   /* 0x108 */
+    GuestPool objects;              /* 0x130 */
+} GuestSector;
+_Static_assert(sizeof(GuestSector) == 0x148, "GuestSector");
+_Static_assert(offsetof(GuestSector, offset) == 0xF0, "GuestSector.offset");
+_Static_assert(offsetof(GuestSector, local) == 0x108, "GuestSector.local");
+_Static_assert(offsetof(GuestSector, objects) == 0x130, "GuestSector.objects");
+
+/* door/door.h Door guest layout (0x328). */
 typedef struct GuestDoor {
-    uint8_t prefix0[0x13C];
+    GuestRigidDynCubeObj obj;       /* 0x000 */
+    GuestVec3d place;               /* 0x0F0 */
+    float slide[2];                 /* 0x108 */
+    Matrix base;                    /* 0x110 */
+    float slidePos;                 /* 0x138 */
     uint8_t pickable;               /* 0x13C */
     uint8_t unk13D[3];
-    uint8_t fields140[0x198 - 0x140];
+    float openAngle;                /* 0x140 */
+    float openTime;                 /* 0x144 */
+    uint8_t model[0x10];            /* 0x148 */
+    uint8_t sounds[3][0x10];        /* 0x158 */
+    float angleTarget;              /* 0x188 */
+    float angle;                    /* 0x18C */
+    float slideTarget;              /* 0x190 */
+    float slideLen;                 /* 0x194 */
     uint8_t isLocked;               /* 0x198 */
     uint8_t isOpen;                 /* 0x199 */
     uint8_t isClosed;               /* 0x19A */
@@ -565,20 +704,45 @@ typedef struct GuestDoor {
     uint8_t isPicked;               /* 0x19D */
     uint8_t registered;             /* 0x19E */
     uint8_t unk19F;
-    uint8_t expressions[0x290 - 0x1A0];
+    uint8_t openExpr[0x50];         /* 0x1A0: VarString */
+    uint8_t closeExpr[0x50];        /* 0x1F0: VarString */
+    uint8_t lockExpr[0x50];         /* 0x240: VarString */
     uint8_t opening;                /* 0x290 */
-    uint8_t tail[0x328 - 0x291];
+    uint8_t unk291[3];
+    float pickTime;                 /* 0x294 */
+    int32_t openTicks;              /* 0x298 */
+    Matrix lastMatrix;              /* 0x29C */
+    uint8_t unk2C4[4];
+    GuestVec3d lastPos;             /* 0x2C8 */
+    uint32_t moveSound;             /* 0x2E0: Task * */
+    int32_t unk2E4;
+    GuestVec3d offset;              /* 0x2E8 */
+    Matrix local;                   /* 0x300 */
 } GuestDoor;
 _Static_assert(sizeof(GuestDoor) == 0x328, "GuestDoor");
+_Static_assert(offsetof(GuestDoor, obj) == 0x00, "GuestDoor.obj");
 _Static_assert(offsetof(GuestDoor, pickable) == 0x13C, "GuestDoor.pickable");
+_Static_assert(offsetof(GuestDoor, openAngle) == 0x140, "GuestDoor.openAngle");
+_Static_assert(offsetof(GuestDoor, sounds) == 0x158, "GuestDoor.sounds");
 _Static_assert(offsetof(GuestDoor, isLocked) == 0x198, "GuestDoor.isLocked");
 _Static_assert(offsetof(GuestDoor, isOpen) == 0x199, "GuestDoor.isOpen");
 _Static_assert(offsetof(GuestDoor, isClosed) == 0x19A, "GuestDoor.isClosed");
+_Static_assert(offsetof(GuestDoor, openExpr) == 0x1A0, "GuestDoor.openExpr");
+_Static_assert(offsetof(GuestDoor, closeExpr) == 0x1F0, "GuestDoor.closeExpr");
+_Static_assert(offsetof(GuestDoor, lockExpr) == 0x240, "GuestDoor.lockExpr");
 _Static_assert(offsetof(GuestDoor, opening) == 0x290, "GuestDoor.opening");
+_Static_assert(offsetof(GuestDoor, pickTime) == 0x294, "GuestDoor.pickTime");
+_Static_assert(offsetof(GuestDoor, openTicks) == 0x298, "GuestDoor.openTicks");
+_Static_assert(offsetof(GuestDoor, lastMatrix) == 0x29C, "GuestDoor.lastMatrix");
+_Static_assert(offsetof(GuestDoor, lastPos) == 0x2C8, "GuestDoor.lastPos");
+_Static_assert(offsetof(GuestDoor, moveSound) == 0x2E0, "GuestDoor.moveSound");
 
 /* door/doortypes.h Cabinet guest layout (0x138). */
 typedef struct GuestCabinet {
-    uint8_t prefix0[0x11C];
+    GuestRigidDynCubeObj obj;       /* 0x000 */
+    GuestVec3d place;               /* 0x0F0 */
+    float yaw;                      /* 0x108 */
+    uint8_t model[0x10];            /* 0x10C */
     uint8_t opening;                /* 0x11C */
     uint8_t closing;                /* 0x11D */
     uint8_t reset;                  /* 0x11E */
@@ -594,6 +758,8 @@ typedef struct GuestCabinet {
     uint8_t tail[7];                /* 0x131 */
 } GuestCabinet;
 _Static_assert(sizeof(GuestCabinet) == 0x138, "GuestCabinet");
+_Static_assert(offsetof(GuestCabinet, obj) == 0x00, "GuestCabinet.obj");
+_Static_assert(offsetof(GuestCabinet, place) == 0xF0, "GuestCabinet.place");
 _Static_assert(offsetof(GuestCabinet, opening) == 0x11C, "GuestCabinet.opening");
 _Static_assert(offsetof(GuestCabinet, closing) == 0x11D, "GuestCabinet.closing");
 _Static_assert(offsetof(GuestCabinet, reset) == 0x11E, "GuestCabinet.reset");
@@ -644,18 +810,6 @@ _Static_assert(offsetof(GuestMesh, header) == 0x0C, "GuestMesh.header");
 _Static_assert(offsetof(GuestMesh, animCount) == 0x10, "GuestMesh.animCount");
 _Static_assert(offsetof(GuestMesh, anims) == 0x14, "GuestMesh.anims");
 
-typedef struct GuestMeshHeader {
-    uint8_t prefix0[0x7C];
-    int16_t vertexCount;            /* 0x7C */
-    int16_t attachCount;            /* 0x7E */
-    uint8_t unk80[8];
-    uint32_t verts;                 /* 0x88 */
-    uint32_t attach;                /* 0x8C */
-} GuestMeshHeader;
-_Static_assert(sizeof(GuestMeshHeader) == 0x90, "GuestMeshHeader");
-_Static_assert(offsetof(GuestMeshHeader, vertexCount) == 0x7C, "GuestMeshHeader.vertexCount");
-_Static_assert(offsetof(GuestMeshHeader, attachCount) == 0x7E, "GuestMeshHeader.attachCount");
-_Static_assert(offsetof(GuestMeshHeader, attach) == 0x8C, "GuestMeshHeader.attach");
 
 /* humanai/humanaitypes.h AITarget guest layout (0x130). */
 typedef struct GuestAITarget {
@@ -708,11 +862,35 @@ _Static_assert(offsetof(GuestDetectQuery, b) == 0x0C, "GuestDetectQuery.b");
 
 /* statgun/statguntypes.h StatGun partial guest layout. */
 typedef struct GuestStatGun {
-    uint8_t prefix0[0x208];
+    GuestRigidDynCubeObj obj;       /* 0x00 */
+    GuestVec3d basePos;             /* 0xF0 */
+    Matrix baseMatrix;              /* 0x108 */
+    GuestVec3d relPos;              /* 0x130 */
+    Matrix relMatrix;               /* 0x148 */
+    GuestVec3d muzzlePos;           /* 0x170 */
+    Matrix muzzleMatrix;            /* 0x188 */
+    uint8_t model[0x10];            /* 0x1B0 */
+    uint8_t weapon[0x20];           /* 0x1C0 */
+    float maxPitch;                 /* 0x1E0 */
+    float minPitch;                 /* 0x1E4 */
+    float yawRange;                 /* 0x1E8 */
+    int32_t ammo;                   /* 0x1EC */
+    float recoilPitch;              /* 0x1F0 */
+    float recoilYaw;                /* 0x1F4 */
+    float pitch;                    /* 0x1F8 */
+    float yaw;                      /* 0x1FC */
+    float outPitch;                 /* 0x200 */
+    float outYaw;                   /* 0x204 */
     uint32_t user;                  /* 0x208: carrier Human/Task pointer */
-    uint8_t prefix20C[0x21C - 0x20C];
+    uint32_t slots[3];              /* 0x20C: Task * */
+    int32_t lastTick;               /* 0x218 */
     uint8_t used;                   /* 0x21C */
+    uint8_t tail[0x220 - 0x21D];
 } GuestStatGun;
+_Static_assert(sizeof(GuestStatGun) == 0x220, "GuestStatGun");
+_Static_assert(offsetof(GuestStatGun, basePos) == 0xF0, "GuestStatGun.basePos");
+_Static_assert(offsetof(GuestStatGun, muzzlePos) == 0x170, "GuestStatGun.muzzlePos");
+_Static_assert(offsetof(GuestStatGun, muzzleMatrix) == 0x188, "GuestStatGun.muzzleMatrix");
 _Static_assert(offsetof(GuestStatGun, user) == 0x208, "GuestStatGun.user");
 _Static_assert(offsetof(GuestStatGun, used) == 0x21C, "GuestStatGun.used");
 
@@ -759,6 +937,34 @@ typedef struct GuestMoveArg {
 _Static_assert(sizeof(GuestMoveArg) == 0x08, "GuestMoveArg");
 _Static_assert(offsetof(GuestMoveArg, pos) == 0x00, "GuestMoveArg.pos");
 _Static_assert(offsetof(GuestMoveArg, matrix) == 0x04, "GuestMoveArg.matrix");
+
+/* use/usequery.h UseQuery guest layout (0x88). */
+typedef struct GuestUseQuery {
+    uint32_t human;                 /* 0x00: Task * */
+    int32_t unk4;                   /* 0x04 */
+    GuestVec3d pos;                 /* 0x08 */
+    Matrix matrix;                  /* 0x20 */
+    uint8_t unk48[0x28];            /* 0x48 */
+    float bestPitch;                /* 0x70 */
+    float bestYaw;                  /* 0x74 */
+    double range;                   /* 0x78 */
+    uint32_t best;                  /* 0x80: Task * */
+} GuestUseQuery;
+_Static_assert(sizeof(GuestUseQuery) == 0x88, "GuestUseQuery");
+_Static_assert(offsetof(GuestUseQuery, pos) == 0x08, "GuestUseQuery.pos");
+_Static_assert(offsetof(GuestUseQuery, matrix) == 0x20, "GuestUseQuery.matrix");
+_Static_assert(offsetof(GuestUseQuery, bestPitch) == 0x70, "GuestUseQuery.bestPitch");
+_Static_assert(offsetof(GuestUseQuery, best) == 0x80, "GuestUseQuery.best");
+
+/* use/nearquery.h NearQuery guest layout (0x28). */
+typedef struct GuestNearQuery {
+    GuestVec3d pos;                 /* 0x00 */
+    double best;                    /* 0x18 */
+    uint32_t found;                 /* 0x20: Task * */
+} GuestNearQuery;
+_Static_assert(sizeof(GuestNearQuery) == 0x28, "GuestNearQuery");
+_Static_assert(offsetof(GuestNearQuery, best) == 0x18, "GuestNearQuery.best");
+_Static_assert(offsetof(GuestNearQuery, found) == 0x20, "GuestNearQuery.found");
 
 /* terrain/terraintypes.h Terrain partial guest layout (0xF00). */
 typedef struct GuestTerrain {
@@ -886,28 +1092,9 @@ typedef struct GuestVehiclePart {
 } GuestVehiclePart;
 _Static_assert(offsetof(GuestVehiclePart, owner) == 0x130, "GuestVehiclePart.owner");
 
-/* task/tasktypes.h common Task header (0x20). */
-typedef struct GuestTask {
-    uint32_t next;                  /* 0x00 */
-    uint32_t prev;                  /* 0x04 */
-    uint32_t head;                  /* 0x08 */
-    uint32_t tail;                  /* 0x0C */
-    uint32_t tailpred;              /* 0x10 */
-    uint32_t parent;                /* 0x14 */
-    int32_t refs;                   /* 0x18 */
-    uint16_t type;                  /* 0x1C */
-    uint8_t pooled;                 /* 0x1E */
-    uint8_t unk1F;                  /* 0x1F */
-} GuestTask;
-_Static_assert(sizeof(GuestTask) == 0x20, "GuestTask");
-_Static_assert(offsetof(GuestTask, next) == 0x00, "GuestTask.next");
-_Static_assert(offsetof(GuestTask, prev) == 0x04, "GuestTask.prev");
-_Static_assert(offsetof(GuestTask, parent) == 0x14, "GuestTask.parent");
-_Static_assert(offsetof(GuestTask, type) == 0x1C, "GuestTask.type");
-
-/* flow/flow.h Flow guest layout; globalData_00567c8c is a Flow pointer. */
+/* flow/flow.h Flow guest layout; g_flow is a Flow pointer. */
 typedef struct GuestFlow {
-    uint8_t taskPrefix[0x20];
+    GuestTask task;                 /* 0x00 */
     uint32_t screen;                /* 0x20 */
     uint32_t unk24;                 /* 0x24 */
     int32_t event;                  /* 0x28 */
@@ -916,13 +1103,25 @@ typedef struct GuestFlow {
     int32_t frames;                 /* 0x34 */
     int32_t renders;                /* 0x38 */
     int32_t fps;                    /* 0x3C */
-    uint8_t reserved40[0x50 - 0x40]; /* 0x40..0x4F */
+    int32_t ticksSinceRender;       /* 0x40 */
+    uint8_t needRender;             /* 0x44 */
+    uint8_t unreserved45[3];        /* 0x45 */
+    uint32_t root;                  /* 0x48: guest pointer (Task *) */
+    int32_t timeAdjust;             /* 0x4C */
     int32_t pauseAccum;             /* 0x50: accumulated pause milliseconds */
 } GuestFlow;
+_Static_assert(offsetof(GuestFlow, task) == 0x00, "GuestFlow.task");
 _Static_assert(offsetof(GuestFlow, screen) == 0x20, "GuestFlow.screen");
+_Static_assert(offsetof(GuestFlow, event) == 0x28, "GuestFlow.event");
 _Static_assert(offsetof(GuestFlow, request) == 0x2C, "GuestFlow.request");
+_Static_assert(offsetof(GuestFlow, startTime) == 0x30, "GuestFlow.startTime");
+_Static_assert(offsetof(GuestFlow, frames) == 0x34, "GuestFlow.frames");
 _Static_assert(offsetof(GuestFlow, renders) == 0x38, "GuestFlow.renders");
 _Static_assert(offsetof(GuestFlow, fps) == 0x3C, "GuestFlow.fps");
+_Static_assert(offsetof(GuestFlow, ticksSinceRender) == 0x40, "GuestFlow.ticksSinceRender");
+_Static_assert(offsetof(GuestFlow, needRender) == 0x44, "GuestFlow.needRender");
+_Static_assert(offsetof(GuestFlow, root) == 0x48, "GuestFlow.root");
+_Static_assert(offsetof(GuestFlow, timeAdjust) == 0x4C, "GuestFlow.timeAdjust");
 _Static_assert(offsetof(GuestFlow, pauseAccum) == 0x50, "GuestFlow.pauseAccum");
 
 /* Verified US global slots that hold guest context pointers. */
@@ -954,9 +1153,10 @@ _Static_assert(offsetof(GuestMenuManager, input) == 0x27CC, "GuestMenuManager.in
 
 /* Partial humanplayer/humanplayertypes.h HumanPlayer view (0xDF0). */
 typedef struct GuestHumanPlayer {
-    uint8_t prefix0[0xD44];
+    GuestHuman human;               /* 0x00 .. 0xCF7 */
+    uint8_t unkCF8[0xD44 - 0xCF8];
     uint8_t weaponLock;             /* 0xD44 */
-    uint8_t unkD45;
+    uint8_t weaponToggle;           /* 0xD45 */
     uint8_t unkD46[2];
     int32_t cycleIndex;             /* 0xD48 */
     int32_t nextWeapon;             /* 0xD4C */
@@ -975,9 +1175,13 @@ typedef struct GuestHumanPlayer {
     uint8_t tail[0xDF0 - 0xDE4];
 } GuestHumanPlayer;
 _Static_assert(sizeof(GuestHumanPlayer) == 0xDF0, "GuestHumanPlayer");
+_Static_assert(offsetof(GuestHumanPlayer, human) == 0x00, "GuestHumanPlayer.human");
 _Static_assert(offsetof(GuestHumanPlayer, weaponLock) == 0xD44, "GuestHumanPlayer.weaponLock");
+_Static_assert(offsetof(GuestHumanPlayer, weaponToggle) == 0xD45, "GuestHumanPlayer.weaponToggle");
+_Static_assert(offsetof(GuestHumanPlayer, nextWeapon) == 0xD4C, "GuestHumanPlayer.nextWeapon");
 _Static_assert(offsetof(GuestHumanPlayer, weaponAnimReq) == 0xD5C, "GuestHumanPlayer.weaponAnimReq");
 _Static_assert(offsetof(GuestHumanPlayer, showBar) == 0xD68, "GuestHumanPlayer.showBar");
+_Static_assert(offsetof(GuestHumanPlayer, medipackDelay) == 0xD6C, "GuestHumanPlayer.medipackDelay");
 _Static_assert(offsetof(GuestHumanPlayer, actionSound) == 0xD70, "GuestHumanPlayer.actionSound");
 _Static_assert(offsetof(GuestHumanPlayer, fenceTimer) == 0xDE0, "GuestHumanPlayer.fenceTimer");
 
@@ -1004,21 +1208,6 @@ _Static_assert(sizeof(GuestSoundCreateArg) == 0x08, "GuestSoundCreateArg");
 _Static_assert(offsetof(GuestSoundCreateArg, def) == 0x00, "GuestSoundCreateArg.def");
 _Static_assert(offsetof(GuestSoundCreateArg, isDef) == 0x04, "GuestSoundCreateArg.isDef");
 
-/* Partial core context views: Game, LevelFlow, Level, GameScreen. */
-typedef struct GuestGame {
-    uint8_t taskPrefix[0x20];
-    uint32_t world;                 /* 0x20 */
-    uint32_t models;                /* 0x24 */
-    int32_t unk28;                  /* 0x28 */
-    uint8_t random1[0x0C];          /* 0x2C: embedded Random */
-    uint8_t random2[0x0C];          /* 0x38: embedded Random */
-    uint8_t fields44[0xE0 - 0x44];
-    uint8_t paused;                 /* 0xE0 */
-} GuestGame;
-_Static_assert(offsetof(GuestGame, world) == 0x20, "GuestGame.world");
-_Static_assert(offsetof(GuestGame, random1) == 0x2C, "GuestGame.random1");
-_Static_assert(offsetof(GuestGame, random2) == 0x38, "GuestGame.random2");
-_Static_assert(offsetof(GuestGame, paused) == 0xE0, "GuestGame.paused");
 
 typedef struct GuestLevelFlow {
     uint8_t prefix0[0x60];
@@ -1045,38 +1234,45 @@ typedef struct GuestGameScreen {
 } GuestGameScreen;
 _Static_assert(offsetof(GuestGameScreen, view) == 0x24, "GuestGameScreen.view");
 
-/* props/wire.c Wire guest layout (0x138). */
-typedef struct GuestWire {
-    uint8_t prefix0[0x130];
-    uint8_t isInUse;                /* 0x130 */
-    uint8_t isLastInUse;            /* 0x131 */
-    uint8_t registered;             /* 0x132 */
-    uint8_t unk133[5];
-} GuestWire;
-_Static_assert(sizeof(GuestWire) == 0x138, "GuestWire");
-_Static_assert(offsetof(GuestWire, isInUse) == 0x130, "GuestWire.isInUse");
-_Static_assert(offsetof(GuestWire, isLastInUse) == 0x131, "GuestWire.isLastInUse");
-_Static_assert(offsetof(GuestWire, registered) == 0x132, "GuestWire.registered");
 
 /* props/alarmcontrol.c AlarmControl guest layout (0x350). */
 typedef struct GuestAlarmControl {
-    uint8_t prefix0[0x2A1];
+    uint8_t prefix0[0x190];
+    uint8_t exploded;               /* 0x190: inherited Terminal exploded flag */
+    uint8_t prefix191[0x240 - 0x191];
+    uint8_t on;                     /* 0x240: inherited Terminal on flag */
+    uint8_t unk241[0x2A0 - 0x241];
+    uint8_t isTrigger;              /* 0x2A0 */
     uint8_t isAlarm;                /* 0x2A1 */
     uint8_t lastAlarm;              /* 0x2A2 */
     uint8_t pad2A3;
     int32_t nTriggerLastTick;       /* 0x2A4 */
     uint8_t registered;             /* 0x2A8 */
     uint8_t pad2A9[3];
-    uint8_t triggerAndAlarm[0x350 - 0x2AC];
+    uint8_t triggerExpr[0x50];      /* 0x2AC: embedded VarString */
+    uint8_t alarmExpr[0x50];        /* 0x2FC: embedded VarString */
+    uint8_t tail[0x350 - 0x34C];
 } GuestAlarmControl;
 _Static_assert(sizeof(GuestAlarmControl) == 0x350, "GuestAlarmControl");
+_Static_assert(offsetof(GuestAlarmControl, exploded) == 0x190, "GuestAlarmControl.exploded");
+_Static_assert(offsetof(GuestAlarmControl, on) == 0x240, "GuestAlarmControl.on");
+_Static_assert(offsetof(GuestAlarmControl, isTrigger) == 0x2A0, "GuestAlarmControl.isTrigger");
 _Static_assert(offsetof(GuestAlarmControl, isAlarm) == 0x2A1, "GuestAlarmControl.isAlarm");
 _Static_assert(offsetof(GuestAlarmControl, lastAlarm) == 0x2A2, "GuestAlarmControl.lastAlarm");
 _Static_assert(offsetof(GuestAlarmControl, nTriggerLastTick) == 0x2A4, "GuestAlarmControl.nTriggerLastTick");
+_Static_assert(offsetof(GuestAlarmControl, registered) == 0x2A8, "GuestAlarmControl.registered");
+_Static_assert(offsetof(GuestAlarmControl, triggerExpr) == 0x2AC, "GuestAlarmControl.triggerExpr");
+_Static_assert(offsetof(GuestAlarmControl, alarmExpr) == 0x2FC, "GuestAlarmControl.alarmExpr");
 
 /* props/switch.c Switch guest layout (0x228). */
 typedef struct GuestSwitch {
-    uint8_t prefix0[0x1C0];
+    GuestRigidDynCubeObj obj;       /* 0x000 */
+    GuestVec3d place;               /* 0x0F0 */
+    Matrix matrix;                  /* 0x108 */
+    GuestVec3d offset;              /* 0x130 */
+    Matrix local;                   /* 0x148 */
+    uint8_t models[5][0x10];        /* 0x170 */
+    uint8_t pad1C0_unused[0x1C0 - 0x1C0];
     uint8_t isOn;                   /* 0x1C0 */
     uint8_t isLastOn;               /* 0x1C1 */
     uint8_t isDestroyed;            /* 0x1C2 */
@@ -1087,12 +1283,14 @@ typedef struct GuestSwitch {
     int32_t pressTick;              /* 0x1C8 */
     uint8_t registered;             /* 0x1CC */
     uint8_t pad1CD[3];
-    uint8_t on[0x220 - 0x1D0];      /* VarString at 0x1D0 */
+    uint8_t onExpr[0x50];           /* 0x1D0: VarString */
     uint8_t destroyable;            /* 0x220 */
     uint8_t tail[0x228 - 0x221];
 } GuestSwitch;
 _Static_assert(sizeof(GuestSwitch) == 0x228, "GuestSwitch");
+_Static_assert(offsetof(GuestSwitch, obj) == 0x00, "GuestSwitch.obj");
 _Static_assert(offsetof(GuestSwitch, isOn) == 0x1C0, "GuestSwitch.isOn");
+_Static_assert(offsetof(GuestSwitch, onExpr) == 0x1D0, "GuestSwitch.onExpr");
 _Static_assert(offsetof(GuestSwitch, isLastOn) == 0x1C1, "GuestSwitch.isLastOn");
 _Static_assert(offsetof(GuestSwitch, isDestroyed) == 0x1C2, "GuestSwitch.isDestroyed");
 _Static_assert(offsetof(GuestSwitch, isLastDestroyed) == 0x1C3, "GuestSwitch.isLastDestroyed");
@@ -1108,15 +1306,38 @@ typedef struct GuestSiren {
     GuestVec3d pos;                 /* 0x20 */
     uint8_t fields38[0x70 - 0x38];
     uint8_t matrix[0x28];           /* 0x70: Matrix */
-    uint8_t fields98[0x2D8 - 0x98];
+    uint8_t fields98[0x190 - 0x98];
+    uint8_t isActive;               /* 0x190: second on/off state paired with isOn */
+    uint8_t fields191[0x238 - 0x191];
+    uint8_t onSoundName[0x20];      /* 0x238 */
+    uint8_t offSoundName[0x20];     /* 0x258 */
+    uint8_t condition[0x50];        /* 0x278: VarString holding the on/off expression */
+    uint32_t onSound;               /* 0x2C8: playing on sound handle */
+    uint32_t offSound;              /* 0x2CC: playing off sound handle */
+    uint8_t isOn;                   /* 0x2D0 */
+    uint8_t isLastOn;               /* 0x2D1 */
+    uint8_t registered;             /* 0x2D2 */
+    uint8_t tail[0x2D8 - 0x2D3];
 } GuestSiren;
 _Static_assert(sizeof(GuestSiren) == 0x2D8, "GuestSiren");
 _Static_assert(offsetof(GuestSiren, pos) == 0x20, "GuestSiren.pos");
 _Static_assert(offsetof(GuestSiren, matrix) == 0x70, "GuestSiren.matrix");
+_Static_assert(offsetof(GuestSiren, isActive) == 0x190, "GuestSiren.isActive");
+_Static_assert(offsetof(GuestSiren, onSoundName) == 0x238, "GuestSiren.onSoundName");
+_Static_assert(offsetof(GuestSiren, offSoundName) == 0x258, "GuestSiren.offSoundName");
+_Static_assert(offsetof(GuestSiren, condition) == 0x278, "GuestSiren.condition");
+_Static_assert(offsetof(GuestSiren, onSound) == 0x2C8, "GuestSiren.onSound");
+_Static_assert(offsetof(GuestSiren, offSound) == 0x2CC, "GuestSiren.offSound");
+_Static_assert(offsetof(GuestSiren, isOn) == 0x2D0, "GuestSiren.isOn");
+_Static_assert(offsetof(GuestSiren, isLastOn) == 0x2D1, "GuestSiren.isLastOn");
+_Static_assert(offsetof(GuestSiren, registered) == 0x2D2, "GuestSiren.registered");
 
 /* graphnode/lightmap.c TerrainLightMap guest layout (US size 0x110). */
 typedef struct GuestTerrainLightMap {
-    uint8_t prefix0[0x68];
+    uint8_t prefix0[0x20];
+    double originX;                 /* 0x20 */
+    double originY;                 /* 0x28 */
+    uint8_t fields30[0x68 - 0x30];
     uint32_t world;                 /* 0x68 */
     uint8_t fields6C[0x70 - 0x6C];
     GuestVec3d place;               /* 0x70 */
@@ -1149,6 +1370,8 @@ typedef struct GuestTerrainLightMap {
     uint32_t children;              /* 0x10C */
 } GuestTerrainLightMap;
 _Static_assert(sizeof(GuestTerrainLightMap) == 0x110, "GuestTerrainLightMap");
+_Static_assert(offsetof(GuestTerrainLightMap, originX) == 0x20, "GuestTerrainLightMap.originX");
+_Static_assert(offsetof(GuestTerrainLightMap, originY) == 0x28, "GuestTerrainLightMap.originY");
 _Static_assert(offsetof(GuestTerrainLightMap, world) == 0x68, "GuestTerrainLightMap.world");
 _Static_assert(offsetof(GuestTerrainLightMap, place) == 0x70, "GuestTerrainLightMap.place");
 _Static_assert(offsetof(GuestTerrainLightMap, min) == 0x88, "GuestTerrainLightMap.min");
@@ -1160,6 +1383,23 @@ _Static_assert(offsetof(GuestTerrainLightMap, active) == 0xCD, "GuestTerrainLigh
 _Static_assert(offsetof(GuestTerrainLightMap, size) == 0xD4, "GuestTerrainLightMap.size");
 _Static_assert(offsetof(GuestTerrainLightMap, slot) == 0xD8, "GuestTerrainLightMap.slot");
 _Static_assert(offsetof(GuestTerrainLightMap, lightmap) == 0xDC, "GuestTerrainLightMap.lightmap");
+
+/* terrain lightmap draw-info table (US 0x00BA80A4, stride 0x30). */
+#define US_LIGHTMAP_DRAW_INFO_BASE 0x00BA80A4u
+typedef struct GuestLightmapDrawInfo {
+    int32_t shift;                  /* 0x00: 23 - lightmap shift */
+    uint8_t unk04[8];               /* 0x04 */
+    float scale;                    /* 0x0C */
+    float texelScale;               /* 0x10 */
+    uint32_t originWords[4];        /* 0x14: unaligned originX/originY doubles */
+    uint32_t texture;               /* 0x24 */
+    uint8_t tail[8];                /* 0x28 */
+} GuestLightmapDrawInfo;
+_Static_assert(sizeof(GuestLightmapDrawInfo) == 0x30, "GuestLightmapDrawInfo");
+_Static_assert(offsetof(GuestLightmapDrawInfo, scale) == 0x0C, "GuestLightmapDrawInfo.scale");
+_Static_assert(offsetof(GuestLightmapDrawInfo, texelScale) == 0x10, "GuestLightmapDrawInfo.texelScale");
+_Static_assert(offsetof(GuestLightmapDrawInfo, originWords) == 0x14, "GuestLightmapDrawInfo.originWords");
+_Static_assert(offsetof(GuestLightmapDrawInfo, texture) == 0x24, "GuestLightmapDrawInfo.texture");
 _Static_assert(offsetof(GuestTerrainLightMap, visible) == 0xE0, "GuestTerrainLightMap.visible");
 _Static_assert(offsetof(GuestTerrainLightMap, unkE4) == 0xE4, "GuestTerrainLightMap.unkE4");
 _Static_assert(offsetof(GuestTerrainLightMap, texture) == 0x108, "GuestTerrainLightMap.texture");
@@ -1206,16 +1446,60 @@ _Static_assert(offsetof(GuestBinocularHolder, overlay) == 0x20, "GuestBinocularH
 _Static_assert(offsetof(GuestBinocularHolder, active) == 0x24, "GuestBinocularHolder.active");
 _Static_assert(offsetof(GuestBinocularHolder, isActive) == 0x74, "GuestBinocularHolder.isActive");
 
+typedef struct GuestBinocular {
+    GuestTask task;                 /* 0x00 */
+    uint8_t pad20[0x74 - 0x20];
+    float viewAxisX;                /* 0x74 */
+    uint8_t pad78[0x80 - 0x78];
+    float viewAxisY;                /* 0x80 */
+    uint8_t pad84[0x8C - 0x84];
+    float viewAxisZ;                /* 0x8C */
+    uint8_t pad90[0x104 - 0x90];
+    uint8_t weaponData[0x4C];       /* 0x104 */
+    GuestVec3d position;            /* 0x150 */
+    float direction[3];             /* 0x168 */
+    uint8_t pad174[0x1B0 - 0x174];
+    int32_t zoomActive;             /* 0x1B0 */
+    int32_t zoomRequest;            /* 0x1B4 */
+    int32_t unzoomPending;          /* 0x1B8 */
+    int32_t unk1BC;                 /* 0x1BC */
+    uint32_t overlayRef;            /* 0x1C0 */
+    uint32_t soundRef;              /* 0x1C4 */
+} GuestBinocular;
+_Static_assert(sizeof(GuestBinocular) == 0x1C8, "GuestBinocular");
+_Static_assert(offsetof(GuestBinocular, weaponData) == 0x104, "GuestBinocular.weaponData");
+_Static_assert(offsetof(GuestBinocular, zoomActive) == 0x1B0, "GuestBinocular.zoomActive");
+_Static_assert(offsetof(GuestBinocular, overlayRef) == 0x1C0, "GuestBinocular.overlayRef");
+
+/* BinocularOverlay's inline grid: three 0x40x0xE word arrays and a mode word. */
+typedef struct GuestBinocularGrid {
+    uint32_t cells[3][0x40][0x0E];  /* 0x000: lower, middle, upper rows */
+    int32_t mode;                   /* 0x2A00 */
+    uint8_t pad[4];                 /* 0x2A04 */
+} GuestBinocularGrid;
+_Static_assert(sizeof(GuestBinocularGrid) == 0x2A08, "GuestBinocularGrid");
+_Static_assert(offsetof(GuestBinocularGrid, mode) == 0x2A00, "GuestBinocularGrid.mode");
+
 typedef struct GuestBinocularOverlay {
     GuestTask task;                 /* 0x00 */
     uint32_t text;                  /* 0x20 */
     uint32_t letters[4];            /* 0x24 */
     uint32_t unk34;                 /* 0x34 */
     uint8_t matrix[0x28];           /* 0x38 */
-    GuestVec3d pos;                 /* 0x60 */
-    uint8_t pad78[4];               /* 0x78: fov */
+    GuestVec3d pos;                 /* 0x60: 6-word position (0x60..0x77) */
+    uint32_t fovBits;               /* 0x78 */
     uint32_t dir[3];                /* 0x7C: Vec3f bits */
-    uint8_t tail[0x2E00 - 0x88];
+    uint8_t pad88[0x130 - 0x88];
+    int32_t handleCount;            /* 0x130 */
+    int32_t field134;               /* 0x134 */
+    uint32_t randomSeed;            /* 0x138 */
+    uint8_t pad13C[0x144 - 0x13C];
+    uint32_t field144;              /* 0x144 */
+    uint32_t field148;              /* 0x148 */
+    GuestBinocularGrid grid;        /* 0x14C */
+    uint8_t vuMeters[12][0x14];     /* 0x2B54 */
+    uint32_t targetSlots[0x6E];     /* 0x2C44 */
+    uint8_t tail[0x2E00 - 0x2DFC];
 } GuestBinocularOverlay;
 _Static_assert(sizeof(GuestBinocularOverlay) == 0x2E00, "GuestBinocularOverlay");
 _Static_assert(offsetof(GuestBinocularOverlay, text) == 0x20, "GuestBinocularOverlay.text");
@@ -1224,6 +1508,16 @@ _Static_assert(offsetof(GuestBinocularOverlay, unk34) == 0x34, "GuestBinocularOv
 _Static_assert(offsetof(GuestBinocularOverlay, matrix) == 0x38, "GuestBinocularOverlay.matrix");
 _Static_assert(offsetof(GuestBinocularOverlay, pos) == 0x60, "GuestBinocularOverlay.pos");
 _Static_assert(offsetof(GuestBinocularOverlay, dir) == 0x7C, "GuestBinocularOverlay.dir");
+
+/* facades/cameracontroltask.c CameraControl view (0x2C). */
+typedef struct GuestCameraControl {
+    GuestTask task;                 /* 0x00 */
+    uint32_t camera;                /* 0x20 */
+    uint32_t listener;              /* 0x24 */
+    uint32_t microphone;            /* 0x28 */
+} GuestCameraControl;
+_Static_assert(sizeof(GuestCameraControl) == 0x2C, "GuestCameraControl");
+_Static_assert(offsetof(GuestCameraControl, camera) == 0x20, "GuestCameraControl.camera");
 
 /* litmap/lensflare.c Lensflare (0x98), LensflareItem (0x40), and Dirlight view. */
 typedef struct GuestLensflare {
@@ -1370,15 +1664,6 @@ typedef struct GuestRenderModeMethod {
 _Static_assert(sizeof(GuestRenderModeMethod) == 0x08, "GuestRenderModeMethod");
 _Static_assert(offsetof(GuestRenderModeMethod, used) == 0x04, "GuestRenderModeMethod.used");
 
-typedef struct GuestScene {
-    uint8_t prefix0[0x30];
-    uint32_t minX;                  /* 0x30: float bits */
-    uint32_t minY;                  /* 0x34: float bits */
-    uint32_t maxX;                  /* 0x38: float bits */
-    uint32_t maxY;                  /* 0x3C: float bits */
-} GuestScene;
-_Static_assert(offsetof(GuestScene, minX) == 0x30, "GuestScene.minX");
-_Static_assert(offsetof(GuestScene, maxY) == 0x3C, "GuestScene.maxY");
 
 typedef struct GuestLODSettings {
     GuestTask task;                 /* 0x00 */
@@ -1396,17 +1681,14 @@ _Static_assert(offsetof(GuestLODSettings, splineDetail) == 0x20, "GuestLODSettin
 _Static_assert(offsetof(GuestLODSettings, blend) == 0x38, "GuestLODSettings.blend");
 _Static_assert(offsetof(GuestLODSettings, range) == 0x3C, "GuestLODSettings.range");
 
-typedef struct GuestPolyList {
-    uint8_t prefix0[0x98];
-    uint32_t unusedMode;            /* 0x98 */
-} GuestPolyList;
-_Static_assert(offsetof(GuestPolyList, unusedMode) == 0x98, "GuestPolyList.unusedMode");
 
 /* haze/hazetypes.h Camera guest layout (0x60). */
 typedef struct GuestCamera {
-    uint8_t axes[0x28];
+    uint32_t axes[0x0A];             /* 0x00: 10-word transform block */
     GuestVec3d pos;                 /* 0x28 */
-    uint8_t fovAspectPriority[0x0C];/* 0x40 */
+    float fov;                      /* 0x40 */
+    float aspect;                   /* 0x44 */
+    float priority;                 /* 0x48 */
     int32_t frame;                  /* 0x4C */
     int32_t count;                  /* 0x50 */
     uint32_t owner;                 /* 0x54 */
@@ -1640,6 +1922,8 @@ _Static_assert(offsetof(GuestSoundManager, sound) == 0x40, "GuestSoundManager.so
 #define US_HUMAN_CAMERA_LIST_BASE  0x005C1188u
 #define US_FILE_ALIASES_BASE       0x00942330u
 #define US_QCUBE_CACHE_BASE        0x00B04350u
+#define US_TASK_STACK_BASE         0x00AFA6E0u
+#define US_RENDER_CURRENT_BASE     0x00A94E80u
 #define US_RENDER_MODES_BASE       0x00A950A0u
 #define US_RENDER_METHODS_BASE     0x00A94A80u
 #define US_AREA_CRITERIA_BASE      0x00A7A640u
@@ -1663,6 +1947,163 @@ typedef struct GuestAnimPosKey {
     uint32_t time;         /* 0x0C */
     uint8_t  unk10[0x18];  /* 0x10..0x27 */
 } GuestAnimPosKey;
+
+/* boneobj/boneobjtypes.h AnimInst guest layout (0x34). */
+typedef struct GuestAnimInst {
+    int32_t bone;                   /* 0x00 */
+    int32_t id;                     /* 0x04 */
+    uint32_t flags;                 /* 0x08 */
+    uint32_t desc;                  /* 0x0C: AnimDesc * */
+    float pos[3];                   /* 0x10 */
+    float delta[3];                 /* 0x1C */
+    float speed;                    /* 0x28 */
+    float time;                     /* 0x2C */
+    uint32_t cache;                 /* 0x30: KeyCache * */
+} GuestAnimInst;
+_Static_assert(sizeof(GuestAnimInst) == 0x34, "GuestAnimInst");
+_Static_assert(offsetof(GuestAnimInst, desc) == 0x0C, "GuestAnimInst.desc");
+_Static_assert(offsetof(GuestAnimInst, speed) == 0x28, "GuestAnimInst.speed");
+
+/* AnimTask guest layout (animation/animtypes.h): the fields AnimTask_Create
+ * initialises, with byte padding up to the 0x2015A-byte guest object. */
+typedef struct GuestAnimTask {
+    uint8_t task[0x20];         /* 0x0000: Task prefix */
+    uint32_t field20;           /* 0x0020 */
+    uint32_t field24;           /* 0x0024 */
+    uint32_t field28;           /* 0x0028 */
+    uint32_t field2C;           /* 0x002C */
+    uint32_t field30;           /* 0x0030 */
+    uint32_t field34;           /* 0x0034 */
+    uint32_t scale38;           /* 0x0038: float 1.0 */
+    uint32_t field3C;           /* 0x003C */
+    uint32_t field40;           /* 0x0040 */
+    uint32_t field44;           /* 0x0044 */
+    uint32_t scale48;           /* 0x0048: float 1.0 */
+    uint32_t field4C;           /* 0x004C */
+    uint32_t field50;           /* 0x0050 */
+    uint32_t field54;           /* 0x0054 */
+    uint32_t scale58;           /* 0x0058: float 1.0 */
+    uint32_t field5C;           /* 0x005C */
+    uint32_t listNode;          /* 0x0060: Node in the AnimTask list */
+    uint32_t field64;           /* 0x0064 */
+    int32_t self;               /* 0x0068: guest address of this task */
+    uint32_t channels[0x22];    /* 0x006C */
+    union {
+        struct {
+            uint8_t fieldF4;    /* 0x00F4 */
+            uint8_t padF5[3];   /* 0x00F5 */
+            uint32_t fieldF8;   /* 0x00F8 */
+        };
+        uint32_t keys[0x8000];  /* 0x00F4: key frames */
+        struct {
+            uint8_t kind;           /* 0x00F4 */
+            uint8_t kindPad[3];
+            float value;            /* 0x00F8 */
+        } keyRecords[0x4000];
+    };
+    uint8_t isRun;              /* 0x200F4 */
+    uint8_t registered;         /* 0x200F5 */
+    uint8_t pad200F6[2];        /* 0x200F6 */
+    GuestVarString cond;        /* 0x200F8 */
+    uint32_t field20148;        /* 0x20148 */
+    uint32_t field2014C;        /* 0x2014C */
+    uint32_t field20150;        /* 0x20150 */
+    uint32_t field20154;        /* 0x20154 */
+    uint8_t field20158;         /* 0x20158 */
+    uint8_t field20159;         /* 0x20159 */
+} GuestAnimTask;
+_Static_assert(offsetof(GuestAnimTask, scale38) == 0x0038, "GuestAnimTask.scale38");
+_Static_assert(offsetof(GuestAnimTask, scale48) == 0x0048, "GuestAnimTask.scale48");
+_Static_assert(offsetof(GuestAnimTask, scale58) == 0x0058, "GuestAnimTask.scale58");
+_Static_assert(offsetof(GuestAnimTask, listNode) == 0x0060, "GuestAnimTask.listNode");
+_Static_assert(offsetof(GuestAnimTask, self) == 0x0068, "GuestAnimTask.self");
+_Static_assert(offsetof(GuestAnimTask, channels) == 0x006C, "GuestAnimTask.channels");
+_Static_assert(offsetof(GuestAnimTask, fieldF4) == 0x00F4, "GuestAnimTask.fieldF4");
+_Static_assert(offsetof(GuestAnimTask, isRun) == 0x200F4, "GuestAnimTask.isRun");
+_Static_assert(offsetof(GuestAnimTask, cond) == 0x200F8, "GuestAnimTask.cond");
+
+/* boneobj/boneobjtypes.h Bone guest layout (0x84). */
+typedef struct GuestBone {
+    int32_t index;                  /* 0x00 */
+    uint32_t flags;                 /* 0x04 */
+    uint8_t unk08[0x74 - 0x08];     /* 0x08 */
+    uint32_t field74;               /* 0x74: non-zero when a blend source is attached */
+    uint8_t unk78[0x80 - 0x78];     /* 0x78 */
+    uint32_t blend;                 /* 0x80: BlendNode * */
+    uint8_t tail[0x84 - 0x84];      /* trailing pad */
+} GuestBone;
+_Static_assert(sizeof(GuestBone) == 0x84, "GuestBone");
+_Static_assert(offsetof(GuestBone, flags) == 0x04, "GuestBone.flags");
+_Static_assert(offsetof(GuestBone, field74) == 0x74, "GuestBone.field74");
+_Static_assert(offsetof(GuestBone, blend) == 0x80, "GuestBone.blend");
+
+/* nodereg/splinepath.h SplinePathNode guest layout (pos 0x20, matrix 0x38). */
+typedef struct GuestSplinePathNode {
+    GuestTask task;                 /* 0x00 */
+    GuestVec3d pos;                 /* 0x20 */
+    Matrix matrix;                  /* 0x38 */
+    uint8_t tail[0x9C - 0x60];      /* 0x60: quat, tangent, ... */
+    float stepScale[10];            /* 0x9C: per-step segment scale */
+} GuestSplinePathNode;
+_Static_assert(offsetof(GuestSplinePathNode, pos) == 0x20, "GuestSplinePathNode.pos");
+_Static_assert(offsetof(GuestSplinePathNode, matrix) == 0x38, "GuestSplinePathNode.matrix");
+_Static_assert(offsetof(GuestSplinePathNode, stepScale) == 0x9C, "GuestSplinePathNode.stepScale");
+
+/* boneobj BoneDynCubeObj guest layout: model 0x74, matrix 0x78, radius 0xA0. */
+typedef struct GuestBoneDynCubeObj {
+    GuestTask task;                 /* 0x00 */
+    GuestVec3d pos;                 /* 0x20 */
+    uint8_t pad38[0x74 - 0x38];
+    int32_t model;                  /* 0x74: VirModel * */
+    Matrix matrix;                  /* 0x78 */
+    float radius;                   /* 0xA0 */
+    uint8_t padA4[0x18];            /* 0xA4 */
+} GuestBoneDynCubeObj;
+_Static_assert(offsetof(GuestBoneDynCubeObj, pos) == 0x20, "GuestBoneDynCubeObj.pos");
+_Static_assert(offsetof(GuestBoneDynCubeObj, model) == 0x74, "GuestBoneDynCubeObj.model");
+_Static_assert(offsetof(GuestBoneDynCubeObj, matrix) == 0x78, "GuestBoneDynCubeObj.matrix");
+_Static_assert(offsetof(GuestBoneDynCubeObj, radius) == 0xA0, "GuestBoneDynCubeObj.radius");
+
+/* boneobj/boneobjtypes.h OrientData guest layout: bone, mode, quat words. */
+typedef struct GuestOrientData {
+    int32_t bone;                   /* 0x00 */
+    int32_t mode;                   /* 0x04 */
+    uint32_t quat[5];               /* 0x08 */
+} GuestOrientData;
+_Static_assert(offsetof(GuestOrientData, quat) == 0x08, "GuestOrientData.quat");
+
+/* splineobj/splineobjtypes.h SplineObj guest layout (0x5C+). */
+typedef struct GuestSplineObj {
+    GuestTask task;                 /* 0x00 */
+    int32_t unk20;                  /* 0x20 */
+    int32_t maxSegments;            /* 0x24 */
+    float length;                   /* 0x28 */
+    float pos[3];                   /* 0x2C */
+    float oldPos[3];                /* 0x38 */
+    float angle;                    /* 0x44 */
+    float oldAngle;                 /* 0x48 */
+    uint8_t snap;                   /* 0x4C */
+    uint8_t collide;                /* 0x4D */
+    uint8_t rigid;                  /* 0x4E */
+    uint8_t autoOrient;             /* 0x4F */
+} GuestSplineObj;
+_Static_assert(offsetof(GuestSplineObj, length) == 0x28, "GuestSplineObj.length");
+_Static_assert(offsetof(GuestSplineObj, pos) == 0x2C, "GuestSplineObj.pos");
+_Static_assert(offsetof(GuestSplineObj, snap) == 0x4C, "GuestSplineObj.snap");
+_Static_assert(offsetof(GuestSplineObj, collide) == 0x4D, "GuestSplineObj.collide");
+_Static_assert(offsetof(GuestSplineObj, rigid) == 0x4E, "GuestSplineObj.rigid");
+_Static_assert(offsetof(GuestSplineObj, autoOrient) == 0x4F, "GuestSplineObj.autoOrient");
+
+/* boneobj/boneobjtypes.h BlendNode guest layout (0x1C). */
+typedef struct GuestBlendNode {
+    uint8_t unk00[0x0C];            /* 0x00 */
+    uint32_t unk0C;                 /* 0x0C */
+    uint32_t freeFn;                /* 0x10: callback */
+    uint32_t unk14;                 /* 0x14 */
+    uint32_t data;                  /* 0x18 */
+} GuestBlendNode;
+_Static_assert(offsetof(GuestBlendNode, freeFn) == 0x10, "GuestBlendNode.freeFn");
+_Static_assert(offsetof(GuestBlendNode, data) == 0x18, "GuestBlendNode.data");
 
 /* DebugText text window; grid is the first field. */
 typedef struct GuestTextWin {
@@ -1780,24 +2221,120 @@ _Static_assert(offsetof(GuestParamRange, max_bits) == 0x04, "GuestParamRange.max
 #define US_AMMO_TYPE_SIZE        0x168u
 #define US_AMMO_ENUM_BASE        0x005C10F0u
 
+/* config/configtypes.h GraphicOptions guest layout (0x218). */
+typedef struct GuestGraphicOptions {
+    int32_t width;                  /* 0x00 */
+    int32_t height;                 /* 0x04 */
+    int32_t depth;                  /* 0x08 */
+    int32_t perfFlags;              /* 0x0C */
+    int8_t transparency;            /* 0x10 */
+    uint8_t pad11[2];               /* 0x11 */
+    char device[0x100];             /* 0x13 */
+    char deviceDesc[0x100];         /* 0x113 */
+    uint8_t pad213;                 /* 0x213 */
+    float gamma;                    /* 0x214 */
+} GuestGraphicOptions;
+_Static_assert(sizeof(GuestGraphicOptions) == 0x218, "GuestGraphicOptions");
+_Static_assert(offsetof(GuestGraphicOptions, perfFlags) == 0x0C, "GuestGraphicOptions.perfFlags");
+_Static_assert(offsetof(GuestGraphicOptions, transparency) == 0x10, "GuestGraphicOptions.transparency");
+_Static_assert(offsetof(GuestGraphicOptions, device) == 0x13, "GuestGraphicOptions.device");
+_Static_assert(offsetof(GuestGraphicOptions, deviceDesc) == 0x113, "GuestGraphicOptions.deviceDesc");
+_Static_assert(offsetof(GuestGraphicOptions, gamma) == 0x214, "GuestGraphicOptions.gamma");
+
+/* config/configtypes.h SoundOptions guest layout (0x10). */
+typedef struct GuestSoundOptions {
+    float fxVolume;                 /* 0x00 */
+    float musicVolume;              /* 0x04 */
+    float speechVolume;             /* 0x08 */
+    int8_t fx;                      /* 0x0C */
+    int8_t music;                   /* 0x0D */
+    int8_t speech;                  /* 0x0E */
+    int8_t reverseStereo;           /* 0x0F */
+} GuestSoundOptions;
+_Static_assert(sizeof(GuestSoundOptions) == 0x10, "GuestSoundOptions");
+_Static_assert(offsetof(GuestSoundOptions, fxVolume) == 0x00, "GuestSoundOptions.fxVolume");
+_Static_assert(offsetof(GuestSoundOptions, musicVolume) == 0x04, "GuestSoundOptions.musicVolume");
+_Static_assert(offsetof(GuestSoundOptions, speechVolume) == 0x08, "GuestSoundOptions.speechVolume");
+_Static_assert(offsetof(GuestSoundOptions, reverseStereo) == 0x0F, "GuestSoundOptions.reverseStereo");
+
+/* animtrig/animtrigtypes.h InputBinding/InputState guest views. */
+typedef struct GuestInputBinding {
+    uint32_t bits;                  /* 0x00 */
+    int32_t device;                 /* 0x04 */
+    uint32_t key;                   /* 0x08 */
+} GuestInputBinding;
+_Static_assert(sizeof(GuestInputBinding) == 0x0C, "GuestInputBinding");
+
+typedef struct GuestInputState {
+    int32_t unk0;                   /* 0x00 */
+    float x;                        /* 0x04 */
+    float y;                        /* 0x08 */
+    float throttle;                 /* 0x0C */
+    float rudder;                   /* 0x10 */
+    int32_t unk14[2];               /* 0x14 */
+    uint32_t bits;                  /* 0x1C */
+} GuestInputState;
+_Static_assert(sizeof(GuestInputState) == 0x20, "GuestInputState");
+
+/* animtrig/animtrigtypes.h InputPort guest layout (0xB0). */
+typedef struct GuestInputPort {
+    int32_t active;                 /* 0x00 */
+    int32_t count;                  /* 0x04 */
+    uint32_t bindings;              /* 0x08: InputBinding * */
+    int32_t analog;                 /* 0x0C */
+    float axis[4];                  /* 0x10 */
+    float limit[4];                 /* 0x20 */
+    float accel[4];                 /* 0x30 */
+    float ret[4];                   /* 0x40 */
+    GuestInputState state;          /* 0x50 */
+    uint8_t unk70[0x40];            /* 0x70 */
+} GuestInputPort;
+_Static_assert(sizeof(GuestInputPort) == 0xB0, "GuestInputPort");
+_Static_assert(offsetof(GuestInputPort, count) == 0x04, "GuestInputPort.count");
+_Static_assert(offsetof(GuestInputPort, bindings) == 0x08, "GuestInputPort.bindings");
+_Static_assert(offsetof(GuestInputPort, analog) == 0x0C, "GuestInputPort.analog");
+_Static_assert(offsetof(GuestInputPort, axis) == 0x10, "GuestInputPort.axis");
+_Static_assert(offsetof(GuestInputPort, limit) == 0x20, "GuestInputPort.limit");
+_Static_assert(offsetof(GuestInputPort, accel) == 0x30, "GuestInputPort.accel");
+_Static_assert(offsetof(GuestInputPort, ret) == 0x40, "GuestInputPort.ret");
+_Static_assert(offsetof(GuestInputPort, state) == 0x50, "GuestInputPort.state");
+
+/* COM-style guest object whose first word is the vtable guest pointer. */
+typedef struct GuestComObject {
+    uint32_t vtable;                /* 0x00 */
+} GuestComObject;
+_Static_assert(sizeof(GuestComObject) == 4, "GuestComObject");
+
 /* player profile table (US 0x00BC2388): flat array of 0x564-byte PlayerProfile
- * records; the signed active-profile index is the int32 at 0x00BC2384. The
- * host PlayerProfile type widens guest pointers, so records are an opaque
- * guest-stride byte view; only the key-count uint32 (profile offset 0x534;
- * profile[0] field VA 0x00BC28BC) is accessed by the recovered get/set pair. */
+ * records; the signed active-profile index is the int32 at 0x00BC2384. */
 #define US_PROFILE_INDEX_ADDR       0x00BC2384u
 #define US_PROFILE_TABLE_BASE       0x00BC2388u
 #define US_PROFILE_STRIDE           0x564u
 #define US_PROFILE_KEYCOUNT_OFFSET  0x534u
 
 typedef struct GuestPlayerProfile {
-    uint8_t pad_before_key_count[US_PROFILE_KEYCOUNT_OFFSET];
-    uint32_t keyCount;
-    uint8_t pad_after_key_count[US_PROFILE_STRIDE - US_PROFILE_KEYCOUNT_OFFSET - sizeof(uint32_t)];
+    int32_t difficulty;             /* 0x000 */
+    int32_t language;               /* 0x004 */
+    int8_t blood;                   /* 0x008 */
+    uint8_t pad9[3];                /* 0x009 */
+    GuestGraphicOptions gfx;        /* 0x00C */
+    GuestSoundOptions sound;        /* 0x224 */
+    uint8_t remaps[0x300];          /* 0x234 */
+    uint32_t keyCount;              /* 0x534 */
+    int32_t invertMouse;            /* 0x538 */
+    float mouseSensitivity;         /* 0x53C */
+    char name[0x20];                /* 0x540 */
+    int32_t activeMission;          /* 0x560 */
 } GuestPlayerProfile;
 _Static_assert(sizeof(GuestPlayerProfile) == US_PROFILE_STRIDE, "GuestPlayerProfile");
+_Static_assert(offsetof(GuestPlayerProfile, blood) == 0x008, "GuestPlayerProfile.blood");
+_Static_assert(offsetof(GuestPlayerProfile, gfx) == 0x00C, "GuestPlayerProfile.gfx");
+_Static_assert(offsetof(GuestPlayerProfile, sound) == 0x224, "GuestPlayerProfile.sound");
 _Static_assert(offsetof(GuestPlayerProfile, keyCount) == US_PROFILE_KEYCOUNT_OFFSET,
                "GuestPlayerProfile.keyCount");
+_Static_assert(offsetof(GuestPlayerProfile, invertMouse) == 0x538, "GuestPlayerProfile.invertMouse");
+_Static_assert(offsetof(GuestPlayerProfile, mouseSensitivity) == 0x53C, "GuestPlayerProfile.mouseSensitivity");
+_Static_assert(offsetof(GuestPlayerProfile, activeMission) == 0x560, "GuestPlayerProfile.activeMission");
 
 /* game managed event flag bytes (US 0x00539540). The Game_GetEvent* leaf
  * getters each return one byte of this block; events 5 and 10 have no active
@@ -1867,6 +2404,49 @@ _Static_assert(sizeof(GuestLevelRunFlags) == 0x02, "GuestLevelRunFlags");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBD) == 0x00, "GuestLevelRunFlags.flagBD");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBE) == 0x01, "GuestLevelRunFlags.flagBE");
 
+/* cutscene/cutscenetask.h CutScene (0x278) and CutKey (0x08) views. */
+typedef struct GuestCutKey {
+    int32_t editCamera;             /* 0x00 */
+    float time;                     /* 0x04 */
+} GuestCutKey;
+_Static_assert(sizeof(GuestCutKey) == 0x08, "GuestCutKey");
+_Static_assert(offsetof(GuestCutKey, editCamera) == 0x00, "GuestCutKey.editCamera");
+_Static_assert(offsetof(GuestCutKey, time) == 0x04, "GuestCutKey.time");
+
+typedef struct GuestCutScene {
+    GuestTask task;                 /* 0x00 */
+    uint32_t coordinate[6];         /* 0x20 */
+    uint32_t axes[0x0A];            /* 0x38 */
+    uint8_t show;                   /* 0x60 */
+    uint8_t skip;                   /* 0x61 */
+    uint8_t field62;                /* 0x62 */
+    uint8_t pad63;                  /* 0x63 */
+    int32_t field64;                /* 0x64 */
+    float field68;                  /* 0x68 */
+    uint32_t field6c;               /* 0x6C */
+    uint32_t field70;               /* 0x70 */
+    float field74;                  /* 0x74 */
+    float field78;                  /* 0x78 */
+    uint8_t variables[5][0x50];     /* 0x7C, five VarString slots */
+    int32_t currentKeyIndex;        /* 0x20C */
+    float defaultDuration;          /* 0x210 */
+    uint8_t pad214[0x258 - 0x214];
+    uint32_t field258;              /* 0x258 */
+    uint32_t field25c;              /* 0x25C */
+    uint32_t field260;              /* 0x260 */
+    uint32_t field264;              /* 0x264 */
+    uint32_t field268;              /* 0x268 */
+    uint8_t field26c;               /* 0x26C */
+    uint8_t field26d;               /* 0x26D */
+    uint8_t pad26e[2];
+    int32_t lastFrame;              /* 0x270 */
+    uint8_t pad274[4];
+} GuestCutScene;
+_Static_assert(sizeof(GuestCutScene) == 0x278, "GuestCutScene");
+_Static_assert(offsetof(GuestCutScene, variables) == 0x7C, "GuestCutScene.variables");
+_Static_assert(offsetof(GuestCutScene, currentKeyIndex) == 0x20C, "GuestCutScene.currentKeyIndex");
+_Static_assert(offsetof(GuestCutScene, lastFrame) == 0x270, "GuestCutScene.lastFrame");
+
 /* movie/Movie_IsPlaying: adjacent movie-state flag bytes. */
 #define US_MOVIE_PLAY_FLAGS_ADDR 0x005C8E70u
 typedef struct GuestMoviePlayFlags {
@@ -1889,5 +2469,1415 @@ _Static_assert(offsetof(GuestScreenGrabFlags, flag5B) == 0x01, "GuestScreenGrabF
 
 /* core/Level_Delete: active level handle cleared on teardown. */
 #define US_LEVEL_HANDLE_ADDR 0x00A758A4u
+
+/* core/Flow_RunHandler: active player profile mission slot written by the
+ * cheat key handler. */
+typedef struct GuestActiveProfile {
+    uint8_t prefix0[0x560];
+    int32_t activeMission;          /* 0x560 */
+} GuestActiveProfile;
+_Static_assert(offsetof(GuestActiveProfile, activeMission) == 0x560,
+               "GuestActiveProfile.activeMission");
+
+/* humanbase/humanbasetypes.h HumanMotion input flags used by the body input
+ * natives. */
+typedef struct GuestHumanMotion {
+    int32_t unk0;                   /* 0x00 */
+    uint32_t flags;                 /* 0x04 */
+} GuestHumanMotion;
+_Static_assert(offsetof(GuestHumanMotion, flags) == 0x04, "GuestHumanMotion.flags");
+
+/* humanplayer/humanplayertypes.h HumanPlayerSM (0x4C). */
+typedef struct GuestHumanPlayerSM {
+    uint32_t update;                /* 0x00: update function pointer */
+    uint32_t states;                /* 0x04: states table pointer */
+    uint32_t input;                 /* 0x08: input bits */
+    int32_t prev;                   /* 0x0C: previous state */
+    int32_t state;                  /* 0x10: current state */
+    uint32_t run;                   /* 0x14: current state handler */
+    int32_t comboCount;             /* 0x18 */
+    int32_t combo;                  /* 0x1C */
+    uint32_t combos;                /* 0x20 */
+    uint8_t comboProgress[0x28];    /* 0x24 */
+} GuestHumanPlayerSM;
+_Static_assert(offsetof(GuestHumanPlayerSM, states) == 0x04, "GuestHumanPlayerSM.states");
+_Static_assert(offsetof(GuestHumanPlayerSM, input) == 0x08, "GuestHumanPlayerSM.input");
+_Static_assert(offsetof(GuestHumanPlayerSM, prev) == 0x0C, "GuestHumanPlayerSM.prev");
+_Static_assert(offsetof(GuestHumanPlayerSM, state) == 0x10, "GuestHumanPlayerSM.state");
+_Static_assert(offsetof(GuestHumanPlayerSM, run) == 0x14, "GuestHumanPlayerSM.run");
+
+
+/* building/building.h Building guest layout (RigidDynCubeObj header). */
+typedef struct GuestBuilding {
+    GuestRigidDynCubeObj obj;       /* 0x000 */
+    uint8_t unkF0[0x1A0 - 0x0F0];   /* 0x0F0 */
+    Matrix matrix;                  /* 0x1A0 */
+    uint8_t model[0x10];            /* 0x1C8 */
+    GuestVec3d pos;                 /* 0x1D8 */
+    uint8_t tail[0x10];             /* 0x1F0 */
+} GuestBuilding;
+_Static_assert(offsetof(GuestBuilding, obj.world) == 0x68, "GuestBuilding.obj.world");
+_Static_assert(offsetof(GuestBuilding, matrix) == 0x1A0, "GuestBuilding.matrix");
+_Static_assert(offsetof(GuestBuilding, model) == 0x1C8, "GuestBuilding.model");
+_Static_assert(offsetof(GuestBuilding, pos) == 0x1D8, "GuestBuilding.pos");
+
+/* elevator/elevatortypes.h Elevator guest layout (US 0x654). */
+typedef struct GuestElevator {
+    GuestRigidDynCubeObj obj;       /* 0x00 */
+    GuestVec3d place;               /* 0xF0 */
+    GuestVec3d lastPos;             /* 0x108 */
+    Matrix placeMatrix;             /* 0x120 */
+    Matrix lastMatrix;              /* 0x148 */
+    uint8_t model[0x10];            /* 0x170 */
+    int32_t graph;                  /* 0x180 */
+    float height;                   /* 0x184 */
+    float startHeight;              /* 0x188 */
+    uint8_t unk18C;                 /* 0x18C */
+    uint8_t unk18D;                 /* 0x18D */
+    uint8_t pad18E[2];              /* 0x18E */
+    float speed;                    /* 0x190 */
+    float maxSpeed;                 /* 0x194 */
+    float accel;                    /* 0x198 */
+    int32_t wanted;                 /* 0x19C */
+    union {
+        double floorPos;            /* 0x1A0 */
+        uint32_t floorPosWords[2];  /* 0x1A0 */
+    };
+    union {
+        double lastFloorPos;        /* 0x1A8 */
+        uint32_t lastFloorPosWords[2]; /* 0x1A8 */
+    };
+    uint8_t request[10];            /* 0x1B0 */
+    uint8_t pad1BA[2];              /* 0x1BA */
+    int32_t restTicks;              /* 0x1BC */
+    uint8_t registered;             /* 0x1C0 */
+    uint8_t pad1C1[3];              /* 0x1C1 */
+    uint8_t wantedFloor[10][0x50];  /* 0x1C4: VarString wantedFloor[10] */
+    uint8_t up[0x50];               /* 0x4E4: VarString */
+    uint8_t down[0x50];             /* 0x534 */
+    uint8_t move[0x50];             /* 0x584 */
+    uint8_t lastUp;                 /* 0x5D4: lastUp */
+    uint8_t lastDown;               /* 0x5D5 */
+    uint8_t isMoving;               /* 0x5D6 */
+    uint8_t isStarting;             /* 0x5D7 */
+    uint8_t isStopping;             /* 0x5D8 */
+    uint8_t startSound[32];         /* 0x5D9 */
+    uint8_t stopSound[32];          /* 0x5F9 */
+    uint8_t moveSound[32];          /* 0x619 */
+    uint8_t pad639[3];              /* 0x639 */
+    uint32_t moving;                /* 0x63C: Task * */
+    uint8_t lastMove;               /* 0x640 */
+    uint8_t tail[0x658 - 0x641];
+} GuestElevator;
+_Static_assert(sizeof(GuestElevator) == 0x658, "GuestElevator");
+_Static_assert(offsetof(GuestElevator, place) == 0xF0, "GuestElevator.place");
+_Static_assert(offsetof(GuestElevator, wanted) == 0x19C, "GuestElevator.wanted");
+_Static_assert(offsetof(GuestElevator, floorPos) == 0x1A0, "GuestElevator.floorPos");
+_Static_assert(offsetof(GuestElevator, request) == 0x1B0, "GuestElevator.request");
+_Static_assert(offsetof(GuestElevator, restTicks) == 0x1BC, "GuestElevator.restTicks");
+_Static_assert(offsetof(GuestElevator, registered) == 0x1C0, "GuestElevator.registered");
+_Static_assert(offsetof(GuestElevator, isMoving) == 0x5D6, "GuestElevator.isMoving");
+_Static_assert(offsetof(GuestElevator, isStarting) == 0x5D7, "GuestElevator.isStarting");
+_Static_assert(offsetof(GuestElevator, isStopping) == 0x5D8, "GuestElevator.isStopping");
+_Static_assert(offsetof(GuestElevator, moving) == 0x63C, "GuestElevator.moving");
+_Static_assert(offsetof(GuestElevator, lastMove) == 0x640, "GuestElevator.lastMove");
+_Static_assert(offsetof(GuestElevator, floorPosWords) == 0x1A0, "GuestElevator.floorPosWords");
+
+/* guncasing/guncasing.h Gun guest layout (0x1B0). */
+typedef struct GuestGun {
+    GuestRigidDynCubeObj object;    /* 0x000 */
+    uint8_t inWorld;                /* 0x0F0 */
+    uint8_t unkF1;                  /* 0x0F1 */
+    uint8_t unkF2[2];               /* 0x0F2 */
+    uint8_t unkF4;                  /* 0x0F4 */
+    uint8_t unkF5[3];               /* 0x0F5 */
+    int32_t unkF8;                  /* 0x0F8 */
+    uint8_t remove;                 /* 0x0FC */
+    uint8_t unkFD[3];               /* 0x0FD */
+    int32_t id;                     /* 0x100 */
+    char name[0x20];                /* 0x104 */
+    int16_t unk124;                 /* 0x124 */
+    uint8_t unk126[2];              /* 0x126 */
+    uint32_t wt;                    /* 0x128: WeaponType * */
+    uint32_t ammoType;              /* 0x12C: AmmoType * */
+    uint32_t shots;                 /* 0x130: Task ** */
+    uint8_t firing;                 /* 0x134 */
+    uint8_t unk135[3];              /* 0x135 */
+    int32_t lastShot;               /* 0x138 */
+    int32_t cooldown;               /* 0x13C */
+    int32_t burst;                  /* 0x140 */
+    int32_t rounds;                 /* 0x144: loaded magazine */
+    float spin;                     /* 0x148 */
+    uint8_t unk14C[4];              /* 0x14C */
+    union {
+        GuestVec3d muzzle;          /* 0x150 */
+        uint32_t muzzleWords[6];    /* 0x150: same three doubles as dwords */
+    };
+    float dir[3];                   /* 0x168 */
+    uint8_t unk174[4];              /* 0x174 */
+    GuestVec3d point;               /* 0x178 */
+    uint32_t unk190;                /* 0x190: Task ** */
+    uint32_t loopSound;             /* 0x194: Task ** */
+    float recoil;                   /* 0x198 */
+    int32_t unk19C;                 /* 0x19C */
+    int32_t unk1A0;                 /* 0x1A0 */
+    int32_t unk1A4;                 /* 0x1A4 */
+    int32_t unk1A8;                 /* 0x1A8 */
+    int32_t reload;                 /* 0x1AC */
+} GuestGun;
+_Static_assert(sizeof(GuestGun) == 0x1B0, "GuestGun");
+_Static_assert(offsetof(GuestGun, id) == 0x100, "GuestGun.id");
+_Static_assert(offsetof(GuestGun, name) == 0x104, "GuestGun.name");
+_Static_assert(offsetof(GuestGun, wt) == 0x128, "GuestGun.wt");
+_Static_assert(offsetof(GuestGun, ammoType) == 0x12C, "GuestGun.ammoType");
+_Static_assert(offsetof(GuestGun, lastShot) == 0x138, "GuestGun.lastShot");
+_Static_assert(offsetof(GuestGun, cooldown) == 0x13C, "GuestGun.cooldown");
+_Static_assert(offsetof(GuestGun, burst) == 0x140, "GuestGun.burst");
+_Static_assert(offsetof(GuestGun, rounds) == 0x144, "GuestGun.rounds");
+_Static_assert(offsetof(GuestGun, spin) == 0x148, "GuestGun.spin");
+_Static_assert(offsetof(GuestGun, muzzle) == 0x150, "GuestGun.muzzle");
+_Static_assert(offsetof(GuestGun, dir) == 0x168, "GuestGun.dir");
+_Static_assert(offsetof(GuestGun, loopSound) == 0x194, "GuestGun.loopSound");
+_Static_assert(offsetof(GuestGun, recoil) == 0x198, "GuestGun.recoil");
+_Static_assert(offsetof(GuestGun, reload) == 0x1AC, "GuestGun.reload");
+
+/* guncasing/guncasing.h GunFire guest message (0x2C). */
+typedef struct GuestGunFire {
+    uint8_t trigger;                /* 0x00 */
+    uint8_t fired;                  /* 0x01 */
+    uint8_t unk2[2];                /* 0x02 */
+    uint32_t muzzle;                /* 0x04: Vec3d * */
+    uint32_t aim;                   /* 0x08: Matrix * */
+    uint32_t vel;                   /* 0x0C: Vec3f * */
+    uint8_t unk10[0x18];            /* 0x10 */
+    int32_t unk28;                  /* 0x28 */
+} GuestGunFire;
+_Static_assert(sizeof(GuestGunFire) == 0x2C, "GuestGunFire");
+_Static_assert(offsetof(GuestGunFire, fired) == 0x01, "GuestGunFire.fired");
+_Static_assert(offsetof(GuestGunFire, muzzle) == 0x04, "GuestGunFire.muzzle");
+_Static_assert(offsetof(GuestGunFire, aim) == 0x08, "GuestGunFire.aim");
+_Static_assert(offsetof(GuestGunFire, vel) == 0x0C, "GuestGunFire.vel");
+_Static_assert(offsetof(GuestGunFire, unk28) == 0x28, "GuestGunFire.unk28");
+
+/* weapon/weapontypes.h WeaponType guest layout (0x6E8). */
+typedef struct GuestWeaponType {
+    int32_t id;                     /* 0x000 */
+    int32_t unk004;                 /* 0x004 */
+    int32_t unk008;                 /* 0x008 */
+    int32_t unk00C;                 /* 0x00C */
+    char name[0x100];               /* 0x010 */
+    char displayName[0x100];        /* 0x110 */
+    char unk210[0x100];             /* 0x210 */
+    char unk310[0x100];             /* 0x310 */
+    char unk410[0x100];             /* 0x410 */
+    char unk510[0x100];             /* 0x510 */
+    int32_t category;               /* 0x610 */
+    int32_t sightDisplay;           /* 0x614 */
+    int32_t ammoDisplay;            /* 0x618 */
+    char modelKey[0x10];            /* 0x61C */
+    char casing[0x10];              /* 0x62C */
+    int32_t caliber;                /* 0x63C */
+    int32_t pellets;                /* 0x640 */
+    int32_t rate;                   /* 0x644 */
+    int32_t clipSize;               /* 0x648 */
+    int32_t burst;                  /* 0x64C */
+    float range;                    /* 0x650 */
+    uint32_t unk654[4];             /* 0x654 */
+    float spread[2];                /* 0x664 */
+    float recoilPitch;              /* 0x66C */
+    float recoilYaw;                /* 0x670 */
+    float recoilPitchRand;          /* 0x674 */
+    float recoilYawRand;            /* 0x678 */
+    int32_t anim[6];                /* 0x67C */
+    int32_t anim2[7];               /* 0x694 */
+    char sound[0x10];               /* 0x6B0 */
+    char sound2[0x10];              /* 0x6C0 */
+    float detectRange;              /* 0x6D0 */
+    int32_t taskType;               /* 0x6D4 */
+    int32_t taskType2;              /* 0x6D8 */
+    uint8_t unk6DC;                 /* 0x6DC */
+    uint8_t pad6DD[3];              /* 0x6DD */
+    uint32_t data;                  /* 0x6E0 */
+    uint32_t data2;                 /* 0x6E4 */
+} GuestWeaponType;
+_Static_assert(sizeof(GuestWeaponType) == 0x6E8, "GuestWeaponType");
+_Static_assert(offsetof(GuestWeaponType, displayName) == 0x110, "GuestWeaponType.displayName");
+_Static_assert(offsetof(GuestWeaponType, modelKey) == 0x61C, "GuestWeaponType.modelKey");
+_Static_assert(offsetof(GuestWeaponType, caliber) == 0x63C, "GuestWeaponType.caliber");
+_Static_assert(offsetof(GuestWeaponType, pellets) == 0x640, "GuestWeaponType.pellets");
+_Static_assert(offsetof(GuestWeaponType, rate) == 0x644, "GuestWeaponType.rate");
+_Static_assert(offsetof(GuestWeaponType, clipSize) == 0x648, "GuestWeaponType.clipSize");
+_Static_assert(offsetof(GuestWeaponType, burst) == 0x64C, "GuestWeaponType.burst");
+_Static_assert(offsetof(GuestWeaponType, spread) == 0x664, "GuestWeaponType.spread");
+_Static_assert(offsetof(GuestWeaponType, anim) == 0x67C, "GuestWeaponType.anim");
+_Static_assert(offsetof(GuestWeaponType, sound) == 0x6B0, "GuestWeaponType.sound");
+_Static_assert(offsetof(GuestWeaponType, sound2) == 0x6C0, "GuestWeaponType.sound2");
+_Static_assert(offsetof(GuestWeaponType, data) == 0x6E0, "GuestWeaponType.data");
+_Static_assert(offsetof(GuestWeaponType, data2) == 0x6E4, "GuestWeaponType.data2");
+
+/* weapon/weapontypes.h WeaponState selected flag. */
+typedef struct GuestWeaponState {
+    uint8_t selected;               /* 0x00 */
+} GuestWeaponState;
+_Static_assert(offsetof(GuestWeaponState, selected) == 0x00, "GuestWeaponState.selected");
+
+/* ammotype/ammotype.h AmmoType guest id used by Gun_Reload. */
+typedef struct GuestAmmoType {
+    int32_t id;                     /* 0x00 */
+} GuestAmmoType;
+_Static_assert(offsetof(GuestAmmoType, id) == 0x00, "GuestAmmoType.id");
+
+/* elevator/elevatortypes.h AlarmLight guest layout (0x1F8). */
+typedef struct GuestAlarmLight {
+    GuestRigidDynCubeObj object;    /* 0x000 */
+    GuestVec3d place;               /* 0x0F0 */
+    Matrix placeMatrix;             /* 0x108 */
+    char offModel[0x10];            /* 0x130 */
+    char onModel[0x10];             /* 0x140 */
+    char deadModel[0x10];           /* 0x150 */
+    char onSound[0x20];             /* 0x160 */
+    char deadSound[0x20];           /* 0x180 */
+    uint8_t isOn;                   /* 0x1A0 */
+    uint8_t isDestroyed;            /* 0x1A1 */
+    uint8_t registered;             /* 0x1A2 */
+    uint8_t pad1A3;                 /* 0x1A3 */
+    uint8_t condition[0x50];        /* 0x1A4: VarString */
+    uint32_t sound;                 /* 0x1F4: Task * */
+} GuestAlarmLight;
+_Static_assert(sizeof(GuestAlarmLight) == 0x1F8, "GuestAlarmLight");
+_Static_assert(offsetof(GuestAlarmLight, offModel) == 0x130, "GuestAlarmLight.offModel");
+_Static_assert(offsetof(GuestAlarmLight, onModel) == 0x140, "GuestAlarmLight.onModel");
+_Static_assert(offsetof(GuestAlarmLight, onSound) == 0x160, "GuestAlarmLight.onSound");
+_Static_assert(offsetof(GuestAlarmLight, isOn) == 0x1A0, "GuestAlarmLight.isOn");
+_Static_assert(offsetof(GuestAlarmLight, isDestroyed) == 0x1A1, "GuestAlarmLight.isDestroyed");
+_Static_assert(offsetof(GuestAlarmLight, registered) == 0x1A2, "GuestAlarmLight.registered");
+_Static_assert(offsetof(GuestAlarmLight, condition) == 0x1A4, "GuestAlarmLight.condition");
+_Static_assert(offsetof(GuestAlarmLight, sound) == 0x1F4, "GuestAlarmLight.sound");
+
+/* scamera/scamera.h SCamera guest layout (0x1C8). */
+typedef struct GuestSCamera {
+    GuestRigidDynCubeObj object;    /* 0x000 */
+    GuestVec3d place;               /* 0x0F0 */
+    float yaw;                      /* 0x108 */
+    char model[0x10];               /* 0x10C */
+    uint8_t unk11C[4];              /* 0x11C */
+    float pitch;                    /* 0x120 */
+    float yawOffset;                /* 0x124 */
+    char lensModel[0x10];           /* 0x128 */
+    char brokenModel[0x10];         /* 0x138 */
+    int16_t yawMin;                 /* 0x148 */
+    int16_t yawMax;                 /* 0x14A */
+    int16_t turnSpeed;              /* 0x14C */
+    uint8_t unk14E[2];              /* 0x14E */
+    float wait;                     /* 0x150 */
+    int16_t fovX;                   /* 0x154 */
+    int16_t fovY;                   /* 0x156 */
+    float range;                    /* 0x158 */
+    uint32_t lens;                  /* 0x15C: Task * */
+    int32_t unk160;                 /* 0x160 */
+    int32_t alarm;                  /* 0x164 */
+    uint8_t on;                     /* 0x168 */
+    uint8_t detect;                 /* 0x169 */
+    uint8_t lastDetect;             /* 0x16A */
+    uint8_t unk16B;                 /* 0x16B */
+    int32_t detectTime;             /* 0x16C */
+    uint8_t exploded;               /* 0x170 */
+    uint8_t registered;             /* 0x171 */
+    uint8_t unk172[2];              /* 0x172 */
+    uint8_t condition[0x50];        /* 0x174: VarString */
+    uint8_t unk1C4[4];              /* 0x1C4 */
+} GuestSCamera;
+_Static_assert(sizeof(GuestSCamera) == 0x1C8, "GuestSCamera");
+_Static_assert(offsetof(GuestSCamera, lens) == 0x15C, "GuestSCamera.lens");
+_Static_assert(offsetof(GuestSCamera, on) == 0x168, "GuestSCamera.on");
+_Static_assert(offsetof(GuestSCamera, detect) == 0x169, "GuestSCamera.detect");
+_Static_assert(offsetof(GuestSCamera, exploded) == 0x170, "GuestSCamera.exploded");
+_Static_assert(offsetof(GuestSCamera, condition) == 0x174, "GuestSCamera.condition");
+
+/* AI detector target mask (0x18 view used by SCameraLens). */
+typedef struct GuestAIDetector {
+    uint8_t prefix[0x14];
+    uint32_t targetMask;            /* 0x14 */
+} GuestAIDetector;
+_Static_assert(sizeof(GuestAIDetector) == 0x18, "GuestAIDetector");
+_Static_assert(offsetof(GuestAIDetector, targetMask) == 0x14, "GuestAIDetector.targetMask");
+
+/* scamera/scamera.h SCameraEye guest layout (0x78). */
+typedef struct GuestCameraEye {
+    union {
+        GuestVec3d pos;             /* 0x00 */
+        uint32_t posWords[6];       /* 0x00: same three doubles as dwords */
+    };
+    Matrix matrix;                  /* 0x18 */
+    double halfX;                   /* 0x40 */
+    double halfY;                   /* 0x48 */
+    double range;                   /* 0x50 */
+    uint8_t unk58[0x18];            /* 0x58 */
+    uint8_t unk180;                 /* 0x70 */
+    uint8_t unk181[7];              /* 0x71 */
+} GuestCameraEye;
+_Static_assert(sizeof(GuestCameraEye) == 0x78, "GuestCameraEye");
+_Static_assert(offsetof(GuestCameraEye, matrix) == 0x18, "GuestCameraEye.matrix");
+_Static_assert(offsetof(GuestCameraEye, unk180) == 0x70, "GuestCameraEye.unk180");
+
+/* scamera/scamera.h SCameraLens guest layout (0x25E8). */
+typedef struct GuestSCameraLens {
+    GuestRigidDynCubeObj object;    /* 0x000 */
+    float pitch;                    /* 0x0F0 */
+    float yaw;                      /* 0x0F4 */
+    float yawTarget;                /* 0x0F8 */
+    int32_t wait;                   /* 0x0FC */
+    int32_t dir;                    /* 0x100 */
+    float damage;                   /* 0x104 */
+    float maxDamage;                /* 0x108 */
+    uint8_t unk10C[4];              /* 0x10C */
+    GuestCameraEye eye;             /* 0x110: SCameraEye / DetectView */
+    GuestAIDetector detector;       /* 0x188 */
+    uint32_t seen;                  /* 0x1A0 */
+    uint8_t unk1A4[8];              /* 0x1A4 */
+    uint32_t seenAlarm;             /* 0x1AC */
+    uint8_t unk1B0[0x25B8 - 0x1B0];
+    uint32_t target;                /* 0x25B8 */
+    int32_t lost;                   /* 0x25BC */
+    uint32_t moveSound;             /* 0x25C0 */
+    uint32_t beep;                  /* 0x25C4 */
+    uint32_t beepLoop;              /* 0x25C8 */
+    uint8_t explode;                /* 0x25CC */
+    uint8_t unk25CD[3];             /* 0x25CD */
+    uint32_t camera;                /* 0x25D0 */
+    int32_t blinkWait;              /* 0x25D4 */
+    int32_t blink;                  /* 0x25D8 */
+    int32_t frameWait;              /* 0x25DC */
+    int32_t frame;                  /* 0x25E0 */
+    uint8_t unk25E4[4];             /* 0x25E4 */
+} GuestSCameraLens;
+_Static_assert(sizeof(GuestSCameraLens) == 0x25E8, "GuestSCameraLens");
+_Static_assert(offsetof(GuestSCameraLens, pitch) == 0x0F0, "GuestSCameraLens.pitch");
+_Static_assert(offsetof(GuestSCameraLens, eye) == 0x110, "GuestSCameraLens.eye");
+_Static_assert(offsetof(GuestSCameraLens, detector) == 0x188, "GuestSCameraLens.detector");
+_Static_assert(offsetof(GuestSCameraLens, target) == 0x25B8, "GuestSCameraLens.target");
+_Static_assert(offsetof(GuestSCameraLens, moveSound) == 0x25C0, "GuestSCameraLens.moveSound");
+_Static_assert(offsetof(GuestSCameraLens, beep) == 0x25C4, "GuestSCameraLens.beep");
+_Static_assert(offsetof(GuestSCameraLens, beepLoop) == 0x25C8, "GuestSCameraLens.beepLoop");
+_Static_assert(offsetof(GuestSCameraLens, explode) == 0x25CC, "GuestSCameraLens.explode");
+_Static_assert(offsetof(GuestSCameraLens, camera) == 0x25D0, "GuestSCameraLens.camera");
+_Static_assert(offsetof(GuestSCameraLens, blinkWait) == 0x25D4, "GuestSCameraLens.blinkWait");
+_Static_assert(offsetof(GuestSCameraLens, blink) == 0x25D8, "GuestSCameraLens.blink");
+_Static_assert(offsetof(GuestSCameraLens, frameWait) == 0x25DC, "GuestSCameraLens.frameWait");
+_Static_assert(offsetof(GuestSCameraLens, frame) == 0x25E0, "GuestSCameraLens.frame");
+
+/* scamera/SCamera_GetDetectInfo dispatch record (0x28). */
+typedef struct GuestCameraDetectRecord {
+    int32_t mask;                   /* 0x00 */
+    int32_t pad04;
+    uint32_t position[6];           /* 0x08: six dwords of the double position */
+    int32_t hasTarget;              /* 0x20 */
+    uint8_t visible;                /* 0x24 */
+    uint8_t detected;               /* 0x25 */
+    uint8_t pad26[2];
+} GuestCameraDetectRecord;
+_Static_assert(sizeof(GuestCameraDetectRecord) == 0x28, "GuestCameraDetectRecord");
+_Static_assert(offsetof(GuestCameraDetectRecord, mask) == 0x00, "GuestCameraDetectRecord.mask");
+_Static_assert(offsetof(GuestCameraDetectRecord, position) == 0x08, "GuestCameraDetectRecord.position");
+_Static_assert(offsetof(GuestCameraDetectRecord, hasTarget) == 0x20, "GuestCameraDetectRecord.hasTarget");
+_Static_assert(offsetof(GuestCameraDetectRecord, visible) == 0x24, "GuestCameraDetectRecord.visible");
+_Static_assert(offsetof(GuestCameraDetectRecord, detected) == 0x25, "GuestCameraDetectRecord.detected");
+
+/* compmap/compmap.h ComputerRes frame count field used by SCameraLens_Run. */
+typedef struct GuestComputerRes {
+    uint8_t prefix0[0x4AC];
+    uint16_t frameCount;            /* 0x4AC */
+} GuestComputerRes;
+_Static_assert(offsetof(GuestComputerRes, frameCount) == 0x4AC, "GuestComputerRes.frameCount");
+
+/* fx/raingl.c RainEffect guest layout (0x88). */
+typedef struct GuestRainEffect {
+    GuestTask task;                 /* 0x00 */
+    uint32_t rain;                  /* 0x20: Rain * */
+    uint8_t isRain;                 /* 0x24 */
+    uint8_t pad25[3];               /* 0x25 */
+    float extentX;                  /* 0x28 */
+    float extentY;                  /* 0x2C */
+    float alpha;                    /* 0x30 */
+    float alphaApplied;             /* 0x34 */
+    uint8_t condition[0x50];        /* 0x38: VarString */
+} GuestRainEffect;
+_Static_assert(sizeof(GuestRainEffect) == 0x88, "GuestRainEffect");
+_Static_assert(offsetof(GuestRainEffect, rain) == 0x20, "GuestRainEffect.rain");
+_Static_assert(offsetof(GuestRainEffect, isRain) == 0x24, "GuestRainEffect.isRain");
+_Static_assert(offsetof(GuestRainEffect, extentX) == 0x28, "GuestRainEffect.extentX");
+_Static_assert(offsetof(GuestRainEffect, alpha) == 0x30, "GuestRainEffect.alpha");
+_Static_assert(offsetof(GuestRainEffect, condition) == 0x38, "GuestRainEffect.condition");
+
+/* fx/raingl.c Rain manager layout (fields Rain_New, Rain_Render,
+ * Rain_UpdateGrid and Rain_Update_00499CF0 read and write). */
+typedef struct GuestRain {
+    uint8_t prefix0[0x68];
+    uint32_t world;                 /* 0x68: Terrain * the drops collide against */
+    uint8_t pad6C[0x57C - 0x6C];
+    uint8_t drops[0x50][0x1C];      /* 0x57C: drop particles, seven floats each */
+    int32_t dropCount;              /* 0xE3C */
+    uint8_t padE40[0x1C];           /* 0xE40 */
+    uint8_t grid[0x47E4];           /* 0xE5C: 0x240 grid rows of 0x20 bytes */
+    int32_t cellX;                  /* 0x5640: current weather cell column */
+    int32_t cellY;                  /* 0x5644: current weather cell row */
+    int32_t tickCounter;            /* 0x5648: advanced by 3 each update */
+    float spawnAccumulator;         /* 0x564C: drop spawn distance accumulator */
+    int32_t isSnow;                 /* 0x5650: 1 when created with rain == 0 */
+    uint32_t texture;               /* 0x5654: drop texture name */
+    uint8_t pad5658[0x5698 - 0x5658];
+    double heightHigh;              /* 0x5698: drop spawn height + depth */
+    double heightLow;               /* 0x56A0: drop spawn height */
+    float timer;                    /* 0x56A8: fall timer clamped to 0..1 */
+    uint8_t isFalling;              /* 0x56AC */
+    uint8_t gridDirty;              /* 0x56AD: grid rebuilt for this camera cell */
+    uint8_t pad56AE[2];
+    double camera[3];               /* 0x56B0: camera position the grid was built for */
+    uint32_t color;                 /* 0x56C8: ARGB colour with alpha */
+} GuestRain;
+_Static_assert(offsetof(GuestRain, world) == 0x68, "GuestRain.world");
+_Static_assert(offsetof(GuestRain, drops) == 0x57C, "GuestRain.drops");
+_Static_assert(offsetof(GuestRain, dropCount) == 0xE3C, "GuestRain.dropCount");
+_Static_assert(offsetof(GuestRain, grid) == 0xE5C, "GuestRain.grid");
+_Static_assert(offsetof(GuestRain, cellX) == 0x5640, "GuestRain.cellX");
+_Static_assert(offsetof(GuestRain, tickCounter) == 0x5648, "GuestRain.tickCounter");
+_Static_assert(offsetof(GuestRain, spawnAccumulator) == 0x564C, "GuestRain.spawnAccumulator");
+_Static_assert(offsetof(GuestRain, isSnow) == 0x5650, "GuestRain.isSnow");
+_Static_assert(offsetof(GuestRain, heightHigh) == 0x5698, "GuestRain.heightHigh");
+_Static_assert(offsetof(GuestRain, timer) == 0x56A8, "GuestRain.timer");
+_Static_assert(offsetof(GuestRain, isFalling) == 0x56AC, "GuestRain.isFalling");
+_Static_assert(offsetof(GuestRain, gridDirty) == 0x56AD, "GuestRain.gridDirty");
+_Static_assert(offsetof(GuestRain, camera) == 0x56B0, "GuestRain.camera");
+_Static_assert(offsetof(GuestRain, color) == 0x56C8, "GuestRain.color");
+
+/* sky/skytypes.h SkyDome guest layout (0x48 angle field). */
+typedef struct GuestSkyDome {
+    uint8_t prefix0[0x48];
+    float angle;                    /* 0x48 */
+} GuestSkyDome;
+_Static_assert(offsetof(GuestSkyDome, angle) == 0x48, "GuestSkyDome.angle");
+
+/* watermesh/watermesh.h WaterMesh guest layout (light colour only). */
+typedef struct GuestWaterMesh {
+    uint8_t prefix0[0x4A54];
+    float lightColor[3];            /* 0x4A54 */
+} GuestWaterMesh;
+_Static_assert(offsetof(GuestWaterMesh, lightColor) == 0x4A54, "GuestWaterMesh.lightColor");
+
+/* TaskRef slot (qtask/TaskRef_Add returns Task **): the first dword holds the task. */
+typedef struct GuestTaskRef {
+    uint32_t task;                  /* 0x00: Task * */
+} GuestTaskRef;
+_Static_assert(offsetof(GuestTaskRef, task) == 0x00, "GuestTaskRef.task");
+
+/* mission/mission.h StatusLine guest layout (0x102C). */
+typedef struct GuestStatusLine {
+    uint32_t msg;                   /* 0x00: Task ** */
+    int32_t ticks;                  /* 0x04 */
+    int32_t shownTicks;             /* 0x08 */
+    uint32_t cursor;                /* 0x0C: char * */
+    uint32_t texts[3];              /* 0x10 */
+    uint32_t portrait;              /* 0x1C */
+    uint8_t used;                   /* 0x20 */
+    uint8_t pad21[3];               /* 0x21 */
+    float width;                    /* 0x24 */
+    float height;                   /* 0x28 */
+    char text[0x1000];              /* 0x2C */
+} GuestStatusLine;
+_Static_assert(sizeof(GuestStatusLine) == 0x102C, "GuestStatusLine");
+_Static_assert(offsetof(GuestStatusLine, msg) == 0x00, "GuestStatusLine.msg");
+_Static_assert(offsetof(GuestStatusLine, used) == 0x20, "GuestStatusLine.used");
+
+typedef struct GuestStatusMessageScreen {
+    GuestTask task;                 /* 0x00 */
+    GuestStatusLine lines[24];      /* 0x20 */
+} GuestStatusMessageScreen;
+_Static_assert(offsetof(GuestStatusMessageScreen, lines) == 0x20, "GuestStatusMessageScreen.lines");
+
+
+/* mission/mission.h StatusScreen guest view holding the message screen pointer. */
+typedef struct GuestStatusScreen {
+    uint8_t prefix0[0x4E4];
+    uint32_t messages;              /* 0x4E4: StatusMessageScreen * */
+} GuestStatusScreen;
+_Static_assert(offsetof(GuestStatusScreen, messages) == 0x4E4, "GuestStatusScreen.messages");
+
+/* weapon/HumanPlayer_UpdateWeaponInput weapon pickup grant argument (8 bytes). */
+typedef struct GuestWeaponGrantArg {
+    int32_t weaponId;               /* 0x00 */
+    int32_t amount;                 /* 0x04 */
+} GuestWeaponGrantArg;
+_Static_assert(sizeof(GuestWeaponGrantArg) == 0x08, "GuestWeaponGrantArg");
+_Static_assert(offsetof(GuestWeaponGrantArg, weaponId) == 0x00, "GuestWeaponGrantArg.weaponId");
+_Static_assert(offsetof(GuestWeaponGrantArg, amount) == 0x04, "GuestWeaponGrantArg.amount");
+
+/* human/Human_SendPosition position message built on the guest stack (0x28). */
+typedef struct GuestPositionMessage {
+    uint32_t human;                 /* 0x00 */
+    uint32_t reserved04;            /* 0x04 */
+    uint32_t position[6];           /* 0x08: six dwords of the double position */
+    uint32_t radius;                /* 0x20 */
+    uint32_t reserved24;            /* 0x24 */
+} GuestPositionMessage;
+_Static_assert(sizeof(GuestPositionMessage) == 0x28, "GuestPositionMessage");
+_Static_assert(offsetof(GuestPositionMessage, position) == 0x08, "GuestPositionMessage.position");
+_Static_assert(offsetof(GuestPositionMessage, radius) == 0x20, "GuestPositionMessage.radius");
+
+/* core/Game guest layout additions: player table and PlayerXPHit byte. */
+/* (defined below as a completion of the earlier GuestGame declaration) */
+
+/* fx module guest layouts used by the typed-field sweep. */
+typedef struct GuestVec3f {
+    float x, y, z;
+} GuestVec3f;
+_Static_assert(sizeof(GuestVec3f) == 0x0C, "GuestVec3f");
+
+typedef struct GuestBackgroundFX {
+    uint8_t prefix20[0x20];
+    uint32_t state;                 /* 0x20 */
+} GuestBackgroundFX;
+_Static_assert(offsetof(GuestBackgroundFX, state) == 0x20, "GuestBackgroundFX.state");
+
+typedef struct GuestBandFilter {
+    uint8_t prefix2c[0x2C];
+    uint8_t texture[0x38];          /* 0x2C: embedded Texture */
+    float color[3];                 /* 0x64 */
+    uint32_t sprite;                /* 0x70: Sprite * */
+} GuestBandFilter;
+_Static_assert(offsetof(GuestBandFilter, texture) == 0x2C, "GuestBandFilter.texture");
+_Static_assert(offsetof(GuestBandFilter, color) == 0x64, "GuestBandFilter.color");
+_Static_assert(offsetof(GuestBandFilter, sprite) == 0x70, "GuestBandFilter.sprite");
+
+typedef struct GuestFilterPrim {
+    uint8_t prefix0c[0x0C];
+    uint32_t state;                 /* 0x0C */
+} GuestFilterPrim;
+_Static_assert(offsetof(GuestFilterPrim, state) == 0x0C, "GuestFilterPrim.state");
+
+typedef struct GuestCubeModifierView {
+    uint8_t unk000[0x20];
+    uint32_t world;                 /* 0x20: Terrain * */
+    uint32_t unk024;
+    uint32_t unk028;
+    uint32_t unk02c;
+    uint32_t unk030;
+    uint32_t unk034;
+    uint32_t unk038;
+    uint32_t unk03c;
+    uint32_t unk040;
+    uint32_t unk044;
+    uint32_t unk048;
+    uint32_t unk04c;
+    uint32_t unk050;
+    uint32_t unk054;
+    uint32_t unk058;
+    uint32_t unk05c;
+    uint32_t unk060;
+    uint32_t unk064;
+    uint32_t unk068;
+    uint32_t unk06c;
+    uint32_t level;                 /* 0x70 */
+    char name[0x100];               /* 0x74 */
+    uint32_t unk174;
+} GuestCubeModifierView;
+_Static_assert(offsetof(GuestCubeModifierView, world) == 0x20, "GuestCubeModifierView.world");
+_Static_assert(offsetof(GuestCubeModifierView, level) == 0x70, "GuestCubeModifierView.level");
+_Static_assert(offsetof(GuestCubeModifierView, name) == 0x74, "GuestCubeModifierView.name");
+_Static_assert(sizeof(GuestCubeModifierView) == 0x178, "GuestCubeModifierView");
+
+typedef struct GuestExplodeMagicObj {
+    uint8_t prefix13c[0x13C];
+    float damage;                   /* 0x13C */
+} GuestExplodeMagicObj;
+_Static_assert(offsetof(GuestExplodeMagicObj, damage) == 0x13C, "GuestExplodeMagicObj.damage");
+
+typedef struct GuestHitArg {
+    uint8_t prefix04[0x04];
+    float damage;                   /* 0x04 */
+} GuestHitArg;
+_Static_assert(offsetof(GuestHitArg, damage) == 0x04, "GuestHitArg.damage");
+
+typedef struct GuestExplodeObject {
+    GuestTask task;                 /* 0x00 */
+    uint8_t unk20[0x170];           /* 0x20 */
+    uint8_t exploded;               /* 0x190 */
+    uint8_t registered;             /* 0x191 */
+    uint8_t pad192[0x1E8 - 0x192];
+    float damage;                   /* 0x1E8 */
+    float maxDamage;                /* 0x1EC */
+    uint8_t pad1F0[0x1F4 - 0x1F0];
+    uint32_t state;                 /* 0x1F4 */
+    uint8_t pad1F8[0x234 - 0x1F8];
+    uint8_t active;                 /* 0x234 */
+} GuestExplodeObject;
+_Static_assert(offsetof(GuestExplodeObject, exploded) == 0x190, "GuestExplodeObject.exploded");
+_Static_assert(offsetof(GuestExplodeObject, registered) == 0x191, "GuestExplodeObject.registered");
+_Static_assert(offsetof(GuestExplodeObject, damage) == 0x1E8, "GuestExplodeObject.damage");
+_Static_assert(offsetof(GuestExplodeObject, maxDamage) == 0x1EC, "GuestExplodeObject.maxDamage");
+_Static_assert(offsetof(GuestExplodeObject, state) == 0x1F4, "GuestExplodeObject.state");
+_Static_assert(offsetof(GuestExplodeObject, active) == 0x234, "GuestExplodeObject.active");
+_Static_assert(offsetof(GuestExplodeObject, task) == 0x00, "GuestExplodeObject.task");
+
+typedef struct GuestExplosionSmoke {
+    uint8_t prefix20[0x20];
+    uint32_t frames;                /* 0x20 */
+    uint32_t maxFrames;             /* 0x24 */
+    GuestVec3d pos;                 /* 0x28 */
+    uint32_t size;                  /* 0x40 */
+    uint32_t dynamic;               /* 0x44 */
+} GuestExplosionSmoke;
+_Static_assert(offsetof(GuestExplosionSmoke, pos) == 0x28, "GuestExplosionSmoke.pos");
+_Static_assert(offsetof(GuestExplosionSmoke, size) == 0x40, "GuestExplosionSmoke.size");
+
+typedef struct GuestExplosion {
+    uint8_t prefix40[0x40];
+    uint32_t state;                 /* 0x40 */
+    uint8_t pad44[0x40];            /* 0x44 */
+    uint32_t field84;               /* 0x84 */
+} GuestExplosion;
+_Static_assert(offsetof(GuestExplosion, state) == 0x40, "GuestExplosion.state");
+_Static_assert(offsetof(GuestExplosion, field84) == 0x84, "GuestExplosion.field84");
+
+typedef struct GuestGlowFrame {
+    uint8_t prefix04[0x04];
+    uint32_t context;               /* 0x04 */
+    uint8_t pad08[0x04];            /* 0x08 */
+    uint32_t values[7];             /* 0x0C */
+} GuestGlowFrame;
+_Static_assert(sizeof(GuestGlowFrame) == 0x28, "GuestGlowFrame");
+_Static_assert(offsetof(GuestGlowFrame, values) == 0x0C, "GuestGlowFrame.values");
+
+typedef struct GuestLightmapInfo {
+    uint8_t prefix3c[0x3C];
+    int16_t refCount;               /* 0x3C */
+    uint8_t pad3e[0x3A];            /* 0x3E */
+    char name[0x10];                /* 0x78 */
+} GuestLightmapInfo;
+_Static_assert(offsetof(GuestLightmapInfo, refCount) == 0x3C, "GuestLightmapInfo.refCount");
+_Static_assert(offsetof(GuestLightmapInfo, name) == 0x78, "GuestLightmapInfo.name");
+
+typedef struct GuestScanEntry {
+    uint32_t name;                  /* 0x00 */
+    uint8_t pad04[0x04];            /* 0x04 */
+    uint8_t skip;                   /* 0x08 */
+} GuestScanEntry;
+_Static_assert(offsetof(GuestScanEntry, skip) == 0x08, "GuestScanEntry.skip");
+
+typedef struct GuestLightmapChunk {
+    uint32_t words[10];             /* 0x00, 0x28 bytes */
+} GuestLightmapChunk;
+_Static_assert(sizeof(GuestLightmapChunk) == 0x28, "GuestLightmapChunk");
+
+typedef struct GuestLightmapTex {
+    uint8_t prefix24[0x24];
+    uint32_t data;                  /* 0x24 */
+    uint8_t pad28[0x04];
+} GuestLightmapTex;
+_Static_assert(sizeof(GuestLightmapTex) == 0x2C, "GuestLightmapTex");
+_Static_assert(offsetof(GuestLightmapTex, data) == 0x24, "GuestLightmapTex.data");
+
+typedef struct GuestLightmapRef {
+    uint32_t lightmaps;             /* 0x00 */
+    uint8_t pad04[0x1C];            /* 0x04 */
+    uint32_t uploaded;              /* 0x20 */
+} GuestLightmapRef;
+_Static_assert(sizeof(GuestLightmapRef) == 0x24, "GuestLightmapRef");
+_Static_assert(offsetof(GuestLightmapRef, uploaded) == 0x20, "GuestLightmapRef.uploaded");
+
+typedef struct GuestLightmaps {
+    uint8_t prefix24[0x24];
+    uint32_t flag24;                /* 0x24 */
+    uint8_t pad28[0x04];
+    int32_t count;                  /* 0x2C */
+    uint8_t pad30[0x08];
+    uint32_t chunks;                /* 0x38 */
+    GuestLightmapTex textures[];    /* 0x3C */
+} GuestLightmaps;
+_Static_assert(offsetof(GuestLightmaps, flag24) == 0x24, "GuestLightmaps.flag24");
+_Static_assert(offsetof(GuestLightmaps, count) == 0x2C, "GuestLightmaps.count");
+_Static_assert(offsetof(GuestLightmaps, chunks) == 0x38, "GuestLightmaps.chunks");
+_Static_assert(offsetof(GuestLightmaps, textures) == 0x3C, "GuestLightmaps.textures");
+
+typedef struct GuestLightmapObject {
+    uint8_t prefix6c[0x6C];
+    uint32_t info;                  /* 0x6C: GuestLightmapInfo * */
+    uint8_t pad70[0x6C];            /* 0x70 */
+    uint32_t refs;                  /* 0xDC: GuestLightmapRef * */
+} GuestLightmapObject;
+_Static_assert(offsetof(GuestLightmapObject, info) == 0x6C, "GuestLightmapObject.info");
+_Static_assert(offsetof(GuestLightmapObject, refs) == 0xDC, "GuestLightmapObject.refs");
+
+typedef struct GuestParticle2DItem {
+    GuestVec3d pos;                 /* 0x00 */
+    GuestVec3f vel;                 /* 0x18 */
+    uint8_t pad24[0x0C];            /* 0x24 */
+    uint32_t level;                 /* 0x30 */
+} GuestParticle2DItem;
+_Static_assert(offsetof(GuestParticle2DItem, pos) == 0x00, "GuestParticle2DItem.pos");
+_Static_assert(offsetof(GuestParticle2DItem, vel) == 0x18, "GuestParticle2DItem.vel");
+_Static_assert(offsetof(GuestParticle2DItem, level) == 0x30, "GuestParticle2DItem.level");
+
+typedef struct GuestRainDrop {
+    float pos[3];                   /* 0x00 */
+    float vel[3];                   /* 0x0C */
+} GuestRainDrop;
+_Static_assert(offsetof(GuestRainDrop, vel) == 0x0C, "GuestRainDrop.vel");
+
+typedef struct GuestParticle2DTask {
+    uint8_t prefix68[0x68];
+    uint32_t field68;               /* 0x68 */
+    uint32_t items;                 /* 0x6C: GuestParticle2DItem ** */
+    uint32_t field70;               /* 0x70 */
+    uint32_t field74;               /* 0x74 */
+    uint32_t field78;               /* 0x78 */
+    uint32_t field7c;               /* 0x7C */
+    uint32_t field80;               /* 0x80 */
+    uint8_t pad84[0x04];
+    double min[3];                  /* 0x88 */
+    double max[3];                  /* 0xA0 */
+    uint32_t dynObj;                /* 0xB8 */
+    uint8_t padBC[0xDC - 0xBC];     /* 0xBC */
+    float lightScale;               /* 0xDC */
+    uint8_t padE0[0xF0 - 0xE0];     /* 0xE0 */
+    uint32_t count;                 /* 0xF0 */
+    uint32_t padF4;
+    int32_t allocated;              /* 0xF8 */
+    uint8_t fieldFC;                /* 0xFC */
+    uint8_t autoDelete;             /* 0xFD */
+} GuestParticle2DTask;
+_Static_assert(offsetof(GuestParticle2DTask, items) == 0x6C, "GuestParticle2DTask.items");
+_Static_assert(offsetof(GuestParticle2DTask, min) == 0x88, "GuestParticle2DTask.min");
+_Static_assert(offsetof(GuestParticle2DTask, max) == 0xA0, "GuestParticle2DTask.max");
+_Static_assert(offsetof(GuestParticle2DTask, dynObj) == 0xB8, "GuestParticle2DTask.dynObj");
+_Static_assert(offsetof(GuestParticle2DTask, count) == 0xF0, "GuestParticle2DTask.count");
+_Static_assert(offsetof(GuestParticle2DTask, allocated) == 0xF8, "GuestParticle2DTask.allocated");
+_Static_assert(offsetof(GuestParticle2DTask, autoDelete) == 0xFD, "GuestParticle2DTask.autoDelete");
+
+typedef struct GuestParticleSystem {
+    uint8_t prefix7c[0x7C];
+    uint32_t list;                  /* 0x7C */
+    uint32_t world;                 /* 0x80: Terrain * */
+} GuestParticleSystem;
+_Static_assert(offsetof(GuestParticleSystem, list) == 0x7C, "GuestParticleSystem.list");
+_Static_assert(offsetof(GuestParticleSystem, world) == 0x80, "GuestParticleSystem.world");
+
+typedef struct GuestRainCell {
+    GuestVec3d pos;                 /* 0x00 */
+    uint8_t pad18[4];               /* 0x18 */
+    uint32_t visible;               /* 0x1C */
+} GuestRainCell;
+_Static_assert(sizeof(GuestRainCell) == 0x20, "GuestRainCell");
+_Static_assert(offsetof(GuestRainCell, visible) == 0x1C, "GuestRainCell.visible");
+
+typedef struct GuestRainObj {
+    GuestTask task;                 /* 0x00 */
+    uint8_t pad20[0x68 - 0x20];     /* 0x20 */
+    GuestRainCell cells[343];       /* 0x68: 7x7x7 grid */
+    uint32_t dropBuffer;            /* 0x2B48 */
+    uint32_t drops[20];             /* 0x2B4C */
+    uint8_t pad2b9c[4];
+    uint32_t soundBucket;           /* 0x2BA0 */
+    uint32_t soundName;             /* 0x2BA4 */
+    uint32_t field2ba8;             /* 0x2BA8 */
+    uint32_t field2bac;             /* 0x2BAC */
+    uint32_t field2bb0;             /* 0x2BB0 */
+    uint32_t field2bb4;             /* 0x2BB4 */
+    uint32_t field2bb8;             /* 0x2BB8 */
+    uint8_t pad2bbc[0x4C];          /* 0x2BBC */
+    double bounds[8];               /* 0x2C08 */
+    uint8_t pad2c48[0x0C];          /* 0x2C48 */
+    uint32_t field2c54;             /* 0x2C54 */
+    uint32_t field2c58;             /* 0x2C58 */
+    uint32_t field2c5c;             /* 0x2C5C */
+    uint8_t pad2c60[0x0C];
+    float field2c6c;                /* 0x2C6C */
+    float field2c70;                /* 0x2C70 */
+    uint32_t field2c74;             /* 0x2C74 */
+    uint32_t field2c78;             /* 0x2C78 */
+    float field2c7c;                /* 0x2C7C */
+    uint8_t pad2c80[4];
+    uint32_t field2c84;             /* 0x2C84 */
+    uint8_t pad2c88[0x10];          /* 0x2C88 */
+    float field2c98;                /* 0x2C98 */
+    float field2c9c;                /* 0x2C9C */
+    float field2ca0;                /* 0x2CA0 */
+    float field2ca4;                /* 0x2CA4 */
+    int32_t dropCount;              /* 0x2CA8 */
+    uint32_t field2cac;             /* 0x2CAC */
+    uint32_t field2cb0;             /* 0x2CB0 */
+    uint8_t field2cb4;              /* 0x2CB4 */
+    uint8_t pad2cb5[3];
+    uint8_t condition[0x50];        /* 0x2CB8 */
+    uint8_t pad2d08[4];
+    uint32_t field2d0c;             /* 0x2D0C */
+    uint8_t pad2d10[0x4288 - 0x2D10];
+    uint32_t hitCount;              /* 0x4288 */
+} GuestRainObj;
+_Static_assert(offsetof(GuestRainObj, drops) == 0x2B4C, "GuestRainObj.drops");
+_Static_assert(offsetof(GuestRainObj, bounds) == 0x2C08, "GuestRainObj.bounds");
+_Static_assert(offsetof(GuestRainObj, dropCount) == 0x2CA8, "GuestRainObj.dropCount");
+_Static_assert(offsetof(GuestRainObj, condition) == 0x2CB8, "GuestRainObj.condition");
+_Static_assert(offsetof(GuestRainObj, hitCount) == 0x4288, "GuestRainObj.hitCount");
+
+typedef struct GuestSkyTask {
+    uint8_t prefix68[0x68];
+    uint32_t world;                 /* 0x68: Terrain * */
+    uint32_t field6c;               /* 0x6C */
+    uint32_t field70;               /* 0x70 */
+} GuestSkyTask;
+_Static_assert(offsetof(GuestSkyTask, world) == 0x68, "GuestSkyTask.world");
+_Static_assert(offsetof(GuestSkyTask, field6c) == 0x6C, "GuestSkyTask.field6c");
+_Static_assert(offsetof(GuestSkyTask, field70) == 0x70, "GuestSkyTask.field70");
+
+typedef struct GuestSmoke {
+    GuestTask task;                 /* 0x00 */
+    uint8_t registered;             /* 0x20 */
+    uint8_t pad21[7];
+    GuestVec3d origin;              /* 0x28 */
+    GuestVec3d position;            /* 0x40 */
+    uint8_t pad58[0x24];            /* 0x58 */
+    uint32_t field7c;               /* 0x7C */
+    uint32_t field80;               /* 0x80 */
+    float field84;                  /* 0x84 */
+    float field88;                  /* 0x88 */
+    float field8c;                  /* 0x8C */
+    float field90;                  /* 0x90 */
+    uint32_t pad94;
+    uint32_t field98;               /* 0x98 */
+    float field9c;                  /* 0x9C */
+    float fielda0;                  /* 0xA0 */
+    uint8_t condition[0x50];        /* 0xA4 */
+    uint32_t fieldf4;               /* 0xF4 */
+    int32_t fieldf8;                /* 0xF8 */
+    float fieldfc;                  /* 0xFC */
+    float field100;                 /* 0x100 */
+    float field104;                 /* 0x104 */
+    float field108;                 /* 0x108 */
+    float field10c;                 /* 0x10C */
+    float field110;                 /* 0x110 */
+    float field114;                 /* 0x114 */
+    int32_t field118;               /* 0x118 */
+    uint32_t field11c;              /* 0x11C */
+    uint32_t field120;              /* 0x120 */
+    float field124;                 /* 0x124 */
+    float field128;                 /* 0x128 */
+    uint8_t pad12c[4];
+    GuestVec3d axes;                /* 0x130 */
+    uint8_t pad148[0x28];           /* 0x148 */
+    uint8_t field170;               /* 0x170 */
+    uint8_t field171;               /* 0x171 */
+} GuestSmoke;
+_Static_assert(offsetof(GuestSmoke, task) == 0x00, "GuestSmoke.task");
+_Static_assert(offsetof(GuestSmoke, origin) == 0x28, "GuestSmoke.origin");
+_Static_assert(offsetof(GuestSmoke, position) == 0x40, "GuestSmoke.position");
+_Static_assert(offsetof(GuestSmoke, condition) == 0xA4, "GuestSmoke.condition");
+_Static_assert(offsetof(GuestSmoke, axes) == 0x130, "GuestSmoke.axes");
+_Static_assert(offsetof(GuestSmoke, field170) == 0x170, "GuestSmoke.field170");
+
+typedef struct GuestVisibility {
+    float axis[9];                  /* 0x00: 0x00BCAAE0 */
+    uint8_t pad24[4];
+    double center[3];               /* 0x28: 0x00BCAB08 */
+    float limitX;                   /* 0x40 */
+    float limitY;                   /* 0x44 */
+} GuestVisibility;
+_Static_assert(offsetof(GuestVisibility, center) == 0x28, "GuestVisibility.center");
+_Static_assert(offsetof(GuestVisibility, limitX) == 0x40, "GuestVisibility.limitX");
+
+typedef struct GuestWater {
+    uint8_t prefix20[0x20];
+    GuestVec3d pos;                 /* 0x20 */
+    uint8_t prefix38[0xB8];         /* 0x38 */
+    uint32_t world;                 /* 0xF0: Terrain * */
+    uint8_t padF4[0x4B4C - 0xF4];
+    float field4b4c;                /* 0x4B4C */
+    float field4b50;                /* 0x4B50 */
+    float field4b54;                /* 0x4B54 */
+    float field4b58;                /* 0x4B58 */
+    float field4b5c;                /* 0x4B5C */
+    float field4b60;                /* 0x4B60 */
+    uint8_t pad4b64[0x4B78 - 0x4B64];
+    float waveHeight;               /* 0x4B78 */
+    uint8_t pad4b7c[0x4B8C - 0x4B7C];
+    float baseHeight;               /* 0x4B8C */
+    uint8_t pad4b90[0x4BA0 - 0x4B90];
+    int32_t runCount;               /* 0x4BA0: incremented on every Water_Run */
+    uint8_t pad4ba4[0x4BE8 - 0x4BA4];
+    double bounds[6];               /* 0x4BE8 */
+    int32_t field4c18;              /* 0x4C18 */
+    float level;                    /* 0x4C1C */
+    int32_t id;                     /* 0x4C20 */
+    uint32_t field4c24;             /* 0x4C24 */
+    uint32_t field4c28;             /* 0x4C28 */
+    uint32_t field4c2c;             /* 0x4C2C */
+    uint32_t field4c30;             /* 0x4C30 */
+    uint32_t field4c34;             /* 0x4C34 */
+    int32_t field4c38;              /* 0x4C38 */
+    int32_t field4c3c;              /* 0x4C3C */
+    int32_t field4c40;              /* 0x4C40 */
+    int32_t field4c44;              /* 0x4C44 */
+} GuestWater;
+_Static_assert(offsetof(GuestWater, pos) == 0x20, "GuestWater.pos");
+_Static_assert(offsetof(GuestWater, world) == 0xF0, "GuestWater.world");
+_Static_assert(offsetof(GuestWater, field4b4c) == 0x4B4C, "GuestWater.field4b4c");
+_Static_assert(offsetof(GuestWater, runCount) == 0x4BA0, "GuestWater.runCount");
+_Static_assert(offsetof(GuestWater, waveHeight) == 0x4B78, "GuestWater.waveHeight");
+_Static_assert(offsetof(GuestWater, baseHeight) == 0x4B8C, "GuestWater.baseHeight");
+_Static_assert(offsetof(GuestWater, bounds) == 0x4BE8, "GuestWater.bounds");
+_Static_assert(offsetof(GuestWater, level) == 0x4C1C, "GuestWater.level");
+_Static_assert(offsetof(GuestWater, id) == 0x4C20, "GuestWater.id");
+_Static_assert(offsetof(GuestWater, field4c44) == 0x4C44, "GuestWater.field4c44");
+
+/* res/restypes.h Grid guest layout (16-byte header + inline cells). */
+typedef struct GuestGrid {
+    int32_t proportional;           /* 0x00 */
+    int16_t cols;                   /* 0x04 */
+    int16_t rows;                   /* 0x06 */
+    uint32_t sprite;                /* 0x08: Sprite * */
+    uint32_t widths;                /* 0x0C: int16_t * */
+    uint8_t cells[];                /* 0x10 */
+} GuestGrid;
+_Static_assert(offsetof(GuestGrid, cols) == 0x04, "GuestGrid.cols");
+_Static_assert(offsetof(GuestGrid, rows) == 0x06, "GuestGrid.rows");
+_Static_assert(offsetof(GuestGrid, sprite) == 0x08, "GuestGrid.sprite");
+_Static_assert(offsetof(GuestGrid, widths) == 0x0C, "GuestGrid.widths");
+_Static_assert(offsetof(GuestGrid, cells) == 0x10, "GuestGrid.cells");
+
+typedef struct GuestMeshHeader {
+    uint8_t prefix0[0x30];
+    float center[3];                /* 0x30 */
+    uint32_t sphereBits;            /* 0x3C: float bits, read through uint32 in the body */
+    uint8_t unk40[0x7C - 0x40];
+    int16_t vertexCount;            /* 0x7C */
+    int16_t attachCount;            /* 0x7E */
+    uint8_t unk80[8];
+    uint32_t verts;                 /* 0x88 */
+    uint32_t attach;                /* 0x8C */
+} GuestMeshHeader;
+_Static_assert(sizeof(GuestMeshHeader) == 0x90, "GuestMeshHeader");
+_Static_assert(offsetof(GuestMeshHeader, center) == 0x30, "GuestMeshHeader.center");
+_Static_assert(offsetof(GuestMeshHeader, sphereBits) == 0x3C, "GuestMeshHeader.sphereBits");
+_Static_assert(offsetof(GuestMeshHeader, vertexCount) == 0x7C, "GuestMeshHeader.vertexCount");
+_Static_assert(offsetof(GuestMeshHeader, attachCount) == 0x7E, "GuestMeshHeader.attachCount");
+_Static_assert(offsetof(GuestMeshHeader, attach) == 0x8C, "GuestMeshHeader.attach");
+
+/* menu/menutypes.h MenuInput guest layout (0x14). */
+typedef struct GuestMenuInput {
+    uint8_t button;                 /* 0x00 */
+    uint8_t pressed;                /* 0x01 */
+    uint8_t released;               /* 0x02 */
+    uint8_t entered;                /* 0x03 */
+    uint8_t back;                   /* 0x04 */
+    uint8_t select;                 /* 0x05 */
+    uint8_t pad06[2];               /* 0x06 */
+    int32_t wheel;                  /* 0x08 */
+    int32_t x;                      /* 0x0C */
+    int32_t y;                      /* 0x10 */
+} GuestMenuInput;
+_Static_assert(sizeof(GuestMenuInput) == 0x14, "GuestMenuInput");
+_Static_assert(offsetof(GuestMenuInput, wheel) == 0x08, "GuestMenuInput.wheel");
+_Static_assert(offsetof(GuestMenuInput, x) == 0x0C, "GuestMenuInput.x");
+_Static_assert(offsetof(GuestMenuInput, y) == 0x10, "GuestMenuInput.y");
+
+/* menu/menutypes.h MenuWindow/MenuButton guest layout (0x54 / 0x98). */
+typedef struct GuestMenuWindow {
+    GuestTask task;                 /* 0x00 */
+    int32_t x;                      /* 0x20 */
+    int32_t y;                      /* 0x24 */
+    int32_t w;                      /* 0x28 */
+    int32_t h;                      /* 0x2C */
+    int32_t spacingX;               /* 0x30 */
+    int32_t spacingY;               /* 0x34 */
+    int32_t lineup;                 /* 0x38 */
+    int32_t centreX;                /* 0x3C */
+    int32_t centreY;                /* 0x40 */
+    uint32_t menu;                  /* 0x44: MenuManager * */
+    uint8_t wasHover;               /* 0x48 */
+    uint8_t hover;                  /* 0x49 */
+    uint8_t held;                   /* 0x4A */
+    uint8_t clicked;                /* 0x4B */
+    uint8_t selectable;             /* 0x4C */
+    uint8_t focused;                /* 0x4D */
+    uint8_t pad4E[2];               /* 0x4E */
+    int32_t key;                    /* 0x50 */
+} GuestMenuWindow;
+_Static_assert(sizeof(GuestMenuWindow) == 0x54, "GuestMenuWindow");
+_Static_assert(offsetof(GuestMenuWindow, x) == 0x20, "GuestMenuWindow.x");
+_Static_assert(offsetof(GuestMenuWindow, w) == 0x28, "GuestMenuWindow.w");
+_Static_assert(offsetof(GuestMenuWindow, menu) == 0x44, "GuestMenuWindow.menu");
+_Static_assert(offsetof(GuestMenuWindow, held) == 0x4A, "GuestMenuWindow.held");
+_Static_assert(offsetof(GuestMenuWindow, clicked) == 0x4B, "GuestMenuWindow.clicked");
+_Static_assert(offsetof(GuestMenuWindow, key) == 0x50, "GuestMenuWindow.key");
+
+typedef struct GuestMenuButton {
+    GuestMenuWindow window;         /* 0x00 */
+    char sprite[0x40];              /* 0x54 */
+    uint32_t image;                 /* 0x94: Sprite * */
+} GuestMenuButton;
+_Static_assert(sizeof(GuestMenuButton) == 0x98, "GuestMenuButton");
+_Static_assert(offsetof(GuestMenuButton, sprite) == 0x54, "GuestMenuButton.sprite");
+_Static_assert(offsetof(GuestMenuButton, image) == 0x94, "GuestMenuButton.image");
+
+/* menu/menutypes.h MenuFrame guest layout (0xB4). */
+typedef struct GuestMenuFrame {
+    GuestMenuWindow window;         /* 0x00 */
+    char label[0x40];               /* 0x54 */
+    uint32_t sprites[8];            /* 0x94: Sprite * */
+} GuestMenuFrame;
+_Static_assert(sizeof(GuestMenuFrame) == 0xB4, "GuestMenuFrame");
+_Static_assert(offsetof(GuestMenuFrame, label) == 0x54, "GuestMenuFrame.label");
+_Static_assert(offsetof(GuestMenuFrame, sprites) == 0x94, "GuestMenuFrame.sprites");
+
+/* menu/menutypes.h Text guest layout (0x28). */
+typedef struct GuestText {
+    uint32_t grid;                  /* 0x00: Grid * */
+    uint32_t x;                     /* 0x04: float bits */
+    uint32_t y;                     /* 0x08: float bits */
+    uint32_t z;                     /* 0x0C: float bits */
+    uint32_t alpha;                 /* 0x10: float bits */
+    uint32_t color[3];              /* 0x14: float bits */
+    int32_t unk20;                  /* 0x20 */
+    uint32_t flags;                 /* 0x24 */
+} GuestText;
+_Static_assert(sizeof(GuestText) == 0x28, "GuestText");
+_Static_assert(offsetof(GuestText, x) == 0x04, "GuestText.x");
+_Static_assert(offsetof(GuestText, alpha) == 0x10, "GuestText.alpha");
+_Static_assert(offsetof(GuestText, color) == 0x14, "GuestText.color");
+_Static_assert(offsetof(GuestText, unk20) == 0x20, "GuestText.unk20");
+_Static_assert(offsetof(GuestText, flags) == 0x24, "GuestText.flags");
+
+/* menu/menuscreen.h ChildSize guest layout (12 bytes). */
+typedef struct GuestChildSize {
+    uint8_t kind;                   /* 0x00 */
+    uint8_t pad01[3];               /* 0x01 */
+    uint32_t width;                 /* 0x04 */
+    uint32_t height;                /* 0x08 */
+} GuestChildSize;
+_Static_assert(sizeof(GuestChildSize) == 0x0C, "GuestChildSize");
+_Static_assert(offsetof(GuestChildSize, width) == 0x04, "GuestChildSize.width");
+_Static_assert(offsetof(GuestChildSize, height) == 0x08, "GuestChildSize.height");
+
+/* Partial compmap/compmap.h ComputerMap view (fov at 0x70). */
+typedef struct GuestComputerMap {
+    GuestTask task;                 /* 0x00 */
+    uint8_t unk20[0x70 - 0x20];     /* 0x20: matrices and fields we do not touch */
+    uint32_t fov;                   /* 0x70: float bits */
+} GuestComputerMap;
+_Static_assert(offsetof(GuestComputerMap, fov) == 0x70, "GuestComputerMap.fov");
+
+/* Partial menu/menutypes.h SlideBar view (value/activation flags). */
+typedef struct GuestSlideBar {
+    uint8_t prefix0[0xB5];
+    uint8_t activated;              /* 0xB5 */
+} GuestSlideBar;
+_Static_assert(offsetof(GuestSlideBar, activated) == 0xB5, "GuestSlideBar.activated");
+
+/* core/game.h Game guest layout (0x158). */
+typedef struct GuestGame {
+    GuestTask task;                 /* 0x00 */
+    uint32_t world;                 /* 0x20: Terrain * */
+    uint32_t models;                /* 0x24: ModelFile * */
+    int32_t unk28;                  /* 0x28 */
+    uint8_t random1[0x0C];          /* 0x2C: embedded Random */
+    uint8_t random2[0x0C];          /* 0x38: embedded Random */
+    uint32_t root;                  /* 0x44: Task * */
+    uint32_t unk48;                 /* 0x48 */
+    uint32_t unk4C;                 /* 0x4C */
+    int32_t unk50;                  /* 0x50 */
+    uint32_t ref54;                 /* 0x54: Task ** */
+    int32_t unk58;                  /* 0x58 */
+    uint32_t camera;                /* 0x5C: HumanCamera * */
+    uint8_t unk60[0x60];            /* 0x60: embedded HumanCamera storage */
+    uint32_t players[4];            /* 0xC0: guest pointer slots */
+    int32_t unkD0[4];               /* 0xD0 */
+    uint8_t paused;                 /* 0xE0 */
+    uint8_t healthMode;             /* 0xE1: Health Mode - engine invulnerability byte PlayerXPHit reads */
+    uint8_t unkE2[2];               /* 0xE2 */
+    int32_t unkE4;                  /* 0xE4 */
+    uint32_t sprites;               /* 0xE8: Resource * */
+    uint32_t textures;              /* 0xEC: Resource * */
+    int32_t music[4];               /* 0xF0: embedded SoundHandle */
+    uint8_t unk100[0x58];           /* 0x100 */
+} GuestGame;
+_Static_assert(offsetof(GuestGame, task) == 0x00, "GuestGame.task");
+_Static_assert(offsetof(GuestGame, world) == 0x20, "GuestGame.world");
+_Static_assert(offsetof(GuestGame, models) == 0x24, "GuestGame.models");
+_Static_assert(offsetof(GuestGame, random1) == 0x2C, "GuestGame.random1");
+_Static_assert(offsetof(GuestGame, random2) == 0x38, "GuestGame.random2");
+_Static_assert(offsetof(GuestGame, root) == 0x44, "GuestGame.root");
+_Static_assert(offsetof(GuestGame, ref54) == 0x54, "GuestGame.ref54");
+_Static_assert(offsetof(GuestGame, camera) == 0x5C, "GuestGame.camera");
+_Static_assert(offsetof(GuestGame, unk60) == 0x60, "GuestGame.unk60");
+_Static_assert(offsetof(GuestGame, players) == 0xC0, "GuestGame.players");
+_Static_assert(offsetof(GuestGame, paused) == 0xE0, "GuestGame.paused");
+_Static_assert(offsetof(GuestGame, healthMode) == 0xE1, "GuestGame.healthMode");
+_Static_assert(offsetof(GuestGame, sprites) == 0xE8, "GuestGame.sprites");
+_Static_assert(offsetof(GuestGame, textures) == 0xEC, "GuestGame.textures");
+_Static_assert(offsetof(GuestGame, music) == 0xF0, "GuestGame.music");
+_Static_assert(offsetof(GuestGame, unk100) == 0x100, "GuestGame.unk100");
+_Static_assert(sizeof(GuestGame) == 0x158, "GuestGame");
+
+/* props/wire.c Wire guest layout (0x138). */
+typedef struct GuestWire {
+    GuestTask task;                 /* 0x00 */
+    uint8_t unk20[0x68 - 0x20];     /* 0x20 */
+    uint32_t dynCube;               /* 0x68: DynCube * */
+    uint8_t unk6C[0x130 - 0x6C];    /* 0x6C */
+    uint8_t isInUse;                /* 0x130 */
+    uint8_t isLastInUse;            /* 0x131 */
+    uint8_t registered;             /* 0x132 */
+    uint8_t unk133[5];
+} GuestWire;
+_Static_assert(sizeof(GuestWire) == 0x138, "GuestWire");
+_Static_assert(offsetof(GuestWire, task) == 0x00, "GuestWire.task");
+_Static_assert(offsetof(GuestWire, dynCube) == 0x68, "GuestWire.dynCube");
+_Static_assert(offsetof(GuestWire, isInUse) == 0x130, "GuestWire.isInUse");
+_Static_assert(offsetof(GuestWire, isLastInUse) == 0x131, "GuestWire.isLastInUse");
+_Static_assert(offsetof(GuestWire, registered) == 0x132, "GuestWire.registered");
+
+/* menu/menutypes.h ToggleBox guest layout. */
+typedef struct GuestToggleBox {
+    GuestMenuWindow window;         /* 0x00 */
+    char label[0x40];               /* 0x54 */
+    uint32_t left;                  /* 0x94: MenuWindow * */
+    uint32_t right;                 /* 0x98: MenuWindow * */
+    uint32_t yes;                   /* 0x9C: Text * */
+    uint32_t no;                    /* 0xA0: Text * */
+    int32_t isOn;                   /* 0xA4 */
+    uint8_t registered;             /* 0xA8 */
+    uint8_t padA9[3];               /* 0xA9 */
+    GuestVarString value;           /* 0xAC */
+    GuestVarString forward;         /* 0xFC */
+} GuestToggleBox;
+_Static_assert(sizeof(GuestToggleBox) == 0x14C, "GuestToggleBox");
+_Static_assert(offsetof(GuestToggleBox, label) == 0x54, "GuestToggleBox.label");
+_Static_assert(offsetof(GuestToggleBox, left) == 0x94, "GuestToggleBox.left");
+_Static_assert(offsetof(GuestToggleBox, right) == 0x98, "GuestToggleBox.right");
+_Static_assert(offsetof(GuestToggleBox, yes) == 0x9C, "GuestToggleBox.yes");
+_Static_assert(offsetof(GuestToggleBox, no) == 0xA0, "GuestToggleBox.no");
+_Static_assert(offsetof(GuestToggleBox, isOn) == 0xA4, "GuestToggleBox.isOn");
+_Static_assert(offsetof(GuestToggleBox, registered) == 0xA8, "GuestToggleBox.registered");
+_Static_assert(offsetof(GuestToggleBox, value) == 0xAC, "GuestToggleBox.value");
+_Static_assert(offsetof(GuestToggleBox, forward) == 0xFC, "GuestToggleBox.forward");
+
+typedef struct GuestScene {
+    uint32_t next;                  /* 0x00 */
+    uint32_t prev;                  /* 0x04 */
+    int32_t renderMode;             /* 0x08 */
+    uint32_t clip[3];               /* 0x0C: RenderNode; clip[1] is 0x10 */
+    uint32_t x;                     /* 0x18: float bits */
+    uint32_t y;                     /* 0x1C: float bits */
+    uint32_t w;                     /* 0x20: float bits */
+    uint32_t h;                     /* 0x24: float bits */
+    uint32_t halfW;                 /* 0x28: float bits */
+    uint32_t halfH;                 /* 0x2C: float bits */
+    uint32_t minX;                  /* 0x30: float bits */
+    uint32_t minY;                  /* 0x34: float bits */
+    uint32_t maxX;                  /* 0x38: float bits */
+    uint32_t maxY;                  /* 0x3C: float bits */
+    int32_t queueCount;             /* 0x40 */
+    uint32_t queues;                /* 0x44: RenderNode * */
+    uint32_t extra;                 /* 0x48: RenderNode * */
+} GuestScene;
+_Static_assert(sizeof(GuestScene) == 0x4C, "GuestScene");
+_Static_assert(offsetof(GuestScene, renderMode) == 0x08, "GuestScene.renderMode");
+_Static_assert(offsetof(GuestScene, clip) == 0x0C, "GuestScene.clip");
+_Static_assert(offsetof(GuestScene, x) == 0x18, "GuestScene.x");
+_Static_assert(offsetof(GuestScene, minX) == 0x30, "GuestScene.minX");
+_Static_assert(offsetof(GuestScene, maxY) == 0x3C, "GuestScene.maxY");
+_Static_assert(offsetof(GuestScene, queueCount) == 0x40, "GuestScene.queueCount");
+_Static_assert(offsetof(GuestScene, queues) == 0x44, "GuestScene.queues");
+_Static_assert(offsetof(GuestScene, extra) == 0x48, "GuestScene.extra");
+
+typedef struct GuestPolyList {
+    GuestTask task;                 /* 0x00 */
+    uint32_t position[6];           /* 0x20: six dwords of the position */
+    uint8_t unk38[0x30];            /* 0x38 */
+    uint32_t world;                 /* 0x68: Terrain * */
+    uint32_t tris;                  /* 0x6C */
+    uint32_t rotation[10];          /* 0x70: ten dwords of the rotation */
+    uint32_t unusedMode;            /* 0x98 */
+    uint32_t count;                 /* 0x9C */
+    uint32_t flags;                 /* 0xA0 */
+    uint32_t lit;                   /* 0xA4 */
+    int32_t inWorld;                /* 0xA8 */
+    uint32_t unkAC;                 /* 0xAC */
+    uint32_t unkB0;                 /* 0xB0 */
+    uint32_t taskRef;               /* 0xB4: TaskRef slot */
+} GuestPolyList;
+_Static_assert(sizeof(GuestPolyList) == 0xB8, "GuestPolyList");
+_Static_assert(offsetof(GuestPolyList, position) == 0x20, "GuestPolyList.position");
+_Static_assert(offsetof(GuestPolyList, world) == 0x68, "GuestPolyList.world");
+_Static_assert(offsetof(GuestPolyList, tris) == 0x6C, "GuestPolyList.tris");
+_Static_assert(offsetof(GuestPolyList, rotation) == 0x70, "GuestPolyList.rotation");
+_Static_assert(offsetof(GuestPolyList, unusedMode) == 0x98, "GuestPolyList.unusedMode");
+_Static_assert(offsetof(GuestPolyList, count) == 0x9C, "GuestPolyList.count");
+_Static_assert(offsetof(GuestPolyList, flags) == 0xA0, "GuestPolyList.flags");
+_Static_assert(offsetof(GuestPolyList, lit) == 0xA4, "GuestPolyList.lit");
+_Static_assert(offsetof(GuestPolyList, inWorld) == 0xA8, "GuestPolyList.inWorld");
+_Static_assert(offsetof(GuestPolyList, taskRef) == 0xB4, "GuestPolyList.taskRef");
+
+/* mission/mission.h StatusMessage guest layout. */
+typedef struct GuestStatusMessage {
+    GuestTask task;                 /* 0x00 */
+    GuestVec3d pos;                 /* 0x20 */
+    Matrix matrix;                  /* 0x38 */
+    uint8_t condition[0x50];        /* 0x60: VarString */
+    uint32_t text;                  /* 0xB0: char * */
+    char portrait[0x100];           /* 0xB4: portrait sprite name */
+    char sound[0x10];               /* 0x1B4: sound name */
+    uint8_t once;                   /* 0x1C4 */
+    uint8_t shown;                  /* 0x1C5 */
+    uint8_t plain;                  /* 0x1C6: draw as plain text, no portrait */
+    uint8_t pad1C7;                 /* 0x1C7 */
+    int32_t tickSent;               /* 0x1C8 */
+    int32_t tickFinished;           /* 0x1CC */
+    int32_t ticksSinceFinished;     /* 0x1D0 */
+    uint8_t isSent;                 /* 0x1D4 */
+    uint8_t registered;             /* 0x1D5 */
+    uint8_t isFinished;             /* 0x1D6 */
+    uint8_t pad1D7;                 /* 0x1D7 */
+    uint32_t duration;              /* 0x1D8: float bits */
+    int32_t pad1DC;                 /* 0x1DC */
+} GuestStatusMessage;
+_Static_assert(sizeof(GuestStatusMessage) == 0x1E0, "GuestStatusMessage");
+_Static_assert(offsetof(GuestStatusMessage, condition) == 0x60, "GuestStatusMessage.condition");
+_Static_assert(offsetof(GuestStatusMessage, text) == 0xB0, "GuestStatusMessage.text");
+_Static_assert(offsetof(GuestStatusMessage, portrait) == 0xB4, "GuestStatusMessage.portrait");
+_Static_assert(offsetof(GuestStatusMessage, sound) == 0x1B4, "GuestStatusMessage.sound");
+_Static_assert(offsetof(GuestStatusMessage, once) == 0x1C4, "GuestStatusMessage.once");
+_Static_assert(offsetof(GuestStatusMessage, shown) == 0x1C5, "GuestStatusMessage.shown");
+_Static_assert(offsetof(GuestStatusMessage, plain) == 0x1C6, "GuestStatusMessage.plain");
+_Static_assert(offsetof(GuestStatusMessage, tickSent) == 0x1C8, "GuestStatusMessage.tickSent");
+_Static_assert(offsetof(GuestStatusMessage, tickFinished) == 0x1CC, "GuestStatusMessage.tickFinished");
+_Static_assert(offsetof(GuestStatusMessage, ticksSinceFinished) == 0x1D0, "GuestStatusMessage.ticksSinceFinished");
+_Static_assert(offsetof(GuestStatusMessage, isFinished) == 0x1D6, "GuestStatusMessage.isFinished");
+_Static_assert(offsetof(GuestStatusMessage, duration) == 0x1D8, "GuestStatusMessage.duration");
+
+/* d3d/d3d.h ClipRect guest layout (left/top at 0xC/0x10, sizes at 0x14/0x18). */
+typedef struct GuestClipRect {
+    uint8_t prefix0[0x0C];
+    float left;                     /* 0x0C */
+    float top;                      /* 0x10 */
+    float width;                    /* 0x14 */
+    float height;                   /* 0x18 */
+} GuestClipRect;
+_Static_assert(offsetof(GuestClipRect, left) == 0x0C, "GuestClipRect.left");
+_Static_assert(offsetof(GuestClipRect, top) == 0x10, "GuestClipRect.top");
+_Static_assert(offsetof(GuestClipRect, width) == 0x14, "GuestClipRect.width");
+_Static_assert(offsetof(GuestClipRect, height) == 0x18, "GuestClipRect.height");
+
+/* d3d/ExcludeArg guest layout (16 bytes). */
+typedef struct GuestExcludeArg {
+    uint32_t center;                /* 0x00: GuestVec3f * */
+    uint32_t radius;                /* 0x04: float value read through a uint32 cast */
+    uint32_t inside;                /* 0x08: int * */
+    int32_t outside;                /* 0x0C */
+} GuestExcludeArg;
+_Static_assert(sizeof(GuestExcludeArg) == 0x10, "GuestExcludeArg");
+_Static_assert(offsetof(GuestExcludeArg, center) == 0x00, "GuestExcludeArg.center");
+_Static_assert(offsetof(GuestExcludeArg, radius) == 0x04, "GuestExcludeArg.radius");
+_Static_assert(offsetof(GuestExcludeArg, inside) == 0x08, "GuestExcludeArg.inside");
+_Static_assert(offsetof(GuestExcludeArg, outside) == 0x0C, "GuestExcludeArg.outside");
+
+/* modelobj/modelobj.h ModelObj guest view used by SetObjectFog. */
+typedef struct GuestModelObj {
+    uint8_t prefix0[0x20];
+    double position[3];             /* 0x20: world position */
+    uint8_t unk38[0x70 - 0x38];
+    float basis[3][3];              /* 0x70: orientation basis */
+} GuestModelObj;
+_Static_assert(offsetof(GuestModelObj, position) == 0x20, "GuestModelObj.position");
+_Static_assert(offsetof(GuestModelObj, basis) == 0x70, "GuestModelObj.basis");
+
+/* d3d/DDPIXELFORMAT fields read by the z-buffer caps callback. */
+typedef struct GuestDxPixelFormat {
+    uint32_t size;                  /* 0x00 */
+    uint32_t flags;                 /* 0x04 */
+    uint32_t fourCC;                /* 0x08 */
+    uint32_t bitCount;              /* 0x0C */
+} GuestDxPixelFormat;
+_Static_assert(offsetof(GuestDxPixelFormat, flags) == 0x04, "GuestDxPixelFormat.flags");
+_Static_assert(offsetof(GuestDxPixelFormat, bitCount) == 0x0C, "GuestDxPixelFormat.bitCount");
+
+/* display/display.h DisplayMode guest view. */
+typedef struct GuestDisplayMode {
+    uint8_t prefix0[0x04];
+    int32_t width;                  /* 0x04 */
+    int32_t height;                 /* 0x08 */
+    uint8_t unk0C[0x04];
+    int32_t depth;                  /* 0x10 */
+    uint8_t unk14[2];
+    uint8_t fullscreen;             /* 0x16 */
+    uint8_t unk17;
+    int32_t refreshRate;            /* 0x18 */
+    char name[];                    /* 0x1C: display mode description */
+} GuestDisplayMode;
+_Static_assert(offsetof(GuestDisplayMode, width) == 0x04, "GuestDisplayMode.width");
+_Static_assert(offsetof(GuestDisplayMode, height) == 0x08, "GuestDisplayMode.height");
+_Static_assert(offsetof(GuestDisplayMode, depth) == 0x10, "GuestDisplayMode.depth");
+_Static_assert(offsetof(GuestDisplayMode, fullscreen) == 0x16, "GuestDisplayMode.fullscreen");
+_Static_assert(offsetof(GuestDisplayMode, refreshRate) == 0x18, "GuestDisplayMode.refreshRate");
+_Static_assert(offsetof(GuestDisplayMode, name) == 0x1C, "GuestDisplayMode.name");
+
+/* display/display.h DisplayCallback list node (8 bytes). */
+typedef struct GuestDisplayCallback {
+    uint32_t next;                  /* 0x00: DisplayCallback * */
+    uint32_t callback;              /* 0x04: guest code pointer */
+} GuestDisplayCallback;
+_Static_assert(sizeof(GuestDisplayCallback) == 0x08, "GuestDisplayCallback");
+_Static_assert(offsetof(GuestDisplayCallback, next) == 0x00, "GuestDisplayCallback.next");
+_Static_assert(offsetof(GuestDisplayCallback, callback) == 0x04, "GuestDisplayCallback.callback");
+
+/* Partial render/offscreen buffer layout (0x0C). */
+typedef struct GuestOffscreenBuffer {
+    int32_t width;                  /* 0x00 */
+    int32_t height;                 /* 0x04 */
+    uint32_t pixels;                /* 0x08: pixel buffer guest pointer */
+} GuestOffscreenBuffer;
+_Static_assert(sizeof(GuestOffscreenBuffer) == 0x0C, "GuestOffscreenBuffer");
+_Static_assert(offsetof(GuestOffscreenBuffer, width) == 0x00, "GuestOffscreenBuffer.width");
+_Static_assert(offsetof(GuestOffscreenBuffer, height) == 0x04, "GuestOffscreenBuffer.height");
+_Static_assert(offsetof(GuestOffscreenBuffer, pixels) == 0x08, "GuestOffscreenBuffer.pixels");
+
+/* Partial menu/menutypes.h picture entry (0x44). */
+typedef struct GuestMenuManagerElement {
+    char name[0x40];                /* 0x00 */
+    uint32_t text;                  /* 0x40: Text * */
+} GuestMenuManagerElement;
+_Static_assert(sizeof(GuestMenuManagerElement) == 0x44, "GuestMenuManagerElement");
+_Static_assert(offsetof(GuestMenuManagerElement, text) == 0x40, "GuestMenuManagerElement.text");
+
+typedef struct GuestMenuManagerPics {
+    uint8_t prefix0[0x1DE4];
+    GuestMenuManagerElement elements[32]; /* 0x1DE4 */
+    uint8_t pad2664[4];             /* 0x2664 */
+    int16_t count;                  /* 0x2668 */
+} GuestMenuManagerPics;
+_Static_assert(offsetof(GuestMenuManagerPics, elements) == 0x1DE4, "GuestMenuManagerPics.elements");
+_Static_assert(offsetof(GuestMenuManagerPics, count) == 0x2668, "GuestMenuManagerPics.count");
+
+/* Partial menu/menutypes.h list box layout (64 entries of 0x2C at 0xE0). */
+typedef struct GuestListBoxItem {
+    int32_t id;                     /* 0x00 */
+    char text[0x28];                /* 0x04 */
+} GuestListBoxItem;
+_Static_assert(sizeof(GuestListBoxItem) == 0x2C, "GuestListBoxItem");
+_Static_assert(offsetof(GuestListBoxItem, text) == 0x04, "GuestListBoxItem.text");
+
+typedef struct GuestListBox {
+    uint8_t prefix0[0xE0];
+    GuestListBoxItem items[64];     /* 0xE0 */
+    int32_t count;                  /* 0xBE0 */
+} GuestListBox;
+_Static_assert(offsetof(GuestListBox, items) == 0xE0, "GuestListBox.items");
+_Static_assert(offsetof(GuestListBox, count) == 0xBE0, "GuestListBox.count");
+
+/* Partial conditional menu-text view (enabled flag at 0x214). */
+typedef struct GuestMenuTextConditional {
+    uint8_t prefix0[0x214];
+    int32_t enabled;                /* 0x214 */
+} GuestMenuTextConditional;
+_Static_assert(offsetof(GuestMenuTextConditional, enabled) == 0x214, "GuestMenuTextConditional.enabled");
 
 #endif

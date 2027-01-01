@@ -1,18 +1,10 @@
 # Project I.G.I Reversed - Preserving old classic I.G.I for modern systems.
 
-![Project I.G.I Reversed](docs/banner.svg)
+![Project I.G.I Reversed](docs/banner.jpg)
 
 **An independent reverse-engineering project for Project I.G.I. — recovering readable C from machine code via Ghidra & Binary Ninja, with a portable runtime for macOS, Linux & Windows.**
 
-[![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE)
-[![C11](https://img.shields.io/badge/C-C11-00599C.svg)]()
-[![Platform: macOS](https://img.shields.io/badge/macOS-supported-000000.svg)]()
-[![Platform: Linux](https://img.shields.io/badge/Linux-supported-2E7D32.svg)]()
-[![Platform: Windows](https://img.shields.io/badge/Windows-supported-0078D6.svg)]()
-[![Functions](https://img.shields.io/badge/functions-5%2C724-FF6F00.svg)]()
-[![Coverage](https://img.shields.io/badge/coverage-95.2%25-43A047.svg)]()
-[![Lines of C](https://img.shields.io/badge/C%20lines-305%2C402-6A1B9A.svg)]()
-[![Modules](https://img.shields.io/badge/modules-102-1565C0.svg)]()
+[![License: GPL-2.0](https://img.shields.io/badge/License-GPL--2.0-blue.svg)](LICENSE) ![C](https://img.shields.io/badge/C-C-00599C.svg) ![Platform: macOS](https://img.shields.io/badge/macOS-supported-000000.svg) ![Platform: Linux](https://img.shields.io/badge/Linux-supported-2E7D32.svg) ![Platform: Windows](https://img.shields.io/badge/Windows-supported-0078D6.svg) ![Functions](https://img.shields.io/badge/functions-5%2C724-FF6F00.svg) ![Coverage](https://img.shields.io/badge/coverage-95.2%25-43A047.svg) ![Lines of C](https://img.shields.io/badge/C%20lines-305%2C402-6A1B9A.svg) ![Modules](https://img.shields.io/badge/modules-102-1565C0.svg)
 
 ---
 
@@ -24,18 +16,16 @@
 
 ## Game running on MacOs - 30 FPS with Hybrid mode.
 
-<img src="docs/media/igi-running.jpg" width="640" height="360" alt="Project I.G.I. running on macOS">   
+<img src="docs/media/igi-running.jpg" width="640" height="360" alt="Project I.G.I. running on macOS">
 
-<br>    
+<br>
 
 ## 📦 Repository Structure
 
 | Component                      | Path                                 | Description                                                              |
-| :----------------------------- | :----------------------------------- | :----------------------------------------------------------------------- |
-| 📄 **Reconstructed C Catalog** | `src/`                               | 5,724 C11 files — one per recovered function, fully named & verified     |
-| ⚙️ **Portable Runtime**        | `runtime/`, `shim/`, `tools/recomp/` | Builds all C11 functions, recompiles `IGI.EXE` to C, runs on SDL2/OpenGL |
-
-> Adapted from [HenryKun55/igi-recomp](https://github.com/HenryKun55/igi-recomp) (MIT) — see [THIRD_PARTY_LICENSE](THIRD_PARTY_LICENSE).
+|:------------------------------ |:------------------------------------ |:------------------------------------------------------------------------ |
+| 📄 **Reconstructed C Catalog** | `src/`                               | 5,724 C files — one per recovered function, fully named & verified     |
+| ⚙️ **Portable Runtime**        | `runtime/`, `shim/`, `tools/recomp/` | Builds all C functions, recompiles `IGI.EXE` to C, runs on SDL2/OpenGL |
 
 Both parts target the **US retail v1.0** `IGI.EXE`. ABI-verified functions (1,665 active hooks) execute directly in `build/igi1` on a 4 GiB-aligned guest memory image.
 
@@ -44,7 +34,7 @@ Both parts target the **US retail v1.0** `IGI.EXE`. ABI-verified functions (1,66
 ## 🎯 Target Binary
 
 |                         |                                                                    |
-| :---------------------- | :----------------------------------------------------------------- |
+|:----------------------- |:------------------------------------------------------------------ |
 | **Target**              | `IGI.EXE`, US retail v1.0                                          |
 | **Architecture**        | PE32, x86 (MSVC 6), image base `0x00400000`                        |
 | **Size**                | 1,384,448 bytes                                                    |
@@ -65,21 +55,21 @@ Both parts target the **US retail v1.0** `IGI.EXE`. ABI-verified functions (1,66
 Independent research using **Ghidra 12.2** and **Binary Ninja**, started ~2 months before the IGI decomp/recomp projects. All recovered C comes from my own static analysis — not copied from another project.
 
 > [!NOTE]
-> **Hybrid approach** — This project runs both the original game code (recompiled x86) and custom C11 natives simultaneously, enabling future mods and development.
+> **Hybrid approach** — This project runs both the original game code (recompiled x86) and custom C natives simultaneously, enabling future mods and development.
 
 ### Lineage
 
 | Project                                                                                                                  | Role                                                             |
-| :----------------------------------------------------------------------------------------------------------------------- | :--------------------------------------------------------------- |
+|:------------------------------------------------------------------------------------------------------------------------ |:---------------------------------------------------------------- |
 | [project-igi-decomp](https://github.com/heaven-hm/project-igi-decomp)                                                    | C++ base — same US retail target, runtime scope                  |
 | [project-igi-natives](https://github.com/heaven-hm/project-igi-natives/tree/feature/binaryninja-verified-natives/assets) | Per-address C exports, headers, evidence notes from Binary Ninja |
 
 ### Execution Modes
 
 | Mode                 | Behaviour                                           |
-| :------------------- | :-------------------------------------------------- |
-| `hybrid` _(default)_ | Native C11 hooks + guest x86 fallback               |
-| `native`             | C11 hooks only — unregistered functions fail loudly |
+|:-------------------- |:--------------------------------------------------- |
+| `hybrid` _(default)_ | Native C hooks + guest x86 fallback               |
+| `native`             | C hooks only — unregistered functions fail loudly |
 | `original`           | Guest x86 only — native hooks bypassed              |
 
 ---
@@ -88,16 +78,14 @@ Independent research using **Ghidra 12.2** and **Binary Ninja**, started ~2 mont
 
 Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 
-| Tool | Kind | Role in this project |
-| :--- | :--- | :--- |
-| **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** 12.2 | Decompiler / disassembler | Primary headless decompilation of the 5,724 recovered functions |
-| **[Binary Ninja](https://www.binary.ninja/)** | Decompiler / disassembler | Second primary decompiler; per-address verified natives and evidence notes |
-| **[Kuna](https://github.com/Noelo-Lab/kuna)** 1.1023 | Decompiler / disassembler | Independent spot-check of recovered C against retail instructions (see `docs/EVIDENCE.md` §9) |
-| **[Radare2](https://github.com/radareorg/radare2)** | Disassembler / binary analysis | Instruction-level inspection and cross-checking of function boundaries |
-| **[angr](https://github.com/angr/angr)** | Symbolic execution / CFG analysis | Control-flow and reachability analysis to validate recovered function structure |
-| **[Capstone](https://www.capstone-engine.org/)** | Disassembler library | Disassembles x86 in the `tools/recomp/` recompiler at build time |
-
-> The `src/` C files are the product of Ghidra 12.2 and Binary Ninja. Kuna, Radare2 and angr are used as independent checks and analysis aids; when they disagree with the recovered C, the retail bytes decide and the difference is recorded in `docs/EVIDENCE.md`. The project skill for Kuna is checked in at `.opencode/skills/kuna-decompiler/SKILL.md`.
+| Tool                                                                | Kind                              | Role in this project                                                                          |
+|:------------------------------------------------------------------- |:--------------------------------- |:--------------------------------------------------------------------------------------------- |
+| **[Ghidra](https://github.com/NationalSecurityAgency/ghidra)** 12.2 | Decompiler / disassembler         | Primary headless decompilation of the 5,724 recovered functions                               |
+| **[Binary Ninja](https://www.binary.ninja/)**                       | Decompiler / disassembler         | Second primary decompiler; per-address verified natives and evidence notes                    |
+| **[Kuna](https://github.com/Noelo-Lab/kuna)** 1.1023                | Decompiler / disassembler         | Independent spot-check of recovered C against retail instructions (see `docs/EVIDENCE.md` §9) |
+| **[Radare2](https://github.com/radareorg/radare2)**                 | Disassembler / binary analysis    | Instruction-level inspection and cross-checking of function boundaries                        |
+| **[angr](https://github.com/angr/angr)**                            | Symbolic execution / CFG analysis | Control-flow and reachability analysis to validate recovered function structure               |
+| **[Capstone](https://www.capstone-engine.org/)**                    | Disassembler library              | Disassembles x86 in the `tools/recomp/` recompiler at build time                              |
 
 ---
 
@@ -108,34 +96,35 @@ Decompilers and disassemblers used while recovering and checking `IGI.EXE`:
 | Coverage | Functions | Share |
 | :------- | --------: | ----: |
 | Total recovered | **5,724** | 100% |
-| C11 source compiled | **5,724** | 100% |
-| ✅ Active direct-native C11 | **2,862** | 50.0% |
-| 🔄 Recompiled x86 fallback | **2,862** | 50.0% |
+| ✅ Active direct-native C | **2,866** | 50.1% |
+| 🔄 Recompiled x86 fallback | **2,858** | 49.9% |
 | Trampolines generated | **220** | 186 natives exercised |
 
 | Independent review | Records | Share of active |
 | :----------------- | ------: | --------------: |
-| VERIFIED | **1,227** | 42.9% |
+| VERIFIED | **1,253** | 43.7% |
 | ENTRY_POINT_BLOCKED | **1** | 0.0% |
-| INSUFFICIENT_EVIDENCE | **1,396** | 48.8% |
+| INSUFFICIENT_EVIDENCE | **1,386** | 48.4% |
 | BLOCKED | **0** | 0.0% |
 | REVIEW_FAILED | **0** | 0.0% |
 | NOT_REVIEWED | **0** | 0.0% |
 
-*Counts read from the generated dispatch table and the review ledger's records; commit `c553878df`, 2026-12-26. Generated, not typed: a hand-maintained count is how this table said 1,665 while the build carried 1,710.*
+
 
 <!-- status-table:end -->
 
-> The active C11 count reflects direct-native execution, not merely file presence.
+## 🏆 Achievements
+
+- 🏆 **50% of the game is our own C** — 2,866 of 5,724 functions run as recovered C in Hybrid mode; the rest of the original game still runs, recompiled.
 
 ---
 
 ## 🛠️ What You Need
 
 | Dependency                             | Purpose                      |
-| :------------------------------------- | :--------------------------- |
+|:-------------------------------------- |:---------------------------- |
 | US retail v1.0 `IGI.EXE` + game folder | The binary to analyse/run    |
-| CMake ≥ 3.20, Ninja, C11 compiler      | Build system                 |
+| CMake ≥ 3.20, Ninja, C compiler      | Build system                 |
 | Python 3 + `capstone`                  | Recompiler at configure time |
 | SDL2 + OpenGL                          | Runtime rendering/input      |
 | FFmpeg _(optional)_                    | AVI cutscenes                |
@@ -163,7 +152,7 @@ cmake --build build --parallel 8
 > **Alternatives:** Set `IGI_PATH=/path/to/IGI` or place the game at `gamedata/pc/IGI.exe`.
 
 | OS               | Output                                                                                    |
-| :--------------- | :---------------------------------------------------------------------------------------- |
+|:---------------- |:----------------------------------------------------------------------------------------- |
 | macOS            | `build/igi1` + `build/igi1.app`                                                           |
 | Linux            | `build/igi1`                                                                              |
 | Windows (64-bit) | `build/igi1.exe` (or cross-compile via `-DCMAKE_TOOLCHAIN_FILE=cmake/x86_64-mingw.cmake`) |
@@ -173,38 +162,165 @@ cmake --build build --parallel 8
 ## 🔬 How the Reconstruction Works
 
 | Step | What Happens                                                                                            |
-| :--: | :------------------------------------------------------------------------------------------------------ |
-|  1   | **Recover functions** — Ghidra 12.2 + Binary Ninja analyse `IGI.EXE`; machine code → readable C         |
-|  2   | **Recover names from binary** — Script registrar table at `0x004B8890` provides 120 `(name, ptr)` pairs |
-|  3   | **Resolve remaining names** — Placeholder looked up in EU v1.1 reference symbol vocabulary              |
-|  4   | **Verify against code** — Candidate adopted only if callee address sets agree (Jaccard ≥ 0.80)          |
-|  5   | **Normalise** — Ghidra types → C11 fixed-width; byte helpers → inline calls; readable identifiers       |
+|:----:|:------------------------------------------------------------------------------------------------------- |
+| 1    | **Recover functions** — Ghidra 12.2 + Binary Ninja analyse `IGI.EXE`; machine code → readable C         |
+| 2    | **Recover names from binary** — Script registrar table at `0x004B8890` provides 120 `(name, ptr)` pairs |
+| 3    | **Resolve remaining names** — Placeholder looked up in EU v1.1 reference symbol vocabulary              |
+| 4    | **Verify against code** — Candidate adopted only if callee address sets agree (Jaccard ≥ 0.80)          |
+| 5    | **Normalise** — Ghidra types → C fixed-width; byte helpers → inline calls; readable identifiers       |
+
+---
+
+## 🔍 Showcase the C Natives
+
+One resident example each for Jones, a vehicle and the AI—the player's animation-done flag, a car's collision filter, and the AI graph's route table—recovered with real names, struct fields and signatures.
+
+Reading the animation-done flag through human -> view -> anim state — `src/human/HumanPlayer_AnimDone.c`:
+
+```c
+char HumanPlayer_AnimDone(Human * human2)
+{
+  const int32_t *human = (const int32_t *)igi_ptr((uintptr_t)(human2));
+  int32_t view = human[HUMAN_VIEW_OFFSET / 4];
+  int32_t anim = *((const int32_t *)igi_ptr((uintptr_t)(view + ANIM_STATE_OFFSET)));
+  uint32_t flags = *((const uint32_t *)igi_ptr((uintptr_t)(anim + ANIM_FLAGS_OFFSET)));
+
+  return (char)((flags & ANIM_DONE_FLAG) != 0);
+}
+```
+
+A car's collision filter, hiding detection messages that name this car — `src/vehicle/Car_CollFilter.c`:
+
+```c
+void Car_CollFilter(Task * task, char * msg)
+{
+  GuestDetectMsg *message = (GuestDetectMsg *)igi_ptr((uintptr_t)(msg));
+  uint32_t taskAddress = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(task))));
+
+  if (message->a == taskAddress || message->b == taskAddress) {
+    message->visible = 0;
+    return;
+  }
+  message->visible = 1;
+  return;
+
+}
+```
+
+Clearing every route in the AI graph to unset (`next = -1`, `dist = -1.0f`) — `src/ai/AIGraph_ClearRoutes.c`:
+
+```c
+void AIGraph_ClearRoutes(AIGraph * aiGraph)
+{
+  GuestAIGraph *self = (GuestAIGraph *)igi_ptr((uintptr_t)(aiGraph));
+  int32_t capacity = self->graph.capacity;
+
+  for (int32_t from = 0; from < capacity; from++) {
+    for (int32_t to = 0; to < capacity; to++) {
+      GuestGraphStep *step = ((GuestGraphStep *)igi_ptr((uintptr_t)(AIGraph_GetRoute(((AIGraph *)igi_ptr((uintptr_t)(self))), from, to))));
+      step->next = -1;
+      step->dist = -1.0f;
+    }
+  }
+  return;
+
+}
+```
+
+Whether an enemy soldier is down — `src/human/Human_IsDead.c`:
+
+```c
+uint8_t Human_IsDead(int32_t humanAddress)
+{
+  const GuestHuman *self = (const GuestHuman *)igi_ptr((uintptr_t)humanAddress);
+
+  return self->dead;
+}
+```
+
+---
+
+## 🎮 Reversed Mods
+
+Writing the game as C11 natives like this unlocks inbuilt mods, new features and bug fixes — this is the future of the repository.
+
+![Reversed Mods page](docs/reversed-mods-page.png)
+
+![Reversed Mods console](docs/reversed-mods-console.png)
+
+- Health
+- Ammo
+- Magz
+- Slow Motion
+- Teleport
+- Add Weapon
+- Anaconda Ammo fix
+- Alarm and Camera on/off
+- FPS limit
+- Debug Overlay
+- Console
+- Save Game / Load Game (F5/F6, off by default — set `state = true` under `[toolkit]` in `igi-mods.ini`)
+
+**Mods release `v0.2.0-mods`** — the mods build carries its own version line, separate from the reverse-engineering app ([release notes](https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.2.0-mods)).
+
+### What's new in 0.2.0
+
+- **Game State submenu** — Save Game and Load Game on a page of their own.
+- **Binary save state** — an `IGISTAT2` `.dat` with a "Reversed Mods Save State" header.
+- **Alarm and Camera on/off** — menu toggles and console commands (`alarm on|off`, `camera on|off`) that drive the game's own expressions and light path.
+- **Debug Overlay Dialogue fix** — the dialogue style draws from the HUD pass only, no more fatal crash.
+- **Controls** — mouse and keyboard toggles, jump/speed clamps and out-of-world fall recovery.
+- **Safer load** — save/load restores enemy animations without breaking live enemy state.
+
+Try it out on the [`reversed-mods` branch](https://github.com/heaven-hm/project-igi-reversed/tree/reversed-mods) or pick a build from the [mods releases page](https://github.com/heaven-hm/project-igi-reversed/releases).
+
+| Mod Name | Native Used | Functionality |
+| --- | --- | --- |
+| Health | [PlayerXPHit](src/human/PlayerXPHit.c#L18) | Sets the engine invulnerability flag the recovered damage handlers read |
+| Ammo | [HumanPlayer_WeaponPlaceRun](src/human/HumanPlayer_WeaponPlaceRun.c#L18), [HumanPlayer_WeaponReleaseRun](src/human/HumanPlayer_WeaponReleaseRun.c#L18) | Unlimited ammo pool through the engine's own cheat branch |
+| Magz | [Gun_FireHandler](src/weapon/Gun_FireHandler.c#L18), [Gun_Reload](src/weapon/Gun_Reload.c#L18) | Unlimited magazines |
+| Anaconda Ammo | [WeaponType_Find](src/weapon/WeaponType_Find.c#L31), [Gun_ParamChangedHandler](src/weapon/Gun_ParamChangedHandler.c#L18) | Anaconda draws from the .44 magnum ammo pool |
+| Slow Motion | [Timer_GetMs](src/qtask/Timer_GetMs.c#L18) | Scales the elapsed game clock |
+| FPS Limit | [FramesSet](src/misc/FramesSet.c#L18) | Sets the frame rate (30 / 60 / 120 / 240) |
+| Teleport | [Human_SendPosition](src/human/Human_SendPosition.c#L21) | Moves the player to the chosen X / Y / Z |
+| Weapon / Add Weapon | [HumanPlayer_UpdateWeaponInput](src/human/HumanPlayer_UpdateWeaponInput.c#L18) | Grants and equips the selected weapon with its ammo |
+| Jump | [HumanPlayer_LoadParameters](src/human/HumanPlayer_LoadParameters.c#L18), [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Sets and clamps the jump height, with out-of-world fall recovery |
+| Speed | [HumanPlayer_LoadParameters](src/human/HumanPlayer_LoadParameters.c#L18), [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Sets and clamps the movement speed, with out-of-world fall recovery |
+| Weather | [RainEffect_Create](src/fx/RainEffect_Create.c#L18), [Rain_Enable](src/fx/Rain_Enable.c#L18), [Rain_SetFalling](src/fx/Rain_SetFalling.c#L18) | Sets game weather to rain or snow |
+| Debug Overlay | [StatusMessageScreen_GetMessage](src/menu/StatusMessageScreen_GetMessage.c#L18), [StatusMessage_Delete](src/menu/StatusMessage_Delete.c#L18) | Draws the live status and dialogue lines from the HUD pass |
+| Alarm | [AlarmControl_Run](src/world/AlarmControl_Run.c#L18), [AlarmControl_IsAlarm](src/world/AlarmControl_IsAlarm.c#L19), [AlarmControl_IsLastAlarm](src/world/AlarmControl_IsLastAlarm.c#L19), [AlarmLight_Activate](src/world/AlarmLight_Activate.c#L21), [AlarmLight_Run](src/world/AlarmLight_Run.c#L18), [VarString_HasExpr](src/varstring/VarString_HasExpr.c#L44) | Alarm system on / off |
+| Camera | [SCamera_GetDetectInfo](src/scamera/SCamera_GetDetectInfo.c#L18), [SCamera_GetDetectMask](src/scamera/SCamera_GetDetectMask.c#L18), [SCameraLens_Run](src/scameralens/SCameraLens_Run.c#L18), [VarString_HasExpr](src/varstring/VarString_HasExpr.c#L44) | Security cameras on / off |
+| Save Game / Load Game | [Game_GetPlayer](src/core/Game_GetPlayer.c#L18), [Human_SetYaw](src/human/Human_SetYaw.c#L18), [Gun_New](src/weapon/Gun_New.c#L18), [AnimCam_SaveState](src/anim/AnimCam_SaveState.c#L18), [AnimCam_LoadState](src/anim/AnimCam_LoadState.c#L18) | Writes and restores the binary snapshot (F5 / F6) |
+| Console | [Flow_SetRequest](src/core/Flow_SetRequest.c#L19), [Game_ParseLevelArg](src/core/Game_ParseLevelArg.c#L18) | Command prompt (`~`) whose commands call the natives above |
+| Screenshots | — (runtime frame grab) | Saves a PNG of the frame to `screenshots/` (F12) |
+
+These are internal mods: each one lives in the recovered C11 native source of the game itself, so the engine owns the behaviour — the toolkit only sets a flag or calls the recovered native. There are no external hooks and no memory pokes, which is why the enhancements are native to the game.
 
 ---
 
 ## ⚙️ How the Runtime Works
 
 | Step | What Happens                                                                                              |
-| :--: | :-------------------------------------------------------------------------------------------------------- |
-|  1   | **Recompile** — `tools/recomp/gen.py` disassembles with Capstone → C against flat 32-bit guest memory     |
-|  2   | **Run** — `runtime/` loads the image, executes generated code with x87 handling                           |
-|  3   | **Windows boundary** — `shim/` provides kernel32/user32, DDRAW/D3D7→OpenGL, DirectSound, DirectInput, AVI |
-|  4   | **Load data** — Reads the game folder from the command line. No data committed.                           |
+|:----:|:--------------------------------------------------------------------------------------------------------- |
+| 1    | **Recompile** — `tools/recomp/gen.py` disassembles with Capstone → C against flat 32-bit guest memory     |
+| 2    | **Run** — `runtime/` loads the image, executes generated code with x87 handling                           |
+| 3    | **Windows boundary** — `shim/` provides kernel32/user32, DDRAW/D3D7→OpenGL, DirectSound, DirectInput, AVI |
+| 4    | **Load data** — Reads the game folder from the command line. No data committed.                           |
 
 ---
 
 ## 🏷️ Naming Policy
 
 | Evidence          | Count | Meaning                                        |
-| :---------------- | ----: | :--------------------------------------------- |
+|:----------------- | -----:|:---------------------------------------------- |
 | `callgraph`       | 4,458 | Confirmed by call-graph agreement ≥ 0.80       |
-| `registrar`       |   120 | Read from the binary's own script registrar    |
-| `name-agrees`     |   226 | Matches address-matched reference symbol       |
-| `catalog-only`    |   252 | Project name kept, no independent confirmation |
-| `callgraph-weak`  |   317 | Adopted with agreement < 0.80                  |
-| `address-only`    |    33 | Replaced by address match alone                |
-| `crt-export-only` |     1 | Named from the export table                    |
-| `none`            |   327 | Unresolved → `unknown/Unresolved_<address>.c`  |
+| `registrar`       | 120   | Read from the binary's own script registrar    |
+| `name-agrees`     | 226   | Matches address-matched reference symbol       |
+| `catalog-only`    | 252   | Project name kept, no independent confirmation |
+| `callgraph-weak`  | 317   | Adopted with agreement < 0.80                  |
+| `address-only`    | 33    | Replaced by address match alone                |
+| `crt-export-only` | 1     | Named from the export table                    |
+| `none`            | 327   | Unresolved → `unknown/Unresolved_<address>.c`  |
 
 > Names are **never invented**. Weak evidence keeps an address-derived name.
 
@@ -225,8 +341,8 @@ cmake --build build --parallel 8
 [execution]
 mode = hybrid
 ; original = guest x86 only
-; hybrid   = native C11 + guest fallback (default)
-; native   = native C11 only (fail loudly on unregistered)
+; hybrid   = native C + guest fallback (default)
+; native   = native C only (fail loudly on unregistered)
 
 [logging]
 enabled = true
@@ -257,6 +373,44 @@ filter =
 
 ---
 
+## 🎬 Game Runtime viewer
+
+A viewer run boots the game without its flow screen: the window, the Direct3D
+device and the game's own renderer come up through the engine's own init, and a
+bounded frame loop draws what the section names, then exits. No intro, no menu,
+no level.
+
+```sh
+build/igi1 /path/to/IGI --viewer --capture out.png --frames 30
+build/igi1 /path/to/IGI --runtime viewer --model human
+```
+
+| Option | Meaning |
+|:-------|:--------|
+| `--viewer [section]` | Run the viewer; `section` names the ini block (default `viewer`) |
+| `--runtime <section>` | Same, naming the block explicitly |
+| `--model <name>` | Asset to load and draw (overrides `model`) |
+| `--frames <n>` | Frame budget (default 30) |
+| `--capture <file>` | Save the last presented frame (`.png`, otherwise `.bmp`) |
+| `--ini <path>` | The ini to read the section from |
+
+The `[<section>]` block is read from `--ini`, `IGI_VIEWER_INI`, then
+`<game folder>/igi-mods.ini` or `<game folder>/igi1vm.ini` (working directory as
+fallback). Keys: `model`, `sound`, `message`, `capture`, `frames`.
+
+```ini
+[viewer]
+model  = human
+sound  = ak47_loop
+message = viewer up
+```
+
+`Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
+calls `Core_Init`/`Engine_Init` afterwards, so the game's own
+`Display can only be opened once!` guard cannot fire.
+
+---
+
 ## 🏗️ Building
 
 ### macOS (one-shot script)
@@ -278,11 +432,11 @@ cmake --build build --parallel 8
 ### Checks & Tests
 
 ```sh
-tools/check_compile.sh                        # C11 syntax check (all functions)
+tools/check_compile.sh                        # C syntax check (all functions)
 python3 tools/verify_sources.py               # Catalog consistency
 python3 tools/release_check.py tree           # VERSION / CHANGELOG / CMake agree
 cmake --build build --target check            # CMake consistency target
-cmake --build build --target difftest         # Differential + live boot test
+cmake --build build --target difftest         # Differential + live boot test (full suite; ~16 min on an 8 GB Apple-silicon Mac)
 ```
 
 ### Versioning & Releases
@@ -298,18 +452,18 @@ gate pass on the release commit.
 
 ## 📁 Coverage by Module
 
-| Module    | Files | Verified |  Lines |
-| :-------- | ----: | -------: | -----: |
-| `human`   |   666 |      526 | 35,911 |
-| `menu`    |   505 |      439 | 23,422 |
-| `core`    |   370 |      337 | 14,907 |
-| `misc`    |   334 |      298 | 19,000 |
-| `unknown` |   322 |        5 | 14,692 |
-| `anim`    |   262 |      230 | 18,920 |
-| `fx`      |   253 |      238 | 16,065 |
-| `script`  |   247 |      235 | 11,424 |
-| `render`  |   246 |      234 | 13,063 |
-| `ai`      |   244 |      223 | 12,185 |
+| Module    | Files | Verified | Lines  |
+|:--------- | -----:| --------:| ------:|
+| `human`   | 666   | 526      | 35,911 |
+| `menu`    | 505   | 439      | 23,422 |
+| `core`    | 370   | 337      | 14,907 |
+| `misc`    | 334   | 298      | 19,000 |
+| `unknown` | 322   | 5        | 14,692 |
+| `anim`    | 262   | 230      | 18,920 |
+| `fx`      | 253   | 238      | 16,065 |
+| `script`  | 247   | 235      | 11,424 |
+| `render`  | 246   | 234      | 13,063 |
+| `ai`      | 244   | 223      | 12,185 |
 
 → Full table: [docs/MODULES.md](docs/MODULES.md)
 
@@ -327,7 +481,7 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 ## 🇺🇸 Which Build This Is
 
 | Evidence                      | Detail                                           |
-| :---------------------------- | :----------------------------------------------- |
+|:----------------------------- |:------------------------------------------------ |
 | `LANGUAGE/USA/README.TXT`     | `Version 1.0 / 02/11/2000`                       |
 | `LANGUAGE/USA/menusystem.res` | Menu entry: **"Play I'm Going In"** (US wording) |
 | Link date                     | 2000-11-23 (two days before EU v1.1)             |
@@ -337,7 +491,7 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 ### US v1.0 vs EU v1.1
 
 | Property                            | US v1.0 _(this tree)_ | EU v1.1            |
-| :---------------------------------- | :-------------------- | :----------------- |
+|:----------------------------------- |:--------------------- |:------------------ |
 | SHA-256                             | `dea34892…915a01`     | `ae93669a…6c3289`  |
 | Build date                          | 2000-11-23            | 2000-11-24         |
 | Menu wording                        | _Play I'm Going In_   | _Play Project IGI_ |
@@ -351,11 +505,11 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 ## ⚠️ Status & Limitations
 
 | Area                      | Note                                                                      |
-| :------------------------ | :------------------------------------------------------------------------ |
+|:------------------------- |:------------------------------------------------------------------------- |
 | 275 unnamed functions     | Mostly CRT internals → `unknown/Unresolved_<address>.c`                   |
 | 240 weaker-evidence names | `callgraph-weak`, `catalog-only`, `address-only` in `symbols/symbols.tsv` |
 | Approximate types         | Ghidra-inferred; structures as byte offsets; x87 as `long double`         |
-| Mixed execution           | 1,665 native C11 + 4,059 recompiled x86, trampolining via `guest_call`    |
+| Mixed execution           | 1,665 native C + 4,059 recompiled x86, trampolining via `guest_call`    |
 | Runtime is a port         | Follows igi-recomp; SDL2/OpenGL; no Win32 API implementation              |
 | Verified                  | All 1,665 active functions + headless boot differentially tested          |
 
@@ -364,7 +518,7 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 ## ⚖️ Legal
 
 |                       |                                                                           |
-| :-------------------- | :------------------------------------------------------------------------ |
+|:--------------------- |:------------------------------------------------------------------------- |
 | 🔒 **No game assets** | Only reconstructed source, runtime, tools, docs                           |
 | 🎮 **Your own copy**  | No game files provided or linked                                          |
 | 🚫 **Not affiliated** | Not endorsed by Innerloop Studios, Eidos, or any current owner            |
@@ -374,11 +528,11 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 
 ## 💜 Acknowledgements
 
-| Project                                                                                                                               | Contribution                                         |
-| :------------------------------------------------------------------------------------------------------------------------------------ | :--------------------------------------------------- |
-| [heaven-hm/project-igi-decomp](https://github.com/heaven-hm/project-igi-decomp)                                                       | Base, natives, signatures, verified research         |
-| [HenryKun55/igi-recomp](https://github.com/HenryKun55/igi-recomp)                                                                     | Portable runtime, SDL/OpenGL shims, x86→C recompiler |
-| [neonixmoddingteam/IGI-RE](https://github.com/neonixmoddingteam/IGI-RE)                                                               | Reference function names only                        |
+| Project                                                                                                                                                                                                                                                                                                               | Contribution                                                               |
+|:--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |:-------------------------------------------------------------------------- |
+| [heaven-hm/project-igi-decomp](https://github.com/heaven-hm/project-igi-decomp)                                                                                                                                                                                                                                       | Base, natives, signatures, verified research                               |
+| [HenryKun55/igi-recomp](https://github.com/HenryKun55/igi-recomp)                                                                                                                                                                                                                                                     | Portable runtime, SDL/OpenGL shims, x86→C recompiler                       |
+| [neonixmoddingteam/IGI-RE](https://github.com/neonixmoddingteam/IGI-RE)                                                                                                                                                                                                                                               | Reference function names only                                              |
 | [Ghidra](https://github.com/NationalSecurityAgency/ghidra), [Binary Ninja](https://www.binary.ninja/), [Kuna](https://github.com/Noelo-Lab/kuna), [Radare2](https://github.com/radareorg/radare2), [angr](https://github.com/angr/angr), [Capstone](https://www.capstone-engine.org/), [SDL](https://www.libsdl.org/) | Decompilers, disassemblers, analysis and runtime tools this work stands on |
 
 ---
@@ -394,5 +548,3 @@ The executable **imports** (not contains): `KERNEL32`, `USER32`, `GDI32`, `DDRAW
 AI coding tools were used in developing, debugging, and testing. The evidence policy is in [docs/EVIDENCE.md](docs/EVIDENCE.md): _the binary decides names and structure; every runtime claim stays unverified until captured._
 
 ---
-
-

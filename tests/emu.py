@@ -74,6 +74,8 @@ class DiffResult:
     writes: int = 0
     detail: str = ""
     fcw: int | None = None   # live x87 control word after the C11 call (CALL_SRC only)
+    st0: int | None = None   # x87 ST(0) after the call, as double bits (None when the call pushed none)
+    ftop: int | None = None  # x87 TOP after the call (CALL_SRC only)
     # The inputs `Harness.check` actually ran on, recorded from the call rather
     # than from what the test wrote: a fixture that builds its state and its
     # arguments in a `setup` callback has no other place those appear. A golden
@@ -380,6 +382,21 @@ class Emu:
         if resp != "OK":
             raise RuntimeError(f"RESET failed: {resp}")
 
+    def call_stack_high(self, value: int | None = None) -> int:
+        """Guest stack top CALL_SRC builds its synthetic call frame at.
+
+        Default is the top of the guest stack. A live-state replay that seeds a
+        page near that top moves the frame away so the harness cannot overwrite
+        the recorded state it is comparing.
+        """
+        if value is None:
+            resp = self._cmd("STACK_HI")
+        else:
+            resp = self._cmd(f"STACK_HI {value & 0xFFFFFFFF:08X}")
+        if not resp.startswith("VAL "):
+            raise RuntimeError(f"STACK_HI failed: {resp}")
+        return int(resp.split()[1], 16)
+
     def scratch_top(self) -> int:
         """Current guest scratch bump pointer; a native must leave it where it found it."""
         resp = self._cmd("SCRATCHTOP")
@@ -545,7 +562,9 @@ class Emu:
             kv = dict(tok.split("=", 1) for tok in resp.split()[1:])
             eax = int(kv["eax"], 16)
             fcw = int(kv["fcw"], 16) if "fcw" in kv else None
-            return DiffResult("IDENTICAL", eax=eax, writes=0, fcw=fcw)
+            st0 = int(kv["st0"], 16) if "st0" in kv else None
+            ftop = int(kv["ftop"]) if "ftop" in kv else None
+            return DiffResult("IDENTICAL", eax=eax, writes=0, fcw=fcw, st0=st0, ftop=ftop)
         if resp.startswith("WATCHDOG_TRIPPED "):
             return DiffResult("WATCHDOG_TRIPPED", detail=resp[len("WATCHDOG_TRIPPED "):])
         if resp.startswith("FAULT "):

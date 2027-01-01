@@ -14,29 +14,31 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Door_DeleteHandler(Door * door)
 {
   int32_t data = (int32_t)igi_guest_addr((const void *)(door));
+  GuestDoor *self = (GuestDoor *)igi_ptr((uintptr_t)(door));
   uint32_t taskList0;
   int32_t deactivateEvent;
 
   taskList0 = Game_GetTaskList0();
   QTaskList_Remove((QTaskList *)(uintptr_t)((QTaskList *)(taskList0)), (void *)(uintptr_t)(door));
-  if (*(int32_t *)(data + 0xe8) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(data + 0xe8)));
+  if (self->obj.attached != 0) {
+    Task_Delete((Task *)(uintptr_t)(self->obj.attached));
   }
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(data));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(data + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(data + 0x1c)])(data);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type])(data);
     }
   }
-  VarString_Free((VarString *)(uintptr_t)(data + 0x1a0));
-  VarString_Free((VarString *)(uintptr_t)(data + 0x1f0));
-  VarString_Free((VarString *)(uintptr_t)(data + 0x240));
-  DynCube_Remove(*(uint32_t *)(data + 0x68),data);
+  VarString_Free((VarString *)&self->openExpr);
+  VarString_Free((VarString *)&self->closeExpr);
+  VarString_Free((VarString *)&self->lockExpr);
+  DynCube_Remove(self->obj.world,data);
   return;
 
 }

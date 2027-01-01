@@ -53,7 +53,6 @@ AITarget_Add	0x00451080	skipped	the fixture cannot compare against retail becaus
 AI_HasTarget	0x004528F0	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	AI_HasTarget (src/ai/AI_HasTarget.c) not verifiable with clean synthetic state: zero: oracle UNSUPPORTED touched unmodelled memory @02003AB8 (last guest instruction 00452901) | ones: oracle UNSUPPORTED touched unmodelled memory @02003AB8 (last guest instruction 00452901) | rand:
 AddAmmo_Changed	0x0046DCB0	skipped	the Unicorn oracle refused the call at an unmodelled import, so no retail result exists to compare	Unicorn oracle: FAULT Invalid memory read (UC_ERR_READ_UNMAPPED) (called without a stub: HeapAlloc) (last guest instruction 001352E8)
 AddAmmo_Run	0x0046DC40	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-AlarmLight_Hit	0x0043A5E0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Ammo_Close	0x0047CF50	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Ammo_Init	0x0047CF20	skipped	the Unicorn oracle refused the call at an unmodelled import, so no retail result exists to compare	Unicorn oracle: FAULT Invalid memory read (UC_ERR_READ_UNMAPPED) (called without a stub: HeapAlloc) (last guest instruction 001352E8)
 AnimCam_Run	0x0052A180	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_6
@@ -72,7 +71,6 @@ Anim_GetPosKey	0x004D6FC0	skipped	the fixture cannot compare against retail beca
 AppContext_Open	0x0048F020	skipped	the Unicorn oracle refused the call at an unmodelled import, so no retail result exists to compare	Unicorn oracle: FAULT Invalid instruction (UC_ERR_INSN_INVALID) (called without a stub: GetLocaleInfoA) (last guest instruction 0040000C)
 AppContext_SetCountry	0x0048F300	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	AppContext_SetCountry has no active native: the source bridge rejects its body at the `gate-fail` stage, recorded BLOCKED in docs/US_VERIFIED_BLOCKED.md
 AppMain_AddWinProcCallback	0x0048F490	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-AppMain_ParseCmdLineArgs	0x0048F360	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	AppMain_ParseCmdLineArgs has no active native: the source bridge rejects its body at the `local-stack-array` stage, recorded BLOCKED in docs/US_VERIFIED_BLOCKED.md; earlier backlog note, still true: not an active native: still refused at safety/indirect-call (a callback reached as (*param2)(...)), so no C11 body exists for a recorded vector to replay; the record is owed with the stdcall/guest-call model, not before it
 AreaActivate_AddCriteria	0x00504A30	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 AreaActivate_RemoveCriteria	0x00504A90	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Asm_AddArgCountFixup	0x004BADC0	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	Asm_AddArgCountFixup (src/asm/Asm_AddArgCountFixup.c) not verifiable with clean synthetic state: zero: src DIFFERENT src_fault_signal_10 | ones: oracle FAULT Invalid memory read (UC_ERR_READ_UNMAPPED) (called without a stub: HeapAlloc) (last guest instruction 001352E8) | rand: sr
@@ -102,7 +100,6 @@ Cabinet_DrawIcon	0x004449A0	skipped	the fixture cannot compare against retail be
 Cabinet_Use	0x00444940	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 CameraControl_AddListener	0x004E7D70	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Camera_Close	0x004D9830	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-Camera_Open	0x004D9810	skipped	the Unicorn oracle refused the call at an unmodelled import, so no retail result exists to compare	Unicorn oracle: FAULT Invalid memory read (UC_ERR_READ_UNMAPPED) (called without a stub: HeapAlloc) (last guest instruction 001352E8)
 Car_Create	0x0042E160	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Car_GetParamTable	0x0042EA00	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	Car_GetParamTable: synthetic scratch/descriptor state faults the difftest src phase (src_fault_signal_10); needs an initialized table/heap fixture (engine-state blocked), not a C11 mismatch
 CellMask_Shutdown	0x004E55F0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
@@ -430,7 +427,6 @@ Script_Free	0x004B83D0	skipped	the fixture cannot compare against retail because
 Script_FreeRefBlock	0x004BADA0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_GetArgInt	0x004B8A20	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_GetArgString	0x004B8A80	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-Script_InitSymbols	0x004BACD0	skipped	the Unicorn oracle refused the call at an unmodelled import, so no retail result exists to compare	Unicorn oracle: FAULT Invalid memory read (UC_ERR_READ_UNMAPPED) (called without a stub: HeapAlloc) (last guest instruction 001352E8)
 Script_RegisterFunction	0x004B8890	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_RegisterFunctionEx	0x004B88F0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Script_RegisterIntFunction	0x004B88C0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
@@ -534,7 +530,6 @@ Timer_Open	0x00490360	skipped	the Unicorn oracle refused the call at an unmodell
 Train_Close	0x0042BC00	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 Train_LoadState	0x0042B280	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 TransparencyList_Delete	0x00531F60	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
-TransparencyList_Render	0x00532140	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 TransparencyList_Start	0x00532100	skipped	the fixture cannot build the clean synthetic state this native needs, and the cause names the missing state	TransparencyList_Start (src/transparencylist/TransparencyList_Start.c) not verifiable with clean synthetic state: zero: src DIFFERENT src_fault_signal_10 | ones: oracle UNSUPPORTED touched unmodelled memory @01010175 (last guest instruction 00532137) | rand: oracle UNSUPPORTED to
 VarString_HasExpr	0x004F16C0	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
 VehiclePart_Delete	0x00426860	skipped	the fixture cannot compare against retail because our C11 body faults on synthetic input	igi1 faulted on synthetic input: signal_10
@@ -621,3 +616,106 @@ RenderMode_Pop	0x004B0F90	missing	no recording session has run for this native
 RenderMode_Push	0x004B0FD0	missing	no recording session has run for this native
 Script_DeleteSymbol	0x004BAB30	missing	the fixture allocates the symbol-table nodes through Mem_Alloc (0x004B0C60), so the comparison runs through Emu.diff against the recompiled retail guest; the Unicorn oracle's HeapAlloc stub returns a different guest address for the same block and only that pointer differs
 SymbolTable_Remove	0x004C0460	missing	the fixture seeds the symbol table with Mem_Alloc nodes and compares through Emu.diff against the recompiled retail guest; a Harness.check vector would need the oracle to share the same allocator
+ComputerMap_Create	0x00469740	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only to pass the recovered Viewport call arguments
+Flow_RunHandler	0x00402260	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+HumanPlayer_WeaponPlaceRun	0x0040F950	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+HumanPlayer_WeaponReleaseRun	0x0040F640	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+FramesSet	0x00402820	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+SCameraLens_Run	0x00441770	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Gun_FireHandler	0x00478BA0	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Gun_ParamChangedHandler	0x004789C0	missing	inactive native (bridge rejects it at activation-hold), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Gun_Reload	0x004798C0	missing	inactive native (bridge rejects it at weak-verification), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmControl_Run	0x004408A0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmLight_Run	0x0043A270	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+VarString_Bind	0x004F1400	missing	inactive native (bridge rejects it at stack-struct-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+VarString_EvalReal	0x004F16E0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmControl_Activate	0x00440A40	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmLight_Changed	0x0043A450	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmLight_Create	0x0043A0E0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+AlarmLight_Delete	0x0043A3C0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Building_Create	0x00448760	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Building_Delete	0x00448850	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Building_ParamsChanged	0x00448890	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Building_WorldAdd	0x00448950	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Cabinet_Create	0x00444420	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Cabinet_Delete	0x00444660	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Cabinet_GetSearchTime	0x00444B80	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Cabinet_OnEvent	0x00444860	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Cabinet_ParamsChanged	0x004446E0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Door_CheckUse	0x00446B50	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Door_DeleteHandler	0x00446AC0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Door_GetPickTime	0x00447D30	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Door_ParamsChanged	0x00447830	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Door_Place	0x00446290	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Elevator_Activate	0x0043DF20	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Elevator_DeleteHandler	0x0043DCF0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Elevator_Move	0x0043D6E0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Elevator_ParamsChanged	0x0043DDB0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Siren_AddSymbols	0x00449660	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StationaryGun_Changed	0x00474980	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StationaryGun_Fire	0x00474360	missing	inactive native (bridge rejects it at narrow-stack-param), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StationaryGun_RunHandler	0x00474190	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Switch_DeleteHandler	0x00445270	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Switch_OnEvent	0x00445730	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Switch_ParamsChanged	0x004452F0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ComputerMap_LookAtTask	0x00469CC0	missing	no recording session has run for this native
+ComputerMap_SetFov	0x00469FE0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ComputerMenu_OpenScreen	0x0046AFB0	missing	inactive native (bridge rejects it at tail-call), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ControlsMenu_Draw	0x004238B0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+DialogWindow_Delete	0x00419C20	missing	no recording session has run for this native
+Direct3DRender_ExcludeObject	0x0049FEB0	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Direct3DRender_SetObjectFog	0x0049CBE0	missing	inactive native (bridge rejects it at crt-or-reserved), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Direct3D_ClipWindow	0x00493CA0	missing	inactive native (bridge rejects it at stack-struct-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Direct3D_ZBufferCapsCB	0x00492B70	missing	inactive native (bridge rejects it at stdcall-ret-imm), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Display_FindModes	0x00491980	missing	inactive native (bridge rejects it at narrow-stack-param), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Display_GetAspect	0x00491D40	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Display_RunCallbacks	0x00491CA0	missing	no recording session has run for this native
+Display_SetMode	0x00491A90	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Grid_Clear	0x004B7C40	missing	no recording session has run for this native
+Grid_Height	0x004B7C20	missing	no recording session has run for this native
+Grid_New	0x004B7630	missing	inactive native (bridge rejects it at narrow-stack-param), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Grid_Print	0x004B77F0	missing	no recording session has run for this native
+Grid_Set	0x004B76F0	missing	no recording session has run for this native
+Grid_Width	0x004B7BF0	missing	no recording session has run for this native
+ListBox_AddItem	0x0041F2D0	missing	no recording session has run for this native
+MenuButton_Changed	0x00421550	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuButton_Create	0x00421510	missing	inactive native (bridge rejects it at weak-verification), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuButton_LoadParameters	0x00421600	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_Draw	0x004226D0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_DrawColumn	0x004229A0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_OnEvent	0x00422640	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuFrame_Update	0x004225F0	missing	no recording session has run for this native
+MenuManager_ArrangeWindow	0x00417660	missing	no recording session has run for this native
+MenuManager_FindPic	0x00418D80	missing	inactive native (bridge rejects it at host-width-type), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuManager_ForceUpdateWindow	0x00417880	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuTextConditional_Action	0x00420500	missing	inactive native (bridge rejects it at weak-verification), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuWindow_Draw	0x00424280	missing	no recording session has run for this native
+MenuWindow_DrawEnd	0x00424980	missing	inactive native (bridge rejects it at stack-struct-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+MenuWindow_ForwardLoad	0x00424300	missing	no recording session has run for this native
+MenuWindow_ForwardSave	0x0041A120	missing	no recording session has run for this native
+MenuWindow_ForwardUpdateText	0x00424380	missing	no recording session has run for this native
+MenuWindow_HitTest	0x004248A0	missing	inactive native (bridge rejects it at narrow-stack-param), so no replayable vector exists; it changed only in the typed-struct readability refactor
+OffscreenBuffer_New	0x00498380	missing	inactive native (bridge rejects it at gate-fail), so no replayable vector exists; it changed only in the typed-struct readability refactor
+PolyList_New	0x0049A450	missing	inactive native (bridge rejects it at too-many-params), so no replayable vector exists; it changed only in the typed-struct readability refactor
+RenderMode_ForEach	0x004B0EE0	missing	inactive native (bridge rejects it at takes-host-stack-addr), so no replayable vector exists; it changed only in the typed-struct readability refactor
+RenderMode_Init	0x004B0DC0	missing	no recording session has run for this native
+RenderMode_Select	0x004B0F30	missing	no recording session has run for this native
+Scene_Init	0x00497570	missing	inactive native (bridge rejects it at local-stack-array), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Scene_Select	0x00497620	missing	no recording session has run for this native
+Scene_SetRect	0x00497680	missing	no recording session has run for this native
+SlideBar_Activate	0x004200C0	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_ClearMessages	0x00485AD0	missing	inactive native (bridge rejects it at stack-frame-pseudo-locals), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_Draw	0x00486020	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_DrawPlainLine	0x004865B0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+StatusMessageScreen_RemoveLine	0x00485D20	missing	no recording session has run for this native
+Text_DrawAlt	0x004B6F50	missing	inactive native (bridge rejects it at uses-float-double), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Text_GetHeight	0x004B7E00	missing	no recording session has run for this native
+Text_GetRect	0x004B6F90	missing	no recording session has run for this native
+Text_GetWidth	0x004B7DF0	missing	no recording session has run for this native
+Text_New	0x004B6EC0	missing	inactive native (bridge rejects it at float-param-converted-to-int), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Text_Render	0x004B7DB0	missing	inactive native (bridge rejects it at uses-float-double), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Changed	0x0041DF30	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Create	0x0041DDD0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Delete	0x0041DEB0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Layout	0x0041E420	missing	inactive native (bridge rejects it at untyped-global-arith), so no replayable vector exists; it changed only in the typed-struct readability refactor
+ToggleBox_Save	0x0041E500	missing	no recording session has run for this native

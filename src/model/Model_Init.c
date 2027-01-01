@@ -22,8 +22,10 @@ void Model_Init(void)
   for (word_count = 0; word_count < 0x2a30; word_count = word_count + 1) {
     *((uint32_t *)igi_ptr((uintptr_t)((g_mem + 0x00A443A0u + word_count * 4)))) = 0;
   }
-  globalData_00a4ec60 = &globalData_00a4ec64;
-  globalData_00a4ec68 = &globalData_00a4ec60;
+  uint32_t * model_list_sentinel = &globalData_00a4ec64;
+  uint32_t * model_list_head = &globalData_00a4ec60;
+  globalData_00a4ec60 = igi_guest_addr(model_list_sentinel);
+  globalData_00a4ec68 = igi_guest_addr(model_list_head);
   _globalData_00a4ec64 = 0;
   *(((uint8_t *)igi_ptr((uintptr_t)((g_mem + 0x00A4ED6Cu))))) = (0);
   globalData_00a4edec = 0;

@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuWindow_HitTest(MenuWindow * menuWindow, int intValue, int intValue2, int intValue3, int intValue4, int * intPtr, int * intPtr2)
 {
-  int32_t weight = (int32_t)igi_guest_addr((const void *)(menuWindow));
+  GuestMenuWindow *window = (GuestMenuWindow *)igi_ptr((uintptr_t)(menuWindow));
   int32_t coordX = (int32_t)(intValue);
   int32_t coordY = (int32_t)(intValue2);
   int32_t width = (int32_t)(intValue3);
@@ -26,60 +27,60 @@ void MenuWindow_HitTest(MenuWindow * menuWindow, int intValue, int intValue2, in
   uint32_t * matrixY = (uint32_t *)igi_ptr((uintptr_t)(intPtr2));
   bool byteValue1;
   uint8_t uintValue2;
-  char * input;
+  GuestMenuInput * input;
   char charValue4;
   uint8_t uintValue5;
   uint8_t uintValue6;
 
-  if (*(int32_t *)(weight + 0x44) == 0) {
-    input = (char *)0x0;
+  if (window->menu == 0) {
+    input = NULL;
   }
   else {
-    input = (char *)MenuManager_GetInput((MenuManager *)(uintptr_t)(*(int32_t *)(weight + 0x44)));
+    input = (GuestMenuInput *)igi_ptr((uintptr_t)MenuManager_GetInput((MenuManager *)igi_ptr((uintptr_t)window->menu)));
   }
-  if (coordX < *(int32_t *)(input + 0xc)) {
-    if (((coordY < *(int32_t *)(input + 0x10)) && (*(int32_t *)(input + 0xc) < coordX + width)) &&
-       (*(int32_t *)(input + 0x10) < coordY + height)) {
+  if (coordX < input->x) {
+    if (((coordY < input->y) && (input->x < coordX + width)) &&
+       (input->y < coordY + height)) {
       byteValue1 = true;
       goto label_004248ee;
     }
   }
   byteValue1 = false;
 label_004248ee:
-  if (((*input != '\0') && (*(char *)(weight + 0x4a) != '\0')) || ((input[1] != '\0' && (byteValue1)))
+  if (((input->button != '\0') && (window->held != '\0')) || ((input->pressed != '\0' && (byteValue1)))
      ) {
     charValue4 = '\x01';
   }
   else {
     charValue4 = '\0';
   }
-  if (((*(char *)(weight + 0x4a) == '\0') || (input[2] == '\0')) || (!byteValue1)) {
+  if (((window->held == '\0') || (input->released == '\0')) || (!byteValue1)) {
     uintValue2 = 0;
   }
   else {
     uintValue2 = 1;
   }
-  if (((*input == '\0') || (charValue4 != '\0')) && (byteValue1)) {
+  if (((input->button == '\0') || (charValue4 != '\0')) && (byteValue1)) {
     uintValue6 = 1;
   }
   else {
     uintValue6 = 0;
   }
-  *(char *)(weight + 0x4a) = charValue4;
-  if ((*(char *)(weight + 0x49) == '\0') && (input[3] == '\0')) {
+  window->held = (uint8_t)charValue4;
+  if ((window->hover == '\0') && (input->entered == '\0')) {
     uintValue5 = 0;
   }
   else {
     uintValue5 = 1;
   }
-  *(uint8_t *)(weight + 0x48) = uintValue5;
-  *(uint8_t *)(weight + 0x49) = uintValue6;
-  *(uint8_t *)(weight + 0x4b) = uintValue2;
+  window->wasHover = uintValue5;
+  window->hover = uintValue6;
+  window->clicked = uintValue2;
   if (matrixX != (uint32_t *)0x0) {
-    *matrixX = *(uint32_t *)(input + 0xc);
+    *matrixX = (uint32_t)input->x;
   }
   if (matrixY != (uint32_t *)0x0) {
-    *matrixY = *(uint32_t *)(input + 0x10);
+    *matrixY = (uint32_t)input->y;
   }
   return;
 

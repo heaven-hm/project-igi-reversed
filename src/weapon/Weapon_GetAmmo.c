@@ -14,13 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 void Weapon_GetAmmo(Task * task, int * intPtr)
 {
-  int32_t weight = (int32_t)igi_guest_addr((const void *)(task));
-  uint32_t out = (uint32_t)igi_guest_addr((const void *)(intPtr));
-  (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_00a76c10 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])
-            (weight,out);
+  rt_native_method_enter(0x004F23D0u, "Weapon_GetAmmo", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(task)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(intPtr)));
+  uint32_t weapon = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((task)))));
+  uint32_t output = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((intPtr)))));
+  uint32_t event = (uint32_t)Weapon_GetEvent4() & 0xffu;
+  uint32_t type = (uint32_t)((GuestTask *)igi_ptr((uintptr_t)weapon))->type;
+  GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + (type + event * 0x180u) * 4u);
+  uint32_t arguments[2] = { weapon, output };
+  (void)igi_call_guest(handler, 2u, arguments);
   return;
-
 }

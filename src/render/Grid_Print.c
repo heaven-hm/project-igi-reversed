@@ -14,30 +14,32 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Grid_Print(Grid * grid, const char * text2, int intValue, int intValue2)
 {
   rt_native_method_enter(0x004B77F0u, "Grid_Print", 4u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(grid)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(text2)), (uint64_t)(uint32_t)(intValue), (uint64_t)(uint32_t)(intValue2));
-  int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((grid)))));
+  GuestGrid *self = (GuestGrid *)igi_ptr((uintptr_t)(grid));
+  GuestSprite *sprite = (GuestSprite *)igi_ptr((uintptr_t)self->sprite);
   uint8_t * text = (uint8_t *)igi_ptr((uintptr_t)(text2));
   int32_t coordX = (int32_t)(intValue);
   int32_t coordY = (int32_t)(intValue2);
-  int32_t intValue1;
-  uint8_t * uintPtr2;
+  uint32_t char_map;
+  uint8_t * dest;
   uint8_t byteValue3;
 
-  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((group + 8)))) + 0xc))));
+  char_map = sprite->map;
   byteValue3 = *text;
   if (byteValue3 != 0) {
-    uintPtr2 = ((uint8_t *)igi_ptr((uintptr_t)((group + 0x10 + *((int16_t *)igi_ptr((uintptr_t)((group + 4)))) * coordY + coordX))));
+    dest = &self->cells[(int32_t)self->cols * coordY + coordX];
     do {
       text = text + 1;
-      *uintPtr2 = *((uint8_t *)igi_ptr((uintptr_t)((uint32_t)byteValue3 + intValue1 + 0x10)));
+      *dest = *((uint8_t *)igi_ptr((uintptr_t)((uint32_t)byteValue3 + char_map + 0x10)));
       byteValue3 = *text;
-      uintPtr2 = uintPtr2 + 1;
+      dest = dest + 1;
     } while (byteValue3 != 0);
   }
-  Grid_UpdateRow(((Grid *)igi_ptr((uintptr_t)((group)))), (int)(coordY));
+  Grid_UpdateRow(((Grid *)igi_ptr((uintptr_t)(self))), (int)(coordY));
   return;
 
 }

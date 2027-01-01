@@ -17,27 +17,30 @@
 
 uint32_t Graph_ParamsChanged(int32_t group)
 {
+  rt_native_method_enter(0x004F9180u, "Graph_ParamsChanged", 1u, (uint64_t)(uint32_t)(group));
   uint16_t uintValue1;
   char charValue2;
   uint32_t type;
-  uint8_t localVar_18 [24];
+  uint8_t * localVar_18;
+
+  localVar_18 = (uint8_t *)igi_ptr(scratch_alloc(24u, 4u));
 
   uintValue1 = *((uint16_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((group + 0x14)))) + 0x1c))));
   type = RigidDynCubeObj_GetType();
   charValue2 = TaskType_IsA((uint16_t)(uintValue1), (uint16_t)(type));
   if (charValue2 == '\0') {
     if (*((char *)igi_ptr((uintptr_t)((group + 100)))) == '\0') goto label_004f91e1;
-    Graph_GetWorldPos((Vec3d *)(uintptr_t)(localVar_18), (Graph *)(uintptr_t)(group));
+    Graph_GetWorldPos(((Vec3d *)igi_ptr((uintptr_t)((localVar_18)))), ((Graph *)igi_ptr((uintptr_t)((group)))));
     *((uint8_t *)igi_ptr((uintptr_t)((group + 100)))) = 0;
   }
   else {
     if (*((char *)igi_ptr((uintptr_t)((group + 100)))) != '\0') goto label_004f91e1;
-    Graph_GetWorldPos((Vec3d *)(uintptr_t)(localVar_18), (Graph *)(uintptr_t)(group));
+    Graph_GetWorldPos(((Vec3d *)igi_ptr((uintptr_t)((localVar_18)))), ((Graph *)igi_ptr((uintptr_t)((group)))));
     *((uint8_t *)igi_ptr((uintptr_t)((group + 100)))) = 1;
   }
-  Graph_SetWorldPos((Graph *)(uintptr_t)(group), (const Vec3d *)(uintptr_t)(localVar_18));
+  Graph_SetWorldPos(((Graph *)igi_ptr((uintptr_t)((group)))), ((const Vec3d *)igi_ptr((uintptr_t)((localVar_18)))));
 label_004f91e1:
-  type = Task_GetId((Task *)(uintptr_t)(group));
+  type = Task_GetId(((Task *)igi_ptr((uintptr_t)((group)))));
   *((uint32_t *)igi_ptr((uintptr_t)((group + 0x50)))) = type;
-  return 0;
+  return type;
 }

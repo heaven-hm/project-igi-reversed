@@ -14,56 +14,33 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 Grid * Grid_New(int intValue, int intValue2, Sprite * sprite)
 {
   int32_t cols = (int32_t)(intValue);
   int32_t rows = (int32_t)(intValue2);
   uint32_t text = (uint32_t)igi_guest_addr((const void *)(sprite));
-  uint32_t * alloc;
+  GuestGrid *self;
   int32_t fixed;
-  uint32_t uintValue3;
-  uint32_t alloc2;
+  uint32_t alloc_size;
   uint32_t uintValue5;
-  uint32_t * uintPtr6;
+  int16_t *widths;
 
   uintValue5 = cols * rows;
-  alloc2 = uintValue5 + 0x13;
-  alloc = (uint32_t *)Mem_Alloc(alloc2,4);
-  uintPtr6 = alloc;
-  for (uintValue3 = alloc2 >> 2; uintValue3 != 0; uintValue3 = uintValue3 - 1) {
-    *uintPtr6 = 0;
-    uintPtr6 = uintPtr6 + 1;
+  alloc_size = uintValue5 + 0x13;
+  self = (GuestGrid *)igi_ptr((uintptr_t)Mem_Alloc(alloc_size,4));
+  memset(self, 0, alloc_size);
+  fixed = Sprite_IsFixed(sprite);
+  self->proportional = (int32_t)(fixed == 0);
+  self->cols = (int16_t)cols;
+  self->rows = (int16_t)rows;
+  self->sprite = text;
+  self->widths = Mem_Alloc(rows * 2,4);
+  widths = (int16_t *)igi_ptr((uintptr_t)self->widths);
+  for (fixed = 0; fixed < rows; fixed++) {
+    widths[fixed] = 0;
   }
-  for (alloc2 = alloc2 & 3; alloc2 != 0; alloc2 = alloc2 - 1) {
-    *(uint8_t *)uintPtr6 = 0;
-    uintPtr6 = (uint32_t *)((int32_t)uintPtr6 + 1);
-  }
-  fixed = Sprite_IsFixed((Sprite *)(uintptr_t)(text));
-  *alloc = (uint32_t)(fixed == 0);
-  *(uint16_t *)(alloc + 1) = (uint16_t)cols;
-  *(int16_t *)igi_ptr((uintptr_t)((intptr_t)alloc + 6)) = (int16_t)rows;
-  alloc[2] = text;
-  alloc2 = Mem_Alloc(rows * 2,4);
-  alloc[3] = alloc2;
-  fixed = 0;
-  if (0 < rows) {
-    do {
-      fixed = fixed + 1;
-      *(uint16_t *)((alloc[3] - 2) + fixed * 2) = 0;
-    } while (fixed < rows);
-  }
-  if (0 < (int32_t)uintValue5) {
-    uintPtr6 = alloc + 4;
-    for (alloc2 = uintValue5 >> 2; alloc2 != 0; alloc2 = alloc2 - 1) {
-      *uintPtr6 = 0;
-      uintPtr6 = uintPtr6 + 1;
-    }
-    for (uintValue5 = uintValue5 & 3; uintValue5 != 0; uintValue5 = uintValue5 - 1) {
-      *(uint8_t *)uintPtr6 = 0;
-      uintPtr6 = (uint32_t *)((int32_t)uintPtr6 + 1);
-    }
-  }
-  return (Grid *)(alloc);
+  return (Grid *)self;
 
 }

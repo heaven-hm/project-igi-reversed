@@ -14,19 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "misc.h"
+#include "../us_guest_types.h"
 
 void FramesSet(int intValue)
 {
   uint32_t fps = (uint32_t)(intValue);
-  uint32_t uintValue1;
+  uint32_t start_time;
+  GuestFlow *flow = (GuestFlow *)igi_ptr((uintptr_t)us_guest_read_u32_global(US_FLOW_PTR_ADDR));
 
-  uintValue1 = Timer_GetMs();
-  *(uint32_t *)(globalData_00567c8c + 0x30) = uintValue1;
-  *(uint32_t *)(globalData_00567c8c + 0x50) = 0;
-  *(uint32_t *)(globalData_00567c8c + 0x34) = 0;
-  *(uint32_t *)(globalData_00567c8c + 0x38) = 0;
-  *(uint32_t *)(globalData_00567c8c + 0x3c) = fps;
-  *(uint8_t *)(globalData_00567c8c + 0x44) = 1;
+  start_time = Timer_GetMs();
+  flow->startTime = (int32_t)start_time;
+  flow->pauseAccum = 0;
+  flow->frames = 0;
+  flow->renders = 0;
+  flow->fps = (int32_t)fps;
+  flow->needRender = 1;
   Sound_SetRate((int)(fps));
   return;
 

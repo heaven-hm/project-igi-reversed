@@ -27,21 +27,133 @@ def test_config_input_plan_emits_all_actions_including_rmb() -> None:
 
     order = mod.split_list(cp.get("input", "order"))
     mouse = set(cp.options("mouse")) if cp.has_section("mouse") else set()
-    expected_events = sum(1 if token in mouse else 2 for token in order)
-    assert len(events) == expected_events
+    moves = cp["moves"] if cp.has_section("moves") else {}
+    move_taps = [
+        tap
+        for token in order
+        if cp.has_option("moves", token)
+        for tap in mod.parse_chord(cp.get("moves", token))["taps"]
+    ]
     assert order.count("rmb") > 0 and order.count("lmb") > 0
-    assert sum(e.endswith(":rmb") for e in events) == order.count("rmb")
-    assert sum(e.endswith(":lmb") for e in events) == order.count("lmb")
-    # The full plan must finish inside the configured 30 s run window.
-    assert int(events[-1].split(":", 1)[0]) < 30_000
+    assert sum(e.endswith(":rmb") for e in events) == order.count("rmb") + move_taps.count("rmb")
+    assert sum(e.endswith(":lmb") for e in events) == order.count("lmb") + move_taps.count("lmb")
+    # The plan itself must span at least 60 s of actions inside the 90 s soak.
+    last_ms = max(int(e.split(":", 1)[0]) for e in events)
+    settle_ms = int(float(cp.get("input", "settle")) * 1000)
+    assert last_ms - settle_ms >= 60_000
+    assert last_ms <= 90_000
+    # The cheat combo holds both modifiers and taps the cheat scancodes.
+    assert "key+1D" in [e.split(":", 1)[1] for e in events]
+    assert "key+2A" in [e.split(":", 1)[1] for e in events]
+    assert "key+43" in [e.split(":", 1)[1] for e in events]
 
     # Every key in the configured order yields its down and release event.
     for token in order:
-        if token in mouse or token not in mod.DIK:
+        if token in mouse or token in ("wait", "combo") or cp.has_option("moves", token):
             continue
         code = mod.DIK[token]
         assert any(e.endswith(f":key+{code}") for e in events), token
         assert any(e.endswith(f":key-{code}") for e in events), token
+
+
+def test_default_plan_is_a_soak_with_cheat_keys_movement_and_firing() -> None:
+    mod = _load_harness_module()
+    script = mod.plan_to_input(mod.DEFAULT_PLAN)
+    events = [e.split(":", 1) for e in script.split(",")]
+    last_ms = max(int(at) for at, _ in events)
+    assert last_ms - 6_000 >= 60_000
+    assert last_ms <= 90_000
+    actions = [action for _, action in events]
+    assert "key+43" in actions and "key-43" in actions  # Game_CheatKeyPressed(0x43)
+    for name in mod.CHEAT_KEYS:
+        code = mod.DIK[name]
+        assert f"key+{code}" in actions and f"key-{code}" in actions
+    # The cheat taps happen while LCTRL and LSHIFT are held.
+    lctrl_down = next(int(at) for at, action in events if action == "key+1D")
+    lctrl_up = next(int(at) for at, action in events if action == "key-1D")
+    shift_down = next(int(at) for at, action in events if action == "key+2A")
+    shift_up = next(int(at) for at, action in events if action == "key-2A")
+    for at, action in events:
+        if action.startswith("key+") and action[4:] in {mod.DIK[k] for k in mod.CHEAT_KEYS}:
+            assert lctrl_down < int(at) < lctrl_up, action
+            assert shift_down < int(at) < shift_up, action
+    for key in ("w", "a", "s", "d", "c", "r", "1", "2"):
+        assert f"key+{mod.DIK[key]}" in actions, key
+    assert sum(action == "lmb" for action in actions) >= 12
+    assert sum(action == "rmb" for action in actions) >= 4
+
+
+def test_plan_has_diagonal_holds_strafe_fire_and_aim_bursts() -> None:
+    mod = _load_harness_module()
+    script = mod.plan_to_input(mod.DEFAULT_PLAN)
+    events = [e.split(":", 1) for e in script.split(",")]
+    downs = {}
+    ups = {}
+    for at, action in events:
+        if action.startswith("key+"):
+            downs.setdefault(action[4:], []).append(int(at))
+        elif action.startswith("key-"):
+            ups.setdefault(action[4:], []).append(int(at))
+    # Diagonal pairs share a down timestamp and a release timestamp.
+    diagonal_pairs = [("w", "d"), ("w", "a"), ("s", "d"), ("s", "a")]
+    for first, second in diagonal_pairs:
+        first_code, second_code = mod.DIK[first], mod.DIK[second]
+        shared_down = set(downs.get(first_code, [])) & set(downs.get(second_code, []))
+        shared_up = set(ups.get(first_code, [])) & set(ups.get(second_code, []))
+        assert shared_down and shared_up, (first, second)
+        assert any(down < up for down in shared_down for up in shared_up), (first, second)
+    # Strafe-while-firing: an LMB tap lands between a strafe key's down and up.
+    assert any(
+        down < int(at) < up
+        for key in ("a", "d")
+        for down in downs.get(mod.DIK[key], [])
+        for up in ups.get(mod.DIK[key], [])
+        for at, action in events
+        if action == "lmb" and down < int(at) < up), "no strafe-while-firing burst"
+    # Aim burst: two RMB clicks land inside one held movement chord.
+    rmb_times = sorted(int(at) for at, action in events if action == "rmb")
+    assert len(rmb_times) >= 4
+    assert any(
+        down < rmb_times[index] < rmb_times[index + 1] < up
+        for key in ("w", "a", "s", "d")
+        for down in downs.get(mod.DIK[key], [])
+        for up in ups.get(mod.DIK[key], [])
+        for index in range(len(rmb_times) - 1)), "no aim window with two RMB pulses"
+
+
+def test_analyze_log_detects_crash_fatal_dispatch_and_scratch_faults() -> None:
+    mod = _load_harness_module()
+    text = _base_log(body=(
+        "\nCRASH sig=11 eax=00000000 ecx=00000000\n"
+        "[ 12.000] FATAL: guest stack frame of 16 bytes underflows at esp 00000000\n"
+        "[ 12.100] FATAL: dispatch to unknown address 0047F120 (return address 00490000)\n"
+        "guest scratch area exhausted\n"
+    ))
+    status, detail, info = mod.classify_run(text, timed_out=False, expected_mode="hybrid")
+    assert status == "fatal"
+    kinds = {error["kind"] for error in info["runtime_errors"]}
+    assert {"crash", "fatal", "dispatch", "scratch"} <= kinds
+
+
+def test_ensure_trace_logging_forces_hybrid_trace_keys(tmp_path) -> None:
+    mod = _load_harness_module()
+    ini = tmp_path / "igi.ini"
+    ini.write_text(
+        "[execution]\nmode = hybrid\n\n[logging]\n"
+        "enabled = false\nlevel = info\nnative_methods = false\n"
+        "native_calls = false\nguest_calls = false\n\n[other]\nx = 1\n")
+    mod.ensure_trace_logging(ini)
+    text = ini.read_text()
+    assert "enabled = true" in text and "level = trace" in text
+    assert "native_methods = true" in text and "native_calls = true" in text
+    assert "guest_calls = false" in text and "[other]" in text
+    assert text.count("[logging]") == 1
+
+    missing_section = tmp_path / "no-logging.ini"
+    missing_section.write_text("[execution]\nmode = hybrid\n")
+    mod.ensure_trace_logging(missing_section)
+    added = missing_section.read_text()
+    assert "[logging]" in added and "level = trace" in added
 
 
 def _base_log(mode: str = "hybrid", body: str = "") -> str:

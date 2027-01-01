@@ -14,28 +14,29 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Grid_Clear(Grid * grid)
 {
   rt_native_method_enter(0x004B7C40u, "Grid_Clear", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(grid)));
-  uint32_t group = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((grid)))));
-  int16_t pixel_row_bytes = *(const int16_t *)igi_ptr((uintptr_t)(group + 6u));
-  uint32_t pixel_buffer = *(const uint32_t *)igi_ptr((uintptr_t)(group + 0xcu));
+  GuestGrid *self = (GuestGrid *)igi_ptr((uintptr_t)(grid));
+  int16_t pixel_row_bytes = self->rows;
+  uint8_t *pixel_buffer = (uint8_t *)igi_ptr((uintptr_t)self->widths);
   uint32_t pixel_bytes = (uint32_t)((int32_t)pixel_row_bytes * 2);
-  int16_t grid_columns = *(const int16_t *)igi_ptr((uintptr_t)(group + 4u));
+  int16_t grid_columns = self->cols;
   uint32_t inline_bytes = (uint32_t)((int32_t)grid_columns * (int32_t)pixel_row_bytes);
   uint32_t index;
 
-  /* Retail zeroes twice the word at grid+6 (as bytes) at the pointer held in grid+0xC,
-     then the product of the words at grid+4 and grid+6 (as bytes) inline at grid+0x10,
-     each fill in the dword-then-byte-tail `rep stos` shape. */
+  /* Retail zeroes twice the rows word as bytes at the widths buffer, then the
+     column*row product as bytes inline at the cell array, each fill in the
+     dword-then-byte-tail `rep stos` shape. */
   for (index = 0; index != (pixel_bytes >> 2); index = index + 1)
-    *(uint32_t *)igi_ptr((uintptr_t)(pixel_buffer + index * 4u)) = 0;
+    (((uint32_t *)igi_ptr((uintptr_t)(pixel_buffer))))[index] = 0;
   for (index = 0; index != (pixel_bytes & 3u); index = index + 1)
-    *(uint8_t *)igi_ptr((uintptr_t)(pixel_buffer + (pixel_bytes & 0xFFFFFFFCu) + index)) = 0;
+    pixel_buffer[(pixel_bytes & 0xFFFFFFFCu) + index] = 0;
   for (index = 0; index != (inline_bytes >> 2); index = index + 1)
-    *(uint32_t *)igi_ptr((uintptr_t)(group + 0x10u + index * 4u)) = 0;
+    (((uint32_t *)igi_ptr((uintptr_t)(self->cells))))[index] = 0;
   for (index = 0; index != (inline_bytes & 3u); index = index + 1)
-    *(uint8_t *)igi_ptr((uintptr_t)(group + 0x10u + (inline_bytes & 0xFFFFFFFCu) + index)) = 0;
+    self->cells[(inline_bytes & 0xFFFFFFFCu) + index] = 0;
   return;
 }

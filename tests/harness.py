@@ -337,7 +337,7 @@ class Harness:
 
     def check(self, name, args=(), *, mem=None, watch=None, fakes=None, check_eax=True,
               ptr_args=None, setup=None, ret_mask=None, import_stubs=None,
-              unrecorded_input_ok=False, normalise_heap_ptr=False):
+              unrecorded_input_ok=False, normalise_heap_ptr=False, call_src=False):
         """Compare one call, and keep a lost session to one case.
 
         The guard has to cover the whole case, not only the src call: the child dies
@@ -351,7 +351,7 @@ class Harness:
                                     check_eax=check_eax, ptr_args=ptr_args, setup=setup,
                                     ret_mask=ret_mask, import_stubs=import_stubs,
                                     unrecorded_input_ok=unrecorded_input_ok,
-                                    normalise_heap_ptr=normalise_heap_ptr)
+                                    normalise_heap_ptr=normalise_heap_ptr, call_src=call_src)
         except SessionLost as lost:
             self.session_losses.append({"native": str(name), "detail": str(lost)})
             self.emu.restart()
@@ -362,7 +362,7 @@ class Harness:
 
     def _check_case(self, name, args=(), *, mem=None, watch=None, fakes=None, check_eax=True,
                     ptr_args=None, setup=None, ret_mask=None, import_stubs=None,
-                    unrecorded_input_ok=False, normalise_heap_ptr=False):
+                    unrecorded_input_ok=False, normalise_heap_ptr=False, call_src=False):
         """Compare the C11 native with US retail for this call.
 
         Registered buffers are compared directly. Beyond them, the pages around
@@ -421,7 +421,9 @@ class Harness:
         mask = resolve_ret_mask(fn.name, fn.ret_mask, ret_mask)
         fakes = fakes or {}
         emu.unfake()
-        all_fakes_active = all(addr in emu._funcs_by_addr for addr in fakes)
+        # call_src reports the live x87 state (fcw, ST(0)) that the guest-diff reply
+        # does not carry; a body whose return is in ST(0) sets it.
+        all_fakes_active = (not call_src) and all(addr in emu._funcs_by_addr for addr in fakes)
         for addr, (nargs, pop, ret) in fakes.items():
             emu.fake(addr, nargs, pop, ret)
         regions: dict[int, bytes] = dict(self._bufs)
@@ -486,6 +488,16 @@ class Harness:
                 )
         if res.fcw is not None and ref.fcw is not None:
             assert res.fcw == ref.fcw, f"fpcw src={res.fcw:04X} x86={ref.fcw:04X}"
+        if call_src:
+            assert res.ftop is not None and ref.ftop is not None, (
+                f"ftop missing: src={res.ftop!r} x86={ref.ftop!r}"
+            )
+            assert res.ftop == ref.ftop, f"ftop src={res.ftop} x86={ref.ftop}"
+            assert (res.st0 is None) == (ref.st0 is None), (
+                f"st0 presence differs: src={res.st0!r} x86={ref.st0!r}"
+            )
+        if res.st0 is not None and ref.st0 is not None:
+            assert res.st0 == ref.st0, f"st0 src={res.st0:016X} x86={ref.st0:016X}"
         for a in regions:
             assert src_mem[a] == ref_mem[a], f"memory @{a:08X} differs\\n src={src_mem[a].hex()}\\n x86={ref_mem[a].hex()}"
         assert src_calls == ref.calls, f"faked-call log differs\\n src={src_calls}\\n x86={ref.calls}"
