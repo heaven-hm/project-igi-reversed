@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 int Weapon_HasAmmo(void * dataPtr)
 {
@@ -25,7 +26,7 @@ int Weapon_HasAmmo(void * dataPtr)
   Weapon_GetAmmo((Task *)(uintptr_t)(task), (int *)(uintptr_t)(&localVar_8));
   if (localVar_8 + localVar_4 == 0) {
     type = Weapon_GetType((void *)(uintptr_t)(task));
-    return (int)((int32_t)*(char *)(type + 0x6dc));
+    return (int)((int32_t)((GuestWeaponType *)igi_ptr((uintptr_t)type))->unk6DC);
   }
   return (int)(1);
 

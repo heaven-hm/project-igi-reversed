@@ -14,25 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 void SoundParams_Init(SoundParams * soundParams)
 {
   rt_native_method_enter(0x004974A0u, "SoundParams_Init", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(soundParams)));
   int32_t param = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((soundParams)))));
+  GuestSoundParams *self = (GuestSoundParams *)igi_ptr((uintptr_t)(soundParams));
   SoundParams_InitBasic((SoundParams *)igi_ptr((uintptr_t)(param)));
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x20)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x28)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x30)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x38)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x40)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x48)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x24)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x2c)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x34)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x3c)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x44)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x4c)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)(param + 0x50)) = 0;
+  self->field20[0] = 0;
+  self->field20[2] = 0;
+  self->field20[4] = 0;
+  self->field20[6] = 0;
+  self->field20[8] = 0;
+  self->field20[10] = 0;
+  self->field20[1] = 0;
+  self->field20[3] = 0;
+  self->field20[5] = 0;
+  self->field20[7] = 0;
+  self->field20[9] = 0;
+  self->field20[11] = 0;
+  self->field20[12] = 0;
   return;
 
 }

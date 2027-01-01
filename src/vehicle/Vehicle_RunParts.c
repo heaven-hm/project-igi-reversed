@@ -14,15 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "vehicle.h"
+#include "../us_guest_types.h"
 
 void Vehicle_RunParts(Vehicle * vehicle)
 {
   int32_t vector = (int32_t)igi_guest_addr((const void *)(vehicle));
+  GuestRigidDynCubeObj *self = (GuestRigidDynCubeObj *)igi_ptr((uintptr_t)vector);
   int32_t intValue1;
 
-  intValue1 = *(int32_t *)(vector + 0xe8);
+  intValue1 = (int32_t)self->attached;
   if (intValue1 != 0) {
-    (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)*(uint16_t *)(intValue1 + 0x1c) * 4))(intValue1);
+    uint16_t attached_type = ((GuestTask *)igi_ptr((uintptr_t)intValue1))->type;
+    (**(CodePointer **)(&globalData_00a970e0 + (uint32_t)attached_type * 4))(intValue1);
   }
   return;
 

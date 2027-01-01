@@ -693,6 +693,16 @@ _Static_assert(offsetof(GuestRigidDynCubeObj, matrix) == 0x70, "GuestRigidDynCub
 _Static_assert(offsetof(GuestRigidDynCubeObj, attached) == 0xE8, "GuestRigidDynCubeObj.attached");
 _Static_assert(offsetof(GuestRigidDynCubeObj, hidden) == 0xEC, "GuestRigidDynCubeObj.hidden");
 
+/* vehicle/vehicletypes.h Car partial guest layout. */
+typedef struct GuestCar {
+    GuestRigidDynCubeObj object;    /* 0x000 */
+    uint8_t pad0F0[0x928 - 0x0F0];
+    uint8_t doorVarString[0x50];    /* 0x928 */
+} GuestCar;
+_Static_assert(offsetof(GuestCar, object) == 0x000, "GuestCar.object");
+_Static_assert(offsetof(GuestCar, doorVarString) == 0x928, "GuestCar.doorVarString");
+
+
 /* sector/sectortypes.h Sector guest layout (0x148). */
 typedef struct GuestSector {
     GuestRigidDynCubeObj obj;       /* 0x000 */
@@ -1490,6 +1500,23 @@ _Static_assert(offsetof(GuestBlastMsg, blast) == 0x08, "GuestBlastMsg.blast");
 _Static_assert(offsetof(GuestBlastMsg, size) == 0x0C, "GuestBlastMsg.size");
 _Static_assert(offsetof(GuestBlastMsg, outerSize) == 0x10, "GuestBlastMsg.outerSize");
 
+/* dir/dir.h DirEntry guest layout (12 bytes). */
+typedef struct GuestDirEntry {
+    uint32_t name;                  /* 0x00: char * */
+    uint32_t size;                  /* 0x04 */
+    uint8_t isDir;                  /* 0x08 */
+} GuestDirEntry;
+_Static_assert(offsetof(GuestDirEntry, size) == 0x04, "GuestDirEntry.size");
+_Static_assert(offsetof(GuestDirEntry, isDir) == 0x08, "GuestDirEntry.isDir");
+
+/* misc/pointlightobj.h PointLightObj partial guest layout. */
+typedef struct GuestPointLightObj {
+    uint8_t prefix0[0x74];
+    float range;                    /* 0x74 */
+} GuestPointLightObj;
+_Static_assert(offsetof(GuestPointLightObj, range) == 0x74, "GuestPointLightObj.range");
+
+
 /* core/mission.h Mission guest layout (partial). */
 typedef struct GuestMission {
     uint8_t prefix0[0x4A4];
@@ -2192,7 +2219,8 @@ typedef struct GuestSoundParams {
     uint32_t unkC;                  /* 0x0C */
     uint32_t minDist[2];            /* 0x10: double bits */
     uint32_t maxDist[2];            /* 0x18: double bits */
-    uint8_t tail[0x58 - 0x20];
+    uint32_t field20[13];           /* 0x20 */
+    uint8_t pad54[4];
 } GuestSoundParams;
 _Static_assert(sizeof(GuestSoundParams) == 0x58, "GuestSoundParams");
 _Static_assert(offsetof(GuestSoundParams, volume) == 0x00, "GuestSoundParams.volume");
