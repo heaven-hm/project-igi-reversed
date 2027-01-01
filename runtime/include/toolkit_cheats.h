@@ -19,6 +19,12 @@
 
 #include <stdint.h>
 
+/* Bounds for the console and menu human-parameter overrides. */
+#define TOOLKIT_CHEAT_JUMP_MIN 1.0
+#define TOOLKIT_CHEAT_JUMP_MAX 100.0
+#define TOOLKIT_CHEAT_SPEED_MIN 0.1
+#define TOOLKIT_CHEAT_SPEED_MAX 100.0
+
 /* Slow motion below 25% rounds the 1 ms tick away and freezes the game clock. */
 #define TOOLKIT_CHEAT_SLOW_MIN 1
 

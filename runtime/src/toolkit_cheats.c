@@ -537,6 +537,12 @@ int toolkit_cheat_slow_percent(void)
 
 int toolkit_cheat_jump(double value)
 {
+    if (!(value >= TOOLKIT_CHEAT_JUMP_MIN && value <= TOOLKIT_CHEAT_JUMP_MAX)) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-cheat: jump %g out of range (%.0f..%.0f)", value,
+                       TOOLKIT_CHEAT_JUMP_MIN, TOOLKIT_CHEAT_JUMP_MAX);
+        return -1;
+    }
     toolkit_jump_enabled = 1;
     toolkit_jump_value = (float)value;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: jump %g", toolkit_jump_value);
@@ -565,6 +571,12 @@ int toolkit_cheat_jump_enabled(void)
 
 int toolkit_cheat_speed(double value)
 {
+    if (!(value >= TOOLKIT_CHEAT_SPEED_MIN && value <= TOOLKIT_CHEAT_SPEED_MAX)) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                       "toolkit-cheat: speed %g out of range (%.1f..%.0f)", value,
+                       TOOLKIT_CHEAT_SPEED_MIN, TOOLKIT_CHEAT_SPEED_MAX);
+        return -1;
+    }
     toolkit_speed_enabled = 1;
     toolkit_speed_value = (float)value;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: speed %g", toolkit_speed_value);

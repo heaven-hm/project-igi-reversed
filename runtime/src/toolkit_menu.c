@@ -674,10 +674,18 @@ int toolkit_menu_set_mod_value_text(int input_id, const char *text)
         end++;
     if (*end)
         return 0;
-    if (is_jump)
-        toolkit_cheat_jump(value);
-    else
-        toolkit_cheat_speed(value);
+    int result = is_jump ? toolkit_cheat_jump(value) : toolkit_cheat_speed(value);
+    if (result < 0) {
+        if (is_jump)
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                           "toolkit-menu: jump %g out of range (%.0f..%.0f)", value,
+                           TOOLKIT_CHEAT_JUMP_MIN, TOOLKIT_CHEAT_JUMP_MAX);
+        else
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_WARN,
+                           "toolkit-menu: speed %g out of range (%.1f..%.0f)", value,
+                           TOOLKIT_CHEAT_SPEED_MIN, TOOLKIT_CHEAT_SPEED_MAX);
+        return 0;
+    }
     return 1;
 }
 
@@ -689,8 +697,12 @@ int toolkit_menu_step_mod_value(int input_id, int direction)
         return 0;
     double current = is_jump ? toolkit_cheat_jump_value() : toolkit_cheat_speed_value();
     double next = current + (double)direction;
-    if (next < 0.0)
-        next = 0.0;
+    double minimum = is_jump ? TOOLKIT_CHEAT_JUMP_MIN : TOOLKIT_CHEAT_SPEED_MIN;
+    double maximum = is_jump ? TOOLKIT_CHEAT_JUMP_MAX : TOOLKIT_CHEAT_SPEED_MAX;
+    if (next < minimum)
+        next = minimum;
+    if (next > maximum)
+        next = maximum;
     if (is_jump)
         toolkit_cheat_jump(next);
     else
