@@ -431,11 +431,18 @@ active = human
 kind   = model      ; model | sound | status: what `asset` names
 asset  = human
 capture = out.png
-width  = 1280       ; display/render size; the capture is this size on any display
-height = 960
+width  = 1280       ; capture size; the game keeps its own display mode and the
+height = 960        ; capture is resampled from the viewport to this size
 frames = 0          ; 0 = the viewer default (30) or the --frames value
 seconds = 0
 ```
+
+The section's `width`/`height` size the **capture**, not the renderer: resizing
+the window to the section size doubled it again (the window opens at twice the
+game mode) and on a Retina drawable doubled it once more, so a 1280x960 section
+rendered a 5120x3840 drawable and the first frame cost seconds. The game keeps
+its own display mode (640x480) and the last presented frame is resampled from
+the viewport onto the section's grid.
 
 `Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
 calls `Core_Init`/`Engine_Init` afterwards, so the game's own

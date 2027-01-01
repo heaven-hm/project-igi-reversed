@@ -11,6 +11,21 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.4.1
 
+### Fixed
+
+- **The viewer's `width`/`height` no longer resize the renderer.** A 1280x960
+  section resized the window to 2560x1920 (the window is opened at twice the
+  game mode) and a Retina drawable doubled that to 5120x3840, so the first
+  model frame took tens of seconds. The section's size now sizes the capture:
+  the game keeps its own display mode (640x480) and the last presented frame is
+  resampled from the viewport onto the section's grid.
+- **The viewer's golden frame is repinned to the auto-framed scene.** The scene
+  camera (elevated 20 degrees, field of view widened to the model's bounding
+  radius) and the scene's clear colour change the `mapcomputer` capture, so
+  `tests/golden/viewer/mapcomputer.png` was regenerated from a run at this head;
+  the type-3 `switch` capture is now a visible shaded surface, asserted by
+  `tests/test_viewer_model.py`.
+
 ### Added
 
 - **Viewer: draw a named model with the game's own loader.** A section with
