@@ -380,29 +380,60 @@ device and the game's own renderer come up through the engine's own init, and a
 bounded frame loop draws what the section names, then exits. No intro, no menu,
 no level.
 
+`build/igi1vm` (a copy of `build/igi1`) is the Game Runtime host: it manages
+named runtime instances and runs the viewer.
+
 ```sh
-build/igi1 /path/to/IGI --viewer --capture out.png --frames 30
-build/igi1 /path/to/IGI --runtime viewer --model human
+build/igi1vm start runtime-cli human --frames 30          # open the runtime, 30 frames
+build/igi1vm start runtime-cli human --frames 30 --logs   # same, log on stdout
+build/igi1vm ps                                           # instances and their state
+build/igi1vm pause runtime-cli human                      # SIGSTOP the instance
+build/igi1vm resume runtime-cli human                     # SIGCONT
+build/igi1vm restart runtime-cli human                    # stop + start again
+build/igi1vm stop runtime-cli human                       # stop the instance
+build/igi1vm runtime list                                 # what the ini offers (alias --list-viewer)
 ```
 
-| Option | Meaning |
-|:-------|:--------|
-| `--viewer [section]` | Run the viewer; `section` names the ini block (default `viewer`) |
-| `--runtime <section>` | Same, naming the block explicitly |
-| `--model <name>` | Asset to load and draw (overrides `model`) |
-| `--frames <n>` | Frame budget (default 30) |
-| `--capture <file>` | Save the last presented frame (`.png`, otherwise `.bmp`) |
-| `--ini <path>` | The ini to read the section from |
+| Command / option | Meaning |
+|:-----------------|:--------|
+| `start runtime-cli <name>` | Start the named runtime in its own window (default mode) |
+| `start runtime-game <name>` | Start it in the game's windowed mode |
+| `--frames <n>` | Frame budget; the runtime exits on its own after `n` frames |
+| `--logs` (`--logs--info`, `--info`) | Follow the runtime log on stdout until it exits |
+| `--capture <file>` | Save the last presented frame (PNG unless the path ends in `.bmp`) |
+| `--ini <path>`, `--game-dir <dir>` | The ini / game folder to use |
+| `ps` | List instances: mode, state (running / paused / stopped / exited), pid |
+| `pause`, `resume`, `stop`, `restart` | Act on a running instance: `pause runtime-cli human` (SIGSTOP/SIGCONT on POSIX) |
+| `runtime list`, `--list-viewer` | List the `igi1vm.ini` sections with their asset and state |
+| `help`, `version`, `inspect <file.qvm>` | Usage, version, QVM image header/tables |
 
-The `[<section>]` block is read from `--ini`, `IGI_VIEWER_INI`, then
-`<game folder>/igi-mods.ini` or `<game folder>/igi1vm.ini` (working directory as
-fallback). Keys: `model`, `sound`, `message`, `capture`, `frames`.
+A single-process foreground run is also available:
+
+```sh
+build/igi1 /path/to/IGI --viewer human --frames 30 --capture out.png
+```
+
+Instances are recorded under `$TMPDIR/igi1vm-runtime/<name>.json` with their log
+in `<name>.log`, so `ps` and the stop family reach a runtime started from
+another shell. `IGI1VM_STATE_DIR` overrides that directory. `--frames` bounds
+the run: after the last presented frame the viewer hook returns to the guest's
+`Game_Start`, the game tears its window down and the process exits 0.
+
+The `[<name>]` block is read from `--ini`, `IGI1VM_INI`, `<game folder>/igi1vm.ini`
+or `./igi1vm.ini`:
 
 ```ini
-[viewer]
-model  = human
-sound  = ak47_loop
-message = viewer up
+[runtime]
+active = human
+
+[human]
+kind   = model      ; model | sound | status: what `asset` names
+asset  = human
+capture = out.png
+width  = 1280       ; display/render size; the capture is this size on any display
+height = 960
+frames = 0          ; 0 = the viewer default (30) or the --frames value
+seconds = 0
 ```
 
 `Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
