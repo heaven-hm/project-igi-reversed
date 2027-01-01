@@ -44,6 +44,10 @@ typedef struct RtVmSection {
     char model_dir[RT_VM_CAPTURE_MAX];  /* the resource directory a model lives in */
     char model_file[RT_VM_ASSET_MAX];   /* the .mtp container that holds it */
     char capture[RT_VM_CAPTURE_MAX]; /* "" = no capture */
+    char hud_weapon[RT_VM_ASSET_MAX]; /* [hud] weapon: the weapon the HUD names */
+    int hud_ammo;                    /* [hud] ammo: rounds in the magazine */
+    int hud_mag;                     /* [hud] mag: rounds in reserve */
+    int hud_health;                  /* [hud] health: health percent */
     int width;
     int height;
     int frames;                      /* frames to draw (0 = the viewer default, 30) */
