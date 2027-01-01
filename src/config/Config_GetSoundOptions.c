@@ -24,6 +24,6 @@
 SoundOptions * Config_GetSoundOptions(void)
 {
   rt_native_method_enter(0x00404A70u, "Config_GetSoundOptions", 0u);
-  uint32_t index = (uint32_t)*(const int32_t *)igi_ptr(US_PROFILE_INDEX_ADDR);
+  uint32_t index = g_active_profile;
   return (SoundOptions *)igi_ptr(US_SOUND_OPTIONS_BASE + index * US_PROFILE_STRIDE);
 }

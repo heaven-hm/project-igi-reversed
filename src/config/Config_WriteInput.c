@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 void Config_WriteInput(void * dataPtr, int intValue)
 {
@@ -27,7 +28,7 @@ void Config_WriteInput(void * dataPtr, int intValue)
   uint32_t * uintPtr6;
   uint32_t unaffEBX;
   int32_t * ptrVal7;
-  int32_t entryOffset;
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)(US_PROFILE_TABLE_BASE + (uint32_t)intValue * US_PROFILE_STRIDE));
   uint32_t unaffEDI;
   uint8_t * uintPtr9;
   char * charPtr10;
@@ -36,17 +37,16 @@ void Config_WriteInput(void * dataPtr, int intValue)
   int32_t localVar_104;
   uint8_t localVar_100 [256];
 
-  entryOffset = index * 0x564;
   uintValue1 = Game_DataSymbolLoad(localVar_100,string_s_d_00538358,"GOInMouInv",
-                              *(uint32_t *)(&globalData_00bc28c0 + entryOffset));
+                              (uint32_t)profile->invertMouse);
   File_Write(filePtr,localVar_100,uintValue1);
   uintValue1 = Game_DataSymbolLoad(localVar_100,string_s_f_0053839c,"GOInMouSens",
-                              (double)*(float *)(&globalData_00bc28c4 + entryOffset));
+                              (double)profile->mouseSensitivity);
   File_Write(filePtr,localVar_100,uintValue1);
   localVar_104 = 0;
-  if (0 < *(int32_t *)(&globalData_00bc28bc + entryOffset)) {
+  if (0 < (int32_t)profile->keyCount) {
     uintValue12 = ((uint64_t)(((uint64_t)(unaffEBX) << 32) | ((uint64_t)(unaffEDI) & 0xFFFFFFFFULL)));
-    ptrVal7 = &globalData_00bc25bc + index * 0x159;
+    ptrVal7 = (int32_t *)profile->remaps;
     do {
       intValue2 = Game_DataSymbolLoad(localVar_100,&globalData_005383d4,"GOInRemap",uintValue12);
       entryOffset2 = (char *)*ptrVal7;
@@ -101,7 +101,7 @@ void Config_WriteInput(void * dataPtr, int intValue)
       File_Write(filePtr,localVar_100,intValue5 + intValue2);
       localVar_104 = localVar_104 + 1;
       ptrVal7 = ptrVal7 + 3;
-    } while (localVar_104 < *(int32_t *)(&globalData_00bc28bc + entryOffset));
+    } while (localVar_104 < (int32_t)profile->keyCount);
   }
   return;
 

@@ -24,6 +24,6 @@
 GraphicOptions * Config_GetGraphicOptions(void)
 {
   rt_native_method_enter(0x00404590u, "Config_GetGraphicOptions", 0u);
-  uint32_t index = (uint32_t)*(const int32_t *)igi_ptr(US_PROFILE_INDEX_ADDR);
+  uint32_t index = g_active_profile;
   return (GraphicOptions *)igi_ptr(US_GRAPHIC_OPTIONS_BASE + index * US_PROFILE_STRIDE);
 }

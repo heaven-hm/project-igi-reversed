@@ -1878,24 +1878,72 @@ _Static_assert(offsetof(GuestParamRange, max_bits) == 0x04, "GuestParamRange.max
 #define US_AMMO_TYPE_SIZE        0x168u
 #define US_AMMO_ENUM_BASE        0x005C10F0u
 
+/* config/configtypes.h GraphicOptions guest layout (0x218). */
+typedef struct GuestGraphicOptions {
+    int32_t width;                  /* 0x00 */
+    int32_t height;                 /* 0x04 */
+    int32_t depth;                  /* 0x08 */
+    int32_t perfFlags;              /* 0x0C */
+    int8_t transparency;            /* 0x10 */
+    uint8_t pad11[2];               /* 0x11 */
+    char device[0x100];             /* 0x13 */
+    char deviceDesc[0x100];         /* 0x113 */
+    uint8_t pad213;                 /* 0x213 */
+    float gamma;                    /* 0x214 */
+} GuestGraphicOptions;
+_Static_assert(sizeof(GuestGraphicOptions) == 0x218, "GuestGraphicOptions");
+_Static_assert(offsetof(GuestGraphicOptions, perfFlags) == 0x0C, "GuestGraphicOptions.perfFlags");
+_Static_assert(offsetof(GuestGraphicOptions, transparency) == 0x10, "GuestGraphicOptions.transparency");
+_Static_assert(offsetof(GuestGraphicOptions, device) == 0x13, "GuestGraphicOptions.device");
+_Static_assert(offsetof(GuestGraphicOptions, deviceDesc) == 0x113, "GuestGraphicOptions.deviceDesc");
+_Static_assert(offsetof(GuestGraphicOptions, gamma) == 0x214, "GuestGraphicOptions.gamma");
+
+/* config/configtypes.h SoundOptions guest layout (0x10). */
+typedef struct GuestSoundOptions {
+    float fxVolume;                 /* 0x00 */
+    float musicVolume;              /* 0x04 */
+    float speechVolume;             /* 0x08 */
+    int8_t fx;                      /* 0x0C */
+    int8_t music;                   /* 0x0D */
+    int8_t speech;                  /* 0x0E */
+    int8_t reverseStereo;           /* 0x0F */
+} GuestSoundOptions;
+_Static_assert(sizeof(GuestSoundOptions) == 0x10, "GuestSoundOptions");
+_Static_assert(offsetof(GuestSoundOptions, fxVolume) == 0x00, "GuestSoundOptions.fxVolume");
+_Static_assert(offsetof(GuestSoundOptions, musicVolume) == 0x04, "GuestSoundOptions.musicVolume");
+_Static_assert(offsetof(GuestSoundOptions, speechVolume) == 0x08, "GuestSoundOptions.speechVolume");
+_Static_assert(offsetof(GuestSoundOptions, reverseStereo) == 0x0F, "GuestSoundOptions.reverseStereo");
+
 /* player profile table (US 0x00BC2388): flat array of 0x564-byte PlayerProfile
- * records; the signed active-profile index is the int32 at 0x00BC2384. The
- * host PlayerProfile type widens guest pointers, so records are an opaque
- * guest-stride byte view; only the key-count uint32 (profile offset 0x534;
- * profile[0] field VA 0x00BC28BC) is accessed by the recovered get/set pair. */
+ * records; the signed active-profile index is the int32 at 0x00BC2384. */
 #define US_PROFILE_INDEX_ADDR       0x00BC2384u
 #define US_PROFILE_TABLE_BASE       0x00BC2388u
 #define US_PROFILE_STRIDE           0x564u
 #define US_PROFILE_KEYCOUNT_OFFSET  0x534u
 
 typedef struct GuestPlayerProfile {
-    uint8_t pad_before_key_count[US_PROFILE_KEYCOUNT_OFFSET];
-    uint32_t keyCount;
-    uint8_t pad_after_key_count[US_PROFILE_STRIDE - US_PROFILE_KEYCOUNT_OFFSET - sizeof(uint32_t)];
+    int32_t difficulty;             /* 0x000 */
+    int32_t language;               /* 0x004 */
+    int8_t blood;                   /* 0x008 */
+    uint8_t pad9[3];                /* 0x009 */
+    GuestGraphicOptions gfx;        /* 0x00C */
+    GuestSoundOptions sound;        /* 0x224 */
+    uint8_t remaps[0x300];          /* 0x234 */
+    uint32_t keyCount;              /* 0x534 */
+    int32_t invertMouse;            /* 0x538 */
+    float mouseSensitivity;         /* 0x53C */
+    char name[0x20];                /* 0x540 */
+    int32_t activeMission;          /* 0x560 */
 } GuestPlayerProfile;
 _Static_assert(sizeof(GuestPlayerProfile) == US_PROFILE_STRIDE, "GuestPlayerProfile");
+_Static_assert(offsetof(GuestPlayerProfile, blood) == 0x008, "GuestPlayerProfile.blood");
+_Static_assert(offsetof(GuestPlayerProfile, gfx) == 0x00C, "GuestPlayerProfile.gfx");
+_Static_assert(offsetof(GuestPlayerProfile, sound) == 0x224, "GuestPlayerProfile.sound");
 _Static_assert(offsetof(GuestPlayerProfile, keyCount) == US_PROFILE_KEYCOUNT_OFFSET,
                "GuestPlayerProfile.keyCount");
+_Static_assert(offsetof(GuestPlayerProfile, invertMouse) == 0x538, "GuestPlayerProfile.invertMouse");
+_Static_assert(offsetof(GuestPlayerProfile, mouseSensitivity) == 0x53C, "GuestPlayerProfile.mouseSensitivity");
+_Static_assert(offsetof(GuestPlayerProfile, activeMission) == 0x560, "GuestPlayerProfile.activeMission");
 
 /* game managed event flag bytes (US 0x00539540). The Game_GetEvent* leaf
  * getters each return one byte of this block; events 5 and 10 have no active

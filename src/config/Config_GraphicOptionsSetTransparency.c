@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 extern uint32_t src_guest_stack_alloc(uint32_t size);
 extern void src_guest_stack_free(uint32_t size);
@@ -25,14 +26,14 @@ ScriptValue * Config_GraphicOptionsSetTransparency(ScriptValue * scriptValue, vo
   uint32_t data = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
   uint32_t args = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr2)))));
   uint8_t argInt;
-  int32_t graphicOptions;
+  GuestGraphicOptions *options;
   int32_t word_index;
   uint32_t frame = src_guest_stack_alloc(24u);
   uint32_t * value_words = (uint32_t *)igi_ptr((uintptr_t)(frame + 0u));
 
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
-  graphicOptions = Config_GetGraphicOptions();
-  *((uint8_t *)igi_ptr((uintptr_t)((graphicOptions + 0x10)))) = argInt;
+  options = (GuestGraphicOptions *)Config_GetGraphicOptions();
+  options->transparency = (int8_t)argInt;
   value_words[0] = 0u;
   value_words[2] = 0u;
   value_words[3] = 0u;
