@@ -338,6 +338,16 @@ static inline void igi_note_alarm_state(uint32_t control, uint32_t cleared_alarm
     if (IGI_GATE_PRESENT(toolkit_cheat_note_alarm_state))
         toolkit_cheat_note_alarm_state(control, cleared_alarm);
 }
+/* The Camera switch drives the same activation flag the in-game console's
+ * timed camera-offline expression drives (SCamera +0x168), so a live run shows
+ * the camera leaving and re-entering the engine's inactive lens path. */
+extern void toolkit_cheat_note_camera_active(uint32_t camera, uint32_t previous_active,
+                                             uint32_t new_active) IGI_GATE_WEAK;
+static inline void igi_note_camera_active(uint32_t camera, uint32_t previous_active,
+                                          uint32_t new_active) {
+    if (IGI_GATE_PRESENT(toolkit_cheat_note_camera_active))
+        toolkit_cheat_note_camera_active(camera, previous_active, new_active);
+}
 static inline int igi_health_mode(void) {
     return IGI_GATE_PRESENT(toolkit_cheat_health_enabled) && toolkit_cheat_health_enabled();
 }

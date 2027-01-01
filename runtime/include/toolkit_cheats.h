@@ -62,6 +62,9 @@ int toolkit_cheat_scamera_enabled(void);
  * cleared, so a live run shows the toggle taking effect. */
 void toolkit_cheat_note_camera_mask(uint32_t lens, uint32_t previous_mask, uint32_t new_mask);
 void toolkit_cheat_note_alarm_state(uint32_t control, uint32_t cleared_alarm);
+/* Report a camera task entering or leaving the engine's own inactive path. */
+void toolkit_cheat_note_camera_active(uint32_t camera, uint32_t previous_active,
+                                      uint32_t new_active);
 /* Per-frame: keep the level's RainEffect task in step with the weather mode. */
 void toolkit_weather_tick(void);
 /* Drop the cached RainEffect task when the level tears its tasks down; the

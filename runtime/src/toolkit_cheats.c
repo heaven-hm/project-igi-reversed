@@ -15,6 +15,10 @@ static int toolkit_anaconda_ammo_fix;
 /* Alarm and security-camera switches default to the retail behaviour. */
 static int toolkit_alarm_enabled = 1;
 static int toolkit_scamera_enabled = 1;
+#define TOOLKIT_CAMERA_NOTE_LIMIT 64
+static uint32_t toolkit_scamera_noted[TOOLKIT_CAMERA_NOTE_LIMIT];
+static int toolkit_scamera_noted_count;
+
 
 static int toolkit_teleport_armed;
 static double toolkit_teleport_x, toolkit_teleport_y, toolkit_teleport_z;
@@ -134,6 +138,7 @@ void toolkit_cheats_reset(void)
     toolkit_weather_mode = TOOLKIT_WEATHER_OFF;
     toolkit_alarm_enabled = 1;
     toolkit_scamera_enabled = 1;
+    toolkit_scamera_noted_count = 0;
     toolkit_speed_enabled = 0;
     toolkit_jump_enabled = 0;
 }
@@ -250,6 +255,28 @@ void toolkit_cheat_note_alarm_state(uint32_t control, uint32_t cleared_alarm)
 {
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: alarm control %08X cleared alarm %u",
                    (unsigned)control, (unsigned)cleared_alarm);
+}
+
+static void toolkit_scamera_forget_notes(void)
+{
+    toolkit_scamera_noted_count = 0;
+}
+
+void toolkit_cheat_note_camera_active(uint32_t camera, uint32_t previous_active,
+                                      uint32_t new_active)
+{
+    /* The on flag is cleared every tick while the toggle is off, so report each
+     * camera once per switch rather than once per frame. */
+    if (new_active == 0) {
+        for (int index = 0; index < toolkit_scamera_noted_count; index++)
+            if (toolkit_scamera_noted[index] == camera)
+                return;
+        if (toolkit_scamera_noted_count < TOOLKIT_CAMERA_NOTE_LIMIT)
+            toolkit_scamera_noted[toolkit_scamera_noted_count++] = camera;
+    }
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                   "toolkit-cheat: camera task %08X On Expression offline (on flag %u -> %u)",
+                   (unsigned)camera, (unsigned)previous_active, (unsigned)new_active);
 }
 
 int toolkit_cheat_slow(int percent)
@@ -420,6 +447,7 @@ int toolkit_cheat_alarm_enabled(void)
 int toolkit_cheat_scamera(int enabled)
 {
     toolkit_scamera_enabled = enabled != 0;
+    toolkit_scamera_forget_notes();
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "toolkit-cheat: camera %s",
                    toolkit_scamera_enabled ? "on" : "off");
     return toolkit_scamera_enabled;
