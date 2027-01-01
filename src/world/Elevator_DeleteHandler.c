@@ -14,35 +14,33 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Elevator_DeleteHandler(Elevator * elevator)
 {
   int32_t entry = (int32_t)igi_guest_addr((const void *)(elevator));
+  GuestElevator *self = (GuestElevator *)igi_ptr((uintptr_t)(elevator));
   int32_t deactivateEvent;
   int32_t intValue2;
 
-  if (*(int32_t *)(entry + 0x63c) != 0) {
-    Sound_Stop(*(int32_t *)(entry + 0x63c));
-    *(uint32_t *)(entry + 0x63c) = 0;
+  if (self->moving != 0) {
+    Sound_Stop(self->moving);
+    self->moving = 0;
   }
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(entry));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(entry + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(entry + 0x1c)])(entry);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type])(entry);
     }
   }
-  deactivateEvent = entry + 0x1c4;
-  intValue2 = 10;
-  do {
-    VarString_Free((VarString *)(uintptr_t)(deactivateEvent));
-    deactivateEvent = deactivateEvent + 0x50;
-    intValue2 = intValue2 + -1;
-  } while (intValue2 != 0);
-  VarString_Free((VarString *)(uintptr_t)(entry + 0x534));
-  VarString_Free((VarString *)(uintptr_t)(entry + 0x4e4));
-  VarString_Free((VarString *)(uintptr_t)(entry + 0x584));
-  DynCube_Remove(*(uint32_t *)(entry + 0x68),entry);
+  for (intValue2 = 0; intValue2 < 10; intValue2 = intValue2 + 1) {
+    VarString_Free((VarString *)&self->wantedFloor[intValue2]);
+  }
+  VarString_Free((VarString *)&self->down);
+  VarString_Free((VarString *)&self->up);
+  VarString_Free((VarString *)&self->move);
+  DynCube_Remove(self->obj.world,entry);
   return;
 
 }

@@ -14,8 +14,10 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 long double Door_GetPickTime(int32_t data)
 {
-  return (long double)*(float *)(data + 0x294);
+  GuestDoor *self = (GuestDoor *)igi_ptr((uintptr_t)data);
+  return (long double)self->pickTime;
 }

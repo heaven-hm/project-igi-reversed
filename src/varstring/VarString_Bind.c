@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "varstring.h"
+#include "../us_guest_types.h"
 
 void VarString_Bind(VarString * varString, Task * task2)
 {
-  uint32_t * vector = (uint32_t *)igi_ptr((uintptr_t)(varString));
+  GuestVarString *self = (GuestVarString *)igi_ptr((uintptr_t)(varString));
   uint32_t task = (uint32_t)igi_guest_addr((const void *)(task2));
   char mode;
   uint32_t alloc;
@@ -39,22 +40,22 @@ void VarString_Bind(VarString * varString, Task * task2)
   char localVar_400 [1024];
 
   byId = 0;
-  localVar_584 = (char *)*vector;
+  localVar_584 = (char *)igi_ptr((uintptr_t)self->text);
   charPtr5 = localVar_400;
   localVar_400[0] = '\0';
-  if (0 < (int32_t)vector[0x13]) {
-    uintPtr6 = vector + 3;
+  if (0 < (int32_t)self->refCount) {
+    uintPtr6 = &self->refs[0];
     do {
-      TaskRef_Remove((Task **)(uintptr_t)(*uintPtr6));
+      TaskRef_Remove((Task **)igi_ptr((uintptr_t)(*uintPtr6)));
       *uintPtr6 = 0;
       byId = byId + 1;
       uintPtr6 = uintPtr6 + 1;
-    } while (byId < (int32_t)vector[0x13]);
+    } while (byId < (int32_t)self->refCount);
   }
-  if (vector[2] != 0) {
-    Expr_Free((Expr *)(uintptr_t)(vector[2]));
+  if (self->expr != 0) {
+    Expr_Free((Expr *)igi_ptr((uintptr_t)self->expr));
   }
-  vector[0x13] = 0;
+  self->refCount = 0;
   while ((localVar_584 != (char *)0x0 && (*localVar_584 != '\0'))) {
     mode = Lex_ReadToken(localVar_584,&localVar_584,&localVar_580,0x7f);
     if (mode == '\0') {
@@ -74,7 +75,7 @@ void VarString_Bind(VarString * varString, Task * task2)
           localVar_580 = globalData_0054e0e0;
         }
         else {
-          VarString_AddRef((VarString *)(uintptr_t)((VarString *)(vector)), (Task *)(uintptr_t)((Task *)(byId)));
+          VarString_AddRef(varString, (Task *)(uintptr_t)((Task *)(byId)));
         }
       }
       if (((((char)localVar_580 == 't') && (igi_subpiece8((const void *)&(localVar_580), 1) == 'h')) && (localVar_57e == 'i')) &&
@@ -145,9 +146,9 @@ void VarString_Bind(VarString * varString, Task * task2)
   }
   *charPtr5 = ';';
   charPtr5[1] = '\0';
-  if (vector[1] != 0) {
-    Mem_Free((void *)(uintptr_t)(vector[1]));
-    vector[1] = 0;
+  if (self->expanded != 0) {
+    Mem_Free(igi_ptr((uintptr_t)self->expanded));
+    self->expanded = 0;
   }
   mode = Mem_GetMode();
   if (mode == '\0') {
@@ -162,9 +163,9 @@ void VarString_Bind(VarString * varString, Task * task2)
       charPtr5 = charPtr5 + 1;
     } while (mode != '\0');
     alloc = Mem_Alloc(~uintValue3,4);
-    vector[1] = alloc;
+    self->expanded = alloc;
     alloc = Script_ParseExpr((const char *)(uintptr_t)(localVar_400));
-    vector[2] = alloc;
+    self->expr = alloc;
     Script_PopWarningLevel();
     Mem_ClearMode();
   }
@@ -179,9 +180,9 @@ void VarString_Bind(VarString * varString, Task * task2)
       charPtr5 = charPtr5 + 1;
     } while (mode != '\0');
     alloc = Mem_Alloc(~uintValue3,4);
-    vector[1] = alloc;
+    self->expanded = alloc;
     alloc = Script_ParseExpr((const char *)(uintptr_t)(localVar_400));
-    vector[2] = alloc;
+    self->expr = alloc;
     Script_PopWarningLevel();
   }
   uintValue3 = 0xffffffff;
@@ -196,7 +197,7 @@ void VarString_Bind(VarString * varString, Task * task2)
   } while (mode != '\0');
   uintValue3 = ~uintValue3;
   charPtr5 = charPtr7 - uintValue3;
-  charPtr7 = (char *)vector[1];
+  charPtr7 = (char *)igi_ptr((uintptr_t)self->expanded);
   for (uintValue4 = uintValue3 >> 2; uintValue4 != 0; uintValue4 = uintValue4 - 1) {
     *(uint32_t *)charPtr7 = *(uint32_t *)charPtr5;
     charPtr5 = charPtr5 + 4;

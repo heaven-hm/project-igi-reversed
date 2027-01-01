@@ -14,8 +14,10 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 long double Cabinet_GetSearchTime(int32_t count)
 {
-  return (long double)*(float *)(count + 300);
+  GuestCabinet *self = (GuestCabinet *)igi_ptr((uintptr_t)count);
+  return (long double)self->searchTime;
 }

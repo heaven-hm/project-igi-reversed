@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void StationaryGun_RunHandler(StatGun * statGun)
 {
   int32_t object = (int32_t)igi_guest_addr((const void *)(statGun));
+  GuestStatGun *self = (GuestStatGun *)igi_ptr((uintptr_t)(statGun));
   float floatValue1;
   int32_t * ptrVal2;
   float floatValue3;
@@ -27,39 +29,38 @@ void StationaryGun_RunHandler(StatGun * statGun)
   uint32_t * uintPtr7;
 
   frames = Flow_GetFrames();
-  if (*(int32_t *)(object + 0x218) != frames) {
+  if (self->lastTick != frames) {
     frames2 = Flow_GetFrames();
-    frames = *(int32_t *)(object + 0x208);
-    *(uint32_t *)(object + 0x218) = frames2;
+    frames = (int32_t)self->user;
+    self->lastTick = (int32_t)frames2;
     if (frames == 0) {
-      floatValue1 = *(float *)(uintptr_t)(int64_t)((object + 0x1e4)) * 0.017453292;
-      if (floatValue1 <= *(float *)(object + 0x1f8)) {
-        if ((floatValue1 < *(float *)(object + 0x1f8)) &&
-           (floatValue3 = *(float *)(object + 0x1f8) - 0.08726647, *(float *)(object + 0x1f8) = floatValue3,
+      floatValue1 = self->minPitch * 0.017453292;
+      if (floatValue1 <= self->pitch) {
+        if ((floatValue1 < self->pitch) &&
+           (floatValue3 = self->pitch - 0.08726647, self->pitch = floatValue3,
            floatValue3 < floatValue1)) {
-          *(float *)(object + 0x1f8) = floatValue1;
+          self->pitch = floatValue1;
         }
       }
       else {
-        floatValue3 = *(float *)(object + 0x1f8) + 0.08726647;
-        *(float *)(object + 0x1f8) = floatValue3;
+        floatValue3 = self->pitch + 0.08726647;
+        self->pitch = floatValue3;
         if (floatValue1 < floatValue3) {
-          *(float *)(object + 0x1f8) = floatValue1;
+          self->pitch = floatValue1;
         }
       }
       StationaryGun_Fire((StatGun *)(uintptr_t)(object), (char)(0));
     }
     else {
-      *(float *)(object + 0x1f8) =
-           *(float *)(frames + 0x1b4) * 3.1415927 + *(float *)(object + 0x1f8);
-      *(float *)(object + 0x1fc) =
-           -(*(float *)(frames + 0x1b0) * 3.1415927) + *(float *)(object + 0x1fc);
+      GuestHuman *human = (GuestHuman *)igi_ptr((uintptr_t)(uint32_t)frames);
+      self->pitch = human->input[1] * 3.1415927 + self->pitch;
+      self->yaw = -(human->input[0] * 3.1415927) + self->yaw;
       StationaryGun_Clamp((StatGun *)(uintptr_t)(object));
-      floatValue1 = *(float *)(frames + 0x1c8);
-      *(float *)(object + 0x200) = *(float *)(object + 0x1f8) + *(float *)(object + 0x1f0);
-      *(float *)(object + 0x204) = *(float *)(object + 0x1fc) + *(float *)(object + 500);
-      *(float *)(object + 0x1f0) = *(float *)(object + 0x1f0) * 0.9;
-      *(float *)(object + 500) = *(float *)(object + 500) * 0.9;
+      floatValue1 = human->input[6];
+      self->outPitch = self->pitch + self->recoilPitch;
+      self->outYaw = self->yaw + self->recoilYaw;
+      self->recoilPitch = self->recoilPitch * 0.9;
+      self->recoilYaw = self->recoilYaw * 0.9;
       StationaryGun_Fire((StatGun *)(uintptr_t)(object), (char)(floatValue1 != 0.0));
     }
     StationaryGun_Aim((StatGun *)(uintptr_t)((StatGun *)(object)));

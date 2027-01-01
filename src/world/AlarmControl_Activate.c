@@ -14,27 +14,29 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void AlarmControl_Activate(AlarmControl * alarmControl)
 {
   int32_t valueA = (int32_t)igi_guest_addr((const void *)(alarmControl));
+  GuestAlarmControl *self = (GuestAlarmControl *)igi_ptr((uintptr_t)(alarmControl));
   uint16_t type;
   int32_t activateEvent;
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(valueA + 0x2a8) == '\0') {
-    *(uint8_t *)(valueA + 0x2a8) = 1;
+  if (self->registered == '\0') {
+    self->registered = 1;
     type = Terminal_GetType();
     activateEvent = Level_GetActivateEvent();
     (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)type + activateEvent * 0x180])(valueA);
     Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)(uintptr_t)(valueA));
     Game_DataSymbolLoad(stackBytes_80,string_s_isTrigger_0053c570,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(valueA + 0x2a0));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->isTrigger);
     Game_DataSymbolLoad(stackBytes_80,string_s_isAlarm_0053c564,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(valueA + 0x2a1));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->isAlarm);
     Game_DataSymbolLoad(stackBytes_80,string_s_nTriggerLastTick_0053c550,stackBytes_c0);
-    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)(uintptr_t)(valueA + 0x2a4));
+    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)&self->nTriggerLastTick);
   }
   return;
 
