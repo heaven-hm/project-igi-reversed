@@ -21,8 +21,8 @@ void Human_GetSoundInfoHandler(Human * human, void ** outParams)
   rt_native_method_enter(0x004606D0u, "Human_GetSoundInfoHandler", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(human)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(outParams)));
   GuestHuman *self = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t *out = (uint32_t *)igi_ptr((uintptr_t)(outParams));
-  out[0] = (uint32_t)igi_guest_addr(&self->prefix0[0x20]);
-  out[1] = (uint32_t)igi_guest_addr(&self->prefix0[0x78]);
+  out[0] = (uint32_t)igi_guest_addr(&self->pos);
+  out[1] = (uint32_t)igi_guest_addr(&self->matrix);
   out[2] = 0;
   return;
 
