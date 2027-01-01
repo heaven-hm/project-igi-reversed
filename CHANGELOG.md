@@ -11,6 +11,19 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.4.1
 
+### Added
+
+- **Game Runtime viewer bring-up (`--viewer`)**: a viewer run boots the game but replaces
+  `Game_Start` (0x00401000) so the flow screen never starts — `Flow_New`/`Flow_SetRequest`
+  are not reached, so there is no intro, menu or level. The bring-up runs the engine's own
+  init (`Modules_Open`, which owns the single `Display_Open`), reads the profile
+  configuration (as the flow's create handler would), sets the display mode
+  (`Game_SetDisplayMode`, which creates the Direct3D device) and then runs a bounded frame
+  loop (clear, feature draws, `Display_SwapBuffers`). A `[viewer]` section (or `--runtime
+  <section>`) selects what is shown (`model`, `sound`, `message`, `frames`), `--frames`
+  bounds the loop and `--capture <file>.png` saves the last frame. No mod gates, no
+  recovered-body changes.
+
 ## [0.4.0] - 2026-12-27
 
 ### Fixed

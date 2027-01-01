@@ -7,6 +7,7 @@
 #include "tick_rate.h"
 #include "runtime_cli.h"
 #include "runtime_vm.h"
+#include "viewer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -996,6 +997,9 @@ int main(int argc, char **argv)
             config_path = a + 9;
             continue;
         }
+        /* Game Runtime viewer options (--viewer, --runtime, --capture, ...). */
+        if (viewer_cli_option(argv, &i, argc))
+            continue;
         if (!have_dir_arg) {
             dir = a;
             have_dir_arg = 1;
@@ -1010,6 +1014,7 @@ int main(int argc, char **argv)
     if (!dir)
         dir = ".";
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", dir);
+    viewer_load_config(g_game_dir);
     if (rt_config_load(g_game_dir, config_path) != 0) {
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
@@ -1104,6 +1109,11 @@ int main(int argc, char **argv)
     signal(SIGABRT, crash_handler);
     signal(SIGILL, crash_handler);
 #endif
+    /* A viewer run declines AppMain_WinMain's C11 body so it runs as the
+     * recompiled guest code and its `call Game_Start` reaches the viewer hook
+     * (runtime/src/viewer.c). Stock runs keep the C11 body. */
+    if (viewer_requested())
+        g_native_decline = 0x0048F530u;
     c->r[4] -= 4u;
     WR32(c->r[4], GUEST_RETURN_MAGIC);
     rt_dispatch(c, entry);
