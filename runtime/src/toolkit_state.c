@@ -322,6 +322,57 @@ static uint32_t toolkit_state_call_address(uint32_t address, int argument_count,
     return guest_call(context, address, argument_count, arguments);
 }
 
+static int toolkit_state_animation_exists(uint32_t task, uint32_t anim_id)
+{
+    if (anim_id == 0xFFFFFFFFu)
+        return 1;
+    if (!anim_id)
+        return 0;
+    uint32_t address = src_symbol_address("Anim_Exists");
+    if (!address)
+        return 1;
+    uint32_t arguments[3] = { task + 0x68u, 0u, anim_id };
+    return toolkit_state_call_address(address, 3, arguments) != 0u;
+}
+
+static int toolkit_state_slot_animation_exists(uint32_t task, int slot)
+{
+    uint32_t table = 0u, anim_id = 0u;
+    if (!Guest_MemoryReadU32(task + 0x338u, &table) || !table ||
+        !Guest_MemoryReadU32(table + (uint32_t)slot * 8u, &anim_id))
+        return 0;
+    return toolkit_state_animation_exists(task, anim_id);
+}
+
+static int toolkit_state_guard_state_animation(uint32_t task, int enemy_index, int saved_state)
+{
+    static const uint32_t animation_fields[2] = { 0xcfcu, 0xd0cu };
+    static const int fallback_slots[2] = { 0, 2 };
+    int ready = 1;
+    for (size_t field = 0; field < 2; field++) {
+        uint32_t anim_id = 0u;
+        if (!Guest_MemoryReadU32(task + animation_fields[field], &anim_id))
+            continue;
+        if (anim_id == 0xFFFFFFFFu || toolkit_state_animation_exists(task, anim_id))
+            continue;
+        if (toolkit_state_slot_animation_exists(task, fallback_slots[field])) {
+            Guest_MemoryWriteU32(task + animation_fields[field], 0xFFFFFFFFu);
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-state: enemy[%d] task %d state %d animation %u missing at +0x%x; "
+                           "using state default",
+                           enemy_index, task, saved_state, anim_id, animation_fields[field]);
+        } else {
+            rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                           "toolkit-state: enemy[%d] task %d state %d animation %u missing at +0x%x "
+                           "and no slot %d default; keeping live state",
+                           enemy_index, task, saved_state, anim_id, animation_fields[field],
+                           fallback_slots[field]);
+            ready = 0;
+        }
+    }
+    return ready;
+}
+
 /* Read the handler the task type registered for a save/load event, the same
  * lookup MenuWindow_ForwardSave/ForwardLoad and TaskType_SetHandler use:
  * table[event_id * 0x180 + type].  Returns 0 when the type registered none. */
@@ -1245,11 +1296,12 @@ static void toolkit_state_apply_snapshot(ToolkitStateSnapshot *snapshot, uint32_
             GuestHumanState restored_state = saved_enemy->state;
             uint32_t state_enter = 0u;
             if (have_before) {
-                state_enter = Guest_HumanStatePrepare(task, restored_state.state);
+                if (toolkit_state_guard_state_animation(task, index, restored_state.state))
+                    state_enter = Guest_HumanStatePrepare(task, restored_state.state);
                 if (!state_enter) {
-                    /* No state-table handler: keep the live animation/AI
-                     * state machine fields rather than forcing a state whose
-                     * enter animation was never set up (Anim_Play SIGSEGV). */
+                    /* No usable state-table handler/animation: keep the live
+                     * animation/AI state machine fields rather than forcing a
+                     * state whose enter animation was never set up. */
                     restored_state.state = before.state;
                     restored_state.dead_state = before.dead_state;
                     restored_state.crouching = before.crouching;

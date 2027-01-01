@@ -329,6 +329,10 @@ int main(void)
           "jump 70 sets the literal jump value");
     check(toolkit_console_execute("speed 30") == 0 && toolkit_cheat_speed_value() == 30.0,
           "speed 30 sets the literal speed value");
+    check(toolkit_console_execute("jump 999") == -1 && toolkit_cheat_jump_value() == 70.0,
+          "jump above the safe maximum is rejected without changing the value");
+    check(toolkit_console_execute("speed 999") == -1 && toolkit_cheat_speed_value() == 30.0,
+          "speed above the safe maximum is rejected without changing the value");
     check(toolkit_console_execute("jump off") == 0 &&
               toolkit_cheat_jump_value() > 26.99 && toolkit_cheat_jump_value() < 27.01,
           "jump off restores the stock value");

@@ -448,10 +448,16 @@ static int toolkit_console_human_parameter(int token_count, char **tokens, const
         toolkit_console_note(RT_LOG_WARN, "toolkit-console: %s needs a number or off", name);
         return -1;
     }
-    if (is_jump)
-        toolkit_cheat_jump(value);
-    else
-        toolkit_cheat_speed(value);
+    int result = is_jump ? toolkit_cheat_jump(value) : toolkit_cheat_speed(value);
+    if (result < 0) {
+        if (is_jump)
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: jump %g out of range (%.0f..%.0f)",
+                                 value, TOOLKIT_CHEAT_JUMP_MIN, TOOLKIT_CHEAT_JUMP_MAX);
+        else
+            toolkit_console_note(RT_LOG_WARN, "toolkit-console: speed %g out of range (%.1f..%.0f)",
+                                 value, TOOLKIT_CHEAT_SPEED_MIN, TOOLKIT_CHEAT_SPEED_MAX);
+        return -1;
+    }
     toolkit_console_note(RT_LOG_INFO, "toolkit-console: %s %g", name, value);
     return 0;
 }

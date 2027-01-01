@@ -79,3 +79,33 @@ upload.
   `release_check.py tree` reports agreement), so the app reports `0.5.0` and
   the bundle `0.5.0-mods`.
 - Nothing was changed on `develop`.
+
+
+## v0.2.0-mods cut (mod release line)
+
+The mods line now has its own version (`VERSION` 0.2.0, commit `7b05002b9`), separate
+from the igi1 reverse app. New release:
+
+**https://github.com/heaven-hm/project-igi-reversed/releases/tag/v0.2.0-mods**
+
+- Tag `v0.2.0-mods` → `a7f0fd7393b8d55c3c93120ca6a3c4693a1017a0` (`reversed-mods`
+  head), title **v0.2.0 — Reversed Mods**, published, no images. The older
+  `v0.5.0-mods` release is left as it is.
+- Assets:
+
+| Asset | Size | sha256 |
+| --- | --- | --- |
+| `igi1-mods-macos-arm64.zip` | 4,672,548 B | `7dce7e7d271607da0f33fc2bd8530a07036bbea93cb7c59b5a192a1c49e475c5` |
+| `igi1-mods-windows-x86_64.zip` | 7,738,753 B | `8bf720437dac1fd14bb37f971aeb9729456407950e43e2c33d1c869eca29d9a3` |
+
+- Inside the zips: `igi1-mods.app/Contents/MacOS/igi1-bin` sha256
+  `15846d2e847d1757c38566378ad5703693441f1c466b52f597d71624b2a91732`
+  (13,891,224 B, Mach-O arm64, reports `igi1 0.2.0`, bundle `0.2.0-mods`,
+  byte-identical to the pkg7-tested binary) and `igi1.exe` sha256
+  `fa0932daf284b8f0ebca7fc9997f0b16b60c27e4105b2b9264b3f10fb73541a7`
+  (19,516,878 B, PE32+ x86-64, imports `SDL2.dll` and `libwinpthread-1.dll`),
+  both built clean from `a7f0fd73`.
+- Notes cover the Game State page, binary `IGISTAT2` save state (`savedstate.dat`),
+  Alarm and Camera toggles + console commands, the Debug Overlay Dialogue crash
+  fix, the alarm-on symbol fix, jump/speed clamps and out-of-world recovery, the
+  enemy animation guard on restart-then-load, and mouse + keyboard toggles.

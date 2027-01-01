@@ -368,6 +368,7 @@ static inline int igi_nan_cmp(double value) { return value != value; }
  * where the target stores a float and reloads its bits (or the reverse); a C
  * cast would convert the numeric value instead. */
 static inline float igi_bits_float(uint32_t bits) { float f; memcpy(&f, &bits, 4); return f; }
+static inline double igi_bits_double(uint64_t bits) { double d; memcpy(&d, &bits, 8); return d; }
 
 /* Guest x87 control word (runtime/src/main.c). Use these when a recovered body
  * reads or writes the control word through fnstcw/fldcw. */

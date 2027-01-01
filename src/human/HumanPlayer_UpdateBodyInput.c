@@ -21,6 +21,60 @@ void HumanPlayer_UpdateBodyInput(HumanPlayerSM * humanPlayerStateMachine, HumanP
   igi_apply_human_parameters();
   int32_t stateMachine = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayerStateMachine)))));
   int32_t human = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
+  static uint32_t recovery_human;
+  static uint64_t recovery_x, recovery_y, recovery_z;
+  static int recovery_fall_frames;
+  static int recovery_settle_frames;
+  static int recovery_valid;
+  if (recovery_human != (uint32_t)human) {
+    recovery_human = (uint32_t)human;
+    recovery_valid = 0;
+    recovery_fall_frames = 0;
+    recovery_settle_frames = 0;
+  }
+  int32_t recovery_state = *((int32_t *)igi_ptr((uintptr_t)(human + 0x2fc)));
+  uint64_t current_x = *((uint64_t *)igi_ptr((uintptr_t)(human + 0x20)));
+  uint64_t current_y = *((uint64_t *)igi_ptr((uintptr_t)(human + 0x28)));
+  uint64_t current_z = *((uint64_t *)igi_ptr((uintptr_t)(human + 0x30)));
+  float vertical_velocity = igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(human + 0x66c))));
+  int far_from_safe = recovery_valid &&
+      (igi_bits_double(current_x) > igi_bits_double(recovery_x) + 1000000.0 ||
+       igi_bits_double(current_x) < igi_bits_double(recovery_x) - 1000000.0 ||
+       igi_bits_double(current_y) > igi_bits_double(recovery_y) + 1000000.0 ||
+       igi_bits_double(current_y) < igi_bits_double(recovery_y) - 1000000.0 ||
+       igi_bits_double(current_z) > igi_bits_double(recovery_z) + 1000000.0 ||
+       igi_bits_double(current_z) < igi_bits_double(recovery_z) - 1000000.0);
+  int airborne = recovery_state == 0x1c || recovery_state == 0x1d || vertical_velocity < -100.0f;
+  if (airborne) {
+    if (recovery_valid) {
+      recovery_fall_frames++;
+      if (recovery_fall_frames > 90) {
+        *((uint64_t *)igi_ptr((uintptr_t)(human + 0x20))) = recovery_x;
+        *((uint64_t *)igi_ptr((uintptr_t)(human + 0x28))) = recovery_y;
+        *((uint64_t *)igi_ptr((uintptr_t)(human + 0x30))) = recovery_z;
+        *((uint32_t *)igi_ptr((uintptr_t)(human + 0x664))) = 0u;
+        *((uint32_t *)igi_ptr((uintptr_t)(human + 0x668))) = 0u;
+        *((uint32_t *)igi_ptr((uintptr_t)(human + 0x66c))) = 0u;
+        recovery_fall_frames = 0;
+      }
+    }
+  } else if (!far_from_safe) {
+    recovery_x = current_x;
+    recovery_y = current_y;
+    recovery_z = current_z;
+    recovery_valid = 1;
+    recovery_fall_frames = 0;
+    recovery_settle_frames = 0;
+  } else {
+    recovery_settle_frames++;
+    if (recovery_settle_frames > 60) {
+      recovery_x = current_x;
+      recovery_y = current_y;
+      recovery_z = current_z;
+      recovery_valid = 1;
+      recovery_settle_frames = 0;
+    }
+  }
   uint32_t uintValue1;
   uint32_t uintValue2;
 
