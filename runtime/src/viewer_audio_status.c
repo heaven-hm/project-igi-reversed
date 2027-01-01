@@ -22,9 +22,11 @@
 #define GAME_ROOT_OFFSET 0x44u
 
 /* The sound directory the sound definitions and the sound list are loaded
- * from, as LevelStart loads them. */
-#define SOUND_LIST_DIR "LOCAL:common/sounds"
-#define SOUND_DEF_DIR "LOCAL:common/sounds/"
+ * from, as LevelStart loads them: the game's own strings "LOCAL:common/sounds"
+ * and "LOCAL:common/sounds/" in its data segment (LevelStart's arguments to
+ * SoundLoad and SoundSys_LoadDefs). */
+#define GAME_SOUND_LIST_DIR 0x00539738u
+#define GAME_SOUND_DEF_DIR 0x005396C8u
 
 static uint32_t viewer_message_screen;
 
@@ -70,8 +72,8 @@ static uint32_t viewer_game_root(void)
 static void viewer_sound_start(const char *sound_name)
 {
     uint32_t owner = viewer_game_root();
-    uint32_t list_directory = scratch_strdup_permanent(SOUND_LIST_DIR);
-    uint32_t def_directory = scratch_strdup_permanent(SOUND_DEF_DIR);
+    uint32_t list_directory = GAME_SOUND_LIST_DIR;
+    uint32_t def_directory = GAME_SOUND_DEF_DIR;
 
     /* LevelStart's two sound loads: the list of sound files, then the sound
      * definitions the lookup by name needs. Both are skipped in a level-less
