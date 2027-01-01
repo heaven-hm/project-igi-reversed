@@ -14,23 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameracontrol.h"
+#include "../us_guest_types.h"
 
 void SCameraControl_AddSymbols(SCameraControl * sCameraControl)
 {
-  int32_t count = (int32_t)igi_guest_addr((const void *)(sCameraControl));
+  GuestSCameraControl * self = (GuestSCameraControl *)igi_ptr((uintptr_t)(sCameraControl));
   uint16_t type;
   int32_t activateEvent;
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(count + 0x2a1) == '\0') {
-    *(uint8_t *)(count + 0x2a1) = 1;
+  if (self->symbolRegistered == '\0') {
+    self->symbolRegistered = 1;
     type = Terminal_GetType();
     activateEvent = Level_GetActivateEvent();
-    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)type + activateEvent * 0x180])(count);
-    Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)(uintptr_t)(count));
+    (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)type + activateEvent * 0x180])((int32_t)igi_guest_addr(self));
+    Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)self);
     Game_DataSymbolLoad(stackBytes_80,string_s_isDetection_0053c590,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(count + 0x2a0));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->detect);
   }
   return;
 

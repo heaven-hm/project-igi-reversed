@@ -14,39 +14,41 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_Blast(SCameraLens * sCameraLens, void * dataPtr)
 {
-  int32_t length = (int32_t)igi_guest_addr((const void *)(sCameraLens));
+  GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)(sCameraLens));
   uint32_t blast = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   float floatValue1;
   long double radius;
 
-  if (*(char *)(*(int32_t *)(length + 0x25d0) + 0x170) == '\0') {
-    if (*(float *)(length + 0x9c) <= *(float *)(length + 0xa0)) {
-      floatValue1 = *(float *)(length + 0xa0);
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(lens->camera));
+  if (camera->exploded == '\0') {
+    if (lens->object.scale[1] <= lens->object.scale[2]) {
+      floatValue1 = lens->object.scale[2];
     }
     else {
-      floatValue1 = *(float *)(length + 0x9c);
+      floatValue1 = lens->object.scale[1];
     }
-    if (*(float *)(length + 0x98) <= floatValue1) {
-      if (*(float *)(length + 0x9c) <= *(float *)(length + 0xa0)) {
-        floatValue1 = *(float *)(length + 0xa0);
+    if (lens->object.scale[0] <= floatValue1) {
+      if (lens->object.scale[1] <= lens->object.scale[2]) {
+        floatValue1 = lens->object.scale[2];
       }
       else {
-        floatValue1 = *(float *)(length + 0x9c);
+        floatValue1 = lens->object.scale[1];
       }
     }
     else {
-      floatValue1 = *(float *)(length + 0x98);
+      floatValue1 = lens->object.scale[0];
     }
-    radius = (long double)VirModel_GetRadius(*(uint32_t *)(length + 0x6c),1);
-    radius = (long double)Game_BlastFalloff(blast,length,length + 0x20,
+    radius = (long double)VirModel_GetRadius(lens->object.model,1);
+    radius = (long double)Game_BlastFalloff(blast,(int32_t)igi_guest_addr(lens),(int32_t)igi_guest_addr(lens) + 0x20,
                                        (float)(radius * (long double)floatValue1));
-    radius = radius + (long double)*(float *)(length + 0x104);
-    *(float *)(length + 0x104) = (float)radius;
-    if ((long double)*(float *)(length + 0x108) <= radius) {
-      *(uint8_t *)(length + 0x25cc) = 1;
+    radius = radius + (long double)lens->damage;
+    lens->damage = (float)radius;
+    if ((long double)lens->maxDamage <= radius) {
+      lens->explode = 1;
     }
   }
   return;

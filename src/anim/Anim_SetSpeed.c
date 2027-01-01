@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void Anim_SetSpeed(BoneObj * boneObj, int intValue, uint32_t speed_bits)
 {
@@ -30,8 +31,8 @@ void Anim_SetSpeed(BoneObj * boneObj, int intValue, uint32_t speed_bits)
   /* Retail: fld dword ptr [0xa54658] (the 4800 frame-rate scale) / fmul dword ptr [esp+0x14]
      (the speed argument) / fstp dword ptr [eax+0x28], then BoneObj_UpdateAnimDirection(inst). */
   instGuest = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((inst)))));
-  *(uint32_t *)igi_ptr((uintptr_t)(instGuest + 0x28)) =
-      igi_float_bits(igi_bits_float(g_ticks_per_frame) * igi_bits_float(speed_bits));
+  GuestAnimInst *state = (GuestAnimInst *)igi_ptr((uintptr_t)instGuest);
+  state->speed = igi_bits_float(g_ticks_per_frame) * igi_bits_float(speed_bits);
   BoneObj_UpdateAnimDirection((AnimInst *)igi_ptr((uintptr_t)(instGuest)));
   return;
 }

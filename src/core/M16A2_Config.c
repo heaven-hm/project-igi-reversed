@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void M16A2_Config(void * dataPtr, WeaponConfigMsg * weaponConfigMsg)
 {
   uint32_t task = (uint32_t)igi_guest_addr((const void *)(dataPtr));
-  uint32_t * matrix = (uint32_t *)igi_ptr((uintptr_t)(weaponConfigMsg));
+  GuestWeaponConfigMsg *config = (GuestWeaponConfigMsg *)igi_ptr((uintptr_t)(weaponConfigMsg));
+  GuestWeaponType *weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)config->weaponType);
   char charValue1;
   int32_t find;
   int32_t find2;
@@ -35,9 +37,9 @@ void M16A2_Config(void * dataPtr, WeaponConfigMsg * weaponConfigMsg)
   uint32_t stackBytes_10 [2];
   uint8_t stackUint_8;
 
-  if (*(int32_t *)(uintptr_t)(int64_t)((matrix[1] + 0x6e4)) != 0) {
-    Mem_Free((void *)(uintptr_t)(*(int32_t *)(uintptr_t)(int64_t)((matrix[1] + 0x6e4))));
-    *(uint32_t *)(uintptr_t)(int64_t)((matrix[1] + 0x6e4)) = 0;
+  if (weapon_type->data2 != 0) {
+    Mem_Free((void *)(uintptr_t)weapon_type->data2);
+    weapon_type->data2 = 0;
   }
   stackBytes_10[0] = globalData_005404e0;
   stackBytes_1c[0] = 0x43870000;
@@ -45,27 +47,27 @@ void M16A2_Config(void * dataPtr, WeaponConfigMsg * weaponConfigMsg)
   stackBytes_1c[2] = 0x3f800000;
   stackBytes_10[1] = globalData_005404e4;
   stackUint_8 = globalData_005404e8;
-  find = TagItem_Find((Task *)(uintptr_t)(*matrix), (const char *)(uintptr_t)(string_M203_Muzzle_velocity_km_h_005404c0));
+  find = TagItem_Find((Task *)(uintptr_t)config->task, (const char *)(uintptr_t)(string_M203_Muzzle_velocity_km_h_005404c0));
   if (find == 0) {
-    find = TagItem_AddReal32(*matrix,string_M203_Muzzle_velocity_km_h_005404c0,stackBytes_1c[0]);
+    find = TagItem_AddReal32(config->task,string_M203_Muzzle_velocity_km_h_005404c0,stackBytes_1c[0]);
   }
-  find2 = TagItem_Find((Task *)(uintptr_t)(*matrix), (const char *)(uintptr_t)(string_M203_Explosion_radius_meters_0054049c));
+  find2 = TagItem_Find((Task *)(uintptr_t)config->task, (const char *)(uintptr_t)(string_M203_Explosion_radius_meters_0054049c));
   if (find2 == 0) {
-    find2 = TagItem_AddReal32(*matrix,string_M203_Explosion_radius_meters_0054049c,stackBytes_1c[1]);
+    find2 = TagItem_AddReal32(config->task,string_M203_Explosion_radius_meters_0054049c,stackBytes_1c[1]);
   }
-  find3 = TagItem_Find((Task *)(uintptr_t)(*matrix), (const char *)(uintptr_t)(string_M203_Activate_radius_meters_0054047c));
+  find3 = TagItem_Find((Task *)(uintptr_t)config->task, (const char *)(uintptr_t)(string_M203_Activate_radius_meters_0054047c));
   if (find3 == 0) {
-    find3 = TagItem_AddReal32(*matrix,string_M203_Activate_radius_meters_0054047c,stackBytes_1c[2]);
+    find3 = TagItem_AddReal32(config->task,string_M203_Activate_radius_meters_0054047c,stackBytes_1c[2]);
   }
-  find4 = TagItem_Find((Task *)(uintptr_t)(*matrix), (const char *)(uintptr_t)(string_M203_Model_0054046c));
+  find4 = TagItem_Find((Task *)(uintptr_t)config->task, (const char *)(uintptr_t)(string_M203_Model_0054046c));
   if (find4 == 0) {
-    find4 = TagItem_AddString16((Task *)(uintptr_t)(*matrix), (const char *)(uintptr_t)(string_M203_Model_0054046c), (const char *)(uintptr_t)(stackBytes_1c + 3));
+    find4 = TagItem_AddString16((Task *)(uintptr_t)config->task, (const char *)(uintptr_t)(string_M203_Model_0054046c), (const char *)(uintptr_t)(stackBytes_1c + 3));
   }
-  stackBytes_1c[0] = *(uint32_t *)(find + 0x124);
-  stackBytes_1c[1] = *(uint32_t *)(find2 + 0x124);
-  stackBytes_1c[2] = *(uint32_t *)(find3 + 0x124);
+  stackBytes_1c[0] = (uint32_t)((GuestTagItem *)igi_ptr((uintptr_t)find))->value.i;
+  stackBytes_1c[1] = (uint32_t)((GuestTagItem *)igi_ptr((uintptr_t)find2))->value.i;
+  stackBytes_1c[2] = (uint32_t)((GuestTagItem *)igi_ptr((uintptr_t)find3))->value.i;
   uintValue7 = 0xffffffff;
-  charPtr9 = (char *)(find4 + 0x124);
+  charPtr9 = ((GuestTagItem *)igi_ptr((uintptr_t)find4))->value.s;
   do {
     charPtr11 = charPtr9;
     if (uintValue7 == 0) break;
@@ -88,9 +90,9 @@ void M16A2_Config(void * dataPtr, WeaponConfigMsg * weaponConfigMsg)
     charPtr11 = charPtr11 + 1;
   }
   alloc = Mem_Alloc(0x1c,4);
-  *(uint32_t *)(uintptr_t)(int64_t)((matrix[1] + 0x6e4)) = alloc;
+  weapon_type->data2 = alloc;
   uintPtr10 = stackBytes_1c;
-  uintPtr12 = *(uint32_t **)(uintptr_t)(int64_t)((matrix[1] + 0x6e4));
+  uintPtr12 = (uint32_t *)igi_ptr((uintptr_t)weapon_type->data2);
   for (find = 7; find != 0; find = find + -1) {
     *uintPtr12 = *uintPtr10;
     uintPtr10 = uintPtr10 + 1;

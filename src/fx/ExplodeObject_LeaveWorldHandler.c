@@ -14,13 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void ExplodeObject_LeaveWorldHandler(ExplodeObject * explodeObject, void ** dataPtr)
 {
   rt_native_method_enter(0x004824C0u, "ExplodeObject_LeaveWorldHandler", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(explodeObject)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t object = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((explodeObject)))));
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(object + 8u));
+  GuestExplodeObject *self = (GuestExplodeObject *)igi_ptr((uintptr_t)object);
+  uint32_t node = self->task.head;
   if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
     do {
       uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);
@@ -30,7 +32,7 @@ void ExplodeObject_LeaveWorldHandler(ExplodeObject * explodeObject, void ** data
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u)) = value;
       g_task_stack_top = g_task_stack_top + 1u;
       uint32_t event_id = World_GetEvent1() & 0xffu;
-      uint32_t event_slot = event_id * 0x180u + (uint32_t)(uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
+      uint32_t event_slot = event_id * 0x180u + (uint32_t)(uint16_t)((GuestTask *)igi_ptr((uintptr_t)node))->type;
       GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + event_slot * 4u);
       if (handler != 0u) {
         uint32_t arguments[2] = { node, arg };
@@ -42,6 +44,6 @@ void ExplodeObject_LeaveWorldHandler(ExplodeObject * explodeObject, void ** data
   }
   Sector_RemoveObject((RigidDynCubeObj *)igi_ptr((uintptr_t)object));
   DynCube_Remove((int32_t)*(uint32_t *)igi_ptr((uintptr_t)arg), (int32_t)object);
-  *(uint8_t *)igi_ptr((uintptr_t)(object + 0x234u)) = 0u;
+  self->active = 0u;
   return;
 }

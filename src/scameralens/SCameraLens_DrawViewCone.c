@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_DrawViewCone(SCameraLens * sCameraLens, void * dataPtr)
 {
-  int32_t length = (int32_t)igi_guest_addr((const void *)(sCameraLens));
+  GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)(sCameraLens));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   float floatValue1;
   float floatValue2;
@@ -97,27 +98,27 @@ void SCameraLens_DrawViewCone(SCameraLens * sCameraLens, void * dataPtr)
   uint32_t localVar_128 [6];
   uint8_t localVar_110 [268];
 
-  localVar_29c = *(int32_t *)(length + 0x25d0);
-  if (*(char *)(localVar_29c + 0x170) != '\0') {
+  GuestSCamera *scamera = (GuestSCamera *)igi_ptr((uintptr_t)(lens->camera));
+  if (scamera->exploded != '\0') {
     return;
   }
-  Model_GetPoint((int *)(uintptr_t)(&localVar_264), (ModelTask *)(uintptr_t)(length), (int)(1));
-  localVar_264 = localVar_264 + *(double *)(length + 0x20);
-  floatPtr6 = (float *)(length + 0x70);
+  Model_GetPoint((int *)(uintptr_t)(&localVar_264), (ModelTask *)(uintptr_t)((int32_t)igi_guest_addr(lens)), (int)(1));
+  localVar_264 = localVar_264 + lens->object.pos.x;
+  floatPtr6 = (float *)&lens->object.matrix.m[0];
   floatPtr9 = localVar_24c;
   for (intValue4 = 10; intValue4 != 0; intValue4 = intValue4 + -1) {
     *floatPtr9 = *floatPtr6;
     floatPtr6 = floatPtr6 + 1;
     floatPtr9 = floatPtr9 + 1;
   }
-  localVar_25c = localVar_25c + *(double *)(length + 0x28);
-  localVar_254 = localVar_254 + *(double *)(length + 0x30);
+  localVar_25c = localVar_25c + lens->object.pos.y;
+  localVar_254 = localVar_254 + lens->object.pos.z;
   Matrix_GetEuler((const Matrix *)(uintptr_t)(localVar_24c), (float *)(uintptr_t)(&localVar_2a0), (float *)(uintptr_t)(&localVar_298), (float *)(uintptr_t)(&localVar_2c4));
-  localVar_1b4 = length;
+  localVar_1b4 = (int32_t)igi_guest_addr(lens);
   localVar_2a0 = 0;
   localVar_298 = 0;
   localVar_2c8 = 0xc;
-  localVar_2c0 = (float)(int32_t)*(int16_t *)(localVar_29c + 0x156) * 0.017453292;
+  localVar_2c0 = (float)(int32_t)scamera->fovY * 0.017453292;
   localVar_2c4 = localVar_2c0 * 0.5 + localVar_2c4;
   localVar_2c0 = localVar_2c0 * 0.083333336;
   uintPtr5 = localVar_128;
@@ -131,7 +132,7 @@ void SCameraLens_DrawViewCone(SCameraLens * sCameraLens, void * dataPtr)
     }
     localVar_2b8 = 0.0;
     localVar_2a8 = 0.0;
-    localVar_2b0 = (double)(*(float *)(localVar_29c + 0x158) * 4096.0);
+    localVar_2b0 = (double)(scamera->range * 4096.0);
     Matrix_SetEuler((Matrix *)(uintptr_t)(localVar_24c), (float)(localVar_2a0), (float)(localVar_298), (float)(localVar_2c4));
     floatValue1 = localVar_24c[0] * (float)localVar_2b8 +
             localVar_24c[1] * (float)localVar_2b0 + localVar_24c[2] * (float)localVar_2a8;

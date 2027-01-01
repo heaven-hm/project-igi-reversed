@@ -14,13 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Building_Delete(Building * building)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(building));
+  GuestBuilding *self = (GuestBuilding *)igi_ptr((uintptr_t)(building));
   uint32_t type;
 
-  DynCube_Remove(*(uint32_t *)(valueB + 0x68),valueB);
+  DynCube_Remove(self->obj.world,valueB);
   type = SectorObject_GetType();
   (**(CodePointer **)(&globalData_00a976e0 + (type & 0xffff) * 4))(valueB);
   return;

@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_DrawOnMap(SCameraLens * sCameraLens, void ** dataPtr)
 {
-  int32_t length = (int32_t)igi_guest_addr((const void *)(sCameraLens));
+  GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)(sCameraLens));
   uint32_t * arg = (uint32_t *)igi_ptr((uintptr_t)(dataPtr));
   float floatValue1;
   float floatValue2;
@@ -34,11 +35,12 @@ void SCameraLens_DrawOnMap(SCameraLens * sCameraLens, void ** dataPtr)
   float stackFloat_8;
   float stackFloat_4;
 
-  if (*(char *)(*(int32_t *)(length + 0x25d0) + 0x170) == '\0') {
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(lens->camera));
+  if (camera->exploded == '\0') {
     doublePtr4 = (double *)*arg;
-    floatValue1 = (float)((long double)*(double *)(length + 0x20) - (long double)*doublePtr4);
-    floatValue2 = (float)((long double)*(double *)(length + 0x28) - (long double)doublePtr4[1]);
-    floatValue3 = (float)((long double)*(double *)(length + 0x30) - (long double)doublePtr4[2]);
+    floatValue1 = (float)((long double)lens->object.pos.x - (long double)*doublePtr4);
+    floatValue2 = (float)((long double)lens->object.pos.y - (long double)doublePtr4[1]);
+    floatValue3 = (float)((long double)lens->object.pos.z - (long double)doublePtr4[2]);
     floatPtr5 = (float *)arg[1];
     stackFloat_18 = floatValue1 * *floatPtr5 + floatValue2 * floatPtr5[3] + floatValue3 * floatPtr5[6];
     stackFloat_14 = floatValue1 * floatPtr5[1] + floatValue2 * floatPtr5[4] + floatValue3 * floatPtr5[7];
@@ -46,14 +48,14 @@ void SCameraLens_DrawOnMap(SCameraLens * sCameraLens, void ** dataPtr)
     stackFloat_c = stackFloat_18;
     stackFloat_8 = stackFloat_14;
     stackFloat_4 = stackFloat_10;
-    if (*(char *)(*(int32_t *)(length + 0x25d0) + 0x168) == '\0') {
+    if (camera->on == '\0') {
       get = ComputerRes_Get();
       get = get + 0x480;
       uintValue8 = 0;
     }
     else {
       get = ComputerRes_Get();
-      uintValue8 = *(uint32_t *)(uintptr_t)(int64_t)((length + 0x25e0));
+      uintValue8 = lens->frame;
       get = get + 0x498;
     }
     ComputerObject_Project((float *)(uintptr_t)(&stackFloat_18), (float *)(uintptr_t)(&stackFloat_c), (MapQuery *)(uintptr_t)(arg));

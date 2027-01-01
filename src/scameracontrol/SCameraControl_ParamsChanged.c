@@ -14,18 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameracontrol.h"
+#include "../us_guest_types.h"
 
 void SCameraControl_ParamsChanged(SCameraControl * sCameraControl, void * dataPtr)
 {
-  int32_t count = (int32_t)igi_guest_addr((const void *)(sCameraControl));
+  GuestSCameraControl * self = (GuestSCameraControl *)igi_ptr((uintptr_t)(sCameraControl));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t changedEvent;
   uint32_t type;
 
   changedEvent = Param_GetChangedEvent();
   type = Terminal_GetType();
-  (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (type & 0xffff)])(count,arg);
-  VarString_Bind((VarString *)(uintptr_t)(count + 0x2a4), (Task *)(uintptr_t)(count));
+  (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (type & 0xffff)])((int32_t)igi_guest_addr(self),arg);
+  VarString_Bind((VarString *)&self->condition, (Task *)self);
   return;
 
 }

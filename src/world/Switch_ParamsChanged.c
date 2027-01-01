@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Switch_ParamsChanged(Switch * switch2)
 {
   int32_t text = (int32_t)igi_guest_addr((const void *)(switch2));
+  GuestSwitch *self = (GuestSwitch *)igi_ptr((uintptr_t)(switch2));
   float floatValue1;
   uint8_t uintValue2;
   uint32_t find;
@@ -26,41 +28,33 @@ void Switch_ParamsChanged(Switch * switch2)
   uint32_t * uintPtr6;
   long double radius;
 
-  find = VirModel_Find((const char *)(uintptr_t)(text + 0x170));
+  find = VirModel_Find((const char *)(uintptr_t)(self->models[0]));
   RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(text), (void **)(uintptr_t)(find));
-  if (*(float *)(text + 0x9c) <= *(float *)(text + 0xa0)) {
-    floatValue1 = *(float *)(text + 0xa0);
+  if (self->obj.scale[1] <= self->obj.scale[2]) {
+    floatValue1 = self->obj.scale[2];
   }
   else {
-    floatValue1 = *(float *)(text + 0x9c);
+    floatValue1 = self->obj.scale[1];
   }
-  if (*(float *)(text + 0x98) <= floatValue1) {
-    if (*(float *)(text + 0x9c) <= *(float *)(text + 0xa0)) {
-      floatValue1 = *(float *)(text + 0xa0);
+  if (self->obj.scale[0] <= floatValue1) {
+    if (self->obj.scale[1] <= self->obj.scale[2]) {
+      floatValue1 = self->obj.scale[2];
     }
     else {
-      floatValue1 = *(float *)(text + 0x9c);
+      floatValue1 = self->obj.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(text + 0x98);
+    floatValue1 = self->obj.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(text + 0x6c));
-  DynCube_Move
-            (*(uint32_t *)(text + 0x68),text,text + 0xf0,(float)(radius * (long double)floatValue1))
-  ;
+  radius = (long double)VirModel_GetRadius(self->obj.model);
+  DynCube_Move(self->obj.world,text,(uint32_t)igi_guest_addr(&self->place),(float)(radius * (long double)floatValue1));
   find = DynCubeObj_GetPosition(text);
-  Sector_MoveObject(*(uint32_t *)(text + 0x68),text,find);
-  uintValue2 = *(uint8_t *)(text + 0x1c0);
-  uintPtr5 = (uint32_t *)(text + 0x108);
-  uintPtr6 = (uint32_t *)(text + 0x70);
-  for (intValue4 = 10; intValue4 != 0; intValue4 = intValue4 + -1) {
-    *uintPtr6 = *uintPtr5;
-    uintPtr5 = uintPtr5 + 1;
-    uintPtr6 = uintPtr6 + 1;
-  }
-  *(uint8_t *)(text + 0x1c1) = uintValue2;
-  VarString_Bind((VarString *)(uintptr_t)(text + 0x1d0), (Task *)(uintptr_t)(text));
+  Sector_MoveObject(self->obj.world,text,find);
+  uintValue2 = self->isOn;
+  memcpy(&self->obj.matrix, &self->matrix, sizeof(Matrix));
+  self->isLastOn = uintValue2;
+  VarString_Bind((VarString *)&self->onExpr, (Task *)(uintptr_t)(text));
   Switch_UpdateLocal((Switch *)(uintptr_t)(text));
   return;
 

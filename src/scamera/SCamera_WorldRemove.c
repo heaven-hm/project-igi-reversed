@@ -14,23 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 void SCamera_WorldRemove(RigidDynCubeObj * rigidDynCubeObj, void ** dataPtr)
 {
   rt_native_method_enter(0x00443450u, "SCamera_WorldRemove", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(rigidDynCubeObj)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
-  uint32_t object = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((rigidDynCubeObj)))));
+  GuestRigidDynCubeObj *self = (GuestRigidDynCubeObj *)igi_ptr((uintptr_t)(rigidDynCubeObj));
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(object + 8u));
-  if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
+  uint32_t node = self->task.head;
+  if (node != 0u && ((GuestTask *)igi_ptr((uintptr_t)node))->next != 0u) {
     do {
-      uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);
+      GuestTask *node_task = (GuestTask *)igi_ptr((uintptr_t)node);
+      uint32_t first = node_task->next;
       uint32_t value = 0u;
-      if (first != 0u && *(uint32_t *)igi_ptr((uintptr_t)first) != 0u)
+      if (first != 0u && ((GuestTask *)igi_ptr((uintptr_t)first))->next != 0u)
         value = first;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u)) = value;
       g_task_stack_top = g_task_stack_top + 1u;
       uint32_t event_id = World_GetEvent1() & 0xffu;
-      uint32_t event_slot = event_id * 0x180u + (uint32_t)(uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
+      uint32_t event_slot = event_id * 0x180u + (uint32_t)node_task->type;
       GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + event_slot * 4u);
       if (handler != 0u) {
         uint32_t arguments[2] = { node, arg };
@@ -40,7 +42,7 @@ void SCamera_WorldRemove(RigidDynCubeObj * rigidDynCubeObj, void ** dataPtr)
       node = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u));
     } while (node != 0u);
   }
-  Sector_RemoveObject((RigidDynCubeObj *)igi_ptr((uintptr_t)object));
-  DynCube_Remove((int32_t)*(uint32_t *)igi_ptr((uintptr_t)arg), (int32_t)object);
+  Sector_RemoveObject((uintptr_t)(((RigidDynCubeObj *)igi_ptr((uintptr_t)(self)))));
+  DynCube_Remove((int32_t)*(uint32_t *)igi_ptr((uintptr_t)arg), (int32_t)(int32_t)igi_guest_addr(self));
   return;
 }

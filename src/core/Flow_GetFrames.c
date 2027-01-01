@@ -14,9 +14,10 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 int Flow_GetFrames(void)
 {
-  return (int)(*(uint32_t *)(g_flow + 0x34));
-
+  GuestFlow *flow = (GuestFlow *)igi_ptr((uintptr_t)g_flow);
+  return flow->frames;
 }

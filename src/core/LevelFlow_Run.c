@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void LevelFlow_Run(LevelFlow * levelFlow)
 {
   int32_t left = (int32_t)igi_guest_addr((const void *)(levelFlow));
+  GuestLevelFlow *flow = (GuestLevelFlow *)igi_ptr((uintptr_t)left);
   int32_t * ptrVal1;
   char running;
   uint32_t uintValue3;
@@ -27,8 +29,8 @@ void LevelFlow_Run(LevelFlow * levelFlow)
 
   running = Level_IsRunning();
   if (running != '\0') {
-    uintPtr4 = *(uint32_t **)(left + 8);
-    *(uint8_t *)(left + 0x11c) = *(uint8_t *)(left + 0x61);
+    uintPtr4 = (uint32_t *)igi_ptr((uintptr_t)flow->task.head);
+    flow->wasFailed = flow->isFailed;
     if ((*uintPtr4 != 0) && (uintPtr4 != (uint32_t *)0x0)) {
       do {
         ptrVal1 = (int32_t *)*uintPtr4;
@@ -47,22 +49,22 @@ void LevelFlow_Run(LevelFlow * levelFlow)
         g_task_stack_top = g_task_stack_top + -1;
       } while (uintPtr4 != (uint32_t *)0x0);
     }
-    running = VarString_HasExpr((VarString *)(uintptr_t)(left + 0x7c));
+    running = VarString_HasExpr((VarString *)(uintptr_t)igi_guest_addr(flow->completeVarString));
     if (running != '\0') {
-      floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(left + 0x7c), (Task *)(uintptr_t)(left));
+      floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)igi_guest_addr(flow->completeVarString), (Task *)(uintptr_t)(left));
       stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue5);
-      *(uint8_t *)(left + 0x60) = stackUint_8;
+      flow->isComplete = stackUint_8;
     }
-    running = VarString_HasExpr((VarString *)(uintptr_t)(left + 0xcc));
+    running = VarString_HasExpr((VarString *)(uintptr_t)igi_guest_addr(flow->failedVarString));
     if (running != '\0') {
-      floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(left + 0xcc), (Task *)(uintptr_t)(left));
+      floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)igi_guest_addr(flow->failedVarString), (Task *)(uintptr_t)(left));
       stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue5);
-      *(uint8_t *)(left + 0x61) = stackUint_8;
+      flow->isFailed = stackUint_8;
     }
-    if (*(char *)(left + 0x61) != '\0') {
-      *(uint8_t *)(left + 0x60) = 0;
+    if (flow->isFailed != 0) {
+      flow->isComplete = 0;
     }
-    *(int32_t *)(left + 0x68) = *(int32_t *)(left + 0x68) + 1;
+    flow->nTick = flow->nTick + 1;
     globalData_005c8aa8 = globalData_00c28c6d & 0x80;
     globalData_005c8aa9 = igi_subpiece8((const void *)&(globalData_00c28c62), 2) & 0x80;
     globalData_005c8aaa = igi_subpiece8((const void *)&(globalData_00c28c62), 3) & 0x80;

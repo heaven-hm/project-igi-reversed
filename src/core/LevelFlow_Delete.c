@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void LevelFlow_Delete(LevelFlow * levelFlow)
 {
   int32_t left = (int32_t)igi_guest_addr((const void *)(levelFlow));
+  GuestLevelFlow *flow = (GuestLevelFlow *)igi_ptr((uintptr_t)left);
   int32_t deactivateEvent;
 
   g_level_flow = 0;
@@ -25,14 +27,14 @@ void LevelFlow_Delete(LevelFlow * levelFlow)
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(left));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(left + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(left + 0x1c)])(left);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + flow->task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + flow->task.type])(left);
     }
   }
-  VarString_Free((VarString *)(uintptr_t)(left + 0x7c));
-  VarString_Free((VarString *)(uintptr_t)(left + 0xcc));
-  MenuManager_Free((void *)(uintptr_t)(*(uint32_t *)(left + 0x120)));
-  *(uint32_t *)(left + 0x120) = 0;
+  VarString_Free((VarString *)(uintptr_t)igi_guest_addr(flow->completeVarString));
+  VarString_Free((VarString *)(uintptr_t)igi_guest_addr(flow->failedVarString));
+  MenuManager_Free((void *)(uintptr_t)flow->menu);
+  flow->menu = 0;
   return;
 
 }

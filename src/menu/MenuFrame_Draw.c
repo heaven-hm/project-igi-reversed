@@ -14,9 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuFrame_Draw(MenuFrame * menuFrame)
 {
+  GuestMenuFrame *frame = (GuestMenuFrame *)igi_ptr((uintptr_t)menuFrame);
   int32_t modelFile = (int32_t)igi_guest_addr((const void *)(menuFrame));
   int32_t intValue1;
   uint16_t type;
@@ -26,12 +28,12 @@ void MenuFrame_Draw(MenuFrame * menuFrame)
   int32_t intValue6;
   int32_t intValue7;
 
-  mode = Display_GetMode();
-  mode = (*(int32_t *)(mode + 4) >> 1) + -0x140 + *(int32_t *)(modelFile + 0x20);
-  mode2 = Display_GetMode();
-  intValue1 = *(int32_t *)(modelFile + 0x28);
-  mode2 = (*(int32_t *)(mode2 + 8) >> 1) + -0xf0 + *(int32_t *)(modelFile + 0x24);
-  intValue7 = *(int32_t *)(modelFile + 0x2c);
+  GuestDisplayMode *display_mode = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  mode = (display_mode->width >> 1) + -0x140 + frame->window.x;
+  GuestDisplayMode *display_mode2 = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+  intValue1 = frame->window.w;
+  mode2 = (display_mode2->height >> 1) + -0xf0 + frame->window.y;
+  intValue7 = frame->window.h;
   type = MenuWindow_GetType();
   drawEvent = Screen_GetDrawEvent();
   (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)type + drawEvent * 0x180])(modelFile);

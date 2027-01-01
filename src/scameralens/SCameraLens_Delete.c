@@ -14,22 +14,23 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_Delete(SCameraLens * sCameraLens)
 {
-  int32_t length = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((sCameraLens)))));
+  GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)(sCameraLens));
   uint32_t taskList3;
 
-  if (*((int32_t *)igi_ptr((uintptr_t)((length + 0x25c4)))) != 0) {
-    TaskRef_Remove((Task **)(uintptr_t)(*((int32_t *)igi_ptr((uintptr_t)((length + 0x25c4))))));
-    *((uint32_t *)igi_ptr((uintptr_t)((length + 0x25c4)))) = 0;
+  if (lens->beep != 0) {
+    TaskRef_Remove((Task **)(uintptr_t)(lens->beep));
+    lens->beep = 0;
   }
   taskList3 = Game_GetTaskList3();
   QTaskList_Remove((QTaskList *)(uintptr_t)((QTaskList *)(taskList3)), (void *)(uintptr_t)((void *)0));
-  QTaskList_Remove((QTaskList *)(uintptr_t)(g_lens_list), (void *)(uintptr_t)(length));
-  Sector_RemoveObject((RigidDynCubeObj *)(uintptr_t)(length));
-  DynCube_Remove(*((uint32_t *)igi_ptr((uintptr_t)((length + 0x68)))),length);
-  AIDetection_RemoveRefs((AIDetection *)(uintptr_t)(length + 0x188));
+  QTaskList_Remove((QTaskList *)(uintptr_t)(g_lens_list), (void *)(uintptr_t)((int32_t)igi_guest_addr(lens)));
+  Sector_RemoveObject((RigidDynCubeObj *)(uintptr_t)((int32_t)igi_guest_addr(lens)));
+  DynCube_Remove(lens->object.world,(int32_t)igi_guest_addr(lens));
+  AIDetection_RemoveRefs((AIDetection *)(uintptr_t)((int32_t)igi_guest_addr(lens) + 0x188));
   return;
 
 }

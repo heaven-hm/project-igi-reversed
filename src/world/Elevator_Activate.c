@@ -14,40 +14,37 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Elevator_Activate(Elevator * elevator)
 {
   int32_t entry = (int32_t)igi_guest_addr((const void *)(elevator));
-  int32_t intValue1;
+  GuestElevator *self = (GuestElevator *)igi_ptr((uintptr_t)(elevator));
   int32_t intValue2;
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(entry + 0x1c0) == '\0') {
-    *(uint8_t *)(entry + 0x1c0) = 1;
+  if (self->registered == '\0') {
+    self->registered = 1;
     Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)(uintptr_t)(entry));
     Game_DataSymbolLoad(stackBytes_80,string_s_vFloor_0053c460,stackBytes_c0);
-    Script_RegisterReal((const char *)(uintptr_t)(stackBytes_80), (double *)(uintptr_t)(entry + 0x1a0));
+    Script_RegisterReal((const char *)(uintptr_t)(stackBytes_80), &self->floorPos);
     Game_DataSymbolLoad(stackBytes_80,string_s_vLastFloor_0053c450,stackBytes_c0);
-    Script_RegisterReal((const char *)(uintptr_t)(stackBytes_80), (double *)(uintptr_t)(entry + 0x1a8));
-    intValue2 = 0;
-    intValue1 = entry + 0x1b0;
-    do {
+    Script_RegisterReal((const char *)(uintptr_t)(stackBytes_80), &self->lastFloorPos);
+    for (intValue2 = 0; intValue2 < 10; intValue2 = intValue2 + 1) {
       Game_DataSymbolLoad(stackBytes_80,string_s_isWantedFloor_d_0053c43c,stackBytes_c0,intValue2);
-      Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(intValue1));
-      intValue2 = intValue2 + 1;
-      intValue1 = intValue1 + 1;
-    } while (intValue2 < 10);
+      Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->request[intValue2]);
+    }
     Game_DataSymbolLoad(stackBytes_80,string_s_nInactive_0053c42c,stackBytes_c0);
-    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)(uintptr_t)(entry + 0x1bc));
+    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)&self->restTicks);
     Game_DataSymbolLoad(stackBytes_80,string_s_nWantedFloor_0053c41c,stackBytes_c0);
-    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)(uintptr_t)(entry + 0x19c));
+    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)&self->wanted);
     Game_DataSymbolLoad(stackBytes_80,string_s_isMoving_0053c410,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(entry + 0x5d6));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->isMoving);
     Game_DataSymbolLoad(stackBytes_80,string_s_isStart_0053c404,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(entry + 0x5d7));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->isStarting);
     Game_DataSymbolLoad(stackBytes_80,string_s_isStop_0053c3f8,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(entry + 0x5d8));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->isStopping);
   }
   return;
 

@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Water_PushLevel(Water * water)
 {
   rt_native_method_enter(0x00518B00u, "Water_PushLevel", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(water)));
   uint32_t water_address = igi_guest_addr(((const void *)igi_ptr((uintptr_t)((water)))));
+  GuestWater *self = (GuestWater *)igi_ptr((uintptr_t)water);
   union { __typeof__(1.0) value; uint64_t bits; } level;
   uint32_t weight;
 
-  level.value = (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(water_address + 0x4c1c)));
+  level.value = (__typeof__(1.0))self->level;
   *(uint64_t *)igi_ptr((uintptr_t)(&_globalData_00ba2040)) = level.bits;
   *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)g_terrain + 0xdfc)) = 0x00ba2040u;
   weight = (uint32_t)g_water_depth + 1u;

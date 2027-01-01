@@ -14,24 +14,23 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Profile_AdvanceMission(int intValue)
 {
   rt_native_method_enter(0x00406340u, "Profile_AdvanceMission", 1u, (uint64_t)(uint32_t)(intValue));
   int32_t mission = (int32_t)(intValue);
   int32_t first;
-  int32_t find;
-  int32_t active;
 
   first = Mission_GetFirst();
   while ((first != -1 && (first != mission))) {
-    find = Mission_Find((int)(first));
-    active = Profile_GetActive();
-    if (first == *((int32_t *)igi_ptr((uintptr_t)((active + 0x560))))) {
-      first = Profile_GetActive();
-      *((int32_t *)igi_ptr((uintptr_t)((first + 0x560)))) = mission;
+    int32_t find = Mission_Find((int)(first));
+    GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
+    if (first == profile->activeMission) {
+      profile->activeMission = mission;
     }
-    first = *((int32_t *)igi_ptr((uintptr_t)((find + 0x4a4))));
+    GuestMission *record = (GuestMission *)igi_ptr((uintptr_t)find);
+    first = record->next;
   }
   return;
 

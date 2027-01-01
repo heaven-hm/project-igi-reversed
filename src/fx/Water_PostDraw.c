@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 uint32_t Water_PostDraw(void)
 {
@@ -28,7 +29,8 @@ uint32_t Water_PostDraw(void)
     return g_terrain;
   }
   water_address = *(uint32_t *)igi_ptr((uintptr_t)(0x00a80308u + (uint32_t)weight * 4u));
-  level.value = (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(water_address + 0x4c1c)));
+  GuestWater *self = (GuestWater *)igi_ptr((uintptr_t)water_address);
+  level.value = (__typeof__(1.0))self->level;
   *(uint64_t *)igi_ptr((uintptr_t)(&_globalData_00ba2040)) = level.bits;
   *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)g_terrain + 0xdfc)) = 0x00ba2040u;
   return (uint32_t)weight;
