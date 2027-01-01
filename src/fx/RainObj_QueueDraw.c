@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void RainObj_QueueDraw(RainObj * rainObj)
 {
@@ -22,9 +23,10 @@ void RainObj_QueueDraw(RainObj * rainObj)
   int32_t alloc;
 
   alloc = Frame_Alloc((int)(0x10));
-  *((uint32_t *)igi_ptr((uintptr_t)((alloc + 4)))) = globalData_00a76c8c;
-  *((uint32_t *)igi_ptr((uintptr_t)((alloc + 0xc)))) = result;
-  RenderQueue_Add((int)(0), ((void *)igi_ptr((uintptr_t)((alloc)))));
+  GuestGlowFrame *frame = (GuestGlowFrame *)igi_ptr((uintptr_t)alloc);
+  frame->context = globalData_00a76c8c;
+  frame->values[0] = result;
+  RenderQueue_Add((int)(0), ((void *)frame));
   return;
 
 }

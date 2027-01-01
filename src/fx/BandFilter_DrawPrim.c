@@ -14,13 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void BandFilter_DrawPrim(FilterPrim * filterPrim)
 {
   rt_native_method_enter(0x004A36B0u, "BandFilter_DrawPrim", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(filterPrim)));
-  int32_t param = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((filterPrim)))));
+  GuestFilterPrim *self = (GuestFilterPrim *)igi_ptr((uintptr_t)filterPrim);
   if (igi_guest_code_pointer(0x00a94e84u + ((globalData_00935c00) * 4u)) != 0u) {
-    { GuestCodePointer handler = igi_guest_code_pointer(0x00a94e84u + ((globalData_00935c00) * 4u)); { uint32_t arguments[1] = { *((uint32_t *)igi_ptr((uintptr_t)((param + 0xc)))) }; (void)igi_call_guest(handler, 1u, arguments); } }
+    GuestCodePointer handler = igi_guest_code_pointer(0x00a94e84u + ((globalData_00935c00) * 4u));
+    uint32_t arguments[1] = { self->state };
+    (void)igi_call_guest(handler, 1u, arguments);
   }
   return;
 

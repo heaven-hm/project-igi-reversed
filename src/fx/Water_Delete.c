@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 #define US_WATER_LIST_BASE 0x00A80200u /* Water task registry */
 #define US_WATER_COUNT_ADDR 0x00A8101Cu
@@ -21,11 +22,11 @@
 void Water_Delete(Water * water)
 {
   rt_native_method_enter(0x005191E0u, "Water_Delete", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(water)));
-  uint8_t *obj = (uint8_t *)igi_ptr((uintptr_t)water);
+  GuestWater *obj = (GuestWater *)igi_ptr((uintptr_t)water);
   int32_t *count = (int32_t *)igi_ptr((uintptr_t)US_WATER_COUNT_ADDR);
   uint32_t *entries = (uint32_t *)igi_ptr((uintptr_t)US_WATER_LIST_BASE);
 
-  DynCube_Remove(*((int32_t *)igi_ptr((uintptr_t)((obj + 0xf0)))), (int32_t)igi_guest_addr(water));
+  DynCube_Remove((int32_t)obj->world, (int32_t)igi_guest_addr(water));
   *count = *count - 1;
   entries[*count] = 0;
 }

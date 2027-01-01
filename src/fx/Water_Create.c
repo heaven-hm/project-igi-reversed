@@ -23,40 +23,30 @@
 
 void Water_Create(Water * water)
 {
-  uint8_t *obj = (uint8_t *)igi_ptr((uintptr_t)water);
+  GuestWater *obj = (GuestWater *)igi_ptr((uintptr_t)water);
   uint32_t self = (uint32_t)igi_guest_addr(water);
   uint32_t *entries = (uint32_t *)igi_ptr((uintptr_t)US_WATER_LIST_BASE);
   int32_t *count = (int32_t *)igi_ptr((uintptr_t)US_WATER_COUNT_ADDR);
   uint32_t find;
 
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0xf0)))) = *(uint32_t *)igi_ptr((uintptr_t)US_TERRAIN_PTR_ADDR);
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4be8)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4bf0)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4bf8)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c00)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c08)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c10)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4bec)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4bf4)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4bfc)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c04)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c0c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c14)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c24)))) = 10;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c34)))) = 0x200;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c1c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c18)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c28)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c2c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c30)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c20)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c38)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c3c)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c40)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x4c44)))) = 0xffffffff;
+  obj->world = *(uint32_t *)igi_ptr((uintptr_t)US_TERRAIN_PTR_ADDR);
+  for (int bound = 0; bound < 6; bound++)
+    obj->bounds[bound] = 0.0;
+  obj->field4c24 = 10;
+  obj->field4c34 = 0x200;
+  obj->field4c18 = 0;
+  obj->level = 0.0f;
+  obj->field4c28 = 0;
+  obj->field4c2c = 0;
+  obj->field4c30 = 0;
+  obj->id = 0;
+  obj->field4c38 = -1;
+  obj->field4c3c = -1;
+  obj->field4c40 = -1;
+  obj->field4c44 = -1;
   find = (uint32_t)igi_guest_addr(VirModel_Find(((void *)igi_ptr((uintptr_t)(string_johan_0053c918)))));
-  RigidDynCubeObj_Init(*((uint32_t *)igi_ptr((uintptr_t)((obj + 0xf0)))), (int32_t)self, find);
-  DynCube_Add(*((int32_t *)igi_ptr((uintptr_t)((obj + 0xf0)))), (int32_t)self,
+  RigidDynCubeObj_Init(obj->world, (int32_t)self, find);
+  DynCube_Add((int32_t)obj->world, (int32_t)self,
               (void *)igi_ptr((uintptr_t)(self + 0x4bd0)), 0x45800000, 2);
   *(int32_t *)igi_ptr((uintptr_t)US_WATER_CURSOR_ADDR) = 0;
   entries[*count] = self;

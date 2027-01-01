@@ -2333,7 +2333,7 @@ typedef struct Game {
     Task **players[4];
     int unkD0[4];
     char paused;
-    char godMode;
+    char healthMode;
     char unkE2[2];
     int unkE4;
     void *sprites;

@@ -14,15 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void LightmapInfo_ScanFile(ScanEntry * scanEntry)
 {
   rt_native_method_enter(0x00523420u, "LightmapInfo_ScanFile", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(scanEntry)));
-  uint32_t * entry = (uint32_t *)igi_ptr((uintptr_t)(scanEntry));
+  GuestScanEntry *entry = (GuestScanEntry *)igi_ptr((uintptr_t)scanEntry);
   int32_t intValue1;
 
-  if (*((char *)igi_ptr((uintptr_t)((entry + 2)))) == '\0') {
-    intValue1 = Crt_StringSearch(((void *)igi_ptr((uintptr_t)(*entry))),((void *)igi_ptr((uintptr_t)(globalData_00a83b24))));
+  if (entry->skip == '\0') {
+    intValue1 = Crt_StringSearch(((void *)igi_ptr((uintptr_t)entry->name)),((void *)igi_ptr((uintptr_t)(globalData_00a83b24))));
     if (intValue1 != 0) {
       globalData_00a83978 = 1;
     }

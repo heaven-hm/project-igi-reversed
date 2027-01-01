@@ -14,17 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Smoke_Deactivate(Smoke * smoke)
 {
   rt_native_method_enter(0x00437D00u, "Smoke_Deactivate", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(smoke)));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((smoke)))));
+  GuestSmoke *self = (GuestSmoke *)igi_ptr((uintptr_t)smoke);
   uint8_t * stackBytes_c0 = igi_guest_ptr(scratch_alloc(64u, 4u));
   uint8_t * stackBytes_80 = igi_guest_ptr(scratch_alloc(128u, 4u));
 
-  if (*((char *)igi_ptr((uintptr_t)((task + 0x20)))) != '\0') {
-    Task_GetName(((char *)igi_ptr((uintptr_t)((stackBytes_c0)))), ((Task *)igi_ptr((uintptr_t)((task)))));
-    *((uint8_t *)igi_ptr((uintptr_t)((task + 0x20)))) = 0;
+  if (self->registered != '\0') {
+    Task_GetName(((char *)igi_ptr((uintptr_t)((stackBytes_c0)))), ((Task *)self));
+    self->registered = 0;
     Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(stackBytes_80))),string_s_vGenerateFactor_0053c180,stackBytes_c0);
     Script_RemoveSymbol(((const char *)igi_ptr((uintptr_t)((stackBytes_80)))));
   }

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 #define WATER_ENTRIES 0x00A80200u
 #define WATER_COUNT 0x00A8101Cu
@@ -29,7 +30,8 @@ void * Water_FindById(int intValue)
   /* Scan the pointer list; the last entry whose id matches wins. */
   for (int32_t index = 0; index < globalData_00a8101c; index++) {
     int32_t water = (int32_t)(&globalData_00a80200)[index];
-    if (*((int32_t *)igi_ptr((uintptr_t)(water + WATER_ID_OFFSET))) == itemId) {
+    GuestWater *entry = (GuestWater *)igi_ptr((uintptr_t)water);
+    if (entry->id == itemId) {
       result = water + WATER_RESULT_OFFSET;
     }
   }

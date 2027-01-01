@@ -14,14 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void ExplodeMagicObj_Hit(ExplodeMagicObj * explodeMagicObj, HitArg * hitArg)
 {
   rt_native_method_enter(0x0043C2B0u, "ExplodeMagicObj_Hit", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(explodeMagicObj)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(hitArg)));
-  int32_t object = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((explodeMagicObj)))));
-  int32_t arg = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((hitArg)))));
-  uint32_t * target = ((uint32_t *)igi_ptr((uintptr_t)((object + 0x13c))));
-  *target = igi_float_bits(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((arg + 4))))) + igi_bits_float(*target));
+  GuestExplodeMagicObj *self = (GuestExplodeMagicObj *)igi_ptr((uintptr_t)explodeMagicObj);
+  GuestHitArg *hit = (GuestHitArg *)igi_ptr((uintptr_t)hitArg);
+  self->damage = self->damage + hit->damage;
   return;
 
 }

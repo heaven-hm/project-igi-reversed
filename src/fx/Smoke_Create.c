@@ -14,50 +14,41 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Smoke_Create(Smoke * smoke)
 {
   rt_native_method_enter(0x00437B90u, "Smoke_Create", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(smoke)));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((smoke)))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x40)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x48)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x50)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x28)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x30)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x38)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x98)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x44)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x4c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x54)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x2c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x34)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x3c)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((task + 0x20)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xf4)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x7c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x80)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x88)))) = 0x40900000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x8c)))) = 0x40c00000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x90)))) = 0x3f490fdb;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x9c)))) = 0x403e0000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xa0)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xf8)))) = 100;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x100)))) = 0x3f800000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xfc)))) = 0x3f000000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x104)))) = 0x40000000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x108)))) = 0x40000000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x10c)))) = 0x40000000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x110)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x114)))) = 0x402aaaab;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x84)))) = 0x3f000000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x118)))) = 3;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x11c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x120)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x124)))) = 0x3f800000;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x128)))) = 0x3f800000;
-  *((uint8_t *)igi_ptr((uintptr_t)((task + 0x170)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((task + 0x171)))) = 0;
-  VarString_Init(((VarString *)igi_ptr((uintptr_t)((task + 0xa4)))));
+  GuestSmoke *self = (GuestSmoke *)igi_ptr((uintptr_t)smoke);
+  self->position = (GuestVec3d){0.0, 0.0, 0.0};
+  self->origin = (GuestVec3d){0.0, 0.0, 0.0};
+  self->field98 = 0;
+  self->registered = 0;
+  self->fieldf4 = 0;
+  self->field7c = 0;
+  self->field80 = 0;
+  self->field88 = igi_bits_float(0x40900000u);
+  self->field8c = igi_bits_float(0x40c00000u);
+  self->field90 = igi_bits_float(0x3f490fdbu);
+  self->field9c = igi_bits_float(0x403e0000u);
+  self->fielda0 = 0.0f;
+  self->fieldf8 = 100;
+  self->field100 = igi_bits_float(0x3f800000u);
+  self->fieldfc = igi_bits_float(0x3f000000u);
+  self->field104 = igi_bits_float(0x40000000u);
+  self->field108 = igi_bits_float(0x40000000u);
+  self->field10c = igi_bits_float(0x40000000u);
+  self->field110 = 0.0f;
+  self->field114 = igi_bits_float(0x402aaaabu);
+  self->field84 = igi_bits_float(0x3f000000u);
+  self->field118 = 3;
+  self->field11c = 0;
+  self->field120 = 0;
+  self->field124 = igi_bits_float(0x3f800000u);
+  self->field128 = igi_bits_float(0x3f800000u);
+  self->field170 = 0;
+  self->field171 = 0;
+  VarString_Init(((VarString *)&self->condition));
   Random_Init(((Random *)igi_ptr((uintptr_t)((&globalData_0057bde8)))));
   return;
 

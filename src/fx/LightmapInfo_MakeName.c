@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void LightmapInfo_MakeName(LightmapInfo * lightmapInfo)
 {
-  int32_t listItem = (int32_t)igi_guest_addr((const void *)(lightmapInfo));
+  GuestLightmapInfo *self = (GuestLightmapInfo *)igi_ptr((uintptr_t)lightmapInfo);
   bool byteValue1;
   uint32_t dir;
   int32_t intValue3;
@@ -36,8 +37,9 @@ void LightmapInfo_MakeName(LightmapInfo * lightmapInfo)
     intValue5 = 0;
     if (0 < globalData_00a83a08) {
       do {
-        intValue3 = Crt_StringSearch(*((int32_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((globalData_00a83a04 + intValue5 * 4)))) * globalData_00a83a10 +
-                                            globalData_00a83a00)))) + 0x78,localVar_100);
+        uint32_t *directory_entries = (uint32_t *)igi_ptr((uintptr_t)globalData_00a83a04);
+        char *entry_name = (char *)igi_ptr((uintptr_t)(directory_entries[intValue5] * globalData_00a83a10 + globalData_00a83a00));
+        intValue3 = Crt_StringSearch(entry_name + 0x78, localVar_100);
         if (intValue3 != 0) {
           byteValue1 = true;
           break;
@@ -46,7 +48,7 @@ void LightmapInfo_MakeName(LightmapInfo * lightmapInfo)
       } while (intValue5 < globalData_00a83a08);
     }
     if ((globalData_00a83978 == 0) && (!byteValue1)) {
-      Game_DataSymbolLoad(listItem + 0x78,string_s_05d_0054f090,&globalPointer_globalData_0054f098,intValue4);
+      Game_DataSymbolLoad(self->name,string_s_05d_0054f090,&globalPointer_globalData_0054f098,intValue4);
       return;
     }
     intValue4 = intValue4 + 1;

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 #define GLOW_TABLE_BASE 0x00AFA840u
 #define GLOW_RECORD_STRIDE 0x1Cu
@@ -34,15 +35,11 @@ void Glow_QueueAll(void)
     uint32_t *record = (uint32_t *)igi_ptr(
         (uintptr_t)(GLOW_TABLE_BASE + (uint32_t)index * GLOW_RECORD_STRIDE));
     alloc = (int32_t)Frame_Alloc(0x28);
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 4))) = globalData_00a7dc60;
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 0xc))) = record[0];
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 0x10))) = record[1];
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 0x14))) = record[2];
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 0x18))) = record[3];
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 0x1c))) = record[4];
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 0x20))) = record[5];
-    *((uint32_t *)igi_ptr((uintptr_t)(alloc + 0x24))) = record[6];
-    RenderQueue_Add(0, (void *)igi_ptr((uintptr_t)alloc));
+    GuestGlowFrame *frame = (GuestGlowFrame *)igi_ptr((uintptr_t)alloc);
+    frame->context = globalData_00a7dc60;
+    for (int word = 0; word < 7; word++)
+      frame->values[word] = record[word];
+    RenderQueue_Add(0, (void *)frame);
   }
   globalData_00a800ec = 0;
 }

@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void CubeModifier_GetInfo(CubeModifier * cubeModifier, ObjInfo * objInfo)
 {
   rt_native_method_enter(0x0052B630u, "CubeModifier_GetInfo", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(cubeModifier)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(objInfo)));
-  int32_t cameraMode = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((cubeModifier)))));
+  GuestCubeModifierView *self = (GuestCubeModifierView *)igi_ptr((uintptr_t)cubeModifier);
   uint32_t * info = (uint32_t *)igi_ptr((uintptr_t)(objInfo));
   uint32_t uintValue1;
   int32_t intValue2;
@@ -26,7 +27,15 @@ void CubeModifier_GetInfo(CubeModifier * cubeModifier, ObjInfo * objInfo)
   uint32_t * uintPtr4;
 
   for (intValue2 = 0; intValue2 != 6; intValue2 = intValue2 + 1) {
-    info[intValue2] = *((uint32_t *)igi_ptr((uintptr_t)((cameraMode + 0x28 + intValue2 * 4))));
+    switch (intValue2) {
+      case 0: info[0] = self->unk028; break;
+      case 1: info[1] = self->unk02c; break;
+      case 2: info[2] = self->unk030; break;
+      case 3: info[3] = self->unk034; break;
+      case 4: info[4] = self->unk038; break;
+      case 5: info[5] = self->unk03c; break;
+      default: break;
+    }
   }
   info[6] = 0;
   info[7] = 0;
@@ -41,7 +50,7 @@ void CubeModifier_GetInfo(CubeModifier * cubeModifier, ObjInfo * objInfo)
   info[0x10] = 0;
   info[0x11] = 0x3f800000;
   info[0x12] = 0;
-  uintValue1 = *((uint32_t *)igi_ptr((uintptr_t)((cameraMode + 0x70))));
+  uintValue1 = self->level;
   info[0x14] = 0;
   info[0x13] = igi_float_bits(igi_bits_float(igi_float_bits(0x40000000 >> ((uint8_t)uintValue1 & 0x1f))) * igi_bits_float(0x40800000u));
   return;

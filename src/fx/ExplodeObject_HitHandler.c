@@ -14,18 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void ExplodeObject_HitHandler(ExplodeObject * explodeObject, HitArg * hitArg)
 {
   rt_native_method_enter(0x00481E60u, "ExplodeObject_HitHandler", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(explodeObject)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(hitArg)));
-  int32_t object = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((explodeObject)))));
-  int32_t arg = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((hitArg)))));
+  GuestExplodeObject *self = (GuestExplodeObject *)igi_ptr((uintptr_t)explodeObject);
+  GuestHitArg *hit = (GuestHitArg *)igi_ptr((uintptr_t)hitArg);
 
-  if (*((char *)igi_ptr((uintptr_t)((object + 400)))) == '\0') {
-    uint32_t sum = igi_float_bits(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((arg + 4))))) + igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((object + 0x1e8))))));
-    *((uint32_t *)igi_ptr((uintptr_t)((object + 0x1e8)))) = sum;
-    if (igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((object + 0x1ec))))) <= igi_bits_float(sum)) {
-      *((uint32_t *)igi_ptr((uintptr_t)((object + 500)))) = 0;
+  if (self->exploded == '\0') {
+    float sum = self->damage + hit->damage;
+    self->damage = sum;
+    if (self->maxDamage <= sum) {
+      self->state = 0;
     }
   }
   return;

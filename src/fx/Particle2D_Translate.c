@@ -14,24 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Particle2D_Translate(Particle2DTask * particle2DTask, const double * doublePtr)
 {
   rt_native_method_enter(0x004FE610u, "Particle2D_Translate", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(particle2DTask)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(doublePtr)));
-  uint8_t * task = (uint8_t *)igi_ptr((uintptr_t)particle2DTask);
-  uint8_t * delta = (uint8_t *)igi_ptr((uintptr_t)doublePtr);
-  int32_t count = *((int32_t *)igi_ptr((uintptr_t)((task + 0xf0))));
-  uint32_t * parts = (uint32_t *)igi_ptr((uintptr_t)*((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c)))));
-  union { uint64_t bits; __typeof__(1.0) value; } a, b, d;
+  GuestParticle2DTask *self = (GuestParticle2DTask *)igi_ptr((uintptr_t)particle2DTask);
+  GuestVec3d *delta = (GuestVec3d *)igi_ptr((uintptr_t)doublePtr);
+  uint32_t *parts = (uint32_t *)igi_ptr((uintptr_t)self->items);
 
-  for (int32_t index = 0; index < count; index = index + 1) {
-    uint8_t * item = (uint8_t *)igi_ptr((uintptr_t)parts[index]);
-    for (int32_t axis = 0; axis < 3; axis = axis + 1) {
-      a.bits = *((uint64_t *)igi_ptr((uintptr_t)((item + axis * 8))));
-      b.bits = *((uint64_t *)igi_ptr((uintptr_t)((delta + axis * 8))));
-      a.value = a.value + b.value;
-      *((uint64_t *)igi_ptr((uintptr_t)((item + axis * 8)))) = a.bits;
-    }
+  for (int32_t index = 0; index < (int32_t)self->count; index++) {
+    GuestParticle2DItem *item = (GuestParticle2DItem *)igi_ptr((uintptr_t)parts[index]);
+    item->pos.x = item->pos.x + delta->x;
+    item->pos.y = item->pos.y + delta->y;
+    item->pos.z = item->pos.z + delta->z;
   }
   return;
 

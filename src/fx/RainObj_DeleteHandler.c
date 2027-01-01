@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 #define US_TERRAIN_PTR_ADDR 0x00A44344u
 #define US_RAINOBJ_LIST_BASE 0x00A76CA4u /* RainObj registry slots */
@@ -23,14 +24,14 @@
 void RainObj_DeleteHandler(RainObj * rainObj)
 {
   rt_native_method_enter(0x004F72E0u, "RainObj_DeleteHandler", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(rainObj)));
-  uint8_t *obj = (uint8_t *)igi_ptr((uintptr_t)rainObj);
+  GuestRainObj *obj = (GuestRainObj *)igi_ptr((uintptr_t)rainObj);
   uint32_t *slots = (uint32_t *)igi_ptr((uintptr_t)US_RAINOBJ_LIST_BASE);
   uint32_t self = (uint32_t)igi_guest_addr(rainObj);
   uint32_t index;
 
-  VarString_Free((VarString *)igi_ptr((uintptr_t)(obj + 0x2cb8)));
-  Mem_Free((void *)igi_ptr((uintptr_t)(*((uint32_t *)igi_ptr((uintptr_t)((obj + 0x2b48)))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((obj + 0x2b48)))) = 0;
+  VarString_Free((VarString *)obj->condition);
+  Mem_Free((void *)igi_ptr((uintptr_t)obj->dropBuffer));
+  obj->dropBuffer = 0;
   *(int32_t *)igi_ptr((uintptr_t)US_RAINOBJ_TOTAL_ADDR) =
       *(int32_t *)igi_ptr((uintptr_t)US_RAINOBJ_TOTAL_ADDR) - 0x45b0;
   for (index = 0; index < US_RAINOBJ_LIST_COUNT; index++) {

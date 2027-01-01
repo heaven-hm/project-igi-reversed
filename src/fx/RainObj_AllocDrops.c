@@ -14,34 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void RainObj_AllocDrops(RainObj * rainObj)
 {
   rt_native_method_enter(0x004F8040u, "RainObj_AllocDrops", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(rainObj)));
-  int32_t result = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((rainObj)))));
+  GuestRainObj *self = (GuestRainObj *)igi_ptr((uintptr_t)rainObj);
   char mode;
   uint32_t alloc;
   int32_t intValue3;
-  int32_t * ptrVal4;
-  int32_t intValue5;
 
   mode = Mem_GetMode();
   if (mode == '\0') {
     Mem_SetDefaultMode();
   }
   alloc = Mem_Alloc(800,4);
-  *((uint32_t *)igi_ptr((uintptr_t)((result + 0x2b48)))) = alloc;
+  self->dropBuffer = alloc;
   if (mode == '\0') {
     Mem_ClearMode();
   }
-  intValue3 = 0;
-  ptrVal4 = ((int32_t *)igi_ptr((uintptr_t)((result + 0x2b4c))));
-  do {
-    intValue5 = *((int32_t *)igi_ptr((uintptr_t)((result + 0x2b48)))) + intValue3;
-    intValue3 = intValue3 + 0x28;
-    *ptrVal4 = intValue5;
-    ptrVal4 = ptrVal4 + 1;
-  } while (intValue3 < 800);
+  for (intValue3 = 0; intValue3 < 20; intValue3++)
+    self->drops[intValue3] = alloc + (uint32_t)intValue3 * 0x28u;
   globalData_00a76c9c = globalData_00a76c9c + 800;
   return;
 

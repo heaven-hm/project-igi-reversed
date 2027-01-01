@@ -14,25 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Particle2D_Delete(Particle2DTask * particle2DTask)
 {
   rt_native_method_enter(0x004FDD70u, "Particle2D_Delete", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(particle2DTask)));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((particle2DTask)))));
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((task + 0x68)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x68)))) = 0;
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c)))) = 0;
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((task + 0x70)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x70)))) = 0;
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((task + 0x7c)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x7c)))) = 0;
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((task + 0x74)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x74)))) = 0;
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((task + 0x78)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x78)))) = 0;
-  DynCube_Remove(*((uint32_t *)igi_ptr((uintptr_t)((task + 0xb8)))),task);
-  globalData_00a7a4d0 = globalData_00a7a4d0 + *((int32_t *)igi_ptr((uintptr_t)((task + 0xf8)))) * -0x58 + -0x100;
+  GuestParticle2DTask *self = (GuestParticle2DTask *)igi_ptr((uintptr_t)particle2DTask);
+  int32_t task = (int32_t)igi_guest_addr(particle2DTask);
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->field68)));
+  self->field68 = 0;
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->items)));
+  self->items = 0;
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->field70)));
+  self->field70 = 0;
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->field7c)));
+  self->field7c = 0;
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->field74)));
+  self->field74 = 0;
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->field78)));
+  self->field78 = 0;
+  DynCube_Remove(self->dynObj, task);
+  globalData_00a7a4d0 = globalData_00a7a4d0 + self->allocated * -0x58 + -0x100;
   return;
 
 }

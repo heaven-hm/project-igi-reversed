@@ -14,47 +14,43 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Smoke_Move(Smoke * smoke, MoveArg * moveArg)
 {
   rt_native_method_enter(0x00437AD0u, "Smoke_Move", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(smoke)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(moveArg)));
-  uint8_t * task = (uint8_t *)igi_ptr((uintptr_t)smoke);
-  uint8_t * arg = (uint8_t *)igi_ptr((uintptr_t)moveArg);
-  uint32_t factorAddress = *((uint32_t *)igi_ptr((uintptr_t)(arg + 0x04)));
-  uint32_t deltaAddress = *((uint32_t *)igi_ptr((uintptr_t)(arg + 0x00)));
-  uint8_t * factors = (uint8_t *)igi_ptr((uintptr_t)factorAddress);
-  uint8_t * delta = (uint8_t *)igi_ptr((uintptr_t)deltaAddress);
+  GuestSmoke *self = (GuestSmoke *)igi_ptr((uintptr_t)smoke);
+  GuestMoveArg *arg = (GuestMoveArg *)igi_ptr((uintptr_t)moveArg);
+  GuestVec3d *delta = (GuestVec3d *)igi_ptr((uintptr_t)arg->pos);
+  GuestVec3f *factors = (GuestVec3f *)igi_ptr((uintptr_t)arg->matrix);
   __typeof__(1.0) row0;
   __typeof__(1.0) row1;
   __typeof__(1.0) row2;
 
-  __typeof__(1.0) axisX = *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x130)));
-  __typeof__(1.0) axisY = *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x138)));
-  __typeof__(1.0) axisZ = *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x140)));
+  __typeof__(1.0) axisX = self->axes.x;
+  __typeof__(1.0) axisY = self->axes.y;
+  __typeof__(1.0) axisZ = self->axes.z;
   __typeof__(1.0) factorX;
   __typeof__(1.0) factorY;
   __typeof__(1.0) factorZ;
 
-  factorX = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x00))));
-  factorY = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x04))));
-  factorZ = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x08))));
+  factorX = (__typeof__(1.0))factors[0].x;
+  factorY = (__typeof__(1.0))factors[0].y;
+  factorZ = (__typeof__(1.0))factors[0].z;
   row0 = (factorZ * axisZ + factorY * axisY) + factorX * axisX;
-  factorX = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x0C))));
-  factorY = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x10))));
-  factorZ = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x14))));
+  factorX = (__typeof__(1.0))factors[1].x;
+  factorY = (__typeof__(1.0))factors[1].y;
+  factorZ = (__typeof__(1.0))factors[1].z;
   row1 = (factorZ * axisZ + factorY * axisY) + factorX * axisX;
-  factorX = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x18))));
-  factorY = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x1C))));
-  factorZ = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(factors + 0x20))));
+  factorX = (__typeof__(1.0))factors[2].x;
+  factorY = (__typeof__(1.0))factors[2].y;
+  factorZ = (__typeof__(1.0))factors[2].z;
   row2 = (factorZ * axisZ + factorY * axisY) + factorX * axisX;
-  *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x40))) = row0;
-  *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x48))) = row1;
-  *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x50))) = row2;
-  row0 = *((__typeof__(1.0) *)igi_ptr((uintptr_t)(delta + 0x00))) + *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x40)));
-  row1 = *((__typeof__(1.0) *)igi_ptr((uintptr_t)(delta + 0x08))) + *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x48)));
-  row2 = *((__typeof__(1.0) *)igi_ptr((uintptr_t)(delta + 0x10))) + *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x50)));
-  *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x40))) = row0;
-  *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x48))) = row1;
-  *((__typeof__(1.0) *)igi_ptr((uintptr_t)(task + 0x50))) = row2;
+  self->position.x = row0;
+  self->position.y = row1;
+  self->position.z = row2;
+  self->position.x = delta->x + self->position.x;
+  self->position.y = delta->y + self->position.y;
+  self->position.z = delta->z + self->position.z;
   return;
 }

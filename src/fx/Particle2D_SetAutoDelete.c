@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Particle2D_SetAutoDelete(int32_t particleSystem, uint8_t enabled)
 {
   rt_native_method_enter(0x004FE5D0u, "Particle2D_SetAutoDelete", 2u, (uint64_t)(uint32_t)(particleSystem), (uint64_t)(uint32_t)(enabled));
-  *((uint8_t *)igi_ptr((uintptr_t)((particleSystem + 0xfd)))) = enabled;
+  GuestParticle2DTask *self = (GuestParticle2DTask *)igi_ptr((uintptr_t)particleSystem);
+  self->autoDelete = enabled;
   return;
 }

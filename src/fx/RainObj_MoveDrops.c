@@ -14,24 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void RainObj_MoveDrops(RainObj * rainObj)
 {
   rt_native_method_enter(0x004F70B0u, "RainObj_MoveDrops", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(rainObj)));
-  int32_t result = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((rainObj)))));
-  int32_t drop_count = *((int32_t *)igi_ptr((uintptr_t)((result + 0x2ca8))));
+  GuestRainObj *self = (GuestRainObj *)igi_ptr((uintptr_t)rainObj);
+  int32_t drop_count = self->dropCount;
   if (0 < drop_count) {
     for (int32_t idx = 0; idx < drop_count; idx++) {
-      int32_t drop = *((int32_t *)igi_ptr((uintptr_t)((result + 0x2b4c + idx * 4))));
-      uint32_t x = igi_float_bits(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((drop + 0x0))))) + igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((drop + 0xc))))));
-      uint32_t y = igi_float_bits(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((drop + 0x4))))) + igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((drop + 0x10))))));
-      uint32_t z = igi_float_bits(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((drop + 0x8))))) + igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((drop + 0x14))))));
-      *((uint32_t *)igi_ptr((uintptr_t)((drop + 0x0)))) = x;
-      *((uint32_t *)igi_ptr((uintptr_t)((drop + 0x4)))) = y;
-      *((uint32_t *)igi_ptr((uintptr_t)((drop + 0x8)))) = z;
-      uint32_t limit = igi_float_bits(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((result + 0x2c7c))))) * igi_bits_float(0xbf000000u));
+      GuestRainDrop *drop = (GuestRainDrop *)igi_ptr((uintptr_t)self->drops[idx]);
+      uint32_t x = igi_float_bits(drop->pos[0] + drop->vel[0]);
+      uint32_t y = igi_float_bits(drop->pos[1] + drop->vel[1]);
+      uint32_t z = igi_float_bits(drop->pos[2] + drop->vel[2]);
+      drop->pos[0] = igi_bits_float(x);
+      drop->pos[1] = igi_bits_float(y);
+      drop->pos[2] = igi_bits_float(z);
+      uint32_t limit = igi_float_bits(self->field2c7c * igi_bits_float(0xbf000000u));
       if (igi_bits_float(z) < igi_bits_float(limit)) {
-        RainObj_RemoveDrop(((RainObj *)igi_ptr((uintptr_t)((result)))), (int)(idx));
+        RainObj_RemoveDrop(((RainObj *)igi_ptr((uintptr_t)((self)))), (int)(idx));
       }
     }
   }

@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void SkyTask_Render(SkyTask * skyTask)
 {
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((skyTask)))));
-  Debug_Log(*((uint32_t *)igi_ptr((uintptr_t)((task + 0x70)))),*((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c)))));
+  GuestSkyTask *self = (GuestSkyTask *)igi_ptr((uintptr_t)skyTask);
+  Debug_Log(self->field70, self->field6c);
   return;
 
 }

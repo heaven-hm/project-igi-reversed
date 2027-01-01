@@ -14,14 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 uint32_t SkyDome_Color(const float * floatPtr, const float * floatPtr2, const float * floatPtr3, const float * floatPtr4, float floatValue, float floatValue4)
 {
   rt_native_method_enter(0x0052CE90u, "SkyDome_Color", 6u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr2)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr3)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr4)), (uint64_t)(uint32_t)(floatValue), (uint64_t)(uint32_t)(floatValue4));
-  uint8_t * low = (uint8_t *)igi_ptr((uintptr_t)floatPtr);
-  uint8_t * high = (uint8_t *)igi_ptr((uintptr_t)floatPtr2);
-  uint8_t * low2 = (uint8_t *)igi_ptr((uintptr_t)floatPtr3);
-  uint8_t * high2 = (uint8_t *)igi_ptr((uintptr_t)floatPtr4);
+  GuestVec3f *low = (GuestVec3f *)igi_ptr((uintptr_t)floatPtr);
+  GuestVec3f *high = (GuestVec3f *)igi_ptr((uintptr_t)floatPtr2);
+  GuestVec3f *low2 = (GuestVec3f *)igi_ptr((uintptr_t)floatPtr3);
+  GuestVec3f *high2 = (GuestVec3f *)igi_ptr((uintptr_t)floatPtr4);
   __typeof__(1.0) blend = (__typeof__(1.0))(floatValue);
   __typeof__(1.0) depth = (__typeof__(1.0))(floatValue4);
   __typeof__(1.0) lowX, lowY, lowZ, highX, highY, highZ;
@@ -32,23 +33,23 @@ uint32_t SkyDome_Color(const float * floatPtr, const float * floatPtr2, const fl
   __typeof__(1.0) red, green, blue;
   uint32_t redByte, greenByte, blueByte;
 
-  lowX = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(low + 0x00))));
-  lowY = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(low + 0x04))));
-  lowZ = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(low + 0x08))));
-  highX = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(high + 0x00))));
-  highY = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(high + 0x04))));
-  highZ = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(high + 0x08))));
+  lowX = (__typeof__(1.0))low->x;
+  lowY = (__typeof__(1.0))low->y;
+  lowZ = (__typeof__(1.0))low->z;
+  highX = (__typeof__(1.0))high->x;
+  highY = (__typeof__(1.0))high->y;
+  highZ = (__typeof__(1.0))high->z;
   /* The first blend component stays on the x87 stack; the other two are stored
    * to 32-bit slots (fstp dword) and therefore round to single precision. */
   fromA = (highX - lowX) * blend + lowX;
   fromB = (__typeof__(1.0))igi_bits_float(igi_float_bits((highY - lowY) * blend + lowY));
   fromC = (__typeof__(1.0))igi_bits_float(igi_float_bits((highZ - lowZ) * blend + lowZ));
-  lowX = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(low2 + 0x00))));
-  lowY = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(low2 + 0x04))));
-  lowZ = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(low2 + 0x08))));
-  highX = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(high2 + 0x00))));
-  highY = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(high2 + 0x04))));
-  highZ = (__typeof__(1.0))igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)(high2 + 0x08))));
+  lowX = (__typeof__(1.0))low2->x;
+  lowY = (__typeof__(1.0))low2->y;
+  lowZ = (__typeof__(1.0))low2->z;
+  highX = (__typeof__(1.0))high2->x;
+  highY = (__typeof__(1.0))high2->y;
+  highZ = (__typeof__(1.0))high2->z;
   toA = (highX - lowX) * blend + lowX;
   toB = (__typeof__(1.0))igi_bits_float(igi_float_bits((highY - lowY) * blend + lowY));
   toC = (__typeof__(1.0))igi_bits_float(igi_float_bits((highZ - lowZ) * blend + lowZ));

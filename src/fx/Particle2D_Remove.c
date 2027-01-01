@@ -14,25 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Particle2D_Remove(Particle2DTask * particle2DTask, int intValue)
 {
   rt_native_method_enter(0x004FDD30u, "Particle2D_Remove", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(particle2DTask)), (uint64_t)(uint32_t)(intValue));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((particle2DTask)))));
+  GuestParticle2DTask *self = (GuestParticle2DTask *)igi_ptr((uintptr_t)particle2DTask);
   int32_t index = (int32_t)(intValue);
-  int32_t intValue1;
-  int32_t intValue2;
-  uint32_t uintValue3;
 
-  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((task + 0xf0))));
-  if (intValue1 != 0) {
-    if (intValue1 + -1 != index) {
-      intValue2 = *((int32_t *)igi_ptr((uintptr_t)((task + 0x6c))));
-      uintValue3 = *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + index * 4))));
-      *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + index * 4)))) = *((uint32_t *)igi_ptr((uintptr_t)((intValue2 + -4 + intValue1 * 4))));
-      *((uint32_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((task + 0x6c)))) + -4 + *((int32_t *)igi_ptr((uintptr_t)((task + 0xf0)))) * 4)))) = uintValue3;
+  if (self->count != 0) {
+    if (self->count - 1 != index) {
+      uint32_t *parts = (uint32_t *)igi_ptr((uintptr_t)self->items);
+      uint32_t moved = parts[self->count - 1];
+      parts[self->count - 1] = parts[index];
+      parts[index] = moved;
     }
-    *((int32_t *)igi_ptr((uintptr_t)((task + 0xf0)))) = *((int32_t *)igi_ptr((uintptr_t)((task + 0xf0)))) + -1;
+    self->count = self->count - 1;
   }
   return;
 

@@ -14,27 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Lightmap_UploadObject(char * obj)
 {
   rt_native_method_enter(0x00525380u, "Lightmap_UploadObject", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(obj)));
-  int32_t object = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((obj)))));
-  int32_t intValue1;
-  int32_t intValue2;
-  int32_t intValue3;
+  GuestLightmapObject *self = (GuestLightmapObject *)igi_ptr((uintptr_t)obj);
+  GuestLightmapInfo *info = (GuestLightmapInfo *)igi_ptr((uintptr_t)self->info);
+  GuestLightmapRef *refs = (GuestLightmapRef *)igi_ptr((uintptr_t)self->refs);
+  int32_t intValue2 = 0;
 
-  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((object + 0xdc))));
-  if (*((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x20)))) == 0) {
-    intValue2 = 0;
-    if (0 < *((int16_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((object + 0x6c)))) + 0x3c))))) {
-      intValue3 = intValue1;
+  if (refs->uploaded == 0) {
+    if (0 < info->refCount) {
       do {
-        Lightmap_UploadRef(((LightmapRef *)igi_ptr((uintptr_t)((intValue3)))));
-        intValue2 = intValue2 + 1;
-        intValue3 = intValue3 + 0x24;
-      } while (intValue2 < *((int16_t *)igi_ptr((uintptr_t)((*((int32_t *)igi_ptr((uintptr_t)((object + 0x6c)))) + 0x3c)))));
+        Lightmap_UploadRef((LightmapRef *)&refs[intValue2]);
+        intValue2++;
+      } while (intValue2 < info->refCount);
     }
-    *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x20)))) = 1;
+    refs->uploaded = 1;
   }
   return;
 

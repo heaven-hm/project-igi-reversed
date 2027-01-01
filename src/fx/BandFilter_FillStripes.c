@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void BandFilter_FillStripes(BandFilter * bandFilter)
 {
   rt_native_method_enter(0x004A2600u, "BandFilter_FillStripes", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(bandFilter)));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((bandFilter)))));
+  GuestBandFilter *self = (GuestBandFilter *)igi_ptr((uintptr_t)bandFilter);
   int32_t entryOffset;
   int32_t intValue2;
   int32_t * ptrVal3;
@@ -29,17 +30,17 @@ void BandFilter_FillStripes(BandFilter * bandFilter)
   int32_t localVar_8;
 
   intValue4 = 4;
-  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((task + 100))))) * -128.0);
+  localVar_8 = (int32_t)(int64_t)ROUND(self->color[0] * -128.0);
   entryOffset = localVar_8 * 0x100;
-  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((task + 0x68))))) * -128.0);
+  localVar_8 = (int32_t)(int64_t)ROUND(self->color[1] * -128.0);
   entryOffset = entryOffset + localVar_8;
-  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c))))) * 128.0);
+  localVar_8 = (int32_t)(int64_t)ROUND(self->color[2] * 128.0);
   intValue5 = localVar_8 + entryOffset * -0x100;
-  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((task + 100))))) * -255.0);
+  localVar_8 = (int32_t)(int64_t)ROUND(self->color[0] * -255.0);
   entryOffset = localVar_8 * 0x100;
-  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((task + 0x68))))) * -255.0);
+  localVar_8 = (int32_t)(int64_t)ROUND(self->color[1] * -255.0);
   entryOffset = entryOffset + localVar_8;
-  localVar_8 = (int32_t)(int64_t)ROUND(igi_bits_float(*((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c))))) * 255.0);
+  localVar_8 = (int32_t)(int64_t)ROUND(self->color[2] * 255.0);
   uint32_t * palette = &globalData_00935c10;
   for (intValue4 = 0; intValue4 != 4; intValue4 = intValue4 + 1) {
     for (intValue2 = 0; intValue2 != 0x20; intValue2 = intValue2 + 1) {

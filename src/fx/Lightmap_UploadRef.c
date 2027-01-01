@@ -14,22 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Lightmap_UploadRef(LightmapRef * lightmapRef)
 {
-  int32_t * result = (int32_t *)igi_ptr((uintptr_t)(lightmapRef));
-  int32_t intValue1;
-  int32_t intValue2;
-  int32_t intValue3;
+  GuestLightmapRef *ref = (GuestLightmapRef *)igi_ptr((uintptr_t)lightmapRef);
+  GuestLightmaps *lightmaps = (GuestLightmaps *)igi_ptr((uintptr_t)ref->lightmaps);
+  int32_t intValue2 = 0;
 
-  intValue1 = *result;
-  if ((intValue1 != 0) && (intValue2 = 0, 0 < *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c)))))) {
-    intValue3 = intValue1 + 0x3c;
+  if (lightmaps != NULL && lightmaps->count > 0) {
     do {
-      LightmapTex_Upload(((LightmapTex *)igi_ptr((uintptr_t)((intValue3)))));
-      intValue2 = intValue2 + 1;
-      intValue3 = intValue3 + 0x2c;
-    } while (intValue2 < *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c)))));
+      LightmapTex_Upload((LightmapTex *)&lightmaps->textures[intValue2]);
+      intValue2++;
+    } while (intValue2 < lightmaps->count);
   }
   return;
 

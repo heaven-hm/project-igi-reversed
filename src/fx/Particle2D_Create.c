@@ -14,31 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Particle2D_Create(Particle2DTask * particle2DTask)
 {
   rt_native_method_enter(0x004FD5E0u, "Particle2D_Create", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(particle2DTask)));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((particle2DTask)))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x88)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x90)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x98)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x8c)))) = 0x7fefffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x94)))) = 0x7fefffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x9c)))) = 0x7fefffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xa0)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xa8)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xb0)))) = 0xffffffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xa4)))) = 0xffefffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xac)))) = 0xffefffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xb4)))) = 0xffefffff;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0xf0)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((task + 0xfd)))) = 1;
-  *((uint8_t *)igi_ptr((uintptr_t)((task + 0xfc)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x70)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x74)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x78)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x7c)))) = 0;
+  GuestParticle2DTask *self = (GuestParticle2DTask *)igi_ptr((uintptr_t)particle2DTask);
+  for (int axis = 0; axis < 3; axis++) {
+    self->min[axis] = igi_bits_double(0x7fefffffffffffffULL);
+    self->max[axis] = igi_bits_double(0xffefffffffffffffULL);
+  }
+  self->items = 0;
+  self->count = 0;
+  self->autoDelete = 1;
+  self->fieldFC = 0;
+  self->field70 = 0;
+  self->field74 = 0;
+  self->field78 = 0;
+  self->field7c = 0;
   return;
 
 }

@@ -14,24 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void RainObj_RemoveDrop(RainObj * rainObj, int intValue)
 {
   rt_native_method_enter(0x004F7120u, "RainObj_RemoveDrop", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(rainObj)), (uint64_t)(uint32_t)(intValue));
-  int32_t result = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((rainObj)))));
+  GuestRainObj *self = (GuestRainObj *)igi_ptr((uintptr_t)rainObj);
   int32_t index = (int32_t)(intValue);
-  int32_t intValue1;
-  uint32_t uintValue2;
 
-  intValue1 = *((int32_t *)igi_ptr((uintptr_t)((result + 0x2ca8))));
-  if (intValue1 != 0) {
-    if (intValue1 + -1 != index) {
-      uintValue2 = *((uint32_t *)igi_ptr((uintptr_t)((result + 0x2b4c + index * 4))));
-      *((uint32_t *)igi_ptr((uintptr_t)((result + 0x2b4c + index * 4)))) =
-           *((uint32_t *)igi_ptr((uintptr_t)((result + 0x2b48 + intValue1 * 4))));
-      *((uint32_t *)igi_ptr((uintptr_t)((result + 0x2b48 + *((int32_t *)igi_ptr((uintptr_t)((result + 0x2ca8)))) * 4)))) = uintValue2;
+  if (self->dropCount != 0) {
+    if (self->dropCount - 1 != index) {
+      uint32_t moved = self->drops[index];
+      self->drops[index] = self->drops[self->dropCount - 1];
+      self->drops[self->dropCount - 1] = moved;
     }
-    *((int32_t *)igi_ptr((uintptr_t)((result + 0x2ca8)))) = *((int32_t *)igi_ptr((uintptr_t)((result + 0x2ca8)))) + -1;
+    self->dropCount = self->dropCount - 1;
   }
   return;
 

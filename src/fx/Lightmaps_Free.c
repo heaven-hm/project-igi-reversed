@@ -14,70 +14,49 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Lightmaps_Free(Lightmaps * lightmaps)
 {
   rt_native_method_enter(0x005237E0u, "Lightmaps_Free", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(lightmaps)));
-  int32_t object = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((lightmaps)))));
-  int32_t intValue1;
+  GuestLightmaps *self = (GuestLightmaps *)igi_ptr((uintptr_t)lightmaps);
   int32_t intValue2;
-  int32_t intValue3;
-  uint32_t * uintPtr4;
 
-  intValue1 = object;
-  if (*((int32_t *)igi_ptr((uintptr_t)((object + 0x38)))) != 0) {
-    intValue2 = 0;
-    if (0 < *((int32_t *)igi_ptr((uintptr_t)((object + 0x2c))))) {
-      object = 0;
-      do {
-        uintPtr4 = ((uint32_t *)igi_ptr((uintptr_t)((object + *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x38))))))));
-        Mem_Free(((void *)igi_ptr((uintptr_t)((uintPtr4[6])))));
-        uintPtr4[6] = 0;
-        Mem_Free(((void *)igi_ptr((uintptr_t)((uintPtr4[5])))));
-        uintPtr4[5] = 0;
-        Mem_Free(((void *)igi_ptr((uintptr_t)((uintPtr4[1])))));
-        uintPtr4[1] = 0;
-        Mem_Free(((void *)igi_ptr((uintptr_t)((*uintPtr4)))));
-        *uintPtr4 = 0;
-        Mem_Free(((void *)igi_ptr((uintptr_t)((uintPtr4[9])))));
-        uintPtr4[9] = 0;
-        Mem_Free(((void *)igi_ptr((uintptr_t)((uintPtr4[4])))));
-        uintPtr4[4] = 0;
-        Mem_Free(((void *)igi_ptr((uintptr_t)((uintPtr4[3])))));
-        uintPtr4[3] = 0;
-        Mem_Free(((void *)igi_ptr((uintptr_t)((uintPtr4[2])))));
-        uintPtr4[2] = 0;
-        intValue2 = intValue2 + 1;
-        object = object + 0x28;
-      } while (intValue2 < *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c)))));
+  if (self->chunks != 0) {
+    for (intValue2 = 0; intValue2 < self->count; intValue2++) {
+      GuestLightmapChunk *chunk = (GuestLightmapChunk *)igi_ptr((uintptr_t)(self->chunks + (uint32_t)intValue2 * 0x28u));
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[6])));
+      chunk->words[6] = 0;
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[5])));
+      chunk->words[5] = 0;
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[1])));
+      chunk->words[1] = 0;
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[0])));
+      chunk->words[0] = 0;
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[9])));
+      chunk->words[9] = 0;
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[4])));
+      chunk->words[4] = 0;
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[3])));
+      chunk->words[3] = 0;
+      Mem_Free(((void *)igi_ptr((uintptr_t)chunk->words[2])));
+      chunk->words[2] = 0;
     }
-    Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x38)))))))));
-    *((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x38)))) = 0;
+    Mem_Free(((void *)igi_ptr((uintptr_t)self->chunks)));
+    self->chunks = 0;
   }
-  intValue2 = 0;
-  if (0 < *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c))))) {
-    intValue3 = intValue1 + 0x3c;
-    do {
-      LightmapTex_Free(((LightmapTex *)igi_ptr((uintptr_t)((intValue3)))));
-      intValue2 = intValue2 + 1;
-      intValue3 = intValue3 + 0x2c;
-    } while (intValue2 < *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c)))));
-  }
-  if (*((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x24)))) != 0) {
-    Resource_Flush(((void *)igi_ptr((uintptr_t)((intValue1)))));
+  for (intValue2 = 0; intValue2 < self->count; intValue2++)
+    LightmapTex_Free(((LightmapTex *)&self->textures[intValue2]));
+  if (self->flag24 != 0) {
+    Resource_Flush(((void *)self));
     return;
   }
-  intValue2 = 0;
-  if (0 < *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c))))) {
-    uintPtr4 = ((uint32_t *)igi_ptr((uintptr_t)((intValue1 + 0x60))));
-    do {
-      Mem_Free(((void *)igi_ptr((uintptr_t)((*uintPtr4)))));
-      *uintPtr4 = 0;
-      intValue2 = intValue2 + 1;
-      uintPtr4 = uintPtr4 + 0xb;
-    } while (intValue2 < *((int32_t *)igi_ptr((uintptr_t)((intValue1 + 0x2c)))));
+  for (intValue2 = 0; intValue2 < self->count; intValue2++) {
+    GuestLightmapTex *texture = &self->textures[intValue2];
+    Mem_Free(((void *)igi_ptr((uintptr_t)texture->data)));
+    texture->data = 0;
   }
-  Mem_Free(((void *)igi_ptr((uintptr_t)((intValue1)))));
+  Mem_Free(((void *)self));
   return;
 
 }

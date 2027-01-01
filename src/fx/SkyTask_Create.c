@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void SkyTask_Create(SkyTask * skyTask)
 {
   rt_native_method_enter(0x0052C7C0u, "SkyTask_Create", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(skyTask)));
-  int32_t task = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((skyTask)))));
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x68)))) = globalData_00a44344;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x6c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((task + 0x70)))) = 0;
-  DynCube_ListAdd(((Terrain *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((task + 0x68)))))))), ((DynCubeObj *)igi_ptr((uintptr_t)((task)))), (int)(0));
+  GuestSkyTask *self = (GuestSkyTask *)igi_ptr((uintptr_t)skyTask);
+  uint32_t task = (uint32_t)igi_guest_addr(skyTask);
+  self->world = globalData_00a44344;
+  self->field6c = 0;
+  self->field70 = 0;
+  DynCube_ListAdd(((Terrain *)igi_ptr((uintptr_t)self->world)), ((DynCubeObj *)igi_ptr((uintptr_t)task)), (int)(0));
   return;
 
 }
