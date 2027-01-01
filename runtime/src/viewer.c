@@ -56,6 +56,7 @@ static ViewerConfig g_viewer;
 static char g_viewer_model[RT_VM_ASSET_MAX];
 static char g_viewer_sound[RT_VM_ASSET_MAX];
 static char g_viewer_message[RT_VM_ASSET_MAX];
+static char g_viewer_hud_weapon[RT_VM_ASSET_MAX];
 static char g_viewer_script[RT_VM_CAPTURE_MAX];
 
 /* shim/src/render_gl.c: save the next presented frame as a width x height image
@@ -92,6 +93,11 @@ int viewer_requested(void)
 const ViewerConfig *viewer_config(void)
 {
     const RtVmSection *section = rt_vm_section();
+    g_viewer.hud = 0;
+    g_viewer.hud_weapon = "";
+    g_viewer.hud_ammo = 0;
+    g_viewer.hud_mag = 0;
+    g_viewer.hud_health = 0;
     g_viewer.model = "";
     g_viewer.model_dir = "";
     g_viewer.model_file = "";
@@ -106,7 +112,14 @@ const ViewerConfig *viewer_config(void)
     g_viewer.height = 0;
     if (section) {
         g_viewer.section = section->name;
-        if (strcmp(section->kind, "sound") == 0) {
+        if (strcmp(section->kind, "hud") == 0) {
+            g_viewer.hud = 1;
+            snprintf(g_viewer_hud_weapon, sizeof(g_viewer_hud_weapon), "%s", section->hud_weapon);
+            g_viewer.hud_weapon = g_viewer_hud_weapon;
+            g_viewer.hud_ammo = section->hud_ammo;
+            g_viewer.hud_mag = section->hud_mag;
+            g_viewer.hud_health = section->hud_health;
+        } else if (strcmp(section->kind, "sound") == 0) {
             snprintf(g_viewer_sound, sizeof(g_viewer_sound), "%s", section->asset);
             g_viewer.sound = g_viewer_sound;
         } else if (strcmp(section->kind, "status") == 0 || strcmp(section->kind, "message") == 0) {
@@ -154,6 +167,14 @@ __attribute__((weak)) void viewer_features_start(void)
 }
 
 __attribute__((weak)) void viewer_features_frame(void)
+{
+}
+
+__attribute__((weak)) void viewer_hud_start(void)
+{
+}
+
+__attribute__((weak)) void viewer_hud_frame(void)
 {
 }
 
@@ -220,10 +241,14 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         viewer_print("viewer: model '%s' %s", config->model, loaded ? "loaded" : "not loaded");
     }
     viewer_features_start();
+    if (config->hud)
+        viewer_hud_start();
 
     int frames = config->frames > 0 ? config->frames : VIEWER_DEFAULT_FRAMES;
     for (int frame = 0; frame < frames; frame++) {
         guest_call(c, ADDR_DISPLAY_CLEAR, 0, NULL);
+        if (config->hud)
+            viewer_hud_frame();
         viewer_model_frame();
         viewer_features_frame();
         if (frame == frames - 1 && config->capture && config->capture[0])
