@@ -276,22 +276,22 @@ Try it out on the [`reversed-mods` branch](https://github.com/heaven-hm/project-
 
 | Mod Name | Native Used | Functionality |
 | --- | --- | --- |
-| Health | PlayerXPHit | Sets the engine invulnerability flag the recovered damage handlers read |
-| Ammo | HumanPlayer_WeaponPlaceRun, HumanPlayer_WeaponReleaseRun | Unlimited ammo pool through the engine's own cheat branch |
-| Magz | Gun_FireHandler, Gun_Reload | Unlimited magazines |
-| Anaconda Ammo | WeaponType_Find, Gun_ParamChangedHandler | Anaconda draws from the .44 magnum ammo pool |
-| Slow Motion | Timer_GetMs | Scales the elapsed game clock |
-| FPS Limit | FramesSet | Sets the frame rate (30 / 60 / 120 / 240) |
-| Teleport | Human_SendPosition | Moves the player to the chosen X / Y / Z |
-| Weapon / Add Weapon | HumanPlayer_UpdateWeaponInput | Grants and equips the selected weapon with its ammo |
-| Jump | HumanPlayer_LoadParameters, HumanPlayer_UpdateBodyInput | Sets and clamps the jump height, with out-of-world fall recovery |
-| Speed | HumanPlayer_LoadParameters, HumanPlayer_UpdateBodyInput | Sets and clamps the movement speed, with out-of-world fall recovery |
-| Weather | RainEffect_Create, Rain_Enable, Rain_SetFalling | Sets game weather to rain or snow |
-| Debug Overlay | StatusMessageScreen_GetMessage, StatusMessage_Delete | Draws the live status and dialogue lines from the HUD pass |
-| Alarm | AlarmControl_Run, AlarmControl_IsAlarm, AlarmControl_IsLastAlarm, AlarmLight_Activate, AlarmLight_Run, VarString_HasExpr | Alarm system on / off |
-| Camera | SCamera_GetDetectInfo, SCamera_GetDetectMask, SCameraLens_Run, VarString_HasExpr | Security cameras on / off |
-| Save Game / Load Game | Game_GetPlayer, Human_SetYaw, Gun_New, AnimCam_SaveState, AnimCam_LoadState | Writes and restores the binary snapshot (F5 / F6) |
-| Console | Flow_SetRequest, Game_ParseLevelArg | Command prompt (`~`) whose commands call the natives above |
+| Health | [PlayerXPHit](src/human/PlayerXPHit.c#L18) | Sets the engine invulnerability flag the recovered damage handlers read |
+| Ammo | [HumanPlayer_WeaponPlaceRun](src/human/HumanPlayer_WeaponPlaceRun.c#L18), [HumanPlayer_WeaponReleaseRun](src/human/HumanPlayer_WeaponReleaseRun.c#L18) | Unlimited ammo pool through the engine's own cheat branch |
+| Magz | [Gun_FireHandler](src/weapon/Gun_FireHandler.c#L18), [Gun_Reload](src/weapon/Gun_Reload.c#L18) | Unlimited magazines |
+| Anaconda Ammo | [WeaponType_Find](src/weapon/WeaponType_Find.c#L31), [Gun_ParamChangedHandler](src/weapon/Gun_ParamChangedHandler.c#L18) | Anaconda draws from the .44 magnum ammo pool |
+| Slow Motion | [Timer_GetMs](src/qtask/Timer_GetMs.c#L18) | Scales the elapsed game clock |
+| FPS Limit | [FramesSet](src/misc/FramesSet.c#L18) | Sets the frame rate (30 / 60 / 120 / 240) |
+| Teleport | [Human_SendPosition](src/human/Human_SendPosition.c#L21) | Moves the player to the chosen X / Y / Z |
+| Weapon / Add Weapon | [HumanPlayer_UpdateWeaponInput](src/human/HumanPlayer_UpdateWeaponInput.c#L18) | Grants and equips the selected weapon with its ammo |
+| Jump | [HumanPlayer_LoadParameters](src/human/HumanPlayer_LoadParameters.c#L18), [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Sets and clamps the jump height, with out-of-world fall recovery |
+| Speed | [HumanPlayer_LoadParameters](src/human/HumanPlayer_LoadParameters.c#L18), [HumanPlayer_UpdateBodyInput](src/human/HumanPlayer_UpdateBodyInput.c#L18) | Sets and clamps the movement speed, with out-of-world fall recovery |
+| Weather | [RainEffect_Create](src/fx/RainEffect_Create.c#L18), [Rain_Enable](src/fx/Rain_Enable.c#L18), [Rain_SetFalling](src/fx/Rain_SetFalling.c#L18) | Sets game weather to rain or snow |
+| Debug Overlay | [StatusMessageScreen_GetMessage](src/menu/StatusMessageScreen_GetMessage.c#L18), [StatusMessage_Delete](src/menu/StatusMessage_Delete.c#L18) | Draws the live status and dialogue lines from the HUD pass |
+| Alarm | [AlarmControl_Run](src/world/AlarmControl_Run.c#L18), [AlarmControl_IsAlarm](src/world/AlarmControl_IsAlarm.c#L19), [AlarmControl_IsLastAlarm](src/world/AlarmControl_IsLastAlarm.c#L19), [AlarmLight_Activate](src/world/AlarmLight_Activate.c#L21), [AlarmLight_Run](src/world/AlarmLight_Run.c#L18), [VarString_HasExpr](src/varstring/VarString_HasExpr.c#L44) | Alarm system on / off |
+| Camera | [SCamera_GetDetectInfo](src/scamera/SCamera_GetDetectInfo.c#L18), [SCamera_GetDetectMask](src/scamera/SCamera_GetDetectMask.c#L18), [SCameraLens_Run](src/scameralens/SCameraLens_Run.c#L18), [VarString_HasExpr](src/varstring/VarString_HasExpr.c#L44) | Security cameras on / off |
+| Save Game / Load Game | [Game_GetPlayer](src/core/Game_GetPlayer.c#L18), [Human_SetYaw](src/human/Human_SetYaw.c#L18), [Gun_New](src/weapon/Gun_New.c#L18), [AnimCam_SaveState](src/anim/AnimCam_SaveState.c#L18), [AnimCam_LoadState](src/anim/AnimCam_LoadState.c#L18) | Writes and restores the binary snapshot (F5 / F6) |
+| Console | [Flow_SetRequest](src/core/Flow_SetRequest.c#L19), [Game_ParseLevelArg](src/core/Game_ParseLevelArg.c#L18) | Command prompt (`~`) whose commands call the natives above |
 | Screenshots | — (runtime frame grab) | Saves a PNG of the frame to `screenshots/` (F12) |
 
 These are internal mods: each one lives in the recovered C11 native source of the game itself, so the engine owns the behaviour — the toolkit only sets a flag or calls the recovered native. There are no external hooks and no memory pokes, which is why the enhancements are native to the game.
