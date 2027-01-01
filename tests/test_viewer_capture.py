@@ -43,6 +43,7 @@ from tests.helpers.boot_sentinels import decode_output, find_fatal_lines
 from tests.viewer_image import (
     Image,
     ImageError,
+    crop,
     differing_pixel_fraction,
     image_stats,
     mean_absolute_difference,
@@ -54,7 +55,7 @@ from tests.viewer_image import (
 pytestmark = pytest.mark.retail
 
 FIXTURE_INI = Path(__file__).resolve().parent / "fixtures" / "viewer-capture.ini"
-VIEWER_SECTIONS = ("mapcomputer", "switch")
+VIEWER_SECTIONS = ("mapcomputer", "switch", "hud")
 VIEWER_FRAMES = 3
 VIEWER_WIDTH = 640
 VIEWER_HEIGHT = 480
@@ -68,6 +69,16 @@ MIN_MEAN_LUMINANCE = 2.0
 MAX_MEAN_ABSOLUTE_DIFFERENCE = 8.0
 PIXEL_DIFFERENCE_THRESHOLD = 24
 MAX_DIFFERING_PIXEL_FRACTION = 0.05
+
+# Regions a section must actually paint, so a HUD that draws only in the corners
+# cannot pass on the clear-colour middle: (label, box (x0, y0, x1, y1), minimum
+# distinct colours).
+REQUIRED_CONTENT_REGIONS = {
+    "hud": (
+        ("health bar (bottom-left)", (0, 380, 110, 480), 8),
+        ("weapon and ammo (bottom-right)", (500, 320, 640, 480), 8),
+    ),
+}
 
 _GAME_DATA_MARKERS = ("MISSIONS", "COMMON", "YMBE.AFP")
 
@@ -252,6 +263,12 @@ def test_viewer_capture_is_a_valid_image_with_content(viewer_run: dict, captured
         f"captured frame is too dark: mean luminance {stats.mean_luminance:.2f} "
         f"(needs >= {MIN_MEAN_LUMINANCE})"
     )
+    for label, box, minimum in REQUIRED_CONTENT_REGIONS.get(viewer_run["section"], ()):
+        region = image_stats(crop(captured_frame, box))
+        assert region.distinct_colours >= minimum, (
+            f"section '{viewer_run['section']}' did not paint {label} box {box}: "
+            f"{region.distinct_colours} distinct colour(s) (needs >= {minimum})"
+        )
 
 
 def test_viewer_capture_matches_committed_golden(viewer_run: dict, captured_frame: Image) -> None:
