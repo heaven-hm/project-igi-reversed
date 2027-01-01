@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Building_WorldAdd(Building * building, int * intPtr)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(building));
   int32_t arg = (int32_t)igi_guest_addr((const void *)(intPtr));
+  GuestBuilding *self = (GuestBuilding *)igi_ptr((uintptr_t)(building));
   float floatValue1;
   int32_t * ptrVal2;
   uint32_t event0;
@@ -26,25 +28,25 @@ void Building_WorldAdd(Building * building, int * intPtr)
   uint32_t * uintPtr5;
   long double radius;
 
-  if (*(float *)(valueB + 0x9c) <= *(float *)(valueB + 0xa0)) {
-    floatValue1 = *(float *)(valueB + 0xa0);
+  if (self->obj.scale[1] <= self->obj.scale[2]) {
+    floatValue1 = self->obj.scale[2];
   }
   else {
-    floatValue1 = *(float *)(valueB + 0x9c);
+    floatValue1 = self->obj.scale[1];
   }
-  if (*(float *)(valueB + 0x98) <= floatValue1) {
-    if (*(float *)(valueB + 0x9c) <= *(float *)(valueB + 0xa0)) {
-      floatValue1 = *(float *)(valueB + 0xa0);
+  if (self->obj.scale[0] <= floatValue1) {
+    if (self->obj.scale[1] <= self->obj.scale[2]) {
+      floatValue1 = self->obj.scale[2];
     }
     else {
-      floatValue1 = *(float *)(valueB + 0x9c);
+      floatValue1 = self->obj.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(valueB + 0x98);
+    floatValue1 = self->obj.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(valueB + 0x6c),8);
-  DynCube_Add(*(uint32_t *)(arg + 4),valueB,valueB + 0x1d8,(float)(radius * (long double)floatValue1));
+  radius = (long double)VirModel_GetRadius(self->obj.model,8);
+  DynCube_Add(*(uint32_t *)(arg + 4),valueB,(uint32_t)igi_guest_addr(&self->pos),(float)(radius * (long double)floatValue1));
   event0 = World_GetEvent0();
   type = SectorObject_GetType();
   (*(CodePointer *)(&globalData_00a96ae0)[(event0 & 0xff) * 0x180 + (type & 0xffff)])(valueB,arg);

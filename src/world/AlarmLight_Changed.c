@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void AlarmLight_Changed(AlarmLight * alarmLight, const char * text)
 {
   int32_t alphaAngle = (int32_t)igi_guest_addr((const void *)(alarmLight));
+  GuestAlarmLight *self = (GuestAlarmLight *)igi_ptr((uintptr_t)(alarmLight));
   char * arg = (char *)igi_ptr((uintptr_t)(text));
   float floatValue1;
   int32_t intValue2;
@@ -30,44 +32,36 @@ void AlarmLight_Changed(AlarmLight * alarmLight, const char * text)
   uint32_t * uintPtr9;
   long double radius;
 
-  find = VirModel_Find((const char *)(uintptr_t)(alphaAngle + 0x140));
+  find = VirModel_Find((const char *)(uintptr_t)(self->onModel));
   RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(alphaAngle), (void **)(uintptr_t)(find));
-  if (*(float *)(alphaAngle + 0x9c) <= *(float *)(alphaAngle + 0xa0)) {
-    floatValue1 = *(float *)(alphaAngle + 0xa0);
+  if (self->object.scale[1] <= self->object.scale[2]) {
+    floatValue1 = self->object.scale[2];
   }
   else {
-    floatValue1 = *(float *)(alphaAngle + 0x9c);
+    floatValue1 = self->object.scale[1];
   }
-  if (*(float *)(alphaAngle + 0x98) <= floatValue1) {
-    if (*(float *)(alphaAngle + 0x9c) <= *(float *)(alphaAngle + 0xa0)) {
-      floatValue1 = *(float *)(alphaAngle + 0xa0);
+  if (self->object.scale[0] <= floatValue1) {
+    if (self->object.scale[1] <= self->object.scale[2]) {
+      floatValue1 = self->object.scale[2];
     }
     else {
-      floatValue1 = *(float *)(alphaAngle + 0x9c);
+      floatValue1 = self->object.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(alphaAngle + 0x98);
+    floatValue1 = self->object.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(alphaAngle + 0x6c));
-  DynCube_Move
-            (*(uint32_t *)(alphaAngle + 0x68),alphaAngle,alphaAngle + 0xf0,(float)(radius * (long double)floatValue1)
-            );
+  radius = (long double)VirModel_GetRadius(self->object.model);
+  DynCube_Move(self->object.world,alphaAngle,(uint32_t)igi_guest_addr(&self->place),(float)(radius * (long double)floatValue1));
   find = DynCubeObj_GetPosition(alphaAngle);
-  Sector_MoveObject(*(uint32_t *)(alphaAngle + 0x68),alphaAngle,find);
-  intValue2 = *(int32_t *)(alphaAngle + 0xe8);
-  uintPtr7 = (uint32_t *)(alphaAngle + 0x108);
-  uintPtr9 = (uint32_t *)(alphaAngle + 0x70);
-  for (intValue6 = 10; intValue6 != 0; intValue6 = intValue6 + -1) {
-    *uintPtr9 = *uintPtr7;
-    uintPtr7 = uintPtr7 + 1;
-    uintPtr9 = uintPtr9 + 1;
-  }
+  Sector_MoveObject(self->object.world,alphaAngle,find);
+  intValue2 = (int32_t)self->object.attached;
+  memcpy(&self->object.matrix, &self->placeMatrix, sizeof(Matrix));
   if (intValue2 != 0) {
     Task_Delete((Task *)(uintptr_t)(intValue2));
   }
   find = MagicObjContainer_New((Task *)(uintptr_t)(0), (void *)(uintptr_t)(alphaAngle));
-  *(uint32_t *)(alphaAngle + 0xe8) = find;
+  self->object.attached = find;
   RigidDynCubeObj_CreateMagicObjs(find,alphaAngle,alphaAngle);
   if ((((arg == (char *)0x0) || (*arg == '\0')) &&
       (uintPtr8 = *(uint32_t **)(*(int32_t *)(alphaAngle + 0xe8) + 8), *uintPtr8 != 0)) && (uintPtr8 != (uint32_t *)0x0))
@@ -91,7 +85,7 @@ void AlarmLight_Changed(AlarmLight * alarmLight, const char * text)
       uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr8 != (uint32_t *)0x0);
   }
-  VarString_Bind((VarString *)(uintptr_t)(alphaAngle + 0x1a4), (Task *)(uintptr_t)(alphaAngle));
+  VarString_Bind((VarString *)&self->condition, (Task *)(uintptr_t)(alphaAngle));
   return;
 
 }

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Elevator_ParamsChanged(Elevator * elevator, char * text)
 {
   int32_t entry = (int32_t)igi_guest_addr((const void *)(elevator));
+  GuestElevator *self = (GuestElevator *)igi_ptr((uintptr_t)(elevator));
   char * arg = (char *)igi_ptr((uintptr_t)(text));
   float floatValue1;
   uint32_t find;
@@ -28,74 +30,38 @@ void Elevator_ParamsChanged(Elevator * elevator, char * text)
   uint32_t * uintPtr7;
   long double length;
 
-  find = VirModel_Find((const char *)(uintptr_t)(entry + 0x170));
+  find = VirModel_Find((const char *)(uintptr_t)(self->model));
   RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(entry), (void **)(uintptr_t)(find));
-  find = *(uint32_t *)(entry + 0x1a4);
-  uintPtr5 = (uint32_t *)(entry + 0x70);
-  uintPtr4 = (uint32_t *)(entry + 0x120);
-  uintPtr7 = uintPtr5;
-  for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
-    *uintPtr7 = *uintPtr4;
-    uintPtr4 = uintPtr4 + 1;
-    uintPtr7 = uintPtr7 + 1;
+  memcpy(&self->obj.matrix, &self->placeMatrix, sizeof(Matrix));
+  self->lastFloorPos = self->floorPos;
+  self->restTicks = 0;
+  self->speed = 0;
+  for (intValue3 = 0; intValue3 < 10; intValue3 = intValue3 + 1) {
+    VarString_Bind((VarString *)&self->wantedFloor[intValue3], (Task *)(uintptr_t)(entry));
   }
-  *(uint32_t *)(entry + 0x1a8) = *(uint32_t *)(entry + 0x1a0);
-  *(uint32_t *)(entry + 0x1bc) = 0;
-  *(uint32_t *)(entry + 400) = 0;
-  *(uint32_t *)(entry + 0x1ac) = find;
-  intValue3 = entry + 0x1c4;
-  intValue6 = 10;
-  do {
-    VarString_Bind((VarString *)(uintptr_t)(intValue3), (Task *)(uintptr_t)(entry));
-    intValue3 = intValue3 + 0x50;
-    intValue6 = intValue6 + -1;
-  } while (intValue6 != 0);
-  VarString_Bind((VarString *)(uintptr_t)(entry + 0x534), (Task *)(uintptr_t)(entry));
-  VarString_Bind((VarString *)(uintptr_t)(entry + 0x4e4), (Task *)(uintptr_t)(entry));
-  VarString_Bind((VarString *)(uintptr_t)(entry + 0x584), (Task *)(uintptr_t)(entry));
-  length = (long double)SplineObj_GetLength(*(uint32_t *)(entry + 0x180));
+  VarString_Bind((VarString *)&self->down, (Task *)(uintptr_t)(entry));
+  VarString_Bind((VarString *)&self->up, (Task *)(uintptr_t)(entry));
+  VarString_Bind((VarString *)&self->move, (Task *)(uintptr_t)(entry));
+  length = (long double)SplineObj_GetLength(self->graph);
   floatValue1 = (float)length;
-  *(uint32_t *)(entry + 0x184) = *(uint32_t *)(entry + 0x188);
-  if (*(float *)(entry + 0x188) < 0.0) {
-    *(uint32_t *)(entry + 0x184) = 0;
+  self->height = self->startHeight;
+  if (self->startHeight < 0.0) {
+    self->height = 0;
   }
-  if (floatValue1 < *(float *)(entry + 0x188)) {
-    *(float *)(entry + 0x184) = floatValue1;
+  if (floatValue1 < self->startHeight) {
+    self->height = floatValue1;
   }
   Elevator_UpdatePlace((Elevator *)(uintptr_t)(entry));
   if ((arg != (char *)0x0) && (*arg != '\0')) {
-    uintPtr4 = (uint32_t *)(entry + 0x20);
-    uintPtr7 = (uint32_t *)(entry + 0x108);
-    for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
-      *uintPtr7 = *uintPtr4;
-      uintPtr4 = uintPtr4 + 1;
-      uintPtr7 = uintPtr7 + 1;
-    }
-    uintPtr4 = uintPtr5;
-    uintPtr7 = (uint32_t *)(entry + 0x148);
-    for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
-      *uintPtr7 = *uintPtr4;
-      uintPtr4 = uintPtr4 + 1;
-      uintPtr7 = uintPtr7 + 1;
-    }
+    memcpy(&self->lastPos, &self->obj.pos, sizeof(GuestVec3d));
+    memcpy(&self->lastMatrix, &self->obj.matrix, sizeof(Matrix));
   }
-  uintPtr4 = (uint32_t *)(entry + 0x20);
-  uintPtr7 = (uint32_t *)(entry + 0x108);
-  for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
-    *uintPtr7 = *uintPtr4;
-    uintPtr4 = uintPtr4 + 1;
-    uintPtr7 = uintPtr7 + 1;
-  }
-  uintPtr4 = (uint32_t *)(entry + 0x148);
-  for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
-    *uintPtr4 = *uintPtr5;
-    uintPtr5 = uintPtr5 + 1;
-    uintPtr4 = uintPtr4 + 1;
-  }
+  memcpy(&self->lastPos, &self->obj.pos, sizeof(GuestVec3d));
+  memcpy(&self->lastMatrix, &self->obj.matrix, sizeof(Matrix));
   _globalData_0057c0ec = floatValue1;
-  *(uint8_t *)(entry + 0x5d7) = 0;
-  *(uint8_t *)(entry + 0x5d8) = 0;
-  *(uint8_t *)(entry + 0x640) = 1;
+  self->isStarting = 0;
+  self->isStopping = 0;
+  self->lastMove = 1;
   return;
 
 }

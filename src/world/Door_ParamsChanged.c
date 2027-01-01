@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Door_ParamsChanged(Door * door, char * text)
 {
   int32_t data = (int32_t)igi_guest_addr((const void *)(door));
+  GuestDoor *self = (GuestDoor *)igi_ptr((uintptr_t)(door));
   char * arg = (char *)igi_ptr((uintptr_t)(text));
   char charValue1;
   int32_t * ptrVal2;
@@ -34,9 +36,9 @@ void Door_ParamsChanged(Door * door, char * text)
   char acStack_100 [128];
   uint8_t stackBytes_80 [128];
 
-  charPtr8 = (char *)(data + 0x148);
+  charPtr8 = (char *)self->model;
   find = VirModel_Find((const char *)(uintptr_t)(charPtr8));
-  if (((find == 0) && (charPtr8 != (char *)0x0)) && (*(char *)(data + 0x149) != '*')) {
+  if (((find == 0) && (charPtr8 != (char *)0x0)) && (self->model[1] != '*')) {
     Game_DataSymbolLoad(stackBytes_80,string_Model_s_not_available_0053bcac,charPtr8);
     changedEvent = 0xffffffff;
     do {
@@ -60,57 +62,39 @@ void Door_ParamsChanged(Door * door, char * text)
       charPtr8 = charPtr8 + 1;
       charPtr11 = charPtr11 + 1;
     }
-    Game_DataSymbolLoad(data + 0x148,string_s_0053bca0,acStack_100);
+    Game_DataSymbolLoad((char *)self->model,string_s_0053bca0,acStack_100);
   }
   RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(data), (void **)(uintptr_t)(find));
   Door_Place((Door *)(uintptr_t)(data));
-  uintPtr10 = (uint32_t *)(data + 0x110);
-  uintPtr12 = (uint32_t *)(data + 0x70);
-  for (find = 10; find != 0; find = find + -1) {
-    *uintPtr12 = *uintPtr10;
-    uintPtr10 = uintPtr10 + 1;
-    uintPtr12 = uintPtr12 + 1;
-  }
+  memcpy(&self->obj.matrix, &self->base, sizeof(Matrix));
   if ((arg != (char *)0x0) && (*arg != '\0')) {
-    uintPtr10 = (uint32_t *)(data + 0x20);
-    uintPtr12 = (uint32_t *)(data + 0x2c8);
-    for (find = 6; find != 0; find = find + -1) {
-      *uintPtr12 = *uintPtr10;
-      uintPtr10 = uintPtr10 + 1;
-      uintPtr12 = uintPtr12 + 1;
-    }
-    uintPtr10 = (uint32_t *)(data + 0x110);
-    uintPtr12 = (uint32_t *)(data + 0x29c);
-    for (find = 10; find != 0; find = find + -1) {
-      *uintPtr12 = *uintPtr10;
-      uintPtr10 = uintPtr10 + 1;
-      uintPtr12 = uintPtr12 + 1;
-    }
+    memcpy(&self->lastPos, &self->obj.pos, sizeof(GuestVec3d));
+    memcpy(&self->lastMatrix, &self->base, sizeof(Matrix));
   }
-  VarString_Bind((VarString *)(uintptr_t)(data + 0x1a0), (Task *)(uintptr_t)(data));
-  VarString_Bind((VarString *)(uintptr_t)(data + 0x1f0), (Task *)(uintptr_t)(data));
-  VarString_Bind((VarString *)(uintptr_t)(data + 0x240), (Task *)(uintptr_t)(data));
-  *(uint8_t *)(data + 0x19a) = 1;
-  *(uint8_t *)(data + 0x19c) = 1;
-  *(uint8_t *)(data + 0x199) = 0;
-  *(uint8_t *)(data + 0x290) = 0;
-  *(uint8_t *)(data + 0x19b) = 0;
-  floatValue3 = SQRT(*(float *)(data + 0x10c) * *(float *)(data + 0x10c) +
-               *(float *)(data + 0x108) * *(float *)(data + 0x108));
+  VarString_Bind((VarString *)&self->openExpr, (Task *)(uintptr_t)(data));
+  VarString_Bind((VarString *)&self->closeExpr, (Task *)(uintptr_t)(data));
+  VarString_Bind((VarString *)&self->lockExpr, (Task *)(uintptr_t)(data));
+  self->isClosed = 1;
+  self->isLastClosed = 1;
+  self->isOpen = 0;
+  self->opening = 0;
+  self->isLastOpen = 0;
+  floatValue3 = SQRT(self->slide[1] * self->slide[1] +
+               self->slide[0] * self->slide[0]);
   if (floatValue3 < 0.0) {
     floatValue3 = -floatValue3;
   }
-  *(float *)(data + 0x194) = floatValue3;
+  self->slideLen = floatValue3;
   Door_UpdateLocal((Door *)(uintptr_t)(data));
-  if (*(int32_t *)(uintptr_t)(int64_t)((data + 0x2e0)) != 0) {
-    Sound_Stop(*(int32_t *)(uintptr_t)(int64_t)((data + 0x2e0)));
-    *(uint32_t *)(uintptr_t)(int64_t)((data + 0x2e0)) = 0;
+  if (self->moveSound != 0) {
+    Sound_Stop(self->moveSound);
+    self->moveSound = 0;
   }
-  if (*(int32_t *)(data + 0xe8) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(data + 0xe8)));
+  if (self->obj.attached != 0) {
+    Task_Delete((Task *)(uintptr_t)(self->obj.attached));
   }
   uintValue5 = MagicObjContainer_New((Task *)(uintptr_t)(0), (void *)(uintptr_t)(data));
-  *(uint32_t *)(data + 0xe8) = uintValue5;
+  self->obj.attached = uintValue5;
   RigidDynCubeObj_CreateMagicObjs(uintValue5,data,data);
   uintPtr9 = *(uint32_t **)(data + 8);
   if ((*uintPtr9 != 0) && (uintPtr9 != (uint32_t *)0x0)) {
@@ -134,20 +118,8 @@ void Door_ParamsChanged(Door * door, char * text)
       uintPtr9 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
     } while (uintPtr9 != (uint32_t *)0x0);
   }
-  uintPtr10 = (uint32_t *)(data + 0x20);
-  uintPtr12 = (uint32_t *)(data + 0x2c8);
-  for (find = 6; find != 0; find = find + -1) {
-    *uintPtr12 = *uintPtr10;
-    uintPtr10 = uintPtr10 + 1;
-    uintPtr12 = uintPtr12 + 1;
-  }
-  uintPtr10 = (uint32_t *)(data + 0x70);
-  uintPtr12 = (uint32_t *)(data + 0x29c);
-  for (find = 10; find != 0; find = find + -1) {
-    *uintPtr12 = *uintPtr10;
-    uintPtr10 = uintPtr10 + 1;
-    uintPtr12 = uintPtr12 + 1;
-  }
+  memcpy(&self->lastPos, &self->obj.pos, sizeof(GuestVec3d));
+  memcpy(&self->lastMatrix, &self->obj.matrix, sizeof(Matrix));
   return;
 
 }

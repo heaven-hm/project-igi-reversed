@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Building_Create(Building * building, void * dataPtr)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(building));
+  GuestBuilding *self = (GuestBuilding *)igi_ptr((uintptr_t)(building));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t type;
   uint32_t world;
@@ -38,23 +40,12 @@ void Building_Create(Building * building, void * dataPtr)
   (*(CodePointer *)(&globalData_00a96ae0)[type & 0xffff])(valueB,arg);
   world = Game_GetWorld(valueB,&localVar_20,0x3f800000,8);
   DynCube_Add(world);
-  *(uint32_t *)(valueB + 0x1d8) = 0;
-  *(uint32_t *)(uintptr_t)(int64_t)((valueB + 0x1e0)) = 0;
-  *(uint32_t *)(uintptr_t)(int64_t)((valueB + 0x1e8)) = 0;
-  *(uint8_t *)(valueB + 0x1c8) = 0;
-  *(uint32_t *)(valueB + 0x1a0) = 0x3f800000;
-  *(uint32_t *)(valueB + 0x1a4) = 0;
-  *(uint32_t *)(valueB + 0x1a8) = 0;
-  *(uint32_t *)(valueB + 0x1ac) = 0;
-  *(uint32_t *)(valueB + 0x1b0) = 0x3f800000;
-  *(uint32_t *)(valueB + 0x1b4) = 0;
-  *(uint32_t *)(valueB + 0x1b8) = 0;
-  *(uint32_t *)(valueB + 0x1bc) = 0;
-  *(uint32_t *)(valueB + 0x1c0) = 0x3f800000;
-  *(uint32_t *)(valueB + 0x1c4) = 0;
-  *(uint32_t *)(valueB + 0x1dc) = 0;
-  *(uint32_t *)(uintptr_t)(int64_t)((valueB + 0x1e4)) = 0;
-  *(uint32_t *)(valueB + 0x1ec) = 0;
+  memset(&self->pos, 0, sizeof(GuestVec3d));
+  self->model[0] = 0;
+  memset(&self->matrix, 0, sizeof(Matrix));
+  self->matrix.m[0] = 1.0f;
+  self->matrix.m[4] = 1.0f;
+  self->matrix.m[8] = 1.0f;
   return;
 
 }
