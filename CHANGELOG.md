@@ -13,6 +13,15 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Fixed
 
+- **The viewer says why a model it cannot draw is not drawn.** `005_01_1` is a
+  bone-skeleton mesh (mesh header format 1): `Direct3DRender_DrawRigidMesh`
+  handles formats 0 and 3 only, and format 1 is drawn by
+  `Direct3DRender_DrawBoneMesh` from a `BoneDynCubeObj` carrying the model's
+  skeleton, which the viewer does not build. `605_08_1` carries 0 face groups in
+  the `location0` container. Both used to capture a cleared frame and say
+  nothing; the viewer now logs the mesh format and face-group count of the model
+  it loaded and a line naming the blocker. `tests/test_viewer_model.py` asserts
+  both lines.
 - **The viewer's `width`/`height` no longer resize the renderer.** A 1280x960
   section resized the window to 2560x1920 (the window is opened at twice the
   game mode) and a Retina drawable doubled that to 5120x3840, so the first
@@ -27,6 +36,17 @@ claims are not made here — see the release notes and the ledgers named below.
   `tests/test_viewer_model.py`.
 
 ### Added
+
+- **Game Runtime: the section `kind` selects the presentation in one place.**
+  `runtime/src/viewer_presentation.c` maps the kind to what the run shows:
+  `model` is the 3D view with the free camera and no HUD, `human`/`player` the
+  3PP/1PP player view, `hud` the HUD view, `sound` the sound alone, `script`
+  the section's asset with its script run first, `status`/`message` the status
+  message, and `game` the playable mode (the viewer returns to the game's own
+  `Game_Start`). `viewer_config()` fills the configuration and every run gate
+  reads the selected presentation's flags, so a section cannot draw a HUD it
+  did not select; an unknown kind keeps the model view. Tests cover every kind
+  (`tests/test_viewer_section_kinds.py`).
 
 - **Runtime native policy: no fakes, mocks or raw guest pokes in the Game Runtime.**
   `tools/check_runtime_natives.py` scans `runtime/`, `shim/` and any viewer/HUD/sound/model
