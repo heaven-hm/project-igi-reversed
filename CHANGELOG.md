@@ -26,7 +26,11 @@ claims are not made here — see the release notes and the ledgers named below.
   `mapcomputer` (plain) and `switch` (lightmapped) from
   `LOCAL:MISSIONS/location0/COMMON/location0`: `tests/test_viewer_model.py`
   asserts the loader log lines and that the captured frame carries more than one
-  colour.
+  colour. The object keeps its own model-view projection (`object+0xec = 0`) —
+  the shared viewport view leaves a small prop such as `108_04_1` empty at any
+  eye distance — and the auto-frame clamps its eye distance to 5000, the
+  renderer's own draw distance (the level mesh `210_01_1` draws at 6000 and is
+  gone at 8000).
 - **Game Runtime CLI (`igi1vm`)**: `igi1vm start runtime-cli <name> [--frames N] [--logs]
   [--capture out.png]` starts the Game Runtime as a detached process recorded under
   `$TMPDIR/igi1vm-runtime/<name>.json`; `ps`, `pause`, `resume`, `stop`, `restart` act on that
