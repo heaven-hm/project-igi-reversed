@@ -30,6 +30,7 @@
 #include "runtime.h"
 #include "native.h"
 #include "viewer.h"
+#include "viewer_script.h"
 #include "runtime_cli.h"
 #include "runtime_vm.h"
 #include "platform.h"
@@ -68,9 +69,11 @@ static ViewerConfig g_viewer;
 static char g_viewer_model[RT_VM_ASSET_MAX];
 static char g_viewer_sound[RT_VM_ASSET_MAX];
 static char g_viewer_message[RT_VM_ASSET_MAX];
+static char g_viewer_script[RT_VM_CAPTURE_MAX];
 
-/* shim/src/render_gl.c: save the next presented frame to a path. */
-void render_request_capture(const char *path);
+/* shim/src/render_gl.c: save the next presented frame as a width x height image
+ * (0 keeps the game's render size). */
+void render_request_capture(const char *path, int width, int height);
 
 static void viewer_print(const char *fmt, ...)
 {
@@ -99,6 +102,7 @@ const ViewerConfig *viewer_config(void)
     g_viewer.sound = "";
     g_viewer.message = "";
     g_viewer.capture = "";
+    g_viewer.script = "";
     g_viewer.ini_path = rt_vm_ini_path();
     g_viewer.section = runtime_cli_section()[0] ? runtime_cli_section() : "viewer";
     g_viewer.frames = VIEWER_DEFAULT_FRAMES;
@@ -119,6 +123,8 @@ const ViewerConfig *viewer_config(void)
         g_viewer.capture = section->capture;
         g_viewer.model_dir = section->model_dir;
         g_viewer.model_file = section->model_file;
+        snprintf(g_viewer_script, sizeof(g_viewer_script), "%s", section->script);
+        g_viewer.script = g_viewer_script;
         if (section->frames > 0)
             g_viewer.frames = section->frames;
         g_viewer.width = section->width;
@@ -128,6 +134,8 @@ const ViewerConfig *viewer_config(void)
         g_viewer.frames = runtime_cli_frames();
     if (runtime_cli_capture()[0])
         g_viewer.capture = runtime_cli_capture();
+    if (runtime_cli_script()[0])
+        g_viewer.script = runtime_cli_script();
     return &g_viewer;
 }
 
@@ -185,20 +193,31 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
      * from the game folder's config.qvm and applies the language alias. */
     uint32_t config_path = ADDR_GAME_CONFIG_PATH;
     guest_call(c, ADDR_CONFIG_READ, 1, &config_path);
-
-    /* The section's width/height, when given, are the display size the viewer
-     * asks for: written into the active profile so the game's own display-mode
-     * path sets the window, the device and the projection to that same size.
-     * Without them the game's configured display mode is used. */
-    if (config->width > 0 && config->height > 0) {
-        uint32_t profile = guest_call(c, ADDR_PROFILE_ACTIVE, 0, NULL);
-        WR32(profile + 0x0Cu, (uint32_t)config->width);
-        WR32(profile + 0x10u, (uint32_t)config->height);
-    }
     viewer_print("viewer: Game_SetDisplayMode (Direct3D device)");
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
     viewer_print("viewer: display mode set w %u h %u", RD32(ADDR_DISPLAY_MODE + 0x04u),
                  RD32(ADDR_DISPLAY_MODE + 0x08u));
+
+    /* The section's width/height are the capture size, not the render size: the
+     * game keeps its own display mode. Resizing the window to the section size
+     * doubled the window again (the window is opened at twice the game mode
+     * for a readable size) and a Retina drawable doubled it once more, so a
+     * 1280x960 section rendered a 5120x3840 drawable and the first frame cost
+     * seconds. The capture is resampled from the viewport to this size. */
+    const int capture_width = config->width > 0 ? config->width : 0;
+    const int capture_height = config->height > 0 ? config->height : 0;
+    if (capture_width > 0 && capture_height > 0)
+        viewer_print("viewer: capture size %dx%d (section; display mode stays %ux%u)", capture_width,
+                     capture_height, RD32(ADDR_DISPLAY_MODE + 0x04u), RD32(ADDR_DISPLAY_MODE + 0x08u));
+
+    /* The section's script runs in the game's script VM with the engine and the
+     * display up and before the first frame; an edited copy in the shadow
+     * directory is the one loaded. A script that would boot a level is refused
+     * there (viewer_script.c). */
+    if (config->script && config->script[0]) {
+        int ran = viewer_script_run(c, config->script);
+        viewer_print("viewer: script '%s' %s", config->script, ran == 0 ? "ran" : "refused");
+    }
 
     if (config->model && config->model[0]) {
         int loaded = viewer_model_init(config->model);
@@ -212,7 +231,7 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         viewer_model_frame();
         viewer_features_frame();
         if (frame == frames - 1 && config->capture && config->capture[0])
-            render_request_capture(config->capture);
+            render_request_capture(config->capture, capture_width, capture_height);
         guest_call(c, ADDR_DISPLAY_SWAP_BUFFERS, 0, NULL);
         if (frame == 0 || frame == frames - 1)
             viewer_print("viewer: frame %d/%d presented", frame + 1, frames);

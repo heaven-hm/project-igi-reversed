@@ -11,6 +11,21 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.4.1
 
+### Fixed
+
+- **The viewer's `width`/`height` no longer resize the renderer.** A 1280x960
+  section resized the window to 2560x1920 (the window is opened at twice the
+  game mode) and a Retina drawable doubled that to 5120x3840, so the first
+  model frame took tens of seconds. The section's size now sizes the capture:
+  the game keeps its own display mode (640x480) and the last presented frame is
+  resampled from the viewport onto the section's grid.
+- **The viewer's golden frame is repinned to the auto-framed scene.** The scene
+  camera (elevated 20 degrees, field of view widened to the model's bounding
+  radius) and the scene's clear colour change the `mapcomputer` capture, so
+  `tests/golden/viewer/mapcomputer.png` was regenerated from a run at this head;
+  the type-3 `switch` capture is now a visible shaded surface, asserted by
+  `tests/test_viewer_model.py`.
+
 ### Added
 
 - **Viewer: draw a named model with the game's own loader.** A section with
@@ -42,6 +57,16 @@ claims are not made here — see the release notes and the ledgers named below.
   PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
   and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
   viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
+- **Game Runtime viewer: run a compiled script before the frame loop.** A
+  viewer section can name a compiled QVM (`script = LOCAL:scripts/demo.qvm` or
+  `--script <file>`): the viewer runs it in the game's script VM after
+  `Modules_Open` and the display mode and before its frame loop, then draws the
+  section's model/sound/status as usual. The image is read through the game's
+  file layer, so a copy in the script shadow directory is the one that runs. A
+  script that names a command that would boot a level, start a mission or drive
+  the menu flow (`Flow_RequestEvent`, `Game_SetMission`, `MenuManager_*`,
+  `LevelFlow_LevelFailed`) is refused and logged before the VM sees it — the
+  Game Runtime is a visual runtime and never starts the game.
 - **Game Runtime script shadow directory** (`--shadow DIR`, ini `shadow = DIR`, or
   `IGI_SCRIPT_SHADOW`): the shadow folder mirrors the game folder, and when the runtime reads a
   game file — a script image, a model container, any game resource — the copy at the same
@@ -67,14 +92,11 @@ claims are not made here — see the release notes and the ledgers named below.
   The viewer now calls `Game_Start`'s own preamble (`AppContext_SetName`,
   `AppContext_SetQvmOnly`) and the game's config loader `Config_Read` on
   `LOCAL:config.qsc` — the first call `Flow_CreateHandler` makes — instead of
-  seeding 640x480x16 and a zero DirectDraw driver GUID; the section's
-  `width`/`height`, when given, go through the game's own `Game_SetDisplayMode`
-  so the projection and the render target agree. `viewer_scene` calls the
+  seeding 640x480x16 and a zero DirectDraw driver GUID, so the display mode and
+  the language alias come from the game's own config. `viewer_scene` calls the
   recovered `VirModel_GetRadius` instead of re-reading the model header, and the
   sound paths use the game's own `LOCAL:common/sounds` strings from its data
-  segment. `tests/test_viewer_model.py`, `tests/test_viewer_capture.py` and
-  `tests/test_viewer_image.py` still pass and the `mapcomputer` capture is
-  byte-identical.
+  segment.
 
 ## [0.4.0] - 2026-12-27
 
