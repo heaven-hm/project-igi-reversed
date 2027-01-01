@@ -14,11 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 int Text_GetHeight(Text * text)
 {
   rt_native_method_enter(0x004B7E00u, "Text_GetHeight", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)));
-  int32_t text_address = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((text)))));
-  uint32_t grid_address = *((uint32_t *)igi_ptr((uintptr_t)(text_address)));
-  return Grid_Height((Grid *)igi_ptr((uintptr_t)(igi_guest_ptr(grid_address))));
+  GuestText *self = (GuestText *)igi_ptr((uintptr_t)(text));
+  return Grid_Height((Grid *)igi_ptr((uintptr_t)self->grid));
 }

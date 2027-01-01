@@ -14,14 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void Text_GetRect(Text * text, float * floatPtr)
 {
   rt_native_method_enter(0x004B6F90u, "Text_GetRect", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr)));
-  uint8_t * task = (uint8_t *)igi_ptr((uintptr_t)text);
+  GuestText *self = (GuestText *)igi_ptr((uintptr_t)text);
   uint8_t * rect = (uint8_t *)igi_ptr((uintptr_t)floatPtr);
-  int32_t x = (int32_t)ROUND((__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(task + 4))));
-  int32_t y = (int32_t)ROUND((__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(task + 8))));
+  int32_t x = (int32_t)ROUND((__typeof__(1.0))igi_bits_float(self->x));
+  int32_t y = (int32_t)ROUND((__typeof__(1.0))igi_bits_float(self->y));
   int32_t width = Text_GetWidth(text);
   int32_t height = Text_GetHeight(text);
   *(uint32_t *)igi_ptr((uintptr_t)rect) = igi_float_bits((__typeof__(1.0))x);
