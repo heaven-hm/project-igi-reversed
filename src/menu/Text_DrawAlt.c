@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void Text_DrawAlt(Text * text)
 {
-  uint32_t * task = (uint32_t *)igi_ptr((uintptr_t)(text));
-  Grid_Draw((Grid *)(uintptr_t)(*task), (float)(task[1]), (float)(task[2]), (float)(task[5]), (float)(task[6]), (float)(task[7]), (float)(task[4]), (float)(task[3]), (unsigned int)(task[9] | 0x40000000), (int)(task[8]));
+  GuestText *self = (GuestText *)igi_ptr((uintptr_t)(text));
+  Grid_Draw((Grid *)igi_ptr((uintptr_t)self->grid), (float)(self->x), (float)(self->y), (float)(self->color[0]), (float)(self->color[1]), (float)(self->color[2]), (float)(self->alpha), (float)(self->z), (unsigned int)(self->flags | 0x40000000), (int)(self->unk20));
   return;
 
 }

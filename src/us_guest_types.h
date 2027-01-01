@@ -1233,11 +1233,11 @@ _Static_assert(offsetof(GuestMenuFrame, sprites) == 0x94, "GuestMenuFrame.sprite
 /* menu/menutypes.h Text guest layout (0x28). */
 typedef struct GuestText {
     uint32_t grid;                  /* 0x00: Grid * */
-    float x;                        /* 0x04 */
-    float y;                        /* 0x08 */
-    float z;                        /* 0x0C */
-    float alpha;                    /* 0x10 */
-    float color[3];                 /* 0x14 */
+    uint32_t x;                     /* 0x04: float bits */
+    uint32_t y;                     /* 0x08: float bits */
+    uint32_t z;                     /* 0x0C: float bits */
+    uint32_t alpha;                 /* 0x10: float bits */
+    uint32_t color[3];              /* 0x14: float bits */
     int32_t unk20;                  /* 0x20 */
     uint32_t flags;                 /* 0x24 */
 } GuestText;

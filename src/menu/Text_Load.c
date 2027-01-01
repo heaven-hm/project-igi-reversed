@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 Text * Text_Load(const char * text)
 {
@@ -22,7 +23,8 @@ Text * Text_Load(const char * text)
   uint32_t uintValue1;
   int32_t alloc;
   int32_t intValue3;
-  uint32_t * alloc2;
+  GuestSprite *sprite;
+  GuestText *self;
 
   alloc = Mem_Alloc(0x18,4);
   intValue3 = Sprite_Load(alloc,name);
@@ -30,19 +32,20 @@ Text * Text_Load(const char * text)
     Mem_Free(((void *)igi_ptr((uintptr_t)((alloc)))));
     return (Text *)((uint32_t *)0x0);
   }
-  alloc2 = ((uint32_t *)igi_ptr((uintptr_t)(Mem_Alloc(0x28,4))));
-  uintValue1 = *((uint32_t *)igi_ptr((uintptr_t)((alloc + 0xc))));
-  *alloc2 = uintValue1;
-  Grid_UpdateRow(((Grid *)igi_ptr((uintptr_t)((uintValue1)))), (int)(0));
-  alloc2[4] = 0x3f800000;
-  alloc2[3] = 0x3f800000;
-  alloc2[1] = 0;
-  alloc2[5] = 0x43000000;
-  alloc2[6] = 0x43000000;
-  alloc2[7] = 0x43000000;
-  alloc2[2] = 0;
-  alloc2[8] = 0;
-  alloc2[9] = 0;
-  return ((Text *)igi_ptr((uintptr_t)((alloc2))));
+  sprite = (GuestSprite *)igi_ptr((uintptr_t)alloc);
+  self = (GuestText *)igi_ptr((uintptr_t)(Mem_Alloc(0x28,4)));
+  uintValue1 = sprite->map;
+  self->grid = uintValue1;
+  Grid_UpdateRow((Grid *)igi_ptr((uintptr_t)(uintValue1)), (int)(0));
+  self->alpha = 0x3f800000;
+  self->z = 0x3f800000;
+  self->x = 0;
+  self->color[0] = 0x43000000;
+  self->color[1] = 0x43000000;
+  self->color[2] = 0x43000000;
+  self->y = 0;
+  self->unk20 = 0;
+  self->flags = 0;
+  return (Text *)self;
 
 }

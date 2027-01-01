@@ -14,13 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void Text_Free(Text * text)
 {
   rt_native_method_enter(0x004B6F30u, "Text_Free", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)));
-  uint32_t * task = (uint32_t *)igi_ptr((uintptr_t)(text));
-  Grid_Free(((Grid *)igi_ptr((uintptr_t)((*task)))));
-  Mem_Free(((void *)igi_ptr((uintptr_t)((task)))));
+  GuestText *self = (GuestText *)igi_ptr((uintptr_t)(text));
+  Grid_Free((Grid *)igi_ptr((uintptr_t)self->grid));
+  Mem_Free((void *)self);
   return;
 
 }
