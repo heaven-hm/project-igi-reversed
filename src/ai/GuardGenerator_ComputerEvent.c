@@ -14,14 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardGenerator_ComputerEvent(GuardGenerator * obj, void * dataPtr)
 {
   rt_native_method_enter(0x00488560u, "GuardGenerator_ComputerEvent", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(obj)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
-  uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((obj)))));
+  GuestGuardGenerator *self = (GuestGuardGenerator *)igi_ptr((uintptr_t)(obj));
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(task + 8u));
-  if (*(uint8_t *)igi_ptr((uintptr_t)(task + 0x72u)) != 0u) {
+  uint32_t node = self->task.head;
+  if (self->isSpawned != 0u) {
   if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
     do {
       uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);

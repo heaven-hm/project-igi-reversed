@@ -14,20 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AICombat_End(HumanAI * humanAI)
 {
-  int32_t aiState = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanAI)))));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   char charValue1;
 
-  if (*((int32_t *)igi_ptr((uintptr_t)((aiState + 0x3aa8)))) != 0) {
-    AITarget_Remove((AITarget *)(uintptr_t)(*((int32_t *)igi_ptr((uintptr_t)((aiState + 0x3aa8))))), (HumanAI *)(uintptr_t)(aiState), (char)(*((uint8_t *)igi_ptr((uintptr_t)((aiState + 0x3aba))))));
-    AITarget_SetState((AITarget *)(uintptr_t)(*((uint32_t *)igi_ptr((uintptr_t)((aiState + 0x3aa8))))), (HumanAI *)(uintptr_t)(aiState), (int)(0xffffffff));
-    *((uint32_t *)igi_ptr((uintptr_t)((aiState + 0x3aa8)))) = 0;
+  if (ai->target != 0) {
+    AITarget_Remove((AITarget *)(uintptr_t)(ai->target), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (char)(*((uint8_t *)&ai->pad3AB8[2])));
+    AITarget_SetState((AITarget *)(uintptr_t)(ai->target), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(0xffffffff));
+    ai->target = 0;
   }
-  charValue1 = HumanAI_InPose((HumanAI *)(uintptr_t)(aiState), (int)(4));
+  charValue1 = HumanAI_InPose((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(4));
   if (charValue1 != '\0') {
-    HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(4), (float)(0x3f800000));
+    HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(4), (float)(0x3f800000));
   }
   return;
 

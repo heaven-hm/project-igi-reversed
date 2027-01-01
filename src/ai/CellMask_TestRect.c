@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 int CellMask_TestRect(CellMask * cellMask, float floatValue, float floatValue2, float floatValue3, float floatValue4)
 {
   rt_native_method_enter(0x004E5BA0u, "CellMask_TestRect", 5u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(cellMask)), (uint64_t)(uint32_t)(floatValue), (uint64_t)(uint32_t)(floatValue2), (uint64_t)(uint32_t)(floatValue3), (uint64_t)(uint32_t)(floatValue4));
-  uint8_t * mask = (uint8_t *)igi_ptr((uintptr_t)cellMask);
+  GuestCellMask *self = (GuestCellMask *)igi_ptr((uintptr_t)(cellMask));
   __typeof__(1.0) coordX = (__typeof__(1.0))(floatValue);
   __typeof__(1.0) coordY = (__typeof__(1.0))(floatValue2);
   __typeof__(1.0) width = (__typeof__(1.0))(floatValue3);
@@ -33,11 +34,11 @@ int CellMask_TestRect(CellMask * cellMask, float floatValue, float floatValue2, 
   uint32_t shift;
 
   startX = (int32_t)(int64_t)ROUND(coordX);
-  size = *((int32_t *)igi_ptr((uintptr_t)(mask + 0x08)));
+  size = self->size;
   startY = (int32_t)(int64_t)ROUND(coordY);
   countX = (int32_t)(int64_t)ROUND(coordX + width) - startX + 1;
   countY = (int32_t)(int64_t)ROUND(coordY + height) - startY + 1;
-  shift = *((uint32_t *)igi_ptr((uintptr_t)(mask + 0x04)));
+  shift = self->shift;
   if (startX < size) {
     if (startX < 0) {
       countX = countX + startX;
@@ -66,7 +67,7 @@ int CellMask_TestRect(CellMask * cellMask, float floatValue, float floatValue2, 
           if (startX < countX + startX) {
             column = startX;
             do {
-              if (((*((uint8_t *)igi_ptr((uintptr_t)(mask + 0x0C + (((column & 0xFFFFFFF8) + (row << (shift & 0x1F))) >> 3)))) >> (column & 7)) & 1) != 0u) {
+              if (((*((uint8_t *)igi_ptr((uintptr_t)((int32_t)igi_guest_addr(self) + 0x0C + (((column & 0xFFFFFFF8) + (row << (shift & 0x1F))) >> 3)))) >> (column & 7)) & 1) != 0u) {
                 return 1;
               }
               column = column + 1;

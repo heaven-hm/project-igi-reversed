@@ -14,21 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIPatrol_Start(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   int32_t intValue2;
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
-  HumanAI_SetWalk((HumanAI *)(uintptr_t)(aiState));
-  *(CodePointer **)(valueA + 0x18) = AIPatrol_Update;
-  *(uint32_t *)(valueA + 0x20) = 0x48eb30;
-  intValue2 = *(int32_t *)(aiState + 0x1514);
-  *(int32_t *)(aiState + 0x1514) = intValue2 + 1;
-  PatrolRoute_Init((PatrolRoute *)(uintptr_t)(aiState + 0x1518 + intValue2 * 0x1c), (int)(*(uint32_t *)(intValue1 + 8)), (int)(*(uint32_t *)(intValue1 + 0xc)));
+  intValue1 = self->param;
+  HumanAI_SetWalk((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
+  self->update = AIPatrol_Update;
+  self->end = 0x48eb30;
+  intValue2 = ai->routeCount;
+  ai->routeCount = intValue2 + 1;
+  PatrolRoute_Init((PatrolRoute *)(uintptr_t)((int32_t)igi_guest_addr(ai) + 0x1518 + intValue2 * 0x1c), (int)(*(uint32_t *)(intValue1 + 8)), (int)(*(uint32_t *)(intValue1 + 0xc)));
   return;
 
 }

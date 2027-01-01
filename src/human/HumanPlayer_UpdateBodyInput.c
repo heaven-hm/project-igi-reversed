@@ -33,7 +33,7 @@ void HumanPlayer_UpdateBodyInput(HumanPlayerSM * humanPlayerStateMachine, HumanP
     recovery_fall_frames = 0;
     recovery_settle_frames = 0;
   }
-  int32_t recovery_state = self->human.state;
+  int32_t recovery_state = self->human.sm.state;
   __typeof__(0.0) current_x = self->human.pos.x;
   __typeof__(0.0) current_y = self->human.pos.y;
   __typeof__(0.0) current_z = self->human.pos.z;

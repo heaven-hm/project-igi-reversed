@@ -14,14 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIDetector_RemoveSlot(AIDetectSlot * aiDetectSlot)
 {
   rt_native_method_enter(0x004894E0u, "AIDetector_RemoveSlot", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(aiDetectSlot)));
-  int32_t text = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((aiDetectSlot)))));
-  TaskRef_Remove(((Task **)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((text + 8)))))))));
-  *((uint8_t *)igi_ptr((uintptr_t)((text + 0x2a)))) = 0;
-  List_Remove(((Node *)igi_ptr((uintptr_t)((text)))));
+  GuestAIDetectSlot *self = (GuestAIDetectSlot *)igi_ptr((uintptr_t)(aiDetectSlot));
+  TaskRef_Remove(((Task **)igi_ptr((uintptr_t)((self->unk8)))));
+  self->unk2A = 0;
+  List_Remove(((Node *)self));
   return;
 
 }

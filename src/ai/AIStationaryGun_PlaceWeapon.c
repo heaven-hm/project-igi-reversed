@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIStationaryGun_PlaceWeapon(AIStationaryGun * aiStationaryGun)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiStationaryGun));
+  GuestAIStationaryGun *self = (GuestAIStationaryGun *)igi_ptr((uintptr_t)(aiStationaryGun));
   float floatValue1;
   uint32_t get;
   int32_t intValue3;
@@ -54,14 +55,14 @@ void AIStationaryGun_PlaceWeapon(AIStationaryGun * aiStationaryGun)
   double localVar_10;
   double localVar_8;
 
-  get = WeaponSlots_Get((Task **)(uintptr_t)(group + 0x1c4), (int)(0));
-  Model_GetPoint((int *)(uintptr_t)(&localVar_18), (ModelTask *)(uintptr_t)(group), (int)(1));
-  localVar_18 = localVar_18 + *(double *)(group + 0x20);
-  localVar_10 = localVar_10 + *(double *)(group + 0x28);
-  localVar_8 = localVar_8 + *(double *)(group + 0x30);
+  get = WeaponSlots_Get((Task **)(uintptr_t)((int32_t)igi_guest_addr(self) + 0x1c4), (int)(0));
+  Model_GetPoint((int *)(uintptr_t)(&localVar_18), (ModelTask *)(uintptr_t)((int32_t)igi_guest_addr(self)), (int)(1));
+  localVar_18 = localVar_18 + self->posX;
+  localVar_10 = localVar_10 + self->posY;
+  localVar_8 = localVar_8 + self->posZ;
   Matrix_SetEuler
-            ((Matrix *)(uintptr_t)(&localVar_94), (float)(*(uint32_t *)(group + 0x1bc)), (float)(0), (float)(*(uint32_t *)(group + 0x1c0)));
-  intValue3 = *(int32_t *)(group + 0x130);
+            ((Matrix *)(uintptr_t)(&localVar_94), (float)(*(uint32_t *)((int32_t)igi_guest_addr(self) + 0x1bc)), (float)(0), (float)(*(uint32_t *)((int32_t)igi_guest_addr(self) + 0x1c0)));
+  intValue3 = self->owner;
   localVar_44[0] = localVar_94 * *(float *)(intValue3 + 0x70) +
                 localVar_7c * *(float *)(intValue3 + 0x78) + localVar_88 * *(float *)(intValue3 + 0x74);
   localVar_44[1] = localVar_90 * *(float *)(intValue3 + 0x70) +
@@ -81,7 +82,7 @@ void AIStationaryGun_PlaceWeapon(AIStationaryGun * aiStationaryGun)
   localVar_20 = *(int32_t *)(intValue3 + 0x94) + 1 + localVar_70;
   localVar_24 = localVar_8c * *(float *)(intValue3 + 0x88) +
              localVar_74 * *(float *)(intValue3 + 0x90) + localVar_80 * *(float *)(intValue3 + 0x8c);
-  floatValue1 = *(float *)(uintptr_t)(int64_t)((group + 0x1e4));
+  floatValue1 = *(float *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(self) + 0x1e4));
   floatPtr5 = localVar_44;
   floatPtr7 = localVar_6c;
   for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
@@ -112,14 +113,14 @@ void AIStationaryGun_PlaceWeapon(AIStationaryGun * aiStationaryGun)
   }
   Weapon_Move((Task *)(uintptr_t)(get), (Vec3d *)(uintptr_t)(&localVar_18), (Matrix *)(uintptr_t)(localVar_6c));
   doublePtr4 = &localVar_18;
-  uintPtr6 = (uint32_t *)(group + 0x178);
+  uintPtr6 = (uint32_t *)&self->pad134[68];
   for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
     *uintPtr6 = *(uint32_t *)doublePtr4;
     doublePtr4 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr4 + 4));
     uintPtr6 = uintPtr6 + 1;
   }
   floatPtr5 = localVar_6c;
-  floatPtr7 = (float *)(group + 400);
+  floatPtr7 = (float *)&self->pad134[92];
   for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
     *floatPtr7 = *floatPtr5;
     floatPtr5 = floatPtr5 + 1;

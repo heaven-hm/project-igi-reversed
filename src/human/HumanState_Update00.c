@@ -14,89 +14,92 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanState_Update00(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t param = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *paramView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(param));
   uint32_t uintValue1;
   uint32_t uintValue2;
   CodePointer * charPtr3;
   float floatValue4;
 
-  if (0.0 <= *(float *)(param + 0xdc0)) {
-    if ((*(float *)(param + 0xdc0) <= 0.0) ||
-       (floatValue4 = *(float *)(param + 0xdc0) - 0.0033333334, *(float *)(param + 0xdc0) = floatValue4,
+  if (0.0 <= paramView->earFade) {
+    if ((paramView->earFade <= 0.0) ||
+       (floatValue4 = paramView->earFade - 0.0033333334, paramView->earFade = floatValue4,
        0.0 <= floatValue4)) goto label_0040881e;
   }
   else {
-    floatValue4 = *(float *)(param + 0xdc0) + 0.0033333334;
-    *(float *)(param + 0xdc0) = floatValue4;
+    floatValue4 = paramView->earFade + 0.0033333334;
+    paramView->earFade = floatValue4;
     if (floatValue4 <= 0.0) goto label_0040881e;
   }
-  *(uint32_t *)(param + 0xdc0) = 0;
+  paramView->earFade = 0;
 label_0040881e:
-  uintValue1 = *(uint32_t *)(stateMachine + 8);
+  uintValue1 = stateMachineView->input;
   if ((uintValue1 & 4) == 0) {
-    uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1d;
-    *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x74);
+    uintValue2 = stateMachineView->state;
+    stateMachineView->state = 0x1d;
+    stateMachineView->prev = uintValue2;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0x74);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,param);
     return;
   }
   if ((uintValue1 & 0x10000) != 0) {
-    uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x2e;
-    *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0xb8);
+    uintValue2 = stateMachineView->state;
+    stateMachineView->state = 0x2e;
+    stateMachineView->prev = uintValue2;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0xb8);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,param);
     return;
   }
   if ((uintValue1 & 0x20000) != 0) {
-    uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x2f;
-    *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0xbc);
+    uintValue2 = stateMachineView->state;
+    stateMachineView->state = 0x2f;
+    stateMachineView->prev = uintValue2;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0xbc);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,param);
     return;
   }
   if ((uintValue1 & 0x40000) == 0) {
     if ((uintValue1 & 0x80) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 1;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 4);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 1;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 4);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
     }
     if ((uintValue1 & 0x100) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 4;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x10);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 4;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 0x10);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
     }
     if ((uintValue1 & 0x40) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 7;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x1c);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 7;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 0x1c);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
     }
     if ((uintValue1 & 0x20) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 8;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x20);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 8;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 0x20);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
@@ -104,56 +107,56 @@ label_0040881e:
   }
   else {
     if ((uintValue1 & 0x80) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 9;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x24);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 9;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 0x24);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
     }
     if ((uintValue1 & 0x100) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 0xc;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x30);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 0xc;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 0x30);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
     }
     if ((uintValue1 & 0x40) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 0xf;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x3c);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 0xf;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 0x3c);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
     }
     if ((uintValue1 & 0x20) != 0) {
-      uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-      *(uint32_t *)(stateMachine + 0x10) = 0x10;
-      *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-      charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x40);
+      uintValue2 = stateMachineView->state;
+      stateMachineView->state = 0x10;
+      stateMachineView->prev = uintValue2;
+      charPtr3 = *(CodePointer **)(stateMachineView->states + 0x40);
       *(CodePointer **)(stateMachine + 0x14) = charPtr3;
       (*charPtr3)(stateMachine,param);
       return;
     }
   }
-  if ((*(float *)(param + 0x1dc) != 0.0) && (*(float *)(param + 0x13c) == 0.0)) {
-    uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x1c;
-    *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x70);
+  if ((paramView->human.input[11] != 0.0) && (paramView->human.prevInput[11] == 0.0)) {
+    uintValue2 = stateMachineView->state;
+    stateMachineView->state = 0x1c;
+    stateMachineView->prev = uintValue2;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0x70);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,param);
     return;
   }
   if ((uintValue1 & 0x2000) != 0) {
-    uintValue2 = *(uint32_t *)(stateMachine + 0x10);
-    *(uint32_t *)(stateMachine + 0x10) = 0x13;
-    *(uint32_t *)(stateMachine + 0xc) = uintValue2;
-    charPtr3 = *(CodePointer **)(*(int32_t *)(stateMachine + 4) + 0x4c);
+    uintValue2 = stateMachineView->state;
+    stateMachineView->state = 0x13;
+    stateMachineView->prev = uintValue2;
+    charPtr3 = *(CodePointer **)(stateMachineView->states + 0x4c);
     *(CodePointer **)(stateMachine + 0x14) = charPtr3;
     (*charPtr3)(stateMachine,param);
   }

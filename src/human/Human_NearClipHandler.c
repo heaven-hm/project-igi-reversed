@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_NearClipHandler(Human * human2, void * dataPtr)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   int32_t get;
   int32_t currentCamera;
@@ -40,7 +42,7 @@ void Human_NearClipHandler(Human * human2, void * dataPtr)
     if (get != 0) {
       stackBytes_48[0] = 0;
       nearClipEvent = Gun_GetEvent2();
-      (*(CodePointer *)(&globalData_00a96ae0)[(nearClipEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(human + 0x1c)])
+      (*(CodePointer *)(&globalData_00a96ae0)[(nearClipEvent & 0xff) * 0x180 + (uint32_t)humanView->task.type])
                 (human,stackBytes_48);
       Weapon_Move((Task *)(uintptr_t)(get), (Vec3d *)(uintptr_t)(stackBytes_40), (Matrix *)(uintptr_t)(stackBytes_28));
       nearClipEvent = QCube_GetNearClipEvent();

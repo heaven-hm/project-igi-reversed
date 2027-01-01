@@ -14,50 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 RainCell * RainObj_FindCell(RainObj * rainObj, const Vec3d * vec3D)
 {
   rt_native_method_enter(0x004F65E0u, "RainObj_FindCell", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(rainObj)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(vec3D)));
-  int32_t result = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((rainObj)))));
+  GuestRainObj *self = (GuestRainObj *)igi_ptr((uintptr_t)rainObj);
   __typeof__(1.0) * param = (__typeof__(1.0) *)igi_ptr((uintptr_t)(vec3D));
-  __typeof__(1.0) radius;
-  __typeof__(1.0) * cell;
-  __typeof__(1.0) * row;
-  __typeof__(1.0) * layer;
-  __typeof__(1.0) offset;
-  __typeof__(1.0) offset_y;
-  __typeof__(1.0) offset_z;
-  int32_t inner;
-  int32_t middle;
-  int32_t outer;
+  __typeof__(1.0) radius = (__typeof__(1.0))(self->field2c7c * 0.5f);
 
-  radius = (__typeof__(1.0))igi_bits_float(igi_float_bits(
-      igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(result + 0x2c7c))) * igi_bits_float(0x3f000000u)));
-  outer = 0;
-  layer = (__typeof__(1.0) *)igi_ptr((uintptr_t)(result + 0x68));
-  do {
-    middle = 0;
-    row = layer;
-    do {
-      inner = 0;
-      cell = row;
-      do {
-        offset = cell[0] - param[0];
-        offset_y = (__typeof__(1.0))igi_bits_float(igi_float_bits(cell[1] - param[1]));
-        offset_z = (__typeof__(1.0))igi_bits_float(igi_float_bits(cell[2] - param[2]));
+  for (int32_t outer = 0; outer < 7; outer++) {
+    for (int32_t middle = 0; middle < 7; middle++) {
+      for (int32_t inner = 0; inner < 7; inner++) {
+        GuestRainCell *cell = &self->cells[outer * 49 + middle * 7 + inner];
+        __typeof__(1.0) offset = (__typeof__(1.0))cell->pos.x - param[0];
+        __typeof__(1.0) offset_y = (__typeof__(1.0))((float)(cell->pos.y - param[1]));
+        __typeof__(1.0) offset_z = (__typeof__(1.0))((float)(cell->pos.z - param[2]));
         if ((ABS(offset) <= radius) && (ABS(offset_y) <= radius) && (ABS(offset_z) <= radius)) {
-          return (RainCell *)igi_ptr((uintptr_t)cell);
+          return (RainCell *)cell;
         }
-        inner = inner + 1;
-        cell = cell + 4;
-      } while (inner < 7);
-      middle = middle + 1;
-      row = row + 0x1c;
-    } while (middle < 7);
-    layer = layer + 0xc4;
-    outer = outer + 1;
-    if (6 < outer) {
-      return (RainCell *)((uint32_t *)0x0);
+      }
     }
-  } while (true);
+  }
+  return (RainCell *)((uint32_t *)0x0);
 }

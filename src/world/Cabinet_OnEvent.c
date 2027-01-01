@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 uint32_t Cabinet_OnEvent(int32_t param1, int32_t param2)
 {
@@ -25,19 +26,21 @@ uint32_t Cabinet_OnEvent(int32_t param1, int32_t param2)
   double stackDouble_10;
   double stackDouble_8;
 
+  GuestCabinet *self = (GuestCabinet *)igi_ptr((uintptr_t)param1);
+  GuestUseQuery *query = (GuestUseQuery *)igi_ptr((uintptr_t)param2);
   Model_GetPoint((int *)(uintptr_t)(&stackDouble_30), (ModelTask *)(uintptr_t)(param1), (int)(0));
-  stackDouble_30 = stackDouble_30 + *(double *)(param1 + 0x20);
-  stackDouble_28 = stackDouble_28 + *(double *)(param1 + 0x28);
-  stackDouble_20 = stackDouble_20 + *(double *)(param1 + 0x30);
-  stackDouble_18 = *(double *)(param2 + 8) - stackDouble_30;
-  stackDouble_10 = *(double *)(param2 + 0x10) - stackDouble_28;
-  stackDouble_8 = *(double *)(param2 + 0x18) - stackDouble_20;
-  floatValue1 = *(float *)(param1 + 0x70) * (float)stackDouble_18 +
-          *(float *)(param1 + 0x7c) * (float)stackDouble_10 +
-          *(float *)(param1 + 0x88) * (float)stackDouble_8;
-  if (0.0 < *(float *)(param1 + 0x74) * (float)stackDouble_18 +
-            *(float *)(param1 + 0x80) * (float)stackDouble_10 +
-            *(float *)(param1 + 0x8c) * (float)stackDouble_8) {
+  stackDouble_30 = stackDouble_30 + self->obj.pos.x;
+  stackDouble_28 = stackDouble_28 + self->obj.pos.y;
+  stackDouble_20 = stackDouble_20 + self->obj.pos.z;
+  stackDouble_18 = query->pos.x - stackDouble_30;
+  stackDouble_10 = query->pos.y - stackDouble_28;
+  stackDouble_8 = query->pos.z - stackDouble_20;
+  floatValue1 = self->obj.matrix.m[0] * (float)stackDouble_18 +
+          self->obj.matrix.m[3] * (float)stackDouble_10 +
+          self->obj.matrix.m[6] * (float)stackDouble_8;
+  if (0.0 < self->obj.matrix.m[1] * (float)stackDouble_18 +
+            self->obj.matrix.m[4] * (float)stackDouble_10 +
+            self->obj.matrix.m[7] * (float)stackDouble_8) {
     if (floatValue1 < 0.0) {
       floatValue1 = -floatValue1;
     }

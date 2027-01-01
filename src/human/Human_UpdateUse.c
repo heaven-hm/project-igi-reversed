@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_UpdateUse(Human * human2)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint16_t uintValue1;
   CodePointer * charPtr2;
   uint32_t uintValue3;
@@ -47,10 +49,10 @@ void Human_UpdateUse(Human * human2)
 
   Human_SetAttached(human,0);
   if ((*(uint8_t *)(human + 0x2f4) & 4) != 0) {
-    if (*(char *)(human + 0x7b8) == '\0') {
+    if (humanView->useActive == '\0') {
       localVar_d8[0] = human;
-      HumanView_GetEye((double *)(uintptr_t)(localVar_d0), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
-      HumanView_GetMatrix((Matrix *)(uintptr_t)(localVar_b8), (HumanView *)(uintptr_t)(*(uint32_t *)(human + 0x4ec)));
+      HumanView_GetEye((double *)(uintptr_t)(localVar_d0), (HumanView *)(uintptr_t)(humanView->view));
+      HumanView_GetMatrix((Matrix *)(uintptr_t)(localVar_b8), (HumanView *)(uintptr_t)(humanView->view));
       uintPtr10 = (uint32_t *)(human + 0x78);
       uintPtr11 = localVar_90;
       for (intValue8 = 10; intValue8 != 0; intValue8 = intValue8 + -1) {
@@ -89,7 +91,7 @@ void Human_UpdateUse(Human * human2)
     }
     if ((*(int32_t **)(human + 0x7b4) != (int32_t *)0x0) &&
        (intValue8 = **(int32_t **)(human + 0x7b4), intValue8 != 0)) {
-      uintValue3 = *(uint32_t *)(human + 0x7bc);
+      uintValue3 = humanView->unk7BC;
       localVar_50[0] = human;
       uintPtr10 = (uint32_t *)(human + 0x20);
       uintPtr11 = localVar_48;
@@ -111,7 +113,7 @@ void Human_UpdateUse(Human * human2)
       event2 = Game_GetEvent4();
       (*(CodePointer *)(&globalData_00a96ae0)[(event2 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(intValue8 + 0x1c)])
                 (intValue8,localVar_50);
-      *(int32_t *)(human + 0x7bc) = *(int32_t *)(human + 0x7bc) + 1;
+      humanView->unk7BC = humanView->unk7BC + 1;
     }
   }
   return;

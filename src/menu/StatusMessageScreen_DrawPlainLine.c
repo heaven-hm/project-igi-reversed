@@ -14,28 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void StatusMessageScreen_DrawPlainLine(StatusMessageScreen * statusMessageScreen, int intValue, float floatValue, float floatValue2)
 {
-  int32_t text = (int32_t)igi_guest_addr((const void *)(statusMessageScreen));
+  GuestStatusMessageScreen *screen = (GuestStatusMessageScreen *)igi_ptr((uintptr_t)(statusMessageScreen));
   int32_t index = (int32_t)(intValue);
   uint32_t coordX = (uint32_t)(floatValue);
   double coordY = (double)(floatValue2);
   int32_t height;
-  int32_t * ptrVal2;
-  int32_t intValue3;
+  GuestStatusLine *line;
+  int32_t text_index;
 
-  intValue3 = 3;
-  ptrVal2 = (int32_t *)(text + 0x30 + index * 0x102c);
-  do {
-    *(uint32_t *)(*ptrVal2 + 4) = coordX;
-    *(float *)(*ptrVal2 + 8) = coordY;
-    Text_DrawAlt((Text *)(uintptr_t)(*ptrVal2));
-    height = Text_GetHeight((Text *)(uintptr_t)(*ptrVal2));
-    ptrVal2 = ptrVal2 + 1;
-    intValue3 = intValue3 + -1;
+  line = &screen->lines[index];
+  for (text_index = 0; text_index < 3; text_index++) {
+    GuestText *text_view = (GuestText *)igi_ptr((uintptr_t)line->texts[text_index]);
+    text_view->x = coordX;
+    text_view->y = igi_float_bits((float)coordY);
+    Text_DrawAlt((Text *)igi_ptr((uintptr_t)line->texts[text_index]));
+    height = Text_GetHeight((Text *)igi_ptr((uintptr_t)line->texts[text_index]));
     coordY = (float)height + coordY;
-  } while (intValue3 != 0);
+  }
   return;
 
 }

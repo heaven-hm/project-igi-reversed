@@ -48,7 +48,7 @@ void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, Huma
     GuestAmmoEntry *ammo_entry = (GuestAmmoEntry *)igi_ptr((uintptr_t)ammo_entry_address);
     int32_t ammo_count = ammo_entry->count;
     if ((ammo_count == 0) ||
-        igi_x87_equal((__typeof__(0.0))self->human.damageTotal, 0.0)) {
+        igi_x87_equal((__typeof__(0.0))self->human.damage.total, 0.0)) {
       uint32_t wait_weapon = (uint32_t)WeaponSlots_Get((Task **)(uintptr_t)slots, 0);
       GuestWeaponType *wait_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)(uintptr_t)wait_weapon));
       uint32_t anim_id = (uint32_t)wait_type->anim[4];
@@ -59,16 +59,16 @@ void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, Huma
     }
     uint32_t heal_pointer = weapon_type->data2;
     __typeof__(0.0f) heal_factor = *(const __typeof__(0.0f) *)igi_ptr((uintptr_t)heal_pointer);
-    __typeof__(0.0) total = (__typeof__(0.0))self->human.damageTotal;
-    __typeof__(0.0) max_damage = (__typeof__(0.0))self->human.damageMax;
+    __typeof__(0.0) total = (__typeof__(0.0))self->human.damage.total;
+    __typeof__(0.0) max_damage = (__typeof__(0.0))self->human.damage.max;
     __typeof__(0.0) updated = total - max_damage * (__typeof__(0.0))heal_factor;
     ammo_entry->count = ammo_count - 1;
-    self->human.damageTotal = (__typeof__(0.0f))updated;
+    self->human.damage.total = (__typeof__(0.0f))updated;
     if (updated < 0.0) {
-      self->human.damageTotal = 0.0f;
+      self->human.damage.total = 0.0f;
     }
     else if (updated > max_damage) {
-      self->human.damageTotal = (__typeof__(0.0f))max_damage;
+      self->human.damage.total = (__typeof__(0.0f))max_damage;
     }
     int32_t rate = weapon_type->rate;
     __typeof__(0.0) cooldown_ticks = ROUND(60.0 / (__typeof__(0.0))rate * 30.0);

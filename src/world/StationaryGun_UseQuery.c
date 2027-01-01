@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void StationaryGun_UseQuery(StatGun * statGun, UseQuery * useQuery)
 {
@@ -22,15 +23,17 @@ void StationaryGun_UseQuery(StatGun * statGun, UseQuery * useQuery)
   double stackDouble_18;
   double stackDouble_10;
   double stackDouble_8;
+  GuestStatGun *self = (GuestStatGun *)igi_ptr((uintptr_t)(statGun));
+  GuestUseQuery *query = (GuestUseQuery *)igi_ptr((uintptr_t)(useQuery));
 
-  if (*(char *)(object + 0x21c) == '\0') {
+  if (self->used == '\0') {
     Model_GetPoint((int *)(uintptr_t)(&stackDouble_18), (ModelTask *)(uintptr_t)(object), (int)(0));
-    stackDouble_18 = stackDouble_18 + *(double *)(object + 0x20);
-    stackDouble_10 = stackDouble_10 + *(double *)(object + 0x28);
-    stackDouble_8 = stackDouble_8 + *(double *)(object + 0x30);
-    if (0.0 <= (double)*(float *)(object + 0x74) * (*(double *)(quat + 8) - stackDouble_18) +
-               (double)*(float *)(object + 0x80) * (*(double *)(quat + 0x10) - stackDouble_10) +
-               (double)*(float *)(object + 0x8c) * (*(double *)(quat + 0x18) - stackDouble_8)) {
+    stackDouble_18 = stackDouble_18 + self->obj.pos.x;
+    stackDouble_10 = stackDouble_10 + self->obj.pos.y;
+    stackDouble_8 = stackDouble_8 + self->obj.pos.z;
+    if (0.0 <= (double)self->obj.matrix.m[1] * (query->pos.x - stackDouble_18) +
+               (double)self->obj.matrix.m[4] * (query->pos.y - stackDouble_10) +
+               (double)self->obj.matrix.m[7] * (query->pos.z - stackDouble_8)) {
       UseQuery_Consider(quat,object,&stackDouble_18);
     }
   }

@@ -14,40 +14,41 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIDetector_UpdateSlot(AIDetector * aiDetector, AIDetectSlot * aiDetectSlot, Vec3d * pos, DetectView * detectView, Task * task)
 {
   int32_t data = (int32_t)igi_guest_addr((const void *)(aiDetector));
-  int32_t text = (int32_t)igi_guest_addr((const void *)(aiDetectSlot));
+  GuestAIDetectSlot *self2 = (GuestAIDetectSlot *)igi_ptr((uintptr_t)(aiDetectSlot));
   uint32_t position = (uint32_t)igi_guest_addr((const void *)(pos));
   uint32_t view = (uint32_t)igi_guest_addr((const void *)(detectView));
-  uint32_t self = (uint32_t)igi_guest_addr((const void *)(task));
+  GuestTask *taskView = (GuestTask *)igi_ptr((uintptr_t)(task));
   char charValue1;
   uint8_t visible;
   long double floatValue3;
 
-  if (*(int32_t *)(text + 0x10) == 0) {
+  if (self2->unk10 == 0) {
     charValue1 = AIView_Contains((DetectView *)(uintptr_t)(view), (Vec3d *)(uintptr_t)(position));
     if (charValue1 == '\0') {
-      *(uint8_t *)(text + 0x28) = 0;
-      *(uint8_t *)(text + 0x29) = 0;
+      self2->unk28 = 0;
+      self2->unk29 = 0;
     }
     else {
-      *(uint8_t *)(text + 0x28) = 1;
+      self2->unk28 = 1;
     }
-    *(int32_t *)(text + 0x10) = *(int32_t *)(data + 4) + 1;
+    self2->unk10 = *(int32_t *)(data + 4) + 1;
   }
-  if (*(char *)(text + 0x28) != '\0') {
-    if (*(int32_t *)(text + 0x14) == 0) {
-      visible = AIDetection_IsVisible((Task *)(uintptr_t)(self), (const Vec3d *)(uintptr_t)(view), (Task *)(uintptr_t)(**(uint32_t **)(text + 8)), (const Vec3d *)(uintptr_t)(position));
-      *(uint8_t *)(text + 0x29) = visible;
-      *(int32_t *)(text + 0x14) = *(int32_t *)(data + 8) + 1;
+  if (self2->unk28 != '\0') {
+    if (self2->unk14 == 0) {
+      visible = AIDetection_IsVisible((Task *)(uintptr_t)((int32_t)igi_guest_addr(self2)), (const Vec3d *)(uintptr_t)(view), (Task *)(uintptr_t)(*(int32_t *)(uintptr_t)(self2->unk8)), (const Vec3d *)(uintptr_t)(position));
+      self2->unk29 = visible;
+      self2->unk14 = *(int32_t *)(data + 8) + 1;
     }
-    *(int32_t *)(text + 0x14) = *(int32_t *)(text + 0x14) + -1;
+    self2->unk14 = self2->unk14 + -1;
   }
-  *(int32_t *)(text + 0x10) = *(int32_t *)(text + 0x10) + -1;
+  self2->unk10 = self2->unk10 + -1;
   floatValue3 = (long double)Vec3d_Distance((const Vec3d *)(uintptr_t)(view), (const Vec3d *)(uintptr_t)(position));
-  *(double *)(text + 0x20) = (double)floatValue3;
+  self2->unk20 = (double)floatValue3;
   return;
 
 }

@@ -14,20 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIFallFlat_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  uint32_t aiState = (uint32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   int32_t frames;
   int32_t stackInt_8;
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
+  intValue1 = self->param;
   frames = Flow_GetFrames();
   Debug_Log
-            (aiState,0xffffffff,string_Fall_flat_d_00541c7c,*(int32_t *)(intValue1 + 0xc) - frames);
-  HumanAI_SetChannel((HumanAI *)(uintptr_t)(aiState), (int)(2), (float)(0x3f800000));
+            ((int32_t)igi_guest_addr(ai),0xffffffff,string_Fall_flat_d_00541c7c,*(int32_t *)(intValue1 + 0xc) - frames);
+  HumanAI_SetChannel((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(2), (float)(0x3f800000));
   if (*(int32_t *)(intValue1 + 0xc) < 0) {
     frames = Flow_GetFrames();
     stackInt_8 = (int32_t)(int64_t)ROUND(*(float *)(intValue1 + 8) * -30.0);
@@ -35,7 +36,7 @@ void AIFallFlat_Update(HumanAI * humanAI, AIAction * aiAction)
   }
   frames = Flow_GetFrames();
   if (*(int32_t *)(intValue1 + 0xc) < frames) {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   }
   return;
 

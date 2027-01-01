@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_ProbeGround(Human * human2, double * doublePtr, double * doublePtr2, float * vel, uint32_t * uintPtr, float floatValue)
 {
   int32_t human = (int32_t)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   double * from = (double *)igi_ptr((uintptr_t)(doublePtr));
   double * targetOffset = (double *)igi_ptr((uintptr_t)(doublePtr2));
   uint32_t velocity = (uint32_t)igi_guest_addr((const void *)(vel));
@@ -95,14 +97,14 @@ void Human_ProbeGround(Human * human2, double * doublePtr, double * doublePtr2, 
   uintPtr6 = (uint64_t *)(uintptr_t)(int64_t)(Human_GetBonePos((Vec3f *)(uintptr_t)(&localVar_1d0), (Human *)(uintptr_t)(human), (int)(0)));
   localVar_210 = (double)*uintPtr6;
   localVar_208 = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_208), 4)) << 32) | ((uint64_t)(*(float *)(uintPtr6 + 1)) & 0xFFFFFFFFULL)));
-  if (*(char *)(human + 0x33d) == '\0') {
+  if (humanView->crouch == '\0') {
     doubleValue2 = 1638.4;
   }
   else {
     doubleValue2 = 819.2;
   }
   localVar_a4 = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)targetOffset + 4));
-  intValue12 = *(int32_t *)(human + 0x800);
+  intValue12 = humanView->ai;
   localVar_a8 = *(uint32_t *)targetOffset;
   localVar_a0 = *(uint32_t *)(targetOffset + 1);
   localVar_98 = (doubleValue2 - (double)*(float *)(uintPtr6 + 1)) + targetOffset[2];
@@ -128,7 +130,7 @@ void Human_ProbeGround(Human * human2, double * doublePtr, double * doublePtr2, 
       localVar_1d0 = *doublePtr9;
       localVar_1c8 = *(float *)(doublePtr9 + 1);
       floatValue3 = *(float *)(doublePtr9 + 1) + (float)localVar_b8;
-      *(double *)(human + 0x720) = (double)floatValue3;
+      humanView->roofDistance = (double)floatValue3;
       if (floatValue3 < 7372.8) {
         *bits = *bits | 0x10;
       }
@@ -143,7 +145,7 @@ void Human_ProbeGround(Human * human2, double * doublePtr, double * doublePtr2, 
     }
 label_0046285a:
     intValue12 = localVar_188[0];
-    if (*(int32_t *)(human + 0x800) != 0) goto label_00462984;
+    if (humanView->ai != 0) goto label_00462984;
     if (localVar_188[0] != 0) {
       doubleValue2 = localVar_170 + 204.8;
       doublePtr9 = &localVar_180;
@@ -183,7 +185,7 @@ label_0046285a:
       }
     }
     doubleValue2 = (targetOffset[2] - localVar_170) - (double)igi_subpiece32((const void *)&(localVar_208), 0);
-    *(double *)(human + 0x710) = doubleValue2;
+    humanView->groundDistance = doubleValue2;
     if ((double)reach < doubleValue2) goto label_0046298b;
   }
   else {
@@ -260,15 +262,15 @@ label_0046285a:
               uintPtr14 = uintPtr14 + 1;
             }
           }
-          localVar_1f8 = *(double *)(human + 0x820) - localVar_180;
+          localVar_1f8 = humanView->pathCur.x - localVar_180;
           node = human + 0x820;
-          localVar_1f0 = *(double *)(human + 0x828) - localVar_178;
-          localVar_1e8 = *(double *)(human + 0x830) - localVar_170;
+          localVar_1f0 = humanView->pathCur.y - localVar_178;
+          localVar_1e8 = humanView->pathCur.z - localVar_170;
           zero = Vec3d_IsZero();
           if (zero == '\0') {
             floatValue17 = (long double)Vec3d_Length((const Vec3d *)(uintptr_t)((const Vec3d *)0));
             localVar_220[0] = (double)floatValue17;
-            localVar_1d0 = *(double *)(human + 0x830) - *(double *)(human + 0x818);
+            localVar_1d0 = humanView->pathCur.z - humanView->pathPrev.z;
             intValue11 = human + 0x808;
             floatValue17 = (long double)Vec3d_Distance((const Vec3d *)(uintptr_t)(node), (const Vec3d *)(uintptr_t)(intValue11));
             if ((long double)0.0 <= (long double)localVar_220[0] / floatValue17) {
@@ -285,17 +287,17 @@ label_0046285a:
               floatValue17 = (long double)0.0;
             }
             localVar_170 = (double)(((long double)1.0 - floatValue17) * (long double)localVar_1d0 +
-                                (long double)*(double *)(human + 0x818));
+                                (long double)humanView->pathPrev.z);
           }
           else {
-            localVar_170 = *(double *)(human + 0x830);
+            localVar_170 = humanView->pathCur.z;
           }
         }
       }
       if (*(char *)(*(int32_t *)(intValue12 + 0x3b6c) + 100) == '\0') {
         Human_ClearPlatform((Human *)(uintptr_t)((Human *)0));
       }
-      else if (*(int32_t *)(human + 0x76c) == 0) {
+      else if (humanView->attach == 0) {
         Human_SetPlatform((Human *)(uintptr_t)(human), (Task *)(uintptr_t)(*(uint32_t *)(*(int32_t *)(intValue12 + 0x3b6c) + 0x14)));
         byteValue4 = true;
         goto label_00462846;
@@ -310,9 +312,9 @@ label_0046298b:
     if (!byteValue4) {
       *bits = *bits & 0xfffffffb;
       Human_SetGround((Human *)(uintptr_t)(human), (Task *)(uintptr_t)(0));
-      *(uint32_t *)(human + 0x728) = 0;
-      *(uint32_t *)(human + 0x72c) = 0;
-      *(uint32_t *)(human + 0x730) = 0;
+      humanView->movePos[0] = 0;
+      humanView->movePos[1] = 0;
+      humanView->movePos[2] = 0;
       goto label_00462a8a;
     }
   }
@@ -320,9 +322,9 @@ label_0046298b:
   targetOffset[2] = (double)(igi_subpiece32((const void *)&(localVar_208), 0) + (float)localVar_170);
   if (intValue12 == 0) {
     Human_SetGround((Human *)(uintptr_t)(human), (Task *)(uintptr_t)(0));
-    *(uint32_t *)(human + 0x728) = 0;
-    *(uint32_t *)(human + 0x72c) = 0;
-    *(uint32_t *)(human + 0x730) = 0;
+    humanView->movePos[0] = 0;
+    humanView->movePos[1] = 0;
+    humanView->movePos[2] = 0;
   }
   else {
     Human_SetGround((Human *)(uintptr_t)(human), (Task *)(uintptr_t)(intValue12));
@@ -339,8 +341,8 @@ label_0046298b:
     floatValue18 = (long double)targetOffset[2] - (long double)from[2];
     floatValue17 = (long double)Math_ASin((double)(floatValue18 / SQRT(floatValue17 * floatValue17 + floatValue18 * floatValue18)));
   }
-  *(float *)(human + 0x718) = (float)floatValue17;
-  *(float *)(human + 0x71c) = (float)(floatValue17 * (long double)0.63661975);
+  humanView->slopeAngle = (float)floatValue17;
+  humanView->slope = (float)(floatValue17 * (long double)0.63661975);
 label_00462a8a:
   ptrVal13 = localVar_188;
   ptrVal16 = (int32_t *)(human + 0x6a0);
@@ -350,7 +352,7 @@ label_00462a8a:
     ptrVal16 = ptrVal16 + 1;
   }
   if (localVar_130 == 0) {
-    *(uint32_t *)(human + 0x7ec) = 0;
+    humanView->groundValid = 0;
     return;
   }
   doublePtr9 = &localVar_180;
@@ -360,21 +362,21 @@ label_00462a8a:
     doublePtr9 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr9 + 4));
     pos = pos + 1;
   }
-  *(float *)(human + 0x7f0) = (float)*(double *)(human + 0x710);
+  humanView->groundDist = (float)humanView->groundDistance;
   floatPtr1 = (float *)(human + 0x7f4);
   *floatPtr1 = localVar_150;
   *(uint32_t *)(human + 0x7f8) = localVar_14c;
   *(uint32_t *)(human + 0x7fc) = localVar_148;
-  if (((*floatPtr1 != 0.0) || (*(float *)(human + 0x7f8) != 0.0)) ||
-     (*(float *)(human + 0x7fc) != 0.0)) {
-    floatValue3 = 1.0 / SQRT(*(float *)(human + 0x7fc) * *(float *)(human + 0x7fc) +
-                       *(float *)(human + 0x7f8) * *(float *)(human + 0x7f8) + *floatPtr1 * *floatPtr1
+  if (((*floatPtr1 != 0.0) || (humanView->groundUp[1] != 0.0)) ||
+     (humanView->groundUp[2] != 0.0)) {
+    floatValue3 = 1.0 / SQRT(humanView->groundUp[2] * humanView->groundUp[2] +
+                       humanView->groundUp[1] * humanView->groundUp[1] + *floatPtr1 * *floatPtr1
                       );
     *floatPtr1 = *floatPtr1 * floatValue3;
-    *(float *)(human + 0x7f8) = *(float *)(human + 0x7f8) * floatValue3;
-    *(float *)(human + 0x7fc) = *(float *)(human + 0x7fc) * floatValue3;
+    humanView->groundUp[1] = humanView->groundUp[1] * floatValue3;
+    humanView->groundUp[2] = humanView->groundUp[2] * floatValue3;
   }
-  *(uint32_t *)(human + 0x7ec) = 1;
+  humanView->groundValid = 1;
   return;
 
 }

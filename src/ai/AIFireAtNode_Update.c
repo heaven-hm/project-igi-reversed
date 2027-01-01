@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIFireAtNode_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t param2 = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   int32_t intValue2;
   char charValue3;
@@ -26,30 +27,30 @@ void AIFireAtNode_Update(HumanAI * humanAI, AIAction * aiAction)
   uint32_t node;
   int32_t aiStack_8 [2];
 
-  intValue1 = *(int32_t *)(param2 + 0x28);
-  get = WeaponSlots_Get((Task **)(uintptr_t)(*(int32_t *)(param1 + 0x14) + 0x4c4), (int)(0));
+  intValue1 = self->param;
+  get = WeaponSlots_Get((Task **)(uintptr_t)(ai->humanTask + 0x4c4), (int)(0));
   Debug_Log
-            (param1,0xffffffff,string_Fire_At_Node_d_d_00541cb4,*(uint32_t *)(intValue1 + 8),
+            ((int32_t)igi_guest_addr(ai),0xffffffff,string_Fire_At_Node_d_d_00541cb4,*(uint32_t *)(intValue1 + 8),
              *(uint32_t *)(intValue1 + 0xc));
   intValue2 = *(int32_t *)(intValue1 + 0xc);
   *(int32_t *)(intValue1 + 0xc) = intValue2 + -1;
   if ((intValue2 < 0) || (get == 0)) {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(param1), (AIAction *)(uintptr_t)(param2));
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   }
   else {
     Weapon_GetAmmo((Task *)(uintptr_t)(get), (int *)(uintptr_t)(aiStack_8));
     if (aiStack_8[0] == 0) {
       if (*(char *)(intValue1 + 0x18) != '\0') {
-        *(uint32_t *)(param1 + 0x3c94) = 0x3f800000;
+        ai->ctrl8 = 0x3f800000;
         return;
       }
       Weapon_UseAmmo(get,1);
       *(uint8_t *)(intValue1 + 0x19) = 0;
     }
-    node = Graph_GetNode((Graph *)(uintptr_t)(*(uint32_t *)(param1 + 0x3b6c)), (int)(*(uint32_t *)(intValue1 + 8)));
-    Graph_GetNodePos((Vec3d *)(uintptr_t)(param1 + 0x3e88), (GraphNode *)(uintptr_t)(node));
+    node = Graph_GetNode((Graph *)(uintptr_t)(ai->graph), (int)(*(uint32_t *)(intValue1 + 8)));
+    Graph_GetNodePos((Vec3d *)(uintptr_t)((int32_t)igi_guest_addr(ai) + 0x3e88), (GraphNode *)(uintptr_t)(node));
     if (*(char *)(intValue1 + 0x19) == '\0') {
-      AICombat_StartBurst((HumanAI *)(uintptr_t)(param1), (char)(0));
+      AICombat_StartBurst((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (char)(0));
       *(uint8_t *)(intValue1 + 0x19) = 1;
       if (*(char *)(intValue1 + 0x19) == '\0') {
         return;
@@ -59,7 +60,7 @@ void AIFireAtNode_Update(HumanAI * humanAI, AIAction * aiAction)
       *(int32_t *)(intValue1 + 0x14) = *(int32_t *)(intValue1 + 0x14) + -1;
       return;
     }
-    charValue3 = AICombat_Fire((HumanAI *)(uintptr_t)(param1));
+    charValue3 = AICombat_Fire((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
     if (charValue3 != '\0') {
       *(uint8_t *)(intValue1 + 0x19) = 0;
       *(uint32_t *)(intValue1 + 0x14) = *(uint32_t *)(intValue1 + 0x10);

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Human_GetWeaponBoneHandler(Human * human, HumanBoneMsg * msg)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(human));
+  GuestHuman *param1View = (GuestHuman *)igi_ptr((uintptr_t)(param1));
   int32_t * param2 = (int32_t *)igi_ptr((uintptr_t)(msg));
   float floatValue1;
   float floatValue2;
@@ -26,16 +28,16 @@ void Human_GetWeaponBoneHandler(Human * human, HumanBoneMsg * msg)
   int32_t * ptrVal5;
   int32_t * ptrVal6;
 
-  intValue4 = *(int32_t *)(param1 + 0x4ec);
+  intValue4 = param1View->view;
   if ((*param2 == 0) || (*(char *)(intValue4 + 0xd9) == '\0')) {
-    intValue4 = *(int32_t *)(param1 + 0x70);
+    intValue4 = param1View->motion;
     floatValue1 = *(float *)(intValue4 + 0xb74);
     floatValue2 = *(float *)(intValue4 + 0xb78);
     *(double *)(param2 + 2) =
-         (double)(*(float *)(intValue4 + 0xb70) + (float)*(double *)(param1 + 0x20));
-    *(double *)(param2 + 4) = (double)(floatValue1 + (float)*(double *)(param1 + 0x28));
-    *(double *)(param2 + 6) = (double)(floatValue2 + (float)*(double *)(param1 + 0x30));
-    ptrVal5 = (int32_t *)(*(int32_t *)(param1 + 0x70) + 0xb7c);
+         (double)(*(float *)(intValue4 + 0xb70) + (float)param1View->pos.x);
+    *(double *)(param2 + 4) = (double)(floatValue1 + (float)param1View->pos.y);
+    *(double *)(param2 + 6) = (double)(floatValue2 + (float)param1View->pos.z);
+    ptrVal5 = (int32_t *)(param1View->motion + 0xb7c);
     ptrVal6 = param2 + 8;
     for (intValue4 = 10; intValue4 != 0; intValue4 = intValue4 + -1) {
       *ptrVal6 = *ptrVal5;

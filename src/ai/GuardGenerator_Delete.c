@@ -14,22 +14,23 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardGenerator_Delete(GuardGenerator * guardGenerator)
 {
   rt_native_method_enter(0x004880F0u, "GuardGenerator_Delete", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(guardGenerator)));
-  int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((guardGenerator)))));
+  GuestGuardGenerator *self = (GuestGuardGenerator *)igi_ptr((uintptr_t)(guardGenerator));
   int32_t deactivateEvent;
 
-  GuardGenerator_FreeTree(((GuardGenerator *)igi_ptr((uintptr_t)((group)))));
-  deactivateEvent = Task_GetId(((Task *)igi_ptr((uintptr_t)((group)))));
+  GuardGenerator_FreeTree(((GuardGenerator *)self));
+  deactivateEvent = Task_GetId(((Task *)self));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if (igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)*((uint16_t *)igi_ptr((uintptr_t)((group + 0x1c))))) * 4u)) != 0u) {
-      { GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)*((uint16_t *)igi_ptr((uintptr_t)((group + 0x1c))))) * 4u)); uint32_t arguments[1] = { group }; (void)igi_call_guest(handler, 1u, arguments); }
+    if (igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)self->task.type) * 4u)) != 0u) {
+      { GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + ((deactivateEvent * 0x180 + (uint32_t)self->task.type) * 4u)); uint32_t arguments[1] = { (int32_t)igi_guest_addr(self) }; (void)igi_call_guest(handler, 1u, arguments); }
     }
   }
-  VarString_Free(((VarString *)igi_ptr((uintptr_t)((group + 0x20)))));
+  VarString_Free(((VarString *)&self->on[0]));
   return;
 
 }

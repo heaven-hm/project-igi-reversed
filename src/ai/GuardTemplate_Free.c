@@ -14,16 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void GuardTemplate_Free(GuardTemplate * guardTemplate)
 {
-  int32_t task = (int32_t)igi_guest_addr((const void *)(guardTemplate));
+  GuestGuardTemplate *self = (GuestGuardTemplate *)igi_ptr((uintptr_t)(guardTemplate));
   uint32_t * uintPtr1;
   int32_t * ptrVal2;
   uint32_t * uintPtr3;
   int32_t intValue4;
 
-  uintPtr1 = *(uint32_t **)(task + 8);
+  uintPtr1 = *(uint32_t **)((int32_t)igi_guest_addr(self) + 8);
   if (*uintPtr1 != 0) {
     while (uintPtr1 != (uint32_t *)0x0) {
       ptrVal2 = (int32_t *)*uintPtr1;
@@ -37,19 +38,19 @@ void GuardTemplate_Free(GuardTemplate * guardTemplate)
       uintPtr1 = uintPtr3;
     }
   }
-  if (*(int32_t **)(task + 0x24) != (int32_t *)0x0) {
+  if (*(int32_t **)((int32_t)igi_guest_addr(self) + 0x24) != (int32_t *)0x0) {
     intValue4 = 0;
-    if (0 < **(int32_t **)(task + 0x24)) {
+    if (0 < **(int32_t **)((int32_t)igi_guest_addr(self) + 0x24)) {
       do {
-        Mem_Free((void *)(uintptr_t)(*(uint32_t *)(*(int32_t *)(task + 0x28) + intValue4 * 4)));
-        *(uint32_t *)(*(int32_t *)(task + 0x28) + intValue4 * 4) = 0;
+        Mem_Free((void *)(uintptr_t)(*(uint32_t *)(*(int32_t *)((int32_t)igi_guest_addr(self) + 0x28) + intValue4 * 4)));
+        *(uint32_t *)(*(int32_t *)((int32_t)igi_guest_addr(self) + 0x28) + intValue4 * 4) = 0;
         intValue4 = intValue4 + 1;
-      } while (intValue4 < **(int32_t **)(task + 0x24));
+      } while (intValue4 < **(int32_t **)((int32_t)igi_guest_addr(self) + 0x24));
     }
-    Mem_Free((void *)(uintptr_t)(*(uint32_t *)(task + 0x28)));
-    *(uint32_t *)(task + 0x28) = 0;
+    Mem_Free((void *)(uintptr_t)(self->unk28));
+    self->unk28 = 0;
   }
-  Mem_Free((void *)(uintptr_t)(task));
+  Mem_Free((void *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   return;
 
 }

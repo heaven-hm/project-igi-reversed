@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AICombat_Follow(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
   int32_t * valueA = (int32_t *)igi_ptr((uintptr_t)(aiAction));
   int32_t * ptrVal1;
   char charValue2;
@@ -31,61 +32,61 @@ void AICombat_Follow(HumanAI * humanAI, AIAction * aiAction)
 
   ptrVal1 = valueA;
   state = valueA[10];
-  Debug_Log(aiState,0xffffffff,string_Combat_Follow_005418cc);
-  *(uint32_t *)(aiState + 0x3cdc) = 0x3f800000;
-  AICombat_Update((HumanAI *)(uintptr_t)(aiState), (CombatData *)(uintptr_t)(state + 8));
-  if (*(int32_t *)(aiState + 0x3de4) == 0) {
-    HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(ptrVal1));
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Combat_Follow_005418cc);
+  ai->ctrl26 = 0x3f800000;
+  AICombat_Update((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (CombatData *)(uintptr_t)(state + 8));
+  if (ai->seen == 0) {
+    HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)(ptrVal1));
     return;
   }
-  if (*(int32_t *)(aiState + 0x3de8) == -1) {
-    AIAction_SetStep(aiState,ptrVal1,ptrVal1[7],0);
+  if (ai->followNode == -1) {
+    AIAction_SetStep((int32_t)igi_guest_addr(ai),ptrVal1,ptrVal1[7],0);
     return;
   }
-  HumanAI_SetRun((HumanAI *)(uintptr_t)(aiState));
+  HumanAI_SetRun((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
   Debug_Log
-            (aiState,0xffffffff,string_Tracking_target_at_node_d_005418b0,
-             *(uint32_t *)(aiState + 0x3de8));
-  if (*(char *)(aiState + 0x3df0) != '\0') {
+            ((int32_t)igi_guest_addr(ai),0xffffffff,string_Tracking_target_at_node_d_005418b0,
+             ai->followNode);
+  if (ai->targetMoved != '\0') {
     valueA = (int32_t *)0x0;
-    AICombat_FindCover(&valueA,aiState,*(uint8_t *)(*(int32_t *)(aiState + 0x3de4) + 0x29),5);
-    if ((valueA != (int32_t *)0x0) && (*valueA != *(int32_t *)(uintptr_t)(int64_t)((aiState + 0x3e2c)))) {
-      *(int32_t *)(aiState + 0x3de8) = *valueA;
+    AICombat_FindCover(&valueA,(int32_t)igi_guest_addr(ai),*(uint8_t *)(*(int32_t *)((int32_t)igi_guest_addr(ai) + 0x3de4) + 0x29),5);
+    if ((valueA != (int32_t *)0x0) && (*valueA != *(int32_t *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(ai) + 0x3e2c)))) {
+      ai->followNode = *valueA;
       *(uint32_t *)(state + 0x20) = 0;
     }
-    *(uint8_t *)(aiState + 0x3df0) = 0;
+    ai->targetMoved = 0;
   }
-  charValue2 = HumanAI_RunTo((HumanAI *)(uintptr_t)(aiState), (int)(*(uint32_t *)(aiState + 0x3de8)), (const Vec3d *)(uintptr_t)(aiState + 0x3eb0), (char)(0));
+  charValue2 = HumanAI_RunTo((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(ai->followNode), (const Vec3d *)(uintptr_t)((int32_t)igi_guest_addr(ai) + 0x3eb0), (char)(0));
   if (charValue2 != '\0') {
-    *(uint32_t *)(aiState + 0x3de8) = 0xffffffff;
-    AIAction_SetStep(aiState,ptrVal1,ptrVal1[7],0);
-    AITarget_SetState((AITarget *)(uintptr_t)(*(uint32_t *)(aiState + 0x3aa8)), (HumanAI *)(uintptr_t)(aiState), (int)(0xffffffff));
+    ai->followNode = 0xffffffff;
+    AIAction_SetStep((int32_t)igi_guest_addr(ai),ptrVal1,ptrVal1[7],0);
+    AITarget_SetState((AITarget *)(uintptr_t)(ai->target), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(0xffffffff));
     return;
   }
-  if (*(char *)(*(int32_t *)(aiState + 0x3de4) + 0x29) != '\0') {
-    state = *(int32_t *)(aiState + 0x3aa8);
-    stackDouble_30 = *(double *)(state + 0x110) - *(double *)(aiState + 0x20);
-    stackDouble_28 = *(double *)(state + 0x118) - *(double *)(aiState + 0x28);
-    stackDouble_20 = *(double *)(state + 0x120) - *(double *)(aiState + 0x30);
-    stackDouble_18 = (double)*(float *)(aiState + 0x7c);
-    stackDouble_10 = (double)*(float *)(aiState + 0x88);
-    stackDouble_8 = (double)*(float *)(aiState + 0x94);
+  if (*(char *)(*(int32_t *)((int32_t)igi_guest_addr(ai) + 0x3de4) + 0x29) != '\0') {
+    state = ai->target;
+    stackDouble_30 = *(double *)(state + 0x110) - ai->viewPosX;
+    stackDouble_28 = *(double *)(state + 0x118) - ai->viewPosY;
+    stackDouble_20 = *(double *)(state + 0x120) - ai->viewPosZ;
+    stackDouble_18 = (double)ai->viewView1;
+    stackDouble_10 = (double)ai->viewView4;
+    stackDouble_8 = (double)ai->viewView7;
     Vec3d_Normalize((Vec3d *)(uintptr_t)(&stackDouble_30));
     if (0.96 < stackDouble_18 * stackDouble_30 + stackDouble_10 * stackDouble_28 + stackDouble_8 * stackDouble_20) {
-      state = AITarget_CountState((AITarget *)(uintptr_t)(*(uint32_t *)(aiState + 0x3aa8)), (int)(0));
+      state = AITarget_CountState((AITarget *)(uintptr_t)(ai->target), (int)(0));
       if (3 < state) {
-        state = AITarget_GetState((AITarget *)(uintptr_t)(*(uint32_t *)(aiState + 0x3aa8)), (HumanAI *)(uintptr_t)(aiState));
+        state = AITarget_GetState((AITarget *)(uintptr_t)(ai->target), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)));
         if (state != 0) {
-          AITarget_SetState((AITarget *)(uintptr_t)(*(uint32_t *)(aiState + 0x3aa8)), (HumanAI *)(uintptr_t)(aiState), (int)(2));
+          AITarget_SetState((AITarget *)(uintptr_t)(ai->target), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(2));
           return;
         }
       }
-      *(uint32_t *)(aiState + 0x3c8c) = 0x3f800000;
-      AITarget_SetState((AITarget *)(uintptr_t)(*(uint32_t *)(aiState + 0x3aa8)), (HumanAI *)(uintptr_t)(aiState), (int)(0));
+      ai->ctrl6 = 0x3f800000;
+      AITarget_SetState((AITarget *)(uintptr_t)(ai->target), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(0));
       return;
     }
   }
-  AITarget_SetState((AITarget *)(uintptr_t)(*(uint32_t *)(aiState + 0x3aa8)), (HumanAI *)(uintptr_t)(aiState), (int)(0xffffffff));
+  AITarget_SetState((AITarget *)(uintptr_t)(ai->target), (HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (int)(0xffffffff));
   return;
 
 }

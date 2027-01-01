@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Water_Run(Water * water)
 {
-  int32_t weight = (int32_t)igi_guest_addr((const void *)(water));
-  *(int32_t *)(weight + 0x4ba0) = *(int32_t *)(weight + 0x4ba0) + 1;
+  GuestWater *self = (GuestWater *)igi_ptr((uintptr_t)(water));
+  self->runCount = self->runCount + 1;
   return;
 
 }

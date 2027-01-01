@@ -14,11 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AISetCombat_Update(HumanAI * humanAI, AIAction * aiAction)
 {
-  int32_t aiState = (int32_t)igi_guest_addr((const void *)(humanAI));
-  int32_t valueA = (int32_t)igi_guest_addr((const void *)(aiAction));
+  GuestHumanAI *ai = (GuestHumanAI *)igi_ptr((uintptr_t)(humanAI));
+  GuestAIAction *self = (GuestAIAction *)igi_ptr((uintptr_t)(aiAction));
   int32_t intValue1;
   uint32_t uintValue2;
   int32_t intValue3;
@@ -30,9 +31,9 @@ void AISetCombat_Update(HumanAI * humanAI, AIAction * aiAction)
   int32_t stackInt_8;
   int32_t stackInt_4;
 
-  intValue1 = *(int32_t *)(valueA + 0x28);
-  uintValue2 = *(uint32_t *)(aiState + 0x14);
-  Debug_Log(aiState,0xffffffff,string_Set_Combat_00541bac);
+  intValue1 = self->param;
+  GuestTask *task = (GuestTask *)igi_ptr((uintptr_t)(ai->humanTask));
+  Debug_Log((int32_t)igi_guest_addr(ai),0xffffffff,string_Set_Combat_00541bac);
   stackUint_1c = 7;
   team = Human_GetTeam((Human *)(uintptr_t)(uintValue2));
   stackUint_14 = 0;
@@ -46,8 +47,8 @@ void AISetCombat_Update(HumanAI * humanAI, AIAction * aiAction)
     stackInt_8 = intValue3;
   }
   stackInt_c = intValue1 + 8;
-  HumanAI_Send((Task *)(uintptr_t)(aiState), (AIMessage *)(uintptr_t)(&stackUint_1c));
-  HumanAI_EndAction((HumanAI *)(uintptr_t)(aiState), (AIAction *)(uintptr_t)(valueA));
+  HumanAI_Send((Task *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIMessage *)(uintptr_t)(&stackUint_1c));
+  HumanAI_EndAction((HumanAI *)(uintptr_t)((int32_t)igi_guest_addr(ai)), (AIAction *)(uintptr_t)((int32_t)igi_guest_addr(self)));
   return;
 
 }

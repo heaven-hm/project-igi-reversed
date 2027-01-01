@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "ai.h"
+#include "../us_guest_types.h"
 
 void AIStationaryGun_Create(AIStationaryGun * aiStationaryGun, MagicCreateArg * magicCreateArg)
 {
-  int32_t group = (int32_t)igi_guest_addr((const void *)(aiStationaryGun));
+  GuestAIStationaryGun *self = (GuestAIStationaryGun *)igi_ptr((uintptr_t)(aiStationaryGun));
   uint32_t * arg = (uint32_t *)igi_ptr((uintptr_t)(magicCreateArg));
   float floatValue1;
   int32_t find;
@@ -34,74 +35,74 @@ void AIStationaryGun_Create(AIStationaryGun * aiStationaryGun, MagicCreateArg * 
     } while( true );
   }
   byKey = arg + 8;
-  uintPtr5 = (uint32_t *)(group + 0xf0);
+  uintPtr5 = (uint32_t *)&self->baseX;
   for (intValue4 = 6; intValue4 != 0; intValue4 = intValue4 + -1) {
     *uintPtr5 = *byKey;
     byKey = byKey + 1;
     uintPtr5 = uintPtr5 + 1;
   }
   byKey = arg + 0x18;
-  uintPtr5 = (uint32_t *)(group + 0x108);
+  uintPtr5 = (uint32_t *)&self->baseM0;
   for (intValue4 = 10; intValue4 != 0; intValue4 = intValue4 + -1) {
     *uintPtr5 = *byKey;
     byKey = byKey + 1;
     uintPtr5 = uintPtr5 + 1;
   }
-  *(uint32_t *)(group + 0x130) = arg[0x22];
-  RigidDynCubeObj_Init(arg[1],group,find);
-  if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-    floatValue1 = *(float *)(group + 0xa0);
+  self->owner = arg[0x22];
+  RigidDynCubeObj_Init(arg[1],(int32_t)igi_guest_addr(self),find);
+  if (self->unk9C <= self->unkA0) {
+    floatValue1 = self->unkA0;
   }
   else {
-    floatValue1 = *(float *)(group + 0x9c);
+    floatValue1 = self->unk9C;
   }
-  if (*(float *)(group + 0x98) <= floatValue1) {
-    if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-      floatValue1 = *(float *)(group + 0xa0);
+  if (self->unk98 <= floatValue1) {
+    if (self->unk9C <= self->unkA0) {
+      floatValue1 = self->unkA0;
     }
     else {
-      floatValue1 = *(float *)(group + 0x9c);
+      floatValue1 = self->unk9C;
     }
   }
   else {
-    floatValue1 = *(float *)(group + 0x98);
+    floatValue1 = self->unk98;
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(group + 0x6c),1);
-  DynCube_Add(arg[1],group,arg + 2,(float)(radius * (long double)floatValue1));
+  radius = (long double)VirModel_GetRadius(self->unk6C,1);
+  DynCube_Add(arg[1],(int32_t)igi_guest_addr(self),arg + 2,(float)(radius * (long double)floatValue1));
   byKey = arg + 0xe;
-  uintPtr5 = (uint32_t *)(group + 0x70);
+  uintPtr5 = (uint32_t *)&self->pad70[0];
   for (find = 10; find != 0; find = find + -1) {
     *uintPtr5 = *byKey;
     byKey = byKey + 1;
     uintPtr5 = uintPtr5 + 1;
   }
-  *(uint32_t *)(group + 0x1b8) = arg[0x23];
+  self->unk1B8 = arg[0x23];
   byKey = arg + 2;
-  uintPtr5 = (uint32_t *)(group + 0x138);
+  uintPtr5 = (uint32_t *)&self->pad134[4];
   for (find = 6; find != 0; find = find + -1) {
     *uintPtr5 = *byKey;
     byKey = byKey + 1;
     uintPtr5 = uintPtr5 + 1;
   }
   byKey = arg + 0xe;
-  uintPtr5 = (uint32_t *)(group + 0x150);
+  uintPtr5 = (uint32_t *)&self->pad134[28];
   for (find = 10; find != 0; find = find + -1) {
     *uintPtr5 = *byKey;
     byKey = byKey + 1;
     uintPtr5 = uintPtr5 + 1;
   }
-  *(uint32_t *)(group + 0x1bc) = 0;
-  *(uint32_t *)(group + 0x1c0) = 0;
-  WeaponSlots_Init((Task **)(uintptr_t)(group + 0x1c4));
-  byKey = (uint32_t *)WeaponType_FindByKey((const char *)(uintptr_t)(*(uint32_t *)(group + 0x1b8)));
-  Gun_New(group,0,*byKey,*(uint32_t *)(*(int32_t *)(group + 0x1b8) + 0x2c),0);
-  WeaponSlots_SelectNext(group,group + 0x1c4,0);
-  AIStationaryGun_PlaceInitial((AIStationaryGun *)(uintptr_t)(group), (Matrix *)(uintptr_t)(*(int32_t *)(group + 0x130) + 0x70));
-  RigidDynCubeObj_CreateMagicObjs(group,group,*(uint32_t *)(group + 0x130));
-  *(uint32_t *)(group + 0x1d0) = 0;
-  *(uint32_t *)(group + 0x1d4) = 0;
-  *(uint32_t *)(uintptr_t)(int64_t)((group + 0x1e4)) = 0;
-  *(uint8_t *)(group + 0x1d8) = 0;
+  *(uint32_t *)((int32_t)igi_guest_addr(self) + 0x1bc) = 0;
+  *(uint32_t *)((int32_t)igi_guest_addr(self) + 0x1c0) = 0;
+  WeaponSlots_Init((Task **)(uintptr_t)((int32_t)igi_guest_addr(self) + 0x1c4));
+  byKey = (uint32_t *)WeaponType_FindByKey((const char *)(uintptr_t)(self->unk1B8));
+  Gun_New((int32_t)igi_guest_addr(self),0,*byKey,*(uint32_t *)(*(int32_t *)((int32_t)igi_guest_addr(self) + 0x1b8) + 0x2c),0);
+  WeaponSlots_SelectNext((int32_t)igi_guest_addr(self),(int32_t)igi_guest_addr(self) + 0x1c4,0);
+  AIStationaryGun_PlaceInitial((AIStationaryGun *)(uintptr_t)((int32_t)igi_guest_addr(self)), (Matrix *)(uintptr_t)(self->owner + 0x70));
+  RigidDynCubeObj_CreateMagicObjs((int32_t)igi_guest_addr(self),(int32_t)igi_guest_addr(self),self->owner);
+  self->unk1D0 = 0;
+  self->unk1D4 = 0;
+  *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)igi_guest_addr(self) + 0x1e4)) = 0;
+  self->unk1D8 = 0;
   return;
 
 }
