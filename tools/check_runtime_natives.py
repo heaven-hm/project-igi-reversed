@@ -92,7 +92,9 @@ GAME_RESOURCE_STRING = re.compile(
 
 GMEM_COPY = re.compile(r"\b(?:memcpy|memmove|memset)\s*\([^;\n]*\bg_mem\s*\+")
 GUEST_HELPER = re.compile(r"\b\w*_guest_u(?:8|16|32|64)\w*\b|\bGuest_Memory\w*\b")
-IGI_PTR = re.compile(r"\b[A-Za-z_]\w*\s*\([^;\n]*\b(?:igi_ptr|guest_ptr)\s*\(")
+IGI_PTR = re.compile(
+    r"\*\s*\([^)]*\)\s*igi_ptr\s*\(|igi_ptr\s*\([^)]*\)\s*(?:[+\-]|->|\[)"
+)
 ACCESSOR_CALL = re.compile(
     r"\b(?P<name>(?:WR|RD|WRF|RDF|WR8|RD8|WR16|RD16|WR32|RD32|WR64|RD64|"
     r"WRF32|RDF32|WRF64|RDF64|stf|ldf|st32|ld32|rt_st[A-Za-z0-9_]*|rt_ld[A-Za-z0-9_]*))"

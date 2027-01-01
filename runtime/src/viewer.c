@@ -32,6 +32,8 @@
 #include "runtime_vm.h"
 #include "platform.h"
 #include "ddraw_priv.h"
+#include "../../src/igi.h"
+#include "../../src/us_guest_types.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -43,7 +45,6 @@
 #define ADDR_MODULES_OPEN 0x00402930u
 #define ADDR_GAME_SET_DISPLAY_MODE 0x00416010u
 #define ADDR_PROFILE_ACTIVE 0x00406220u  /* Profile_GetActive(void) */
-#define ADDR_DISPLAY_MODE 0x00C28B40u    /* Display_GetMode(): the live DisplayMode record */
 #define ADDR_DISPLAY_CLEAR 0x00491A30u
 #define ADDR_DISPLAY_SWAP_BUFFERS 0x00491CC0u
 #define ADDR_APP_MAIN_WINMAIN 0x0048F530u
@@ -79,6 +80,18 @@ static void viewer_print(const char *fmt, ...)
     va_end(ap);
     fputc('\n', stdout);
     fflush(stdout);
+}
+
+/* The live display mode through the recovered Display_GetMode native; the
+ * width/height offsets come from the typed guest view, not a raw record poke. */
+static void viewer_display_size(Ctx *context, uint32_t *width, uint32_t *height)
+{
+    uint32_t get_mode = src_symbol_address("Display_GetMode");
+    uint32_t mode_address = get_mode ? guest_call(context, get_mode, 0, NULL) : 0u;
+    const GuestDisplayMode *mode =
+        mode_address ? (const GuestDisplayMode *)igi_ptr((uintptr_t)mode_address) : NULL;
+    *width = mode ? (uint32_t)mode->width : 0u;
+    *height = mode ? (uint32_t)mode->height : 0u;
 }
 
 int viewer_requested(void)
@@ -192,8 +205,10 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     viewer_write_text(profile + 0x11Fu, "{00000000-0000-0000-0000-000000000000}");
     viewer_print("viewer: Game_SetDisplayMode (Direct3D device)");
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
-    viewer_print("viewer: display mode set w %u h %u", RD32(ADDR_DISPLAY_MODE + 0x04u),
-                 RD32(ADDR_DISPLAY_MODE + 0x08u));
+    uint32_t display_width = 0u;
+    uint32_t display_height = 0u;
+    viewer_display_size(c, &display_width, &display_height);
+    viewer_print("viewer: display mode set w %u h %u", display_width, display_height);
     /* The section's width/height are the capture size, not the render size: the
      * game keeps its own display mode. Resizing the window to the section size
      * doubled the window again (the window is opened at twice the game mode
@@ -204,7 +219,7 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     const int capture_height = config->height > 0 ? config->height : 0;
     if (capture_width > 0 && capture_height > 0)
         viewer_print("viewer: capture size %dx%d (section; display mode stays %ux%u)", capture_width,
-                     capture_height, RD32(ADDR_DISPLAY_MODE + 0x04u), RD32(ADDR_DISPLAY_MODE + 0x08u));
+                     capture_height, display_width, display_height);
 
     /* The section's script runs in the game's script VM with the engine and the
      * display up and before the first frame; an edited copy in the shadow

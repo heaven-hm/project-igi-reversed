@@ -92,10 +92,11 @@ runtime/src/src_win32_bridge.c	raw-guest-poke	2	runtime host infrastructure (loa
 runtime/src/tick_rate.c	bare-recovered-address	6	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
 runtime/src/tick_rate.c	hardcoded-game-data	1	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
 runtime/src/tick_rate.c	raw-guest-poke	17	runtime host infrastructure (loader, CRT, import bridge or runtime state) predates the recovered-native policy
-runtime/src/viewer.c	bare-recovered-address	8	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer.c	bare-recovered-address	7	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer.c	hardcoded-game-data	2	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
-runtime/src/viewer.c	raw-guest-poke	5	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer.c	raw-guest-poke	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer_audio_status.c	hardcoded-game-data	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
+runtime/src/viewer_audio_status.c	raw-guest-poke	1	viewer runtime feature reads the Game root through a raw guest-pointer dereference; migrate to the recovered symbol and typed struct
 runtime/src/viewer_model.c	bare-recovered-address	11	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer_model.c	hardcoded-game-data	2	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer_model.c	raw-guest-poke	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs

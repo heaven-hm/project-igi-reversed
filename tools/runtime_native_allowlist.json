@@ -113,6 +113,12 @@
       "rule": "hardcoded-game-data",
       "match": "BOUNCE_BYTES",
       "reason": "host-import bounce buffer size in the Win32 bridge (host plumbing, not game data)"
+    },
+    {
+      "path": "runtime/src/viewer_script.c",
+      "rule": "hardcoded-game-data",
+      "match": "LOCAL:",
+      "reason": "viewer script host-path resolution strips the game resource prefix before the shim file lookup"
     }
   ]
 }
