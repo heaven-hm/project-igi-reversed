@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Rain_UpdateGrid(Rain * rain)
 {
   int32_t result = (int32_t)igi_guest_addr((const void *)(rain));
+  GuestRain *self = (GuestRain *)igi_ptr((uintptr_t)(rain));
   double doubleValue1;
   uint32_t uintValue2;
   bool byteValue3;
@@ -52,17 +54,17 @@ void Rain_UpdateGrid(Rain * rain)
   localVar_a0 = (int32_t)(int64_t)ROUND(floatValue13);
   intValue5 = intValue6 % 0xc;
   intValue5 = intValue5 + ((-1 < intValue5) - 1 & 0xc);
-  *(int32_t *)(result + 0x5640) = intValue5;
+  self->cellX = intValue5;
   intValue9 = localVar_a0 % 0xc + ((-1 < localVar_a0 % 0xc) - 1 & 0xc);
   localVar_90 = (double)(intValue6 - intValue5) * 10895.3603515625;
-  *(int32_t *)(result + 0x5644) = intValue9;
-  if (*(char *)(result + 0x56ad) == '\0') {
+  self->cellY = intValue9;
+  if (self->gridDirty == '\0') {
     localVar_a4 = 10000;
   }
   else {
     floatValue13 = (long double)_globalData_00bcab10;
-    doubleValue1 = *(double *)(result + 0x56b8);
-    floatValue14 = (long double)Crt_MathCeil(ABS(_globalData_00bcab08 - *(double *)(result + 0x56b0)) *
+    doubleValue1 = self->camera[1];
+    floatValue14 = (long double)Crt_MathCeil(ABS(_globalData_00bcab08 - self->camera[0]) *
                                           9.178218897432089e-05 * 12.0);
     igi_store_subpiece32((void *)&((__typeof__((const void *)&(localVar_b0))){(const void *)&(localVar_b0)}), 0, (int32_t)(int64_t)ROUND(floatValue14));
     localVar_a4 = igi_subpiece32((const void *)&(localVar_b0), 0);
@@ -72,14 +74,14 @@ void Rain_UpdateGrid(Rain * rain)
     localVar_a4 = localVar_a4 + igi_subpiece32((const void *)&(localVar_b0), 0);
   }
   uintPtr10 = &globalData_00bcab08;
-  uintPtr11 = (uint32_t *)(result + 0x56b0);
+  uintPtr11 = (uint32_t *)self->camera;
   for (intValue6 = 6; intValue6 != 0; intValue6 = intValue6 + -1) {
     *uintPtr11 = *uintPtr10;
     uintPtr10 = uintPtr10 + 1;
     uintPtr11 = uintPtr11 + 1;
   }
   localVar_b8 = 0;
-  *(uint8_t *)(result + 0x56ad) = 1;
+  self->gridDirty = 1;
   do {
     if (localVar_b8 < intValue5) {
       localVar_98 = localVar_90 + 130744.32421875;
@@ -104,12 +106,12 @@ void Rain_UpdateGrid(Rain * rain)
       uintValue4 = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x1c)) & uintValue4;
       *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x1c)) = uintValue4;
       if ((uintValue4 == 0) && (intValue6 = localVar_a4 + -1, byteValue3 = 0 < localVar_a4, localVar_a4 = intValue6, byteValue3)) {
-        localVar_80 = -*(double *)(result + 0x5698);
+        localVar_80 = -self->heightHigh;
         *(uint32_t *)doublePtr8 = (uint32_t)localVar_98;
         *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 4)) = igi_subpiece32((const void *)&(localVar_98), 4);
         doublePtr8[1] = doubleValue1;
-        doublePtr8[2] = _globalData_00bcab18 + *(double *)(result + 0x56a0);
-        Coll_DropPointsMat(*(uint32_t *)(result + 0x68),localVar_78,doublePtr8,1,&localVar_80,0xff,0,
+        doublePtr8[2] = _globalData_00bcab18 + self->heightLow;
+        Coll_DropPointsMat(self->world,localVar_78,doublePtr8,1,&localVar_80,0xff,0,
                            0xc8000000);
         *(uint32_t *)(doublePtr8 + 2) = localVar_60;
         *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)doublePtr8 + 0x14)) = localVar_5c;
@@ -148,7 +150,7 @@ void Rain_UpdateGrid(Rain * rain)
     doublePtr7 = doublePtr8 + 0x34;
     localVar_b8 = localVar_b8 + 1;
   } while (localVar_b8 < 0xc);
-  *(uint32_t *)(result + 0x5648) = 0;
+  self->tickCounter = 0;
   return;
 
 }

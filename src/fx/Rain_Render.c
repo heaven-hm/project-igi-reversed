@@ -14,18 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Rain_Render(Rain * rain)
 {
   int32_t result = (int32_t)igi_guest_addr((const void *)(rain));
+  GuestRain *self = (GuestRain *)igi_ptr((uintptr_t)(rain));
   int32_t renderMode;
   int32_t current;
 
   renderMode = Direct3D_GetRenderMode();
   current = RenderMode_GetCurrent();
   if (current == renderMode) {
-    if (*(float *)(result + 0x56a8) == 0.0) {
-      *(uint8_t *)(result + 0x56ad) = 0;
+    if (self->timer == 0.0) {
+      self->gridDirty = 0;
       return;
     }
     Rain_UpdateGrid((Rain *)(uintptr_t)(result));
