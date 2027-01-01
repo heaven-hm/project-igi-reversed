@@ -21,8 +21,8 @@ claims are not made here — see the release notes and the ledgers named below.
   `Viewport_New`, a `TerraDraw` task and a `RigidDynCubeObj` holding the model),
   runs `Direct3DRender_InitModels` so the sub-mesh vertex buffers exist, and draws
   it every frame. The scene is `viewer_scene` (auto-framed camera, clear colour,
-  directional light, fog off); the display mode is seeded 640x480x16 with the
-  all-zero DirectDraw driver GUID the retail enumerator accepts. Verified with
+  directional light, fog off); the display mode comes from the game's own config
+  (see below). Verified with
   `mapcomputer` (plain) and `switch` (lightmapped) from
   `LOCAL:MISSIONS/location0/COMMON/location0`: `tests/test_viewer_model.py`
   asserts the loader log lines and that the captured frame carries more than one
@@ -60,6 +60,21 @@ claims are not made here — see the release notes and the ledgers named below.
   <section>`) selects what is shown (`model`, `sound`, `message`, `frames`), `--frames`
   bounds the loop and `--capture <file>.png` saves the last frame. No mod gates, no
   recovered-body changes.
+
+### Changed
+
+- **The viewer runs the game's own boot path for its profile and model bound.**
+  The viewer now calls `Game_Start`'s own preamble (`AppContext_SetName`,
+  `AppContext_SetQvmOnly`) and the game's config loader `Config_Read` on
+  `LOCAL:config.qsc` — the first call `Flow_CreateHandler` makes — instead of
+  seeding 640x480x16 and a zero DirectDraw driver GUID; the section's
+  `width`/`height`, when given, go through the game's own `Game_SetDisplayMode`
+  so the projection and the render target agree. `viewer_scene` calls the
+  recovered `VirModel_GetRadius` instead of re-reading the model header, and the
+  sound paths use the game's own `LOCAL:common/sounds` strings from its data
+  segment. `tests/test_viewer_model.py`, `tests/test_viewer_capture.py` and
+  `tests/test_viewer_image.py` still pass and the `mapcomputer` capture is
+  byte-identical.
 
 ## [0.4.0] - 2026-12-27
 
