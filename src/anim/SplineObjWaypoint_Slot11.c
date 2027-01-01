@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void SplineObjWaypoint_Slot11(SplineObjWaypoint * splineObjWaypoint, void * dataPtr)
 {
@@ -21,7 +22,9 @@ void SplineObjWaypoint_Slot11(SplineObjWaypoint * splineObjWaypoint, void * data
   uint32_t waypoint = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((splineObjWaypoint)))));
   uint32_t argument = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
 
-  if (*(char *)igi_ptr((uintptr_t)(*(uint32_t *)igi_ptr((uintptr_t)(waypoint + 0x14)) + 0x4d)) != '\0') {
+  GuestTask *task = (GuestTask *)igi_ptr((uintptr_t)waypoint);
+  GuestSplineObj *parent = (GuestSplineObj *)igi_ptr((uintptr_t)task->parent);
+  if (parent->collide != '\0') {
     uint32_t type = (uint32_t)RigidDynCubeObj_GetType();
     GuestCodePointer handler = igi_guest_code_pointer(0x00A9ACE0u + (type & 0xFFFFu) * 4u);
     uint32_t arguments[2] = { waypoint, argument };

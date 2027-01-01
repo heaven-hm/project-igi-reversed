@@ -14,19 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "anim.h"
+#include "../us_guest_types.h"
 
 void BoneObj_InitAnimInst(AnimInst * animInst, AnimDesc * animDesc, unsigned int uintValue, int intValue, int intValue2, int intValue3)
 {
   rt_native_method_enter(0x004D4F60u, "BoneObj_InitAnimInst", 6u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(animInst)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(animDesc)), (uint64_t)(uint32_t)(uintValue), (uint64_t)(uint32_t)(intValue), (uint64_t)(uint32_t)(intValue2), (uint64_t)(uint32_t)(intValue3));
   uint32_t inst = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((animInst)))));
   uint32_t desc = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((animDesc)))));
+  GuestAnimInst *state = (GuestAnimInst *)igi_ptr((uintptr_t)inst);
+  GuestAnimDesc *animDescState = (GuestAnimDesc *)igi_ptr((uintptr_t)desc);
   uint32_t skel = (uint32_t)intValue;
   uint32_t bone = (uint32_t)intValue2;
   uint32_t item = (uint32_t)intValue3;
   int32_t entry_offset = (int32_t)(skel * 0x28u);
 
   if (*(int32_t *)igi_ptr((uintptr_t)(0x00a53910u + (uint32_t)entry_offset)) == 0) {
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x30u)) = 0u;
+    state->cache = 0u;
   } else {
     uint32_t table = *(uint32_t *)igi_ptr((uintptr_t)(0x00a538fcu + (uint32_t)entry_offset));
     uint32_t index = *(uint32_t *)igi_ptr((uintptr_t)(0x00a53900u + (uint32_t)entry_offset));
@@ -36,7 +39,7 @@ void BoneObj_InitAnimInst(AnimInst * animInst, AnimDesc * animDesc, unsigned int
     uint32_t entry_map = *(uint32_t *)igi_ptr((uintptr_t)(0x00a5390cu + (uint32_t)entry_offset));
     *(uint32_t *)igi_ptr((uintptr_t)(entry_map + (uint32_t)entry)) = index;
     *(uint32_t *)igi_ptr((uintptr_t)(0x00a53900u + (uint32_t)entry_offset)) = index + 1u;
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x30u)) = (uint32_t)entry;
+    state->cache = (uint32_t)entry;
     *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)entry + 0xcu)) = (uint32_t)entry + 0x10u;
     *(uint32_t *)igi_ptr((uintptr_t)(uint32_t)entry) = skel;
     *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)entry + 4u)) = 0u;
@@ -47,32 +50,30 @@ void BoneObj_InitAnimInst(AnimInst * animInst, AnimDesc * animDesc, unsigned int
       *(uint32_t *)igi_ptr((uintptr_t)(node_base + (uint32_t)bone_index * 4u - 4u)) = 0u;
     }
   }
-  *(uint32_t *)igi_ptr((uintptr_t)inst) = bone;
-  *(uint32_t *)igi_ptr((uintptr_t)(inst + 4u)) = item;
-  *(uint32_t *)igi_ptr((uintptr_t)(inst + 0xcu)) = desc;
-  *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x1cu)) = 0u;
-  *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x20u)) = 0u;
-  *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x24u)) = 0u;
-  *(uint32_t *)igi_ptr((uintptr_t)(inst + 8u)) = (uint32_t)uintValue;
-  uint32_t data = *(uint32_t *)igi_ptr((uintptr_t)(desc + 8u));
+  state->bone = (int32_t)bone;
+  state->id = (int32_t)item;
+  state->desc = desc;
+  state->delta[0] = 0u;
+  state->delta[1] = 0u;
+  state->delta[2] = 0u;
+  state->flags = (uint32_t)uintValue;
+  GuestAnimPosTrack *track = (GuestAnimPosTrack *)igi_ptr((uintptr_t)animDescState->pos);
   if ((uintValue & 2u) == 0u) {
-    uint32_t source = *(uint32_t *)igi_ptr((uintptr_t)(data + 4u));
+    uint32_t source = track->keys;
     for (int word_index = 0; word_index < 3; word_index++) {
-      *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x10u + (uint32_t)word_index * 4u)) =
-          *(uint32_t *)igi_ptr((uintptr_t)(source + (uint32_t)word_index * 4u));
+      memcpy(&state->pos[word_index], (uint8_t *)igi_ptr((uintptr_t)(source + (uint32_t)word_index * 4u)), sizeof(uint32_t));
     }
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x2cu)) = 0u;
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x28u)) = g_ticks_per_frame;
+    state->time = 0u;
+    state->speed = igi_bits_float(g_ticks_per_frame);
   } else {
-    uint32_t node_count = *(uint32_t *)igi_ptr((uintptr_t)data);
-    uint32_t node_base = *(uint32_t *)igi_ptr((uintptr_t)(data + 4u));
+    uint32_t node_count = track->unk0;
+    uint32_t node_base = track->keys;
     uint32_t source = node_base + node_count * 0x28u - 0x28u;
     for (int word_index = 0; word_index < 3; word_index++) {
-      *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x10u + (uint32_t)word_index * 4u)) =
-          *(uint32_t *)igi_ptr((uintptr_t)(source + (uint32_t)word_index * 4u));
+      memcpy(&state->pos[word_index], (uint8_t *)igi_ptr((uintptr_t)(source + (uint32_t)word_index * 4u)), sizeof(uint32_t));
     }
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x28u)) = g_ticks_per_frame ^ 0x80000000u;
-    *(uint32_t *)igi_ptr((uintptr_t)(inst + 0x2cu)) = *(uint32_t *)igi_ptr((uintptr_t)desc);
+    state->speed = igi_bits_float(g_ticks_per_frame ^ 0x80000000u);
+    memcpy(&state->time, &animDescState->unk0[0], sizeof(uint32_t));
   }
   return;
 
