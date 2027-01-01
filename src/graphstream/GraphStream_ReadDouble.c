@@ -18,12 +18,13 @@
 char GraphStream_ReadDouble(GraphStream * graphStream, double * out)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(graphStream));
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)param1;
   uint64_t * param2 = (uint64_t *)igi_ptr((uintptr_t)(out));
   uint8_t localVar_c;
   uint64_t localVar_b;
 
-  File_Flush(*(uint32_t *)(param1 + 4));
-  File_Read((File *)(uintptr_t)(*(uint32_t *)(param1 + 4)), (void *)(uintptr_t)(&localVar_c), (int)(9));
+  File_Flush(stream->file);
+  File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&localVar_c), (int)(9));
   *param2 = localVar_b;
   return (char)(1);
 

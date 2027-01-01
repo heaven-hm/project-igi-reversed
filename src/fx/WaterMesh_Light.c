@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void WaterMesh_Light(WaterMesh * waterMesh, float * floatPtr, const float * floatPtr2)
 {
   rt_native_method_enter(0x0052E180u, "WaterMesh_Light", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(waterMesh)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(floatPtr2)));
   int32_t weight = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((waterMesh)))));
+  GuestWaterMesh *self = (GuestWaterMesh *)igi_ptr((uintptr_t)waterMesh);
   uint32_t color_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((floatPtr)))));
   uint32_t normal_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((floatPtr2)))));
   __typeof__(1.0) normal_x;
@@ -69,8 +71,8 @@ void WaterMesh_Light(WaterMesh * waterMesh, float * floatPtr, const float * floa
     layer_green = total_green;
     layer_blue = total_blue;
   }
-  *(uint32_t *)igi_ptr((uintptr_t)color_address) = igi_float_bits(total_red + (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(weight + 0x4a54))));
-  *(uint32_t *)igi_ptr((uintptr_t)(color_address + 4u)) = igi_float_bits(layer_green + (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(weight + 0x4a58))));
-  *(uint32_t *)igi_ptr((uintptr_t)(color_address + 8u)) = igi_float_bits(layer_blue + (__typeof__(1.0))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(weight + 0x4a5c))));
+  *(uint32_t *)igi_ptr((uintptr_t)color_address) = igi_float_bits(total_red + (__typeof__(1.0))self->lightColor[0]);
+  *(uint32_t *)igi_ptr((uintptr_t)(color_address + 4u)) = igi_float_bits(layer_green + (__typeof__(1.0))self->lightColor[1]);
+  *(uint32_t *)igi_ptr((uintptr_t)(color_address + 8u)) = igi_float_bits(layer_blue + (__typeof__(1.0))self->lightColor[2]);
   return;
 }

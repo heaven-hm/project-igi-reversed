@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameracontrol.h"
+#include "../us_guest_types.h"
 
 extern uint32_t src_guest_stack_alloc(uint32_t size);
 extern void src_guest_stack_free(uint32_t size);
@@ -21,19 +22,19 @@ extern void src_guest_stack_free(uint32_t size);
 void SCameraControl_RemoveSymbols(SCameraControl * sCameraControl)
 {
   rt_native_method_enter(0x00440F30u, "SCameraControl_RemoveSymbols", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(sCameraControl)));
-  int32_t count = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((sCameraControl)))));
+  GuestSCameraControl * self = (GuestSCameraControl *)igi_ptr((uintptr_t)(sCameraControl));
   uint16_t type;
   int32_t deactivateEvent;
   uint32_t frame = src_guest_stack_alloc(0xc0u);
   char * task_name = (char *)igi_ptr((uintptr_t)(frame + 0u));
   char * symbol_name = (char *)igi_ptr((uintptr_t)(frame + 0x40u));
-  if (*((char *)igi_ptr((uintptr_t)((count + 0x2a1)))) != '\0') {
+  if (self->symbolRegistered != '\0') {
     type = Terminal_GetType();
     deactivateEvent = Level_GetDeactivateEvent();
-    { GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + (((uint32_t)type + (uint32_t)deactivateEvent * 0x180u) << 2)); uint32_t arguments[1] = { count }; (void)igi_call_guest(handler, 1u, arguments); }
-    Task_GetName(((char *)igi_ptr((uintptr_t)((task_name)))), ((Task *)igi_ptr((uintptr_t)((count)))));
-    *((uint8_t *)igi_ptr((uintptr_t)((count + 0x2a1)))) = 0;
-    Game_DataSymbolLoad(((void *)igi_ptr((uintptr_t)(symbol_name))),string_s_isDetection_0053c590,task_name);
+    { GuestCodePointer handler = igi_guest_code_pointer(0x00a96ae0u + (((uint32_t)type + (uint32_t)deactivateEvent * 0x180u) << 2)); uint32_t arguments[1] = { (uint32_t)igi_guest_addr(self) }; (void)igi_call_guest(handler, 1u, arguments); }
+    Task_GetName((uintptr_t)(((char *)igi_ptr((uintptr_t)((task_name))))), (uintptr_t)(((Task *)igi_ptr((uintptr_t)(self)))));
+    self->symbolRegistered = 0;
+    Game_DataSymbolLoad((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))),(uint32_t)(string_s_isDetection_0053c590),(uint32_t)(task_name));
     Script_RemoveSymbol(((const char *)igi_ptr((uintptr_t)((symbol_name)))));
   }
   src_guest_stack_free(0xc0u);

@@ -14,22 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "fx.h"
+#include "../us_guest_types.h"
 
 void Water_TestPoints(Water * water, WaterPointQuery * waterPointQuery)
 {
   rt_native_method_enter(0x00518E50u, "Water_TestPoints", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(water)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(waterPointQuery)));
   uint32_t water_addr = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(water))));
+  GuestWater *self = (GuestWater *)igi_ptr((uintptr_t)water);
   uint8_t * query = (uint8_t *)igi_ptr((uintptr_t)waterPointQuery);
   uint32_t points = *(uint32_t *)igi_ptr((uintptr_t)query);
   int32_t count = *(int32_t *)igi_ptr((uintptr_t)(query + 4));
   uint32_t results = *(uint32_t *)igi_ptr((uintptr_t)(query + 8));
   uint32_t light = *(uint32_t *)igi_ptr((uintptr_t)(*(uint32_t *)igi_ptr((uintptr_t)0x00A44344u) + 0xd64));
-  __typeof__(0.0L) min_x = (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(water_addr + 0x4be8));
-  __typeof__(0.0L) max_x = (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(water_addr + 0x4c00));
-  __typeof__(0.0L) min_y = (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(water_addr + 0x4bf0));
-  __typeof__(0.0L) max_y = (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(water_addr + 0x4c08));
-  __typeof__(0.0L) height = (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(water_addr + 0x4b78))) * (__typeof__(0.0L))0.5 +
-      (__typeof__(0.0L))igi_bits_float(*(uint32_t *)igi_ptr((uintptr_t)(water_addr + 0x4b8c)));
+  __typeof__(0.0L) min_x = (__typeof__(0.0L))self->bounds[0];
+  __typeof__(0.0L) max_x = (__typeof__(0.0L))self->bounds[3];
+  __typeof__(0.0L) min_y = (__typeof__(0.0L))self->bounds[1];
+  __typeof__(0.0L) max_y = (__typeof__(0.0L))self->bounds[4];
+  __typeof__(0.0L) height = (__typeof__(0.0L))self->waveHeight * (__typeof__(0.0L))0.5 +
+      (__typeof__(0.0L))self->baseHeight;
   for (int32_t index = 0; index < count; index++) {
     uint32_t point = points + (uint32_t)index * 24u;
     __typeof__(1.0) x = *(__typeof__(1.0) *)igi_ptr((uintptr_t)point);

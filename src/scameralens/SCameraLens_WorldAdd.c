@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_WorldAdd(SCameraLens * sCameraLens, void ** dataPtr)
 {
-  int32_t length = (int32_t)igi_guest_addr((const void *)(sCameraLens));
+  GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)(sCameraLens));
   int32_t arg = (int32_t)igi_guest_addr((const void *)(dataPtr));
   float floatValue1;
   int32_t intValue2;
@@ -30,33 +31,33 @@ void SCameraLens_WorldAdd(SCameraLens * sCameraLens, void ** dataPtr)
   double stackDouble_10;
   double stackDouble_8;
 
-  intValue2 = *(int32_t *)(length + 0x25d0);
+  GuestSCamera *scamera = (GuestSCamera *)igi_ptr((uintptr_t)(lens->camera));
   Model_GetPoint((int *)(uintptr_t)(&stackDouble_18), (ModelTask *)(uintptr_t)(intValue2), (int)(0));
-  stackDouble_18 = stackDouble_18 + *(double *)(intValue2 + 0x20);
-  stackDouble_10 = stackDouble_10 + *(double *)(intValue2 + 0x28);
-  stackDouble_8 = stackDouble_8 + *(double *)(intValue2 + 0x30);
-  if (*(float *)(length + 0x9c) <= *(float *)(length + 0xa0)) {
-    floatValue1 = *(float *)(length + 0xa0);
+  stackDouble_18 = stackDouble_18 + scamera->object.pos.x;
+  stackDouble_10 = stackDouble_10 + scamera->object.pos.y;
+  stackDouble_8 = stackDouble_8 + scamera->object.pos.z;
+  if (lens->object.scale[1] <= lens->object.scale[2]) {
+    floatValue1 = lens->object.scale[2];
   }
   else {
-    floatValue1 = *(float *)(length + 0x9c);
+    floatValue1 = lens->object.scale[1];
   }
-  if (*(float *)(length + 0x98) <= floatValue1) {
-    if (*(float *)(length + 0x9c) <= *(float *)(length + 0xa0)) {
-      floatValue1 = *(float *)(length + 0xa0);
+  if (lens->object.scale[0] <= floatValue1) {
+    if (lens->object.scale[1] <= lens->object.scale[2]) {
+      floatValue1 = lens->object.scale[2];
     }
     else {
-      floatValue1 = *(float *)(length + 0x9c);
+      floatValue1 = lens->object.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(length + 0x98);
+    floatValue1 = lens->object.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(length + 0x6c),1);
-  DynCube_Add(*(uint32_t *)(arg + 4),length,&stackDouble_18,(float)(radius * (long double)floatValue1));
-  position = DynCubeObj_GetPosition(length);
-  Sector_AddObject(*(uint32_t *)(length + 0x68),length,position);
-  uintPtr6 = *(uint32_t **)(length + 8);
+  radius = (long double)VirModel_GetRadius(lens->object.model,1);
+  DynCube_Add(*(uint32_t *)(arg + 4),(int32_t)igi_guest_addr(lens),&stackDouble_18,(float)(radius * (long double)floatValue1));
+  position = DynCubeObj_GetPosition((int32_t)igi_guest_addr(lens));
+  Sector_AddObject(lens->object.world,(int32_t)igi_guest_addr(lens),position);
+  uintPtr6 = lens->object.task.head;
   if ((*uintPtr6 != 0) && (uintPtr6 != (uint32_t *)0x0)) {
     do {
       ptrVal3 = (int32_t *)*uintPtr6;

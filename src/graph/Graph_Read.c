@@ -18,6 +18,7 @@
 void Graph_Read(Graph * graph, GraphStream * graphStream)
 {
   int32_t group = (int32_t)igi_guest_addr((const void *)(graph));
+  GuestGraph *graphView = (GuestGraph *)(uintptr_t)group;
   uint32_t text = (uint32_t)igi_guest_addr((const void *)(graphStream));
   int32_t * ptrVal1;
   int32_t nodeSize;
@@ -39,21 +40,21 @@ void Graph_Read(Graph * graph, GraphStream * graphStream)
   uint32_t material;
 
   GraphStream_ReadInt((GraphStream *)(uintptr_t)(text), (int *)(uintptr_t)(&localVar_258));
-  ptrVal1 = (int32_t *)(group + 0x58);
+  ptrVal1 = &graphView->capacity;
   GraphStream_ReadInt((GraphStream *)(uintptr_t)(text), (int *)(uintptr_t)(ptrVal1));
   GraphStream_ReadInt((GraphStream *)(uintptr_t)(text), (int *)(uintptr_t)(&localVar_254));
-  if (*(int32_t *)(group + 0x6c) != 0) {
-    Mem_Free((void *)(uintptr_t)(*(int32_t *)(group + 0x6c)));
-    *(uint32_t *)(group + 0x6c) = 0;
+  if (graphView->nodes != 0) {
+    Mem_Free((void *)(uintptr_t)(graphView->nodes));
+    graphView->nodes = 0;
   }
   nodeSize = Graph_GetNodeSize((Graph *)(uintptr_t)((Graph *)(group)));
   alloc = Mem_Alloc(nodeSize * *ptrVal1);
-  *(uint32_t *)(group + 0x6c) = alloc;
+  graphView->nodes = alloc;
   Graph_ClearNodes((Graph *)(uintptr_t)(group), (int)(*ptrVal1));
   allocEvent = Graph_GetAllocEvent();
-  if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)] !=
+  if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType] !=
       (CodePointer *)0x0) {
-    (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)])
+    (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType])
               (group,0);
   }
   nodeSize = 0;
@@ -83,9 +84,9 @@ void Graph_Read(Graph * graph, GraphStream * graphStream)
         stackUint_248 = text;
         stackInt_24c = intValue5;
         allocEvent = Graph_GetNodeLoadEvent();
-        if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)] !=
+        if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType] !=
             (CodePointer *)0x0) {
-          (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)])
+          (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType])
                     (group,&stackInt_24c);
         }
       }
@@ -102,13 +103,13 @@ void Graph_Read(Graph * graph, GraphStream * graphStream)
       nodeSize = nodeSize + 1;
     } while (nodeSize < localVar_254);
   }
-  *(int32_t *)(group + 0x60) = localVar_254;
-  *(int32_t *)(group + 0x5c) = localVar_258;
+  graphView->linkCount = localVar_254;
+  graphView->nodeCount = localVar_258;
   stackUint_244 = text;
   allocEvent = Graph_GetLoadEvent();
-  if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)] !=
+  if ((CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType] !=
       (CodePointer *)0x0) {
-    (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)])
+    (*(CodePointer *)(&globalData_00a96ae0)[(allocEvent & 0xff) * 0x180 + (uint32_t)graphView->taskType])
               (group,&stackUint_244);
   }
   return;

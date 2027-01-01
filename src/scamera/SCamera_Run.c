@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 void SCamera_Run(SCamera * sCamera)
 {
-  int32_t count = (int32_t)igi_guest_addr((const void *)(sCamera));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
   int32_t * ptrVal1;
   char expr;
   uint32_t uintValue3;
@@ -25,7 +26,7 @@ void SCamera_Run(SCamera * sCamera)
   long double floatValue5;
   uint8_t stackUint_8;
 
-  uintPtr4 = *(uint32_t **)(count + 8);
+  uintPtr4 = camera->object.task.head;
   if ((*uintPtr4 != 0) && (uintPtr4 != (uint32_t *)0x0)) {
     do {
       ptrVal1 = (int32_t *)*uintPtr4;
@@ -44,17 +45,17 @@ void SCamera_Run(SCamera * sCamera)
       g_task_stack_top = g_task_stack_top + -1;
     } while (uintPtr4 != (uint32_t *)0x0);
   }
-  if (*(char *)(count + 0x170) == '\0') {
-    expr = VarString_HasExpr((VarString *)(uintptr_t)(count + 0x174));
+  if (camera->exploded == '\0') {
+    expr = VarString_HasExpr((VarString *)(uintptr_t)((int32_t)igi_guest_addr(camera) + 0x174));
     if (expr != '\0') {
-      floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(count + 0x174), (Task *)(uintptr_t)(count));
+      floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)((int32_t)igi_guest_addr(camera) + 0x174), (Task *)(uintptr_t)((int32_t)igi_guest_addr(camera)));
       stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue5);
-      *(uint8_t *)(count + 0x168) = stackUint_8;
+      camera->on = stackUint_8;
       return;
     }
   }
   else {
-    *(uint8_t *)(count + 0x168) = 0;
+    camera->on = 0;
   }
   return;
 

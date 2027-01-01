@@ -18,12 +18,13 @@
 char GraphStream_ReadByte(GraphStream * graphStream, uint8_t * bytePtr)
 {
   int32_t text = (int32_t)igi_guest_addr((const void *)(graphStream));
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)text;
   uint8_t * out = (uint8_t *)igi_ptr((uintptr_t)(bytePtr));
   int32_t intValue1;
 
   intValue1 = text;
-  File_Flush(*(uint32_t *)(text + 4));
-  File_Read((File *)(uintptr_t)(*(uint32_t *)(intValue1 + 4)), (void *)(uintptr_t)(&text), (int)(2));
+  File_Flush(stream->file);
+  File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&text), (int)(2));
   *out = igi_subpiece8((const void *)&(text), 1);
   return (char)(1);
 

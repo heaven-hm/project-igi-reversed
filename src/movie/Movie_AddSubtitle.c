@@ -18,7 +18,9 @@
 void Movie_AddSubtitle(Movie * movie, MovieSubtitleDef * movieSubtitleDef)
 {
   int32_t matrix = (int32_t)igi_guest_addr((const void *)(movie));
+  GuestMovie *movieView = (GuestMovie *)igi_ptr((uintptr_t)(movie));
   char * def = (char *)igi_ptr((uintptr_t)(movieSubtitleDef));
+  GuestMovieSubtitleDef *defView = (GuestMovieSubtitleDef *)def;
   uint32_t * uintPtr1;
   char charValue2;
   int32_t intValue3;
@@ -33,26 +35,27 @@ void Movie_AddSubtitle(Movie * movie, MovieSubtitleDef * movieSubtitleDef)
 
   charPtr5 = def;
   intValue3 = matrix;
-  find = *(int32_t *)(matrix + 0x1148);
-  *(int32_t *)(matrix + 0x1148) = find + 1;
-  stackInt_8 = (int32_t)(int64_t)ROUND(*(float *)(def + 0x24));
+  find = movieView->subtitleCount;
+  movieView->subtitleCount = find + 1;
   uintPtr1 = (uint32_t *)(matrix + 0x1c8 + find * 0x7c);
-  uintPtr1[5] = stackInt_8 * 1000;
-  stackInt_8 = (int32_t)(int64_t)ROUND(*(float *)(def + 0x28));
-  uintPtr1[6] = stackInt_8 * 1000;
-  uintPtr1[3] = *(uint32_t *)(def + 0x10);
-  stackInt_8 = (int32_t)(int64_t)ROUND(*(float *)(def + 0x2c));
-  uintPtr1[7] = stackInt_8 * 1000;
-  uintPtr1[4] = *(uint32_t *)(def + 0x14);
-  stackInt_8 = (int32_t)(int64_t)ROUND(*(float *)(def + 0x30));
-  uintPtr1[8] = stackInt_8 * 1000;
-  uintPtr1[10] = *(uint32_t *)(def + 0x18);
-  uintPtr1[0xb] = *(uint32_t *)(def + 0x1c);
-  uintPtr1[0xc] = *(uint32_t *)(def + 0x20);
-  uintPtr1[1] = *(uint32_t *)(def + 8);
-  uintPtr1[2] = *(uint32_t *)(def + 0xc);
-  *uintPtr1 = *(uint32_t *)(def + 4);
-  *(char *)(uintPtr1 + 0x1e) = def[0x34];
+  GuestMovieSubtitle *subtitle = (GuestMovieSubtitle *)(uintptr_t)uintPtr1;
+  stackInt_8 = (int32_t)(int64_t)ROUND(defView->start);
+  subtitle->startScaled = stackInt_8 * 1000;
+  stackInt_8 = (int32_t)(int64_t)ROUND(defView->end);
+  subtitle->endScaled = stackInt_8 * 1000;
+  subtitle->field0C = defView->field10;
+  stackInt_8 = (int32_t)(int64_t)ROUND(defView->fadeIn);
+  subtitle->fadeInScaled = stackInt_8 * 1000;
+  subtitle->field10 = defView->field14;
+  stackInt_8 = (int32_t)(int64_t)ROUND(defView->fadeOut);
+  subtitle->fadeOutScaled = stackInt_8 * 1000;
+  subtitle->colorR = defView->field18;
+  subtitle->colorG = defView->field1c;
+  subtitle->colorB = defView->field20;
+  subtitle->x = defView->x;
+  subtitle->y = defView->y;
+  subtitle->field00 = defView->field04;
+  subtitle->align = defView->align;
   uintValue8 = 0xffffffff;
   alloc = *(char **)def;
   do {
@@ -70,7 +73,7 @@ void Movie_AddSubtitle(Movie * movie, MovieSubtitleDef * movieSubtitleDef)
       if (charPtr5 != (char *)0x0) {
         alloc = (char *)Mem_Alloc(matrix,4);
         uintValue8 = 0xffffffff;
-        uintPtr1[0xd] = alloc;
+        subtitle->textBuffer = (uint32_t)(uintptr_t)alloc;
         do {
           charPtr10 = charPtr5;
           if (uintValue8 == 0) break;
@@ -107,7 +110,7 @@ void Movie_AddSubtitle(Movie * movie, MovieSubtitleDef * movieSubtitleDef)
     alloc = alloc + 1;
   } while (charValue2 != '\0');
   alloc2 = Mem_Alloc(~uintValue8 + 4,4);
-  uintPtr1[0xd] = alloc2;
+  subtitle->textBuffer = alloc2;
   Game_DataSymbolLoad(alloc2,string_RM_s_00539ac8,*(uint32_t *)charPtr5);
 label_00491403:
   Movie_LayoutSubtitle((Movie *)(uintptr_t)(intValue3), (MovieSubtitle *)(uintptr_t)(uintPtr1));

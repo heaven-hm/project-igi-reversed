@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuFrame_DrawColumn(MenuFrame * menuFrame, int intValue, int intValue3, int intValue4, int intValue5, int intValue6)
 {
-  int32_t modelFile = (int32_t)igi_guest_addr((const void *)(menuFrame));
+  GuestMenuFrame *frame = (GuestMenuFrame *)igi_ptr((uintptr_t)menuFrame);
   int32_t coordX = (int32_t)(intValue);
   int32_t coordY = (int32_t)(intValue3);
   int32_t handle = (int32_t)(intValue4);
@@ -26,17 +27,17 @@ void MenuFrame_DrawColumn(MenuFrame * menuFrame, int intValue, int intValue3, in
   int32_t intValue1;
   int32_t intValue2;
 
-  intValue1 = *(int32_t *)(modelFile + 0x94 + index * 4);
+  intValue1 = (int32_t)frame->sprites[index];
   if (intValue1 != 0) {
-    intValue1 = Sprite_Height((Sprite *)(uintptr_t)(intValue1));
+    intValue1 = Sprite_Height((Sprite *)igi_ptr((uintptr_t)intValue1));
     handle = handle / intValue1;
     if (right != 0) {
-      intValue2 = Sprite_Width((Sprite *)(uintptr_t)(*(uint32_t *)(modelFile + 0x94 + index * 4)));
+      intValue2 = Sprite_Width((Sprite *)igi_ptr((uintptr_t)frame->sprites[index]));
       coordX = coordX - intValue2;
     }
     if (0 < handle) {
       do {
-        Draw_Sprite((const Sprite *)(uintptr_t)(*(uint32_t *)(modelFile + 0x94 + index * 4)), (float)((float)coordX), (float)((float)coordY), (float)(0x43000000), (float)(0x43000000), (float)(0x43000000), (int)(0), (int)(0), (int)(0xffffffff));
+        Draw_Sprite((const Sprite *)igi_ptr((uintptr_t)frame->sprites[index]), (float)((float)coordX), (float)((float)coordY), (float)(0x43000000), (float)(0x43000000), (float)(0x43000000), (int)(0), (int)(0), (int)(0xffffffff));
         coordY = coordY + intValue1;
         handle = handle + -1;
       } while (handle != 0);
