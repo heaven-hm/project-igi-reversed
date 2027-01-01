@@ -1523,14 +1523,33 @@ _Static_assert(sizeof(GuestRenderModeMethod) == 0x08, "GuestRenderModeMethod");
 _Static_assert(offsetof(GuestRenderModeMethod, used) == 0x04, "GuestRenderModeMethod.used");
 
 typedef struct GuestScene {
-    uint8_t prefix0[0x30];
+    uint32_t next;                  /* 0x00 */
+    uint32_t prev;                  /* 0x04 */
+    int32_t renderMode;             /* 0x08 */
+    uint32_t clip[3];               /* 0x0C: RenderNode; clip[1] is 0x10 */
+    uint32_t x;                     /* 0x18: float bits */
+    uint32_t y;                     /* 0x1C: float bits */
+    uint32_t w;                     /* 0x20: float bits */
+    uint32_t h;                     /* 0x24: float bits */
+    uint32_t halfW;                 /* 0x28: float bits */
+    uint32_t halfH;                 /* 0x2C: float bits */
     uint32_t minX;                  /* 0x30: float bits */
     uint32_t minY;                  /* 0x34: float bits */
     uint32_t maxX;                  /* 0x38: float bits */
     uint32_t maxY;                  /* 0x3C: float bits */
+    int32_t queueCount;             /* 0x40 */
+    uint32_t queues;                /* 0x44: RenderNode * */
+    uint32_t extra;                 /* 0x48: RenderNode * */
 } GuestScene;
+_Static_assert(sizeof(GuestScene) == 0x4C, "GuestScene");
+_Static_assert(offsetof(GuestScene, renderMode) == 0x08, "GuestScene.renderMode");
+_Static_assert(offsetof(GuestScene, clip) == 0x0C, "GuestScene.clip");
+_Static_assert(offsetof(GuestScene, x) == 0x18, "GuestScene.x");
 _Static_assert(offsetof(GuestScene, minX) == 0x30, "GuestScene.minX");
 _Static_assert(offsetof(GuestScene, maxY) == 0x3C, "GuestScene.maxY");
+_Static_assert(offsetof(GuestScene, queueCount) == 0x40, "GuestScene.queueCount");
+_Static_assert(offsetof(GuestScene, queues) == 0x44, "GuestScene.queues");
+_Static_assert(offsetof(GuestScene, extra) == 0x48, "GuestScene.extra");
 
 typedef struct GuestLODSettings {
     GuestTask task;                 /* 0x00 */
@@ -1549,10 +1568,32 @@ _Static_assert(offsetof(GuestLODSettings, blend) == 0x38, "GuestLODSettings.blen
 _Static_assert(offsetof(GuestLODSettings, range) == 0x3C, "GuestLODSettings.range");
 
 typedef struct GuestPolyList {
-    uint8_t prefix0[0x98];
+    GuestTask task;                 /* 0x00 */
+    uint32_t position[6];           /* 0x20: six dwords of the position */
+    uint8_t unk38[0x30];            /* 0x38 */
+    uint32_t world;                 /* 0x68: Terrain * */
+    uint32_t tris;                  /* 0x6C */
+    uint32_t rotation[10];          /* 0x70: ten dwords of the rotation */
     uint32_t unusedMode;            /* 0x98 */
+    uint32_t count;                 /* 0x9C */
+    uint32_t flags;                 /* 0xA0 */
+    uint32_t lit;                   /* 0xA4 */
+    int32_t inWorld;                /* 0xA8 */
+    uint32_t unkAC;                 /* 0xAC */
+    uint32_t unkB0;                 /* 0xB0 */
+    uint32_t taskRef;               /* 0xB4: TaskRef slot */
 } GuestPolyList;
+_Static_assert(sizeof(GuestPolyList) == 0xB8, "GuestPolyList");
+_Static_assert(offsetof(GuestPolyList, position) == 0x20, "GuestPolyList.position");
+_Static_assert(offsetof(GuestPolyList, world) == 0x68, "GuestPolyList.world");
+_Static_assert(offsetof(GuestPolyList, tris) == 0x6C, "GuestPolyList.tris");
+_Static_assert(offsetof(GuestPolyList, rotation) == 0x70, "GuestPolyList.rotation");
 _Static_assert(offsetof(GuestPolyList, unusedMode) == 0x98, "GuestPolyList.unusedMode");
+_Static_assert(offsetof(GuestPolyList, count) == 0x9C, "GuestPolyList.count");
+_Static_assert(offsetof(GuestPolyList, flags) == 0xA0, "GuestPolyList.flags");
+_Static_assert(offsetof(GuestPolyList, lit) == 0xA4, "GuestPolyList.lit");
+_Static_assert(offsetof(GuestPolyList, inWorld) == 0xA8, "GuestPolyList.inWorld");
+_Static_assert(offsetof(GuestPolyList, taskRef) == 0xB4, "GuestPolyList.taskRef");
 
 /* haze/hazetypes.h Camera guest layout (0x60). */
 typedef struct GuestCamera {
@@ -1796,6 +1837,7 @@ _Static_assert(offsetof(GuestSoundManager, sound) == 0x40, "GuestSoundManager.so
 #define US_QCUBE_CACHE_BASE        0x00B04350u
 #define US_RENDER_MODES_BASE       0x00A950A0u
 #define US_RENDER_METHODS_BASE     0x00A94A80u
+#define US_RENDER_CURRENT_BASE     0x00A94E80u
 #define US_AREA_CRITERIA_BASE      0x00A7A640u
 
 /* ---- Guest layouts for active natives (US v1.0) ---- */
@@ -2638,14 +2680,34 @@ typedef struct GuestStatusMessageScreen {
 } GuestStatusMessageScreen;
 _Static_assert(offsetof(GuestStatusMessageScreen, lines) == 0x20, "GuestStatusMessageScreen.lines");
 
-/* display/display.h DisplayMode guest view (width/height at 0x4/0x8). */
+/* display/display.h DisplayMode guest view. */
 typedef struct GuestDisplayMode {
     uint8_t prefix0[0x04];
     int32_t width;                  /* 0x04 */
     int32_t height;                 /* 0x08 */
+    uint8_t unk0C[0x04];
+    int32_t depth;                  /* 0x10 */
+    uint8_t unk14[2];
+    uint8_t fullscreen;             /* 0x16 */
+    uint8_t unk17;
+    int32_t refreshRate;            /* 0x18 */
+    char name[];                    /* 0x1C: display mode description */
 } GuestDisplayMode;
 _Static_assert(offsetof(GuestDisplayMode, width) == 0x04, "GuestDisplayMode.width");
 _Static_assert(offsetof(GuestDisplayMode, height) == 0x08, "GuestDisplayMode.height");
+_Static_assert(offsetof(GuestDisplayMode, depth) == 0x10, "GuestDisplayMode.depth");
+_Static_assert(offsetof(GuestDisplayMode, fullscreen) == 0x16, "GuestDisplayMode.fullscreen");
+_Static_assert(offsetof(GuestDisplayMode, refreshRate) == 0x18, "GuestDisplayMode.refreshRate");
+_Static_assert(offsetof(GuestDisplayMode, name) == 0x1C, "GuestDisplayMode.name");
+
+/* display/display.h DisplayCallback list node (8 bytes). */
+typedef struct GuestDisplayCallback {
+    uint32_t next;                  /* 0x00: DisplayCallback * */
+    uint32_t callback;              /* 0x04: guest code pointer */
+} GuestDisplayCallback;
+_Static_assert(sizeof(GuestDisplayCallback) == 0x08, "GuestDisplayCallback");
+_Static_assert(offsetof(GuestDisplayCallback, next) == 0x00, "GuestDisplayCallback.next");
+_Static_assert(offsetof(GuestDisplayCallback, callback) == 0x04, "GuestDisplayCallback.callback");
 
 /* mission/mission.h StatusScreen guest view holding the message screen pointer. */
 typedef struct GuestStatusScreen {
