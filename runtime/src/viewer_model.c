@@ -15,6 +15,7 @@
 #include "runtime.h"
 #include "native.h"
 #include "../../src/igi.h"
+#include "../../src/us_guest_types.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -86,11 +87,15 @@ int viewer_model_init(const char *model_name)
      * Direct3DRender_DrawRigidMesh handles, 1 is a bone-skeleton mesh drawn by
      * Direct3DRender_DrawBoneMesh from a BoneDynCubeObj) and its face-group
      * count.  A model with neither has nothing to draw in this viewer. */
-    const uint32_t lod_record = RD32(vir_model);
-    const uint32_t mesh_record = lod_record ? RD32(lod_record + 0x0Cu) : 0u;
-    const uint32_t mesh_header = mesh_record ? RD32(mesh_record + 0x0Cu) : 0u;
-    const int mesh_format = mesh_header ? (int)RD32(mesh_header + 0x20u) : -1;
-    const uint32_t face_groups = lod_record ? RD32(lod_record + 0x18u) : 0u;
+    const GuestVirModel *guest_model = (const GuestVirModel *)igi_ptr((uintptr_t)vir_model);
+    const GuestModelLod *first_lod = guest_model->lods[0]
+        ? (const GuestModelLod *)igi_ptr((uintptr_t)guest_model->lods[0]) : NULL;
+    const GuestMesh *lod_mesh = first_lod && first_lod->mesh
+        ? (const GuestMesh *)igi_ptr((uintptr_t)first_lod->mesh) : NULL;
+    const GuestMeshHeader *mesh_header = lod_mesh && lod_mesh->header
+        ? (const GuestMeshHeader *)igi_ptr((uintptr_t)lod_mesh->header) : NULL;
+    const int mesh_format = mesh_header ? mesh_header->format : -1;
+    const uint32_t face_groups = first_lod ? (uint32_t)first_lod->count : 0u;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: model '%s' mesh format %d, %u face group(s)",
                    model_name, mesh_format, face_groups);
     if (face_groups == 0u) {
