@@ -6,6 +6,7 @@
 #include "../../src/igi.h"
 #include "tick_rate.h"
 #include "viewer.h"
+#include "runtime_vm.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -986,7 +987,8 @@ int main(int argc, char **argv)
             config_path = a + 9;
             continue;
         }
-        /* Game Runtime viewer options (--viewer, --runtime, --capture, ...). */
+        /* Game Runtime host options: the viewer's parser owns --runtime,
+         * --capture, --frames and --model. */
         if (viewer_cli_option(argv, &i, argc))
             continue;
         if (!have_dir_arg) {
@@ -1005,6 +1007,20 @@ int main(int argc, char **argv)
     if (rt_config_load(g_game_dir, config_path) != 0) {
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
+    }
+    /* Game Runtime host (igi1vm --runtime <section>): the section is read from
+     * igi1vm.ini before the guest starts, so the runtime the boot offers is
+     * already resolved by the time Game_Start hands over. */
+    /* The Game Runtime's own file, igi1vm.ini: the section the viewer was
+     * started with resolves to a [<name>] block (rt_vm_load), and its capture
+     * path is the frame the run saves. */
+    if (viewer_requested()) {
+        const ViewerConfig *viewer = viewer_config();
+        int loaded = rt_vm_load(g_game_dir, viewer && viewer->section ? viewer->section : NULL);
+        if (loaded != 0)
+            loaded = rt_vm_load(g_game_dir, NULL);  /* [runtime] active */
+        if (loaded == 0 && viewer && viewer->capture)
+            rt_vm_set_capture(viewer->capture);
     }
     if (g_rt_config.log_enabled) {
         log_file = fopen("igi.log", "w");
@@ -1027,6 +1043,13 @@ int main(int argc, char **argv)
            g_rt_config.native_methods, g_rt_config.exclude_filter, g_rt_config.inventory,
            g_rt_config.inventory_file, g_rt_config.guest_calls_file);
 
+    if (rt_vm_active()) {
+        const RtVmSection *vm = rt_vm_section();
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "runtime: [%s] kind=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
+                       vm->name, vm->kind[0] ? vm->kind : "(unset)", vm->asset,
+                       vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
+    }
     mem_init();
     rt_log("guest memory base: %p (4 GiB aligned, %u MiB usable)",
            (void *)g_mem, g_guest_mem_size / (1024u * 1024u));
