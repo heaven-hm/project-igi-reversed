@@ -10,6 +10,10 @@
  *       igi1vm start runtime-cli <name> [--frames N] [--logs]
  * Config: the [<name>] block of igi1vm.ini (runtime/include/runtime_vm.h), read
  * through runtime/src/runtime_cli.c.
+ *
+ * A section may also name a compiled script (`script = <path>.qvm`, see
+ * viewer_script.h): the viewer runs it in the game's script VM once the
+ * engine and display are up and before its frame loop.
  */
 #ifndef IGI_VIEWER_H
 #define IGI_VIEWER_H
@@ -22,12 +26,13 @@ typedef struct ViewerConfig {
     const char *model_file; /* [viewer] model_file: .mtp container that holds it */
     const char *sound;      /* [viewer] sound: sound name to play */
     const char *message;    /* [viewer] message: status message text */
+    const char *script;     /* section script: compiled QVM run before the frame loop */
     const char *capture;    /* --capture <file>: save the last frame (.png/.bmp) */
     const char *ini_path;   /* the ini the section was read from ("" when none) */
     const char *section;    /* the ini section used ("viewer" by default) */
     int frames;             /* --frames <n>; 0 = viewer default */
-    int width;              /* the section's display width (0 = the game's own) */
-    int height;             /* the section's display height */
+    int width;              /* the section's capture width (0 = the render size) */
+    int height;             /* the section's capture height */
 } ViewerConfig;
 
 /* Set when the run asked for the viewer (`--viewer` / `--runtime <section>`). */
