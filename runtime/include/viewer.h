@@ -18,6 +18,8 @@
 
 typedef struct ViewerConfig {
     const char *model;      /* [viewer] model: asset name to load and draw */
+    const char *model_dir;  /* [viewer] model_dir: resource directory it lives in */
+    const char *model_file; /* [viewer] model_file: .mtp container that holds it */
     const char *sound;      /* [viewer] sound: sound name to play */
     const char *message;    /* [viewer] message: status message text */
     const char *capture;    /* --capture <file>: save the last frame (.png/.bmp) */
