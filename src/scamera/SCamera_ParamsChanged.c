@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 void SCamera_ParamsChanged(SCamera * sCamera, char * text)
 {
-  int32_t count = (int32_t)igi_guest_addr((const void *)(sCamera));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
   char * arg = (char *)igi_ptr((uintptr_t)(text));
   float floatValue1;
   int32_t * ptrVal2;
@@ -26,35 +27,35 @@ void SCamera_ParamsChanged(SCamera * sCamera, char * text)
   uint32_t * uintPtr5;
   long double radius;
 
-  find = VirModel_Find((const char *)(uintptr_t)(count + 0x10c));
-  RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(count), (void **)(uintptr_t)(find));
-  if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-    floatValue1 = *(float *)(count + 0xa0);
+  find = VirModel_Find((const char *)(uintptr_t)((int32_t)igi_guest_addr(camera) + 0x10c));
+  RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)((int32_t)igi_guest_addr(camera)), (void **)(uintptr_t)(find));
+  if (camera->object.scale[1] <= camera->object.scale[2]) {
+    floatValue1 = camera->object.scale[2];
   }
   else {
-    floatValue1 = *(float *)(count + 0x9c);
+    floatValue1 = camera->object.scale[1];
   }
-  if (*(float *)(count + 0x98) <= floatValue1) {
-    if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-      floatValue1 = *(float *)(count + 0xa0);
+  if (camera->object.scale[0] <= floatValue1) {
+    if (camera->object.scale[1] <= camera->object.scale[2]) {
+      floatValue1 = camera->object.scale[2];
     }
     else {
-      floatValue1 = *(float *)(count + 0x9c);
+      floatValue1 = camera->object.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(count + 0x98);
+    floatValue1 = camera->object.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(count + 0x6c));
+  radius = (long double)VirModel_GetRadius(camera->object.model);
   DynCube_Move
-            (*(uint32_t *)(count + 0x68),count,count + 0xf0,(float)(radius * (long double)floatValue1))
+            (camera->object.world,(int32_t)igi_guest_addr(camera),(int32_t)(uintptr_t)&camera->place,(float)(radius * (long double)floatValue1))
   ;
-  find = DynCubeObj_GetPosition(count);
-  Sector_MoveObject(*(uint32_t *)(count + 0x68),count,find);
-  Matrix_SetRotZ((Matrix *)(uintptr_t)(count + 0x70), (float)(*(uint32_t *)(count + 0x108)));
-  VarString_Bind((VarString *)(uintptr_t)(count + 0x174), (Task *)(uintptr_t)(count));
+  find = DynCubeObj_GetPosition((int32_t)igi_guest_addr(camera));
+  Sector_MoveObject(camera->object.world,(int32_t)igi_guest_addr(camera),find);
+  Matrix_SetRotZ((Matrix *)&camera->object.matrix, (float)igi_float_bits(camera->yaw));
+  VarString_Bind((VarString *)&camera->condition, (Task *)camera);
   if ((((arg == (char *)0x0) || (*arg == '\0')) &&
-      (uintPtr5 = *(uint32_t **)(count + 8), *uintPtr5 != 0)) && (uintPtr5 != (uint32_t *)0x0)) {
+      (uintPtr5 = camera->object.task.head, *uintPtr5 != 0)) && (uintPtr5 != (uint32_t *)0x0)) {
     do {
       ptrVal2 = (int32_t *)*uintPtr5;
       if (ptrVal2 == (int32_t *)0x0) {

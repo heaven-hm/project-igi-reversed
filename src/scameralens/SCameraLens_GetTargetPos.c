@@ -14,24 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_GetTargetPos(Vec3d * vec3D, Task * task2)
 {
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(vec3D));
-  int32_t task = (int32_t)igi_guest_addr((const void *)(task2));
+  GuestTask *self = (GuestTask *)igi_ptr((uintptr_t)(task2));
   char charValue1;
   uint32_t type;
   int32_t intValue3;
   uint32_t * uintPtr4;
 
   type = Human_GetType();
-  charValue1 = TaskType_IsA((uint16_t)(*(uint16_t *)(task + 0x1c)), (uint16_t)(type));
+  charValue1 = TaskType_IsA((uint16_t)(self->type), (uint16_t)(type));
   if (charValue1 != '\0') {
-    Human_GetEyePos((double *)(uintptr_t)(out), (Human *)(uintptr_t)(task));
+    Human_GetEyePos((double *)(uintptr_t)(out), (Human *)(uintptr_t)((int32_t)igi_guest_addr(self)));
     return;
   }
-  if (*(int16_t *)(task + 0x1c) == g_s_camera_type) {
-    uintPtr4 = (uint32_t *)(task + 0xf0);
+  if (self->type == g_s_camera_type) {
+    uintPtr4 = (uint32_t *)((int32_t)igi_guest_addr(self) + 0xf0);
     for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
       *out = *uintPtr4;
       uintPtr4 = uintPtr4 + 1;

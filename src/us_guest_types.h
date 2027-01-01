@@ -2358,6 +2358,40 @@ _Static_assert(offsetof(GuestCameraDetectRecord, hasTarget) == 0x20, "GuestCamer
 _Static_assert(offsetof(GuestCameraDetectRecord, visible) == 0x24, "GuestCameraDetectRecord.visible");
 _Static_assert(offsetof(GuestCameraDetectRecord, detected) == 0x25, "GuestCameraDetectRecord.detected");
 
+/* scamera/scamera.h SCameraControl guest layout (0x2F4): a Terminal plus the
+ * detection symbol flag and the "isDetection" script variable. */
+typedef struct GuestSCameraControl {
+    GuestRigidDynCubeObj object;    /* 0x000 */
+    uint8_t unkF0[0xA0];            /* 0x0F0 */
+    uint8_t exploded;               /* 0x190: terminal destroyed */
+    uint8_t unk191[0x238 - 0x191];
+    uint8_t inUse;                  /* 0x238 */
+    uint8_t lastInUse;              /* 0x239 */
+    uint8_t unk23A[2];              /* 0x23A */
+    int32_t useTick;                /* 0x23C */
+    uint8_t on;                     /* 0x240 */
+    uint8_t hacked;                 /* 0x241 */
+    uint8_t hackedTick;             /* 0x242 */
+    uint8_t unk243;                 /* 0x243 */
+    int32_t hackTick;               /* 0x244 */
+    uint8_t registered;             /* 0x248 */
+    uint8_t unk249[3];              /* 0x249 */
+    float unk24C;                   /* 0x24C */
+    GuestVarString script;          /* 0x250: Terminal expression */
+    uint8_t detect;                 /* 0x2A0: detection boolean published to script */
+    uint8_t symbolRegistered;       /* 0x2A1: isDetection symbol registered */
+    uint8_t unk2A2[2];              /* 0x2A2 */
+    GuestVarString condition;       /* 0x2A4: detection expression */
+} GuestSCameraControl;
+/* Retail size is 0x2F4; the embedded doubles give the host struct 8-byte alignment. */
+_Static_assert(sizeof(GuestSCameraControl) == 0x2F8, "GuestSCameraControl");
+_Static_assert(offsetof(GuestSCameraControl, exploded) == 0x190, "GuestSCameraControl.exploded");
+_Static_assert(offsetof(GuestSCameraControl, useTick) == 0x23C, "GuestSCameraControl.useTick");
+_Static_assert(offsetof(GuestSCameraControl, script) == 0x250, "GuestSCameraControl.script");
+_Static_assert(offsetof(GuestSCameraControl, detect) == 0x2A0, "GuestSCameraControl.detect");
+_Static_assert(offsetof(GuestSCameraControl, symbolRegistered) == 0x2A1, "GuestSCameraControl.symbolRegistered");
+_Static_assert(offsetof(GuestSCameraControl, condition) == 0x2A4, "GuestSCameraControl.condition");
+
 /* compmap/compmap.h ComputerRes frame count field used by SCameraLens_Run. */
 typedef struct GuestComputerRes {
     uint8_t prefix0[0x4AC];

@@ -14,23 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 void SCamera_Delete(SCamera * sCamera)
 {
-  int32_t count = (int32_t)igi_guest_addr((const void *)(sCamera));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
   int32_t deactivateEvent;
 
-  AIDetection_Remove((void *)(uintptr_t)(count));
-  deactivateEvent = Task_GetId((Task *)(uintptr_t)(count));
+  AIDetection_Remove((void *)(uintptr_t)((int32_t)igi_guest_addr(camera)));
+  deactivateEvent = Task_GetId((Task *)(uintptr_t)((int32_t)igi_guest_addr(camera)));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(count + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(count + 0x1c)])(count);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)camera->object.task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)camera->object.task.type])((int32_t)igi_guest_addr(camera));
     }
   }
-  VarString_Free((VarString *)(uintptr_t)(count + 0x174));
-  Sector_RemoveObject((RigidDynCubeObj *)(uintptr_t)(count));
-  DynCube_Remove(*(uint32_t *)(count + 0x68),count);
+  VarString_Free((VarString *)(uintptr_t)((int32_t)igi_guest_addr(camera) + 0x174));
+  Sector_RemoveObject((RigidDynCubeObj *)(uintptr_t)((int32_t)igi_guest_addr(camera)));
+  DynCube_Remove(camera->object.world,(int32_t)igi_guest_addr(camera));
   return;
 
 }

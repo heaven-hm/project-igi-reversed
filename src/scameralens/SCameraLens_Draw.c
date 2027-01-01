@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scameralens.h"
+#include "../us_guest_types.h"
 
 void SCameraLens_Draw(SCameraLens * sCameraLens)
 {
   double length = (double)igi_guest_addr((const void *)(sCameraLens));
-  int32_t intValue1;
+  GuestSCameraLens *lens = (GuestSCameraLens *)igi_ptr((uintptr_t)(sCameraLens));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(lens->camera));
   float floatValue2;
   uint32_t type;
   uint32_t stackUint_50;
@@ -38,18 +40,17 @@ void SCameraLens_Draw(SCameraLens * sCameraLens)
   double stackDouble_8;
 
   floatValue2 = length;
-  intValue1 = *(int32_t *)(uintptr_t)(int64_t)(((int32_t)length + 0x25d0));
-  if (*(char *)(intValue1 + 0x168) != '\0') {
+  if (camera->on != '\0') {
     Model_GetPoint((int *)(uintptr_t)(&stackDouble_18), (ModelTask *)(uintptr_t)(length), (int)(0));
-    stackDouble_18 = stackDouble_18 + *(double *)(uintptr_t)(int64_t)(((int32_t)floatValue2 + 0x20));
-    stackDouble_10 = stackDouble_10 + *(double *)(uintptr_t)(int64_t)(((int32_t)floatValue2 + 0x28));
-    stackDouble_8 = stackDouble_8 + *(double *)(uintptr_t)(int64_t)(((int32_t)floatValue2 + 0x30));
+    stackDouble_18 = stackDouble_18 + lens->object.pos.x;
+    stackDouble_10 = stackDouble_10 + lens->object.pos.y;
+    stackDouble_8 = stackDouble_8 + lens->object.pos.z;
     TransContext_Project((float *)(uintptr_t)(&stackFloat_38), (float *)(uintptr_t)(&length), (const double *)(uintptr_t)(&stackDouble_18));
     if (0.0 < length) {
-      if ((*(char *)(intValue1 + 0x169) == '\0') && (*(int32_t *)(intValue1 + 0x16c) == 0)) {
+      if ((camera->detect == '\0') && (camera->detectTime == 0)) {
         stackUint_4c = 0;
         stackUint_50 = 0x43000000;
-        if (*(int32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue2 + 0x25d8)) == 0) {
+        if (lens->blink == 0) {
           stackFloat_40 = 307.2;
           stackFloat_3c = 307.2;
           stackUint_4c = 0;
@@ -63,7 +64,7 @@ void SCameraLens_Draw(SCameraLens * sCameraLens)
       else {
         stackUint_4c = 0x43000000;
         stackUint_50 = 0;
-        if (*(int32_t *)(uintptr_t)(int64_t)(((int32_t)floatValue2 + 0x25d8)) == 0) {
+        if (lens->blink == 0) {
           stackFloat_40 = 512.0;
           stackFloat_3c = 512.0;
         }
