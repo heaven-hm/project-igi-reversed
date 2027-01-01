@@ -156,9 +156,12 @@ void viewer_scene_defaults(ViewerSceneConfig *config)
     config->clear_color[0] = 48;
     config->clear_color[1] = 56;
     config->clear_color[2] = 72;
-    config->light_dir[0] = -0.45f;
-    config->light_dir[1] = -0.55f;
-    config->light_dir[2] = 1.0f;
+    /* From above, to the right and on the camera's side of the model: the
+     * model view box looks along +Z, so a light on the -Z side lights the
+     * faces the viewer sees. */
+    config->light_dir[0] = 0.35f;
+    config->light_dir[1] = 0.55f;
+    config->light_dir[2] = -1.0f;
     config->light_color[0] = 255;
     config->light_color[1] = 255;
     config->light_color[2] = 255;
