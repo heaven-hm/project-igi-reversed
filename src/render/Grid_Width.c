@@ -14,22 +14,23 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 int Grid_Width(Grid * grid)
 {
   rt_native_method_enter(0x004B7BF0u, "Grid_Width", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(grid)));
-  int32_t grid_address = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((grid)))));
-  int32_t frame_count = (int32_t)*((int16_t *)igi_ptr((uintptr_t)((grid_address + 6))));
+  GuestGrid *self = (GuestGrid *)igi_ptr((uintptr_t)(grid));
+  int32_t frame_count = (int32_t)self->rows;
   int32_t widest = 0;
   if (frame_count > 0) {
-    uint32_t widths_address = *((uint32_t *)igi_ptr((uintptr_t)((grid_address + 0xc))));
+    int16_t *widths = (int16_t *)igi_ptr((uintptr_t)self->widths);
     int32_t remaining = frame_count;
     while (remaining != 0) {
-      int32_t frame_width = (int32_t)*((int16_t *)igi_ptr((uintptr_t)(widths_address)));
+      int32_t frame_width = (int32_t)*widths;
       if (frame_width > widest) {
         widest = frame_width;
       }
-      widths_address += 2;
+      widths = widths + 1;
       remaining -= 1;
     }
   }

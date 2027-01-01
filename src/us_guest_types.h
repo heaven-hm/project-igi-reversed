@@ -319,6 +319,21 @@ _Static_assert(offsetof(GuestSprite, frames) == 0x8, "GuestSprite.frames");
 _Static_assert(offsetof(GuestSprite, ntextures) == 0x10, "GuestSprite.ntextures");
 _Static_assert(offsetof(GuestSprite, nframes) == 0x14, "GuestSprite.nframes");
 
+/* res/restypes.h Grid guest layout (16-byte header + inline cells). */
+typedef struct GuestGrid {
+    int32_t proportional;           /* 0x00 */
+    int16_t cols;                   /* 0x04 */
+    int16_t rows;                   /* 0x06 */
+    uint32_t sprite;                /* 0x08: Sprite * */
+    uint32_t widths;                /* 0x0C: int16_t * */
+    uint8_t cells[];                /* 0x10 */
+} GuestGrid;
+_Static_assert(offsetof(GuestGrid, cols) == 0x04, "GuestGrid.cols");
+_Static_assert(offsetof(GuestGrid, rows) == 0x06, "GuestGrid.rows");
+_Static_assert(offsetof(GuestGrid, sprite) == 0x08, "GuestGrid.sprite");
+_Static_assert(offsetof(GuestGrid, widths) == 0x0C, "GuestGrid.widths");
+_Static_assert(offsetof(GuestGrid, cells) == 0x10, "GuestGrid.cells");
+
 /* viewport/viewport.h Viewport guest layout (200 bytes, 0xC8). */
 typedef struct GuestViewport {
     uint8_t task_prefix[0x20];
