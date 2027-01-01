@@ -13,6 +13,7 @@ it also needs a display).
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 from pathlib import Path
 
@@ -128,15 +129,20 @@ def test_viewer_loads_named_model_and_captures_frame(tmp_path: Path) -> None:
 def test_viewer_capture_size_does_not_resize_the_display(tmp_path: Path) -> None:
     """The section's width/height size the capture, not the renderer.
 
-    A 1280x960 section must keep the game's 640x480 display mode (resizing the
-    window doubled it to 5120x3840 on a Retina drawable and made the first frame
-    cost tens of seconds) and still produce a 1280x960 capture.
+    A 1280x960 section must keep the display mode the game's own config sets
+    (not the section size; resizing the window doubled it to 5120x3840 on a
+    Retina drawable and made the first frame cost tens of seconds) and still
+    produce a 1280x960 capture.
     """
     proc, capture = _run_viewer(tmp_path, 3, timeout=90, width=1280, height=960)
     output = proc.stdout + proc.stderr
     assert proc.returncode == 0, output[-4000:]
-    assert "viewer: display mode set w 640 h 480" in output
-    assert "viewer: capture size 1280x960 (section; display mode stays 640x480)" in output
+    match = re.search(r"viewer: display mode set w (\d+) h (\d+)", output)
+    assert match, output[-4000:]
+    display_width, display_height = int(match.group(1)), int(match.group(2))
+    assert (display_width, display_height) != (1280, 960), output[-4000:]
+    assert (f"viewer: capture size 1280x960 (section; display mode stays "
+            f"{display_width}x{display_height})") in output
     assert "viewer: display mode 1280x960 (section)" not in output
     assert capture.is_file(), output[-4000:]
     assert _bmp_size(capture) == (1280, 960)

@@ -59,6 +59,7 @@
 #define ADDR_DISPLAY_SET_CLEAR    0x00491E70u /* Display_SetClearColor(r, g, b) */
 #define ADDR_SCREEN_GET_FRAME     0x004E75A0u /* Screen_GetFrame(void) */
 #define ADDR_LIGHT_ADD            0x004DAA60u /* Light_Add(dir, color, attenuation, kind, enabled) */
+#define ADDR_VIRMODEL_GET_RADIUS  0x004D0950u /* VirModel_GetRadius(VirModel *) */
 
 /* The renderer's ambient colour (the model view box sets 0.5 grey before it
  * draws; the light callback reads these three globals for every draw). */
@@ -272,27 +273,23 @@ void viewer_scene_load_config(const char *ini_path, const char *section, ViewerS
 
 /* ---- model bound -------------------------------------------------------- */
 
-/* The model's own bounding radius: the value `VirModel_GetRadius` reads out of
- * the first LOD's mesh header. It is read here instead of calling that function
- * because the recovered signature returns a long double on the x87 stack, which
- * a guest call through the integer register file cannot return. */
+/* The model's own bounding radius: the game's own `VirModel_GetRadius` reads
+ * it out of the first LOD's mesh header. The recovered function returns a long
+ * double on the x87 stack, so the value is read from ST(0) after the guest
+ * call (and the stack popped). */
 static float viewer_scene_model_radius(uint32_t vir_model)
 {
-    if (vir_model == 0u)
+    uint32_t argument = vir_model;
+    (void)viewer_scene_call(ADDR_VIRMODEL_GET_RADIUS, 1u, &argument);
+    Ctx *context = rt_current_ctx();
+    double radius = 0.0;
+    if (context) {
+        radius = context->st[context->ftop];
+        context->ftop = (context->ftop + 1u) & 7u;
+    }
+    if (!(radius > 0.0) || !(radius < 1.0e6))
         return 1.0f;
-    uint32_t lod = RD32(vir_model);
-    if (lod == 0u)
-        return 1.0f;
-    uint32_t mesh = RD32(lod + 0x0Cu);
-    if (mesh == 0u)
-        return 1.0f;
-    uint32_t header = RD32(mesh + 0x0Cu);
-    if (header == 0u)
-        return 1.0f;
-    float radius = (float)RDF32(header + 0x78u);
-    if (!(radius > 0.0f) || !(radius < 1.0e6f))
-        return 1.0f;
-    return radius;
+    return (float)radius;
 }
 
 /* ---- camera ------------------------------------------------------------- */
