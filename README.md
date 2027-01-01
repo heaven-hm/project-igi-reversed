@@ -373,6 +373,103 @@ filter =
 
 ---
 
+## 🎬 Game Runtime viewer
+
+A viewer run boots the game without its flow screen: the window, the Direct3D
+device and the game's own renderer come up through the engine's own init, and a
+bounded frame loop draws what the section names, then exits. No intro, no menu,
+no level.
+
+`build/igi1vm` (a copy of `build/igi1`) is the Game Runtime host: it manages
+named runtime instances and runs the viewer.
+
+```sh
+build/igi1vm start runtime-cli human --frames 30          # open the runtime, 30 frames
+build/igi1vm start runtime-cli human --frames 30 --logs   # same, log on stdout
+build/igi1vm ps                                           # instances and their state
+build/igi1vm pause runtime-cli human                      # SIGSTOP the instance
+build/igi1vm resume runtime-cli human                     # SIGCONT
+build/igi1vm restart runtime-cli human                    # stop + start again
+build/igi1vm stop runtime-cli human                       # stop the instance
+build/igi1vm runtime list                                 # what the ini offers (alias --list-viewer)
+```
+
+| Command / option | Meaning |
+|:-----------------|:--------|
+| `start runtime-cli <name>` | Start the named runtime in its own window (default mode) |
+| `start runtime-game <name>` | Start it in the game's windowed mode |
+| `--frames <n>` | Frame budget; the runtime exits on its own after `n` frames |
+| `--logs` (`--logs--info`, `--info`) | Follow the runtime log on stdout until it exits |
+| `--capture <file>` | Save the last presented frame (PNG unless the path ends in `.bmp`) |
+| `--ini <path>`, `--game-dir <dir>` | The ini / game folder to use |
+| `ps` | List instances: mode, state (running / paused / stopped / exited), pid |
+| `pause`, `resume`, `stop`, `restart` | Act on a running instance: `pause runtime-cli human` (SIGSTOP/SIGCONT on POSIX) |
+| `runtime list`, `--list-viewer` | List the `igi1vm.ini` sections with their asset and state |
+| `help`, `version`, `inspect <file.qvm>` | Usage, version, QVM image header/tables |
+
+A single-process foreground run is also available:
+
+```sh
+build/igi1 /path/to/IGI --viewer human --frames 30 --capture out.png
+```
+
+Instances are recorded under `$TMPDIR/igi1vm-runtime/<name>.json` with their log
+in `<name>.log`, so `ps` and the stop family reach a runtime started from
+another shell. `IGI1VM_STATE_DIR` overrides that directory. `--frames` bounds
+the run: after the last presented frame the viewer hook returns to the guest's
+`Game_Start`, the game tears its window down and the process exits 0.
+
+The `[<name>]` block is read from `--ini`, `IGI1VM_INI`, `<game folder>/igi1vm.ini`
+or `./igi1vm.ini`:
+
+```ini
+[runtime]
+active = human
+
+[human]
+kind   = model      ; model | sound | status: what `asset` names
+asset  = human
+capture = out.png
+width  = 1280       ; display/render size; the capture is this size on any display
+height = 960
+frames = 0          ; 0 = the viewer default (30) or the --frames value
+seconds = 0
+```
+
+`Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
+calls `Core_Init`/`Engine_Init` afterwards, so the game's own
+`Display can only be opened once!` guard cannot fire.
+
+### Drawing a model: the model asset fields
+
+A model is loaded through the game's own loader: the name is registered with
+`VirModel_Add`, its `.mtp` container is read by `ModelFile_Load`, and
+`VirModel_Find` returns the record the renderer draws in a viewport of its own
+(`World_New`, `Camera_Init`, `Viewport_New`, a `TerraDraw` task and a
+`RigidDynCubeObj` holding the model). The container the name lives in is the
+section's `model_dir` and `model_file` keys:
+
+```ini
+[mapcomputer]
+kind       = model
+asset      = mapcomputer
+model_dir  = LOCAL:MISSIONS/location0/COMMON/
+model_file = location0
+capture    = out.bmp
+```
+
+```sh
+build/igi1 /path/to/IGI --viewer mapcomputer --ini igi1vm.ini --frames 2 --capture out.bmp
+```
+
+The scene (world, camera, viewport, terra draw task, clear colour and the
+directional light) is `runtime/src/viewer_scene.c`; its `camera_pos`,
+`camera_target`, `auto_frame`, `camera_fov`, `clear_color`, `light_dir`,
+`light_color` and `light` keys go in the same section. `mapcomputer` and the
+lightmapped `switch` from the `location0` container both draw.
+
+---
+
 ## 🏗️ Building
 
 ### macOS (one-shot script)

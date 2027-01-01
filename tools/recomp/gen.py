@@ -59,6 +59,14 @@ GAME_HOOKS = [
     0x0048A5D0,   # loading screen: destroy
 ]
 
+# Guest functions with a host replacement that may handle the call itself (the
+# same contract as tick_rate.HOOKS: return 1 with *ret set to skip the body,
+# return 0 to run it).  Runtime/src/viewer.c uses this to take the boot over
+# when the command line asked for a viewer run.
+RUNTIME_HOOKS = {
+    0x00401000: 'rt_viewer_game_start',   # Game_Start: the viewer's entry point
+}
+
 # Diagnostic entry hooks (runtime/src/diag.c): player, movement, physics,
 # collision and animation. The hook runs only when the recompiled guest body
 # is about to run, so native-strict refusals are not masked by trace output.
@@ -2178,6 +2186,12 @@ class Generator:
         body.insert(n_hooks + (0 if hle else 1) + (1 if has_diag else 0),
                     '    if (__builtin_expect(rt_config_guest_calls_enabled(), 0)) '
                     'rt_guest_call_event(0x%08Xu, NULL);' % entry)
+        # Runtime host replacement (runtime/src/viewer.c): checked before every other
+        # entry hook, so the host owns the call outright when it handles it.
+        viewer_repl = RUNTIME_HOOKS.get(entry)
+        if viewer_repl:
+            body = ['    { uint64_t hr; if (%s(c, esp, ecx, eax, &hr)) { return hr; } }' % viewer_repl] + body
+            n_hooks += 1
         # Profiler hooks (empty unless IGI_PROFILE): every exit restores the caller.
         body = [re.sub(r'\breturn\b', 'PROF_EXIT; return', line) for line in body]
         text = '\n'.join(body)
