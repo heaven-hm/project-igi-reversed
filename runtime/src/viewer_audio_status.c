@@ -1,26 +1,13 @@
 /* Game Runtime viewer: the audio and on-screen text half.
  *
- * Two recovered subsystems driven from the `[viewer]` ini section:
- *
- *   sound   = ak47_loop    -> Sound_PlayName over the game's sound system
- *   message = "..."        -> the game's own text window (see below)
- *
- * Both go through the game's own natives, never a host overlay.
+ * The `[viewer]` section's `sound` plays through the game's sound system.
+ * `message` cannot: the game's HUD status message is level-bound (see
+ * viewer_message_show), and a level-less viewer has none of the state it reads.
  *
  * A normal run has a level, and `LevelStart` is what loads the sound tables.
  * The viewer has no level, so it loads the sound list and definitions itself
  * before the first sound, and drives the sound controller from the frame hook,
  * because the viewer's frame loop runs no game task loop.
- *
- * The HUD status message (`StatusMessageShow` / `StatusMessageScreen_Draw`) is
- * level-bound and cannot run in the viewer: its font is looked up in the
- * MenuManager that `LevelFlow_Create` stores at LevelFlow + 0x120, and its
- * caller reaches the HUD through `StatusScreen_Get() + 0x4e4`. Neither the
- * LevelFlow nor the HUD task exists without a level, `LevelFlow_Create` faults
- * without the Game object, and `Game_New` is a level load (its task type's
- * create handler is `LevelStart`). The viewer therefore prints the line
- * through the game's debug text window instead, which needs only the display
- * mode the viewer has already set.
  */
 #include "runtime.h"
 #include "viewer.h"
@@ -124,47 +111,15 @@ static void viewer_sound_frame(void)
 
 /* ---- status message ----------------------------------------------------- */
 
-static int viewer_message_debug_text;
-
-/* The game's own debug text window (`DebugText_Init` in Modules_Open creates
- * the TextWin and registers the debug font). It needs no level: the debug
- * switch is turned on here, `DebugText_New` marks the window active,
- * `DebugText_VPrintf` writes the line and `DebugText_Draw` paints it with the
- * game's font each frame. */
-static int viewer_message_show_debug_text(const char *text)
-{
-    if (viewer_message_debug_text == 0) {
-        uint32_t enabled = 1u;
-        viewer_call("AppContext_SetDebugText", 1, &enabled);
-        uint32_t new_arguments[2] = { 0u, 0u };
-        uint32_t debug_text_task = viewer_call("DebugText_New", 2, new_arguments);
-        viewer_feature_log("debug text: switch %u, task %08X",
-                           viewer_call("AppContext_GetDebugText", 0, NULL), debug_text_task);
-        /* The first draw builds the text grid the line is written into, so it
-         * has to run before the print, not only after it. */
-        viewer_call("DebugText_Draw", 0, NULL);
-        viewer_message_debug_text = 1;
-    }
-    uint32_t cursor_arguments[2] = { 4u, 4u };
-    viewer_call("DebugText_SetCursor", 2, cursor_arguments);
-
-    /* DebugText_VPrintf formats the line with String_VFormat: the message is
-     * its own format string, and there is no argument list. */
-    uint32_t message = scratch_strdup_permanent(text);
-    uint32_t print_arguments[2] = { message, 0u };
-    viewer_call("DebugText_VPrintf", 2, print_arguments);
-    viewer_feature_log("message \"%s\" on the game debug text", text);
-    return 1;
-}
-
 static int viewer_message_show(const char *text, uint32_t owner)
 {
     if (viewer_game() == 0u) {
         /* The game's HUD status message is level-bound: its font comes from
          * the LevelFlow MenuManager and its calling flow reaches the HUD
-         * through StatusScreen_Get(). With no Game object the viewer prints the
-         * line through the game's debug text window instead. */
-        return viewer_message_show_debug_text(text);
+         * through StatusScreen_Get(). A level-less viewer has neither, so the
+         * line is reported and not drawn. */
+        viewer_feature_log("message \"%s\" blocked: no Game/LevelFlow in a level-less viewer", text);
+        return 0;
     }
 
     if (viewer_message_screen == 0u) {
@@ -197,16 +152,6 @@ static int viewer_message_show(const char *text, uint32_t owner)
 
 static void viewer_message_frame(void)
 {
-    if (viewer_message_debug_text != 0) {
-        viewer_call("DebugText_Draw", 0, NULL);
-        static int logged_font;
-        if (!logged_font) {
-            logged_font = 1;
-            viewer_feature_log("debug text font %08X",
-                               viewer_call("DebugText_GetFont", 0, NULL));
-        }
-        return;
-    }
     if (viewer_message_screen == 0u)
         return;
     viewer_call("StatusMessageScreen_Run", 1, &viewer_message_screen);
@@ -222,12 +167,8 @@ void viewer_features_start(void)
         return;
     uint32_t owner = viewer_game_root();
 
-    if (config->message && config->message[0]) {
-        /* The status message reads the game's message resource; the level
-         * loads it through StatusMessages_Load, so the viewer loads it. */
-        viewer_call("StatusMessages_Load", 0, NULL);
+    if (config->message && config->message[0])
         viewer_message_show(config->message, owner);
-    }
     if (config->sound && config->sound[0])
         viewer_sound_start(config->sound);
 }
