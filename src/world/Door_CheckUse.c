@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Door_CheckUse(Door * door, UseQuery * useQuery)
 {
   int32_t data = (int32_t)igi_guest_addr((const void *)(door));
   int32_t quat = (int32_t)igi_guest_addr((const void *)(useQuery));
+  GuestDoor *self = (GuestDoor *)igi_ptr((uintptr_t)(door));
+  GuestUseQuery *query = (GuestUseQuery *)igi_ptr((uintptr_t)(useQuery));
   double doubleValue1;
   double doubleValue2;
   double doubleValue3;
@@ -43,27 +46,27 @@ void Door_CheckUse(Door * door, UseQuery * useQuery)
     }
   }
   Model_GetPoint((int *)(uintptr_t)(&stackDouble_48), (ModelTask *)(uintptr_t)(data), (int)(0));
-  stackDouble_48 = stackDouble_48 + *(double *)(data + 0x20);
-  stackDouble_40 = stackDouble_40 + *(double *)(data + 0x28);
-  stackDouble_38 = stackDouble_38 + *(double *)(data + 0x30);
-  doubleValue1 = *(double *)(quat + 8) - stackDouble_48;
-  doubleValue3 = *(double *)(quat + 0x10) - stackDouble_40;
-  doubleValue2 = *(double *)(quat + 0x18) - stackDouble_38;
-  stackDouble_30 = (double)*(float *)(data + 0x70) * doubleValue1 +
-              (double)*(float *)(data + 0x88) * doubleValue2 +
-              (double)*(float *)(data + 0x7c) * doubleValue3;
-  stackDouble_20 = (double)*(float *)(data + 0x78) * doubleValue1 +
-              (double)*(float *)(data + 0x90) * doubleValue2 +
-              (double)*(float *)(data + 0x84) * doubleValue3;
+  stackDouble_48 = stackDouble_48 + self->obj.pos.x;
+  stackDouble_40 = stackDouble_40 + self->obj.pos.y;
+  stackDouble_38 = stackDouble_38 + self->obj.pos.z;
+  doubleValue1 = query->pos.x - stackDouble_48;
+  doubleValue3 = query->pos.y - stackDouble_40;
+  doubleValue2 = query->pos.z - stackDouble_38;
+  stackDouble_30 = (double)self->obj.matrix.m[0] * doubleValue1 +
+              (double)self->obj.matrix.m[6] * doubleValue2 +
+              (double)self->obj.matrix.m[3] * doubleValue3;
+  stackDouble_20 = (double)self->obj.matrix.m[2] * doubleValue1 +
+              (double)self->obj.matrix.m[8] * doubleValue2 +
+              (double)self->obj.matrix.m[5] * doubleValue3;
   if ((((-4096.0 < stackDouble_30) && (stackDouble_30 < 1843.2)) && (-4096.0 < stackDouble_20)) &&
      (stackDouble_20 < 4096.0)) {
     UseQuery_Consider(quat,data,&stackDouble_48);
-    stackDouble_10 = (double)(*(float *)(data + 0x7c) * (float)stackDouble_30 +
-                        *(float *)(data + 0x84) * (float)stackDouble_20);
-    stackDouble_8 = (double)(*(float *)(data + 0x88) * (float)stackDouble_30 +
-                       *(float *)(data + 0x90) * (float)stackDouble_20);
-    stackDouble_48 = (double)(*(float *)(data + 0x70) * (float)stackDouble_30 +
-                         *(float *)(data + 0x78) * (float)stackDouble_20 + (float)stackDouble_48);
+    stackDouble_10 = (double)(self->obj.matrix.m[3] * (float)stackDouble_30 +
+                        self->obj.matrix.m[5] * (float)stackDouble_20);
+    stackDouble_8 = (double)(self->obj.matrix.m[6] * (float)stackDouble_30 +
+                       self->obj.matrix.m[8] * (float)stackDouble_20);
+    stackDouble_48 = (double)(self->obj.matrix.m[0] * (float)stackDouble_30 +
+                         self->obj.matrix.m[2] * (float)stackDouble_20 + (float)stackDouble_48);
     stackDouble_40 = stackDouble_10 + stackDouble_40;
     stackDouble_38 = stackDouble_8 + stackDouble_38;
     UseQuery_Consider(quat,data,&stackDouble_48);

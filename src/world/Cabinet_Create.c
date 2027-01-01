@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Cabinet_Create(Cabinet * cabinet)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(cabinet));
+  GuestCabinet *self = (GuestCabinet *)igi_ptr((uintptr_t)(cabinet));
   float floatValue1;
   uint32_t taskList0;
   long double radius;
@@ -37,44 +39,39 @@ void Cabinet_Create(Cabinet * cabinet)
   taskList0 = Game_GetTaskList0();
   QTaskList_Add((QTaskList *)(uintptr_t)((QTaskList *)(taskList0)), (void *)(uintptr_t)((void *)0));
   RigidDynCubeObj_Init(globalData_00a44344,count,0);
-  if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-    floatValue1 = *(float *)(count + 0xa0);
+  if (self->obj.scale[1] <= self->obj.scale[2]) {
+    floatValue1 = self->obj.scale[2];
   }
   else {
-    floatValue1 = *(float *)(count + 0x9c);
+    floatValue1 = self->obj.scale[1];
   }
-  if (*(float *)(count + 0x98) <= floatValue1) {
-    if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-      floatValue1 = *(float *)(count + 0xa0);
+  if (self->obj.scale[0] <= floatValue1) {
+    if (self->obj.scale[1] <= self->obj.scale[2]) {
+      floatValue1 = self->obj.scale[2];
     }
     else {
-      floatValue1 = *(float *)(count + 0x9c);
+      floatValue1 = self->obj.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(count + 0x98);
+    floatValue1 = self->obj.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(count + 0x6c),1);
+  radius = (long double)VirModel_GetRadius(self->obj.model,1);
   DynCube_Add(globalData_00a44344,count,&localVar_20,(float)(radius * (long double)floatValue1));
   taskList0 = DynCubeObj_GetPosition(count);
-  Sector_AddObject(*(uint32_t *)(count + 0x68),count,taskList0);
-  *(uint32_t *)(count + 0xf0) = 0;
-  *(uint32_t *)(count + 0xf8) = 0;
-  *(uint32_t *)(count + 0x100) = 0;
-  *(uint32_t *)(count + 0xf4) = 0;
-  *(uint32_t *)(count + 0xfc) = 0;
-  *(uint32_t *)(count + 0x104) = 0;
-  *(uint32_t *)(count + 0x108) = 0;
-  *(uint8_t *)(count + 0x10c) = 0;
-  *(uint8_t *)(count + 0x11c) = 0;
-  *(uint8_t *)(count + 0x11d) = 0;
-  *(uint8_t *)(count + 0x11f) = 0;
-  *(uint8_t *)(count + 0x120) = 0;
-  *(uint32_t *)(count + 0x124) = 0;
-  *(uint8_t *)(count + 0x128) = 0;
-  *(uint8_t *)(count + 0x129) = 0;
-  *(uint32_t *)(count + 300) = 0x40800000;
-  *(uint8_t *)(count + 0x130) = 0;
+  Sector_AddObject(self->obj.world,count,taskList0);
+  memset(&self->place, 0, sizeof(GuestVec3d));
+  self->yaw = 0;
+  self->model[0] = 0;
+  self->opening = 0;
+  self->closing = 0;
+  self->inUse = 0;
+  self->lastInUse = 0;
+  self->useTick = 0;
+  self->searched = 0;
+  self->registered = 0;
+  self->searchTime = igi_bits_float(0x40800000u);
+  self->moving = 0;
   return;
 
 }

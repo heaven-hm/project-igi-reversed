@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Switch_DeleteHandler(Switch * switch2)
 {
   int32_t text = (int32_t)igi_guest_addr((const void *)(switch2));
+  GuestSwitch *self = (GuestSwitch *)igi_ptr((uintptr_t)(switch2));
   uint32_t taskList0;
   int32_t deactivateEvent;
 
@@ -26,13 +28,13 @@ void Switch_DeleteHandler(Switch * switch2)
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(text));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(text + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(text + 0x1c)])(text);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type])(text);
     }
   }
-  VarString_Free((VarString *)(uintptr_t)(text + 0x1d0));
+  VarString_Free((VarString *)&self->onExpr);
   Sector_RemoveObject((RigidDynCubeObj *)(uintptr_t)(text));
-  DynCube_Remove(*(uint32_t *)(text + 0x68),text);
+  DynCube_Remove(self->obj.world,text);
   return;
 
 }

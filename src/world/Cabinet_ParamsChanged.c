@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Cabinet_ParamsChanged(Cabinet * cabinet, char * text)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(cabinet));
+  GuestCabinet *self = (GuestCabinet *)igi_ptr((uintptr_t)(cabinet));
   char * arg = (char *)igi_ptr((uintptr_t)(text));
   float floatValue1;
   int32_t * ptrVal2;
@@ -26,37 +28,35 @@ void Cabinet_ParamsChanged(Cabinet * cabinet, char * text)
   uint32_t * uintPtr5;
   long double radius;
 
-  find = VirModel_Find((const char *)(uintptr_t)(count + 0x10c));
+  find = VirModel_Find((const char *)(uintptr_t)(self->model));
   RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(count), (void **)(uintptr_t)(find));
-  if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-    floatValue1 = *(float *)(count + 0xa0);
+  if (self->obj.scale[1] <= self->obj.scale[2]) {
+    floatValue1 = self->obj.scale[2];
   }
   else {
-    floatValue1 = *(float *)(count + 0x9c);
+    floatValue1 = self->obj.scale[1];
   }
-  if (*(float *)(count + 0x98) <= floatValue1) {
-    if (*(float *)(count + 0x9c) <= *(float *)(count + 0xa0)) {
-      floatValue1 = *(float *)(count + 0xa0);
+  if (self->obj.scale[0] <= floatValue1) {
+    if (self->obj.scale[1] <= self->obj.scale[2]) {
+      floatValue1 = self->obj.scale[2];
     }
     else {
-      floatValue1 = *(float *)(count + 0x9c);
+      floatValue1 = self->obj.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(count + 0x98);
+    floatValue1 = self->obj.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(count + 0x6c));
-  DynCube_Move
-            (*(uint32_t *)(count + 0x68),count,count + 0xf0,(float)(radius * (long double)floatValue1))
-  ;
+  radius = (long double)VirModel_GetRadius(self->obj.model);
+  DynCube_Move(self->obj.world,count,(uint32_t)igi_guest_addr(&self->place),(float)(radius * (long double)floatValue1));
   find = DynCubeObj_GetPosition(count);
-  Sector_MoveObject(*(uint32_t *)(count + 0x68),count,find);
-  Matrix_SetRotZ((Matrix *)(uintptr_t)(count + 0x70), (float)(*(uint32_t *)(count + 0x108)));
-  if (*(int32_t *)(count + 0xe8) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0xe8)));
+  Sector_MoveObject(self->obj.world,count,find);
+  Matrix_SetRotZ(&self->obj.matrix, (float)igi_float_bits(self->yaw));
+  if (self->obj.attached != 0) {
+    Task_Delete((Task *)(uintptr_t)(self->obj.attached));
   }
   find = MagicObjContainer_New((Task *)(uintptr_t)(0), (void *)(uintptr_t)(count));
-  *(uint32_t *)(count + 0xe8) = find;
+  self->obj.attached = find;
   RigidDynCubeObj_CreateMagicObjs(find,count,count);
   if ((((arg == (char *)0x0) || (*arg == '\0')) &&
       (uintPtr5 = *(uint32_t **)(*(int32_t *)(count + 0xe8) + 8), *uintPtr5 != 0)) && (uintPtr5 != (uint32_t *)0x0))
