@@ -18,22 +18,22 @@
 void BinocularOverlay_DrawHandler(BinocularOverlay * binocularOverlay)
 {
   rt_native_method_enter(0x00472400u, "BinocularOverlay_DrawHandler", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(binocularOverlay)));
-  int32_t object = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((binocularOverlay)))));
+  GuestBinocularOverlay *self = (GuestBinocularOverlay *)igi_ptr((uintptr_t)(binocularOverlay));
   int32_t intValue1;
   uint32_t * uintPtr2;
   uint32_t * uintPtr3;
 
   uintPtr2 = &globalData_00bcab08;
-  uintPtr3 = ((uint32_t *)igi_ptr((uintptr_t)((object + 0x60))));
+  uintPtr3 = (uint32_t *)&self->pos;
   for (intValue1 = 6; intValue1 != 0; intValue1 = intValue1 + -1) {
     *uintPtr3 = *uintPtr2;
     uintPtr2 = uintPtr2 + 1;
     uintPtr3 = uintPtr3 + 1;
   }
-  *((uint32_t *)igi_ptr((uintptr_t)((object + 0x7c)))) = globalData_00bcaaf8;
-  *((uint32_t *)igi_ptr((uintptr_t)((object + 0x80)))) = globalData_00bcaafc;
-  *((uint32_t *)igi_ptr((uintptr_t)((object + 0x84)))) = globalData_00bcab00;
-  BinocularOverlay_Draw(((BinocularOverlay *)igi_ptr((uintptr_t)((object)))));
+  self->dir[0] = globalData_00bcaaf8;
+  self->dir[1] = globalData_00bcaafc;
+  self->dir[2] = globalData_00bcab00;
+  BinocularOverlay_Draw((BinocularOverlay *)self);
   return;
 
 }

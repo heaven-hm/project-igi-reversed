@@ -1304,16 +1304,60 @@ _Static_assert(offsetof(GuestBinocularHolder, overlay) == 0x20, "GuestBinocularH
 _Static_assert(offsetof(GuestBinocularHolder, active) == 0x24, "GuestBinocularHolder.active");
 _Static_assert(offsetof(GuestBinocularHolder, isActive) == 0x74, "GuestBinocularHolder.isActive");
 
+typedef struct GuestBinocular {
+    GuestTask task;                 /* 0x00 */
+    uint8_t pad20[0x74 - 0x20];
+    float viewAxisX;                /* 0x74 */
+    uint8_t pad78[0x80 - 0x78];
+    float viewAxisY;                /* 0x80 */
+    uint8_t pad84[0x8C - 0x84];
+    float viewAxisZ;                /* 0x8C */
+    uint8_t pad90[0x104 - 0x90];
+    uint8_t weaponData[0x4C];       /* 0x104 */
+    GuestVec3d position;            /* 0x150 */
+    float direction[3];             /* 0x168 */
+    uint8_t pad174[0x1B0 - 0x174];
+    int32_t zoomActive;             /* 0x1B0 */
+    int32_t zoomRequest;            /* 0x1B4 */
+    int32_t unzoomPending;          /* 0x1B8 */
+    int32_t unk1BC;                 /* 0x1BC */
+    uint32_t overlayRef;            /* 0x1C0 */
+    uint32_t soundRef;              /* 0x1C4 */
+} GuestBinocular;
+_Static_assert(sizeof(GuestBinocular) == 0x1C8, "GuestBinocular");
+_Static_assert(offsetof(GuestBinocular, weaponData) == 0x104, "GuestBinocular.weaponData");
+_Static_assert(offsetof(GuestBinocular, zoomActive) == 0x1B0, "GuestBinocular.zoomActive");
+_Static_assert(offsetof(GuestBinocular, overlayRef) == 0x1C0, "GuestBinocular.overlayRef");
+
+/* BinocularOverlay's inline grid: three 0x40x0xE word arrays and a mode word. */
+typedef struct GuestBinocularGrid {
+    uint32_t cells[3][0x40][0x0E];  /* 0x000: lower, middle, upper rows */
+    int32_t mode;                   /* 0x2A00 */
+    uint8_t pad[4];                 /* 0x2A04 */
+} GuestBinocularGrid;
+_Static_assert(sizeof(GuestBinocularGrid) == 0x2A08, "GuestBinocularGrid");
+_Static_assert(offsetof(GuestBinocularGrid, mode) == 0x2A00, "GuestBinocularGrid.mode");
+
 typedef struct GuestBinocularOverlay {
     GuestTask task;                 /* 0x00 */
     uint32_t text;                  /* 0x20 */
     uint32_t letters[4];            /* 0x24 */
     uint32_t unk34;                 /* 0x34 */
     uint8_t matrix[0x28];           /* 0x38 */
-    GuestVec3d pos;                 /* 0x60 */
-    uint8_t pad78[4];               /* 0x78: fov */
+    GuestVec3d pos;                 /* 0x60: 6-word position (0x60..0x77) */
+    uint32_t fovBits;               /* 0x78 */
     uint32_t dir[3];                /* 0x7C: Vec3f bits */
-    uint8_t tail[0x2E00 - 0x88];
+    uint8_t pad88[0x130 - 0x88];
+    int32_t handleCount;            /* 0x130 */
+    int32_t field134;               /* 0x134 */
+    uint32_t randomSeed;            /* 0x138 */
+    uint8_t pad13C[0x144 - 0x13C];
+    uint32_t field144;              /* 0x144 */
+    uint32_t field148;              /* 0x148 */
+    GuestBinocularGrid grid;        /* 0x14C */
+    uint8_t vuMeters[12][0x14];     /* 0x2B54 */
+    uint32_t targetSlots[0x6E];     /* 0x2C44 */
+    uint8_t tail[0x2E00 - 0x2DFC];
 } GuestBinocularOverlay;
 _Static_assert(sizeof(GuestBinocularOverlay) == 0x2E00, "GuestBinocularOverlay");
 _Static_assert(offsetof(GuestBinocularOverlay, text) == 0x20, "GuestBinocularOverlay.text");
@@ -1322,6 +1366,16 @@ _Static_assert(offsetof(GuestBinocularOverlay, unk34) == 0x34, "GuestBinocularOv
 _Static_assert(offsetof(GuestBinocularOverlay, matrix) == 0x38, "GuestBinocularOverlay.matrix");
 _Static_assert(offsetof(GuestBinocularOverlay, pos) == 0x60, "GuestBinocularOverlay.pos");
 _Static_assert(offsetof(GuestBinocularOverlay, dir) == 0x7C, "GuestBinocularOverlay.dir");
+
+/* facades/cameracontroltask.c CameraControl view (0x2C). */
+typedef struct GuestCameraControl {
+    GuestTask task;                 /* 0x00 */
+    uint32_t camera;                /* 0x20 */
+    uint32_t listener;              /* 0x24 */
+    uint32_t microphone;            /* 0x28 */
+} GuestCameraControl;
+_Static_assert(sizeof(GuestCameraControl) == 0x2C, "GuestCameraControl");
+_Static_assert(offsetof(GuestCameraControl, camera) == 0x20, "GuestCameraControl.camera");
 
 /* litmap/lensflare.c Lensflare (0x98), LensflareItem (0x40), and Dirlight view. */
 typedef struct GuestLensflare {
@@ -1502,9 +1556,11 @@ _Static_assert(offsetof(GuestPolyList, unusedMode) == 0x98, "GuestPolyList.unuse
 
 /* haze/hazetypes.h Camera guest layout (0x60). */
 typedef struct GuestCamera {
-    uint8_t axes[0x28];
+    uint32_t axes[0x0A];             /* 0x00: 10-word transform block */
     GuestVec3d pos;                 /* 0x28 */
-    uint8_t fovAspectPriority[0x0C];/* 0x40 */
+    float fov;                      /* 0x40 */
+    float aspect;                   /* 0x44 */
+    float priority;                 /* 0x48 */
     int32_t frame;                  /* 0x4C */
     int32_t count;                  /* 0x50 */
     uint32_t owner;                 /* 0x54 */

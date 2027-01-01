@@ -18,13 +18,14 @@
 void Binocular_StatusDisplay(Binocular * binocular, void * dataPtr)
 {
   rt_native_method_enter(0x00470BC0u, "Binocular_StatusDisplay", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(binocular)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
-  uint32_t object = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((binocular)))));
+  GuestBinocular *self = (GuestBinocular *)igi_ptr((uintptr_t)(binocular));
+  uint32_t object = (uint32_t)igi_guest_addr((const void *)self);
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  if (*(uint32_t *)igi_ptr((uintptr_t)(object + 0x1b0u)) != 0u) {
-    uint32_t overlay = *(uint32_t *)igi_ptr((uintptr_t)*(uint32_t *)igi_ptr((uintptr_t)(object + 0x1c0u)));
-    BinocularOverlay_SetPos((BinocularOverlay *)igi_ptr((uintptr_t)overlay), (const Vec3d *)igi_ptr((uintptr_t)(object + 0x150u)));
-    BinocularOverlay_SetDir((BinocularOverlay *)igi_ptr((uintptr_t)overlay), (const Vec3f *)igi_ptr((uintptr_t)(object + 0x168u)));
-    uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(object + 8u));
+  if (self->zoomActive != 0) {
+    uint32_t overlay = *(uint32_t *)igi_ptr(self->overlayRef);
+    BinocularOverlay_SetPos((BinocularOverlay *)igi_ptr((uintptr_t)overlay), &self->position);
+    BinocularOverlay_SetDir((BinocularOverlay *)igi_ptr((uintptr_t)overlay), (const Vec3f *)&self->direction);
+    uint32_t node = self->task.head;
     if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
     do {
       uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);
