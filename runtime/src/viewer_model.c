@@ -89,7 +89,11 @@ int viewer_model_init(const char *model_name)
     if (viewer_scene_init(&scene_config, vir_model) != 0)
         return 0;
     const uint32_t world = viewer_scene_world();
-    (void)viewer_camera_init(&scene_config);
+    /* The section kind selects the camera: the model and script kinds look
+     * through the free camera, the human kind through the player's 3PP/1PP
+     * view (the player camera module is a separate wiring). */
+    if (config->presentation->free_camera)
+        (void)viewer_camera_init(&scene_config);
 
     /* The object that holds the model, in the world's dynamic list.  Its
      * position is zeroed the way the model view box does: the task allocator

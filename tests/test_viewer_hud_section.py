@@ -58,7 +58,10 @@ def test_the_section_values_reach_the_viewer_configuration() -> None:
     for field in ("hud_weapon", "hud_ammo", "hud_mag", "hud_health"):
         assert field in viewer_header, f"ViewerConfig does not carry {field}"
     viewer = (ROOT / "runtime/src/viewer.c").read_text()
-    assert 'strcmp(section->kind, "hud") == 0' in viewer, "the viewer does not recognise kind = hud"
+    assert 'viewer_presentation_for_kind(section ? section->kind : "")' in viewer, (
+        "the viewer does not resolve the section kind through the presentation table"
+    )
+    assert "g_viewer.presentation->shows_hud" in viewer, "the viewer does not recognise the HUD presentation"
     for field in ("section->hud_weapon", "section->hud_ammo", "section->hud_mag", "section->hud_health"):
         assert field in viewer, f"the viewer drops {field}"
 

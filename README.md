@@ -428,7 +428,8 @@ or `./igi1vm.ini`:
 active = human
 
 [human]
-kind   = model      ; model | sound | status: what `asset` names
+kind   = model      ; what the section presents: model | human | player |
+                    ; hud | sound | script | status | game
 asset  = human
 capture = out.png
 width  = 1280       ; capture size; the game keeps its own display mode and the
@@ -447,6 +448,27 @@ the viewport onto the section's grid.
 `Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
 calls `Core_Init`/`Engine_Init` afterwards, so the game's own
 `Display can only be opened once!` guard cannot fire.
+
+### What `kind` selects
+
+The section's `kind` alone picks the presentation; the keys a section happens
+to carry never add a feature the kind did not select. The mapping lives in one
+table (`runtime/src/viewer_presentation.c`):
+
+| `kind` | Presentation |
+|:--|:--|
+| `model` | 3D view of `asset` with the free camera, no HUD |
+| `human`, `player` | the player's 3PP/1PP view of `asset`, no HUD |
+| `hud` | the HUD view (weapon, ammo, health), no 3D scene |
+| `sound` | the section's sound alone, no HUD |
+| `script` | the section's asset with its `script` run first, no HUD |
+| `status`, `message` | the section's status message, no HUD |
+| `game` | playable mode: the viewer steps aside and the game's own `Game_Start` runs |
+
+An unknown or empty kind selects the model view. A `model` section that also
+carries `health` or `weapon` keys does not draw a HUD, and a `sound` section
+does not load a model: only the row the kind selects is presented. `game` is
+the explicit playable mode and is never selected by default.
 
 ### Script shadow directory: an edited file wins
 
