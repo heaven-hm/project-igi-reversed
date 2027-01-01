@@ -27,6 +27,8 @@ MODEL_NAME = "mapcomputer"
 LIGHTMAPPED_MODEL = "switch"
 SMALL_MODEL = "108_04_1"
 LEVEL_MODEL = "210_01_1"
+BONE_MESH_MODEL = "005_01_1"
+EMPTY_MODEL = "605_08_1"
 MODEL_DIR = "LOCAL:MISSIONS/location0/COMMON/"
 MODEL_FILE = "location0"
 LEVEL_DIR = "LOCAL:MISSIONS/location0/LEVEL1/"
@@ -186,3 +188,24 @@ def test_viewer_draws_level_mesh(tmp_path: Path) -> None:
     assert proc.returncode == 0, output[-4000:]
     assert f"viewer: model '{LEVEL_MODEL}' loaded" in output
     assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"
+
+
+def test_viewer_reports_a_bone_mesh_as_not_drawable(tmp_path: Path) -> None:
+    """`005_01_1` is a bone-skeleton mesh (header format 1): the rigid draw
+    path handles formats 0 and 3 only, so the viewer says so instead of
+    presenting a cleared frame as if it had drawn."""
+    proc, _capture = _run_viewer(tmp_path, 1, model=BONE_MESH_MODEL)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-4000:]
+    assert f"viewer: model '{BONE_MESH_MODEL}' mesh format 1," in output
+    assert "is a bone-skeleton mesh (format 1)" in output
+
+
+def test_viewer_reports_a_model_with_no_face_groups(tmp_path: Path) -> None:
+    """`605_08_1` carries no face groups in the location0 container (count 0,
+    zero complexity): there is nothing for the renderer to draw."""
+    proc, _capture = _run_viewer(tmp_path, 1, model=EMPTY_MODEL)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-4000:]
+    assert f"viewer: model '{EMPTY_MODEL}' mesh format 0, 0 face group(s)" in output
+    assert "has no face groups in this container; nothing to draw" in output
