@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void DebugText_DrawText(void)
 {
@@ -26,6 +27,7 @@ void DebugText_DrawText(void)
   float localVar_c;
 
   if (g_debug_text_dirty != '\0') {
+    GuestTextWin *text_win = (GuestTextWin *)igi_ptr((uintptr_t)g_debug_text_win);
     mode = Mem_GetMode();
     if (mode == '\0') {
       Mem_SetDefaultMode();
@@ -33,15 +35,14 @@ void DebugText_DrawText(void)
     if (g_debug_text_own_scene != '\0') {
       localVar_18 = 0;
       localVar_14 = 0;
-      mode2 = Display_GetMode();
-      localVar_10 = (float)*(int32_t *)(mode2 + 4);
-      mode2 = Display_GetMode();
-      localVar_c = (float)*(int32_t *)(mode2 + 8);
+      GuestDisplayMode *display = (GuestDisplayMode *)igi_ptr((uintptr_t)Display_GetMode());
+      localVar_10 = (float)display->width;
+      localVar_c = (float)display->height;
       Scene_SetRect((Scene *)(uintptr_t)(&g_debug_text_scene), (const float *)(uintptr_t)(&localVar_18));
     }
     g_debug_text_font = Sprite_New((const char *)(uintptr_t)(string_LOCAL_debug_fnt_0054d958));
-    uintValue3 = Grid_New((int)(((uint32_t *)igi_ptr((uintptr_t)g_debug_text_win))[4]), (int)(((uint32_t *)igi_ptr((uintptr_t)g_debug_text_win))[5]), (Sprite *)(uintptr_t)(g_debug_text_font));
-    (*(uint32_t *)igi_ptr((uintptr_t)g_debug_text_win)) = uintValue3;
+    uintValue3 = Grid_New((int)text_win->columns, (int)text_win->rows, (Sprite *)(uintptr_t)(g_debug_text_font));
+    text_win->grid = uintValue3;
     g_debug_text_dirty = '\0';
     if (mode == '\0') {
       Mem_ClearMode();

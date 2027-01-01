@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Game_UpdateCheats(void)
 {
   uint16_t uintValue1;
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)g_game);
   CodePointer * charPtr2;
   uint32_t type;
   int32_t count;
@@ -52,7 +54,7 @@ void Game_UpdateCheats(void)
         localVar_8 = *ptrVal5;
         localVar_4 = (ptrVal5[0x192] < 1) - 1 & ptrVal5[0x192];
         count = Game_GetPlayer(0);
-        uintValue1 = *(uint16_t *)(count + 0x1c);
+        uintValue1 = ((GuestTask *)igi_ptr((uintptr_t)count))->type;
         event = GunPickup_GetEvent();
         charPtr2 = (CodePointer *)(&globalData_00a96ae0)[(uint32_t)uintValue1 + (event & 0xff) * 0x180];
         if (charPtr2 != (CodePointer *)0x0) {
@@ -65,7 +67,8 @@ void Game_UpdateCheats(void)
     }
     type = Script_EvalConst((const char *)(uintptr_t)((const char *)(string_AMMO_ID_M203_00538e0c)));
     count = Game_GetPlayer(0,type);
-    AmmoList_Add((AmmoList *)(uintptr_t)((AmmoList *)(count + 0x340)), (int)((int)0), (int)((int)0));
+    GuestHuman *human = (GuestHuman *)igi_ptr((uintptr_t)count);
+    AmmoList_Add(&human->ammoList, (int)((int)0), (int)((int)0));
   }
   count = Game_CheatKeyPressed((int)((int)0));
   if (count != 0) {
@@ -73,7 +76,7 @@ void Game_UpdateCheats(void)
   }
   count = Game_CheatKeyPressed((int)((int)0));
   if (count != 0) {
-    *(uint8_t *)(g_game + 0xe1) = *(uint8_t *)(g_game + 0xe1) ^ 1;
+    game->healthMode = game->healthMode ^ 1;
   }
   return;
 

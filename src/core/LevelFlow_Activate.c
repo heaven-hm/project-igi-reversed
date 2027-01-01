@@ -14,24 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void LevelFlow_Activate(LevelFlow * levelFlow)
 {
   int32_t left = (int32_t)igi_guest_addr((const void *)(levelFlow));
+  GuestLevelFlow *flow = (GuestLevelFlow *)igi_ptr((uintptr_t)left);
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(left + 0x78) == '\0') {
-    *(uint8_t *)(left + 0x78) = 1;
+  if (flow->registered == 0) {
+    flow->registered = 1;
     Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)(uintptr_t)(left));
     Game_DataSymbolLoad(stackBytes_80,string_s_isComplete_0054126c,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(left + 0x60));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)igi_guest_addr(&flow->isComplete));
     Game_DataSymbolLoad(stackBytes_80,string_s_isFailed_00541260,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(left + 0x61));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)igi_guest_addr(&flow->isFailed));
     Game_DataSymbolLoad(stackBytes_80,string_s_nTick_00541254,stackBytes_c0);
-    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)(uintptr_t)(left + 0x68));
+    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)(uintptr_t)igi_guest_addr(&flow->nTick));
     Game_DataSymbolLoad(stackBytes_80,string_s_eDifficulty_00541244,stackBytes_c0);
-    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)(uintptr_t)(left + 100));
+    Script_RegisterInt((const char *)(uintptr_t)(stackBytes_80), (int *)(uintptr_t)igi_guest_addr(&flow->eDifficulty));
     Script_RegisterBool8((const char *)(uintptr_t)(string_Key0_isPressed_00541234), (char *)(uintptr_t)(&globalData_005c8aa8));
     Script_RegisterBool8((const char *)(uintptr_t)(string_Key1_isPressed_00541224), (char *)(uintptr_t)(&globalData_005c8aa9));
     Script_RegisterBool8((const char *)(uintptr_t)(string_Key2_isPressed_00541214), (char *)(uintptr_t)(&globalData_005c8aaa));

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 uint32_t MenuFrame_OnEvent(int32_t param1, uint32_t param2)
 {

@@ -14,12 +14,10 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 float Profile_GetMusicVolume(void)
 {
-  int32_t active;
-
-  active = Profile_GetActive();
-  return (float)((long double)*(float *)(active + 0x228));
-
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
+  return profile->sound.musicVolume;
 }

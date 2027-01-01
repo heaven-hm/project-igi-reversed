@@ -14,52 +14,50 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void LevelFlow_Create(LevelFlow * levelFlow)
 {
   int32_t left = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((levelFlow)))));
-  uint32_t * active;
+  GuestLevelFlow *flow = (GuestLevelFlow *)igi_ptr((uintptr_t)left);
   int32_t get;
-  uint32_t uintValue3;
+  GuestPlayerProfile *profile;
 
   g_level_flow = left;
   Game_ResetState();
-  VarString_Init(((VarString *)igi_ptr((uintptr_t)((left + 0x7c)))));
-  VarString_Init(((VarString *)igi_ptr((uintptr_t)((left + 0xcc)))));
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x20)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x28)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x30)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x24)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x2c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x34)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x38)))) = 0x3f800000;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x3c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x40)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x44)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x48)))) = 0x3f800000;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x4c)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x50)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x54)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x58)))) = 0x3f800000;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x5c)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((left + 0x70)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x74)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((left + 0x78)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((left + 0x60)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((left + 0x61)))) = 0;
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x68)))) = 0;
-  *((uint8_t *)igi_ptr((uintptr_t)((left + 0x11c)))) = 0;
-  active = ((uint32_t *)igi_ptr((uintptr_t)(Profile_GetActive())));
-  if (active == (uint32_t *)0x0) {
+  VarString_Init((VarString *)(uintptr_t)igi_guest_addr(flow->completeVarString));
+  VarString_Init((VarString *)(uintptr_t)igi_guest_addr(flow->failedVarString));
+  flow->pos.x = 0.0;
+  flow->pos.y = 0.0;
+  flow->pos.z = 0.0;
+  flow->matrix.m[0] = 0.0;
+  flow->matrix.m[1] = 0.0;
+  flow->matrix.m[2] = 0.0;
+  flow->matrix.m[3] = 0.0;
+  flow->matrix.m[4] = 1.0;
+  flow->matrix.m[5] = 0.0;
+  flow->matrix.m[6] = 0.0;
+  flow->matrix.m[7] = 0.0;
+  flow->matrix.m[8] = 1.0;
+  flow->matrix.count = 0;
+  flow->unk70 = 0;
+  flow->timeLimit = 0.0;
+  flow->registered = 0;
+  flow->isComplete = 0;
+  flow->isFailed = 0;
+  flow->nTick = 0;
+  flow->wasFailed = 0;
+  profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)(Profile_GetActive()));
+  if (profile == (GuestPlayerProfile *)0x0) {
     Warning_Show(((const char *)igi_ptr((uintptr_t)((string_LevelFlow_No_player_profile_fou_00541180)))));
-    *((uint32_t *)igi_ptr((uintptr_t)((left + 100)))) = 1;
+    flow->eDifficulty = 1;
   }
   else {
-    *((uint32_t *)igi_ptr((uintptr_t)((left + 100)))) = *active;
+    flow->eDifficulty = profile->difficulty;
   }
   get = Game_Get();
-  uintValue3 = MenuManager_New(*((uint32_t *)igi_ptr((uintptr_t)((get + 0x44)))));
-  *((uint32_t *)igi_ptr((uintptr_t)((left + 0x120)))) = uintValue3;
+  GuestGame *game = (GuestGame *)igi_ptr((uintptr_t)get);
+  flow->menu = MenuManager_New(game->root);
   return;
 
 }
