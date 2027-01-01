@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 extern uint32_t src_guest_stack_alloc(uint32_t size);
 extern void src_guest_stack_free(uint32_t size);
@@ -26,6 +27,7 @@ void Human_SendPosition(Human * human2)
   // It then walks the task list from slot 8 and dispatches each task's type
   // handler through the 0x00A96AE0 table, passing the task and the message.
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((human2)))));
+  GuestHuman *humanView = (GuestHuman *)igi_ptr((uintptr_t)(human));
   uint32_t frame = src_guest_stack_alloc(0x28u);
   uint32_t * message = (uint32_t *)igi_ptr((uintptr_t)(frame));
   int32_t task_index;
@@ -37,7 +39,7 @@ void Human_SendPosition(Human * human2)
   for (element = 0; element != 6; element = element + 1) {
     message[2 + element] = *(uint32_t *)igi_ptr((uintptr_t)(human + 0x20u + (uint32_t)element * 4u));
   }
-  message[8] = *(uint32_t *)igi_ptr((uintptr_t)(human + 0xa0u));
+  message[8] = humanView->radiusBits;
   task_index = 0;
   task_count = *(int32_t *)igi_ptr((uintptr_t)(Game_GetTaskList1()));
   if (0 < task_count) {

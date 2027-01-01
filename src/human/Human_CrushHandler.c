@@ -122,12 +122,12 @@ void Human_CrushHandler(Human * human2, void ** msg)
         }
         if ((humanView->ai == 0) ||
            (*(char *)(humanView->ai + 0x3abc) == '\0')) {
-          *(float *)(human + 0x2c8) = stackFloat_e4 + *(float *)(human + 0x2c8);
+          humanView->damage.part[13].damage = stackFloat_e4 + humanView->damage.part[13].damage;
           stackFloat_e4 = stackFloat_e4 + humanView->damage.total;
           humanView->damage.total = stackFloat_e4;
           if (humanView->damage.max <= stackFloat_e4) {
             humanView->dead = 1;
-            *(uint32_t *)(human + 0x2f4) = *(uint32_t *)(human + 0x2f4) | 0x20000;
+            humanView->sm.input = humanView->sm.input | 0x20000;
           }
         }
       }

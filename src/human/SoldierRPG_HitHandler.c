@@ -60,14 +60,14 @@ void SoldierRPG_HitHandler(Soldier * soldier, SoldierHit * soldierHit)
       else {
         *(uint32_t *)(human + 0xd08) = 2;
       }
-      uintValue5 = *(uint32_t *)(human + 0x2f4) | 0x20000;
+      uintValue5 = humanView->human.sm.input | 0x20000;
       humanView->human.dead = 1;
     }
     else {
-      uintValue5 = *(uint32_t *)(human + 0x2f4) | 0x10000;
+      uintValue5 = humanView->human.sm.input | 0x10000;
       Human_SayTimed((Human *)(uintptr_t)(human), (const char *)(uintptr_t)(string_ai_hit_0053e690), (int)(3));
     }
-    *(uint32_t *)(human + 0x2f4) = uintValue5;
+    humanView->human.sm.input = uintValue5;
   }
   stackUint_8 = hit[5];
   stackUintPtr_c = stackBytes_34;

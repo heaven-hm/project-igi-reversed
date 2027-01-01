@@ -45,7 +45,7 @@ void Human_MapMarkerHandler(Human * human2, HumanSeeQuery * humanSeeQuery)
     if (zoom != 3) {
       quat[3] = (double *)(uintptr_t)(int64_t)(((int32_t)human + 0x20));
       quat[4] = (int32_t)human + 0x78;
-      event0 = *(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0xa0));
+      event0 = humanView->radiusBits;
       quat[7] = 1;
       quat[5] = event0;
       if ((humanView->team == 0) || (humanView->team == 2)) {

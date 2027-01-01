@@ -32,7 +32,7 @@ void Soldier_Update(Human * human2)
   if (humanView->input[20] != 0.0) {
     *(uint8_t *)(human + 0xd00) = *(uint8_t *)(human + 0xd00) ^ 1;
   }
-  *(uint32_t *)(human + 0x2f4) = *(uint32_t *)(human + 0x2f4) & 0xfffeffff;
+  humanView->sm.input = humanView->sm.input & 0xfffeffff;
   Human_UpdateBody((Human *)(uintptr_t)((Human *)0));
   HumanView_UpdateView((HumanView *)(uintptr_t)(humanView->view), (Human *)(uintptr_t)(human));
   floatPtr1 = (float *)(human + 0x520);

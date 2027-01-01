@@ -85,7 +85,7 @@ void HumanPlayer_UpdateFall(HumanPlayer * humanPlayer)
     floatValue2 = floatValue2 * 0.07692308 * paramView->human.damage.max;
     charValue4 = PlayerXPHit();
     if (charValue4 == '\0') {
-      *(float *)(param + 0x2c8) = floatValue2 + *(float *)(param + 0x2c8);
+      paramView->human.damage.part[13].damage = floatValue2 + paramView->human.damage.part[13].damage;
       *floatPtr1 = floatValue2 + *floatPtr1;
     }
     if (floatValue2 != 0.0) {

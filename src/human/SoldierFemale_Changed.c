@@ -53,7 +53,7 @@ void SoldierFemale_Changed(Soldier * soldier, void * dataPtr)
     }
   }
   if (humanView->spawned == '\0') {
-    world = Game_GetWorld(human,human + 0xe0,*(uint32_t *)(human + 0xa0),2);
+    world = Game_GetWorld(human,human + 0xe0,humanView->human.radiusBits,2);
     DynCube_Add(world);
     humanView->spawned = 1;
     changedEvent = Param_GetChangedEvent();

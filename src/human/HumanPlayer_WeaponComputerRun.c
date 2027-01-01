@@ -24,7 +24,7 @@ void HumanPlayer_WeaponComputerRun(HumanPlayerSM * humanPlayerStateMachine, Huma
   uint32_t human = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanPlayer)))));
   GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
 
-  if (*(int32_t *)igi_ptr((uintptr_t)(human + 0x2FCu)) != 0x2D) {
+  if (humanView->human.sm.state != 0x2D) {
     humanView->human.weaponReady = 1u;
     uint32_t previous = stateMachineView->state;
     stateMachineView->state = 1u;

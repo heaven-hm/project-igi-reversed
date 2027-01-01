@@ -40,9 +40,9 @@ void HumanPlayer_BodyDeathRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlay
       if (get != 0) {
         Weapon_Drop(get);
         WeaponSlots_Set((Task **)(uintptr_t)(human + 0x4c4), (int)(0), (Task *)(uintptr_t)(0));
-        *(uint32_t *)(human + 0xd04) = *(uint32_t *)(human + 0xd08);
-        *(uint32_t *)(human + 0xd08) = 1;
-        charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0xcfc) + 4);
+        humanView->weapon.prev = humanView->weapon.state;
+        humanView->weapon.state = 1;
+        charPtr2 = *(CodePointer **)(humanView->weapon.states + 4);
         *(CodePointer **)(human + 0xd0c) = charPtr2;
         (*charPtr2)(human + 0xcf8,human);
       }

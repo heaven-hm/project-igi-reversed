@@ -26,7 +26,7 @@ void HumanPlayer_FallEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer 
   Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(stateMachineView->state), (float)(0));
   humanView->human.vel[0] = humanView->human.delta[0] + humanView->human.movePos[0];
   humanView->human.vel[1] = humanView->human.delta[1] + humanView->human.movePos[1];
-  *(uint32_t *)(human + 0x66c) = *(uint32_t *)(human + 0x730);
+  humanView->human.velBits[2] = *(uint32_t *)(human + 0x730);
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_FallUpdate;
   return;
 

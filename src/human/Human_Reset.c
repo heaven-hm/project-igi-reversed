@@ -24,8 +24,8 @@ void Human_Reset(Human * human2)
   int32_t intValue1;
 
   for (intValue1 = 0; intValue1 < 0x28; intValue1 = intValue1 + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(human + 0x110 + intValue1 * 4)) = 0;
-    *(uint32_t *)igi_ptr((uintptr_t)(human + 0x1b0 + intValue1 * 4)) = 0;
+    humanView->prevInputBits[intValue1] = 0;
+    humanView->inputBits[intValue1] = 0;
   }
   humanView->inputLocked = 0;
   humanView->deadState = 0;

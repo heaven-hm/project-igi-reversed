@@ -46,7 +46,7 @@ void Human_WakeIfVisible(Human * human2)
     localVar_c = localVar_18;
     localVar_8 = localVar_14;
     localVar_4 = localVar_10;
-    boneMeshLOD = Mesh3D_Exclude((float *)(uintptr_t)(&localVar_c), (float)(*(uint32_t *)(human + 0xa0)), (void *)(uintptr_t)(localVar_1c));
+    boneMeshLOD = Mesh3D_Exclude((float *)(uintptr_t)(&localVar_c), (float)(humanView->radiusBits), (void *)(uintptr_t)(localVar_1c));
     if (boneMeshLOD == 0) {
       boneMeshLOD = Mesh3D_GetBoneMeshLOD((BoneMeshObj *)(uintptr_t)(human));
       if ((boneMeshLOD != -1) && (boneMeshLOD < 4)) {

@@ -35,16 +35,16 @@ void Human_BlastHandler(Human * human2, void * msg)
     floatValue4 = (long double)Game_BlastFalloff(message,human,human + 0x20,
                                        humanView->radius * 0.33333334,1);
     if (floatValue4 != (long double)0.0) {
-      floatValue4 = floatValue4 * (long double)*(float *)(human + 0x2cc);
-      *(float *)(human + 0x2c8) = (float)(floatValue4 + (long double)*(float *)(human + 0x2c8));
+      floatValue4 = floatValue4 * (long double)humanView->damage.part[13].mult;
+      humanView->damage.part[13].damage = (float)(floatValue4 + (long double)humanView->damage.part[13].damage);
       floatValue4 = floatValue4 + (long double)*floatPtr1;
       *floatPtr1 = (float)floatValue4;
-      uintValue3 = *(uint32_t *)(human + 0x2f4);
+      uintValue3 = humanView->sm.input;
       if ((long double)humanView->damage.max <= floatValue4) {
         uintValue3 = uintValue3 | 0x20000;
         humanView->dead = 1;
       }
-      *(uint32_t *)(human + 0x2f4) = uintValue3;
+      humanView->sm.input = uintValue3;
       return;
     }
   }

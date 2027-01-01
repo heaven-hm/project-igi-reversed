@@ -31,8 +31,8 @@ void HumanPlayer_WeaponLeanRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
     *(uint32_t *)(intValue1 + 0x19c) = 0;
     *(uint32_t *)(intValue1 + 0x1a0) = 0;
     *(uint32_t *)(intValue1 + 0x1a4) = 0;
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0;
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0;
     charPtr2 = (CodePointer *)**(uint32_t **)(human + 0x2f0);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(human + 0x2ec,human);

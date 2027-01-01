@@ -73,7 +73,7 @@ void HumanPlayer_UpdateZipline(HumanPlayer * humanPlayer)
       byteValue3 = true;
     }
     if ((((humanView->human.input[9] == 0.0) || (humanView->human.prevInput[9] != 0.0)) && (!byteValue3))
-       && ((*(uint32_t *)(human + 0x2f4) & 0x20000) == 0)) {
+       && ((humanView->human.sm.input & 0x20000) == 0)) {
       return;
     }
     humanView->onZipline = 0;
@@ -90,15 +90,15 @@ void HumanPlayer_UpdateZipline(HumanPlayer * humanPlayer)
     }
     Human_ShowShadow((Human *)(uintptr_t)(human));
     *(uint8_t *)(climbObject + 0x130) = 0;
-    if ((*(uint32_t *)(human + 0x2f4) & 0x20000) == 0) {
-      *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-      *(uint32_t *)(human + 0x2fc) = 0x1d;
-      charPtr6 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x74);
+    if ((humanView->human.sm.input & 0x20000) == 0) {
+      humanView->human.sm.prev = humanView->human.sm.state;
+      humanView->human.sm.state = 0x1d;
+      charPtr6 = *(CodePointer **)(humanView->human.sm.states + 0x74);
     }
     else {
-      *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-      *(uint32_t *)(human + 0x2fc) = 0x2f;
-      charPtr6 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0xbc);
+      humanView->human.sm.prev = humanView->human.sm.state;
+      humanView->human.sm.state = 0x2f;
+      charPtr6 = *(CodePointer **)(humanView->human.sm.states + 0xbc);
     }
   }
   else {
@@ -171,9 +171,9 @@ void HumanPlayer_UpdateZipline(HumanPlayer * humanPlayer)
     uintValue5 = Sound_Play(human,string_wire_slide_1_00538dc4);
     humanView->ziplineSound = uintValue5;
     Human_HideShadow((Human *)(uintptr_t)(human));
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x2b;
-    charPtr6 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0xac);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x2b;
+    charPtr6 = *(CodePointer **)(humanView->human.sm.states + 0xac);
   }
   *(CodePointer **)(human + 0x300) = charPtr6;
   (*charPtr6)(human + 0x2ec,human);

@@ -64,10 +64,10 @@ label_00455666:
   if (floatValue5 == (long double)0.0) {
     return;
   }
-  floatValue5 = floatValue5 * (long double)*(float *)(human + 0x2cc);
-  *(float *)(human + 0x2c8) = (float)(floatValue5 + (long double)*(float *)(human + 0x2c8));
+  floatValue5 = floatValue5 * (long double)humanView->human.damage.part[13].mult;
+  humanView->human.damage.part[13].damage = (float)(floatValue5 + (long double)humanView->human.damage.part[13].damage);
   *floatPtr1 = (float)(floatValue5 + (long double)*floatPtr1);
-  uintValue4 = *(uint32_t *)(human + 0x2f4);
+  uintValue4 = humanView->human.sm.input;
   floatValue5 = floatValue5 + (long double)*(float *)(human + 0xd08);
   *(float *)(human + 0xd08) = (float)floatValue5;
   if (humanView->human.damage.max <= *floatPtr1) {
@@ -83,10 +83,10 @@ label_00455666:
   else if ((long double)*(float *)(human + 0xd04) < floatValue5) {
     Human_SayTimed((Human *)(uintptr_t)(human), (const char *)(uintptr_t)(string_ai_xplhit_0053e698), (int)(3));
     *(uint32_t *)(human + 0xd08) = 0;
-    *(uint32_t *)(human + 0x2f4) = uintValue4;
+    humanView->human.sm.input = uintValue4;
     return;
   }
-  *(uint32_t *)(human + 0x2f4) = uintValue4;
+  humanView->human.sm.input = uintValue4;
   return;
 
 }

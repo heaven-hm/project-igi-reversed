@@ -133,8 +133,8 @@ typedef struct GuestHumanCamera {
     uint32_t ref;           /* guest pointer (Task **) at 0x68 */
     int32_t unk6C;          /* 0x6C */
     uint8_t middle_prefix[0x98];
-    float pitch;
-    float yaw;
+    union { float pitch; uint32_t pitchBits; };
+    union { float yaw; uint32_t yawBits; };
     float dist;
     float target;
     int32_t index;
@@ -170,7 +170,7 @@ typedef struct GuestHumanView {
     uint8_t inWorld;
     uint8_t rotDirty;
     uint8_t unkDB[5];
-    double eye[3];
+    union { double eye[3]; uint32_t eyeBits[6]; };
     Matrix cam;
     float pitch;
     float pitchInput;
@@ -182,7 +182,7 @@ typedef struct GuestHumanView {
     uint8_t unk139;
     uint8_t camOverride;
     uint8_t unk13B[5];
-    double camPos[3];
+    union { double camPos[3]; uint32_t camPosBits[6]; };
     Matrix camRot;
     union {
         double target[3];
@@ -1883,7 +1883,7 @@ typedef struct GuestHuman {
     uint32_t motion;                /* 0x70: guest pointer (HumanMotion *) */
     int32_t unk74;                  /* 0x74 */
     Matrix matrix;                  /* 0x78 */
-    float radius;                   /* 0xA0 */
+    union { float radius; uint32_t radiusBits; };               /* 0xA0 */
     uint8_t unkA4[0x28];            /* 0xA4 */
     int32_t unkCC;                  /* 0xCC */
     uint8_t unkD0[8];               /* 0xD0 */

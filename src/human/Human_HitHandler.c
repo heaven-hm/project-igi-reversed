@@ -41,12 +41,12 @@ void Human_HitHandler(Human * human2, int * msg)
     *(float *)(human + 0x260 + hitZone * 8) = floatValue2 + *(float *)(human + 0x260 + hitZone * 8);
     floatValue2 = floatValue2 + *floatPtr1;
     *floatPtr1 = floatValue2;
-    uintValue5 = *(uint32_t *)(human + 0x2f4);
+    uintValue5 = humanView->sm.input;
     if (humanView->damage.max <= floatValue2) {
       uintValue5 = uintValue5 | 0x20000;
       humanView->dead = 1;
     }
-    *(uint32_t *)(human + 0x2f4) = uintValue5;
+    humanView->sm.input = uintValue5;
   }
   return;
 

@@ -50,7 +50,7 @@ void Human_UpdateMove(Human * human2)
   double localVar_18;
   double localVar_10;
 
-  localVar_68 = *(uint32_t *)(human + 0x2f4);
+  localVar_68 = humanView->sm.input;
   byteValue6 = false;
   localVar_5c = humanView->vel[0] + humanView->delta[0];
   localVar_58 = humanView->vel[1] + humanView->delta[1];
@@ -92,7 +92,7 @@ void Human_UpdateMove(Human * human2)
     }
     if (50.0 < floatValue2) {
       localVar_4c = localVar_40 * 56.88889;
-      *(uint32_t *)(human + 0x684) = *(uint32_t *)(human + 0x684);
+      humanView->slideBits[2] = humanView->slideBits[2];
       byteValue6 = true;
       humanView->slide[0] = localVar_44 * 56.88889 + humanView->slide[0];
       humanView->slide[1] = localVar_4c + humanView->slide[1];
@@ -100,7 +100,7 @@ void Human_UpdateMove(Human * human2)
     }
     if (45.0 < floatValue2) {
       localVar_4c = localVar_40 * 18.962963;
-      *(uint32_t *)(human + 0x684) = *(uint32_t *)(human + 0x684);
+      humanView->slideBits[2] = humanView->slideBits[2];
       byteValue6 = true;
       humanView->slide[0] = localVar_44 * 18.962963 + humanView->slide[0];
       humanView->slide[1] = localVar_4c + humanView->slide[1];
@@ -166,8 +166,8 @@ label_0046177e:
     Human_printf(human,string_Distance_to_roof_from_feet_2f_0053f498,
                    humanView->roofDistance * 0.000244140625);
   }
-  *(uint32_t *)(human + 0x2f4) = localVar_68;
-  world = Game_GetWorld(human,&localVar_38,*(uint32_t *)(human + 0xa0));
+  humanView->sm.input = localVar_68;
+  world = Game_GetWorld(human,&localVar_38,humanView->radiusBits);
   DynCube_Move(world);
   Human_printf(human,string_PosX_2f_0053f48c,(uint32_t)localVar_38,igi_subpiece32((const void *)&(localVar_38), 4));
   Human_printf(human,string_PosY_2f_0053f480,(uint32_t)localVar_30,igi_subpiece32((const void *)&(localVar_30), 4));

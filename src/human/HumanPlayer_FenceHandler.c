@@ -33,8 +33,8 @@ void HumanPlayer_FenceHandler(HumanPlayer * humanPlayer)
     HumanDamage_GetZone(floatPtr1,0xd);
     floatValue2 = _globalData_0056e208;
     humanView->fenceTimer = 0x2d;
-    floatValue2 = floatValue2 * *(float *)(human + 0x2cc);
-    *(float *)(human + 0x2c8) = floatValue2 + *(float *)(human + 0x2c8);
+    floatValue2 = floatValue2 * humanView->human.damage.part[13].mult;
+    humanView->human.damage.part[13].damage = floatValue2 + humanView->human.damage.part[13].damage;
     *floatPtr1 = floatValue2 + *floatPtr1;
     HumanView_Shake(humanView->human.view,0x434ccccd,0x3c567750,0x2d);
     random = Game_GetRandom();

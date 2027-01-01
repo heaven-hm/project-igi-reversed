@@ -72,7 +72,7 @@ void Human_MoveOnPlatform(Human * human2)
   localVar_30 = localVar_18 + *(double *)(intValue4 + 0x20);
   localVar_28 = localVar_28 + *(double *)(intValue4 + 0x28);
   localVar_20 = localVar_20 + *(double *)(intValue4 + 0x30);
-  world = Game_GetWorld(human,&localVar_30,*(uint32_t *)(human + 0xa0));
+  world = Game_GetWorld(human,&localVar_30,humanView->radiusBits);
   DynCube_Move(world);
   return;
 

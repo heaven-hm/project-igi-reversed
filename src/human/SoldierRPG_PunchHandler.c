@@ -67,7 +67,7 @@ void SoldierRPG_PunchHandler(Soldier * soldier, SoldierPunch * soldierPunch)
     *(float *)(human + 0x260 + position2 * 8) = floatValue2 + *(float *)(human + 0x260 + position2 * 8);
     floatValue2 = floatValue2 + *floatPtr1;
     *floatPtr1 = floatValue2;
-    uintValue7 = *(uint32_t *)(human + 0x2f4);
+    uintValue7 = humanView->human.sm.input;
     if (humanView->human.damage.max <= floatValue2) {
       position = &stackDouble_4c;
       uintPtr8 = (uint32_t *)(human + 0xd10);
@@ -84,7 +84,7 @@ void SoldierRPG_PunchHandler(Soldier * soldier, SoldierPunch * soldierPunch)
       uintValue7 = uintValue7 | 0x10000;
       Human_SayTimed((Human *)(uintptr_t)(human), (const char *)(uintptr_t)(string_ai_hit_0053e690), (int)(3));
     }
-    *(uint32_t *)(human + 0x2f4) = uintValue7;
+    humanView->human.sm.input = uintValue7;
   }
   stackFloat_8 = param[1];
   stackDoublePtr_c = &stackDouble_34;

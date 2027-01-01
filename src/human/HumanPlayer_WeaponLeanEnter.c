@@ -25,9 +25,9 @@ void HumanPlayer_WeaponLeanEnter(HumanPlayerSM * humanPlayerStateMachine, HumanP
 
   HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(1));
   Human_BeginUse((Human *)(uintptr_t)(human));
-  *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-  *(uint32_t *)(human + 0x2fc) = 0x2c;
-  charPtr1 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0xb0);
+  humanView->human.sm.prev = humanView->human.sm.state;
+  humanView->human.sm.state = 0x2c;
+  charPtr1 = *(CodePointer **)(humanView->human.sm.states + 0xb0);
   *(CodePointer **)(human + 0x300) = charPtr1;
   (*charPtr1)(human + 0x2ec,human);
   HumanView_SetWeaponTarget

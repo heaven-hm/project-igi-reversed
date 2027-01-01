@@ -24,8 +24,8 @@ void Human_LockInput(Human * human2)
   int32_t word_index;
 
   for (word_index = 0; word_index < 0x28; word_index = word_index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(human + 0x110 + word_index * 4)) = 0;
-    *(uint32_t *)igi_ptr((uintptr_t)(human + 0x1b0 + word_index * 4)) = 0;
+    humanView->prevInputBits[word_index] = 0;
+    humanView->inputBits[word_index] = 0;
   }
   humanView->inputLocked = 1;
   return;

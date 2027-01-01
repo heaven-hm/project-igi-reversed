@@ -55,7 +55,7 @@ void HumanPlayer_Update(HumanPlayer * humanPlayer)
     humanView->weaponToggle = humanView->weaponToggle ^ 1;
   }
   byteValue5 = humanView->human.input[33] == 0.0;
-  if (*(int32_t *)(human + 0x2fc) == 0x30) {
+  if (humanView->human.sm.state == 0x30) {
     if ((byteValue5) || (humanView->human.prevInput[33] != 0.0)) goto label_00410ae3;
     humanView->human.vel[0] = 0;
     humanView->human.vel[1] = 0;
@@ -63,15 +63,15 @@ void HumanPlayer_Update(HumanPlayer * humanPlayer)
     humanView->human.push[0] = 0;
     humanView->human.push[1] = 0;
     humanView->human.push[2] = 0;
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0;
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0;
     charPtr7 = (CodePointer *)**(uint32_t **)(human + 0x2f0);
   }
   else {
     if ((byteValue5) || (humanView->human.prevInput[33] != 0.0)) goto label_00410ae3;
-    *(int32_t *)(human + 0x2f8) = *(int32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x30;
-    charPtr7 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0xc0);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x30;
+    charPtr7 = *(CodePointer **)(humanView->human.sm.states + 0xc0);
   }
   *(CodePointer **)(human + 0x300) = charPtr7;
   (*charPtr7)(human + 0x2ec,human);
@@ -88,7 +88,7 @@ label_00410ae3:
   if ((humanView->ziplineEnter != '\0') || (humanView->onZipline != '\0')) {
     HumanPlayer_UpdateZipline((HumanPlayer *)(uintptr_t)((HumanPlayer *)0));
   }
-  *(uint32_t *)(human + 0x2f4) = *(uint32_t *)(human + 0x2f4) & 0xfffeffff;
+  humanView->human.sm.input = humanView->human.sm.input & 0xfffeffff;
   get = human;
   Human_UpdateBody((Human *)(uintptr_t)((Human *)0));
   ground = humanView->human.view;
@@ -117,7 +117,7 @@ label_00410ae3:
        humanView->human.matrix.m[7] * floatValue3 + humanView->human.matrix.m[8] * humanView->human.delta[2]
   ;
   Human_FireAnimTrigger((Human *)(uintptr_t)((Human *)0));
-  if (*(int32_t *)(human + 0x2fc) != 0x30) {
+  if (humanView->human.sm.state != 0x30) {
     if (humanView->human.attach == 0) {
       Human_UpdateMove((Human *)(uintptr_t)((Human *)0));
     }

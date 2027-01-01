@@ -56,7 +56,7 @@ void Soldier_HitHandler(Human * human2, SoldierHit * soldierHit)
     *floatPtr1 = igi_pointer_float(hit) + *floatPtr1;
     Human_Bleed(human,uintPtr6 + 2,*uintPtr6);
     floatValue4 = igi_pointer_float(hit) + *(float *)(human + 0xd08);
-    uintValue3 = *(uint32_t *)(human + 0x2f4);
+    uintValue3 = humanView->sm.input;
     *(float *)(human + 0xd08) = floatValue4;
     if (humanView->damage.max <= *floatPtr1) {
       *(double *)(human + 0xd20) = (double)(float)uintPtr6[2];

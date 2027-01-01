@@ -37,9 +37,9 @@ void HumanPlayer_BodyDeathEnter(HumanPlayerSM * humanPlayerStateMachine, HumanPl
   HumanView_LockPitch((HumanView *)(uintptr_t)(humanView->human.view));
   Human_FreezeView((Human *)(uintptr_t)(human));
   Human_Say((Human *)(uintptr_t)(human), (const char *)(uintptr_t)(string_player_death_00538de4), (int)(3));
-  *(uint32_t *)(human + 0x664) = *(uint32_t *)(human + 0x688);
-  *(uint32_t *)(human + 0x668) = *(uint32_t *)(human + 0x68c);
-  *(uint32_t *)(human + 0x66c) = *(uint32_t *)(human + 0x690);
+  humanView->human.velBits[0] = humanView->human.outVelBits[0];
+  humanView->human.velBits[1] = humanView->human.outVelBits[1];
+  humanView->human.velBits[2] = humanView->human.outVelBits[2];
   *(CodePointer **)(stateMachine + 0x14) = HumanPlayer_BodyDeathRun;
   return;
 

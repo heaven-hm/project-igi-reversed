@@ -21,6 +21,7 @@ void HumanPlayer_WeaponIdleRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
   GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t human = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *humanView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(human));
   uint16_t uintValue1;
   CodePointer * charPtr2;
   int32_t intValue3;
@@ -34,8 +35,8 @@ void HumanPlayer_WeaponIdleRun(HumanPlayerSM * humanPlayerStateMachine, HumanPla
   int32_t stackInt_4;
 
   intValue3 = human;
-  if (*(int32_t *)(human + 0xd58) != *(int32_t *)(human + 0xd5c)) {
-    HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(*(int32_t *)(human + 0xd5c)));
+  if (humanView->weaponAnim != humanView->weaponAnimReq) {
+    HumanPlayer_SetWeaponAnim((HumanPlayer *)(uintptr_t)(human), (int)(humanView->weaponAnimReq));
   }
   deselectEvent = intValue3 + 0x4c4;
   get = WeaponSlots_Get((Task **)(uintptr_t)(deselectEvent), (int)(0));

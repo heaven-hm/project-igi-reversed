@@ -97,7 +97,7 @@ void HumanPlayer_BodyFlyRun(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer
   stackUint_40 = (double)(floatValue3 * floatValue2 + (float)stackUint_40);
   stackDouble_38 = (double)(floatValue3 * stackFloat_48 + (float)stackDouble_38);
   stackDouble_30 = (double)(floatValue3 * stackFloat_44 + (float)stackDouble_30);
-  world = Game_GetWorld(human,&stackUint_40,*(uint32_t *)(human + 0xa0));
+  world = Game_GetWorld(human,&stackUint_40,humanView->human.radiusBits);
   DynCube_Move(world);
   return;
 

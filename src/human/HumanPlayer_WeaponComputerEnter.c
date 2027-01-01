@@ -26,9 +26,9 @@ void HumanPlayer_WeaponComputerEnter(HumanPlayerSM * humanPlayerStateMachine, Hu
   uint32_t inner = human + 0x2ECu;
 
   *(uint32_t *)igi_ptr((uintptr_t)(inner + 0xCu)) =
-      *(uint32_t *)igi_ptr((uintptr_t)(human + 0x2FCu));
+      humanView->human.sm.state;
   *(uint32_t *)igi_ptr((uintptr_t)(inner + 0x10u)) = 0x2Du;
-  uint32_t owner = *(uint32_t *)igi_ptr((uintptr_t)(human + 0x2F0u));
+  uint32_t owner = humanView->human.sm.states;
   GuestCodePointer handler = igi_guest_code_pointer(owner + 0xB4u);
   *(uint32_t *)igi_ptr((uintptr_t)(inner + 0x14u)) = (uint32_t)handler;
   uint32_t arguments[2] = { inner, human };

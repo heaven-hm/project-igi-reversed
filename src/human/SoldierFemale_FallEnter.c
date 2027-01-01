@@ -25,9 +25,9 @@ void SoldierFemale_FallEnter(SoldierSM * soldierStateMachine, Soldier * soldier)
   humanView->human.crouch = 0;
   humanView->human.unk696 = 0;
   Human_PlayAnimSlot((Human *)(uintptr_t)(human), (int)(stateMachineView->state), (float)(0));
-  *(uint32_t *)(human + 0x664) = *(uint32_t *)(human + 0x688);
-  *(uint32_t *)(human + 0x668) = *(uint32_t *)(human + 0x68c);
-  *(uint32_t *)(human + 0x66c) = *(uint32_t *)(human + 0x690);
+  humanView->human.velBits[0] = humanView->human.outVelBits[0];
+  humanView->human.velBits[1] = humanView->human.outVelBits[1];
+  humanView->human.velBits[2] = humanView->human.outVelBits[2];
   *(CodePointer **)(stateMachine + 0x14) = SoldierFemale_FallUpdate;
   return;
 

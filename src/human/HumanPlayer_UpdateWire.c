@@ -120,9 +120,9 @@ void HumanPlayer_UpdateWire(HumanPlayer * humanPlayer)
     HumanViewCam((Human *)(uintptr_t)(human), (int)(3));
     HumanPlayer_SetFlagD44((HumanPlayer *)(uintptr_t)(human));
     Human_HideShadow((Human *)(uintptr_t)(human));
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x2a;
-    charPtr6 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0xa8);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x2a;
+    charPtr6 = *(CodePointer **)(humanView->human.sm.states + 0xa8);
     *(CodePointer **)(human + 0x300) = charPtr6;
     (*charPtr6)(human + 0x2ec,human);
     return;
@@ -138,7 +138,7 @@ void HumanPlayer_UpdateWire(HumanPlayer * humanPlayer)
     byteValue3 = true;
   }
   if ((((humanView->human.input[9] != 0.0) && (humanView->human.prevInput[9] == 0.0)) || (byteValue3)) ||
-     ((*(uint32_t *)(human + 0x2f4) & 0x20000) != 0)) {
+     ((humanView->human.sm.input & 0x20000) != 0)) {
     humanView->onWire = 0;
     Human_EndUse((Human *)(uintptr_t)(human));
     Human_UnfreezeView((Human *)(uintptr_t)(human));
@@ -149,15 +149,15 @@ void HumanPlayer_UpdateWire(HumanPlayer * humanPlayer)
     HumanPlayer_ClearFlagD44((HumanPlayer *)(uintptr_t)(human));
     Human_ShowShadow((Human *)(uintptr_t)(human));
     *(uint8_t *)(climbObject + 0x130) = 0;
-    if ((*(uint32_t *)(human + 0x2f4) & 0x20000) == 0) {
-      *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-      *(uint32_t *)(human + 0x2fc) = 0x1d;
-      charPtr6 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x74);
+    if ((humanView->human.sm.input & 0x20000) == 0) {
+      humanView->human.sm.prev = humanView->human.sm.state;
+      humanView->human.sm.state = 0x1d;
+      charPtr6 = *(CodePointer **)(humanView->human.sm.states + 0x74);
     }
     else {
-      *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-      *(uint32_t *)(human + 0x2fc) = 0x2f;
-      charPtr6 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0xbc);
+      humanView->human.sm.prev = humanView->human.sm.state;
+      humanView->human.sm.state = 0x2f;
+      charPtr6 = *(CodePointer **)(humanView->human.sm.states + 0xbc);
     }
     *(CodePointer **)(human + 0x300) = charPtr6;
     (*charPtr6)(human + 0x2ec,human);

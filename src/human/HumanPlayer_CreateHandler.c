@@ -58,7 +58,7 @@ void HumanPlayer_CreateHandler(HumanPlayer * humanPlayer, void * dataPtr)
     uintPtr4 = uintPtr4 + 1;
     uintPtr5 = uintPtr5 + 1;
   }
-  world = Game_GetWorld(human,&stackUint_18,*(uint32_t *)(human + 0xa0),2);
+  world = Game_GetWorld(human,&stackUint_18,humanView->human.radiusBits,2);
   DynCube_Add(world);
   HumanView_AddToWorld((HumanView *)(uintptr_t)(humanView->human.view));
   intValue3 = 0;

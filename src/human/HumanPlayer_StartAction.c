@@ -55,39 +55,39 @@ label_0040cd8c:
     }
     locked = Door_IsLocked((Door *)(uintptr_t)(attached));
     if ((locked != '\0') && (locked = Door_IsPickable((Door *)(uintptr_t)(attached)), locked != '\0')) {
-      *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-      *(uint32_t *)(human + 0x2fc) = 0x1e;
-      charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x78);
+      humanView->human.sm.prev = humanView->human.sm.state;
+      humanView->human.sm.state = 0x1e;
+      charPtr2 = *(CodePointer **)(humanView->human.sm.states + 0x78);
       *(CodePointer **)(human + 0x300) = charPtr2;
       (*charPtr2)(intValue1,human);
       return;
     }
     break;
   case 4:
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x1f;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x7c);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x1f;
+    charPtr2 = *(CodePointer **)(humanView->human.sm.states + 0x7c);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(intValue1,human);
     return;
   case 5:
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x20;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x80);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x20;
+    charPtr2 = *(CodePointer **)(humanView->human.sm.states + 0x80);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(intValue1,human);
     return;
   case 6:
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x21;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x84);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x21;
+    charPtr2 = *(CodePointer **)(humanView->human.sm.states + 0x84);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(intValue1,human);
     return;
   case 7:
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x22;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x88);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x22;
+    charPtr2 = *(CodePointer **)(humanView->human.sm.states + 0x88);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(intValue1,human);
     return;
@@ -107,16 +107,16 @@ label_0040cd8c:
     humanView->unkD90 = 1;
     break;
   case 0xc:
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x23;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x8c);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x23;
+    charPtr2 = *(CodePointer **)(humanView->human.sm.states + 0x8c);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(intValue1,human);
     return;
   case 0xd:
-    *(uint32_t *)(human + 0x2f8) = *(uint32_t *)(human + 0x2fc);
-    *(uint32_t *)(human + 0x2fc) = 0x24;
-    charPtr2 = *(CodePointer **)(*(int32_t *)(human + 0x2f0) + 0x90);
+    humanView->human.sm.prev = humanView->human.sm.state;
+    humanView->human.sm.state = 0x24;
+    charPtr2 = *(CodePointer **)(humanView->human.sm.states + 0x90);
     *(CodePointer **)(human + 0x300) = charPtr2;
     (*charPtr2)(intValue1,human);
     return;
