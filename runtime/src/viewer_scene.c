@@ -100,6 +100,9 @@
 #define VIEWER_FRAME_DISTANCE_SCALE 1.04
 #define VIEWER_FRAME_FILL 0.9
 #define VIEWER_FRAME_ELEVATION_DEG 20.0
+/* The renderer drops a model whose eye distance is past its own draw distance:
+ * a level mesh of radius 8453 (210_01_1) draws at 6000 and is gone at 8000. */
+#define VIEWER_FRAME_MAX_DISTANCE 5000.0
 
 static uint32_t g_world;
 static uint32_t g_camera;
@@ -360,7 +363,9 @@ static uint32_t viewer_scene_place_camera(const ViewerSceneConfig *config, uint3
         fov = 150.0f;
 
     if (config->auto_frame) {
-        const double distance = (double)radius * VIEWER_FRAME_DISTANCE_SCALE;
+        double distance = (double)radius * VIEWER_FRAME_DISTANCE_SCALE;
+        if (distance > VIEWER_FRAME_MAX_DISTANCE)
+            distance = VIEWER_FRAME_MAX_DISTANCE;
         const double elevation = VIEWER_FRAME_ELEVATION_DEG * 3.14159265358979323846 / 180.0;
         target[0] = config->camera_target[0];
         target[1] = config->camera_target[1];
