@@ -18,6 +18,7 @@
 void GraphStream_Skip(GraphStream * graphStream, int intValue)
 {
   uint32_t text = (uint32_t)igi_guest_addr((const void *)(graphStream));
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)text;
   uint32_t count = (uint32_t)(intValue);
   uint32_t uintValue1;
   int32_t intValue2;
@@ -34,12 +35,12 @@ void GraphStream_Skip(GraphStream * graphStream, int intValue)
       return;
     }
     uintValue3 = uintValue3 - 1;
-    intValue2 = File_Eof((File *)(uintptr_t)(*(uint32_t *)(uintValue1 + 4)));
+    intValue2 = File_Eof((File *)(uintptr_t)(stream->file));
     if (intValue2 != 0) {
       return;
     }
-    File_Flush(*(uint32_t *)(uintValue1 + 4));
-    File_Read((File *)(uintptr_t)(*(uint32_t *)(uintValue1 + 4)), (void *)(uintptr_t)(&count), (int)(1));
+    File_Flush(stream->file);
+    File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&count), (int)(1));
     switch(count & 0xff) {
     case 0:
     case 1:
@@ -61,21 +62,21 @@ void GraphStream_Skip(GraphStream * graphStream, int intValue)
       uintValue4 = 0x18;
       break;
     case 9:
-      File_Flush(*(uint32_t *)(uintValue1 + 4));
-      File_Read((File *)(uintptr_t)(*(uint32_t *)(uintValue1 + 4)), (void *)(uintptr_t)(&text), (int)(1));
+      File_Flush(stream->file);
+      File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&text), (int)(1));
       uintValue4 = text & 0xff;
       goto label_004fa47b;
     case 10:
-      File_Flush(*(uint32_t *)(uintValue1 + 4));
-      File_Read((File *)(uintptr_t)(*(uint32_t *)(uintValue1 + 4)), (void *)(uintptr_t)(&localVar_4), (int)(4));
+      File_Flush(stream->file);
+      File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&localVar_4), (int)(4));
       uintValue4 = localVar_4;
 label_004fa47b:
       if (uintValue4 != 0) break;
     default:
       goto switchTable_004fa409_default;
     }
-    File_Flush(*(uint32_t *)(uintValue1 + 4));
-    File_Seek((File *)(uintptr_t)(*(uint32_t *)(uintValue1 + 4)), (int)(uintValue4), (int)(1));
+    File_Flush(stream->file);
+    File_Seek((File *)(uintptr_t)(stream->file), (int)(uintValue4), (int)(1));
 switchTable_004fa409_default:
   } while( true );
 

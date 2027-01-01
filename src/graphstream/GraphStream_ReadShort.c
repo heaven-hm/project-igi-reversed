@@ -18,12 +18,13 @@
 char GraphStream_ReadShort(GraphStream * graphStream, uint16_t * out)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(graphStream));
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)param1;
   uint16_t * param2 = (uint16_t *)igi_ptr((uintptr_t)(out));
   int32_t intValue1;
 
   intValue1 = param1;
-  File_Flush(*(uint32_t *)(param1 + 4));
-  File_Read((File *)(uintptr_t)(*(uint32_t *)(intValue1 + 4)), (void *)(uintptr_t)(&param1), (int)(3));
+  File_Flush(stream->file);
+  File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&param1), (int)(3));
   *param2 = igi_subpiece16((const void *)&(param1), 1);
   return (char)(1);
 

@@ -2663,6 +2663,14 @@ _Static_assert(sizeof(GuestLevelRunFlags) == 0x02, "GuestLevelRunFlags");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBD) == 0x00, "GuestLevelRunFlags.flagBD");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBE) == 0x01, "GuestLevelRunFlags.flagBE");
 
+/* graphstream/graphstream.h GraphStream view (8 bytes). */
+typedef struct GuestGraphStream {
+    uint32_t field0;                /* 0x00 */
+    uint32_t file;                  /* 0x04: File * guest pointer */
+} GuestGraphStream;
+_Static_assert(sizeof(GuestGraphStream) == 0x08, "GuestGraphStream");
+_Static_assert(offsetof(GuestGraphStream, file) == 0x04, "GuestGraphStream.file");
+
 /* resource/lzss.c Lzss tree node (6 bytes) and tree (0x3006) views. */
 typedef struct GuestLzssNode {
     int16_t parent;                 /* 0x00 */
