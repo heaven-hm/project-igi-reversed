@@ -12,7 +12,6 @@ import os
 import struct
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 import pytest
@@ -44,6 +43,7 @@ STUB_RUNNER = """\
 #!{python}
 import sys
 import time
+
 print("viewer: stub " + " ".join(sys.argv[1:]), flush=True)
 time.sleep({sleep})
 print("viewer: done", flush=True)
@@ -87,21 +87,6 @@ def _write_stub(tmp_path: Path, sleep: float) -> Path:
     stub.write_text(STUB_RUNNER.format(python=sys.executable, sleep=sleep))
     stub.chmod(0o755)
     return stub
-
-
-def _wait_for_state(tmp_path: Path, name: str, state: str, timeout: float = 5.0) -> str:
-    record = tmp_path / "state" / f"{name}.json"
-    deadline = time.time() + timeout
-    last = ""
-    while time.time() < deadline:
-        if record.exists():
-            import json
-
-            last = json.loads(record.read_text()).get("state", "")
-            if last == state:
-                return last
-        time.sleep(0.05)
-    return last
 
 
 def test_list_viewer_lists_the_ini_sections(tmp_path: Path) -> None:
@@ -216,7 +201,7 @@ def test_start_logs_follows_the_runtime_until_it_exits(tmp_path: Path) -> None:
     assert proc.returncode == 0, proc.stderr
     assert "viewer: stub" in proc.stdout
     assert "viewer: done" in proc.stdout
-    assert _wait_for_state(tmp_path, "human", "exited") == "exited"
+    assert "exited" in _run(tmp_path, ["ps"]).stdout
 
 
 def test_restart_reuses_the_recorded_options(tmp_path: Path) -> None:

@@ -481,15 +481,21 @@ int runtime_cli_apply_section(void)
     if (g_cli_game_dir[0])
         cli_copy(game_dir, sizeof(game_dir), g_cli_game_dir);
 
-    if (g_cli_ini_path[0])
-        cli_copy(ini_path, sizeof(ini_path), g_cli_ini_path);
-    else
+    if (!cli_find_ini(game_dir, g_cli_ini_path, ini_path, sizeof(ini_path)))
         snprintf(ini_path, sizeof(ini_path), "%s/igi1vm.ini", game_dir);
 
     const char *section = g_cli_section_given ? g_cli_section : NULL;
     if (rt_vm_load_file(ini_path, section) != 0) {
-        fprintf(stderr, "[runtime] ERROR: %s\n", rt_vm_error());
-        return -1;
+        /* The direct `--viewer <name>` form names the asset itself when the
+         * ini has no block for it (or is absent). */
+        if (g_cli_section_given && cli_name_valid(g_cli_section)) {
+            fprintf(stderr, "[runtime] warning: %s; using model '%s'\n",
+                    rt_vm_error(), g_cli_section);
+            rt_vm_select(g_cli_section, "model", g_cli_section);
+        } else {
+            fprintf(stderr, "[runtime] ERROR: %s\n", rt_vm_error());
+            return -1;
+        }
     }
     if (g_cli_capture[0])
         rt_vm_set_capture(g_cli_capture);

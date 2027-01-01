@@ -41,7 +41,8 @@ int runtime_cli_main(int *argc_io, char ***argv_io);
  * `__runtime-run` child of `igi1vm start`). */
 int runtime_cli_requested(void);
 
-/* The ini section the viewer reads: the <name> argument, "viewer" when none. */
+/* The ini section the viewer reads: the <name> argument, "" when none was
+ * given (the ini's [runtime] active block then applies). */
 const char *runtime_cli_section(void);
 
 /* --capture <path>: the frame to save ("" when none). */

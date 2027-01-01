@@ -997,9 +997,6 @@ int main(int argc, char **argv)
             config_path = a + 9;
             continue;
         }
-        /* Game Runtime viewer options (--viewer, --runtime, --capture, ...). */
-        if (viewer_cli_option(argv, &i, argc))
-            continue;
         if (!have_dir_arg) {
             dir = a;
             have_dir_arg = 1;
@@ -1014,7 +1011,6 @@ int main(int argc, char **argv)
     if (!dir)
         dir = ".";
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", dir);
-    viewer_load_config(g_game_dir);
     if (rt_config_load(g_game_dir, config_path) != 0) {
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;

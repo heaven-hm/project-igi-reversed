@@ -460,7 +460,7 @@ static void capture_write_png(const char *name, const uint8_t *bgra, int w, int 
     ihdr[9] = 2;   /* colour type: RGB */
     ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
     png_chunk(f, "IHDR", ihdr, 13u);
-    size_t zlen = 2u + rows + rows / 65535u * 5u + 5u + 4u;
+    size_t zlen = 2u + rows + (rows / 65535u + 1u) * 5u + 4u;
     uint8_t *z = malloc(zlen);
     if (z) {
         size_t n = 0;
@@ -509,13 +509,63 @@ static void capture_write_bmp(const char *name, const uint8_t *px, int w, int h)
     fclose(f);
 }
 
+/* The viewer's --capture writes PNG unless the path explicitly asks for .bmp;
+ * the debug/benchmark screenshots keep their .bmp names. */
 static void capture_write(const char *name, const uint8_t *px, int w, int h)
 {
     size_t n = strlen(name);
-    if (n >= 4 && strcasecmp(name + n - 4, ".png") == 0)
-        capture_write_png(name, px, w, h);
-    else
+    if (n >= 4 && strcasecmp(name + n - 4, ".bmp") == 0)
         capture_write_bmp(name, px, w, h);
+    else
+        capture_write_png(name, px, w, h);
+}
+
+/* Resamples the letterboxed viewport area of the drawable (fb_w_ x fb_h_,
+ * bottom-up BGRA) onto the game's own render grid (rt_w x rt_h), so a capture
+ * has the same pixel size on a 1x and a Retina display. */
+static uint8_t *capture_resample_to_render_size(const uint8_t *bgra, int fb_w_, int fb_h_)
+{
+    if (rt_w <= 0 || rt_h <= 0 || fb_w_ <= 0 || fb_h_ <= 0)
+        return NULL;
+    int left = vp_x, bottom = vp_y, width = vp_w, height = vp_h;
+    if (left < 0) left = 0;
+    if (bottom < 0) bottom = 0;
+    if (left + width > fb_w_) width = fb_w_ - left;
+    if (bottom + height > fb_h_) height = fb_h_ - bottom;
+    if (width <= 0 || height <= 0) {
+        left = 0; bottom = 0; width = fb_w_; height = fb_h_;
+    }
+    uint8_t *out = malloc((size_t)rt_w * (size_t)rt_h * 4u);
+    if (!out)
+        return NULL;
+    const double scale_x = (double)width / (double)rt_w;
+    const double scale_y = (double)height / (double)rt_h;
+    for (int y = 0; y < rt_h; y++) {
+        int y0 = bottom + (int)(y * scale_y);
+        int y1 = bottom + (int)((y + 1) * scale_y);
+        if (y1 <= y0) y1 = y0 + 1;
+        if (y1 > bottom + height) y1 = bottom + height;
+        for (int x = 0; x < rt_w; x++) {
+            int x0 = left + (int)(x * scale_x);
+            int x1 = left + (int)((x + 1) * scale_x);
+            if (x1 <= x0) x1 = x0 + 1;
+            if (x1 > left + width) x1 = left + width;
+            unsigned blue = 0, green = 0, red = 0, alpha = 0, count = 0;
+            for (int sy = y0; sy < y1; sy++) {
+                const uint8_t *row = bgra + ((size_t)sy * (size_t)fb_w_ + (size_t)x0) * 4u;
+                for (int sx = x0; sx < x1; sx++, row += 4) {
+                    blue += row[0]; green += row[1]; red += row[2]; alpha += row[3];
+                    count++;
+                }
+            }
+            uint8_t *dst = out + ((size_t)y * (size_t)rt_w + (size_t)x) * 4u;
+            dst[0] = (uint8_t)(blue / count);
+            dst[1] = (uint8_t)(green / count);
+            dst[2] = (uint8_t)(red / count);
+            dst[3] = (uint8_t)(alpha / count);
+        }
+    }
+    return out;
 }
 
 /* IGI_SHOT=N: save every Nth presented frame as shot_<frame>.bmp (debugging aid); the
@@ -540,16 +590,24 @@ static void maybe_screenshot(void)
     glReadPixels(0, 0, fb_w, fb_h, GL_BGRA, GL_UNSIGNED_BYTE, px);
     char name[640];
     const char *dir = "";
+    uint8_t *scaled = NULL;
+    int out_w = fb_w, out_h = fb_h;
     if (requested) {
         snprintf(name, sizeof(name), "%s", capture_path);
         capture_path[0] = '\0';
+        scaled = capture_resample_to_render_size(px, fb_w, fb_h);
+        if (scaled) {
+            out_w = rt_w;
+            out_h = rt_h;
+        }
     } else if (tick_shot)
         snprintf(name, sizeof(name), "%s", tick_shot);
     else if (bench_shot >= 0)
         snprintf(name, sizeof(name), "%sbench_shot_%05d.bmp", dir, bench_shot);
     else
         snprintf(name, sizeof(name), "%sshot_%05u.bmp", dir, frame);
-    capture_write(name, px, fb_w, fb_h);
+    capture_write(name, scaled ? scaled : px, out_w, out_h);
+    free(scaled);
     free(px);
 }
 

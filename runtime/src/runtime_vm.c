@@ -15,6 +15,7 @@ static char g_vm_default[RT_VM_NAME_MAX];
 static RtVmSection g_vm_selected;
 static int g_vm_active;
 static char g_vm_error[512];
+static char g_vm_ini_path[1200];
 
 static void vm_trim(char *text)
 {
@@ -139,6 +140,7 @@ int rt_vm_load_file(const char *ini_path, const char *section_name)
     g_vm_default[0] = '\0';
     g_vm_error[0] = '\0';
     g_vm_active = 0;
+    g_vm_ini_path[0] = '\0';
     memset(&g_vm_selected, 0, sizeof(g_vm_selected));
 
     if (!ini_path || !*ini_path) {
@@ -150,6 +152,7 @@ int rt_vm_load_file(const char *ini_path, const char *section_name)
         snprintf(g_vm_error, sizeof(g_vm_error), "cannot open %s", ini_path);
         return -1;
     }
+    snprintf(g_vm_ini_path, sizeof(g_vm_ini_path), "%s", ini_path);
     int status = vm_parse_file(file, ini_path, g_vm_sections, &g_vm_section_count,
                                g_vm_default, sizeof(g_vm_default));
     fclose(file);
@@ -179,6 +182,15 @@ int rt_vm_load(const char *game_dir, const char *section_name)
     return rt_vm_load_file(path, section_name);
 }
 
+void rt_vm_select(const char *name, const char *kind, const char *asset)
+{
+    memset(&g_vm_selected, 0, sizeof(g_vm_selected));
+    snprintf(g_vm_selected.name, sizeof(g_vm_selected.name), "%s", name ? name : "");
+    snprintf(g_vm_selected.kind, sizeof(g_vm_selected.kind), "%s", kind ? kind : "");
+    snprintf(g_vm_selected.asset, sizeof(g_vm_selected.asset), "%s", asset ? asset : "");
+    g_vm_active = 1;
+}
+
 const RtVmSection *rt_vm_section(void)
 {
     return g_vm_active ? &g_vm_selected : NULL;
@@ -199,6 +211,11 @@ void rt_vm_set_frames(int frames)
 {
     if (g_vm_active)
         g_vm_selected.frames = frames;
+}
+
+const char *rt_vm_ini_path(void)
+{
+    return g_vm_ini_path;
 }
 
 const char *rt_vm_error(void)

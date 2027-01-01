@@ -64,6 +64,11 @@ int rt_vm_load(const char *game_dir, const char *section_name);
 int rt_vm_scan(const char *ini_path, RtVmSection *sections, int max_sections,
                char *active_out, size_t active_size);
 
+/* Select a section that did not come from the ini (the viewer's direct
+ * `--viewer <name>` form, where <name> also names the asset when igi1vm.ini
+ * has no such block). */
+void rt_vm_select(const char *name, const char *kind, const char *asset);
+
 /* The resolved section, or NULL when no runtime was selected. */
 const RtVmSection *rt_vm_section(void);
 
@@ -75,6 +80,9 @@ void rt_vm_set_capture(const char *path);
 
 /* --frames <n>: override the section's own frame budget. */
 void rt_vm_set_frames(int frames);
+
+/* The ini file the last successful rt_vm_load_file read ("" when none). */
+const char *rt_vm_ini_path(void);
 
 /* Why the last rt_vm_load* or rt_vm_scan failed ("" when it succeeded). */
 const char *rt_vm_error(void);
