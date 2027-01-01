@@ -14,15 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Grid_Set(Grid * grid, int intValue, int intValue2, uint8_t intValue3)
 {
   rt_native_method_enter(0x004B76F0u, "Grid_Set", 4u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(grid)), (uint64_t)(uint32_t)(intValue), (uint64_t)(uint32_t)(intValue2), (uint64_t)(uint32_t)(intValue3));
-  int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((grid)))));
+  GuestGrid *self = (GuestGrid *)igi_ptr((uintptr_t)(grid));
   int32_t coordX = (int32_t)(intValue);
   int32_t coordY = (int32_t)(intValue2);
   uint32_t count = (uint32_t)(intValue3);
-  *((uint8_t *)igi_ptr((uintptr_t)((*((int16_t *)igi_ptr((uintptr_t)((group + 4)))) * coordY + group + 0x10 + coordX)))) = count;
+  self->cells[(int32_t)self->cols * coordY + coordX] = (uint8_t)count;
   return;
 
 }

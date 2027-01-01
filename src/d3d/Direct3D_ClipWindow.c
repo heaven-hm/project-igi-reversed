@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "d3d.h"
+#include "../us_guest_types.h"
 
 void Direct3D_ClipWindow(ClipRect * clipRect)
 {
-  int32_t result = (int32_t)igi_guest_addr((const void *)(clipRect));
+  GuestClipRect *rect = (GuestClipRect *)igi_ptr((uintptr_t)clipRect);
   uint32_t errorString;
   int32_t intValue2;
   float * floatPtr3;
@@ -34,11 +35,11 @@ void Direct3D_ClipWindow(ClipRect * clipRect)
   }
   localVar_420[0] = 2.8026e-45;
   localVar_420[1] = 2.10195e-44;
-  localVar_420[3] = *(float *)(result + 0x14) + *(float *)(result + 0xc);
-  localVar_420[2] = *(float *)(result + 0xc);
-  localVar_410 = *(uint32_t *)(result + 0x10);
+  localVar_420[3] = rect->width + rect->left;
+  localVar_420[2] = rect->left;
+  localVar_410 = igi_float_bits(rect->top);
   localVar_404 = globalData_00bcadc8;
-  localVar_40c = *(float *)(result + 0x18) + *(float *)(result + 0x10);
+  localVar_40c = rect->height + rect->top;
   localVar_408 = globalData_00bcada0;
   intValue2 = (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)globalData_005ca114)) + 0x6c))(globalData_005ca114,localVar_420);
   if (intValue2 == 0) {

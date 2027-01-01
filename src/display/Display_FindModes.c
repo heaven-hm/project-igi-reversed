@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "display.h"
+#include "../us_guest_types.h"
 
 int32_t Display_FindModes(int32_t param1, uint32_t param2, CodePointer * param3)
 {
@@ -22,6 +23,9 @@ int32_t Display_FindModes(int32_t param1, uint32_t param2, CodePointer * param3)
   int32_t intValue3;
   int32_t * ptrVal4;
   int32_t localVar_4;
+  GuestDisplayMode *filter_mode;
+
+  filter_mode = (GuestDisplayMode *)igi_ptr((uintptr_t)param1);
 
   intValue2 = 0;
   intValue3 = 0;
@@ -42,16 +46,16 @@ label_004919ec:
       localVar_4 = intValue2;
     }
     else {
-      if (((param2 & 1) != 0) && (*(int32_t *)(param1 + 4) != ptrVal4[-1])) {
+      if (((param2 & 1) != 0) && (filter_mode->width != ptrVal4[-1])) {
         byteValue1 = false;
       }
-      if (((param2 & 2) != 0) && (*(int32_t *)(param1 + 8) != *ptrVal4)) {
+      if (((param2 & 2) != 0) && (filter_mode->height != *ptrVal4)) {
         byteValue1 = false;
       }
-      if (((param2 & 4) != 0) && (*(int32_t *)(param1 + 0x10) != ptrVal4[2])) {
+      if (((param2 & 4) != 0) && (filter_mode->depth != ptrVal4[2])) {
         byteValue1 = false;
       }
-      if ((((param2 & 8) == 0) || (*(int32_t *)(param1 + 0x18) == ptrVal4[4])) && (byteValue1))
+      if ((((param2 & 8) == 0) || (filter_mode->refreshRate == ptrVal4[4])) && (byteValue1))
       goto label_004919ec;
     }
     intValue3 = intValue3 + 1;

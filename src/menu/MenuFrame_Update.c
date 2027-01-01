@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 uint32_t MenuFrame_Update(int32_t param1, uint32_t param2)
 {
@@ -21,18 +22,18 @@ uint32_t MenuFrame_Update(int32_t param1, uint32_t param2)
   uint32_t type = MenuWindow_GetType();
   GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + ((type & 0xffffu) * 4u));
   uint32_t arguments[2] = { (uint32_t)param1, param2 };
-  uint32_t * block = (uint32_t *)igi_ptr((uintptr_t)((uint32_t)param1 + 0x94u));
+  GuestMenuFrame *frame = (GuestMenuFrame *)igi_ptr((uintptr_t)param1);
   uint32_t index;
 
   (void)igi_call_guest(handler, 2u, arguments);
   for (index = 0; index < 8; index = index + 1) {
-    block[index] = 0;
+    frame->sprites[index] = 0;
   }
-  *(uint8_t *)igi_ptr((uintptr_t)((uint32_t)param1 + 0x54u)) = 0;
-  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)param1 + 0x20u)) = 0xdc;
-  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)param1 + 0x24u)) = 0xdc;
-  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)param1 + 0x28u)) = 200;
-  *(uint32_t *)igi_ptr((uintptr_t)((uint32_t)param1 + 0x2cu)) = 0x28;
+  frame->label[0] = 0;
+  frame->window.x = 0xdc;
+  frame->window.y = 0xdc;
+  frame->window.w = 200;
+  frame->window.h = 0x28;
   return 0xdc;
 
 }

@@ -14,23 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void RenderMode_Init(void)
 {
   rt_native_method_enter(0x004B0DC0u, "RenderMode_Init", 0u);
-  int32_t word_index;
+  GuestRenderModeEntry *modes = (GuestRenderModeEntry *)igi_ptr((uintptr_t)US_RENDER_MODES_BASE);
+  GuestRenderModeEntry *current = (GuestRenderModeEntry *)igi_ptr((uintptr_t)US_RENDER_CURRENT_BASE);
+  GuestRenderModeMethod *methods = (GuestRenderModeMethod *)igi_ptr((uintptr_t)US_RENDER_METHODS_BASE);
+  uint32_t mode_index;
+  uint32_t method_index;
 
-  for (word_index = 0; word_index < 0x410; word_index = word_index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(0x00a950a0 + word_index * 4)) = 0;
+  for (mode_index = 0; mode_index < US_RENDER_MODE_MAX; mode_index++) {
+    modes[mode_index] = (GuestRenderModeEntry){0};
   }
-  for (word_index = 0; word_index < 0x82; word_index = word_index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(0x00a94e80 + word_index * 4)) = 0;
+  *current = (GuestRenderModeEntry){0};
+  for (method_index = 0; method_index < US_RENDER_MODE_METHOD_MAX; method_index++) {
+    methods[method_index] = (GuestRenderModeMethod){0};
   }
-  for (word_index = 0; word_index < 0x100; word_index = word_index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(0x00a94a80 + word_index * 4)) = 0;
-  }
-  *(uint32_t *)igi_ptr((uintptr_t)(0x00942304)) = 8;
-  *(uint32_t *)igi_ptr((uintptr_t)(0x00a94a64)) = 0xffffffff;
+  globalData_00942304 = 8;
+  globalData_00a94a64 = 0xffffffff;
   return;
 
 }

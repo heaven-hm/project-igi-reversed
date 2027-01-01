@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void OffscreenBuffer_New(OffscreenBuffer * offscreenBuffer, int intValue, int intValue2)
 {
-  int32_t * valueB = (int32_t *)igi_ptr((uintptr_t)(offscreenBuffer));
+  GuestOffscreenBuffer *buffer = (GuestOffscreenBuffer *)igi_ptr((uintptr_t)(offscreenBuffer));
   int32_t width = (int32_t)(intValue);
   int32_t height = (int32_t)(intValue2);
   uint32_t * alloc;
@@ -25,9 +26,9 @@ void OffscreenBuffer_New(OffscreenBuffer * offscreenBuffer, int intValue, int in
   int32_t index;
 
   alloc = (uint32_t *)Mem_Alloc(width * height * 4,4);
-  valueB[2] = (int32_t)alloc;
-  valueB[1] = height;
-  *valueB = width;
+  buffer->pixels = (uint32_t)(uintptr_t)alloc;
+  buffer->height = height;
+  buffer->width = width;
   for (uintValue2 = width * height & 0x3fffffff; uintValue2 != 0; uintValue2 = uintValue2 - 1) {
     *alloc = 0;
     alloc = alloc + 1;
