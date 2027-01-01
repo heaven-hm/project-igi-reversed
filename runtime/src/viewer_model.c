@@ -9,6 +9,7 @@
  * runs the viewport's own draw handler (ViewportQTask_DrawHandler) and the
  * display's next/end frame pair.
  */
+#include "recomp.h"
 #include "viewer.h"
 #include "runtime.h"
 #include "native.h"
@@ -126,10 +127,12 @@ static float viewer_model_radius(uint32_t vir_model)
 
 int viewer_model_init(const char *model_name)
 {
-    const char *container = g_viewer_config.model_file && g_viewer_config.model_file[0]
-                                ? g_viewer_config.model_file : "COMMON";
-    const char *directory = g_viewer_config.model_dir && g_viewer_config.model_dir[0]
-                                ? g_viewer_config.model_dir : "LOCAL:common/";
+    const ViewerConfig *config = viewer_config();
+    const char *container = config->model_file && config->model_file[0]
+                                ? config->model_file : "COMMON";
+    const char *directory = config->model_dir && config->model_dir[0]
+                                ? config->model_dir : "LOCAL:common/";
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: model '%s' from '%s%s'", model_name, directory, container);
     (void)viewer_call1(VIEWER_MODEL_SET_DIR, scratch_strdup_permanent(directory));
     (void)viewer_call1(VIEWER_MODEL_SET_ANIM_DIR, scratch_strdup_permanent("LOCAL:common/"));
 
@@ -143,13 +146,13 @@ int viewer_model_init(const char *model_name)
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: ModelFile_Load('%s%s') -> %08X",
                    directory, container, model_file);
     if (model_file == 0u)
-        return -1;
+        return 0;
     const uint32_t vir_model = viewer_call1(VIEWER_VIRMODEL_FIND, name);
     const uint32_t model_lod = viewer_call1(VIEWER_MODEL_LOD_FIND, name);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: VirModel_Find('%s') -> %08X, ModelLod_Find -> %08X, lod count %u, first lod %08X",
                    model_name, vir_model, model_lod, (uint32_t)RD32(vir_model + 0x3Cu) & 0xFFFFu, RD32(vir_model));
     if (vir_model == 0u)
-        return -1;
+        return 0;
     /* The renderer's model batches create each sub-mesh's vertex buffer here. */
     (void)igi_call_guest(VIEWER_RENDER_INIT_MODELS, 0u, NULL);
 
@@ -189,7 +192,7 @@ int viewer_model_init(const char *model_name)
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: world %08X camera %08X viewport %08X",
                    viewer_world, viewer_camera, viewer_viewport);
     if (viewer_viewport == 0u)
-        return -1;
+        return 0;
 
     (void)viewer_call2(VIEWER_TERRA_DRAW_TASK_NEW, viewer_viewport, viewer_world);
     /* The game's own model view box turns the world draw off: there is no level
@@ -209,7 +212,7 @@ int viewer_model_init(const char *model_name)
     (void)viewer_call3(VIEWER_RIGID_OBJ_INIT, viewer_world, object, vir_model);
     (void)viewer_call3(VIEWER_DYNCUBE_LISTADD, viewer_world, object, 1u);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: model object %08X (type %u) virmodel %08X", object, object_type, vir_model);
-    return 0;
+    return 1;
 }
 
 void viewer_model_frame(void)

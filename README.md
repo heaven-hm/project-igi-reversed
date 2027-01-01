@@ -157,23 +157,6 @@ cmake --build build --parallel 8
 | Linux            | `build/igi1`                                                                              |
 | Windows (64-bit) | `build/igi1.exe` (or cross-compile via `-DCMAKE_TOOLCHAIN_FILE=cmake/x86_64-mingw.cmake`) |
 
-### Game viewer: one named model, no level
-
-```sh
-./build/igi1 /path/to/IGI --viewer human --frames 3 --capture frame.bmp
-```
-
-`--viewer <model>` runs the game's own window, display, Direct3D device and renderer
-with no flow screen, no menu and no level: `Game_Start`'s entry is taken over, the
-engine's `Modules_Open` runs (it opens the display, once, and initialises the
-renderer), the display mode is set, the named model is loaded through the game's own
-loader (`VirModel_Add` → `ModelFile_Load` → `VirModel_Find`), and it is drawn in a
-viewport of its own (`World_New`, `Camera_Init`, `Viewport_New`, a `TerraDraw` task
-and a `RigidDynCubeObj` holding the model) for `--frames` presented frames
-(default 3). `--capture <file>` writes the last presented frame (32-bit BMP, the
-runtime's screenshot format). Without `--viewer` nothing here runs and the game boots
-as usual.
-
 ---
 
 ## 🔬 How the Reconstruction Works
@@ -387,6 +370,105 @@ filter =
 ```
 
 </details>
+
+---
+
+## 🎬 Game Runtime viewer
+
+A viewer run boots the game without its flow screen: the window, the Direct3D
+device and the game's own renderer come up through the engine's own init, and a
+bounded frame loop draws what the section names, then exits. No intro, no menu,
+no level.
+
+`build/igi1vm` (a copy of `build/igi1`) is the Game Runtime host: it manages
+named runtime instances and runs the viewer.
+
+```sh
+build/igi1vm start runtime-cli human --frames 30          # open the runtime, 30 frames
+build/igi1vm start runtime-cli human --frames 30 --logs   # same, log on stdout
+build/igi1vm ps                                           # instances and their state
+build/igi1vm pause runtime-cli human                      # SIGSTOP the instance
+build/igi1vm resume runtime-cli human                     # SIGCONT
+build/igi1vm restart runtime-cli human                    # stop + start again
+build/igi1vm stop runtime-cli human                       # stop the instance
+build/igi1vm runtime list                                 # what the ini offers (alias --list-viewer)
+```
+
+| Command / option | Meaning |
+|:-----------------|:--------|
+| `start runtime-cli <name>` | Start the named runtime in its own window (default mode) |
+| `start runtime-game <name>` | Start it in the game's windowed mode |
+| `--frames <n>` | Frame budget; the runtime exits on its own after `n` frames |
+| `--logs` (`--logs--info`, `--info`) | Follow the runtime log on stdout until it exits |
+| `--capture <file>` | Save the last presented frame (PNG unless the path ends in `.bmp`) |
+| `--ini <path>`, `--game-dir <dir>` | The ini / game folder to use |
+| `ps` | List instances: mode, state (running / paused / stopped / exited), pid |
+| `pause`, `resume`, `stop`, `restart` | Act on a running instance: `pause runtime-cli human` (SIGSTOP/SIGCONT on POSIX) |
+| `runtime list`, `--list-viewer` | List the `igi1vm.ini` sections with their asset and state |
+| `help`, `version`, `inspect <file.qvm>` | Usage, version, QVM image header/tables |
+
+A single-process foreground run is also available:
+
+```sh
+build/igi1 /path/to/IGI --viewer human --frames 30 --capture out.png
+```
+
+Instances are recorded under `$TMPDIR/igi1vm-runtime/<name>.json` with their log
+in `<name>.log`, so `ps` and the stop family reach a runtime started from
+another shell. `IGI1VM_STATE_DIR` overrides that directory. `--frames` bounds
+the run: after the last presented frame the viewer hook returns to the guest's
+`Game_Start`, the game tears its window down and the process exits 0.
+
+The `[<name>]` block is read from `--ini`, `IGI1VM_INI`, `<game folder>/igi1vm.ini`
+or `./igi1vm.ini`:
+
+```ini
+[runtime]
+active = human
+
+[human]
+kind   = model      ; model | sound | status: what `asset` names
+asset  = human
+capture = out.png
+width  = 1280       ; display/render size; the capture is this size on any display
+height = 960
+frames = 0          ; 0 = the viewer default (30) or the --frames value
+seconds = 0
+```
+
+`Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
+calls `Core_Init`/`Engine_Init` afterwards, so the game's own
+`Display can only be opened once!` guard cannot fire.
+
+### Drawing a model: the model asset fields
+
+A model is loaded through the game's own loader: the name is registered with
+`VirModel_Add`, its `.mtp` container is read by `ModelFile_Load`, and
+`VirModel_Find` returns the record the renderer draws in a viewport of its own
+(`World_New`, `Camera_Init`, `Viewport_New`, a `TerraDraw` task and a
+`RigidDynCubeObj` holding the model). The container the name lives in is the
+asset's `model_dir` and `model_file` (`--model-dir` / `--model-file` on the
+command line):
+
+```sh
+build/igi1 /path/to/IGI --viewer \
+    --model mapcomputer \
+    --model-dir "LOCAL:MISSIONS/location0/COMMON/" --model-file location0 \
+    --frames 2 --capture out.bmp
+```
+
+```ini
+[viewer]
+model      = mapcomputer
+model_dir  = LOCAL:MISSIONS/location0/COMMON/
+model_file = location0
+```
+
+`mapcomputer` is a plain (non-lightmapped) mesh from the `location0` mission
+container; lightmapped meshes need a lightmap upload the viewer does not run.
+The camera sits one model radius in front of the origin (farther than the
+detail distance the LOD query draws at), the ambient is the model view box's
+0.5 grey and the viewport fog is off, since a level supplies neither there.
 
 ---
 

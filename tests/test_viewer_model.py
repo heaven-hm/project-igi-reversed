@@ -1,7 +1,7 @@
 """Game viewer: load a named model with the game's own loader and draw it.
 
-Drives the real `igi1` binary with `--viewer <model> --model-dir <dir> --model-file <file>
---frames <n> --capture <file>` against the US retail game folder.  The model is the
+Drives the real `igi1` binary with `--viewer --model <name> --model-dir <dir>
+--model-file <file> --frames <n> --capture <file>` against the US retail game folder.  The model is the
 `mapcomputer` mesh inside the mission container `LOCAL:MISSIONS/location0/COMMON/location0`:
 a plain (non-lightmapped) model, so it draws through the shim's Direct3D path without
 needing a lightmap upload.
@@ -55,7 +55,7 @@ def _run_viewer(tmp_path: Path, frames: int, timeout: int = 180):
     env.pop("IGI_HEADLESS", None)
     capture = tmp_path / "viewer.bmp"
     proc = subprocess.run(
-        [str(igi1), str(exe.parent), "--viewer", MODEL_NAME,
+        [str(igi1), str(exe.parent), "--viewer", "--model", MODEL_NAME,
          "--model-dir", MODEL_DIR, "--model-file", MODEL_FILE,
          "--frames", str(frames), "--capture", str(capture)],
         cwd=tmp_path, env=env, capture_output=True, text=True, timeout=timeout)
@@ -66,8 +66,8 @@ def test_viewer_loads_named_model_and_captures_frame(tmp_path: Path) -> None:
     proc, capture = _run_viewer(tmp_path, 2)
     output = proc.stdout + proc.stderr
     assert proc.returncode == 0, output[-4000:]
-    assert f"viewer: model '{MODEL_NAME}' (no level, no flow)" in output
-    assert "viewer: engine up (Modules_Open)" in output
+    assert f"viewer: model '{MODEL_NAME}' loaded" in output
+    assert "viewer: Modules_Open (window + display + renderer)" in output
     assert "viewer: display mode set" in output
     assert f"viewer: ModelFile_Load('{MODEL_DIR}{MODEL_FILE}')" in output
     assert f"viewer: VirModel_Find('{MODEL_NAME}')" in output

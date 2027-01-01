@@ -954,9 +954,7 @@ int main(int argc, char **argv)
 {
     /* Game folder: first positional argument, else $IGI_PATH, else legacy
      * $IGI_DIR, else ".".  Optional --trace-native[=FILTER] enables per-call
-     * tracing; --trace-filter=FILTER is an alias that also enables tracing.
-     * --viewer <model> [--capture <file>] [--frames <n>] runs the game viewer
-     * (runtime/src/viewer.c) instead of the flow screen. */
+     * tracing; --trace-filter=FILTER is an alias that also enables tracing. */
     const char *dir = getenv("IGI_PATH");
     if (!dir || !*dir)
         dir = getenv("IGI_DIR");
@@ -988,46 +986,9 @@ int main(int argc, char **argv)
             config_path = a + 9;
             continue;
         }
-        if (strcmp(a, "--viewer") == 0 && i + 1 < argc) {
-            g_viewer_config.model = argv[++i];
+        /* Game Runtime viewer options (--viewer, --runtime, --capture, ...). */
+        if (viewer_cli_option(argv, &i, argc))
             continue;
-        }
-        if (strncmp(a, "--viewer=", 9) == 0) {
-            g_viewer_config.model = a + 9;
-            continue;
-        }
-        if (strcmp(a, "--model-file") == 0 && i + 1 < argc) {
-            g_viewer_config.model_file = argv[++i];
-            continue;
-        }
-        if (strncmp(a, "--model-file=", 13) == 0) {
-            g_viewer_config.model_file = a + 13;
-            continue;
-        }
-        if (strcmp(a, "--model-dir") == 0 && i + 1 < argc) {
-            g_viewer_config.model_dir = argv[++i];
-            continue;
-        }
-        if (strncmp(a, "--model-dir=", 12) == 0) {
-            g_viewer_config.model_dir = a + 12;
-            continue;
-        }
-        if (strcmp(a, "--capture") == 0 && i + 1 < argc) {
-            g_viewer_config.capture = argv[++i];
-            continue;
-        }
-        if (strncmp(a, "--capture=", 10) == 0) {
-            g_viewer_config.capture = a + 10;
-            continue;
-        }
-        if (strcmp(a, "--frames") == 0 && i + 1 < argc) {
-            g_viewer_config.frames = atoi(argv[++i]);
-            continue;
-        }
-        if (strncmp(a, "--frames=", 9) == 0) {
-            g_viewer_config.frames = atoi(a + 9);
-            continue;
-        }
         if (!have_dir_arg) {
             dir = a;
             have_dir_arg = 1;
@@ -1040,6 +1001,7 @@ int main(int argc, char **argv)
     if (!dir)
         dir = ".";
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", dir);
+    viewer_load_config(g_game_dir);
     if (rt_config_load(g_game_dir, config_path) != 0) {
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
@@ -1117,6 +1079,11 @@ int main(int argc, char **argv)
     signal(SIGABRT, crash_handler);
     signal(SIGILL, crash_handler);
 #endif
+    /* A viewer run declines AppMain_WinMain's C11 body so it runs as the
+     * recompiled guest code and its `call Game_Start` reaches the viewer hook
+     * (runtime/src/viewer.c). Stock runs keep the C11 body. */
+    if (viewer_requested())
+        g_native_decline = 0x0048F530u;
     c->r[4] -= 4u;
     WR32(c->r[4], GUEST_RETURN_MAGIC);
     rt_dispatch(c, entry);

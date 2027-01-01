@@ -11,6 +11,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <strings.h>
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
 #include <arm_neon.h>
 #endif
@@ -375,13 +377,145 @@ void render_begin_frame(void)
     update_letterbox();
 }
 
-/* A capture path asked for by the host (game viewer --capture): the next
- * presented frame is written there and the request is cleared. */
-static char requested_capture[640];
+
+/* A capture asked for by the Game Runtime viewer (runtime/src/viewer.c): the
+ * path is written for the next presented frame and the request is cleared. */
+static char capture_path[640];
 
 void render_request_capture(const char *path)
 {
-    snprintf(requested_capture, sizeof(requested_capture), "%s", path ? path : "");
+    if (!path)
+        capture_path[0] = '\0';
+    else
+        snprintf(capture_path, sizeof(capture_path), "%s", path);
+}
+
+static uint32_t png_crc_step(uint32_t crc, const uint8_t *d, size_t n)
+{
+    for (size_t i = 0; i < n; i++) {
+        crc ^= d[i];
+        for (int k = 0; k < 8; k++)
+            crc = (crc >> 1) ^ (0xEDB88320u & (uint32_t)(-(int32_t)(crc & 1u)));
+    }
+    return crc;
+}
+
+static uint32_t png_adler32(const uint8_t *d, size_t n)
+{
+    uint32_t a = 1, b = 0;
+    for (size_t i = 0; i < n; i++) {
+        a = (a + d[i]) % 65521u;
+        b = (b + a) % 65521u;
+    }
+    return (b << 16) | a;
+}
+
+static void png_chunk(FILE *f, const char *type, const uint8_t *data, uint32_t len)
+{
+    uint8_t hdr[8];
+    hdr[0] = (uint8_t)(len >> 24); hdr[1] = (uint8_t)(len >> 16);
+    hdr[2] = (uint8_t)(len >> 8); hdr[3] = (uint8_t)len;
+    memcpy(hdr + 4, type, 4);
+    fwrite(hdr, 1, 8, f);
+    if (len)
+        fwrite(data, 1, len, f);
+    uint32_t crc = ~png_crc_step(png_crc_step(0xFFFFFFFFu, hdr + 4, 4u), data, len);
+    uint8_t tail[4];
+    tail[0] = (uint8_t)(crc >> 24); tail[1] = (uint8_t)(crc >> 16);
+    tail[2] = (uint8_t)(crc >> 8); tail[3] = (uint8_t)crc;
+    fwrite(tail, 1, 4, f);
+}
+
+/* Writes the frame as PNG (8-bit RGB, stored deflate blocks) — the --capture
+ * format of the viewer. `bgra` is GL_BGRA (bottom-up rows). */
+static void capture_write_png(const char *name, const uint8_t *bgra, int w, int h)
+{
+    size_t rows = (size_t)h * (1u + (size_t)w * 3u);
+    uint8_t *raw = malloc(rows);
+    if (!raw)
+        return;
+    uint8_t *p = raw;
+    for (int y = h - 1; y >= 0; y--) {
+        const uint8_t *src = bgra + (size_t)y * (size_t)w * 4u;
+        *p++ = 0;
+        for (int x = 0; x < w; x++, src += 4) {
+            *p++ = src[2];
+            *p++ = src[1];
+            *p++ = src[0];
+        }
+    }
+    FILE *f = fopen(name, "wb");
+    if (!f) {
+        free(raw);
+        return;
+    }
+    static const uint8_t sig[8] = { 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A };
+    fwrite(sig, 1, 8, f);
+    uint8_t ihdr[13];
+    ihdr[0] = (uint8_t)(w >> 24); ihdr[1] = (uint8_t)(w >> 16);
+    ihdr[2] = (uint8_t)(w >> 8); ihdr[3] = (uint8_t)w;
+    ihdr[4] = (uint8_t)(h >> 24); ihdr[5] = (uint8_t)(h >> 16);
+    ihdr[6] = (uint8_t)(h >> 8); ihdr[7] = (uint8_t)h;
+    ihdr[8] = 8;   /* bit depth */
+    ihdr[9] = 2;   /* colour type: RGB */
+    ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+    png_chunk(f, "IHDR", ihdr, 13u);
+    size_t zlen = 2u + rows + rows / 65535u * 5u + 5u + 4u;
+    uint8_t *z = malloc(zlen);
+    if (z) {
+        size_t n = 0;
+        z[n++] = 0x78; z[n++] = 0x01;
+        size_t off = 0;
+        while (off < rows) {
+            size_t chunk = rows - off > 65535u ? 65535u : rows - off;
+            int last = off + chunk >= rows;
+            z[n++] = (uint8_t)(last ? 1 : 0);
+            z[n++] = (uint8_t)(chunk & 0xFF);
+            z[n++] = (uint8_t)((chunk >> 8) & 0xFF);
+            z[n++] = (uint8_t)(~chunk & 0xFF);
+            z[n++] = (uint8_t)((~chunk >> 8) & 0xFF);
+            memcpy(z + n, raw + off, chunk);
+            n += chunk;
+            off += chunk;
+        }
+        uint32_t adler = png_adler32(raw, rows);
+        z[n++] = (uint8_t)(adler >> 24); z[n++] = (uint8_t)(adler >> 16);
+        z[n++] = (uint8_t)(adler >> 8); z[n++] = (uint8_t)adler;
+        png_chunk(f, "IDAT", z, (uint32_t)n);
+        free(z);
+    }
+    png_chunk(f, "IEND", NULL, 0u);
+    fclose(f);
+    free(raw);
+}
+
+static void capture_write_bmp(const char *name, const uint8_t *px, int w, int h)
+{
+    FILE *f = fopen(name, "wb");
+    if (!f)
+        return;
+    uint32_t size = 54u + (uint32_t)w * (uint32_t)h * 4u;
+    uint8_t hdr[54] = { 'B', 'M' };
+    memcpy(hdr + 2, &size, 4);
+    hdr[10] = 54;
+    hdr[14] = 40;
+    int32_t bw = w, bh = h;
+    memcpy(hdr + 18, &bw, 4);
+    memcpy(hdr + 22, &bh, 4);
+    hdr[26] = 1;
+    hdr[28] = 32;
+    fwrite(hdr, 1, 54, f);
+    fwrite(px, 4, (size_t)w * (size_t)h, f);
+    fclose(f);
+}
+
+static void capture_write(const char *name, const uint8_t *px, int w, int h)
+{
+    size_t n = strlen(name);
+    if (n >= 4 && strcasecmp(name + n - 4, ".png") == 0)
+        capture_write_png(name, px, w, h);
+    else
+        capture_write_bmp(name, px, w, h);
 }
 
 /* IGI_SHOT=N: save every Nth presented frame as shot_<frame>.bmp (debugging aid); the
@@ -398,7 +532,7 @@ static void maybe_screenshot(void)
     int forced = g_trace_next_frame == 2;
     int bench_shot = bench_shot_due();
     const char *tick_shot = tick_test_shot_due();
-    int requested = requested_capture[0] != '\0';
+    int requested = capture_path[0] != '\0';
     if (!forced && bench_shot < 0 && !tick_shot && !requested && (every <= 0 || frame % (unsigned)every))
         return;
     uint8_t *px = malloc((size_t)fb_w * (size_t)fb_h * 4u);
@@ -406,32 +540,16 @@ static void maybe_screenshot(void)
     glReadPixels(0, 0, fb_w, fb_h, GL_BGRA, GL_UNSIGNED_BYTE, px);
     char name[640];
     const char *dir = "";
-    if (requested)
-        snprintf(name, sizeof(name), "%s", requested_capture);
-    else if (tick_shot)
+    if (requested) {
+        snprintf(name, sizeof(name), "%s", capture_path);
+        capture_path[0] = '\0';
+    } else if (tick_shot)
         snprintf(name, sizeof(name), "%s", tick_shot);
     else if (bench_shot >= 0)
         snprintf(name, sizeof(name), "%sbench_shot_%05d.bmp", dir, bench_shot);
     else
         snprintf(name, sizeof(name), "%sshot_%05u.bmp", dir, frame);
-    if (requested)
-        requested_capture[0] = '\0';
-    FILE *f = fopen(name, "wb");
-    if (f) {
-        uint32_t size = 54u + (uint32_t)fb_w * (uint32_t)fb_h * 4u;
-        uint8_t h[54] = { 'B', 'M' };
-        memcpy(h + 2, &size, 4);
-        h[10] = 54;
-        h[14] = 40;
-        int32_t w = fb_w, hh = fb_h;
-        memcpy(h + 18, &w, 4);
-        memcpy(h + 22, &hh, 4);
-        h[26] = 1;
-        h[28] = 32;
-        fwrite(h, 1, 54, f);
-        fwrite(px, 4, (size_t)fb_w * (size_t)fb_h, f);
-        fclose(f);
-    }
+    capture_write(name, px, fb_w, fb_h);
     free(px);
 }
 

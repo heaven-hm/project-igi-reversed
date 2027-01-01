@@ -13,11 +13,41 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
-- **Game viewer: one named model, no level.** `igi1 <gamedir> --viewer <model>
-  [--capture <file>] [--frames <n>]` takes the boot over at `Game_Start`, runs the
-  engine's own `Modules_Open` and display mode, loads the model with the game's
-  loader (`VirModel_Add` → `ModelFile_Load` → `VirModel_Find`) and draws it in its
-  own viewport; `--capture` writes the last presented frame.
+- **Viewer: draw a named model with the game's own loader.** `--model <name>` with
+  `--model-dir <resource dir>` / `--model-file <.mtp container>` (`model_dir` /
+  `model_file` in the `[viewer]` section) loads the model through `VirModel_Add` →
+  `ModelFile_Load` → `VirModel_Find`, builds a scene of its own (`World_New`,
+  `Camera_Init`, `Viewport_New`, a `TerraDraw` task and a `RigidDynCubeObj` holding
+  the model), runs `Direct3DRender_InitModels` so the sub-mesh vertex buffers exist,
+  and draws it every frame. The camera sits one model radius in front of the origin
+  (past the detail distance `ModelObj_GetLOD` returns -1 at), the ambient is the
+  model view box's 0.5 grey, the viewport fog is off (a level supplies it; its
+  zeroed range paints black), and the display mode is seeded 640x480x16 with the
+  all-zero DirectDraw driver GUID the retail enumerator accepts. Verified with
+  `mapcomputer` from `LOCAL:MISSIONS/location0/COMMON/location0`:
+  `tests/test_viewer_model.py` asserts the loader log lines and that the captured
+  frame carries more than one colour.
+- **Game Runtime CLI (`igi1vm`)**: `igi1vm start runtime-cli <name> [--frames N] [--logs]
+  [--capture out.png]` starts the Game Runtime as a detached process recorded under
+  `$TMPDIR/igi1vm-runtime/<name>.json`; `ps`, `pause`, `resume`, `stop`, `restart` act on that
+  instance from another shell (SIGSTOP/SIGCONT/SIGTERM on POSIX), `--logs` follows the runtime log
+  on stdout, and `runtime list` / `--list-viewer` prints the `igi1vm.ini` sections with their
+  asset and state. A run names its section (`start runtime-cli <name>`, `--viewer <name>`) or
+  falls back to the `[runtime] active` key; without either the loader reports `no runtime named`.
+  `--frames N` bounds the loop so the run exits by itself; `--capture` writes
+  PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
+  and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
+  viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
+- **Game Runtime viewer bring-up (`--viewer`)**: a viewer run boots the game but replaces
+  `Game_Start` (0x00401000) so the flow screen never starts — `Flow_New`/`Flow_SetRequest`
+  are not reached, so there is no intro, menu or level. The bring-up runs the engine's own
+  init (`Modules_Open`, which owns the single `Display_Open`), reads the profile
+  configuration (as the flow's create handler would), sets the display mode
+  (`Game_SetDisplayMode`, which creates the Direct3D device) and then runs a bounded frame
+  loop (clear, feature draws, `Display_SwapBuffers`). A `[viewer]` section (or `--runtime
+  <section>`) selects what is shown (`model`, `sound`, `message`, `frames`), `--frames`
+  bounds the loop and `--capture <file>.png` saves the last frame. No mod gates, no
+  recovered-body changes.
 
 ## [0.4.0] - 2026-12-27
 
