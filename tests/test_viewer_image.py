@@ -15,6 +15,7 @@ import pytest
 from tests.viewer_image import (
     Image,
     ImageError,
+    crop,
     differing_pixel_fraction,
     image_stats,
     mean_absolute_difference,
@@ -141,3 +142,27 @@ def test_differing_pixel_fraction_counts_pixels_past_the_threshold() -> None:
 def test_comparison_refuses_images_of_different_sizes() -> None:
     with pytest.raises(ImageError):
         mean_absolute_difference(_flat(4, 4, (1, 2, 3)), _flat(5, 4, (1, 2, 3)))
+
+
+def test_crop_returns_the_requested_region() -> None:
+    source = _pattern(16, 12)
+    region = crop(source, (4, 2, 10, 6))
+    assert (region.width, region.height) == (6, 4)
+    for y in range(4):
+        for x in range(6):
+            assert region.pixel(x, y) == source.pixel(x + 4, y + 2)
+
+
+def test_crop_clips_to_the_image_bounds() -> None:
+    source = _pattern(16, 12)
+    region = crop(source, (12, 8, 40, 40))
+    assert (region.width, region.height) == (4, 4)
+    assert region.pixel(3, 3) == source.pixel(15, 11)
+    assert crop(source, (20, 20, 30, 30)).pixels == b""
+
+
+def test_region_variety_distinguishes_a_blank_corner_from_a_drawn_one() -> None:
+    blank = _flat(640, 480, (170, 132, 132))
+    drawn = _pattern(640, 480)
+    assert image_stats(crop(blank, (500, 320, 640, 480))).distinct_colours == 1
+    assert image_stats(crop(drawn, (500, 320, 640, 480))).distinct_colours > 8
