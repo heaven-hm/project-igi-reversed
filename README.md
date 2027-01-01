@@ -274,6 +274,28 @@ Writing the game as C11 natives like this unlocks inbuilt mods, new features and
 
 Try it out on the [`reversed-mods` branch](https://github.com/heaven-hm/project-igi-reversed/tree/reversed-mods) or pick a build from the [mods releases page](https://github.com/heaven-hm/project-igi-reversed/releases).
 
+| Mod Name | Native Used | Functionality |
+| --- | --- | --- |
+| Health | PlayerXPHit | Sets the engine invulnerability flag the recovered damage handlers read |
+| Ammo | HumanPlayer_WeaponPlaceRun, HumanPlayer_WeaponReleaseRun | Unlimited ammo pool through the engine's own cheat branch |
+| Magz | Gun_FireHandler, Gun_Reload | Unlimited magazines |
+| Anaconda Ammo | WeaponType_Find, Gun_ParamChangedHandler | Anaconda draws from the .44 magnum ammo pool |
+| Slow Motion | Timer_GetMs | Scales the elapsed game clock |
+| FPS Limit | FramesSet | Sets the frame rate (30 / 60 / 120 / 240) |
+| Teleport | Human_SendPosition | Moves the player to the chosen X / Y / Z |
+| Weapon / Add Weapon | HumanPlayer_UpdateWeaponInput | Grants and equips the selected weapon with its ammo |
+| Jump | HumanPlayer_LoadParameters, HumanPlayer_UpdateBodyInput | Sets and clamps the jump height, with out-of-world fall recovery |
+| Speed | HumanPlayer_LoadParameters, HumanPlayer_UpdateBodyInput | Sets and clamps the movement speed, with out-of-world fall recovery |
+| Weather | RainEffect_Create, Rain_Enable, Rain_SetFalling | Sets game weather to rain or snow |
+| Debug Overlay | StatusMessageScreen_GetMessage, StatusMessage_Delete | Draws the live status and dialogue lines from the HUD pass |
+| Alarm | AlarmControl_Run, AlarmControl_IsAlarm, AlarmControl_IsLastAlarm, AlarmLight_Activate, AlarmLight_Run, VarString_HasExpr | Alarm system on / off |
+| Camera | SCamera_GetDetectInfo, SCamera_GetDetectMask, SCameraLens_Run, VarString_HasExpr | Security cameras on / off |
+| Save Game / Load Game | Game_GetPlayer, Human_SetYaw, Gun_New, AnimCam_SaveState, AnimCam_LoadState | Writes and restores the binary snapshot (F5 / F6) |
+| Console | Flow_SetRequest, Game_ParseLevelArg | Command prompt (`~`) whose commands call the natives above |
+| Screenshots | — (runtime frame grab) | Saves a PNG of the frame to `screenshots/` (F12) |
+
+These are internal mods: each one lives in the recovered C11 native source of the game itself, so the engine owns the behaviour — the toolkit only sets a flag or calls the recovered native. There are no external hooks and no memory pokes, which is why the enhancements are native to the game.
+
 ---
 
 ## ⚙️ How the Runtime Works
