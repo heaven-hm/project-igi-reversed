@@ -1314,7 +1314,7 @@ _Static_assert(offsetof(GuestHumanPlayer, fenceTimer) == 0xDE0, "GuestHumanPlaye
 
 /* animtrig/sounddef.c SoundDefGroup guest layout (0x60). */
 typedef struct GuestSoundDefGroup {
-    uint8_t taskPrefix[0x20];
+    GuestTask task;                 /* 0x00 */
     uint8_t keep;                   /* 0x20 */
     uint8_t stopped;                /* 0x21 */
     char name[0x26];                /* 0x22 */
