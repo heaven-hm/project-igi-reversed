@@ -28,29 +28,29 @@ void HumanPlayer_WeaponMedipackRun(HumanPlayerSM * humanPlayerStateMachine, Huma
   GuestHumanPlayer *self = (GuestHumanPlayer *)igi_ptr((uintptr_t)(humanPlayer));
   uint32_t view = self->human.view;
   uint32_t slots = (uint32_t)igi_guest_addr(&self->human.weapons);
-  uint32_t weapon = (uint32_t)WeaponSlots_Get((Task **)(uintptr_t)slots, 0);
-  GuestWeaponType *weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)(uintptr_t)weapon));
+  uint32_t weapon = (uint32_t)WeaponSlots_Get((Task **)igi_ptr((uintptr_t)slots), 0);
+  GuestWeaponType *weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)igi_ptr((uintptr_t)weapon)));
 
   if (igi_x87_equal((__typeof__(0.0))self->human.input[6], 0.0)) {
-    uint32_t wait_weapon = (uint32_t)WeaponSlots_Get((Task **)(uintptr_t)slots, 0);
-    GuestWeaponType *wait_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)(uintptr_t)wait_weapon));
+    uint32_t wait_weapon = (uint32_t)WeaponSlots_Get((Task **)igi_ptr((uintptr_t)slots), 0);
+    GuestWeaponType *wait_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)igi_ptr((uintptr_t)wait_weapon)));
     uint32_t anim_id = (uint32_t)wait_type->anim[4];
     uint32_t anim_arguments[5] = { view + 0x68u, 0u, anim_id, 0u, 0u };
     (void)igi_call_guest(igi_guest_function("Anim_Play"), 5u, anim_arguments);
     stateMachine->run = igi_guest_function("HumanPlayer_WeaponWaitRun");
   }
   if (self->medipackDelay == 0) {
-    int32_t medipack_id = Script_EvalConst((const char *)(uintptr_t)(string_AMMO_ID_MEDIPACK_00538e2c));
+    int32_t medipack_id = Script_EvalConst((const char *)igi_ptr((uintptr_t)(string_AMMO_ID_MEDIPACK_00538e2c)));
     uint32_t ammo_list = (uint32_t)igi_guest_addr(&self->human.ammoList);
-    uint32_t ammo_entry_address = (uint32_t)(uintptr_t)AmmoList_Find((AmmoList *)(uintptr_t)ammo_list, medipack_id);
+    uint32_t ammo_entry_address = (uint32_t)AmmoList_Find((AmmoList *)igi_ptr((uintptr_t)ammo_list), medipack_id);
     if (ammo_entry_address == 0)
       return;
     GuestAmmoEntry *ammo_entry = (GuestAmmoEntry *)igi_ptr((uintptr_t)ammo_entry_address);
     int32_t ammo_count = ammo_entry->count;
     if ((ammo_count == 0) ||
         igi_x87_equal((__typeof__(0.0))self->human.damageTotal, 0.0)) {
-      uint32_t wait_weapon = (uint32_t)WeaponSlots_Get((Task **)(uintptr_t)slots, 0);
-      GuestWeaponType *wait_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)(uintptr_t)wait_weapon));
+      uint32_t wait_weapon = (uint32_t)WeaponSlots_Get((Task **)igi_ptr((uintptr_t)slots), 0);
+      GuestWeaponType *wait_type = (GuestWeaponType *)igi_ptr((uintptr_t)Weapon_GetType((void *)igi_ptr((uintptr_t)wait_weapon)));
       uint32_t anim_id = (uint32_t)wait_type->anim[4];
       uint32_t anim_arguments[5] = { view + 0x68u, 0u, anim_id, 0u, 0u };
       (void)igi_call_guest(igi_guest_function("Anim_Play"), 5u, anim_arguments);

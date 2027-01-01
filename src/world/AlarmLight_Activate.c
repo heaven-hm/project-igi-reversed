@@ -29,11 +29,11 @@ void AlarmLight_Activate(AlarmLight * alarmLight)
   char * symbol_name = (char *)igi_ptr((uintptr_t)(frame + 0x40u));
   if (self->registered == '\0') {
     self->registered = 1;
-    Task_GetName((uintptr_t)(((void *)igi_ptr((uintptr_t)(task_name)))), (uintptr_t)((Task *)igi_ptr((uintptr_t)(alarm_light_address))));
-    Game_DataSymbolLoad((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))), (uint32_t)(string_s_isOn_0053b68c), (uint32_t)(task_name));
-    Script_RegisterBool8((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))), (uintptr_t)(((void *)igi_ptr((uintptr_t)((char *)&self->isOn)))));
-    Game_DataSymbolLoad((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))), (uint32_t)(string_s_isDestroyed_0053c2c0), (uint32_t)(task_name));
-    Script_RegisterBool8((uintptr_t)(((void *)igi_ptr((uintptr_t)(symbol_name)))), (uintptr_t)(((void *)igi_ptr((uintptr_t)((char *)&self->isDestroyed)))));
+    Task_GetName((char *)igi_ptr((uintptr_t)(task_name)), (Task *)igi_ptr((uintptr_t)(alarm_light_address)));
+    Game_DataSymbolLoad((void *)igi_ptr((uintptr_t)(symbol_name)), (uint32_t)(string_s_isOn_0053b68c), (uint32_t)(task_name));
+    Script_RegisterBool8((const char *)igi_ptr((uintptr_t)(symbol_name)), (char *)igi_ptr((uintptr_t)((char *)&self->isOn)));
+    Game_DataSymbolLoad((void *)igi_ptr((uintptr_t)(symbol_name)), (uint32_t)(string_s_isDestroyed_0053c2c0), (uint32_t)(task_name));
+    Script_RegisterBool8((const char *)igi_ptr((uintptr_t)(symbol_name)), (char *)igi_ptr((uintptr_t)((char *)&self->isDestroyed)));
   }
   src_guest_stack_free(0xc0u);
   return;
