@@ -24,8 +24,8 @@ void ComputerObject_DrawMarker(MapQuery * mapQuery)
   float floatValue3;
   float floatValue4;
   int32_t markerIndex;
-  double * to;
-  double * from;
+  double * targetPosition;
+  double * fromPosition;
   float * orientation;
   uint32_t * limit;
   float localVar_34;
@@ -48,11 +48,11 @@ void ComputerObject_DrawMarker(MapQuery * mapQuery)
     if (igi_pointer_float(limit) < 3072.0) {
       limit = (uint32_t *)0x45400000;
     }
-    to = (double *)igi_ptr((uintptr_t)query->to);
-    from = (double *)igi_ptr((uintptr_t)query->from);
-    floatValue2 = (float)((long double)*to - (long double)*from);
-    floatValue3 = (float)((long double)to[1] - (long double)from[1]);
-    floatValue4 = (float)((long double)to[2] - (long double)from[2]);
+    targetPosition = (double *)igi_ptr((uintptr_t)query->to);
+    fromPosition = (double *)igi_ptr((uintptr_t)query->from);
+    floatValue2 = (float)((long double)*targetPosition - (long double)*fromPosition);
+    floatValue3 = (float)((long double)targetPosition[1] - (long double)fromPosition[1]);
+    floatValue4 = (float)((long double)targetPosition[2] - (long double)fromPosition[2]);
     orientation = (float *)igi_ptr((uintptr_t)query->orientation);
     localVar_18 = floatValue2 * *orientation + floatValue3 * orientation[3] + floatValue4 * orientation[6];
     localVar_14 = floatValue2 * orientation[1] + floatValue3 * orientation[4] + floatValue4 * orientation[7];
