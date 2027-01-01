@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "vehicle.h"
+#include "../us_guest_types.h"
 
 void Missile_SteerBallistic(Missile * missile, Vec3d * vec3D)
 {
   int32_t matrix = (int32_t)igi_guest_addr((const void *)(missile));
+  GuestRigidDynCubeObj *self = (GuestRigidDynCubeObj *)igi_ptr((uintptr_t)matrix);
   double * target = (double *)igi_ptr((uintptr_t)(vec3D));
   int32_t intValue1;
   double * doublePtr2;
@@ -26,9 +28,9 @@ void Missile_SteerBallistic(Missile * missile, Vec3d * vec3D)
   double localVar_10;
   double localVar_8;
 
-  localVar_18 = *target - *(double *)(matrix + 0x20);
-  localVar_10 = target[1] - *(double *)(matrix + 0x28);
-  localVar_8 = target[2] - *(double *)(matrix + 0x30);
+  localVar_18 = *target - self->pos.x;
+  localVar_10 = target[1] - self->pos.y;
+  localVar_8 = target[2] - self->pos.z;
   floatValue3 = (long double)Vec3d_Length((const Vec3d *)(uintptr_t)(&localVar_18));
   doublePtr2 = &localVar_18;
   for (intValue1 = 6; intValue1 != 0; intValue1 = intValue1 + -1) {

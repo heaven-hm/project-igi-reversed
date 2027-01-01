@@ -14,15 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 void WeaponType_Open(DirEntry * dirEntry)
 {
-  uint32_t * entry = (uint32_t *)igi_ptr((uintptr_t)(dirEntry));
+  GuestDirEntry *entry = (GuestDirEntry *)igi_ptr((uintptr_t)(dirEntry));
   int32_t intValue1;
   uint8_t stackBytes_100 [256];
 
-  if (*(char *)(entry + 2) != '\0') {
-    Game_DataSymbolLoad(stackBytes_100,string_s_s_005391e4,*entry,string_weapon_qsc_005391ec);
+  if (entry->isDir != '\0') {
+    Game_DataSymbolLoad(stackBytes_100,string_s_s_005391e4,entry->name,string_weapon_qsc_005391ec);
     intValue1 = Script_Load((const char *)(uintptr_t)(stackBytes_100));
     if (intValue1 == 0) {
       Error_Show((const char *)(uintptr_t)(string_WeaponType_Open_Couldn_t_load_005391b8), string_weapon_qsc_005391ec);
