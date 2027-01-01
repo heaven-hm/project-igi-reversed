@@ -1020,6 +1020,10 @@ int main(int argc, char **argv)
      * the time Game_Start hands over. */
     if (runtime_cli_requested() && runtime_cli_apply_section(g_game_dir) != 0)
         return 2;
+    /* The script shadow directory wins over the install for every game file
+     * read; it is configured for a viewer run and an ordinary game boot alike. */
+    if (runtime_cli_apply_shadow(g_game_dir) != 0)
+        return 2;
     if (runtime_cli_logs()) {
         g_rt_config.log_enabled = 1;
         if (g_rt_config.log_level < RT_LOG_INFO)

@@ -4,6 +4,7 @@
 #endif
 #include "shim.h"
 #include "bench.h"
+#include "runtime_shadow.h"
 
 #include <SDL.h>
 #include <ctype.h>
@@ -92,33 +93,112 @@ void handle_close(uint32_t h)
 
 char g_cd_dir[1024];
 
-void win_path_to_host(const char *win, char *out, size_t out_size)
+/* Splits a Windows path the game used into the host root it is installed under
+ * (the game folder, or the CD directory for the CD drive) and the part below
+ * it. `rest` points into `buffer`, which the caller owns. */
+static void win_path_split(const char *win, const char **root, const char **rest,
+                           char *buffer, size_t buffer_size)
 {
-    char tmp[1024];
     size_t n = 0;
-    for (const char *p = win; *p && n + 1 < sizeof(tmp); p++)
-        tmp[n++] = *p == '\\' ? '/' : *p;
-    tmp[n] = 0;
-    const char *root = g_game_dir;
-    const char *rest = tmp;
-    if (isalpha((unsigned char)tmp[0]) && tmp[1] == ':') {
-        if (toupper((unsigned char)tmp[0]) == WIN_CD_DRIVE) {
-            root = g_cd_dir;
-            rest = tmp + 2;
+    for (const char *p = win; *p && n + 1 < buffer_size; p++)
+        buffer[n++] = *p == '\\' ? '/' : *p;
+    buffer[n] = 0;
+    const char *base = g_game_dir;
+    const char *tail = buffer;
+    if (isalpha((unsigned char)buffer[0]) && buffer[1] == ':') {
+        if (toupper((unsigned char)buffer[0]) == WIN_CD_DRIVE) {
+            base = g_cd_dir;
+            tail = buffer + 2;
         } else {
-            rest = tmp + 2;
+            tail = buffer + 2;
             /* C:/IGI/... is the install directory. */
             const char *inst = "/IGI";
             size_t il = strlen(inst);
-            if (strncasecmp(rest, inst, il) == 0 && (rest[il] == '/' || rest[il] == 0))
-                rest += il;
+            if (strncasecmp(tail, inst, il) == 0 && (tail[il] == '/' || tail[il] == 0))
+                tail += il;
         }
     }
-    while (*rest == '/')
-        rest++;
-    if (rest[0] == '.' && rest[1] == '/')
-        rest += 2;
+    while (*tail == '/')
+        tail++;
+    if (tail[0] == '.' && tail[1] == '/')
+        tail += 2;
+    *root = base;
+    *rest = tail;
+}
+
+void win_path_to_host(const char *win, char *out, size_t out_size)
+{
+    char buffer[1024];
+    const char *root;
+    const char *rest;
+    win_path_split(win, &root, &rest, buffer, sizeof(buffer));
     snprintf(out, out_size, "%s/%s", root, rest);
+}
+
+/* Host path for reading a game file: the Game Runtime's shadow directory wins
+ * over the install's own copy, so an edited script or asset placed there at
+ * the same relative path is the one the runtime loads. */
+void win_path_to_host_read(const char *win, char *out, size_t out_size)
+{
+    char buffer[1024];
+    const char *root;
+    const char *rest;
+    win_path_split(win, &root, &rest, buffer, sizeof(buffer));
+    if (root == g_game_dir && rt_shadow_configured()) {
+        char shadow_path[1100];
+        if (rt_shadow_find(rest, shadow_path, sizeof(shadow_path))) {
+            rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "shadow: %s -> %s", win, shadow_path);
+            snprintf(out, out_size, "%s", shadow_path);
+            return;
+        }
+    }
+    snprintf(out, out_size, "%s/%s", root, rest);
+}
+
+/* Host path for writing a game file.  With a shadow directory configured the
+ * write goes to the same relative path under the shadow directory (its parent
+ * folders are created on demand) so the install is never modified; returns 1
+ * when the write was redirected there. */
+int win_path_to_host_write(const char *win, char *out, size_t out_size)
+{
+    char buffer[1024];
+    const char *root;
+    const char *rest;
+    win_path_split(win, &root, &rest, buffer, sizeof(buffer));
+    if (root == g_game_dir && rt_shadow_configured()) {
+        char shadow_path[1100];
+        if (rt_shadow_write_path(rest, shadow_path, sizeof(shadow_path))) {
+            rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "shadow write: %s -> %s", win, shadow_path);
+            snprintf(out, out_size, "%s", shadow_path);
+            return 1;
+        }
+    }
+    snprintf(out, out_size, "%s/%s", root, rest);
+    return 0;
+}
+
+static int host_file_exists(const char *path)
+{
+    struct stat st;
+    return stat(path, &st) == 0 && S_ISREG(st.st_mode);
+}
+
+static void host_file_copy(const char *from, const char *to)
+{
+    FILE *source = fopen(from, "rb");
+    if (!source)
+        return;
+    FILE *target = fopen(to, "wb");
+    if (!target) {
+        fclose(source);
+        return;
+    }
+    char buffer[65536];
+    size_t got;
+    while ((got = fread(buffer, 1, sizeof(buffer), source)) > 0)
+        fwrite(buffer, 1, got, target);
+    fclose(target);
+    fclose(source);
 }
 
 /* ---- process / module --------------------------------------------------- */
@@ -422,10 +502,19 @@ SHIM(kernel32, CreateFileA)
     const char *win = gstr(ARG(0));
     uint32_t access = ARG(1), disp = ARG(4);
     char path[1100];
-    win_path_to_host(win, path, sizeof(path));
+    char game_path[1100];
     int flags = 0;
     int rw = (access & 0x40000000u) != 0;       /* GENERIC_WRITE */
     int rd = (access & 0x80000000u) != 0 || !rw;
+    win_path_to_host(win, game_path, sizeof(game_path));
+    if (rd && !rw) {
+        win_path_to_host_read(win, path, sizeof(path));
+    } else if (win_path_to_host_write(win, path, sizeof(path)) && (disp == 3u || disp == 4u)) {
+        /* Copy-on-open: an update continues from the install's copy when the
+         * shadow directory has no copy of the file yet. */
+        if (!host_file_exists(path) && host_file_exists(game_path))
+            host_file_copy(game_path, path);
+    }
     flags = rw ? (rd ? O_RDWR : O_WRONLY) : O_RDONLY;
     switch (disp) {
     case 1: flags |= O_CREAT | O_EXCL; break;   /* CREATE_NEW */
@@ -781,8 +870,22 @@ SHIM(kernel32, FlushFileBuffers) { stdcall_ret(c, 1, 1); }
 
 SHIM(kernel32, DeleteFileA)
 {
+    const char *win = gstr(ARG(0));
+    char buffer[1024];
+    const char *root;
+    const char *rest;
     char path[1100];
-    win_path_to_host(gstr(ARG(0)), path, sizeof(path));
+    win_path_split(win, &root, &rest, buffer, sizeof(buffer));
+    if (root == g_game_dir && rt_shadow_configured()) {
+        /* A shadowed run deletes only its own copy: the install is untouched. */
+        if (rt_shadow_find(rest, path, sizeof(path))) {
+            stdcall_ret(c, unlink(path) == 0, 1);
+        } else {
+            stdcall_ret(c, 1, 1);
+        }
+        return;
+    }
+    snprintf(path, sizeof(path), "%s/%s", root, rest);
     stdcall_ret(c, unlink(path) == 0, 1);
 }
 
@@ -828,11 +931,18 @@ SHIM(kernel32, GetDriveTypeA)
     stdcall_ret(c, t, 1);
 }
 
-/* FindFirstFile / FindNextFile over a directory with a case-insensitive wildcard. */
+/* FindFirstFile / FindNextFile over a directory with a case-insensitive wildcard.
+ * When the Game Runtime's shadow directory has the same relative directory, its
+ * entries are listed first, so the size and time the game sees for a shadowed
+ * file are the edited copy's; the install's copy of that name is skipped. */
 typedef struct FindState {
     DIR *dir;
     char dir_path[1100];
+    DIR *shadow_dir;
+    char shadow_path[1100];
     char pattern[260];
+    char shadow_seen[64][260];
+    int shadow_seen_count;
 } FindState;
 
 static int wild_match(const char *p, const char *s)
@@ -859,18 +969,17 @@ static int wild_match(const char *p, const char *s)
     return 0;
 }
 
-static int find_next(FindState *f, uint32_t data)
+static int find_entry(DIR *dir, const char *dir_path, const char *pattern, uint32_t data)
 {
     struct dirent *e;
-    while ((e = readdir(f->dir)) != NULL) {
-        const char *pat = f->pattern;
-        int match = wild_match(pat, e->d_name);
-        if (!match && strcmp(pat, "*.*") == 0)
+    while ((e = readdir(dir)) != NULL) {
+        int match = wild_match(pattern, e->d_name);
+        if (!match && strcmp(pattern, "*.*") == 0)
             match = 1;
         if (!match)
             continue;
         char full[1400];
-        snprintf(full, sizeof(full), "%s/%s", f->dir_path, e->d_name);
+        snprintf(full, sizeof(full), "%s/%s", dir_path, e->d_name);
         struct stat st;
         if (stat(full, &st) != 0)
             continue;
@@ -887,23 +996,73 @@ static int find_next(FindState *f, uint32_t data)
     return 0;
 }
 
+static int find_next(FindState *f, uint32_t data)
+{
+    if (f->shadow_dir) {
+        if (find_entry(f->shadow_dir, f->shadow_path, f->pattern, data)) {
+            if (f->shadow_seen_count < 64) {
+                snprintf(f->shadow_seen[f->shadow_seen_count], 260, "%s", gstr(data + 44u));
+                f->shadow_seen_count++;
+            }
+            return 1;
+        }
+        closedir(f->shadow_dir);
+        f->shadow_dir = NULL;
+    }
+    if (!f->dir)
+        return 0;
+    for (;;) {
+        if (!find_entry(f->dir, f->dir_path, f->pattern, data))
+            return 0;
+        const char *name = gstr(data + 44u);
+        int duplicate = 0;
+        for (int index = 0; index < f->shadow_seen_count; index++) {
+            if (strcasecmp(f->shadow_seen[index], name) == 0) {
+                duplicate = 1;
+                break;
+            }
+        }
+        if (!duplicate)
+            return 1;
+    }
+}
+
 SHIM(kernel32, FindFirstFileA)
 {
     const char *win = gstr(ARG(0));
     uint32_t data = ARG(1);
+    char buffer[1024];
+    const char *root;
+    const char *rest;
     char path[1100];
-    win_path_to_host(win, path, sizeof(path));
-    char *slash = strrchr(path, '/');
     FindState *f = calloc(1, sizeof(*f));
+    win_path_split(win, &root, &rest, buffer, sizeof(buffer));
+    snprintf(path, sizeof(path), "%s/%s", root, rest);
+    char *slash = strrchr(path, '/');
     if (slash) {
         *slash = 0;
         snprintf(f->dir_path, sizeof(f->dir_path), "%s", path);
         snprintf(f->pattern, sizeof(f->pattern), "%s", slash + 1);
     }
+    /* The shadow directory's twin of the directory being searched. */
+    if (root == g_game_dir && rt_shadow_configured()) {
+        const char *relative_slash = strrchr(rest, '/');
+        size_t length = relative_slash ? (size_t)(relative_slash - rest) : 0;
+        char relative_dir[900];
+        if (length < sizeof(relative_dir)) {
+            memcpy(relative_dir, rest, length);
+            relative_dir[length] = '\0';
+            if (rt_shadow_find_directory(length ? relative_dir : ".", f->shadow_path,
+                                         sizeof(f->shadow_path)))
+                f->shadow_dir = opendir(f->shadow_path);
+        }
+    }
     f->dir = opendir(f->dir_path);
-    if (!f->dir || !find_next(f, data)) {
+    if ((!f->dir && !f->shadow_dir) || !find_next(f, data)) {
         if (f->dir)
             closedir(f->dir);
+        if (f->shadow_dir)
+            closedir(f->shadow_dir);
         free(f);
         win32_set_last_error(ERROR_FILE_NOT_FOUND);
         stdcall_ret(c, INVALID_HANDLE_VALUE, 2);
@@ -928,7 +1087,10 @@ SHIM(kernel32, FindClose)
     HandleObj *o = handle_get(ARG(0), H_FIND);
     if (o) {
         FindState *f = o->ptr;
-        closedir(f->dir);
+        if (f->dir)
+            closedir(f->dir);
+        if (f->shadow_dir)
+            closedir(f->shadow_dir);
     }
     handle_close(ARG(0));
     stdcall_ret(c, 1, 1);

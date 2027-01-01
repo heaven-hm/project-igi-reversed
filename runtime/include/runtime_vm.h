@@ -21,6 +21,8 @@
  *     height = 960
  *     frames = 0             ; frame budget (0 = the viewer's own default; --frames overrides)
  *     seconds = 0            ; run time (0 = until closed)
+ *     shadow = shadow/       ; script shadow directory (relative to the game folder;
+ *                            ; a [runtime] shadow = ... is the default for every block)
  *
  * The ini is a second file beside igi-mods.ini on purpose: igi-mods.ini is the
  * mods build's switches, igi1vm.ini is which runtime the CLI host opens.
@@ -34,6 +36,7 @@
 #define RT_VM_KIND_MAX 32
 #define RT_VM_ASSET_MAX 256
 #define RT_VM_CAPTURE_MAX 512
+#define RT_VM_SHADOW_MAX 1024
 #define RT_VM_MAX_SECTIONS 32
 
 /* One [<name>] block of igi1vm.ini. */
@@ -48,6 +51,8 @@ typedef struct RtVmSection {
     int hud_ammo;                    /* [hud] ammo: rounds in the magazine */
     int hud_mag;                     /* [hud] mag: rounds in reserve */
     int hud_health;                  /* [hud] health: health percent */
+    char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
+    char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
     int width;
     int height;
     int frames;                      /* frames to draw (0 = the viewer default, 30) */
@@ -86,6 +91,9 @@ void rt_vm_set_capture(const char *path);
 
 /* --frames <n>: override the section's own frame budget. */
 void rt_vm_set_frames(int frames);
+
+/* --script <path>: override the section's own script image. */
+void rt_vm_set_script(const char *path);
 
 /* The ini file the last successful rt_vm_load_file read ("" when none). */
 const char *rt_vm_ini_path(void);
