@@ -3880,4 +3880,20 @@ typedef struct GuestMenuTextConditional {
 } GuestMenuTextConditional;
 _Static_assert(offsetof(GuestMenuTextConditional, enabled) == 0x214, "GuestMenuTextConditional.enabled");
 
+
+/* Partial menu/menutypes.h ComputerStartup view. */
+typedef struct GuestComputerStartup {
+    uint8_t prefix0[0x88];
+    uint32_t object;                /* 0x88: object passed to the virtual destructor */
+    uint32_t sprite;                /* 0x8C: Sprite * */
+} GuestComputerStartup;
+_Static_assert(offsetof(GuestComputerStartup, object) == 0x88, "GuestComputerStartup.object");
+_Static_assert(offsetof(GuestComputerStartup, sprite) == 0x8C, "GuestComputerStartup.sprite");
+
+/* Partial render transform context view (0x5C). */
+typedef struct GuestTransContext {
+    uint8_t prefix0[0x5C];
+    uint32_t unk5C;                 /* 0x5C: float bits */
+} GuestTransContext;
+_Static_assert(offsetof(GuestTransContext, unk5C) == 0x5C, "GuestTransContext.unk5C");
 #endif

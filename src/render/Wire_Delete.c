@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Wire_Delete(Wire * wire)
 {
@@ -24,13 +25,14 @@ void Wire_Delete(Wire * wire)
   taskList0 = Game_GetTaskList0();
   QTaskList_Remove((QTaskList *)(uintptr_t)((QTaskList *)(taskList0)), (void *)(uintptr_t)(wire));
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(weight));
+  GuestWire *wire_view = (GuestWire *)igi_ptr((uintptr_t)weight);
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])(weight);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)wire_view->task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)wire_view->task.type])(weight);
     }
   }
-  DynCube_Remove(*(uint32_t *)(weight + 0x68),weight);
+  DynCube_Remove(wire_view->dynCube,weight);
   return;
 
 }

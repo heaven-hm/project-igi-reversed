@@ -14,10 +14,11 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void QVertex_DrawQuadUV(Sprite * sprite, float floatValue, float floatValue2, float floatValue3, float floatValue4, float floatValue5, float floatValue6, float floatValue7, float floatValue8, float floatValue9, float floatValue10, float floatValue11, float floatValue12, float floatValue13, float floatValue14, float floatValue15, float floatValue16, float floatValue17, float floatValue18, float floatValue19, float floatValue20, float floatValue21, int intValue, unsigned int uintValue, int intValue2)
 {
-  uint32_t * text = (uint32_t *)igi_ptr((uintptr_t)(sprite));
+  GuestSprite *sprite_view = (GuestSprite *)igi_ptr((uintptr_t)(sprite));
   uint32_t coordX0 = (uint32_t)(floatValue);
   uint32_t coordY0 = (uint32_t)(floatValue2);
   uint32_t coordX1 = (uint32_t)(floatValue3);
@@ -116,8 +117,11 @@ void QVertex_DrawQuadUV(Sprite * sprite, float floatValue, float floatValue2, fl
   localVar_20 = coordY3;
   localVar_9c = unk20;
   localVar_98 = 4;
-  globalData_00a84a50 = *(uint32_t *)(text[2] + frame * 0x24);
-  globalData_00a84a58 = *text;
+  {
+    GuestSpriteFrame *frame_view = (GuestSpriteFrame *)igi_ptr((uintptr_t)sprite_view->frames + (uint32_t)frame * 0x24u);
+    globalData_00a84a50 = frame_view->texture;
+    globalData_00a84a58 = sprite_view->palette;
+  }
   localVar_54 = localVar_78;
   localVar_50 = localVar_74;
   localVar_4c = localVar_70;
