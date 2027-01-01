@@ -14,16 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "d3d.h"
+#include "../us_guest_types.h"
 
 uint32_t Direct3D_ZBufferCapsCB(int32_t pixelFormat, uint32_t out)
 {
-  if ((*(uint32_t *)(pixelFormat + 4) & 0x4400) == 0x4400) {
+  GuestDxPixelFormat *format = (GuestDxPixelFormat *)igi_ptr((uintptr_t)pixelFormat);
+  if ((format->flags & 0x4400) == 0x4400) {
     Game_DataSymbolLoad(out,string_s_d_bits_z_and_stencil_00542874,out,
-                        *(uint32_t *)(pixelFormat + 0xc));
+                        format->bitCount);
     return 1;
   }
-  if ((*(uint32_t *)(pixelFormat + 4) & 0x400) == 0x400) {
-    Game_DataSymbolLoad(out,string_s_d_bits_z_00542860,out,*(uint32_t *)(pixelFormat + 0xc));
+  if ((format->flags & 0x400) == 0x400) {
+    Game_DataSymbolLoad(out,string_s_d_bits_z_00542860,out,format->bitCount);
   }
   return 1;
 }

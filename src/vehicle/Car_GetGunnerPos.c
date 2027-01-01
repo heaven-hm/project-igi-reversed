@@ -14,25 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "vehicle.h"
+#include "../us_guest_types.h"
 
 void Car_GetGunnerPos(Car * car, Vec3d * pos, Matrix * matrix2)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(car));
+  GuestRigidDynCubeObj *self = (GuestRigidDynCubeObj *)igi_ptr((uintptr_t)count);
   double * position = (double *)igi_ptr((uintptr_t)(pos));
   uint32_t * matrix = (uint32_t *)igi_ptr((uintptr_t)(matrix2));
   int32_t intValue1;
   uint32_t * uintPtr2;
 
-  uintPtr2 = (uint32_t *)(count + 0x70);
+  uintPtr2 = (uint32_t *)&self->matrix;
   for (intValue1 = 10; intValue1 != 0; intValue1 = intValue1 + -1) {
     *matrix = *uintPtr2;
     uintPtr2 = uintPtr2 + 1;
     matrix = matrix + 1;
   }
   Model_GetPoint((int *)(uintptr_t)(position), (ModelTask *)(uintptr_t)(count), (int)(8));
-  *position = *(double *)(count + 0x20) + *position;
-  position[1] = *(double *)(count + 0x28) + position[1];
-  position[2] = *(double *)(count + 0x30) + position[2];
+  *position = self->pos.x + *position;
+  position[1] = self->pos.y + position[1];
+  position[2] = self->pos.z + position[2];
   return;
 
 }

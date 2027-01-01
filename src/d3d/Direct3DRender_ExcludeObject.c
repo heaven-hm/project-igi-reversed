@@ -14,13 +14,15 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "d3d.h"
+#include "../us_guest_types.h"
 
 void Direct3DRender_ExcludeObject(ExcludeArg * excludeArg)
 {
-  uint32_t * arg = (uint32_t *)igi_ptr((uintptr_t)(excludeArg));
+  GuestExcludeArg * arg = (GuestExcludeArg *)igi_ptr((uintptr_t)(excludeArg));
+  GuestVec3f * center;
+  uint32_t * inside;
   float floatValue1;
   float floatValue2;
-  float * floatPtr3;
   float floatValue4;
   float floatValue5;
   float floatValue6;
@@ -30,45 +32,46 @@ void Direct3DRender_ExcludeObject(ExcludeArg * excludeArg)
   float floatValue10;
   uint32_t uintValue11;
 
+  center = (GuestVec3f *)igi_ptr((uintptr_t)arg->center);
+  inside = (uint32_t *)igi_ptr((uintptr_t)arg->inside);
   floatValue10 = g_near_z;
   floatValue9 = g_far_z;
-  floatValue2 = (float)arg[1];
-  floatPtr3 = (float *)*arg;
+  floatValue2 = (float)arg->radius;
   floatValue4 = -floatValue2;
-  floatValue1 = floatPtr3[2];
-  if ((floatValue2 + floatPtr3[2] < g_near_z) || (g_far_z < floatPtr3[2] - floatValue2)) {
-    if ((uint32_t *)arg[2] != (uint32_t *)0x0) {
-      *(uint32_t *)arg[2] = 0;
+  floatValue1 = center->z;
+  if ((floatValue2 + center->z < g_near_z) || (g_far_z < center->z - floatValue2)) {
+    if (inside != NULL) {
+      *inside = 0;
     }
-    arg[3] = 1;
+    arg->outside = 1;
     return;
   }
-  floatValue5 = (*floatPtr3 - _globalData_00b46ce4 * floatPtr3[2]) * _globalData_00b817a4;
-  floatValue6 = (*floatPtr3 - _globalData_00b46d1c * floatPtr3[2]) * _globalData_00b46d20;
-  floatValue7 = (floatPtr3[1] - _globalData_00b816fc * floatPtr3[2]) * _globalData_00b46d18;
-  floatValue8 = (floatPtr3[1] - _globalData_00b8179c * floatPtr3[2]) * _globalData_00b46ce8;
-  if ((uint32_t *)arg[2] != (uint32_t *)0x0) {
+  floatValue5 = (center->x - _globalData_00b46ce4 * center->z) * _globalData_00b817a4;
+  floatValue6 = (center->x - _globalData_00b46d1c * center->z) * _globalData_00b46d20;
+  floatValue7 = (center->y - _globalData_00b816fc * center->z) * _globalData_00b46d18;
+  floatValue8 = (center->y - _globalData_00b8179c * center->z) * _globalData_00b46ce8;
+  if (inside != NULL) {
     if ((((floatValue5 <= floatValue2) || (floatValue4 <= floatValue6)) || (floatValue7 <= floatValue2)) ||
-       ((floatValue4 <= floatValue8 || (floatPtr3[2] <= floatValue2 + 409.6)))) {
+       ((floatValue4 <= floatValue8 || (center->z <= floatValue2 + 409.6)))) {
       uintValue11 = 0;
     }
     else {
       uintValue11 = 1;
     }
-    *(uint32_t *)arg[2] = uintValue11;
-    if ((floatPtr3[2] - floatValue2 <= floatValue10) || (floatValue9 <= floatValue2 + floatPtr3[2])) {
-      *(uint32_t *)arg[2] = 0;
+    *inside = uintValue11;
+    if ((center->z - floatValue2 <= floatValue10) || (floatValue9 <= floatValue2 + center->z)) {
+      *inside = 0;
     }
     else {
-      *(uint32_t *)arg[2] = *(uint32_t *)arg[2] & 1;
+      *inside = *inside & 1;
     }
   }
   if ((((floatValue4 <= floatValue5) && (floatValue6 <= floatValue2)) && (floatValue4 <= floatValue7)) &&
      ((floatValue8 <= floatValue2 && (floatValue4 <= floatValue1)))) {
-    arg[3] = 0;
+    arg->outside = 0;
     return;
   }
-  arg[3] = 1;
+  arg->outside = 1;
   return;
 
 }

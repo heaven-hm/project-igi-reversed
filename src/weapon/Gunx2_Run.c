@@ -14,15 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 void Gunx2_Run(Gunx2 * gunx2)
 {
   int32_t task = (int32_t)igi_guest_addr((const void *)(gunx2));
+  GuestGun *self = (GuestGun *)igi_ptr((uintptr_t)task);
   int32_t * ptrVal1;
   uint32_t uintValue2;
   uint32_t * uintPtr3;
 
-  uintPtr3 = *(uint32_t **)(*(int32_t *)(task + 0xe8) + 8);
+  GuestTask *attached = (GuestTask *)igi_ptr((uintptr_t)self->object.attached);
+  uintPtr3 = (uint32_t *)igi_ptr((uintptr_t)attached->head);
   if ((*uintPtr3 != 0) && (uintPtr3 != (uint32_t *)0x0)) {
     do {
       ptrVal1 = (int32_t *)*uintPtr3;

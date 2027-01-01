@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 int32_t Weapon_Drop(int32_t weight)
 {
-  (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_00a76c08 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])
+  uint16_t task_type = ((GuestTask *)igi_ptr((uintptr_t)weight))->type;
+  (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_00a76c08 & 0xff) * 0x180 + (uint32_t)task_type])
             (weight,&weight);
   return weight;
 }

@@ -4,6 +4,7 @@
  * Name      : Sound_SetVolume
  * Module    : sound
  * Signature : uint32_t Sound_SetVolume(int32_t task, uint32_t volume, uint32_t volume2)
+  GuestTask *taskView = (GuestTask *)(uintptr_t)task;
  * Evidence  : CFG gate FAIL, structural score 1.0, confidence 4/6
  * Naming    : reference-placeholder-resolution (callgraph)
  * Target    : IGI.EXE, US retail v1.0
@@ -14,15 +15,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 uint32_t Sound_SetVolume(int32_t task, uint32_t volume, uint32_t volume2)
 {
+  GuestTask *taskView = (GuestTask *)(uintptr_t)task;
   uint32_t localVar_8;
   uint32_t localVar_4;
 
   localVar_8 = volume;
   localVar_4 = volume2;
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_sound_set_volume_event * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_sound_set_volume_event * 0x180 + (uint32_t)taskView->type])
             (task,&localVar_8);
   return 0;
 }

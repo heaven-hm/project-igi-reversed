@@ -14,22 +14,24 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "vehicle.h"
+#include "../us_guest_types.h"
 
 void Car_UpdateDoors(Car * car)
 {
   int32_t object = (int32_t)igi_guest_addr((const void *)(car));
+  GuestCar *self = (GuestCar *)igi_ptr((uintptr_t)object);
   char expr;
   uint32_t type;
   int32_t child;
   long double floatValue4;
   uint32_t localVar_8;
 
-  expr = VarString_HasExpr((VarString *)(uintptr_t)(object + 0x928));
+  expr = VarString_HasExpr((VarString *)(uintptr_t)igi_guest_addr(self->doorVarString));
   if (expr != '\0') {
-    floatValue4 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(object + 0x928), (Task *)(uintptr_t)(object));
+    floatValue4 = (long double)VarString_EvalReal((VarString *)(uintptr_t)igi_guest_addr(self->doorVarString), (Task *)(uintptr_t)(object));
     localVar_8 = (uint32_t)(int64_t)ROUND(floatValue4);
     type = CarDoor_GetType();
-    child = Task_FindChild((Task *)(uintptr_t)(*(uint32_t *)(object + 0xe8)), (uint16_t)(type));
+    child = Task_FindChild((Task *)(uintptr_t)self->object.attached, (uint16_t)(type));
     if (child != 0) {
       CarDoor_SetOpen(child,localVar_8);
     }

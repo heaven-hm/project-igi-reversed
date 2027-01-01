@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "misc.h"
+#include "../us_guest_types.h"
 
 void PointLightObj_SetRange(void * dataPtr, PointLightObj * pointLightObj, const Vec3d * pos, float floatValue)
 {
@@ -21,7 +22,8 @@ void PointLightObj_SetRange(void * dataPtr, PointLightObj * pointLightObj, const
   int32_t length = (int32_t)igi_guest_addr((const void *)(pointLightObj));
   uint32_t position = (uint32_t)igi_guest_addr((const void *)(pos));
   uint32_t range = (uint32_t)(floatValue);
-  *(uint32_t *)(length + 0x74) = range;
+  GuestPointLightObj *light = (GuestPointLightObj *)igi_ptr((uintptr_t)length);
+  light->range = floatValue;
   DynCube_Move(world,length,position,range);
   return;
 
