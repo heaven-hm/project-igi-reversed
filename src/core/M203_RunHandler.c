@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void M203_RunHandler(M203 * m203)
 {
   int32_t group = (int32_t)igi_guest_addr((const void *)(m203));
+  GuestM203 *self = (GuestM203 *)igi_ptr((uintptr_t)group);
   float floatValue1;
   float floatValue2;
   float floatValue3;
@@ -41,11 +43,11 @@ void M203_RunHandler(M203 * m203)
   uint8_t stackBytes_68 [80];
   int32_t stackInt_18;
 
-  floatValue1 = *(float *)(group + 0x108) * 0.995;
-  doublePtr7 = (double *)(group + 0xf0);
-  uintPtr9 = *(uint32_t **)(group + 0x114);
-  *(float *)(group + 0x108) = floatValue1;
-  floatValue2 = *(float *)(group + 0x10c) * 0.995;
+  floatValue1 = self->velocity[0] * 0.995;
+  doublePtr7 = (double *)&self->position;
+  uintPtr9 = (uint32_t *)igi_ptr((uintptr_t)self->owner);
+  self->velocity[0] = floatValue1;
+  floatValue2 = self->velocity[1] * 0.995;
   doublePtr6 = doublePtr7;
   uintPtr8 = stackBytes_88;
   for (intValue5 = 6; intValue5 != 0; intValue5 = intValue5 + -1) {
@@ -53,13 +55,13 @@ void M203_RunHandler(M203 * m203)
     doublePtr6 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr6 + 4));
     uintPtr8 = uintPtr8 + 1;
   }
-  *(float *)(group + 0x10c) = floatValue2;
-  floatValue3 = (*(float *)(group + 0x110) - 35.68071) * 0.995;
-  *(float *)(group + 0x110) = floatValue3;
+  self->velocity[1] = floatValue2;
+  floatValue3 = (self->velocity[2] - 35.68071) * 0.995;
+  self->velocity[2] = floatValue3;
   stackInt_c8 = group;
   *doublePtr7 = (double)(floatValue1 + (float)*doublePtr7);
-  *(double *)(group + 0xf8) = (double)(floatValue2 + (float)*(double *)(group + 0xf8));
-  *(double *)(group + 0x100) = (double)(floatValue3 + (float)*(double *)(group + 0x100));
+  self->position.y = (double)(floatValue2 + (float)self->position.y);
+  self->position.z = (double)(floatValue3 + (float)self->position.z);
   doublePtr6 = doublePtr7;
   uintPtr8 = stackBytes_b8;
   for (intValue5 = 6; intValue5 != 0; intValue5 = intValue5 + -1) {
@@ -73,41 +75,41 @@ void M203_RunHandler(M203 * m203)
   else {
     stackFloat_c4 = (float)*uintPtr9;
   }
-  if (*(uint32_t **)(group + 0x118) == (uint32_t *)0x0) {
+  if (self->other == 0) {
     stackUint_c0 = 0;
   }
   else {
-    stackUint_c0 = **(uint32_t **)(group + 0x118);
+    stackUint_c0 = *(uint32_t *)igi_ptr((uintptr_t)self->other);
   }
   stackUint_bc = 0x3f800000;
   event7 = Game_GetEvent7(&stackUint_cc,0xffffffff);
   event7 = Game_GetWorld(stackBytes_70,stackBytes_88,stackBytes_b8,1,event7);
   Coll_Lines(event7);
   if (stackInt_18 != 0) {
-    Explosion_Spawn(stackBytes_68,1,1,*(uint32_t *)(group + 0x124),
-                 *(float *)(group + 0x120) * 4096.0,0,0x45800000,3,1,stackBytes_70,
+    Explosion_Spawn(stackBytes_68,1,1,self->power,
+                 self->damage * 4096.0,0,0x45800000,3,1,stackBytes_70,
                  string_1009_01_1_0053bc88,string_explo_proxy_0054063c,0x15,2,0x47c80000,0);
     Task_Delete((Task *)(uintptr_t)(group));
     return;
   }
-  if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-    floatValue1 = *(float *)(group + 0xa0);
+  if (self->object.scale[1] <= self->object.scale[2]) {
+    floatValue1 = self->object.scale[2];
   }
   else {
-    floatValue1 = *(float *)(group + 0x9c);
+    floatValue1 = self->object.scale[1];
   }
-  if (*(float *)(group + 0x98) <= floatValue1) {
-    if (*(float *)(group + 0x9c) <= *(float *)(group + 0xa0)) {
-      floatValue1 = *(float *)(group + 0xa0);
+  if (self->object.scale[0] <= floatValue1) {
+    if (self->object.scale[1] <= self->object.scale[2]) {
+      floatValue1 = self->object.scale[2];
     }
     else {
-      floatValue1 = *(float *)(group + 0x9c);
+      floatValue1 = self->object.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(group + 0x98);
+    floatValue1 = self->object.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(group + 0x6c));
+  radius = (long double)VirModel_GetRadius(self->object.model);
   event7 = Game_GetWorld(group,doublePtr7,(float)(radius * (long double)floatValue1));
   DynCube_Move(event7);
   stackUint_cc = 0;
@@ -127,7 +129,7 @@ void M203_RunHandler(M203 * m203)
   radius = (long double)Random_Float((Random *)(uintptr_t)(event7));
   event7 = Game_GetRandom();
   floatValue11 = (long double)Random_Float((Random *)(uintptr_t)(event7));
-  Particle2D_Add((Particle2DTask *)(uintptr_t)(*(uint32_t *)(group + 0x11c)), (const Vec3d *)(uintptr_t)(stackBytes_a0), (const float *)(uintptr_t)(&stackUint_cc), (float)((float)((radius + (long double)1.0) * (long double)0.35)), (float)((float)(((floatValue11 - (long double)0.5) + (floatValue11 - (long double)0.5)) * (long double)0.05235988 +
+  Particle2D_Add((Particle2DTask *)(uintptr_t)self->particle, (const Vec3d *)(uintptr_t)(stackBytes_a0), (const float *)(uintptr_t)(&stackUint_cc), (float)((float)((radius + (long double)1.0) * (long double)0.35)), (float)((float)(((floatValue11 - (long double)0.5) + (floatValue11 - (long double)0.5)) * (long double)0.05235988 +
                         (long double)0.012799081)), (float)(0), (float)(0x3f800000), (int)(7), (int)(7));
   return;
 

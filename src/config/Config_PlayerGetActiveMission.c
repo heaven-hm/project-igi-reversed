@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_PlayerGetActiveMission(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2)
 {
@@ -25,7 +26,8 @@ ScriptValue * Config_PlayerGetActiveMission(ScriptValue * scriptValue, void * da
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
   argInt = Script_GetArgInt(((ScriptArgs *)igi_ptr((uintptr_t)((args)))), (int)(0));
-  value = *(int32_t *)igi_ptr((uintptr_t)(0x00BC28E8u + (uint32_t)argInt * 0x564u));
+  GuestPlayerProfile *profiles = (GuestPlayerProfile *)igi_ptr((uintptr_t)US_PROFILE_TABLE_BASE);
+  value = profiles[argInt].activeMission;
 
   converted.number = (__typeof__(1.0))value;
   out[0] = value;

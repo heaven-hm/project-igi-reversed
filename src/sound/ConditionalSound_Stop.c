@@ -14,20 +14,22 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 void ConditionalSound_Stop(ConditionalSound * conditionalSound)
 {
   int32_t section = (int32_t)igi_guest_addr((const void *)(conditionalSound));
+  GuestConditionalSound *self = (GuestConditionalSound *)(uintptr_t)section;
   int32_t intValue1;
 
-  if (*(int32_t **)(section + 0x120) != (int32_t *)0x0) {
-    intValue1 = **(int32_t **)(section + 0x120);
+  if (self->trigger != 0) {
+    intValue1 = *(int32_t *)(uintptr_t)self->trigger;
     if (intValue1 != 0) {
       Task_Delete((Task *)(uintptr_t)(intValue1));
     }
-    TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(section + 0x120)));
-    *(uint32_t *)(section + 0x120) = 0;
-    *(uint8_t *)(section + 0xb2) = 0;
+    TaskRef_Remove((Task **)(uintptr_t)self->trigger);
+    self->trigger = 0;
+    self->playing = 0;
   }
   return;
 

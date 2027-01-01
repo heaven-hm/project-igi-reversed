@@ -17,8 +17,9 @@
 
 void BinocularHolder_Run(BinocularHolder * binocularHolder)
 {
-  int32_t handle = (int32_t)igi_guest_addr((const void *)(binocularHolder));
-  int32_t * ptrVal1;
+  GuestBinocularHolder *self = (GuestBinocularHolder *)igi_ptr((uintptr_t)(binocularHolder));
+  uint32_t handle = (uint32_t)igi_guest_addr((const void *)self);
+  uint32_t *overlayRef;
   char expr;
   int32_t get;
   uint32_t view;
@@ -29,22 +30,22 @@ void BinocularHolder_Run(BinocularHolder * binocularHolder)
   if (expr != '\0') {
     floatValue5 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(handle + 0x24), (Task *)(uintptr_t)(handle));
     stackUint_8 = (uint8_t)(int64_t)ROUND(floatValue5);
-    *(uint8_t *)(handle + 0x74) = stackUint_8;
+    self->isActive = stackUint_8;
   }
-  ptrVal1 = *(int32_t **)(handle + 0x20);
-  if (*(char *)(handle + 0x74) == '\0') {
-    if ((ptrVal1 != (int32_t *)0x0) && (*ptrVal1 != 0)) {
-      Task_Delete((Task *)(uintptr_t)(*ptrVal1));
-      TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(handle + 0x20)));
-      *(uint32_t *)(handle + 0x20) = 0;
+  overlayRef = (uint32_t *)(uintptr_t)self->overlay;
+  if (self->isActive == '\0') {
+    if ((overlayRef != (uint32_t *)0x0) && (*overlayRef != 0)) {
+      Task_Delete((Task *)(uintptr_t)(*overlayRef));
+      TaskRef_Remove((Task **)(uintptr_t)self->overlay);
+      self->overlay = 0;
     }
   }
-  else if (ptrVal1 == (int32_t *)0x0) {
+  else if (overlayRef == (uint32_t *)0x0) {
     get = Game_Get();
     view = GameScreen_GetView(*(uint32_t *)(get + 0x44));
     view = BinocularOverlay_New((void *)(uintptr_t)(view));
     view = TaskRef_Add((Task *)(uintptr_t)(view));
-    *(uint32_t *)(handle + 0x20) = view;
+    self->overlay = view;
     return;
   }
   return;

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 int32_t M203_New(uint32_t parent, int32_t owner, int32_t other, uint32_t * position, uint32_t * matrix, uint32_t * velocity, uint32_t model, uint32_t damage, uint32_t power)
 {
@@ -25,33 +26,34 @@ int32_t M203_New(uint32_t parent, int32_t owner, int32_t other, uint32_t * posit
 
   Mem_PushMode(1);
   intValue1 = Task_New(parent,((uint32_t)(((uint64_t)(extraOutVar) << 16) | ((uint64_t)(g_m203_type) & 0xFFFFULL))),0);
+  GuestM203 *m203 = (GuestM203 *)igi_ptr((uintptr_t)intValue1);
   if (owner != 0) {
     find = TaskRef_Add((Task *)(uintptr_t)(owner));
-    *(uint32_t *)(intValue1 + 0x114) = find;
+    m203->owner = find;
   }
   if (other != 0) {
     find = TaskRef_Add((Task *)(uintptr_t)(other));
-    *(uint32_t *)(intValue1 + 0x118) = find;
+    m203->other = find;
   }
-  uintPtr4 = (uint32_t *)(intValue1 + 0xf0);
+  uintPtr4 = (uint32_t *)&m203->position;
   for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
     *uintPtr4 = *position;
     position = position + 1;
     uintPtr4 = uintPtr4 + 1;
   }
-  uintPtr4 = (uint32_t *)(intValue1 + 0x70);
+  uintPtr4 = (uint32_t *)&m203->object.matrix;
   for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
     *uintPtr4 = *matrix;
     matrix = matrix + 1;
     uintPtr4 = uintPtr4 + 1;
   }
-  *(uint32_t *)(intValue1 + 0x108) = *velocity;
-  *(uint32_t *)(intValue1 + 0x10c) = velocity[1];
-  *(uint32_t *)(intValue1 + 0x110) = velocity[2];
+  m203->velocity[0] = ((float *)velocity)[0];
+  m203->velocity[1] = ((float *)velocity)[1];
+  m203->velocity[2] = ((float *)velocity)[2];
   find = VirModel_Find((const char *)(uintptr_t)(model));
   RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(intValue1), (void **)(uintptr_t)(find));
-  *(uint32_t *)(intValue1 + 0x120) = damage;
-  *(uint32_t *)(intValue1 + 0x124) = power;
+  *(uint32_t *)&m203->damage = damage;
+  m203->power = power;
   Mem_PopMode();
   return intValue1;
 }

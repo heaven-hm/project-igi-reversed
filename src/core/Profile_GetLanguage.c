@@ -14,13 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 int Profile_GetLanguage(void)
 {
   rt_native_method_enter(0x004062E0u, "Profile_GetLanguage", 0u);
-  int32_t active;
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)Profile_GetActive());
 
-  active = Profile_GetActive();
-  return (int)(*((uint32_t *)igi_ptr((uintptr_t)((active + 4)))));
-
+  return (int)profile->language;
 }

@@ -18,8 +18,7 @@
 void Display_ErrorHandler(const char * text2)
 {
   rt_native_method_enter(0x004918F0u, "Display_ErrorHandler", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(text2)));
-  uint32_t text = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((text2)))));
-  const char *message_text = (const char *)igi_ptr((uintptr_t)((text)));
+  const char *message_text = (const char *)igi_ptr((uintptr_t)text2);
   /* Reversed Mods - Code below here updated to add mods to original game.
    * Error_Show dispatches through the Error_SetHandler slot (0x00936268),
    * which Display_Open points at this handler.  Show the toolkit message box
@@ -32,7 +31,7 @@ void Display_ErrorHandler(const char * text2)
   if (g_display_open != '\0') {
     Display_UnsetMode(((DisplayMode *)igi_ptr((uintptr_t)((0)))));
   }
-  App_MessageBox(message_text);
+  App_MessageBox(((void *)igi_ptr((uintptr_t)(message_text))));
   return;
 
 }

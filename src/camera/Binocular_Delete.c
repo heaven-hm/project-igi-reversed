@@ -17,11 +17,12 @@
 
 void Binocular_Delete(Binocular * binocular)
 {
-  int32_t valueB = (int32_t)igi_guest_addr((const void *)(binocular));
+  GuestBinocular *self = (GuestBinocular *)igi_ptr((uintptr_t)(binocular));
+  uint32_t valueB = (uint32_t)igi_guest_addr((const void *)self);
   uint32_t type;
 
   Binocular_StopSound((Binocular *)(uintptr_t)(valueB));
-  TaskRef_Remove((Task **)(uintptr_t)(*(uint32_t *)(valueB + 0x1c0)));
+  TaskRef_Remove((Task **)igi_ptr(self->overlayRef));
   type = Gun_GetType();
   (**(CodePointer **)(&globalData_00a976e0 + (type & 0xffff) * 4))(valueB);
   return;

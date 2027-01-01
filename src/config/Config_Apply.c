@@ -14,17 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 void Config_Apply(void)
 {
   long double musicVolume;
+  GuestPlayerProfile *profiles = (GuestPlayerProfile *)igi_ptr((uintptr_t)US_PROFILE_TABLE_BASE);
   uint8_t localVar_100 [256];
 
   if (g_language_alias_set != '\0') {
     Alias_Remove((const char *)(uintptr_t)(string_LANGUAGE_005382dc));
   }
   Game_DataSymbolLoad(localVar_100,string_LOCAL_language_s_0053831c,
-                      "ENGLISH" + *(int32_t *)(&globalData_00bc238c + g_active_profile * 0x564) * 0x10);
+                      "ENGLISH" + profiles[g_active_profile].language * 0x10);
   Alias_Set((const char *)(uintptr_t)(string_LANGUAGE_005382dc), (const char *)(uintptr_t)(localVar_100));
   g_language_alias_set = 1;
   musicVolume = (long double)Profile_GetMusicVolume();

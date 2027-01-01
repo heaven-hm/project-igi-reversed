@@ -18,13 +18,14 @@
 void CutScene_DeleteHandler(CutScene * cutScene)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(cutScene));
+  GuestCutScene *self = (GuestCutScene *)(uintptr_t)count;
   int32_t deactivateEvent;
 
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(count));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(count + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(count + 0x1c)])(count);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->task.type])(count);
     }
   }
   VarString_Free((VarString *)(uintptr_t)(count + 0x7c));
@@ -32,21 +33,21 @@ void CutScene_DeleteHandler(CutScene * cutScene)
   VarString_Free((VarString *)(uintptr_t)(count + 0x11c));
   VarString_Free((VarString *)(uintptr_t)(count + 0x16c));
   VarString_Free((VarString *)(uintptr_t)(count + 0x1bc));
-  if (*(int32_t *)(count + 0x25c) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x25c)));
-    *(uint32_t *)(count + 0x25c) = 0;
+  if (self->field25c != 0) {
+    Task_Delete((Task *)(uintptr_t)self->field25c);
+    self->field25c = 0;
   }
-  if (*(int32_t *)(count + 0x264) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x264)));
-    *(uint32_t *)(count + 0x264) = 0;
+  if (self->field264 != 0) {
+    Task_Delete((Task *)(uintptr_t)self->field264);
+    self->field264 = 0;
   }
-  if (*(int32_t *)(count + 0x268) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x268)));
-    *(uint32_t *)(count + 0x268) = 0;
+  if (self->field268 != 0) {
+    Task_Delete((Task *)(uintptr_t)self->field268);
+    self->field268 = 0;
   }
-  if (*(int32_t *)(count + 0x260) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0x260)));
-    *(uint32_t *)(count + 0x260) = 0;
+  if (self->field260 != 0) {
+    Task_Delete((Task *)(uintptr_t)self->field260);
+    self->field260 = 0;
   }
   return;
 

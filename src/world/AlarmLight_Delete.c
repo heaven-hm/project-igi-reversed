@@ -14,28 +14,30 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void AlarmLight_Delete(AlarmLight * alarmLight)
 {
   int32_t alphaAngle = (int32_t)igi_guest_addr((const void *)(alarmLight));
+  GuestAlarmLight *self = (GuestAlarmLight *)igi_ptr((uintptr_t)(alarmLight));
   uint32_t taskList3;
   int32_t deactivateEvent;
 
   taskList3 = Game_GetTaskList3();
   QTaskList_Remove((QTaskList *)(uintptr_t)((QTaskList *)(taskList3)), (void *)(uintptr_t)(alarmLight));
-  VarString_Free((VarString *)(uintptr_t)(alphaAngle + 0x1a4));
+  VarString_Free((VarString *)&self->condition);
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(alphaAngle));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(alphaAngle + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(alphaAngle + 0x1c)])(alphaAngle);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->object.task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->object.task.type])(alphaAngle);
     }
   }
-  if (*(int32_t *)(alphaAngle + 0xe8) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(alphaAngle + 0xe8)));
+  if (self->object.attached != 0) {
+    Task_Delete((Task *)(uintptr_t)(self->object.attached));
   }
   Sector_RemoveObject((RigidDynCubeObj *)(uintptr_t)(alphaAngle));
-  DynCube_Remove(*(uint32_t *)(alphaAngle + 0x68),alphaAngle);
+  DynCube_Remove(self->object.world,alphaAngle);
   return;
 
 }

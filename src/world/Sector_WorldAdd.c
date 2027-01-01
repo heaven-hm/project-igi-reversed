@@ -14,16 +14,18 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Sector_WorldAdd(Sector * sector, void ** dataPtr)
 {
   rt_native_method_enter(0x004DE770u, "Sector_WorldAdd", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(sector)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(dataPtr)));
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((sector)))));
   uint32_t arg = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((dataPtr)))));
-  uint32_t carrier = *(uint32_t *)igi_ptr((uintptr_t)(task + 0xe8u));
+  GuestSector *self = (GuestSector *)igi_ptr((uintptr_t)task);
+  uint32_t carrier = self->obj.attached;
   uint32_t node = 0u;
   if (carrier != 0u)
-    node = *(uint32_t *)igi_ptr((uintptr_t)(carrier + 8u));
+    node = ((GuestTask *)igi_ptr((uintptr_t)carrier))->head;
   if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
     do {
       uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);
@@ -33,7 +35,7 @@ void Sector_WorldAdd(Sector * sector, void ** dataPtr)
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u)) = value;
       g_task_stack_top = g_task_stack_top + 1u;
       uint32_t event_id = World_GetEvent0() & 0xffu;
-      uint32_t event_slot = event_id * 0x180u + (uint32_t)(uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
+      uint32_t event_slot = event_id * 0x180u + (uint32_t)(uint16_t)((GuestTask *)igi_ptr((uintptr_t)node))->type;
       GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + event_slot * 4u);
       if (handler != 0u) {
         uint32_t arguments[2] = { node, arg };

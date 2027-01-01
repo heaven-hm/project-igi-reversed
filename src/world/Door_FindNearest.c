@@ -14,22 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Door_FindNearest(Door * door, NearQuery * nearQuery)
 {
   rt_native_method_enter(0x00446470u, "Door_FindNearest", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(door)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(nearQuery)));
-  uint8_t * door_data = (uint8_t *)igi_ptr((uintptr_t)door);
-  uint8_t * query = (uint8_t *)igi_ptr((uintptr_t)nearQuery);
-  __typeof__(0.0L) dx = (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)query) -
-      (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(door_data + 0x20));
-  __typeof__(0.0L) dy = (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(query + 8)) -
-      (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(door_data + 0x28));
-  __typeof__(0.0L) dz = (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(query + 16)) -
-      (__typeof__(0.0L))*(__typeof__(1.0) *)igi_ptr((uintptr_t)(door_data + 0x30));
+  GuestDoor *self = (GuestDoor *)igi_ptr((uintptr_t)door);
+  GuestNearQuery *query = (GuestNearQuery *)igi_ptr((uintptr_t)nearQuery);
+  __typeof__(0.0L) dx = (__typeof__(0.0L))query->pos.x - (__typeof__(0.0L))self->obj.pos.x;
+  __typeof__(0.0L) dy = (__typeof__(0.0L))query->pos.y - (__typeof__(0.0L))self->obj.pos.y;
+  __typeof__(0.0L) dz = (__typeof__(0.0L))query->pos.z - (__typeof__(0.0L))self->obj.pos.z;
   __typeof__(0.0L) distance = dx * dx + dy * dy + dz * dz;
-  __typeof__(1.0) stored = *(__typeof__(1.0) *)igi_ptr((uintptr_t)(query + 0x18));
+  __typeof__(1.0) stored = (__typeof__(1.0))query->best;
   if (0.0 <= stored && (__typeof__(0.0L))stored <= distance) return;
-  *(__typeof__(1.0) *)igi_ptr((uintptr_t)(query + 0x18)) = (__typeof__(1.0))distance;
-  *(uint32_t *)igi_ptr((uintptr_t)(query + 0x20)) = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)(door))));
+  query->best = (__typeof__(1.0))distance;
+  query->found = (uint32_t)igi_guest_addr((const void *)self);
   return;
 }

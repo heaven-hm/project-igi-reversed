@@ -17,8 +17,9 @@
 
 void BinocularOverlay_StatusDisplayHandler(BinocularOverlay * binocularOverlay)
 {
-  int32_t overlap = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((binocularOverlay)))));
-  TransContext_Create((TransContext *)(uintptr_t)(overlap + 0x88), (const float *)(uintptr_t)(overlap + 0x38), (const double *)(uintptr_t)(overlap + 0x60), (float)(*((uint32_t *)igi_ptr((uintptr_t)((overlap + 0x78))))));
+  GuestBinocularOverlay *self = (GuestBinocularOverlay *)igi_ptr((uintptr_t)(binocularOverlay));
+  int32_t overlap = (int32_t)igi_guest_addr((const void *)self);
+  TransContext_Create((TransContext *)(uintptr_t)(overlap + 0x88), (const float *)(uintptr_t)(overlap + 0x38), (const double *)(uintptr_t)(overlap + 0x60), (float)self->fovBits);
   TransContext_Select((TransContext *)(uintptr_t)(overlap + 0x88));
   BinocularOverlay_Draw((BinocularOverlay *)(uintptr_t)(overlap));
   TransContext_Invalidate();

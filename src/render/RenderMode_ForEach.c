@@ -14,24 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 uint32_t RenderMode_ForEach(CodePointer * param1, uint32_t param2)
 {
-  uint32_t * uintPtr1;
   int32_t intValue2;
   int32_t localVar_8;
   uint32_t localVar_4;
+  GuestRenderModeEntry *mode;
 
   intValue2 = 0;
-  uintPtr1 = &globalData_00a950a0;
+  mode = (GuestRenderModeEntry *)igi_ptr((uintptr_t)US_RENDER_MODES_BASE);
   do {
-    if (*(char *)(uintPtr1 + 0x81) != '\0') {
-      localVar_4 = *uintPtr1;
+    if (mode->used != '\0') {
+      localVar_4 = mode->name;
       localVar_8 = intValue2;
       (*param1)(&localVar_8,param2);
     }
-    uintPtr1 = uintPtr1 + 0x82;
+    mode = mode + 1;
     intValue2 = intValue2 + 1;
-  } while ((int32_t)uintPtr1 < 0xa960e0);
+  } while (intValue2 < (int32_t)US_RENDER_MODE_MAX);
   return 0;
 }

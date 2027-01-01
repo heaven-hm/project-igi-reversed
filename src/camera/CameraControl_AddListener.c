@@ -20,7 +20,8 @@ uint32_t CameraControl_AddListener(uint32_t parent, int32_t callConv, uint32_t a
   rt_native_method_enter(0x004E7D70u, "CameraControl_AddListener", 3u, (uint64_t)(uint32_t)(parent), (uint64_t)(uint32_t)(callConv), (uint64_t)(uint32_t)(arg));
   uint32_t uintValue1;
 
+  GuestCameraControl *self = (GuestCameraControl *)igi_ptr((uintptr_t)(callConv));
   uintValue1 = SoundSysMicrophone_New(parent,arg);
-  *((uint32_t *)igi_ptr((uintptr_t)((callConv + 0x28)))) = uintValue1;
+  self->microphone = uintValue1;
   return 0;
 }

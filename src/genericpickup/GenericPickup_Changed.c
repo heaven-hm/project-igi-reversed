@@ -18,6 +18,7 @@
 void GenericPickup_Changed(GenericPickup * genericPickup)
 {
   int32_t task = (int32_t)igi_guest_addr((const void *)(genericPickup));
+  GuestGenericPickup * self = (GuestGenericPickup *)(uintptr_t)task;
   float floatValue1;
   int32_t find;
   uint32_t world;
@@ -27,25 +28,25 @@ void GenericPickup_Changed(GenericPickup * genericPickup)
   if (find != 0) {
     RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(task), (void **)(uintptr_t)(find));
   }
-  if (*(char *)(task + 0x11a) != '\0') {
-    if (*(float *)(task + 0x9c) <= *(float *)(task + 0xa0)) {
-      floatValue1 = *(float *)(task + 0xa0);
+  if (self->active != '\0') {
+    if (self->rangeB <= self->rangeC) {
+      floatValue1 = self->rangeC;
     }
     else {
-      floatValue1 = *(float *)(task + 0x9c);
+      floatValue1 = self->rangeB;
     }
-    if (*(float *)(task + 0x98) <= floatValue1) {
-      if (*(float *)(task + 0x9c) <= *(float *)(task + 0xa0)) {
-        floatValue1 = *(float *)(task + 0xa0);
+    if (self->rangeA <= floatValue1) {
+      if (self->rangeB <= self->rangeC) {
+        floatValue1 = self->rangeC;
       }
       else {
-        floatValue1 = *(float *)(task + 0x9c);
+        floatValue1 = self->rangeB;
       }
     }
     else {
-      floatValue1 = *(float *)(task + 0x98);
+      floatValue1 = self->rangeA;
     }
-    radius = (long double)VirModel_GetRadius(*(uint32_t *)(task + 0x6c));
+    radius = (long double)VirModel_GetRadius(self->model);
     world = Game_GetWorld(task,task + 0xf0,(float)(radius * (long double)floatValue1));
     DynCube_Move(world);
     world = DynCubeObj_GetPosition(task);

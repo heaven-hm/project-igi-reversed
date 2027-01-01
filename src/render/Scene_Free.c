@@ -14,15 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Scene_Free(Scene * scene)
 {
   rt_native_method_enter(0x004975F0u, "Scene_Free", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(scene)));
-  int32_t text = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((scene)))));
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((text + 0x48)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((text + 0x48)))) = 0;
-  Mem_Free(((void *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((text + 0x44)))))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((text + 0x44)))) = 0;
+  GuestScene *self = (GuestScene *)igi_ptr((uintptr_t)scene);
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->extra)));
+  self->extra = 0;
+  Mem_Free(((void *)igi_ptr((uintptr_t)self->queues)));
+  self->queues = 0;
   return;
 
 }

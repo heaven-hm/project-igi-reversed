@@ -14,33 +14,34 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuButton_Changed(MenuButton * menuButton, void * dataPtr)
 {
-  int32_t messageBox = (int32_t)igi_guest_addr((const void *)(menuButton));
+  GuestMenuButton *button = (GuestMenuButton *)igi_ptr((uintptr_t)menuButton);
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   int32_t sprite;
   uint32_t uintValue2;
   uint32_t changedEvent;
   uint32_t type;
 
-  if (*(int32_t *)(messageBox + 0x44) != 0) {
-    sprite = MenuManager_FindSprite((MenuManager *)(uintptr_t)(*(int32_t *)(messageBox + 0x44)), (const char *)(uintptr_t)(messageBox + 0x54));
-    *(int32_t *)(messageBox + 0x94) = sprite;
+  if (button->window.menu != 0) {
+    sprite = MenuManager_FindSprite((MenuManager *)igi_ptr((uintptr_t)button->window.menu), (const char *)button->sprite);
+    button->image = (uint32_t)sprite;
     if (sprite == 0) {
-      *(uint32_t *)(messageBox + 0x28) = 0;
-      *(uint32_t *)(messageBox + 0x2c) = 0;
+      button->window.w = 0;
+      button->window.h = 0;
     }
     else {
-      uintValue2 = Sprite_Width((Sprite *)(uintptr_t)(sprite));
-      *(uint32_t *)(messageBox + 0x28) = uintValue2;
-      uintValue2 = Sprite_Height((Sprite *)(uintptr_t)(sprite));
-      *(uint32_t *)(messageBox + 0x2c) = uintValue2;
+      uintValue2 = Sprite_Width((Sprite *)igi_ptr((uintptr_t)sprite));
+      button->window.w = (int32_t)uintValue2;
+      uintValue2 = Sprite_Height((Sprite *)igi_ptr((uintptr_t)sprite));
+      button->window.h = (int32_t)uintValue2;
     }
   }
   changedEvent = Param_GetChangedEvent();
   type = MenuWindow_GetType();
-  (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (type & 0xffff)])(messageBox,arg);
+  (*(CodePointer *)(&globalData_00a96ae0)[(changedEvent & 0xff) * 0x180 + (type & 0xffff)])((uint32_t)igi_guest_addr(button),arg);
   return;
 
 }

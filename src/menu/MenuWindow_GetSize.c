@@ -19,14 +19,15 @@
 #define CHILD_SIZE_KIND 1
 
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuWindow_GetSize(MenuWindow * menuWindow, ChildSize * childSize)
 {
   rt_native_method_enter(0x00424400u, "MenuWindow_GetSize", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(menuWindow)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(childSize)));
-  const uint8_t *window = (const uint8_t *)igi_ptr((uintptr_t)(menuWindow));
-  uint8_t *sizeOut = (uint8_t *)igi_ptr((uintptr_t)(childSize));
+  const GuestMenuWindow *window = (const GuestMenuWindow *)igi_ptr((uintptr_t)(menuWindow));
+  GuestChildSize *sizeOut = (GuestChildSize *)igi_ptr((uintptr_t)(childSize));
 
-  sizeOut[0] = CHILD_SIZE_KIND;
-  *(((uint32_t *)igi_ptr((uintptr_t)((sizeOut + 4))))) = *(((const uint32_t *)igi_ptr((uintptr_t)((window + MENU_WINDOW_FIELD_A_OFFSET)))));
-  *(((uint32_t *)igi_ptr((uintptr_t)((sizeOut + 8))))) = *(((const uint32_t *)igi_ptr((uintptr_t)((window + MENU_WINDOW_FIELD_B_OFFSET)))));
+  sizeOut->kind = CHILD_SIZE_KIND;
+  sizeOut->width = (uint32_t)window->w;
+  sizeOut->height = (uint32_t)window->h;
 }

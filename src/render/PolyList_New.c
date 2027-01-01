@@ -14,42 +14,38 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 int32_t PolyList_New(uint32_t world, int32_t owner, uint32_t * position, uint32_t * rotation, uint32_t tris, uint32_t count, uint32_t flags, int32_t inWorld, uint32_t lit, uint32_t unkB0, uint32_t unkAC)
 {
   int32_t intValue1;
   uint32_t uintValue2;
-  int32_t intValue3;
-  uint32_t * uintPtr4;
+  GuestPolyList *self;
+  int32_t word_index;
 
   intValue1 = Task_New(owner,g_poly_list_type,0);
-  *(uint32_t *)(intValue1 + 0x68) = world;
-  *(uint32_t *)(intValue1 + 0x6c) = tris;
-  *(uint32_t *)(intValue1 + 0x9c) = count;
-  *(uint32_t *)(intValue1 + 0xa0) = flags;
-  *(int32_t *)(intValue1 + 0xa8) = inWorld;
-  *(uint32_t *)(intValue1 + 0xa4) = lit;
-  *(uint32_t *)(intValue1 + 0xb0) = unkB0;
-  *(uint32_t *)(intValue1 + 0xac) = unkAC;
-  *(uint32_t *)(intValue1 + 0x98) = 0;
+  self = (GuestPolyList *)igi_ptr((uintptr_t)intValue1);
+  self->world = world;
+  self->tris = tris;
+  self->count = count;
+  self->flags = flags;
+  self->inWorld = inWorld;
+  self->lit = lit;
+  self->unkB0 = unkB0;
+  self->unkAC = unkAC;
+  self->unusedMode = 0;
   if (owner == 0) {
-    *(uint32_t *)(intValue1 + 0xb4) = 0;
+    self->taskRef = 0;
   }
   else {
     uintValue2 = TaskRef_Add((Task *)(uintptr_t)(owner));
-    *(uint32_t *)(intValue1 + 0xb4) = uintValue2;
+    self->taskRef = uintValue2;
   }
-  uintPtr4 = (uint32_t *)(intValue1 + 0x20);
-  for (intValue3 = 6; intValue3 != 0; intValue3 = intValue3 + -1) {
-    *uintPtr4 = *position;
-    position = position + 1;
-    uintPtr4 = uintPtr4 + 1;
+  for (word_index = 0; word_index < 6; word_index++) {
+    self->position[word_index] = position[word_index];
   }
-  uintPtr4 = (uint32_t *)(intValue1 + 0x70);
-  for (intValue3 = 10; intValue3 != 0; intValue3 = intValue3 + -1) {
-    *uintPtr4 = *rotation;
-    rotation = rotation + 1;
-    uintPtr4 = uintPtr4 + 1;
+  for (word_index = 0; word_index < 10; word_index++) {
+    self->rotation[word_index] = rotation[word_index];
   }
   if (inWorld != 0) {
     DynCube_ListAdd((Terrain *)(uintptr_t)(world), (DynCubeObj *)(uintptr_t)(intValue1), (int)(0));

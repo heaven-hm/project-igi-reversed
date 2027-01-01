@@ -34,7 +34,8 @@ StatusMessage * StatusMessageScreen_GetMessage(StatusMessageScreen * statusMessa
   if (slot == 0) {
     return ((StatusMessage *)igi_ptr((uintptr_t)0));
   }
-  uint32_t message = *(uint32_t *)igi_ptr((uintptr_t)slot);
+  GuestTaskRef *task_ref = (GuestTaskRef *)igi_ptr((uintptr_t)slot);
+  uint32_t message = task_ref->task;
   if (message == 0) {
     return ((StatusMessage *)igi_ptr((uintptr_t)0));
   }

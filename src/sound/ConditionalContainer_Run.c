@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
 {
@@ -30,6 +31,7 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
   uint64_t stackUint_c;
   uint32_t stackUint_4;
 
+  GuestConditionalContainer *self = (GuestConditionalContainer *)igi_ptr((uintptr_t)(conditionalContainer));
   intValue3 = count;
   expr2 = *(char *)(count + 0x110);
   intValue1 = count + 0x20;
@@ -37,12 +39,12 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
   if (expr != '\0') {
     floatValue9 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(intValue1), (Task *)(uintptr_t)(intValue3));
     stackUint_c = (uint64_t)ROUND(floatValue9);
-    *(uint8_t *)(intValue3 + 0x110) = (uint8_t)stackUint_c;
+    self->active = (uint8_t)stackUint_c;
   }
-  if ((*(char *)(intValue3 + 0x110) == '\0') && (expr2 == '\0')) {
-    if (*(char *)(intValue3 + 0x112) != '\0') {
+  if ((self->active == '\0') && (expr2 == '\0')) {
+    if (self->shown != '\0') {
       count = Game_GetWorld();
-      uintPtr8 = *(uint32_t **)(intValue3 + 8);
+      uintPtr8 = (uint32_t *)(uintptr_t)self->task.head;
       if ((*uintPtr8 != 0) && (uintPtr8 != (uint32_t *)0x0)) {
         do {
           ptrVal2 = (int32_t *)*uintPtr8;
@@ -64,14 +66,14 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
           uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (uintPtr8 != (uint32_t *)0x0);
       }
-      *(uint8_t *)(intValue3 + 0x112) = 0;
+      self->shown = 0;
     }
   }
   else {
-    if (*(char *)(intValue3 + 0x112) == '\0') {
+    if (self->shown == '\0') {
       stackUint_c = stackUint_c & 0xffffffff00000000;
       world = Game_GetWorld();
-      uintPtr8 = *(uint32_t **)(intValue3 + 8);
+      uintPtr8 = (uint32_t *)(uintptr_t)self->task.head;
       stackUint_c = ((uint64_t)(((uint64_t)(world) << 32) | ((uint64_t)((uint32_t)stackUint_c) & 0xFFFFFFFFULL)));
       stackUint_4 = 2;
       if ((*uintPtr8 != 0) && (uintPtr8 != (uint32_t *)0x0)) {
@@ -95,9 +97,9 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
           uintPtr8 = (uint32_t *)(uintptr_t)(int64_t)((&globalData_00afa6e0)[g_task_stack_top]);
         } while (uintPtr8 != (uint32_t *)0x0);
       }
-      *(uint8_t *)(intValue3 + 0x112) = 1;
+      self->shown = 1;
     }
-    uintPtr8 = *(uint32_t **)(intValue3 + 8);
+    uintPtr8 = (uint32_t *)(uintptr_t)self->task.head;
     if ((*uintPtr8 != 0) && (uintPtr8 != (uint32_t *)0x0)) {
       do {
         ptrVal2 = (int32_t *)*uintPtr8;
@@ -117,7 +119,7 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
       } while (uintPtr8 != (uint32_t *)0x0);
     }
   }
-  if (*(char *)(intValue3 + 0x110) != '\0') {
+  if (self->active != '\0') {
     if (expr2 == '\0') {
       expr2 = VarString_HasExpr((VarString *)(uintptr_t)(intValue3 + 0x70));
       if (expr2 == '\0') {
@@ -126,7 +128,7 @@ void ConditionalContainer_Run(ConditionalContainer * conditionalContainer)
       VarString_EvalReal((VarString *)(uintptr_t)(intValue3 + 0x70), (Task *)(uintptr_t)(intValue3));
       return;
     }
-    if (*(char *)(intValue3 + 0x110) != '\0') {
+    if (self->active != '\0') {
       return;
     }
   }

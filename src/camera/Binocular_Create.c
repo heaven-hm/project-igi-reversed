@@ -17,7 +17,8 @@
 
 void Binocular_Create(Binocular * binocular, void * dataPtr)
 {
-  int32_t valueB = (int32_t)igi_guest_addr((const void *)(binocular));
+  GuestBinocular *self = (GuestBinocular *)igi_ptr((uintptr_t)(binocular));
+  uint32_t valueB = (uint32_t)igi_guest_addr((const void *)self);
   uint32_t arg = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t type;
   uint32_t uintValue2;
@@ -25,14 +26,14 @@ void Binocular_Create(Binocular * binocular, void * dataPtr)
   type = Gun_GetType();
   (*(CodePointer *)(&globalData_00a96ae0)[type & 0xffff])(valueB,arg);
   Game_DataSymbolLoad(valueB + 0x104,string_WEAPON_ID_BINOCULARS_00538e40);
-  *(uint32_t *)(valueB + 0x1b0) = 0;
-  *(uint32_t *)(valueB + 0x1b4) = 0;
-  *(uint32_t *)(valueB + 0x1b8) = 0;
-  *(uint32_t *)(valueB + 0x1bc) = 0;
+  self->zoomActive = 0;
+  self->zoomRequest = 0;
+  self->unzoomPending = 0;
+  self->unk1BC = 0;
   uintValue2 = BinocularOverlay_New((void *)(uintptr_t)(valueB));
   uintValue2 = TaskRef_Add((Task *)(uintptr_t)(uintValue2));
-  *(uint32_t *)(valueB + 0x1c4) = 0;
-  *(uint32_t *)(valueB + 0x1c0) = uintValue2;
+  self->soundRef = 0;
+  self->overlayRef = uintValue2;
   return;
 
 }

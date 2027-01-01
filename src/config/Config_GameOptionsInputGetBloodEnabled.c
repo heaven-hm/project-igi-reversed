@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_GameOptionsInputGetBloodEnabled(ScriptValue * scriptValue)
 {
@@ -22,7 +23,8 @@ ScriptValue * Config_GameOptionsInputGetBloodEnabled(ScriptValue * scriptValue)
   int32_t value;
   union ScriptNumber { __typeof__(1.0) number; uint64_t bits; } converted;
 
-  value = (int32_t)*(signed char *)(((char *)igi_ptr((uintptr_t)(Profile_GetActive()))) + 8);
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)Profile_GetActive();
+  value = (int32_t)profile->blood;
 
   converted.number = (__typeof__(1.0))value;
   out[0] = value;

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void Game_Update(void)
 {
@@ -24,7 +25,8 @@ void Game_Update(void)
   get = Crt_SetJmp3(&globalData_0054f8e0,0);
   if (get == 0) {
     get = Flow_Get();
-    charPtr1 = *(CodePointer **)(&globalData_00a970e0 + (uint32_t)*(uint16_t *)(get + 0x1c) * 4);
+    uint16_t flow_type = ((GuestTask *)igi_ptr((uintptr_t)get))->type;
+    charPtr1 = *(CodePointer **)(&globalData_00a970e0 + (uint32_t)flow_type * 4);
     get2 = Flow_Get();
     (*charPtr1)(get2);
     return;

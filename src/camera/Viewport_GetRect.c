@@ -18,7 +18,7 @@
 float * Viewport_GetRect(Viewport * viewport)
 {
   rt_native_method_enter(0x004E8200u, "Viewport_GetRect", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(viewport)));
-  int32_t vector = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((viewport)))));
-  return ((void *)igi_ptr((uintptr_t)(igi_guest_ptr((uint32_t)(vector + 0x34)))));
+  GuestViewport *self = (GuestViewport *)igi_ptr((uintptr_t)(viewport));
+  return self->rect;
 
 }

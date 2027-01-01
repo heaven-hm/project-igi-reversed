@@ -19,17 +19,18 @@ uint32_t Keyboard_WinProcCB(uint32_t hwnd, uint32_t message, uint32_t wparam, ui
 {
   rt_native_method_enter(0x00490120u, "Keyboard_WinProcCB", 4u, (uint64_t)(uint32_t)(hwnd), (uint64_t)(uint32_t)(message), (uint64_t)(uint32_t)(wparam), (uint64_t)(uint32_t)(lparam));
   int32_t scan_code;
+  uint8_t *keyboardState = (uint8_t *)igi_ptr((uintptr_t)0x00C28E80u);
 
   switch(message) {
   case 0x100:
   case 0x104:
     scan_code = Keyboard_VKToDIK((WPARAM)(wparam), (LPARAM)(lparam));
-    *(uint8_t *)igi_ptr((uintptr_t)(0x00C28E80u + (uint32_t)scan_code)) = 0x80;
+    keyboardState[(uint32_t)scan_code] = 0x80;
     return 1;
   case 0x101:
   case 0x105:
     scan_code = Keyboard_VKToDIK((WPARAM)(wparam), (LPARAM)(lparam));
-    *(uint8_t *)igi_ptr((uintptr_t)(0x00C28E80u + (uint32_t)scan_code)) = 0;
+    keyboardState[(uint32_t)scan_code] = 0;
   }
   return 1;
 }

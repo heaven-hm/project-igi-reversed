@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "core.h"
+#include "../us_guest_types.h"
 
 void LevelRestart(void)
 {
@@ -28,7 +29,8 @@ void LevelRestart(void)
   HumanMonitor_Reset();
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue1), (int)(1));
   get = StatusScreen_Get();
-  StatusMessageScreen_Clear(*(uint32_t *)(uintptr_t)(int64_t)((get + 0x4e4)));
+  GuestStatusScreen *status = (GuestStatusScreen *)igi_ptr((uintptr_t)get);
+  StatusMessageScreen_Clear(status->messages);
   ComputerLog_Clear();
   LoadingScreen_Step((LoadingScreen *)(uintptr_t)(uintValue1), (int)(1));
   Level_Clear();

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_GraphicOptionsGetResolution(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2)
 {
@@ -21,7 +22,7 @@ ScriptValue * Config_GraphicOptionsGetResolution(ScriptValue * scriptValue, void
   uint32_t data = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   int32_t args = (int32_t)igi_guest_addr((const void *)(dataPtr2));
   int32_t argInt;
-  int32_t * ptrVal2;
+  GuestGraphicOptions *options;
   int32_t graphicOptions;
   int32_t graphicOptions2;
   uint32_t uintValue5;
@@ -38,11 +39,10 @@ ScriptValue * Config_GraphicOptionsGetResolution(ScriptValue * scriptValue, void
   uint8_t * stackUintPtr_8;
 
   argInt = Script_GetArgInt((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  ptrVal2 = (int32_t *)Config_GetGraphicOptions();
-  intValue7 = *ptrVal2;
-  graphicOptions = Config_GetGraphicOptions();
-  graphicOptions = *(int32_t *)(graphicOptions + 4);
-  graphicOptions2 = Config_GetGraphicOptions();
+  options = (GuestGraphicOptions *)Config_GetGraphicOptions();
+  intValue7 = options->width;
+  graphicOptions = options->height;
+  graphicOptions2 = options->depth;
   uintPtr11 = (uint32_t *)0x0;
   intValue13 = 0x7fffffff;
   uintPtr12 = (uint32_t *)(&globalData_00567d98 + argInt * 0x404);
@@ -52,7 +52,7 @@ ScriptValue * Config_GraphicOptionsGetResolution(ScriptValue * scriptValue, void
       uintValue5 = uintPtr12[1] - graphicOptions;
       uintValue8 = (int32_t)uintValue5 >> 0x1f;
       uintValue9 = (int32_t)(*uintPtr12 - intValue7) >> 0x1f;
-      uintValue6 = uintPtr12[2] - *(int32_t *)(graphicOptions2 + 8);
+      uintValue6 = uintPtr12[2] - (uint32_t)graphicOptions2;
       uintValue10 = (int32_t)uintValue6 >> 0x1f;
       argInt = ((uintValue5 ^ uintValue8) - uintValue8) * ((*uintPtr12 - intValue7 ^ uintValue9) - uintValue9) +
               ((uintValue6 ^ uintValue10) - uintValue10) * 0x1000000;

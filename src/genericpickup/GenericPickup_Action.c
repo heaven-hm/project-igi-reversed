@@ -17,6 +17,7 @@
 
 uint32_t GenericPickup_Action(int32_t param1, int32_t param2)
 {
+  GuestGenericPickup * self = (GuestGenericPickup *)(uintptr_t)param1;
   float floatValue1;
   double doubleValue2;
   long double radius;
@@ -26,31 +27,31 @@ uint32_t GenericPickup_Action(int32_t param1, int32_t param2)
   uint32_t localVar_10;
   uint32_t localVar_c;
 
-  if (*(float *)(param1 + 0x9c) <= *(float *)(param1 + 0xa0)) {
-    floatValue1 = *(float *)(param1 + 0xa0);
+  if (self->rangeB <= self->rangeC) {
+    floatValue1 = self->rangeC;
   }
   else {
-    floatValue1 = *(float *)(param1 + 0x9c);
+    floatValue1 = self->rangeB;
   }
-  if (*(float *)(param1 + 0x98) <= floatValue1) {
-    if (*(float *)(param1 + 0x9c) <= *(float *)(param1 + 0xa0)) {
-      floatValue1 = *(float *)(param1 + 0xa0);
+  if (self->rangeA <= floatValue1) {
+    if (self->rangeB <= self->rangeC) {
+      floatValue1 = self->rangeC;
     }
     else {
-      floatValue1 = *(float *)(param1 + 0x9c);
+      floatValue1 = self->rangeB;
     }
   }
   else {
-    floatValue1 = *(float *)(param1 + 0x98);
+    floatValue1 = self->rangeA;
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(param1 + 0x6c));
+  radius = (long double)VirModel_GetRadius(self->model);
   localVar_30 = (double)(radius * (long double)floatValue1);
   if (radius * (long double)floatValue1 < (long double)2867.2) {
     localVar_30 = 2867.2;
   }
-  localVar_20 = *(double *)(param1 + 0x20) - *(double *)(param2 + 8);
-  localVar_18 = *(double *)(param1 + 0x28) - *(double *)(param2 + 0x10);
-  doubleValue2 = *(double *)(param1 + 0x30) - *(double *)(param2 + 0x18);
+  localVar_20 = self->posX - *(double *)(param2 + 8);
+  localVar_18 = self->posY - *(double *)(param2 + 0x10);
+  doubleValue2 = self->posZ - *(double *)(param2 + 0x18);
   if (doubleValue2 < 0.0) {
     doubleValue2 = -doubleValue2;
   }
@@ -58,7 +59,7 @@ uint32_t GenericPickup_Action(int32_t param1, int32_t param2)
   localVar_c = 0;
   radius = (long double)Vec3d_Length((const Vec3d *)(uintptr_t)(&localVar_20));
   if ((radius < (long double)localVar_30) && (doubleValue2 < 4096.0)) {
-    *(uint8_t *)(param1 + 0x119) = 1;
+    self->actionRequested = 1;
   }
   return 0;
 }

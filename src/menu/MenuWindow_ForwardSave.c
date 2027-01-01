@@ -14,30 +14,34 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuWindow_ForwardSave(Task * obj)
 {
   rt_native_method_enter(0x0041A120u, "MenuWindow_ForwardSave", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(obj)));
-  uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((obj)))));
-  uint32_t node = *(uint32_t *)igi_ptr((uintptr_t)(task + 8u));
-  if (node != 0u && *(uint32_t *)igi_ptr((uintptr_t)node) != 0u) {
+  GuestTask *window = (GuestTask *)igi_ptr((uintptr_t)(obj));
+  GuestTask *node = (GuestTask *)igi_ptr((uintptr_t)window->head);
+  uint32_t *task_stack = (uint32_t *)igi_ptr((uintptr_t)US_TASK_STACK_BASE);
+  if (node != NULL && node->next != 0u) {
     do {
-      uint32_t first = *(uint32_t *)igi_ptr((uintptr_t)node);
       uint32_t value = 0u;
-      if (first != 0u && *(uint32_t *)igi_ptr((uintptr_t)first) != 0u)
-        value = first;
-      *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u)) = value;
+      if (node->next != 0u) {
+        GuestTask *next_task = (GuestTask *)igi_ptr((uintptr_t)node->next);
+        if (next_task->next != 0u)
+          value = node->next;
+      }
+      task_stack[g_task_stack_top] = value;
       g_task_stack_top = g_task_stack_top + 1u;
       uint32_t event_id = MenuWindow_GetSaveEvent();
-      uint32_t event_slot = event_id * 0x180u + (uint32_t)(uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(node + 0x1cu));
+      uint32_t event_slot = event_id * 0x180u + (uint32_t)node->type;
       GuestCodePointer handler = igi_guest_code_pointer(0x00A96AE0u + event_slot * 4u);
       if (handler != 0u) {
-        uint32_t arguments[1] = { node };
+        uint32_t arguments[1] = { (uint32_t)igi_guest_addr(node) };
         (void)igi_call_guest(handler, 1u, arguments);
       }
       g_task_stack_top = g_task_stack_top - 1u;
-      node = *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + g_task_stack_top * 4u));
-    } while (node != 0u);
+      node = (GuestTask *)igi_ptr((uintptr_t)task_stack[g_task_stack_top]);
+    } while (node != NULL);
   }
   return;
 }
