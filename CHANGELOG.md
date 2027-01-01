@@ -39,6 +39,24 @@ claims are not made here — see the release notes and the ledgers named below.
   pinned per file and rule in `tools/runtime_native_debt.txt` (counts may only fall). A lane
   can run the check before pushing with `python3 tools/check_runtime_natives.py --base-ref
   origin/develop`.
+- **Viewer: the game's own HUD for a `kind = hud` section.** The section names
+  the weapon the way the game does (`weapon = 4`, looked up with
+  `WeaponType_Find`, or a model key with `WeaponType_FindByKey` after
+  `WeaponType_LoadAll`) plus `ammo`, `mag` and `health`. The weapon's name, icon
+  and magazine size come from its own `WeaponType` definition — the
+  `weapons_strings_s<id>` language resource when present, else the display name
+  `Gun_HudHandler` falls back to, and the STATUSSCREEN sprite it selects by
+  weapon id. `StatusScreen_New` creates the game's HUD task (its
+  `StatusScreen_Create` loads the STATUSSCREEN sprites and the HUD text grid);
+  each frame draws the health bar with `Draw_Sprite` + `QVertex_DrawQuadUV` and
+  the weapon name, icon and count with `Text_SetString` + `Text_DrawAlt`, at the
+  anchors the game's own HUD handlers compute. The viewer loads the resources a
+  level would have loaded (`Config_Apply` for the LANGUAGE alias,
+  `ComputerRes_Load` for the HUD font, `WeaponType_LoadAll` for the weapon
+  definitions). Editing the section changes the picture;
+  `tests/test_viewer_hud.py` captures two value sets and asserts both HUD
+  corners draw and both change, and `tests/test_viewer_hud_section.py` pins the
+  section's keys and the wiring.
 - **Viewer: draw a named model with the game's own loader.** A section with
   `kind = model` and `asset = <name>` draws that model: its `model_dir` /
   `model_file` keys name the resource directory and the `.mtp` container it lives

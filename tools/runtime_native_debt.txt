@@ -97,6 +97,7 @@ runtime/src/viewer.c	hardcoded-game-data	2	viewer runtime feature predates the r
 runtime/src/viewer.c	raw-guest-poke	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer_audio_status.c	hardcoded-game-data	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer_audio_status.c	raw-guest-poke	1	viewer runtime feature reads the Game root through a raw guest-pointer dereference; migrate to the recovered symbol and typed struct
+runtime/src/viewer_hud.c	raw-guest-poke	3	viewer HUD feature reads display and HUD record fields through raw guest-pointer dereferences; migrate to the recovered symbols and typed structs
 runtime/src/viewer_model.c	bare-recovered-address	11	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer_model.c	hardcoded-game-data	2	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs
 runtime/src/viewer_model.c	raw-guest-poke	3	viewer runtime feature predates the recovered-symbol policy; migrate to recovered symbols and typed structs

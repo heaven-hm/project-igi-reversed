@@ -542,6 +542,48 @@ directional light) is `runtime/src/viewer_scene.c`; its `camera_pos`,
 `light_color` and `light` keys go in the same section. `mapcomputer` and the
 lightmapped `switch` from the `location0` container both draw.
 
+### Drawing the HUD: the hud section fields
+
+A section with `kind = hud` shows the game's own HUD for the values a player
+watches, so editing the section changes the picture:
+
+```ini
+[hud]
+kind   = hud
+weapon = 4            ; the game's weapon id (WeaponType_Find) or its model key
+ammo   = 30           ; magazine count (0 = the weapon's own clip size)
+mag    = 120          ; reserve rounds (0 = the count alone)
+health = 55           ; health percent
+capture =
+width  = 640
+height = 480
+frames = 3
+```
+
+`weapon` names the weapon the way the game does: a numeric value is looked up
+with `WeaponType_Find`, anything else with `WeaponType_FindByKey` (the model
+key, e.g. `108_01_1`), after `WeaponType_LoadAll` has read the weapon
+definitions. Everything the HUD shows about the weapon is that definition's own
+data: the name (the `weapons_strings_s<id>` language resource when the
+resource holds it, else the definition's display name — `Gun_HudHandler`'s
+fallback, so id 4 reads "M16 A2"), the STATUSSCREEN icon `Gun_HudHandler`
+selects from the weapon id, and the magazine size (`clipSize`).
+
+The HUD is the game's own: `StatusScreen_New` creates the HUD task and its
+`StatusScreen_Create` loads the STATUSSCREEN sprites (the power bar, every
+weapon icon) and the HUD text grid. Each frame draws the health bar with
+`Draw_Sprite` + `QVertex_DrawQuadUV` (the two calls `Human_RenderHandler` makes)
+and the weapon name, icon and ammo count with `Text_SetString` + `Text_DrawAlt`
++ `Game_DataSymbolLoad` at the anchors `Gun_HudHandler` / `Gun_DrawAmmoCount`
+compute. The resources a level would already have loaded are loaded by the
+viewer first: `Config_Apply` (the LANGUAGE alias), `ComputerRes_Load` (the HUD
+font) and `WeaponType_LoadAll` (the weapon definitions).
+
+The game's own HUD entry points (`StatusScreen_Draw`, `Human_RenderHandler`,
+`Gun_HudHandler`) need the level's Game object and a Gun task the world
+creates, which a viewer run never makes, so the viewer drives the same HUD
+object's drawing natives directly. No host overlay is involved.
+
 ---
 
 ## 🏗️ Building
