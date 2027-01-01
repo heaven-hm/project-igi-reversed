@@ -14,22 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanState_Enter07(HumanPlayerSM * humanPlayerStateMachine, HumanPlayer * humanPlayer)
 {
   int32_t stateMachine = (int32_t)igi_guest_addr((const void *)(humanPlayerStateMachine));
+  GuestHumanPlayerSM *stateMachineView = (GuestHumanPlayerSM *)igi_ptr((uintptr_t)(stateMachine));
   int32_t param = (int32_t)igi_guest_addr((const void *)(humanPlayer));
+  GuestHumanPlayer *paramView = (GuestHumanPlayer *)igi_ptr((uintptr_t)(param));
   uint32_t uintValue1;
   uint32_t uintValue2;
 
-  *(uint8_t *)(param + 0x33d) = 0;
+  paramView->human.crouch = 0;
   Anim_GetPhase((BoneObj *)(uintptr_t)(param + 0x68), (int)(0));
-  if (*(int32_t *)(stateMachine + 0xc) == 0x1c) {
-    uintValue1 = *(uint32_t *)(stateMachine + 0x10);
+  if (stateMachineView->prev == 0x1c) {
+    uintValue1 = stateMachineView->state;
     uintValue2 = 0;
   }
   else {
-    uintValue1 = *(uint32_t *)(stateMachine + 0x10);
+    uintValue1 = stateMachineView->state;
     uintValue2 = 0x3e4ccccd;
   }
   Human_PlayAnimSlot((Human *)(uintptr_t)(param), (int)(uintValue1), (float)(uintValue2));
