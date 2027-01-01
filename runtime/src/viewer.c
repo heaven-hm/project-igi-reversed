@@ -27,6 +27,7 @@
 #include "runtime.h"
 #include "native.h"
 #include "viewer.h"
+#include "viewer_script.h"
 #include "runtime_cli.h"
 #include "runtime_vm.h"
 #include "platform.h"
@@ -55,6 +56,7 @@ static ViewerConfig g_viewer;
 static char g_viewer_model[RT_VM_ASSET_MAX];
 static char g_viewer_sound[RT_VM_ASSET_MAX];
 static char g_viewer_message[RT_VM_ASSET_MAX];
+static char g_viewer_script[RT_VM_CAPTURE_MAX];
 
 /* shim/src/render_gl.c: save the next presented frame as a width x height image
  * (0 keeps the game's render size). */
@@ -96,6 +98,7 @@ const ViewerConfig *viewer_config(void)
     g_viewer.sound = "";
     g_viewer.message = "";
     g_viewer.capture = "";
+    g_viewer.script = "";
     g_viewer.ini_path = rt_vm_ini_path();
     g_viewer.section = runtime_cli_section()[0] ? runtime_cli_section() : "viewer";
     g_viewer.frames = VIEWER_DEFAULT_FRAMES;
@@ -116,6 +119,8 @@ const ViewerConfig *viewer_config(void)
         g_viewer.capture = section->capture;
         g_viewer.model_dir = section->model_dir;
         g_viewer.model_file = section->model_file;
+        snprintf(g_viewer_script, sizeof(g_viewer_script), "%s", section->script);
+        g_viewer.script = g_viewer_script;
         if (section->frames > 0)
             g_viewer.frames = section->frames;
         g_viewer.width = section->width;
@@ -125,6 +130,8 @@ const ViewerConfig *viewer_config(void)
         g_viewer.frames = runtime_cli_frames();
     if (runtime_cli_capture()[0])
         g_viewer.capture = runtime_cli_capture();
+    if (runtime_cli_script()[0])
+        g_viewer.script = runtime_cli_script();
     return &g_viewer;
 }
 
@@ -198,6 +205,15 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     if (capture_width > 0 && capture_height > 0)
         viewer_print("viewer: capture size %dx%d (section; display mode stays %ux%u)", capture_width,
                      capture_height, RD32(ADDR_DISPLAY_MODE + 0x04u), RD32(ADDR_DISPLAY_MODE + 0x08u));
+
+    /* The section's script runs in the game's script VM with the engine and the
+     * display up and before the first frame; an edited copy in the shadow
+     * directory is the one loaded. A script that would boot a level is refused
+     * there (viewer_script.c). */
+    if (config->script && config->script[0]) {
+        int ran = viewer_script_run(c, config->script);
+        viewer_print("viewer: script '%s' %s", config->script, ran == 0 ? "ran" : "refused");
+    }
 
     if (config->model && config->model[0]) {
         int loaded = viewer_model_init(config->model);

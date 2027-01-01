@@ -48,6 +48,7 @@ typedef struct RtVmSection {
     char model_file[RT_VM_ASSET_MAX];   /* the .mtp container that holds it */
     char capture[RT_VM_CAPTURE_MAX]; /* "" = no capture */
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
+    char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
     int width;
     int height;
     int frames;                      /* frames to draw (0 = the viewer default, 30) */
@@ -86,6 +87,9 @@ void rt_vm_set_capture(const char *path);
 
 /* --frames <n>: override the section's own frame budget. */
 void rt_vm_set_frames(int frames);
+
+/* --script <path>: override the section's own script image. */
+void rt_vm_set_script(const char *path);
 
 /* The ini file the last successful rt_vm_load_file read ("" when none). */
 const char *rt_vm_ini_path(void);
