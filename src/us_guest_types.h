@@ -595,20 +595,32 @@ typedef struct GuestGraph {
     uint8_t taskPrefix[0x1C];
     uint16_t taskType;              /* 0x1C */
     uint8_t taskTail[2];
-    uint8_t graphPrefix[0x58 - 0x20];
+    uint32_t field20[6];            /* 0x20 */
+    uint8_t pad38[0x50 - 0x38];
+    int32_t id;                     /* 0x50 */
+    int32_t field54;                /* 0x54 */
     int32_t capacity;               /* 0x58 */
     int32_t nodeCount;              /* 0x5C */
     int32_t linkCount;              /* 0x60 */
-    uint8_t flags[0x6C - 0x64];
+    uint8_t field64;                /* 0x64 */
+    uint8_t field65;                /* 0x65 */
+    uint8_t field66;                /* 0x66 */
+    uint8_t field67;                /* 0x67 */
+    uint8_t field68;                /* 0x68 */
+    uint8_t field69;                /* 0x69 */
+    uint8_t pad6A[2];
     uint32_t nodes;                 /* 0x6C: guest pointer */
-    uint8_t links[0x10];            /* 0x70: guest List */
+    uint32_t listPrev;              /* 0x70 */
+    uint32_t listNext;              /* 0x74 */
+    uint32_t listHead;              /* 0x78 */
+    uint32_t field7c;               /* 0x7C */
 } GuestGraph;
 _Static_assert(sizeof(GuestGraph) == 0x80, "GuestGraph");
 _Static_assert(offsetof(GuestGraph, taskType) == 0x1C, "GuestGraph.taskType");
 _Static_assert(offsetof(GuestGraph, capacity) == 0x58, "GuestGraph.capacity");
 _Static_assert(offsetof(GuestGraph, linkCount) == 0x60, "GuestGraph.linkCount");
 _Static_assert(offsetof(GuestGraph, nodes) == 0x6C, "GuestGraph.nodes");
-_Static_assert(offsetof(GuestGraph, links) == 0x70, "GuestGraph.links");
+_Static_assert(offsetof(GuestGraph, listPrev) == 0x70, "GuestGraph.listPrev");
 
 /* widget/widgettypes.h Cursor guest layout (0x40). */
 typedef struct GuestCursor {
@@ -2662,6 +2674,26 @@ typedef struct GuestLevelRunFlags {
 _Static_assert(sizeof(GuestLevelRunFlags) == 0x02, "GuestLevelRunFlags");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBD) == 0x00, "GuestLevelRunFlags.flagBD");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBE) == 0x01, "GuestLevelRunFlags.flagBE");
+
+/* graph/graph.h GraphNode (0x240) view. */
+typedef struct GuestGraphNode {
+    int32_t itemId;                 /* 0x00 */
+    uint8_t pad04[4];
+    uint8_t position[0x18];         /* 0x08 */
+    int32_t gamma;                  /* 0x20 */
+    float radius;                   /* 0x24 */
+    float radius2;                  /* 0x28 */
+    int32_t field2c;                /* 0x2C */
+    int32_t expression;             /* 0x30 */
+    char criteria[0x100];           /* 0x34 */
+    uint32_t graph;                 /* 0x134 */
+    int32_t material;               /* 0x138 */
+    uint32_t field13c[0x40];        /* 0x13C */
+    uint8_t pad23c[4];
+} GuestGraphNode;
+_Static_assert(sizeof(GuestGraphNode) == 0x240, "GuestGraphNode");
+_Static_assert(offsetof(GuestGraphNode, radius) == 0x24, "GuestGraphNode.radius");
+_Static_assert(offsetof(GuestGraphNode, criteria) == 0x34, "GuestGraphNode.criteria");
 
 /* graphstream/graphstream.h GraphStream view (8 bytes). */
 typedef struct GuestGraphStream {
