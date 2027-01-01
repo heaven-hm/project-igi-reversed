@@ -21,6 +21,7 @@
  *     height = 960
  *     frames = 0             ; frame budget (0 = the viewer's own default; --frames overrides)
  *     seconds = 0            ; run time (0 = until closed)
+ *     level  = 3             ; kind = game: the mission the playable mode boots
  *     shadow = shadow/       ; script shadow directory (relative to the game folder;
  *                            ; a [runtime] shadow = ... is the default for every block)
  *
@@ -42,7 +43,7 @@
 /* One [<name>] block of igi1vm.ini. */
 typedef struct RtVmSection {
     char name[RT_VM_NAME_MAX];
-    char kind[RT_VM_KIND_MAX];       /* model | sound | material | status */
+    char kind[RT_VM_KIND_MAX];       /* model | hud | human | sound | status | script | game */
     char asset[RT_VM_ASSET_MAX];
     char model_dir[RT_VM_CAPTURE_MAX];  /* the resource directory a model lives in */
     char model_file[RT_VM_ASSET_MAX];   /* the .mtp container that holds it */
@@ -53,6 +54,7 @@ typedef struct RtVmSection {
     int hud_health;                  /* [hud] health: health percent */
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
     char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
+    int level;                       /* kind = game: the mission to play (0 = none) */
     int width;
     int height;
     int frames;                      /* frames to draw (0 = the viewer default, 30) */
@@ -94,6 +96,9 @@ void rt_vm_set_frames(int frames);
 
 /* --script <path>: override the section's own script image. */
 void rt_vm_set_script(const char *path);
+
+/* --level <n>: override the playable section's mission number. */
+void rt_vm_set_level(int level);
 
 /* The ini file the last successful rt_vm_load_file read ("" when none). */
 const char *rt_vm_ini_path(void);

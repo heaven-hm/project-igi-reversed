@@ -428,7 +428,7 @@ or `./igi1vm.ini`:
 active = human
 
 [human]
-kind   = model      ; model | sound | status: what `asset` names
+kind   = model      ; what the runtime shows; see the kinds below
 asset  = human
 capture = out.png
 width  = 1280       ; capture size; the game keeps its own display mode and the
@@ -436,6 +436,24 @@ height = 960        ; capture is resampled from the viewport to this size
 frames = 0          ; 0 = the viewer default (30) or the --frames value
 seconds = 0
 ```
+
+The runtime picks the view from the section's `kind`, and a section gets only
+the view its kind needs (`viewer_presentation_for_kind` in
+`runtime/src/viewer.c`):
+
+| `kind` | The view it gets | `asset` / fields |
+|:-------|:-----------------|:------------------|
+| `model` | 3D view of the model, free camera, no HUD | the model name, `model_dir`, `model_file` |
+| `hud` | the game's health bar and weapon/ammo, no 3D view | `weapon`, `ammo`, `mag`, `health` |
+| `human` | the player model, shown as a model view | the model name |
+| `sound` | the sound, nothing drawn | the sound name |
+| `status` | the status message | the message text |
+| `script` | runs the section's `script`, then shows its asset | `script`, then the asset |
+| `game` | the playable game: the section's level, the game's own input and 30 fps loop | `level` |
+
+Every kind except `game` is the level-less viewer: no level, no menu flow, no
+mission boot. The run logs the view it picked:
+`viewer: section [human] ... | kind model (viewer)`.
 
 The section's `width`/`height` size the **capture**, not the renderer: resizing
 the window to the section size doubled it again (the window opens at twice the
@@ -583,6 +601,39 @@ The game's own HUD entry points (`StatusScreen_Draw`, `Human_RenderHandler`,
 `Gun_HudHandler`) need the level's Game object and a Gun task the world
 creates, which a viewer run never makes, so the viewer drives the same HUD
 object's drawing natives directly. No host overlay is involved.
+
+### Playable mode: `kind = game`
+
+A section with `kind = game` is the real game, not a viewer: the section's
+`level` goes onto the guest command line as the retail `levelN` token, which
+`Game_Init` (0x00415B10) parses into the mission id and turns the intro off, so
+`Game_Start` requests the level and the game's own flow loads it. The game's
+own 30 fps loop runs it with its own input (the DirectInput bindings from
+`config.qvm`) and its own HUD, health and weapon; the viewer's `Game_Start`
+hook declines the run entirely.
+
+```ini
+[level3]
+kind    = game
+level   = 3            ; the mission to play
+frames  = 300          ; presented frames before the run ends (0 = until closed)
+seconds = 0            ; wall-clock time (0 = none)
+capture = play.png
+```
+
+```sh
+build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --frames 300 --logs
+build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --capture play.png
+```
+
+The run **needs a shadow directory** (`--shadow <dir>` or the section's
+`shadow` key): the game reads the person's edited files from there — an edited
+`WEAPONS/AK47/WEAPON.QVM` is the one the level's weapon script loads — and
+every game write goes there too, so the install folder is never modified. With
+no shadow directory the run refuses before the guest starts. `--level N`
+overrides the section's mission; when the frame or second budget is spent the
+runtime saves the last presented frame, clears the game's loop flag and the
+process exits 0.
 
 ---
 

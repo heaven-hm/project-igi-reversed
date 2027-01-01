@@ -91,12 +91,56 @@ int viewer_requested(void)
     return runtime_cli_requested();
 }
 
+/* The presentation selector: the view a section's kind names.  A kind that
+ * asks for nothing (a sound, a status message) is not given a 3D view, and a
+ * model view is not given a HUD. */
+ViewerPresentation viewer_presentation_for_kind(const char *kind)
+{
+    if (!kind)
+        return VIEWER_PRESENT_MODEL;
+    if (strcmp(kind, "hud") == 0)
+        return VIEWER_PRESENT_HUD;
+    if (strcmp(kind, "human") == 0 || strcmp(kind, "player") == 0)
+        return VIEWER_PRESENT_PLAYER;
+    if (strcmp(kind, "sound") == 0)
+        return VIEWER_PRESENT_SOUND;
+    if (strcmp(kind, "status") == 0 || strcmp(kind, "message") == 0)
+        return VIEWER_PRESENT_STATUS;
+    if (strcmp(kind, "script") == 0)
+        return VIEWER_PRESENT_SCRIPT;
+    if (strcmp(kind, "game") == 0)
+        return VIEWER_PRESENT_PLAYABLE;
+    return VIEWER_PRESENT_MODEL;
+}
+
+const char *viewer_presentation_name(ViewerPresentation presentation)
+{
+    switch (presentation) {
+    case VIEWER_PRESENT_HUD:
+        return "hud";
+    case VIEWER_PRESENT_PLAYER:
+        return "player";
+    case VIEWER_PRESENT_SOUND:
+        return "sound";
+    case VIEWER_PRESENT_STATUS:
+        return "status";
+    case VIEWER_PRESENT_SCRIPT:
+        return "script";
+    case VIEWER_PRESENT_PLAYABLE:
+        return "playable";
+    case VIEWER_PRESENT_MODEL:
+    default:
+        return "model";
+    }
+}
+
 /* The run's configuration is the igi1vm.ini block that runtime_vm.c resolved
  * (runtime_cli_apply_section) with the CLI's --frames and --capture applied on
  * top. `asset` is the model, the sound or the status message, by `kind`. */
 const ViewerConfig *viewer_config(void)
 {
     const RtVmSection *section = rt_vm_section();
+    g_viewer.presentation = VIEWER_PRESENT_MODEL;
     g_viewer.hud = 0;
     g_viewer.hud_weapon = "";
     g_viewer.hud_ammo = 0;
@@ -116,22 +160,33 @@ const ViewerConfig *viewer_config(void)
     g_viewer.height = 0;
     if (section) {
         g_viewer.section = section->name;
-        if (strcmp(section->kind, "hud") == 0) {
+        g_viewer.presentation = viewer_presentation_for_kind(section->kind);
+        switch (g_viewer.presentation) {
+        case VIEWER_PRESENT_HUD:
             g_viewer.hud = 1;
             snprintf(g_viewer_hud_weapon, sizeof(g_viewer_hud_weapon), "%s", section->hud_weapon);
             g_viewer.hud_weapon = g_viewer_hud_weapon;
             g_viewer.hud_ammo = section->hud_ammo;
             g_viewer.hud_mag = section->hud_mag;
             g_viewer.hud_health = section->hud_health;
-        } else if (strcmp(section->kind, "sound") == 0) {
+            break;
+        case VIEWER_PRESENT_SOUND:
             snprintf(g_viewer_sound, sizeof(g_viewer_sound), "%s", section->asset);
             g_viewer.sound = g_viewer_sound;
-        } else if (strcmp(section->kind, "status") == 0 || strcmp(section->kind, "message") == 0) {
+            break;
+        case VIEWER_PRESENT_STATUS:
             snprintf(g_viewer_message, sizeof(g_viewer_message), "%s", section->asset);
             g_viewer.message = g_viewer_message;
-        } else {
+            break;
+        case VIEWER_PRESENT_PLAYABLE:
+            break;   /* the game itself: nothing is drawn or driven here */
+        case VIEWER_PRESENT_MODEL:
+        case VIEWER_PRESENT_PLAYER:
+        case VIEWER_PRESENT_SCRIPT:
+        default:
             snprintf(g_viewer_model, sizeof(g_viewer_model), "%s", section->asset);
             g_viewer.model = g_viewer_model;
+            break;
         }
         g_viewer.capture = section->capture;
         g_viewer.model_dir = section->model_dir;
@@ -192,10 +247,17 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         return 0;
 
     const ViewerConfig *config = viewer_config();
-    viewer_print("viewer: section [%s]%s%s | model '%s' sound '%s' message '%s' frames %d",
+    viewer_print("viewer: section [%s]%s%s | kind %s (%s) | model '%s' sound '%s' message '%s' frames %d",
                  config->section, config->ini_path[0] ? " from " : "", config->ini_path,
+                 viewer_presentation_name(config->presentation),
+                 config->presentation == VIEWER_PRESENT_PLAYABLE ? "playable game" : "viewer",
                  config->model ? config->model : "", config->sound ? config->sound : "",
                  config->message ? config->message : "", config->frames);
+    /* The playable mode is the game itself: decline the viewer's Game_Start so
+     * the guest's own Game_Start runs, requests the level the command line
+     * named and enters the game's own 30 fps loop (runtime_game.h). */
+    if (config->presentation == VIEWER_PRESENT_PLAYABLE)
+        return 0;
 
     /* Game_Start's own preamble, before Modules_Open: the application name the
      * window carries and the qvm-only script load flag. */

@@ -28,6 +28,22 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **Game Runtime playable mode (`kind = game`) and the presentation selector.**
+  A section with `kind = game` and `level = 3` boots the real game: the
+  mission goes onto the guest command line as the retail `level3` token that
+  `Game_Init` (0x00415B10) parses into the mission id with the intro off, so
+  `Game_Start` requests the level and the game's own 30 fps loop runs it with
+  its own input (the DirectInput bindings from `config.qvm`) and its own HUD,
+  health and weapon. The run requires a shadow directory (`--shadow <dir>`):
+  the game loads the person's edited files from there and its own writes land
+  there, so the install folder is never modified. `frames`/`seconds` bound the
+  run, which saves the last presented frame and clears the game's loop flag to
+  exit 0; `--level N` overrides the section's mission. The runtime now picks
+  the view from the section's kind (`viewer_presentation_for_kind`):
+  `model` a 3D model view, `hud` the game's HUD only, `human` the player
+  model, `sound` the sound alone, `status` the status message, `script` its
+  script then its asset, `game` the playable game. Every kind except `game`
+  stays level-less.
 - **Viewer: the game's own HUD for a `kind = hud` section.** The section names
   the weapon the way the game does (`weapon = 4`, looked up with
   `WeaponType_Find`, or a model key with `WeaponType_FindByKey` after
