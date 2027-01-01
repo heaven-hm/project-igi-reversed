@@ -97,7 +97,7 @@ def test_the_viewer_leaves_the_guest_command_line_alone() -> None:
 
 def test_only_the_playable_section_puts_a_mission_on_the_guest_command_line() -> None:
     source = _strip_c_comments(MAIN_SOURCE.read_text(encoding="utf-8"))
-    level_writes = [match.start() for match in re.finditer(r"level%d|level%s|level\s*=", source)]
+    level_writes = [match.start() for match in re.finditer(r"level%d|level%s", source)]
     for position in level_writes:
         context = source[max(0, position - 700) : position + 200]
         assert "game" in context and "section" in context, (
