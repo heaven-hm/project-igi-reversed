@@ -17,6 +17,7 @@
 
 uint32_t GenericPickup_Cleanup(int32_t param1, uint32_t param2)
 {
+  GuestGenericPickup * self = (GuestGenericPickup *)(uintptr_t)param1;
   float floatValue1;
   int32_t * ptrVal2;
   uint32_t world;
@@ -24,33 +25,33 @@ uint32_t GenericPickup_Cleanup(int32_t param1, uint32_t param2)
   uint32_t * uintPtr5;
   long double radius;
 
-  if ((*(char *)(param1 + 0x11a) == '\0') && (*(char *)(param1 + 0x119) == '\0')) {
-    if (*(float *)(param1 + 0x9c) <= *(float *)(param1 + 0xa0)) {
-      floatValue1 = *(float *)(param1 + 0xa0);
+  if ((self->active == '\0') && (self->actionRequested == '\0')) {
+    if (self->rangeB <= self->rangeC) {
+      floatValue1 = self->rangeC;
     }
     else {
-      floatValue1 = *(float *)(param1 + 0x9c);
+      floatValue1 = self->rangeB;
     }
-    if (*(float *)(param1 + 0x98) <= floatValue1) {
-      if (*(float *)(param1 + 0x9c) <= *(float *)(param1 + 0xa0)) {
-        floatValue1 = *(float *)(param1 + 0xa0);
+    if (self->rangeA <= floatValue1) {
+      if (self->rangeB <= self->rangeC) {
+        floatValue1 = self->rangeC;
       }
       else {
-        floatValue1 = *(float *)(param1 + 0x9c);
+        floatValue1 = self->rangeB;
       }
     }
     else {
-      floatValue1 = *(float *)(param1 + 0x98);
+      floatValue1 = self->rangeA;
     }
-    radius = (long double)VirModel_GetRadius(*(uint32_t *)(param1 + 0x6c),2);
+    radius = (long double)VirModel_GetRadius(self->model,2);
     world = Game_GetWorld(param1,param1 + 0xf0,(float)(radius * (long double)floatValue1));
     DynCube_Add(world);
     world = DynCubeObj_GetPosition(param1);
     world = Game_GetWorld(param1,world);
     Sector_AddObject(world);
-    *(uint8_t *)(param1 + 0x11a) = 1;
+    self->active = 1;
   }
-  uintPtr5 = *(uint32_t **)(param1 + 8);
+  uintPtr5 = (uint32_t *)(uintptr_t)self->task.head;
   if ((*uintPtr5 != 0) && (uintPtr5 != (uint32_t *)0x0)) {
     do {
       ptrVal2 = (int32_t *)*uintPtr5;

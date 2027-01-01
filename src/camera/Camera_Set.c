@@ -26,30 +26,30 @@ uint32_t Camera_Set(uint32_t * cam, uint32_t * position, uint32_t * axes, uint32
   int32_t intValue7;
   uint32_t * uintPtr8;
 
-  cam[0x14] = cam[0x14] + 1;
-  if ((int32_t)cam[0x13] < frame) {
-    cam[0x13] = frame;
-    cam[0x12] = 0xbf800000;
+  GuestCamera *camera = (GuestCamera *)cam;
+  uint32_t *positionWords = (uint32_t *)&camera->pos;
+
+  camera->count = camera->count + 1;
+  if (camera->frame < frame) {
+    camera->frame = frame;
+    camera->priority = igi_bits_float(0xbf800000u);
   }
-  if ((float)cam[0x12] <= priority) {
-    uintPtr8 = cam + 10;
+  if (camera->priority <= priority) {
     for (intValue6 = 6; intValue6 != 0; intValue6 = intValue6 + -1) {
-      *uintPtr8 = *position;
+      *positionWords = *position;
       position = position + 1;
-      uintPtr8 = uintPtr8 + 1;
+      positionWords = positionWords + 1;
     }
-    uintPtr8 = cam;
     for (intValue6 = 10; intValue6 != 0; intValue6 = intValue6 + -1) {
-      *uintPtr8 = *axes;
+      camera->axes[10 - intValue6] = *axes;
       axes = axes + 1;
-      uintPtr8 = uintPtr8 + 1;
     }
-    cam[0x10] = fov;
-    cam[0x11] = aspect;
-    cam[0x15] = owner;
-    cam[0x16] = unk58;
-    cam[0x17] = unk5C;
-    cam[0x12] = priority;
+    camera->fov = igi_bits_float(fov);
+    camera->aspect = igi_bits_float(aspect);
+    camera->owner = owner;
+    camera->unk58 = unk58;
+    camera->unk5C = unk5C;
+    camera->priority = igi_bits_float((uint32_t)priority);
     priority = (float)unk5C;
     intValue6 = 0;
     ptrVal3 = (int32_t *)Camera_GetListeners();

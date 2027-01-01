@@ -3,69 +3,8 @@
   "functions": {
     "InputPort_InputHandler": {
       "address": "004ED010",
-      "locals": [
-        {
-          "index": 0,
-          "original": "out",
-          "type": "int32_t",
-          "name": "state_object"
-        },
-        {
-          "index": 1,
-          "original": "floatValue1",
-          "type": "float",
-          "name": "axis_value"
-        },
-        {
-          "index": 2,
-          "original": "uintValue2",
-          "type": "uint32_t",
-          "name": "binding_kind"
-        },
-        {
-          "index": 4,
-          "original": "uintPtr4",
-          "type": "uint32_t *",
-          "name": "binding"
-        },
-        {
-          "index": 5,
-          "original": "uintValue5",
-          "type": "uint32_t",
-          "name": "pressed_mask"
-        },
-        {
-          "index": 6,
-          "original": "intValue6",
-          "type": "int32_t",
-          "name": "binding_count"
-        },
-        {
-          "index": 7,
-          "original": "stackFloat_10",
-          "type": "float",
-          "name": "analog_w"
-        },
-        {
-          "index": 8,
-          "original": "stackFloat_c",
-          "type": "float",
-          "name": "analog_x"
-        },
-        {
-          "index": 9,
-          "original": "stackFloat_8",
-          "type": "float",
-          "name": "analog_z"
-        },
-        {
-          "index": 10,
-          "original": "stackFloat_4",
-          "type": "float",
-          "name": "analog_y"
-        }
-      ],
-      "body_digest": "e28a248ad5feb715b4d349fd211d1ccd6f230e8f142007d5a3f2f4046585ea34"
+      "locals": [],
+      "body_digest": "a1060afb9bfc4ee315c933ce735612b875e575c43252ffbb5234c2c11c411927"
     },
     "InputPort_Run": {
       "address": "004ED560",
@@ -179,7 +118,7 @@
           "name": "return_w"
         }
       ],
-      "body_digest": "62ce5d64deabbc791ebd228b2d0f419557a0e316d7698755a1a70255c5bfdb60"
+      "body_digest": "b7dd082e63b9fccf5fa2a6cf8b71a8fea62140bc6f3da4c0c52df3e2614502f7"
     }
   }
 }

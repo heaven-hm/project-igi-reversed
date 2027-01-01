@@ -14,26 +14,28 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 ScriptValue * Config_GameOptionsInputSetInvertMouse(ScriptValue * scriptValue, void * dataPtr, void * dataPtr2)
 {
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(scriptValue));
   uint32_t data = (uint32_t)igi_guest_addr((const void *)(dataPtr));
   uint32_t args = (uint32_t)igi_guest_addr((const void *)(dataPtr2));
-  int32_t active;
+  GuestPlayerProfile *profile;
   uint8_t ** uintPtrPtr2;
+  int32_t wordIndex;
   long double argReal;
   uint8_t * stackPtrArray_18 [6];
 
   argReal = (long double)Script_GetArgReal((ScriptArgs *)(uintptr_t)(args), (int)(0));
-  active = Profile_GetActive();
-  *(int32_t *)(active + 0x538) = (int32_t)(argReal == (long double)0.0);
+  profile = (GuestPlayerProfile *)Profile_GetActive();
+  profile->invertMouse = (int32_t)(argReal == (long double)0.0);
   stackPtrArray_18[0] = (uint8_t *)0x0;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x0;
   stackPtrArray_18[4] = &globalData_00567c74;
   uintPtrPtr2 = stackPtrArray_18;
-  for (active = 6; active != 0; active = active + -1) {
+  for (wordIndex = 6; wordIndex != 0; wordIndex = wordIndex + -1) {
     *out = *uintPtrPtr2;
     uintPtrPtr2 = uintPtrPtr2 + 1;
     out = out + 1;

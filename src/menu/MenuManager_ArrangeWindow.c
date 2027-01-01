@@ -14,21 +14,21 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void MenuManager_ArrangeWindow(MenuManager * menuManager, Task * task)
 {
   rt_native_method_enter(0x00417660u, "MenuManager_ArrangeWindow", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(menuManager)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(task)));
-  uint32_t window = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((task)))));
+  GuestTask *window = (GuestTask *)igi_ptr((uintptr_t)(task));
 
-  if (window != 0u) {
+  if (window != NULL) {
     uint32_t arrangeEvent = (uint32_t)MenuWindow_GetArrangeEvent();
-    uint32_t slotAddress = 0x00A96AE0u +
-        (arrangeEvent * 0x180u + (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(window + 0x1c))) * 4u;
+    uint32_t slotAddress = 0x00A96AE0u + (arrangeEvent * 0x180u + (uint32_t)window->type) * 4u;
     GuestCodePointer handler = igi_guest_code_pointer(slotAddress);
     /* Reversed Mods: a menu task type with no arrange handler for the current
      * event has a null slot.  Skip the notify instead of dispatching null. */
     if (handler != 0u) {
-      uint32_t arguments[1] = { window };
+      uint32_t arguments[1] = { (uint32_t)igi_guest_addr(window) };
       (void)igi_call_guest(handler, 1u, arguments);
     }
   }

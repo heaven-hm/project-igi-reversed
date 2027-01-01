@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "joystick.h"
+#include "../us_guest_types.h"
 
 void Joystick_Init(void)
 {
@@ -34,7 +35,8 @@ void Joystick_Init(void)
                     // WARNING: Do nothing block with infinite loop
     } while( true );
   }
-  (**(CodePointer **)((*(uint32_t *)igi_ptr((uintptr_t)g_joy_di)) + 0x10))(g_joy_di,4,Joystick_EnumDevice,0,1);
+  GuestComObject *directInput = (GuestComObject *)igi_ptr((uintptr_t)g_joy_di);
+  (**(CodePointer **)((directInput->vtable + 0x10)))(g_joy_di,4,Joystick_EnumDevice,0,1);
   if ((g_joy_count != 0) && (0 < g_joy_count)) {
     uintPtr4 = &globalData_00a7b4e0;
     uintPtr6 = &globalData_00a7b430;

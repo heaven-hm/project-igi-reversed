@@ -18,6 +18,7 @@
 void Terminal_Delete(Terminal * terminal)
 {
   int32_t task = (int32_t)igi_guest_addr((const void *)(terminal));
+  GuestTerminal * self = (GuestTerminal *)(uintptr_t)task;
   uint32_t taskList0;
   uint32_t type;
   int32_t deactivateEvent;
@@ -29,8 +30,8 @@ void Terminal_Delete(Terminal * terminal)
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(task));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])(task);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->task.type])(task);
     }
   }
   VarString_Free((VarString *)(uintptr_t)(task + 0x250));

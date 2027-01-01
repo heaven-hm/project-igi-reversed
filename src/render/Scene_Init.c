@@ -14,30 +14,28 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Scene_Init(Scene * scene, int intValue)
 {
-  int32_t text = (int32_t)igi_guest_addr((const void *)(scene));
+  GuestScene *self = (GuestScene *)igi_ptr((uintptr_t)scene);
   int32_t queues = (int32_t)(intValue);
   uint32_t alloc;
-  uint32_t localVar_18;
-  uint32_t localVar_14;
-  uint32_t localVar_10;
-  uint32_t localVar_c;
+  uint32_t rect[4];
 
-  *(uint32_t *)(text + 8) = 0xffffffff;
-  localVar_18 = 0;
-  localVar_14 = 0;
-  localVar_10 = 0;
-  localVar_c = 0;
-  Scene_SetRect((Scene *)(uintptr_t)(text), (const float *)(uintptr_t)(&localVar_18));
-  *(int32_t *)(text + 0x40) = queues;
+  self->renderMode = 0xffffffff;
+  rect[0] = 0;
+  rect[1] = 0;
+  rect[2] = 0;
+  rect[3] = 0;
+  Scene_SetRect((Scene *)(uintptr_t)(scene), (const float *)(uintptr_t)(&rect));
+  self->queueCount = queues;
   alloc = Mem_Alloc(queues * 0xc,4);
-  *(uint32_t *)(text + 0x44) = alloc;
+  self->queues = alloc;
   alloc = Mem_Alloc(0xc,4);
-  *(uint32_t *)(text + 0x48) = alloc;
-  RenderQueue_Init((RenderNode *)(uintptr_t)(*(uint32_t *)(text + 0x44)), (int)(queues));
-  RenderQueue_Init((RenderNode *)(uintptr_t)(*(uint32_t *)(text + 0x48)), (int)(1));
+  self->extra = alloc;
+  RenderQueue_Init((RenderNode *)(uintptr_t)(self->queues), (int)(queues));
+  RenderQueue_Init((RenderNode *)(uintptr_t)(self->extra), (int)(1));
   return;
 
 }

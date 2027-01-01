@@ -20,8 +20,9 @@ uint32_t GenericPickup_Update(int32_t param1)
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(param1 + 0x118) == '\0') {
-    *(uint8_t *)(param1 + 0x118) = 1;
+  GuestGenericPickup * self = (GuestGenericPickup *)(uintptr_t)param1;
+  if (self->pickedUp == '\0') {
+    self->pickedUp = 1;
     Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)(uintptr_t)(param1));
     Game_DataSymbolLoad(stackBytes_80,string_s_isPickedUp_0053fdd0,stackBytes_c0);
     Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(param1 + 0x119));

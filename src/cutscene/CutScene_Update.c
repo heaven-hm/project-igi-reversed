@@ -18,6 +18,7 @@
 void CutScene_Update(CutScene * cutScene)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(cutScene));
+  GuestCutScene *self = (GuestCutScene *)(uintptr_t)count;
   bool byteValue1;
   float floatValue2;
   int32_t child;
@@ -42,11 +43,11 @@ void CutScene_Update(CutScene * cutScene)
   intValue6 = -1;
   localVar_33c = localVar_33c & 0xffffff00;
   localVar_344 = 0.0;
-  localVar_340 = (float)*(int32_t *)(count + 100) / (float)_globalData_00a76c54;
+  localVar_340 = (float)self->field64 / (float)_globalData_00a76c54;
   EditCamera_GetType();
   child = Task_FindChild((Task *)(uintptr_t)(cutScene), (uint16_t)((uint16_t)0));
   if (child != 0) {
-    uintValue7 = *(uint32_t *)(count + 0x6c);
+    uintValue7 = self->field6c;
     floatPtr5 = &localVar_344;
     EditCamera_GetType();
     child2 = Task_FindChild((Task *)(uintptr_t)((Task *)0), (uint16_t)((uint16_t)0));
@@ -69,14 +70,14 @@ void CutScene_Update(CutScene * cutScene)
         } while (child < localVar_348);
       }
       if (localVar_344 < localVar_340) {
-        *(uint8_t *)(count + 0x61) = 1;
+        self->skip = 1;
         floatValue2 = (float)_globalData_00a76c54;
-        *(uint32_t *)(count + 0x20c) = 0xffffffff;
+        self->currentKeyIndex = -1;
         localVar_328 = (int64_t)ROUND(floatValue2 * localVar_344);
-        *(uint32_t *)(count + 100) = (uint32_t)localVar_328;
+        self->field64 = (int32_t)(uint32_t)localVar_328;
       }
-      if (*(int32_t *)(count + 0x20c) != intValue6) {
-        *(int32_t *)(count + 0x20c) = intValue6;
+      if (self->currentKeyIndex != intValue6) {
+        self->currentKeyIndex = intValue6;
         localVar_33c = ((uint32_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_33c), 1)) << 8) | ((uint64_t)(1) & 0xFFULL)));
       }
       key = (int32_t *)CutScene_GetKey((CutKey *)(uintptr_t)(localVar_320), (int)(localVar_348), (int)(intValue6 + -1));

@@ -14,26 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "config.h"
+#include "../us_guest_types.h"
 
 void Config_WriteSound(void * dataPtr, int intValue)
 {
   uint32_t filePtr = (uint32_t)igi_guest_addr((const void *)(dataPtr));
-  int32_t index = (int32_t)(intValue);
+  GuestPlayerProfile *profile = (GuestPlayerProfile *)igi_ptr((uintptr_t)(US_PROFILE_TABLE_BASE + (uint32_t)intValue * US_PROFILE_STRIDE));
   int32_t intValue1;
   int32_t intValue2;
   int32_t intValue3;
   uint8_t localVar_400 [1024];
 
-  index = index * 0x564;
   intValue1 = Game_DataSymbolLoad(localVar_400,string_s_d_f_0053838c,"GOSoundSpeech",
-                              (int32_t)(char)(&globalData_00bc25ba)[index],
-                              (double)*(float *)(&globalData_00bc25b4 + index));
+                              (int32_t)(char)profile->sound.speech,
+                              (double)profile->sound.speechVolume);
   intValue2 = Game_DataSymbolLoad(localVar_400 + intValue1,string_s_d_f_0053838c,"GOSoundMusic",
-                              (int32_t)(char)(&globalData_00bc25b9)[index],
-                              (double)*(float *)(&globalData_00bc25b0 + index));
+                              (int32_t)(char)profile->sound.music,
+                              (double)profile->sound.musicVolume);
   intValue3 = Game_DataSymbolLoad(localVar_400 + intValue1 + intValue2,string_s_d_f_0053838c,"GOSoundFX",
-                              (int32_t)(char)(&globalData_00bc25b8)[index],
-                              (double)*(float *)(&globalData_00bc25ac + index));
+                              (int32_t)(char)profile->sound.fx,
+                              (double)profile->sound.fxVolume);
   File_Write(filePtr,localVar_400,intValue1 + intValue2 + intValue3);
   return;
 
