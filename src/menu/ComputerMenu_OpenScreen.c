@@ -14,18 +14,19 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ComputerMenu_OpenScreen(int intValue)
 {
   int32_t screen = (int32_t)(intValue);
   uint16_t extraOutVar;
-  int32_t get;
+  GuestGame *game;
   uint32_t view;
 
   Mem_PushMode(1);
   if (g_menu == 0) {
-    get = Game_Get();
-    view = GameScreen_GetView(*(uint32_t *)(get + 0x44));
+    game = (GuestGame *)igi_ptr((uintptr_t)Game_Get());
+    view = GameScreen_GetView(game->root);
     Task_New(view);
   }
   if (screen == 1) {

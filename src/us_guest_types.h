@@ -1419,6 +1419,21 @@ _Static_assert(sizeof(GuestChildSize) == 0x0C, "GuestChildSize");
 _Static_assert(offsetof(GuestChildSize, width) == 0x04, "GuestChildSize.width");
 _Static_assert(offsetof(GuestChildSize, height) == 0x08, "GuestChildSize.height");
 
+/* Partial compmap/compmap.h ComputerMap view (fov at 0x70). */
+typedef struct GuestComputerMap {
+    GuestTask task;                 /* 0x00 */
+    uint8_t unk20[0x70 - 0x20];     /* 0x20: matrices and fields we do not touch */
+    uint32_t fov;                   /* 0x70: float bits */
+} GuestComputerMap;
+_Static_assert(offsetof(GuestComputerMap, fov) == 0x70, "GuestComputerMap.fov");
+
+/* Partial menu/menutypes.h SlideBar view (value/activation flags). */
+typedef struct GuestSlideBar {
+    uint8_t prefix0[0xB5];
+    uint8_t activated;              /* 0xB5 */
+} GuestSlideBar;
+_Static_assert(offsetof(GuestSlideBar, activated) == 0xB5, "GuestSlideBar.activated");
+
 /* Partial menu/menutypes.h MenuManager view for simple state/input handlers. */
 typedef struct GuestMenuManager {
     uint8_t prefix0[0x28];
@@ -4305,7 +4320,6 @@ _Static_assert(offsetof(GuestWater, level) == 0x4C1C, "GuestWater.level");
 _Static_assert(offsetof(GuestWater, id) == 0x4C20, "GuestWater.id");
 _Static_assert(offsetof(GuestWater, field4c44) == 0x4C44, "GuestWater.field4c44");
 
-#endif
 
 /* humanai/humanaitypes.h AIAction guest layout (0x30). */
 typedef struct GuestAIAction {
@@ -4434,3 +4448,5 @@ typedef struct GuestNodeGrid {
 } GuestNodeGrid;
 _Static_assert(offsetof(GuestNodeGrid, w) == 0x14, "GuestNodeGrid.w");
 _Static_assert(offsetof(GuestNodeGrid, h) == 0x18, "GuestNodeGrid.h");
+
+#endif

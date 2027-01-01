@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 extern uint32_t src_guest_stack_alloc(uint32_t size);
 extern void src_guest_stack_free(uint32_t size);
@@ -27,7 +28,8 @@ void ComputerMap_LookAtTask(ComputerMap * computerMap, Task * task2)
   uint32_t map = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((computerMap)))));
   uint32_t task = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((task2)))));
   uint32_t frame = src_guest_stack_alloc(0x58u);
-  uint32_t type = (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(task + 0x1cu));
+  GuestTask *task_view = (GuestTask *)igi_ptr((uintptr_t)(task));
+  uint32_t type = (uint32_t)task_view->type;
   GuestCodePointer handler;
 
   *(uint32_t *)igi_ptr((uintptr_t)(frame + 0x50u)) = 0;
