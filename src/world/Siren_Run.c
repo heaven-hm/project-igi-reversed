@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Siren_Run(Siren * siren)
 {
@@ -22,39 +23,40 @@ void Siren_Run(Siren * siren)
   uint32_t uintValue2;
   long double floatValue3;
   char stackChar_8;
+  GuestSiren *self = (GuestSiren *)igi_ptr((uintptr_t)(siren));
 
   type = ExplodeObject_GetType();
   (**(CodePointer **)(&globalData_00a970e0 + (type & 0xffff) * 4))(text);
-  *(uint8_t *)(text + 0x2d1) = *(uint8_t *)(text + 0x2d0);
-  floatValue3 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(text + 0x278), (Task *)(uintptr_t)(text));
+  self->isLastOn = self->isOn;
+  floatValue3 = (long double)VarString_EvalReal((VarString *)(uintptr_t)(self->condition), (Task *)(uintptr_t)(text));
   stackChar_8 = (char)(int64_t)ROUND(floatValue3);
-  *(char *)(text + 0x2d0) = stackChar_8;
-  if (((stackChar_8 == '\0') && (*(char *)(text + 400) == '\0')) && (*(int32_t *)(text + 0x2c8) != 0)
+  self->isOn = stackChar_8;
+  if (((stackChar_8 == '\0') && (self->isActive == '\0')) && (self->onSound != 0)
      ) {
-    Sound_Stop(*(int32_t *)(text + 0x2c8));
-    *(uint32_t *)(text + 0x2c8) = 0;
+    Sound_Stop(self->onSound);
+    self->onSound = 0;
   }
-  if (*(char *)(text + 0x2d0) == '\0') {
-    if ((*(char *)(text + 400) != '\0') && (*(int32_t *)(text + 0x2cc) != 0)) {
-      Sound_Stop(*(int32_t *)(text + 0x2cc));
-      *(uint32_t *)(text + 0x2cc) = 0;
+  if (self->isOn == '\0') {
+    if ((self->isActive != '\0') && (self->offSound != 0)) {
+      Sound_Stop(self->offSound);
+      self->offSound = 0;
     }
-    if (*(char *)(text + 0x2d0) == '\0') {
+    if (self->isOn == '\0') {
       return;
     }
   }
-  if ((*(char *)(text + 400) == '\0') && (*(int32_t *)(text + 0x2c8) == 0)) {
+  if ((self->isActive == '\0') && (self->onSound == 0)) {
     uintValue2 = Sound_Play(text,text + 0x238);
-    *(uint32_t *)(text + 0x2c8) = uintValue2;
+    self->onSound = uintValue2;
   }
-  if ((*(char *)(text + 0x2d0) != '\0') && (*(char *)(text + 400) != '\0')) {
-    if (*(int32_t *)(text + 0x2c8) != 0) {
-      Sound_Stop(*(int32_t *)(text + 0x2c8));
-      *(uint32_t *)(text + 0x2c8) = 0;
+  if ((self->isOn != '\0') && (self->isActive != '\0')) {
+    if (self->onSound != 0) {
+      Sound_Stop(self->onSound);
+      self->onSound = 0;
     }
-    if (*(int32_t *)(text + 0x2cc) == 0) {
+    if (self->offSound == 0) {
       uintValue2 = Sound_Play(text,text + 600);
-      *(uint32_t *)(text + 0x2cc) = uintValue2;
+      self->offSound = uintValue2;
     }
   }
   return;

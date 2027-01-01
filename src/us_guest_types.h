@@ -1987,7 +1987,14 @@ typedef struct GuestSiren {
     GuestVec3d pos;                 /* 0x20 */
     uint8_t fields38[0x70 - 0x38];
     uint8_t matrix[0x28];           /* 0x70: Matrix */
-    uint8_t fields98[0x2D0 - 0x98];
+    uint8_t fields98[0x190 - 0x98];
+    uint8_t isActive;               /* 0x190: second on/off state paired with isOn */
+    uint8_t fields191[0x238 - 0x191];
+    uint8_t onSoundName[0x20];      /* 0x238 */
+    uint8_t offSoundName[0x20];     /* 0x258 */
+    uint8_t condition[0x50];        /* 0x278: VarString holding the on/off expression */
+    uint32_t onSound;               /* 0x2C8: playing on sound handle */
+    uint32_t offSound;              /* 0x2CC: playing off sound handle */
     uint8_t isOn;                   /* 0x2D0 */
     uint8_t isLastOn;               /* 0x2D1 */
     uint8_t registered;             /* 0x2D2 */
@@ -1996,6 +2003,12 @@ typedef struct GuestSiren {
 _Static_assert(sizeof(GuestSiren) == 0x2D8, "GuestSiren");
 _Static_assert(offsetof(GuestSiren, pos) == 0x20, "GuestSiren.pos");
 _Static_assert(offsetof(GuestSiren, matrix) == 0x70, "GuestSiren.matrix");
+_Static_assert(offsetof(GuestSiren, isActive) == 0x190, "GuestSiren.isActive");
+_Static_assert(offsetof(GuestSiren, onSoundName) == 0x238, "GuestSiren.onSoundName");
+_Static_assert(offsetof(GuestSiren, offSoundName) == 0x258, "GuestSiren.offSoundName");
+_Static_assert(offsetof(GuestSiren, condition) == 0x278, "GuestSiren.condition");
+_Static_assert(offsetof(GuestSiren, onSound) == 0x2C8, "GuestSiren.onSound");
+_Static_assert(offsetof(GuestSiren, offSound) == 0x2CC, "GuestSiren.offSound");
 _Static_assert(offsetof(GuestSiren, isOn) == 0x2D0, "GuestSiren.isOn");
 _Static_assert(offsetof(GuestSiren, isLastOn) == 0x2D1, "GuestSiren.isLastOn");
 _Static_assert(offsetof(GuestSiren, registered) == 0x2D2, "GuestSiren.registered");
