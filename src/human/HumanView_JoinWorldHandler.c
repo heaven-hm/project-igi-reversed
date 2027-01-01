@@ -21,7 +21,7 @@ void HumanView_JoinWorldHandler(HumanView * view)
   rt_native_method_enter(0x004645B0u, "HumanView_JoinWorldHandler", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(view)));
   GuestHumanView *self = (GuestHumanView *)igi_ptr((uintptr_t)(view));
   if (self->unkD8 != 0) {
-    HumanView_AddToWorld(((HumanView *)igi_ptr((uintptr_t)(self))));
+    HumanView_AddToWorld((uintptr_t)(((HumanView *)igi_ptr((uintptr_t)(self)))));
   }
   return;
 

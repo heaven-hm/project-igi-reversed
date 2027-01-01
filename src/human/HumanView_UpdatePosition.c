@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanView_UpdatePosition(HumanView * humanView)
 {
   int32_t vector = (int32_t)igi_guest_addr((const void *)(humanView));
+  GuestHumanView *vectorView = (GuestHumanView *)igi_ptr((uintptr_t)(vector));
   float floatValue1;
   float floatValue2;
   float floatValue3;
@@ -26,19 +28,19 @@ void HumanView_UpdatePosition(HumanView * humanView)
   double localVar_10;
   double localVar_8;
 
-  if (*(char *)(vector + 0xd9) != '\0') {
+  if (vectorView->inWorld != '\0') {
     HumanView_GetEye((double *)(uintptr_t)(&localVar_18), (HumanView *)(uintptr_t)(vector));
-    floatValue1 = *(float *)(vector + 0x1f0);
-    floatValue2 = *(float *)(vector + 500);
-    floatValue3 = *(float *)(vector + 0x1f8);
-    localVar_18 = (double)(floatValue1 * *(float *)(vector + 0x78) +
-                        floatValue2 * *(float *)(vector + 0x7c) + floatValue3 * *(float *)(vector + 0x80) +
+    floatValue1 = vectorView->weaponPos[0];
+    floatValue2 = vectorView->weaponPos[1];
+    floatValue3 = vectorView->weaponPos[2];
+    localVar_18 = (double)(floatValue1 * vectorView->rot.m[0] +
+                        floatValue2 * vectorView->rot.m[1] + floatValue3 * vectorView->rot.m[2] +
                        (float)localVar_18);
-    localVar_10 = (double)(floatValue1 * *(float *)(vector + 0x84) +
-                        floatValue2 * *(float *)(vector + 0x88) + floatValue3 * *(float *)(vector + 0x8c) +
+    localVar_10 = (double)(floatValue1 * vectorView->rot.m[3] +
+                        floatValue2 * vectorView->rot.m[4] + floatValue3 * vectorView->rot.m[5] +
                        (float)localVar_10);
-    localVar_8 = (double)(floatValue1 * *(float *)(vector + 0x90) +
-                       floatValue2 * *(float *)(vector + 0x94) + floatValue3 * *(float *)(vector + 0x98) +
+    localVar_8 = (double)(floatValue1 * vectorView->rot.m[6] +
+                       floatValue2 * vectorView->rot.m[7] + floatValue3 * vectorView->rot.m[8] +
                       (float)localVar_8);
     world = Game_GetWorld(vector,&localVar_18,*(uint32_t *)(vector + 0xa0));
     DynCube_Move(world);

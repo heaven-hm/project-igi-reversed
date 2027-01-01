@@ -24,7 +24,7 @@ void HumanView_LeaveWorldHandler(HumanView * view, void ** worldOut)
   uint32_t viewAddress = igi_guest_addr(self);
   if (self->inWorld != 0) {
     BoneDynCubeObj_Deinit(((BoneDynCubeObj *)igi_ptr((uintptr_t)(self))));
-    DynCube_Remove(*world, viewAddress);
+    DynCube_Remove((int32_t)(*world), (int32_t)(viewAddress));
     self->inWorld = 0;
   }
   return;

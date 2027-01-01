@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanView_SetCamera(HumanView * humanView, const double * pos, const Matrix * rot)
 {
   rt_native_method_enter(0x004658D0u, "HumanView_SetCamera", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanView)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(pos)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(rot)));
   uint32_t view = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanView)))));
+  GuestHumanView *viewView = (GuestHumanView *)igi_ptr((uintptr_t)(view));
   uint32_t * position = (uint32_t *)igi_ptr((uintptr_t)(pos));
   uint32_t * rotation = (uint32_t *)igi_ptr((uintptr_t)(rot));
 
-  *(uint8_t *)igi_ptr((uintptr_t)(view + 0x13a)) = 1;
+  viewView->camOverride = 1;
   *(uint32_t *)igi_ptr((uintptr_t)(view + 0x140)) = position[0];
   *(uint32_t *)igi_ptr((uintptr_t)(view + 0x144)) = position[1];
   *(uint32_t *)igi_ptr((uintptr_t)(view + 0x148)) = position[2];

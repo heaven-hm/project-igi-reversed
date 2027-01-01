@@ -2226,4 +2226,46 @@ _Static_assert(offsetof(GuestSoldierFemale, deathDir) == 0xD20, "GuestSoldierFem
 _Static_assert(offsetof(GuestSoldierFemale, deathVel) == 0xD38, "GuestSoldierFemale.deathVel");
 #pragma pack(pop)
 
+
+/* graphtask/graphtasktypes.h Body guest layout (0x64): the rigid body of
+ * vehicles and physics objects. Forces are collected by Body_AddForce and
+ * applied by Body_Integrate. */
+typedef struct GuestBody {
+    float mass;                     /* 0x00 */
+    float invMass;                  /* 0x04 */
+    float speed;                    /* 0x08 */
+    float invInertia[3];            /* 0x0C */
+    float vel[3];                   /* 0x18 */
+    float dir[3];                   /* 0x24 */
+    float angMom[3];                /* 0x30 */
+    float force[3];                 /* 0x3C */
+    float angVel[3];                /* 0x48 */
+    uint32_t forces;                /* 0x54: guest pointer (BodyForce *) */
+    int32_t maxForces;              /* 0x58 */
+    int32_t forceCount;             /* 0x5C */
+    int32_t lastForceCount;         /* 0x60 */
+} GuestBody;
+_Static_assert(sizeof(GuestBody) == 0x64, "GuestBody");
+_Static_assert(offsetof(GuestBody, mass) == 0x00, "GuestBody.mass");
+_Static_assert(offsetof(GuestBody, invMass) == 0x04, "GuestBody.invMass");
+_Static_assert(offsetof(GuestBody, speed) == 0x08, "GuestBody.speed");
+_Static_assert(offsetof(GuestBody, invInertia) == 0x0C, "GuestBody.invInertia");
+_Static_assert(offsetof(GuestBody, vel) == 0x18, "GuestBody.vel");
+_Static_assert(offsetof(GuestBody, dir) == 0x24, "GuestBody.dir");
+_Static_assert(offsetof(GuestBody, angMom) == 0x30, "GuestBody.angMom");
+_Static_assert(offsetof(GuestBody, force) == 0x3C, "GuestBody.force");
+_Static_assert(offsetof(GuestBody, angVel) == 0x48, "GuestBody.angVel");
+_Static_assert(offsetof(GuestBody, forces) == 0x54, "GuestBody.forces");
+_Static_assert(offsetof(GuestBody, maxForces) == 0x58, "GuestBody.maxForces");
+_Static_assert(offsetof(GuestBody, forceCount) == 0x5C, "GuestBody.forceCount");
+_Static_assert(offsetof(GuestBody, lastForceCount) == 0x60, "GuestBody.lastForceCount");
+
+/* graphtask/graphtasktypes.h BodyForce guest layout (0x18). */
+typedef struct GuestBodyForce {
+    float force[3];                 /* 0x00 */
+    float point[3];                 /* 0x0C */
+} GuestBodyForce;
+_Static_assert(sizeof(GuestBodyForce) == 0x18, "GuestBodyForce");
+_Static_assert(offsetof(GuestBodyForce, point) == 0x0C, "GuestBodyForce.point");
+
 #endif

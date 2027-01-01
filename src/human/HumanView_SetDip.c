@@ -14,12 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanView_SetDip(HumanView * humanView, float floatValue)
 {
   rt_native_method_enter(0x004659B0u, "HumanView_SetDip", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(humanView)), (uint64_t)(uint32_t)(floatValue));
   int32_t vector = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((humanView)))));
+  GuestHumanView *vectorView = (GuestHumanView *)igi_ptr((uintptr_t)(vector));
   *(uint32_t *)igi_ptr((uintptr_t)(vector + 0x1c4)) = igi_float_bits(floatValue);
-  *(uint32_t *)igi_ptr((uintptr_t)(vector + 0x1c8)) = 0;
+  vectorView->dipPhase = 0;
   return;
 }

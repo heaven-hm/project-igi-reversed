@@ -14,21 +14,23 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Body_Update(Body * body)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(body));
+  GuestBody *valueBView = (GuestBody *)igi_ptr((uintptr_t)(valueB));
   float floatValue1;
   long double floatValue2;
   float localVar_c;
   float localVar_8;
   float localVar_4;
 
-  localVar_c = *(float *)(valueB + 0x18);
-  localVar_8 = *(float *)(valueB + 0x1c);
-  localVar_4 = *(float *)(valueB + 0x20);
+  localVar_c = valueBView->vel[0];
+  localVar_8 = valueBView->vel[1];
+  localVar_4 = valueBView->vel[2];
   floatValue2 = (long double)Vec3_FastLength(&localVar_c);
-  *(float *)(valueB + 8) = (float)floatValue2;
+  valueBView->speed = (float)floatValue2;
   if (floatValue2 <= (long double)0.0) {
     localVar_c = 0.0;
     localVar_8 = 0.0;
@@ -40,9 +42,9 @@ void Body_Update(Body * body)
     localVar_8 = localVar_8 * floatValue1;
     localVar_4 = localVar_4 * floatValue1;
   }
-  *(float *)(valueB + 0x24) = localVar_c;
-  *(float *)(valueB + 0x28) = localVar_8;
-  *(float *)(valueB + 0x2c) = localVar_4;
+  valueBView->dir[0] = localVar_c;
+  valueBView->dir[1] = localVar_8;
+  valueBView->dir[2] = localVar_4;
   return;
 
 }

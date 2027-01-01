@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanView_UpdateView(HumanView * humanView, Human * human2)
 {
   int32_t vector = (int32_t)igi_guest_addr((const void *)(humanView));
+  GuestHumanView *vectorView = (GuestHumanView *)igi_ptr((uintptr_t)(vector));
   double human = (double)igi_guest_addr((const void *)(human2));
   float floatValue1;
   float floatValue2;
@@ -34,13 +36,13 @@ void HumanView_UpdateView(HumanView * humanView, Human * human2)
 
   intValue4 = (int32_t)human;
   floatValue8 = (long double)fptan((long double)0.7853981852531433);
-  if (*(float *)(uintptr_t)(int64_t)((vector + 0x1e4)) == (float)floatValue8) {
+  if (vectorView->fovX == (float)floatValue8) {
     human = (*(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x1b4)) + *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x114))) * 0.5;
   }
   else {
     human = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x1b4));
   }
-  if (*(char *)(vector + 0x138) == '\0') {
+  if (vectorView->unk138 == '\0') {
     stackUintPtr_14 = (uint32_t *)(vector + 0x180);
     stackUint_18 = 0x464863;
     zero = Vec3d_IsZero();
@@ -48,7 +50,7 @@ void HumanView_UpdateView(HumanView * humanView, Human * human2)
   }
   human = 0.0;
 label_00464872:
-  floatValue1 = human * 3.1415927 * *(float *)(uintptr_t)(int64_t)((vector + 0x1e4));
+  floatValue1 = human * 3.1415927 * vectorView->fovX;
   floatValue2 = human;
   if (human < 0.0) {
     floatValue2 = -human;
@@ -59,8 +61,8 @@ label_00464872:
     }
     floatValue1 = floatValue1 / (2.0 - human * 16.666666);
   }
-  floatValue1 = floatValue1 + *(float *)(vector + 0x124);
-  *(float *)(vector + 0x124) = floatValue1;
+  floatValue1 = floatValue1 + vectorView->pitchInput;
+  vectorView->pitchInput = floatValue1;
   if (-1.5707964 <= floatValue1) {
     if (1.5707964 < floatValue1) {
       *(uint32_t *)(vector + 0x124) = 0x3fc90fdb;
@@ -69,19 +71,19 @@ label_00464872:
   else {
     *(uint32_t *)(vector + 0x124) = 0xbfc90fdb;
   }
-  *(float *)(vector + 0x120) = *(float *)(vector + 0x128) + *(float *)(vector + 0x124);
+  vectorView->pitch = vectorView->recoilPitch + vectorView->pitchInput;
   if (*(float *)(intValue4 + 0x1f0) != 0.0) {
-    *(float *)(uintptr_t)(int64_t)((vector + 0x1e4)) = *(float *)(uintptr_t)(int64_t)((vector + 0x1e4)) * 0.96;
-    *(float *)(uintptr_t)(int64_t)((vector + 0x1e8)) = *(float *)(uintptr_t)(int64_t)((vector + 0x1e8)) * 0.96;
+    vectorView->fovX = vectorView->fovX * 0.96;
+    vectorView->fovY = vectorView->fovY * 0.96;
   }
   if (*(float *)(intValue4 + 500) != 0.0) {
-    *(float *)(uintptr_t)(int64_t)((vector + 0x1e4)) = *(float *)(uintptr_t)(int64_t)((vector + 0x1e4)) * 1.0416667;
-    *(float *)(uintptr_t)(int64_t)((vector + 0x1e8)) = *(float *)(uintptr_t)(int64_t)((vector + 0x1e8)) * 1.0416667;
+    vectorView->fovX = vectorView->fovX * 1.0416667;
+    vectorView->fovY = vectorView->fovY * 1.0416667;
   }
   if (*(float *)(intValue4 + 0x1f8) != 0.0) {
     floatValue9 = (long double)fptan((long double)0.5235987901687622);
-    *(float *)(uintptr_t)(int64_t)((vector + 0x1e4)) = (float)floatValue8;
-    *(float *)(uintptr_t)(int64_t)((vector + 0x1e8)) = (float)floatValue9;
+    vectorView->fovX = (float)floatValue8;
+    vectorView->fovY = (float)floatValue9;
   }
   uintPtr6 = (uint32_t *)(vector + 0x180);
   stackUint_18 = 0x4649c2;
@@ -120,51 +122,51 @@ label_00464872:
     else {
       floatValue8 = (long double)-1.5707964;
     }
-    if (*(char *)(vector + 0x198) == '\0') {
-      if (human <= *(float *)(vector + 0x120)) {
-        if ((human < *(float *)(vector + 0x120)) &&
-           (floatValue1 = *(float *)(vector + 0x120) - 0.05235988, *(float *)(vector + 0x120) = floatValue1,
+    if (vectorView->hasTarget == '\0') {
+      if (human <= vectorView->pitch) {
+        if ((human < vectorView->pitch) &&
+           (floatValue1 = vectorView->pitch - 0.05235988, vectorView->pitch = floatValue1,
            floatValue1 < human)) {
-          *(float *)(vector + 0x120) = human;
+          vectorView->pitch = human;
         }
       }
       else {
-        floatValue1 = *(float *)(vector + 0x120) + 0.05235988;
-        *(float *)(vector + 0x120) = floatValue1;
+        floatValue1 = vectorView->pitch + 0.05235988;
+        vectorView->pitch = floatValue1;
         if (human < floatValue1) {
-          *(float *)(vector + 0x120) = human;
+          vectorView->pitch = human;
         }
       }
-      if (floatValue8 <= (long double)*(float *)(vector + 300)) {
-        if ((floatValue8 < (long double)*(float *)(vector + 300)) &&
-           (floatValue9 = (long double)*(float *)(vector + 300) - (long double)0.05235988,
-           *(float *)(vector + 300) = (float)floatValue9, floatValue9 < floatValue8)) {
-          *(float *)(vector + 300) = (float)floatValue8;
+      if (floatValue8 <= (long double)vectorView->yaw) {
+        if ((floatValue8 < (long double)vectorView->yaw) &&
+           (floatValue9 = (long double)vectorView->yaw - (long double)0.05235988,
+           vectorView->yaw = (float)floatValue9, floatValue9 < floatValue8)) {
+          vectorView->yaw = (float)floatValue8;
         }
       }
       else {
-        floatValue9 = (long double)*(float *)(vector + 300) + (long double)0.05235988;
-        *(float *)(vector + 300) = (float)floatValue9;
+        floatValue9 = (long double)vectorView->yaw + (long double)0.05235988;
+        vectorView->yaw = (float)floatValue9;
         if (floatValue8 < floatValue9) {
-          *(float *)(vector + 300) = (float)floatValue8;
+          vectorView->yaw = (float)floatValue8;
         }
       }
     }
     else {
-      *(float *)(vector + 300) = (float)floatValue8;
-      *(float *)(vector + 0x120) = human;
+      vectorView->yaw = (float)floatValue8;
+      vectorView->pitch = human;
     }
   }
-  if (-1.5707964 <= *(float *)(vector + 0x120)) {
-    if (1.5707964 < *(float *)(vector + 0x120)) {
+  if (-1.5707964 <= vectorView->pitch) {
+    if (1.5707964 < vectorView->pitch) {
       *(uint32_t *)(vector + 0x120) = 0x3fc90fdb;
     }
   }
   else {
     *(uint32_t *)(vector + 0x120) = 0xbfc90fdb;
   }
-  if (-1.5707964 <= *(float *)(vector + 300)) {
-    if (1.5707964 < *(float *)(vector + 300)) {
+  if (-1.5707964 <= vectorView->yaw) {
+    if (1.5707964 < vectorView->yaw) {
       *(uint32_t *)(vector + 300) = 0x3fc90fdb;
     }
     return;

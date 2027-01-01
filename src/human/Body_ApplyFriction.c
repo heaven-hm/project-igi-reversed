@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Body_ApplyFriction(Body * body, const float * floatPtr, float floatValue, float floatValue4, float floatValue5)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(body));
+  GuestBody *valueBView = (GuestBody *)igi_ptr((uintptr_t)(valueB));
   float * num = (float *)igi_ptr((uintptr_t)(floatPtr));
   double push = (double)(floatValue);
   double multiplier = (double)(floatValue4);
@@ -36,9 +38,9 @@ void Body_ApplyFriction(Body * body, const float * floatPtr, float floatValue, f
   if (push == 0.0) {
     return;
   }
-  localVar_18 = *(float *)(valueB + 0x28) * num[2] - *(float *)(valueB + 0x2c) * num[1];
-  localVar_14 = -(*(float *)(valueB + 0x24) * num[2] - *(float *)(valueB + 0x2c) * *num);
-  floatValue2 = *(float *)(valueB + 0x24) * num[1] - *(float *)(valueB + 0x28) * *num;
+  localVar_18 = valueBView->dir[1] * num[2] - valueBView->dir[2] * num[1];
+  localVar_14 = -(valueBView->dir[0] * num[2] - valueBView->dir[2] * *num);
+  floatValue2 = valueBView->dir[0] * num[1] - valueBView->dir[1] * *num;
   floatValue3 = SQRT(localVar_18 * localVar_18 + floatValue2 * floatValue2 + localVar_14 * localVar_14);
   if (1e-05 <= floatValue3) {
     if (((localVar_18 != 0.0) || (localVar_14 != 0.0)) || (floatValue2 != 0.0)) {
@@ -57,8 +59,8 @@ void Body_ApplyFriction(Body * body, const float * floatPtr, float floatValue, f
     localVar_14 = 0.0;
     localVar_10 = 0.0;
   }
-  floatValue3 = localVar_14 * *(float *)(valueB + 0x1c) +
-          localVar_10 * *(float *)(valueB + 0x20) + localVar_18 * *(float *)(valueB + 0x18);
+  floatValue3 = localVar_14 * valueBView->vel[1] +
+          localVar_10 * valueBView->vel[2] + localVar_18 * valueBView->vel[0];
   floatValue2 = floatValue3;
   if (floatValue3 < 0.0) {
     floatValue2 = -floatValue3;
@@ -67,13 +69,13 @@ void Body_ApplyFriction(Body * body, const float * floatPtr, float floatValue, f
   if ((floatValue2 < push * multiplier) && (floatValue1 = floatValue3, floatValue3 < 0.0)) {
     floatValue1 = -floatValue3;
   }
-  *(float *)(valueB + 0x18) = localVar_18 * floatValue1 + *(float *)(valueB + 0x18);
-  *(float *)(valueB + 0x1c) = localVar_14 * floatValue1 + *(float *)(valueB + 0x1c);
-  *(float *)(valueB + 0x20) = floatValue1 * localVar_10 + *(float *)(valueB + 0x20);
+  valueBView->vel[0] = localVar_18 * floatValue1 + valueBView->vel[0];
+  valueBView->vel[1] = localVar_14 * floatValue1 + valueBView->vel[1];
+  valueBView->vel[2] = floatValue1 * localVar_10 + valueBView->vel[2];
   Body_Update((Body *)(uintptr_t)(valueB));
-  *(float *)(valueB + 0x30) = *(float *)(valueB + 0x30) * damp;
-  *(float *)(valueB + 0x34) = *(float *)(valueB + 0x34) * damp;
-  *(float *)(valueB + 0x38) = *(float *)(valueB + 0x38) * damp;
+  valueBView->angMom[0] = valueBView->angMom[0] * damp;
+  valueBView->angMom[1] = valueBView->angMom[1] * damp;
+  valueBView->angMom[2] = valueBView->angMom[2] * damp;
   return;
 
 }

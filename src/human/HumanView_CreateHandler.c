@@ -14,42 +14,44 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanView_CreateHandler(HumanView * humanView)
 {
   int32_t vector = (int32_t)igi_guest_addr((const void *)(humanView));
+  GuestHumanView *vectorView = (GuestHumanView *)igi_ptr((uintptr_t)(vector));
   long double floatValue1;
 
-  *(uint8_t *)(vector + 0xd8) = 0;
-  *(uint8_t *)(vector + 0xd9) = 0;
+  vectorView->unkD8 = 0;
+  vectorView->inWorld = 0;
   HumanView_ClearAngles((HumanView *)(uintptr_t)(vector));
-  *(uint32_t *)(vector + 0x180) = 0;
-  *(uint32_t *)(vector + 0x188) = 0;
-  *(uint32_t *)(vector + 400) = 0;
-  *(uint8_t *)(vector + 0x138) = 0;
-  *(uint8_t *)(vector + 0x139) = 1;
-  *(uint8_t *)(vector + 0x13a) = 0;
-  *(uint32_t *)(vector + 0x184) = 0;
-  *(uint32_t *)(vector + 0x18c) = 0;
-  *(uint32_t *)(vector + 0x194) = 0;
-  *(uint8_t *)(vector + 0x198) = 0;
-  *(uint32_t *)(vector + 0x19c) = 0;
-  *(uint32_t *)(vector + 0x1a0) = 0;
-  *(uint32_t *)(vector + 0x1a4) = 0;
-  *(uint32_t *)(vector + 0x1a8) = 0;
-  *(uint32_t *)(vector + 0x1ac) = 0;
-  *(uint32_t *)(vector + 0x1b0) = 0;
-  *(uint32_t *)(vector + 0x1b4) = 0;
-  *(uint32_t *)(vector + 0x1c4) = 0;
+  vectorView->targetWords[0] = 0;
+  vectorView->targetWords[2] = 0;
+  vectorView->targetWords[4] = 0;
+  vectorView->unk138 = 0;
+  vectorView->unk139 = 1;
+  vectorView->camOverride = 0;
+  vectorView->targetWords[1] = 0;
+  vectorView->targetWords[3] = 0;
+  vectorView->targetWords[5] = 0;
+  vectorView->hasTarget = 0;
+  vectorView->lean[0] = 0;
+  vectorView->lean[1] = 0;
+  vectorView->lean[2] = 0;
+  vectorView->leanSpeed[0] = 0;
+  vectorView->leanSpeed[1] = 0;
+  vectorView->leanSpeed[2] = 0;
+  vectorView->shake = 0;
+  vectorView->dip = 0;
   HumanView_ClearWeaponAngles((HumanView *)(uintptr_t)(vector));
   floatValue1 = (long double)fptan((long double)0.7853981852531433);
-  *(uint32_t *)(vector + 0x1ec) = 0;
+  vectorView->zoomed = 0;
   *(uint32_t *)(vector + 0x20c) = 0xffffffff;
-  *(uint32_t *)(vector + 800) = 0;
-  *(uint32_t *)(vector + 0x324) = 0;
-  *(float *)(uintptr_t)(int64_t)((vector + 0x1e4)) = (float)floatValue1;
+  vectorView->duck = 0;
+  vectorView->duckNow = 0;
+  vectorView->fovX = (float)floatValue1;
   floatValue1 = (long double)fptan((long double)0.5235987901687622);
-  *(float *)(uintptr_t)(int64_t)((vector + 0x1e8)) = (float)floatValue1;
+  vectorView->fovY = (float)floatValue1;
   return;
 
 }

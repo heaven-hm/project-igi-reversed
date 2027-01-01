@@ -14,11 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanView_UpdateBody(HumanView * humanView, Human * human2)
 {
   int32_t vector = (int32_t)igi_guest_addr((const void *)(humanView));
+  GuestHumanView *vectorView = (GuestHumanView *)igi_ptr((uintptr_t)(vector));
   double human = (double)igi_guest_addr((const void *)(human2));
+  GuestHuman *humanGuest = (GuestHuman *)igi_ptr((uintptr_t)(human));
   float * floatPtr1;
   float floatValue2;
   float floatValue3;
@@ -83,69 +86,69 @@ void HumanView_UpdateBody(HumanView * humanView, Human * human2)
   localVar_104 = 0.0;
   localVar_100 = 0.0;
   localVar_130 = 0.0;
-  localVar_fc = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_fc), 4)) << 32) | ((uint64_t)(*(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x4f8)) + *(float *)(vector + 0x120)) & 0xFFFFFFFFULL)));
-  localVar_10c = *(float *)(uintptr_t)(int64_t)(((int32_t)human + 0x508)) + *(float *)(vector + 300);
-  if (*(float *)(vector + 0x1b4) != 0.0) {
+  localVar_fc = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_fc), 4)) << 32) | ((uint64_t)(humanGuest->rotX + vectorView->pitch) & 0xFFFFFFFFULL)));
+  localVar_10c = humanGuest->rotZ + vectorView->yaw;
+  if (vectorView->shake != 0.0) {
     random = Game_GetRandom();
     floatValue17 = (long double)Random_Float((Random *)(uintptr_t)(random));
-    localVar_fc = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_fc), 4)) << 32) | ((uint64_t)((float)((long double)*(float *)(vector + 0x1bc) *
-                                        (long double)*(float *)(vector + 0x1b4) *
+    localVar_fc = (double)((uint64_t)(((uint64_t)(igi_subpiece32((const void *)&(localVar_fc), 4)) << 32) | ((uint64_t)((float)((long double)vectorView->shakeAngle *
+                                        (long double)vectorView->shake *
                                         ((floatValue17 - (long double)0.5) + (floatValue17 - (long double)0.5)) +
                                        (long double)(float)localVar_fc)) & 0xFFFFFFFFULL)));
     random = Game_GetRandom();
     floatValue17 = (long double)Random_Float((Random *)(uintptr_t)(random));
-    localVar_130 = (float)((long double)*(float *)(vector + 0x1bc) * (long double)*(float *)(vector + 0x1b4)
+    localVar_130 = (float)((long double)vectorView->shakeAngle * (long double)vectorView->shake
                        * ((floatValue17 - (long double)0.5) + (floatValue17 - (long double)0.5)));
     random = Game_GetRandom();
     floatValue17 = (long double)Random_Float((Random *)(uintptr_t)(random));
-    localVar_10c = (float)((long double)*(float *)(vector + 0x1bc) * (long double)*(float *)(vector + 0x1b4)
+    localVar_10c = (float)((long double)vectorView->shakeAngle * (long double)vectorView->shake
                         * ((floatValue17 - (long double)0.5) + (floatValue17 - (long double)0.5)) + (long double)localVar_10c);
   }
   floatPtr1 = (float *)(vector + 0xf8);
   Matrix_SetEuler((Matrix *)(uintptr_t)(floatPtr1), (float)((float)localVar_fc), (float)(localVar_130), (float)(localVar_10c));
   Human_GetEyePos((double *)(uintptr_t)(&localVar_124), (Human *)(uintptr_t)(human));
-  localVar_128 = *(float *)(vector + 0x1a4);
+  localVar_128 = vectorView->lean[2];
   floatValue17 = (long double)localVar_128;
-  localVar_130 = *(float *)(vector + 0x19c);
-  localVar_12c = *(float *)(vector + 0x1a0);
-  if (*(float *)(vector + 0x1b4) != 0.0) {
+  localVar_130 = vectorView->lean[0];
+  localVar_12c = vectorView->lean[1];
+  if (vectorView->shake != 0.0) {
     random = Game_GetRandom();
     floatValue17 = (long double)Random_Float((Random *)(uintptr_t)(random));
-    localVar_130 = (float)((long double)*(float *)(vector + 0x1b8) * (long double)*(float *)(vector + 0x1b4)
+    localVar_130 = (float)((long double)vectorView->shakeAmount * (long double)vectorView->shake
                         * ((floatValue17 - (long double)0.5) + (floatValue17 - (long double)0.5)) + (long double)localVar_130);
     random = Game_GetRandom();
     floatValue17 = (long double)Random_Float((Random *)(uintptr_t)(random));
-    floatValue17 = (long double)*(float *)(vector + 0x1b8) * (long double)*(float *)(vector + 0x1b4) *
+    floatValue17 = (long double)vectorView->shakeAmount * (long double)vectorView->shake *
              ((floatValue17 - (long double)0.5) + (floatValue17 - (long double)0.5)) + (long double)localVar_128;
-    if (0.0 <= *(float *)(vector + 0x1b4)) {
-      if ((0.0 < *(float *)(vector + 0x1b4)) &&
-         (floatValue2 = *(float *)(vector + 0x1b4) - *(float *)(vector + 0x1c0),
-         *(float *)(vector + 0x1b4) = floatValue2, floatValue2 < 0.0)) goto label_00464dd8;
+    if (0.0 <= vectorView->shake) {
+      if ((0.0 < vectorView->shake) &&
+         (floatValue2 = vectorView->shake - vectorView->shakeStep,
+         vectorView->shake = floatValue2, floatValue2 < 0.0)) goto label_00464dd8;
     }
     else {
-      floatValue2 = *(float *)(vector + 0x1c0) + *(float *)(vector + 0x1b4);
-      *(float *)(vector + 0x1b4) = floatValue2;
+      floatValue2 = vectorView->shakeStep + vectorView->shake;
+      vectorView->shake = floatValue2;
       if (0.0 < floatValue2) {
 label_00464dd8:
-        *(uint32_t *)(vector + 0x1b4) = 0;
+        vectorView->shake = 0;
       }
     }
   }
-  if (*(float *)(vector + 0x1c4) != 0.0) {
-    floatValue18 = (long double)fsin((long double)*(float *)(vector + 0x1c8));
-    floatValue17 = (long double)*(float *)(vector + 0x1c4) * floatValue18 + floatValue17;
-    localVar_100 = (float)((long double)*(float *)(vector + 0x1c4) * (long double)0.075 * floatValue18);
-    floatValue2 = *(float *)(vector + 0x1c8) + 0.20943952;
-    *(float *)(vector + 0x1c8) = floatValue2;
+  if (vectorView->dip != 0.0) {
+    floatValue18 = (long double)fsin((long double)vectorView->dipPhase);
+    floatValue17 = (long double)vectorView->dip * floatValue18 + floatValue17;
+    localVar_100 = (float)((long double)vectorView->dip * (long double)0.075 * floatValue18);
+    floatValue2 = vectorView->dipPhase + 0.20943952;
+    vectorView->dipPhase = floatValue2;
     if (3.1415927 <= floatValue2) {
-      *(uint32_t *)(vector + 0x1c4) = 0;
+      vectorView->dip = 0;
     }
   }
   if (((localVar_130 != 0.0) || (localVar_12c != 0.0)) || (floatValue17 != (long double)0.0)) {
-    floatValue2 = *(float *)(vector + 0xfc);
+    floatValue2 = vectorView->cam.m[1];
     floatValue3 = *floatPtr1;
-    floatValue6 = localVar_12c * *(float *)(vector + 0x108);
-    floatValue4 = *(float *)(vector + 0x104);
+    floatValue6 = localVar_12c * vectorView->cam.m[4];
+    floatValue4 = vectorView->cam.m[3];
     doublePtr12 = &localVar_124;
     doublePtr15 = &localVar_88;
     for (intValue10 = 6; intValue10 != 0; intValue10 = intValue10 + -1) {
@@ -194,11 +197,11 @@ label_00464dd8:
     doublePtr12 = (double *)(uintptr_t)(int64_t)(((int32_t)doublePtr12 + 4));
     uintPtr14 = uintPtr14 + 1;
   }
-  if (*(char *)(vector + 0xd9) == '\0') goto label_00465240;
-  floatValue2 = *(float *)(vector + 0xfc);
-  floatValue3 = *(float *)(vector + 0x108);
+  if (vectorView->inWorld == '\0') goto label_00465240;
+  floatValue2 = vectorView->cam.m[1];
+  floatValue3 = vectorView->cam.m[4];
   localVar_130 = (float)(vector + 0x100);
-  localVar_128 = *(float *)(vector + 0x114) * 2048.0;
+  localVar_128 = vectorView->cam.m[7] * 2048.0;
   doublePtr12 = &localVar_124;
   doublePtr15 = &localVar_88;
   for (intValue10 = 6; intValue10 != 0; intValue10 = intValue10 + -1) {
@@ -214,106 +217,106 @@ label_00464dd8:
   random = Game_GetWorld(localVar_70,&localVar_88,&localVar_b0,1,random);
   Coll_Lines(random);
   if (localVar_18 == 0) {
-    *(uint32_t *)(vector + 800) = 0;
+    vectorView->duck = 0;
   }
   else {
-    *(float *)(vector + 800) = (float)-((long double)2048.0 - (long double)localVar_10);
+    vectorView->duck = (float)-((long double)2048.0 - (long double)localVar_10);
   }
-  byteValue5 = *(float *)(vector + 800) <= *(float *)(vector + 0x324);
-  if (*(float *)(vector + 800) == 0.0) {
+  byteValue5 = vectorView->duck <= vectorView->duckNow;
+  if (vectorView->duck == 0.0) {
     if (byteValue5) {
-      if ((*(float *)(vector + 800) < *(float *)(vector + 0x324)) &&
-         (floatValue2 = *(float *)(vector + 0x324) - 75.85185, *(float *)(vector + 0x324) = floatValue2,
-         floatValue2 < *(float *)(vector + 800))) {
+      if ((vectorView->duck < vectorView->duckNow) &&
+         (floatValue2 = vectorView->duckNow - 75.85185, vectorView->duckNow = floatValue2,
+         floatValue2 < vectorView->duck)) {
         *(uint32_t *)(vector + 0x324) = *(uint32_t *)(vector + 800);
       }
     }
     else {
-      floatValue2 = *(float *)(vector + 0x324) + 75.85185;
-      *(float *)(vector + 0x324) = floatValue2;
-      if (*(float *)(vector + 800) < floatValue2) {
+      floatValue2 = vectorView->duckNow + 75.85185;
+      vectorView->duckNow = floatValue2;
+      if (vectorView->duck < floatValue2) {
 label_004651ec:
         *(uint32_t *)(vector + 0x324) = *(uint32_t *)(vector + 800);
       }
     }
   }
   else if (byteValue5) {
-    if ((*(float *)(vector + 800) < *(float *)(vector + 0x324)) &&
-       (floatValue2 = *(float *)(vector + 0x324) - 113.77778, *(float *)(vector + 0x324) = floatValue2,
-       floatValue2 < *(float *)(vector + 800))) goto label_004651ec;
+    if ((vectorView->duck < vectorView->duckNow) &&
+       (floatValue2 = vectorView->duckNow - 113.77778, vectorView->duckNow = floatValue2,
+       floatValue2 < vectorView->duck)) goto label_004651ec;
   }
   else {
-    floatValue2 = *(float *)(vector + 0x324) + 113.77778;
-    *(float *)(vector + 0x324) = floatValue2;
-    if (*(float *)(vector + 800) < floatValue2) {
+    floatValue2 = vectorView->duckNow + 113.77778;
+    vectorView->duckNow = floatValue2;
+    if (vectorView->duck < floatValue2) {
       *(uint32_t *)(vector + 0x324) = *(uint32_t *)(vector + 800);
     }
   }
-  localVar_12c = *(float *)(vector + 0x324);
-  localVar_108 = localVar_12c * *(float *)(vector + 0xfc);
-  localVar_104 = localVar_12c * *(float *)(vector + 0x108);
+  localVar_12c = vectorView->duckNow;
+  localVar_108 = localVar_12c * vectorView->cam.m[1];
+  localVar_104 = localVar_12c * vectorView->cam.m[4];
   localVar_fc = (double)((uint64_t)(((uint64_t)(localVar_104) << 32) | ((uint64_t)((float)localVar_fc) & 0xFFFFFFFFULL)));
-  localVar_f4 = localVar_12c * *(float *)(vector + 0x114);
+  localVar_f4 = localVar_12c * vectorView->cam.m[7];
   localVar_100 = localVar_f4 + localVar_100;
 label_00465240:
   charValue8 = HumanView_WeaponAtTarget((HumanView *)(uintptr_t)(vector));
   if (charValue8 == '\0') {
-    if (*(float *)(vector + 0x1d0) <= *(float *)(vector + 0x1cc)) {
-      if ((*(float *)(vector + 0x1d0) < *(float *)(vector + 0x1cc)) &&
-         (floatValue2 = *(float *)(vector + 0x1cc) - *(float *)(vector + 0x1d4),
-         *(float *)(vector + 0x1cc) = floatValue2, floatValue2 < *(float *)(vector + 0x1d0))) {
+    if (vectorView->weaponPitchTarget <= vectorView->weaponPitch) {
+      if ((vectorView->weaponPitchTarget < vectorView->weaponPitch) &&
+         (floatValue2 = vectorView->weaponPitch - vectorView->weaponPitchSpeed,
+         vectorView->weaponPitch = floatValue2, floatValue2 < vectorView->weaponPitchTarget)) {
         *(uint32_t *)(vector + 0x1cc) = *(uint32_t *)(vector + 0x1d0);
       }
     }
     else {
-      floatValue2 = *(float *)(vector + 0x1d4) + *(float *)(vector + 0x1cc);
-      *(float *)(vector + 0x1cc) = floatValue2;
-      if (*(float *)(vector + 0x1d0) < floatValue2) {
+      floatValue2 = vectorView->weaponPitchSpeed + vectorView->weaponPitch;
+      vectorView->weaponPitch = floatValue2;
+      if (vectorView->weaponPitchTarget < floatValue2) {
         *(uint32_t *)(vector + 0x1cc) = *(uint32_t *)(vector + 0x1d0);
       }
     }
-    if (*(float *)(vector + 0x1dc) <= *(float *)(vector + 0x1d8)) {
-      if ((*(float *)(vector + 0x1dc) < *(float *)(vector + 0x1d8)) &&
-         (floatValue2 = *(float *)(vector + 0x1d8) - *(float *)(uintptr_t)(int64_t)((vector + 0x1e0)),
-         *(float *)(vector + 0x1d8) = floatValue2, floatValue2 < *(float *)(vector + 0x1dc))) {
+    if (vectorView->weaponYawTarget <= vectorView->weaponYaw) {
+      if ((vectorView->weaponYawTarget < vectorView->weaponYaw) &&
+         (floatValue2 = vectorView->weaponYaw - vectorView->weaponYawSpeed,
+         vectorView->weaponYaw = floatValue2, floatValue2 < vectorView->weaponYawTarget)) {
         *(uint32_t *)(vector + 0x1d8) = *(uint32_t *)(vector + 0x1dc);
       }
     }
     else {
-      floatValue2 = *(float *)(uintptr_t)(int64_t)((vector + 0x1e0)) + *(float *)(vector + 0x1d8);
-      *(float *)(vector + 0x1d8) = floatValue2;
-      if (*(float *)(vector + 0x1dc) < floatValue2) {
+      floatValue2 = vectorView->weaponYawSpeed + vectorView->weaponYaw;
+      vectorView->weaponYaw = floatValue2;
+      if (vectorView->weaponYawTarget < floatValue2) {
         *(uint32_t *)(vector + 0x1d8) = *(uint32_t *)(vector + 0x1dc);
       }
     }
   }
-  if (*(char *)(vector + 0xd9) != '\0') {
+  if (vectorView->inWorld != '\0') {
     Matrix_SetEuler
               ((Matrix *)(uintptr_t)(&localVar_f0), (float)(*(uint32_t *)(vector + 0x1cc)), (float)(0), (float)(*(uint32_t *)(vector + 0x1d8)));
-    if (*(int32_t *)(vector + 0x1ec) != 0) {
+    if (vectorView->zoomed != 0) {
       Matrix_SetRotX((Matrix *)(uintptr_t)(&localVar_f0), (float)(0xbfc90fdb));
     }
-    localVar_b0 = (double)((uint64_t)(((uint64_t)(localVar_d4 * *(float *)(vector + 0x100) +
-                                localVar_ec * *floatPtr1 + localVar_e0 * *(float *)(vector + 0xfc)) << 32) | ((uint64_t)(localVar_d8 * *(float *)(vector + 0x100) +
-                                localVar_f0 * *floatPtr1 + localVar_e4 * *(float *)(vector + 0xfc)) & 0xFFFFFFFFULL)));
-    localVar_a8 = (double)((uint64_t)(((uint64_t)(localVar_f0 * *(float *)(vector + 0x104) +
-                                localVar_d8 * *(float *)(vector + 0x10c) +
-                                localVar_e4 * *(float *)(vector + 0x108)) << 32) | ((uint64_t)(localVar_d0 * *(float *)(vector + 0x100) +
-                                localVar_e8 * *floatPtr1 + localVar_dc * *(float *)(vector + 0xfc)) & 0xFFFFFFFFULL)));
-    localVar_a0 = (double)((uint64_t)(((uint64_t)(localVar_e8 * *(float *)(vector + 0x104) +
-                                localVar_d0 * *(float *)(vector + 0x10c) +
-                                localVar_dc * *(float *)(vector + 0x108)) << 32) | ((uint64_t)(localVar_ec * *(float *)(vector + 0x104) +
-                                localVar_d4 * *(float *)(vector + 0x10c) +
-                                localVar_e0 * *(float *)(vector + 0x108)) & 0xFFFFFFFFULL)));
-    localVar_98 = localVar_e4 * *(float *)(vector + 0x114) +
-               localVar_f0 * *(float *)(vector + 0x110) + localVar_d8 * *(float *)(vector + 0x118);
-    localVar_94 = localVar_e0 * *(float *)(vector + 0x114) +
-               localVar_ec * *(float *)(vector + 0x110) + localVar_d4 * *(float *)(vector + 0x118);
+    localVar_b0 = (double)((uint64_t)(((uint64_t)(localVar_d4 * vectorView->cam.m[2] +
+                                localVar_ec * *floatPtr1 + localVar_e0 * vectorView->cam.m[1]) << 32) | ((uint64_t)(localVar_d8 * vectorView->cam.m[2] +
+                                localVar_f0 * *floatPtr1 + localVar_e4 * vectorView->cam.m[1]) & 0xFFFFFFFFULL)));
+    localVar_a8 = (double)((uint64_t)(((uint64_t)(localVar_f0 * vectorView->cam.m[3] +
+                                localVar_d8 * vectorView->cam.m[5] +
+                                localVar_e4 * vectorView->cam.m[4]) << 32) | ((uint64_t)(localVar_d0 * vectorView->cam.m[2] +
+                                localVar_e8 * *floatPtr1 + localVar_dc * vectorView->cam.m[1]) & 0xFFFFFFFFULL)));
+    localVar_a0 = (double)((uint64_t)(((uint64_t)(localVar_e8 * vectorView->cam.m[3] +
+                                localVar_d0 * vectorView->cam.m[5] +
+                                localVar_dc * vectorView->cam.m[4]) << 32) | ((uint64_t)(localVar_ec * vectorView->cam.m[3] +
+                                localVar_d4 * vectorView->cam.m[5] +
+                                localVar_e0 * vectorView->cam.m[4]) & 0xFFFFFFFFULL)));
+    localVar_98 = localVar_e4 * vectorView->cam.m[7] +
+               localVar_f0 * vectorView->cam.m[6] + localVar_d8 * vectorView->cam.m[8];
+    localVar_94 = localVar_e0 * vectorView->cam.m[7] +
+               localVar_ec * vectorView->cam.m[6] + localVar_d4 * vectorView->cam.m[8];
     floatPtr1 = (float *)(vector + 0x78);
     localVar_8c = *(int32_t *)(vector + 0x11c) + 1 + localVar_cc;
-    *(uint8_t *)(vector + 0xda) = 1;
-    localVar_90 = localVar_dc * *(float *)(vector + 0x114) +
-               localVar_e8 * *(float *)(vector + 0x110) + localVar_d0 * *(float *)(vector + 0x118);
+    vectorView->rotDirty = 1;
+    localVar_90 = localVar_dc * vectorView->cam.m[7] +
+               localVar_e8 * vectorView->cam.m[6] + localVar_d0 * vectorView->cam.m[8];
     floatPtr13 = (float *)&localVar_b0;
     floatPtr16 = floatPtr1;
     for (intValue10 = 10; intValue10 != 0; intValue10 = intValue10 + -1) {
@@ -326,31 +329,31 @@ label_00465240:
     *(uint32_t *)(vector + 0x20c) = 0xffffffff;
     BoneObj_GetEvents(vector + 0x208,vector + 0x68);
     if (*(int32_t *)(vector + 0x20c) != -1) {
-      localVar_12c = *(float *)(vector + 0x84) * *(float *)(vector + 0x218) +
-                  *(float *)(vector + 0x88) * *(float *)(vector + 0x21c) +
-                  *(float *)(vector + 0x8c) * *(float *)(vector + 0x220);
-      localVar_128 = *(float *)(vector + 0x90) * *(float *)(vector + 0x218) +
-                  *(float *)(vector + 0x94) * *(float *)(vector + 0x21c) +
-                  *(float *)(vector + 0x98) * *(float *)(vector + 0x220);
+      localVar_12c = vectorView->rot.m[3] * *(float *)(vector + 0x218) +
+                  vectorView->rot.m[4] * *(float *)(vector + 0x21c) +
+                  vectorView->rot.m[5] * *(float *)(vector + 0x220);
+      localVar_128 = vectorView->rot.m[6] * *(float *)(vector + 0x218) +
+                  vectorView->rot.m[7] * *(float *)(vector + 0x21c) +
+                  vectorView->rot.m[8] * *(float *)(vector + 0x220);
       localVar_124 = (double)(*(float *)(vector + 0x218) * *floatPtr1 +
-                           *(float *)(vector + 0x7c) * *(float *)(vector + 0x21c) +
-                           *(float *)(vector + 0x80) * *(float *)(vector + 0x220) +
+                           vectorView->rot.m[1] * *(float *)(vector + 0x21c) +
+                           vectorView->rot.m[2] * *(float *)(vector + 0x220) +
                           (float)*(double *)(vector + 0x20));
       localVar_11c = (double)(localVar_12c + (float)*(double *)(vector + 0x28));
       localVar_114 = (double)(localVar_128 + (float)*(double *)(vector + 0x30));
       AnimTrigger_Fire((int)(*(int32_t *)(vector + 0x20c)), (void *)(uintptr_t)(vector), (void *)(uintptr_t)(&localVar_124));
     }
-    HumanView_GetEye((double *)(uintptr_t)(&localVar_124), (HumanView *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)human + 0x4ec))));
-    localVar_12c = *(float *)(vector + 0x84) * *floatPtr13 +
-                *(float *)(vector + 0x88) * *(float *)(vector + 500) +
-                *(float *)(vector + 0x8c) * *(float *)(vector + 0x1f8);
-    localVar_128 = *(float *)(vector + 0x90) * *floatPtr13 +
-                *(float *)(vector + 0x94) * *(float *)(vector + 500) +
-                *(float *)(vector + 0x98) * *(float *)(vector + 0x1f8);
+    HumanView_GetEye((double *)(uintptr_t)(&localVar_124), (HumanView *)(uintptr_t)(humanGuest->view));
+    localVar_12c = vectorView->rot.m[3] * *floatPtr13 +
+                vectorView->rot.m[4] * vectorView->weaponPos[1] +
+                vectorView->rot.m[5] * vectorView->weaponPos[2];
+    localVar_128 = vectorView->rot.m[6] * *floatPtr13 +
+                vectorView->rot.m[7] * vectorView->weaponPos[1] +
+                vectorView->rot.m[8] * vectorView->weaponPos[2];
     localVar_124 = (double)(localVar_108 +
                         *floatPtr1 * *floatPtr13 +
-                        *(float *)(vector + 0x7c) * *(float *)(vector + 500) +
-                        *(float *)(vector + 0x80) * *(float *)(vector + 0x1f8) + (float)localVar_124)
+                        vectorView->rot.m[1] * vectorView->weaponPos[1] +
+                        vectorView->rot.m[2] * vectorView->weaponPos[2] + (float)localVar_124)
     ;
     localVar_11c = (double)(localVar_104 + localVar_12c + (float)localVar_11c);
     localVar_114 = (double)(localVar_100 + localVar_128 + (float)localVar_114);

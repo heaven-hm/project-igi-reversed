@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanCamera_MovementUpdate(HumanCamera * humanCamera)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanCamera));
+  GuestHumanCamera *param1View = (GuestHumanCamera *)igi_ptr((uintptr_t)(param1));
   uint32_t uintValue1;
   float floatValue2;
   float floatValue3;
@@ -90,7 +92,7 @@ void HumanCamera_MovementUpdate(HumanCamera * humanCamera)
   uintValue1 = **(uint32_t **)(param1 + 0x68);
   Matrix_SetEuler
             ((Matrix *)(uintptr_t)(&localVar_174), (float)(*(uint32_t *)(param1 + 0x108)), (float)(0), (float)(*(uint32_t *)(param1 + 0x10c)));
-  floatValue2 = -*(float *)(param1 + 0x114);
+  floatValue2 = -param1View->target;
   floatValue3 = localVar_170 * floatValue2;
   uintPtr9 = (uint32_t *)(param1 + 0x70);
   doublePtr10 = &localVar_124;
@@ -174,7 +176,7 @@ label_00483866:
           floatValue14 = (long double)Vec3d_Length((const Vec3d *)(uintptr_t)(&localVar_18c));
           localVar_f0 = (double)floatValue14;
           Vec3d_Normalize((Vec3d *)(uintptr_t)(&localVar_18c));
-          *(float *)(param1 + 0x110) = (float)localVar_f0;
+          param1View->dist = (float)localVar_f0;
           doubleValue5 = localVar_f0 - 204.8;
           if (doubleValue5 < 0.0) {
             doubleValue5 = 0.0;

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue, float floatValue7)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(humanCamera));
+  GuestHumanCamera *countView = (GuestHumanCamera *)igi_ptr((uintptr_t)(count));
   double dpitch = (double)(floatValue);
   double dyaw = (double)(floatValue7);
   float floatValue1;
@@ -90,11 +92,11 @@ void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue,
   localVar_388[2] = 1;
   localVar_388[3] = 1;
   localVar_464[0] = 1;
-  floatValue1 = *(float *)(count + 0x110) * 9.765625e-05 * 4096.0;
+  floatValue1 = countView->dist * 9.765625e-05 * 4096.0;
   localVar_464[1] = 1;
   localVar_470 = -floatValue1;
   localVar_3e8 = (double)localVar_470;
-  localVar_434 = -*(float *)(count + 0x110);
+  localVar_434 = -countView->dist;
   localVar_3e0 = (double)localVar_434;
   uintPtr11 = (uint32_t *)(count + 0x70);
   doublePtr12 = &localVar_430;
@@ -154,7 +156,7 @@ void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue,
     intValue9 = intValue7;
   } while (intValue7 < 0x78);
   Matrix_SetEuler
-            ((Matrix *)(uintptr_t)(&localVar_45c), (float)(dpitch + *(float *)(count + 0x108)), (float)(0), (float)(dyaw + *(float *)(count + 0x10c)));
+            ((Matrix *)(uintptr_t)(&localVar_45c), (float)(dpitch + countView->pitch), (float)(0), (float)(dyaw + countView->yaw));
   intValue9 = 0;
   do {
     intValue7 = intValue9 + 0x18;
@@ -227,8 +229,8 @@ void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue,
                (floatValue15 * (long double)*(float *)(count + 0xbc) +
                floatValue16 * (long double)*(float *)(count + 200) +
                floatValue17 * (long double)*(float *)(count + 0xd4)) * (long double)localVar_440) * (long double)-1.05;
-      *(float *)(count + 0x110) = (float)floatValue15;
-      *(float *)(count + 0x114) = (float)floatValue15;
+      countView->dist = (float)floatValue15;
+      countView->target = (float)floatValue15;
       if (floatValue15 <= (long double)4096.0) {
         event8 = 0x45800000;
       }
@@ -240,19 +242,19 @@ void HumanCamera_DeathCameraCollide(HumanCamera * humanCamera, float floatValue,
         floatValue15 = (long double)4096.0;
       }
       intValue7 = *ptrVal13;
-      *(float *)(count + 0x114) = (float)floatValue15;
+      countView->target = (float)floatValue15;
       localVar_464[intValue7] = 0;
     }
     intValue9 = intValue9 + 0x18;
     floatPtr10 = floatPtr10 + 0x1c;
     ptrVal13 = ptrVal13 + 1;
   } while (intValue9 < 0x60);
-  *(float *)(count + 0x10c) = dyaw + *(float *)(count + 0x10c);
-  *(float *)(count + 0x108) = dpitch + *(float *)(count + 0x108);
+  countView->yaw = dyaw + countView->yaw;
+  countView->pitch = dpitch + countView->pitch;
   if ((localVar_464[0] != 0) && (localVar_464[1] != 0)) {
-    *(float *)(count + 0x114) = *(float *)(count + 0x114) + 341.33334;
+    countView->target = countView->target + 341.33334;
   }
-  if (*(float *)(count + 0x114) < 10240.0) {
+  if (countView->target < 10240.0) {
     *(uint32_t *)(count + 0x114) = *(uint32_t *)(count + 0x114);
     return;
   }

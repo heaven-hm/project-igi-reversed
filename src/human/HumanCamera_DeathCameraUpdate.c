@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanCamera_DeathCameraUpdate(HumanCamera * humanCamera)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(humanCamera));
+  GuestHumanCamera *countView = (GuestHumanCamera *)igi_ptr((uintptr_t)(count));
   uint32_t uintValue1;
   float floatValue2;
   float floatValue3;
@@ -95,7 +97,7 @@ void HumanCamera_DeathCameraUpdate(HumanCamera * humanCamera)
   }
   Matrix_SetEuler
             ((Matrix *)(uintptr_t)(&localVar_174), (float)(*(uint32_t *)(count + 0x108)), (float)(0), (float)(*(uint32_t *)(count + 0x10c)));
-  floatValue2 = -*(float *)(count + 0x114);
+  floatValue2 = -countView->target;
   floatValue3 = localVar_170 * floatValue2;
   uintPtr9 = (uint32_t *)(count + 0x70);
   doublePtr10 = &localVar_124;
@@ -179,7 +181,7 @@ label_0048480e:
           floatValue14 = (long double)Vec3d_Length((const Vec3d *)(uintptr_t)(&localVar_18c));
           localVar_f0 = (double)floatValue14;
           Vec3d_Normalize((Vec3d *)(uintptr_t)(&localVar_18c));
-          *(float *)(count + 0x110) = (float)localVar_f0;
+          countView->dist = (float)localVar_f0;
           doubleValue5 = localVar_f0 - 204.8;
           if (doubleValue5 < 0.0) {
             doubleValue5 = 0.0;

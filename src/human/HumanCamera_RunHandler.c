@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanCamera_RunHandler(HumanCamera * humanCamera)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(humanCamera));
+  GuestHumanCamera *countView = (GuestHumanCamera *)igi_ptr((uintptr_t)(count));
   int32_t intValue1;
   uint32_t frame;
   bool byteValue3;
@@ -70,7 +72,7 @@ void HumanCamera_RunHandler(HumanCamera * humanCamera)
     }
     HumanCamera_DeathCameraControlInput((HumanCamera *)(uintptr_t)(count));
     HumanCamera_DeathCameraUpdate((HumanCamera *)(uintptr_t)(count));
-    *(uint32_t *)(count + 0x124) = *(uint32_t *)(count + 0x124) & 0xfffffffe;
+    countView->flags = countView->flags & 0xfffffffe;
   }
   HumanCamera_ControlListInput((HumanCamera *)(uintptr_t)(count));
   hour = (long double)LevelFlow_GetHour(frame);

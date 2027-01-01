@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanCamera_SetHuman(HumanCamera * humanCamera, Task * task)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(humanCamera));
+  GuestHumanCamera *countView = (GuestHumanCamera *)igi_ptr((uintptr_t)(count));
   int32_t human = (int32_t)igi_guest_addr((const void *)(task));
   uint32_t * uintPtr1;
   int32_t intValue2;
@@ -34,10 +36,10 @@ void HumanCamera_SetHuman(HumanCamera * humanCamera, Task * task)
       } while( true );
     }
   }
-  *(uint32_t *)(count + 0x68) = (&globalData_005c1188)[intValue2 * 2];
-  *(uint32_t *)(count + 0x120) = (&globalData_005c1188)[intValue2 * 2];
-  *(int32_t *)(count + 0x118) = intValue2;
-  *(int32_t *)(count + 0x11c) = intValue2;
+  countView->ref = (&globalData_005c1188)[intValue2 * 2];
+  countView->savedRef = (&globalData_005c1188)[intValue2 * 2];
+  countView->index = intValue2;
+  countView->savedIndex = intValue2;
   return;
 
 }

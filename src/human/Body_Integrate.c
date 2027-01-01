@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 int Body_Integrate(Body * body, float * floatPtr)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(body));
+  GuestBody *valueBView = (GuestBody *)igi_ptr((uintptr_t)(valueB));
   float * matrix = (float *)igi_ptr((uintptr_t)(floatPtr));
   float floatValue1;
   float floatValue2;
@@ -92,8 +94,8 @@ int Body_Integrate(Body * body, float * floatPtr)
     localVar_88[2] = -((matrix[1] - matrix[3]) * floatValue5);
   }
   uintValue14 = 0;
-  intValue13 = *(int32_t *)(valueB + 0x5c);
-  *(int32_t *)(valueB + 0x60) = intValue13;
+  intValue13 = valueBView->forceCount;
+  valueBView->lastForceCount = intValue13;
   if (0 < intValue13) {
     floatPtr12 = *(float **)(valueB + 0x54);
     localVar_50 = 0.0;
@@ -118,11 +120,11 @@ int Body_Integrate(Body * body, float * floatPtr)
       floatPtr11 = floatPtr11 + 6;
       intValue13 = intValue13 + -1;
     } while (intValue13 != 0);
-    *(float *)(valueB + 0x3c) = localVar_38;
-    floatValue1 = *(float *)(valueB + 4);
+    valueBView->force[0] = localVar_38;
+    floatValue1 = valueBView->invMass;
     localVar_38 = floatValue1 * localVar_38;
-    *(float *)(valueB + 0x40) = localVar_34;
-    *(float *)(valueB + 0x44) = localVar_50;
+    valueBView->force[1] = localVar_34;
+    valueBView->force[2] = localVar_50;
     localVar_34 = floatValue1 * localVar_34;
     floatValue1 = floatValue1 * localVar_50;
     localVar_58 = localVar_38 * *matrix + localVar_34 * matrix[1] + floatValue1 * matrix[2];
@@ -130,45 +132,45 @@ int Body_Integrate(Body * body, float * floatPtr)
     floatValue2 = matrix[7];
     floatValue3 = matrix[6];
     floatValue4 = matrix[8];
-    *(uint32_t *)(valueB + 0x5c) = 0;
-    *(float *)(valueB + 0x18) = localVar_58 + *(float *)(valueB + 0x18);
-    *(float *)(valueB + 0x1c) = localVar_54 + *(float *)(valueB + 0x1c);
-    *(float *)(valueB + 0x20) =
-         floatValue1 * floatValue4 + localVar_38 * floatValue3 + localVar_34 * floatValue2 + *(float *)(valueB + 0x20);
-    *(float *)(valueB + 0x30) = floatValue5 + *(float *)(valueB + 0x30);
-    *(float *)(valueB + 0x34) = localVar_6c[1] + *(float *)(valueB + 0x34);
-    *(float *)(valueB + 0x38) = localVar_6c[2] + *(float *)(valueB + 0x38);
+    valueBView->forceCount = 0;
+    valueBView->vel[0] = localVar_58 + valueBView->vel[0];
+    valueBView->vel[1] = localVar_54 + valueBView->vel[1];
+    valueBView->vel[2] =
+         floatValue1 * floatValue4 + localVar_38 * floatValue3 + localVar_34 * floatValue2 + valueBView->vel[2];
+    valueBView->angMom[0] = floatValue5 + valueBView->angMom[0];
+    valueBView->angMom[1] = localVar_6c[1] + valueBView->angMom[1];
+    valueBView->angMom[2] = localVar_6c[2] + valueBView->angMom[2];
   }
-  if (((*(float *)(valueB + 0x30) != 0.0) || (*(float *)(valueB + 0x34) != 0.0)) ||
-     (*(float *)(valueB + 0x38) != 0.0)) {
+  if (((valueBView->angMom[0] != 0.0) || (valueBView->angMom[1] != 0.0)) ||
+     (valueBView->angMom[2] != 0.0)) {
     Matrix_SetScale((Matrix *)(uintptr_t)(&localVar_28), (float)(*(uint32_t *)(valueB + 0xc)), (float)(*(uint32_t *)(valueB + 0x10)), (float)(*(uint32_t *)(valueB + 0x14)));
     floatPtr11 = (float *)(valueB + 0x48);
-    *floatPtr11 = localVar_28 * *(float *)(valueB + 0x30) +
-               localVar_24 * *(float *)(valueB + 0x34) + localVar_20 * *(float *)(valueB + 0x38);
-    *(float *)(valueB + 0x4c) =
-         localVar_1c * *(float *)(valueB + 0x30) +
-         localVar_18 * *(float *)(valueB + 0x34) + localVar_14 * *(float *)(valueB + 0x38);
-    *(float *)(valueB + 0x50) =
-         localVar_10 * *(float *)(valueB + 0x30) +
-         localVar_c * *(float *)(valueB + 0x34) + localVar_8 * *(float *)(valueB + 0x38);
-    localVar_6c[0] = *(float *)(valueB + 0x50) * matrix[2] +
-                  *matrix * *floatPtr11 + *(float *)(valueB + 0x4c) * matrix[1];
+    *floatPtr11 = localVar_28 * valueBView->angMom[0] +
+               localVar_24 * valueBView->angMom[1] + localVar_20 * valueBView->angMom[2];
+    valueBView->angVel[1] =
+         localVar_1c * valueBView->angMom[0] +
+         localVar_18 * valueBView->angMom[1] + localVar_14 * valueBView->angMom[2];
+    valueBView->angVel[2] =
+         localVar_10 * valueBView->angMom[0] +
+         localVar_c * valueBView->angMom[1] + localVar_8 * valueBView->angMom[2];
+    localVar_6c[0] = valueBView->angVel[2] * matrix[2] +
+                  *matrix * *floatPtr11 + valueBView->angVel[1] * matrix[1];
     floatValue5 = matrix[3];
     floatValue1 = *floatPtr11;
     floatValue2 = matrix[5];
     floatValue3 = matrix[4];
     floatValue4 = matrix[7];
-    floatValue6 = *(float *)(valueB + 0x4c);
+    floatValue6 = valueBView->angVel[1];
     floatValue7 = matrix[8];
     floatValue8 = *floatPtr11;
     floatValue9 = matrix[6];
     *floatPtr11 = localVar_6c[0];
-    *(float *)(valueB + 0x4c) =
-         *(float *)(valueB + 0x4c) * floatValue3 + *(float *)(valueB + 0x50) * floatValue2 + floatValue5 * floatValue1;
-    *(float *)(valueB + 0x50) = floatValue8 * floatValue9 + *(float *)(valueB + 0x50) * floatValue7 + floatValue4 * floatValue6;
+    valueBView->angVel[1] =
+         valueBView->angVel[1] * floatValue3 + valueBView->angVel[2] * floatValue2 + floatValue5 * floatValue1;
+    valueBView->angVel[2] = floatValue8 * floatValue9 + valueBView->angVel[2] * floatValue7 + floatValue4 * floatValue6;
     floatValue5 = *floatPtr11 * 0.5;
-    floatValue4 = *(float *)(valueB + 0x4c) * 0.5;
-    floatValue3 = *(float *)(valueB + 0x50) * 0.5;
+    floatValue4 = valueBView->angVel[1] * 0.5;
+    floatValue3 = valueBView->angVel[2] * 0.5;
     localVar_6c[3] = (localVar_88[1] + localVar_88[0]) * (floatValue3 + floatValue5);
     localVar_6c[2] = floatValue4 * (localVar_88[3] - localVar_88[2]);
     localVar_6c[1] = -floatValue4 * (localVar_88[2] + localVar_88[3]);

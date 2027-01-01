@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void HumanCamera_ThirdPersonUpdate(HumanCamera * humanCamera)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(humanCamera));
+  GuestHumanCamera *param1View = (GuestHumanCamera *)igi_ptr((uintptr_t)(param1));
   float floatValue1;
   float floatValue2;
   float floatValue3;
@@ -67,7 +69,7 @@ void HumanCamera_ThirdPersonUpdate(HumanCamera * humanCamera)
   double localVar_10;
   double localVar_8;
 
-  if (*(float *)(param1 + 0x110) == 0.0) {
+  if (param1View->dist == 0.0) {
     uintPtr9 = (uint32_t *)(param1 + 0x70);
     doublePtr10 = &localVar_18;
     for (intValue7 = 6; intValue7 != 0; intValue7 = intValue7 + -1) {
@@ -94,7 +96,7 @@ void HumanCamera_ThirdPersonUpdate(HumanCamera * humanCamera)
   else {
     Matrix_SetEuler
               ((Matrix *)(uintptr_t)(&localVar_c4), (float)(*(uint32_t *)(param1 + 0x108)), (float)(0), (float)(*(uint32_t *)(param1 + 0x10c)));
-    floatValue4 = -*(float *)(param1 + 0x110);
+    floatValue4 = -param1View->dist;
     floatValue5 = localVar_c0 * floatValue4;
     localVar_70 = (double)floatValue5;
     floatValue6 = localVar_b4 * floatValue4;

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "human.h"
+#include "../us_guest_types.h"
 
 void Body_ApplyImpulse(Body * body, const float * floatPtr, const float * floatPtr2, const float * floatPtr3, float floatValue, float floatValue15, float floatValue16)
 {
   int32_t valueB = (int32_t)igi_guest_addr((const void *)(body));
+  GuestBody *valueBView = (GuestBody *)igi_ptr((uintptr_t)(valueB));
   float * matrix = (float *)igi_ptr((uintptr_t)(floatPtr));
   float * num = (float *)igi_ptr((uintptr_t)(floatPtr2));
   float * result = (float *)igi_ptr((uintptr_t)(floatPtr3));
@@ -48,7 +50,7 @@ void Body_ApplyImpulse(Body * body, const float * floatPtr, const float * floatP
   float localVar_c;
   float localVar_8;
 
-  floatValue10 = *(float *)(valueB + 4);
+  floatValue10 = valueBView->invMass;
   Matrix_SetScale((Matrix *)(uintptr_t)(&localVar_28), (float)(*(uint32_t *)(valueB + 0xc)), (float)(*(uint32_t *)(valueB + 0x10)), (float)(*(uint32_t *)(valueB + 0x14)));
   floatValue2 = result[1] * num[2] - num[1] * result[2];
   floatValue5 = -(*result * num[2] - *num * result[2]);
@@ -78,33 +80,33 @@ void Body_ApplyImpulse(Body * body, const float * floatPtr, const float * floatP
   floatValue4 = matrix[2];
   floatValue5 = matrix[8];
   floatValue6 = matrix[5];
-  floatValue14 = floatValue7 * *matrix + floatValue8 * matrix[3] + floatValue9 * matrix[6] + *(float *)(valueB + 0x30);
-  *(float *)(valueB + 0x30) = floatValue14;
-  floatValue2 = floatValue7 * floatValue3 + floatValue8 * floatValue2 + floatValue9 * floatValue10 + *(float *)(valueB + 0x34);
-  *(float *)(valueB + 0x34) = floatValue2;
-  floatValue10 = floatValue8 * floatValue6 + floatValue9 * floatValue5 + floatValue7 * floatValue4 + *(float *)(valueB + 0x38);
-  *(float *)(valueB + 0x38) = floatValue10;
+  floatValue14 = floatValue7 * *matrix + floatValue8 * matrix[3] + floatValue9 * matrix[6] + valueBView->angMom[0];
+  valueBView->angMom[0] = floatValue14;
+  floatValue2 = floatValue7 * floatValue3 + floatValue8 * floatValue2 + floatValue9 * floatValue10 + valueBView->angMom[1];
+  valueBView->angMom[1] = floatValue2;
+  floatValue10 = floatValue8 * floatValue6 + floatValue9 * floatValue5 + floatValue7 * floatValue4 + valueBView->angMom[2];
+  valueBView->angMom[2] = floatValue10;
   floatPtr1 = (float *)(valueB + 0x48);
   *floatPtr1 = floatValue14 * localVar_28 + floatValue2 * localVar_24 + floatValue10 * localVar_20;
-  *(float *)(valueB + 0x4c) = floatValue14 * localVar_1c + floatValue2 * localVar_18 + floatValue10 * localVar_14;
-  *(float *)(valueB + 0x50) = floatValue14 * localVar_10 + floatValue2 * localVar_c + floatValue10 * localVar_8;
+  valueBView->angVel[1] = floatValue14 * localVar_1c + floatValue2 * localVar_18 + floatValue10 * localVar_14;
+  valueBView->angVel[2] = floatValue14 * localVar_10 + floatValue2 * localVar_c + floatValue10 * localVar_8;
   floatValue10 = matrix[4];
   floatValue2 = matrix[5];
   floatValue3 = *floatPtr1;
   floatValue4 = matrix[3];
   floatValue5 = matrix[7];
-  floatValue6 = *(float *)(valueB + 0x4c);
+  floatValue6 = valueBView->angVel[1];
   floatValue7 = matrix[8];
   floatValue8 = *floatPtr1;
   floatValue9 = matrix[6];
-  *floatPtr1 = matrix[2] * *(float *)(valueB + 0x50) +
-            *matrix * *floatPtr1 + matrix[1] * *(float *)(valueB + 0x4c);
-  *(float *)(valueB + 0x4c) =
-       floatValue3 * floatValue4 + *(float *)(valueB + 0x50) * floatValue2 + floatValue10 * *(float *)(valueB + 0x4c);
-  *(float *)(valueB + 0x50) = floatValue8 * floatValue9 + *(float *)(valueB + 0x50) * floatValue7 + floatValue5 * floatValue6;
-  *(float *)(valueB + 0x18) = *(float *)(valueB + 0x18) + floatValue12 * *(float *)(valueB + 4);
-  *(float *)(valueB + 0x1c) = *(float *)(valueB + 0x1c) + floatValue13 * *(float *)(valueB + 4);
-  *(float *)(valueB + 0x20) = *(float *)(valueB + 0x20) + floatValue11 * *(float *)(valueB + 4);
+  *floatPtr1 = matrix[2] * valueBView->angVel[2] +
+            *matrix * *floatPtr1 + matrix[1] * valueBView->angVel[1];
+  valueBView->angVel[1] =
+       floatValue3 * floatValue4 + valueBView->angVel[2] * floatValue2 + floatValue10 * valueBView->angVel[1];
+  valueBView->angVel[2] = floatValue8 * floatValue9 + valueBView->angVel[2] * floatValue7 + floatValue5 * floatValue6;
+  valueBView->vel[0] = valueBView->vel[0] + floatValue12 * valueBView->invMass;
+  valueBView->vel[1] = valueBView->vel[1] + floatValue13 * valueBView->invMass;
+  valueBView->vel[2] = valueBView->vel[2] + floatValue11 * valueBView->invMass;
   Body_Update((Body *)(uintptr_t)(valueB));
   return;
 
