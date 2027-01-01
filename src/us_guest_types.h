@@ -2138,6 +2138,21 @@ _Static_assert(sizeof(GuestLevelRunFlags) == 0x02, "GuestLevelRunFlags");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBD) == 0x00, "GuestLevelRunFlags.flagBD");
 _Static_assert(offsetof(GuestLevelRunFlags, flagBE) == 0x01, "GuestLevelRunFlags.flagBE");
 
+/* resource/lzss.c Lzss tree node (6 bytes) and tree (0x3006) views. */
+typedef struct GuestLzssNode {
+    int16_t parent;                 /* 0x00 */
+    int16_t left;                   /* 0x02 */
+    int16_t right;                  /* 0x04 */
+} GuestLzssNode;
+_Static_assert(sizeof(GuestLzssNode) == 6, "GuestLzssNode");
+typedef struct GuestLzssTree {
+    GuestLzssNode nodes[0x800];     /* 0x0000 */
+    uint16_t pad3000[2];            /* 0x3000 */
+    int16_t root;                   /* 0x3004 */
+} GuestLzssTree;
+_Static_assert(sizeof(GuestLzssTree) == 0x3006, "GuestLzssTree");
+_Static_assert(offsetof(GuestLzssTree, root) == 0x3004, "GuestLzssTree.root");
+
 /* genericpickup/genericpickup.h GenericPickup view (0x120). */
 typedef struct GuestGenericPickup {
     GuestTask task;                 /* 0x00 */

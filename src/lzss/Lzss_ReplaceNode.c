@@ -19,29 +19,29 @@ void Lzss_ReplaceNode(LzssNode * lzssNode, short int16Value, short int16Value2)
 {
   rt_native_method_enter(0x00530580u, "Lzss_ReplaceNode", 3u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(lzssNode)), (uint64_t)(uint32_t)(int16Value), (uint64_t)(uint32_t)(int16Value2));
   int32_t tree = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((lzssNode)))));
+  GuestLzssTree *treeView = (GuestLzssTree *)igi_ptr((uintptr_t)(lzssNode));
   int32_t old = (int32_t)(int16Value);
   int32_t new = (int32_t)(int16Value2);
-  int32_t oldNode;
-  int32_t newNode;
-  int32_t sibling;
+  GuestLzssNode *oldNode;
+  GuestLzssNode *newNode;
+  GuestLzssNode *sibling;
   int32_t link;
 
-  /* Each node is three 16-bit fields: sibling index, then the parent's +2 and +4 links. */
-  oldNode = tree + old * 6;
-  sibling = tree + (int32_t)*(int16_t *)igi_ptr((uintptr_t)(oldNode)) * 6;
-  if (*(int16_t *)igi_ptr((uintptr_t)(sibling + 2)) == old) {
-    *(int16_t *)igi_ptr((uintptr_t)(sibling + 2)) = new;
+  /* Each node is three 16-bit fields: parent index, then the left/right child links. */
+  oldNode = &treeView->nodes[old];
+  sibling = &treeView->nodes[oldNode->parent];
+  if (sibling->left == old) {
+    sibling->left = new;
   }
   else {
-    *(int16_t *)igi_ptr((uintptr_t)(sibling + 4)) = new;
+    sibling->right = new;
   }
-  newNode = tree + new * 6;
-  *(uint32_t *)igi_ptr((uintptr_t)(newNode)) = *(uint32_t *)igi_ptr((uintptr_t)(oldNode));
-  *(uint16_t *)igi_ptr((uintptr_t)(newNode + 4)) = *(uint16_t *)igi_ptr((uintptr_t)(oldNode + 4));
-  link = (int32_t)*(int16_t *)igi_ptr((uintptr_t)(newNode + 2));
-  *(int16_t *)igi_ptr((uintptr_t)(tree + link * 6)) = new;
-  link = (int32_t)*(int16_t *)igi_ptr((uintptr_t)(newNode + 4));
-  *(int16_t *)igi_ptr((uintptr_t)(tree + link * 6)) = new;
-  *(uint16_t *)igi_ptr((uintptr_t)(oldNode)) = 0;
+  newNode = &treeView->nodes[new];
+  *newNode = *oldNode;
+  link = newNode->left;
+  treeView->nodes[link].parent = new;
+  link = newNode->right;
+  treeView->nodes[link].parent = new;
+  oldNode->parent = 0;
   return;
 }
