@@ -42,6 +42,16 @@ claims are not made here — see the release notes and the ledgers named below.
   PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
   and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
   viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
+- **Game Runtime viewer: run a compiled script before the frame loop.** A
+  viewer section can name a compiled QVM (`script = LOCAL:scripts/demo.qvm` or
+  `--script <file>`): the viewer runs it in the game's script VM after
+  `Modules_Open` and the display mode and before its frame loop, then draws the
+  section's model/sound/status as usual. The image is read through the game's
+  file layer, so a copy in the script shadow directory is the one that runs. A
+  script that names a command that would boot a level, start a mission or drive
+  the menu flow (`Flow_RequestEvent`, `Game_SetMission`, `MenuManager_*`,
+  `LevelFlow_LevelFailed`) is refused and logged before the VM sees it — the
+  Game Runtime is a visual runtime and never starts the game.
 - **Game Runtime script shadow directory** (`--shadow DIR`, ini `shadow = DIR`, or
   `IGI_SCRIPT_SHADOW`): the shadow folder mirrors the game folder, and when the runtime reads a
   game file — a script image, a model container, any game resource — the copy at the same
