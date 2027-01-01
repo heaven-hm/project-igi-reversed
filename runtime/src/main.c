@@ -5,6 +5,7 @@
 #include "runtime.h"
 #include "../../src/igi.h"
 #include "tick_rate.h"
+#include "runtime_cli.h"
 #include "runtime_vm.h"
 
 #include <stdio.h>
@@ -144,9 +145,12 @@ static void log_emit_line(RtLogCat cat, RtLogSev sev, const char *fmt, va_list a
     }
     va_list ap2;
     va_copy(ap2, ap);
-    fprintf(stderr, "[%7.3f] ", t);
-    vfprintf(stderr, fmt, ap);
-    fputc('\n', stderr);
+    /* The Game Runtime's --logs puts the runtime log on stdout. */
+    FILE *stream = runtime_cli_logs() ? stdout : stderr;
+    fprintf(stream, "[%7.3f] ", t);
+    vfprintf(stream, fmt, ap);
+    fputc('\n', stream);
+    fflush(stream);
     if (log_file) {
         fprintf(log_file, "[%7.3f] ", t);
         vfprintf(log_file, fmt, ap2);
@@ -952,6 +956,12 @@ static void terrain_setting(void)
 
 int main(int argc, char **argv)
 {
+    /* Game Runtime CLI (igi1vm): the lifecycle commands run here and return
+     * their exit code; the viewer options are consumed into runtime_cli.h's
+     * state and the remaining arguments are compacted in place for the boot. */
+    int runtime_cli_status = runtime_cli_main(&argc, &argv);
+    if (runtime_cli_status >= 0)
+        return runtime_cli_status;
     /* Game folder: first positional argument, else $IGI_PATH, else legacy
      * $IGI_DIR, else ".".  Optional --trace-native[=FILTER] enables per-call
      * tracing; --trace-filter=FILTER is an alias that also enables tracing. */
@@ -961,8 +971,6 @@ int main(int argc, char **argv)
     int trace_native = 0;
     const char *trace_filter = NULL;
     const char *config_path = NULL;
-    const char *vm_section = NULL;
-    const char *vm_capture = NULL;
     int have_dir_arg = 0;
     for (int i = 1; i < argc; i++) {
         const char *a = argv[i];
@@ -988,22 +996,6 @@ int main(int argc, char **argv)
             config_path = a + 9;
             continue;
         }
-        if (strncmp(a, "--runtime=", 10) == 0) {
-            vm_section = a + 10;
-            continue;
-        }
-        if (strcmp(a, "--runtime") == 0 && i + 1 < argc) {
-            vm_section = argv[++i];
-            continue;
-        }
-        if (strncmp(a, "--capture=", 10) == 0) {
-            vm_capture = a + 10;
-            continue;
-        }
-        if (strcmp(a, "--capture") == 0 && i + 1 < argc) {
-            vm_capture = argv[++i];
-            continue;
-        }
         if (!have_dir_arg) {
             dir = a;
             have_dir_arg = 1;
@@ -1013,6 +1005,8 @@ int main(int argc, char **argv)
                      "%s%s", used ? " " : "", a);
         }
     }
+    if (!have_dir_arg && runtime_cli_game_dir()[0])
+        dir = runtime_cli_game_dir();
     if (!dir)
         dir = ".";
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", dir);
@@ -1020,16 +1014,15 @@ int main(int argc, char **argv)
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
     }
-    /* Game Runtime host (igi1vm --runtime <section>): the section is read from
-     * igi1vm.ini before the guest starts, so the runtime the boot offers is
-     * already resolved by the time Game_Start hands over. */
-    if (vm_section) {
-        if (rt_vm_load(g_game_dir, vm_section[0] ? vm_section : NULL) != 0) {
-            fprintf(stderr, "[runtime] ERROR: %s\n", rt_vm_error());
-            return 2;
-        }
-        if (vm_capture && *vm_capture)
-            rt_vm_set_capture(vm_capture);
+    /* Game Runtime viewer: the [<name>] section is read from igi1vm.ini before
+     * the guest starts, so the runtime the boot offers is already resolved by
+     * the time Game_Start hands over. */
+    if (runtime_cli_requested() && runtime_cli_apply_section() != 0)
+        return 2;
+    if (runtime_cli_logs()) {
+        g_rt_config.log_enabled = 1;
+        if (g_rt_config.log_level < RT_LOG_INFO)
+            g_rt_config.log_level = RT_LOG_INFO;
     }
     if (g_rt_config.log_enabled) {
         log_file = fopen("igi.log", "w");
