@@ -14,18 +14,20 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 void Weapon_Move(Task * task, Vec3d * pos, Matrix * matrix2)
 {
   int32_t weight = (int32_t)igi_guest_addr((const void *)(task));
   uint32_t position = (uint32_t)igi_guest_addr((const void *)(pos));
   uint32_t matrix = (uint32_t)igi_guest_addr((const void *)(matrix2));
+  uint16_t task_type = ((GuestTask *)igi_ptr((uintptr_t)weight))->type;
   uint32_t localVar_8;
   uint32_t localVar_4;
 
   localVar_8 = position;
   localVar_4 = matrix;
-  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_weapon_move_event * 0x180 + (uint32_t)*(uint16_t *)(weight + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)g_weapon_move_event * 0x180 + (uint32_t)task_type])
             (weight,&localVar_8);
   return;
 

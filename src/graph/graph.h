@@ -8,6 +8,7 @@
 #define IGI_GRAPH_GRAPH_H
 
 #include "../igi.h"
+#include "../us_guest_types.h"
 
 #ifdef __cplusplus
 extern "C" {

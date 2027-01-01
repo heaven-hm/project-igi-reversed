@@ -14,12 +14,14 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 void Sound_SetPitch(Task * task2, float floatValue)
 {
   int32_t task = (int32_t)igi_guest_addr((const void *)(task2));
+  GuestTask *taskView = (GuestTask *)(uintptr_t)task;
   uint32_t pitch = (uint32_t)(floatValue);
-  (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_00548818 & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(task + 0x1c)])
+  (*(CodePointer *)(&globalData_00a96ae0)[(_globalData_00548818 & 0xff) * 0x180 + (uint32_t)taskView->type])
             (task,&pitch);
   return;
 

@@ -26,11 +26,12 @@ int32_t * Graph_AddNode(int32_t group, int32_t itemId, int32_t * position, int32
   int32_t * ptrVal7;
   char * charPtr8;
   int32_t * ptrVal9;
+  GuestGraph *graphView = (GuestGraph *)(uintptr_t)group;
 
   if (999 < itemId) {
     return (int32_t *)0x0;
   }
-  if (*(int32_t *)(group + 0x58) <= itemId) {
+  if (graphView->capacity <= itemId) {
     Graph_Grow((Graph *)(uintptr_t)(group), (int)(itemId));
   }
   node = Graph_GetNode((Graph *)(uintptr_t)(group), (int)(itemId));
@@ -41,14 +42,15 @@ int32_t * Graph_AddNode(int32_t group, int32_t itemId, int32_t * position, int32
     } while( true );
   }
   nodeSize = Graph_GetNodeSize((Graph *)(uintptr_t)(group));
-  node = *(int32_t *)(group + 0x6c);
-  *(float *)(nodeSize * itemId + 0x28 + node) = radius + radius;
+  node = graphView->nodes;
   ptrVal6 = (int32_t *)(nodeSize * itemId + node);
-  ptrVal6[9] = (int32_t)radius;
-  ptrVal6[8] = gamma;
+  GuestGraphNode *nodeView = (GuestGraphNode *)(uintptr_t)ptrVal6;
+  nodeView->radius2 = (float)(radius + radius);
+  nodeView->radius = igi_bits_float((uint32_t)(int32_t)radius);
+  nodeView->gamma = gamma;
   uintValue4 = 0xffffffff;
-  *ptrVal6 = itemId;
-  ptrVal6[0xb] = -1;
+  nodeView->itemId = itemId;
+  nodeView->field2c = -1;
   do {
     charPtr8 = criteria;
     if (uintValue4 == 0) break;
@@ -59,7 +61,7 @@ int32_t * Graph_AddNode(int32_t group, int32_t itemId, int32_t * position, int32
   } while (charValue1 != '\0');
   uintValue4 = ~uintValue4;
   ptrVal7 = (int32_t *)(charPtr8 - uintValue4);
-  ptrVal9 = ptrVal6 + 0xd;
+  ptrVal9 = (int32_t *)nodeView->criteria;
   for (uintValue5 = uintValue4 >> 2; uintValue5 != 0; uintValue5 = uintValue5 - 1) {
     *ptrVal9 = *ptrVal7;
     ptrVal7 = ptrVal7 + 1;
@@ -70,26 +72,26 @@ int32_t * Graph_AddNode(int32_t group, int32_t itemId, int32_t * position, int32
     ptrVal7 = (int32_t *)((int32_t)ptrVal7 + 1);
     ptrVal9 = (int32_t *)((int32_t)ptrVal9 + 1);
   }
-  ptrVal7 = ptrVal6 + 2;
+  ptrVal7 = (int32_t *)nodeView->position;
   for (node = 6; node != 0; node = node + -1) {
     *ptrVal7 = *position;
     position = position + 1;
     ptrVal7 = ptrVal7 + 1;
   }
-  ptrVal6[0x4d] = group;
-  node = Script_EvalExpr((const char *)(uintptr_t)(ptrVal6 + 0xd));
-  ptrVal6[0xc] = node;
-  ptrVal6[0x4e] = material;
-  ptrVal7 = ptrVal6 + 0x4f;
+  nodeView->graph = group;
+  node = Script_EvalExpr((const char *)(uintptr_t)(nodeView->criteria));
+  nodeView->expression = node;
+  nodeView->material = material;
+  ptrVal7 = (int32_t *)nodeView->field13c;
   for (node = 0x40; node != 0; node = node + -1) {
     *ptrVal7 = 0;
     ptrVal7 = ptrVal7 + 1;
   }
-  if ((CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)g_graph_node_add_event * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)]) !=
+  if ((CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)g_graph_node_add_event * 0x180 + (uint32_t)graphView->taskType]) !=
       (CodePointer *)0x0) {
-    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)g_graph_node_add_event * 0x180 + (uint32_t)*(uint16_t *)(group + 0x1c)]))
+    (*(CodePointer *)(uintptr_t)(int64_t)((&globalData_00a96ae0)[(uint32_t)g_graph_node_add_event * 0x180 + (uint32_t)graphView->taskType]))
               (group,ptrVal6);
   }
-  *(int32_t *)(group + 0x5c) = *(int32_t *)(group + 0x5c) + 1;
+  graphView->nodeCount = graphView->nodeCount + 1;
   return ptrVal6;
 }

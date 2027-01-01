@@ -14,14 +14,16 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 void SoundDefGroup_Info(SoundDefGroup * soundDefGroup, SoundInfo * soundInfo)
 {
   rt_native_method_enter(0x004EB620u, "SoundDefGroup_Info", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(soundDefGroup)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(soundInfo)));
   int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((soundDefGroup)))));
+  GuestSoundDefGroup *self = (GuestSoundDefGroup *)igi_ptr((uintptr_t)(soundDefGroup));
   uint32_t * info = (uint32_t *)igi_ptr((uintptr_t)(soundInfo));
-  int32_t intValue1 = *(int32_t *)igi_ptr((uintptr_t)(group + 0x14));
+  int32_t intValue1 = (int32_t)self->task.parent;
   uint32_t infoEvent = Sound_GetInfoEvent();
-  uint32_t type = (uint32_t)*(uint16_t *)igi_ptr((uintptr_t)(intValue1 + 0x1c));
+  uint32_t type = (uint32_t)((GuestTask *)igi_ptr((uintptr_t)intValue1))->type;
   uint32_t slot = 0x00a96ae0u + ((infoEvent & 0xff) * 0x180 + type) * 4u;
   if (igi_guest_code_pointer(slot) != 0u) {
     GuestCodePointer handler = igi_guest_code_pointer(slot);

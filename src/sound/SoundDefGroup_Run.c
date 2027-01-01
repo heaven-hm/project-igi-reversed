@@ -14,11 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 void SoundDefGroup_Run(SoundDefGroup * soundDefGroup)
 {
   rt_native_method_enter(0x004EB3D0u, "SoundDefGroup_Run", 1u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(soundDefGroup)));
   int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((soundDefGroup)))));
-  uint32_t current = *(uint32_t *)igi_ptr((uintptr_t)(group + 8u));
+  GuestSoundDefGroup *self = (GuestSoundDefGroup *)igi_ptr((uintptr_t)(soundDefGroup));
+  uint32_t current = self->task.head;
   if (current != 0 && *(uint32_t *)igi_ptr((uintptr_t)current) != 0) {
     while (current != 0) {
       uint32_t child = *(uint32_t *)igi_ptr((uintptr_t)current);
@@ -28,7 +30,7 @@ void SoundDefGroup_Run(SoundDefGroup * soundDefGroup)
       uint32_t depth = g_task_stack_top;
       *(uint32_t *)igi_ptr((uintptr_t)(0x00AFA6E0u + depth * 4u)) = value;
       g_task_stack_top = depth + 1u;
-      uint32_t event_type = (uint16_t)*(uint32_t *)igi_ptr((uintptr_t)(current + 0x1cu));
+      uint32_t event_type = (uint16_t)((GuestTask *)igi_ptr((uintptr_t)current))->type;
       GuestCodePointer handler = igi_guest_code_pointer(0x00A970E0u + event_type * 4u);
       if (handler != 0) {
         uint32_t arguments[1] = { current };
@@ -39,9 +41,9 @@ void SoundDefGroup_Run(SoundDefGroup * soundDefGroup)
       current = next;
     }
   }
-  uint32_t head = *(uint32_t *)igi_ptr((uintptr_t)(group + 8u));
+  uint32_t head = self->task.head;
   if ((head == 0 || *(uint32_t *)igi_ptr((uintptr_t)head) == 0) &&
-      *(char *)igi_ptr((uintptr_t)(group + 0x20u)) == '\0') {
+      self->keep == '\0') {
     Task_Delete(((Task *)igi_ptr((uintptr_t)(group))));
   }
   return;

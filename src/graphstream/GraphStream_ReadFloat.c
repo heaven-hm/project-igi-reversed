@@ -18,12 +18,13 @@
 char GraphStream_ReadFloat(GraphStream * graphStream, float * floatPtr)
 {
   int32_t text = (int32_t)igi_guest_addr((const void *)(graphStream));
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)text;
   uint32_t * out = (uint32_t *)igi_ptr((uintptr_t)(floatPtr));
   uint8_t localVar_8;
   uint32_t localVar_7;
 
-  File_Flush(*(uint32_t *)(text + 4));
-  File_Read((File *)(uintptr_t)(*(uint32_t *)(text + 4)), (void *)(uintptr_t)(&localVar_8), (int)(5));
+  File_Flush(stream->file);
+  File_Read((File *)(uintptr_t)(stream->file), (void *)(uintptr_t)(&localVar_8), (int)(5));
   *out = localVar_7;
   return (char)(1);
 

@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "sound.h"
+#include "../us_guest_types.h"
 
 void SoundManager_ParamsChanged(SoundManager * soundManager, char * text)
 {
   uint8_t * matrix = (uint8_t *)igi_ptr((uintptr_t)(soundManager));
+  GuestSoundManager *self = (GuestSoundManager *)matrix;
   char * arg = (char *)igi_ptr((uintptr_t)(text));
   uint8_t byteValue1;
   int32_t * ptrVal2;
@@ -32,21 +34,18 @@ void SoundManager_ParamsChanged(SoundManager * soundManager, char * text)
   bool byteValue11;
 
   bytePtr4 = matrix;
-  ptrVal2 = *(int32_t **)(matrix + 0x40);
-  if (matrix[0x20] == 0) {
+  ptrVal2 = (int32_t *)(uintptr_t)self->sound;
+  if (self->name[0] == 0) {
     if ((ptrVal2 != (int32_t *)0x0) && (*ptrVal2 != 0)) {
       Sound_Stop(*ptrVal2);
       TaskRef_Remove((Task **)(uintptr_t)(ptrVal2));
-      bytePtr4[0x40] = 0;
-      bytePtr4[0x41] = 0;
-      bytePtr4[0x42] = 0;
-      bytePtr4[0x43] = 0;
+      self->sound = 0;
       return;
     }
   }
   else {
     if ((((arg == (char *)0x0) || (*arg == '\0')) &&
-        (uintPtr9 = *(uint32_t **)(matrix + 8), *uintPtr9 != 0)) && (uintPtr9 != (uint32_t *)0x0)) {
+        (uintPtr9 = (uint32_t *)(uintptr_t)self->task.head, *uintPtr9 != 0)) && (uintPtr9 != (uint32_t *)0x0)) {
       do {
         ptrVal3 = (int32_t *)*uintPtr9;
         if (ptrVal3 == (int32_t *)0x0) {
@@ -77,7 +76,7 @@ void SoundManager_ParamsChanged(SoundManager * soundManager, char * text)
                     (intValue7,&matrix);
         }
         if (matrix != (uint8_t *)0x0) {
-          bytePtr6 = bytePtr4 + 0x20;
+          bytePtr6 = self->name;
           bytePtr10 = matrix;
           do {
             byteValue1 = *bytePtr6;
@@ -104,16 +103,13 @@ label_0051c237:
       if (*ptrVal2 != 0) {
         Sound_Stop(*ptrVal2);
         TaskRef_Remove((Task **)(uintptr_t)(ptrVal2));
-        bytePtr4[0x40] = 0;
-        bytePtr4[0x41] = 0;
-        bytePtr4[0x42] = 0;
-        bytePtr4[0x43] = 0;
+        self->sound = 0;
       }
     }
     intValue7 = Sound_Play(bytePtr4,bytePtr4 + 0x20);
     if (intValue7 != 0) {
       uintValue8 = TaskRef_Add((Task *)(uintptr_t)(intValue7));
-      *(uint32_t *)(bytePtr4 + 0x40) = uintValue8;
+      self->sound = uintValue8;
     }
   }
   return;

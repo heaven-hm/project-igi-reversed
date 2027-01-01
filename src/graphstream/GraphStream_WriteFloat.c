@@ -18,14 +18,15 @@
 char GraphStream_WriteFloat(GraphStream * graphStream, float floatValue)
 {
   int32_t param1 = (int32_t)igi_guest_addr((const void *)(graphStream));
+  GuestGraphStream *stream = (GuestGraphStream *)(uintptr_t)param1;
   uint32_t param2 = (uint32_t)(floatValue);
   uint8_t localVar_8;
   uint32_t localVar_7;
 
   localVar_8 = 6;
   localVar_7 = param2;
-  File_Flush(*(uint32_t *)(param1 + 4));
-  File_Write(*(uint32_t *)(param1 + 4),&localVar_8,5);
+  File_Flush(stream->file);
+  File_Write(stream->file,&localVar_8,5);
   return (char)(1);
 
 }

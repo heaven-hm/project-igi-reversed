@@ -33,10 +33,11 @@ Graph * Graph_Find(int intValue)
       reference = *(uint32_t *)igi_ptr((uintptr_t)(node + 8));
       if (reference != 0) {
         task = *(uint32_t *)igi_ptr((uintptr_t)reference);
-        task_id = *(int32_t *)igi_ptr((uintptr_t)(task + 0x50));
+        GuestGraph *graphView = (GuestGraph *)igi_ptr((uintptr_t)task);
+        task_id = graphView->id;
         if (task_id == -1) {
           assigned = (uint32_t)Task_GetId((Task *)igi_ptr((uintptr_t)task));
-          *(uint32_t *)igi_ptr((uintptr_t)(task + 0x50)) = assigned;
+          graphView->id = (int32_t)assigned;
           task_id = (int32_t)assigned;
         }
         if (itemId == task_id) {
