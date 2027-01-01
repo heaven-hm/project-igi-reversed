@@ -1,0 +1,124 @@
+{
+  "entries": [
+    {
+      "path": "runtime/src/difftest.c",
+      "rule": "fake-stand-in",
+      "match": "fake_hook",
+      "reason": "guest-side differential-oracle hook permitted by AGENTS.md section 6 (retail comparison phase only)"
+    },
+    {
+      "path": "runtime/src/difftest.c",
+      "rule": "fake-stand-in",
+      "match": "FakeFn",
+      "reason": "argument record of the differential oracle's guest-side callee hook"
+    },
+    {
+      "path": "runtime/src/difftest.c",
+      "rule": "fake-stand-in",
+      "match": "FakeCall",
+      "reason": "call log written by the differential oracle's guest-side callee hook"
+    },
+    {
+      "path": "runtime/src/difftest.c",
+      "rule": "fake-stand-in",
+      "match": "MAX_FAKES",
+      "reason": "fixed capacity of the differential oracle's guest-side callee hook table"
+    },
+    {
+      "path": "shim/src/kernel32.c",
+      "rule": "fake-stand-in",
+      "match": "FAKE_MODULE_BASE",
+      "reason": "Win32 KERNEL32 shim: synthetic base address of the host module-handle table"
+    },
+    {
+      "path": "shim/src/kernel32.c",
+      "rule": "fake-stand-in",
+      "match": "fake_clock",
+      "reason": "Win32 KERNEL32 shim: scripted host clock for deterministic time in tests"
+    },
+    {
+      "path": "shim/src/kernel32.c",
+      "rule": "fake-stand-in",
+      "match": "fake_us",
+      "reason": "Win32 KERNEL32 shim: microsecond value of the scripted host clock"
+    },
+    {
+      "path": "shim/src/kernel32.c",
+      "rule": "fake-stand-in",
+      "match": "fake_step",
+      "reason": "Win32 KERNEL32 shim: step applied by the scripted host clock"
+    },
+    {
+      "path": "shim/src/user32.c",
+      "rule": "fake-stand-in",
+      "match": "HDC_FAKE",
+      "reason": "Win32 USER32/GDI32 shim: reserved pseudo-handle for the host window device context"
+    },
+    {
+      "path": "shim/src/user32.c",
+      "rule": "fake-stand-in",
+      "match": "HICON_FAKE",
+      "reason": "Win32 USER32 shim: reserved pseudo-handle for the host window icon"
+    },
+    {
+      "path": "shim/src/user32.c",
+      "rule": "fake-stand-in",
+      "match": "HCURSOR_FAKE",
+      "reason": "Win32 USER32 shim: reserved pseudo-handle for the host window cursor"
+    },
+    {
+      "path": "shim/src/user32.c",
+      "rule": "hardcoded-game-data",
+      "match": "WM_SIZE",
+      "reason": "Win32 USER32 message constant (host window boundary, not game data)"
+    },
+    {
+      "path": "shim/src/d3d7.c",
+      "rule": "hardcoded-game-data",
+      "match": "D3DLIGHT7_SIZE",
+      "reason": "Direct3D 7 API structure size in the host renderer shim (Win32 boundary)"
+    },
+    {
+      "path": "shim/src/d3d7.c",
+      "rule": "raw-guest-poke",
+      "match": "g_mem",
+      "reason": "Direct3D 7 shim reads vertex buffers from emulated guest memory (host 3D boundary)"
+    },
+    {
+      "path": "shim/src/ddraw.c",
+      "rule": "raw-guest-poke",
+      "match": "g_mem",
+      "reason": "DirectDraw shim blits the emulated display surface (host display boundary)"
+    },
+    {
+      "path": "shim/src/ddraw.c",
+      "rule": "hardcoded-game-data",
+      "match": "00000000-0000-0000-0000-000000000000",
+      "reason": "all-zero DirectDraw driver GUID the host display shim enumerates (Win32 boundary)"
+    },
+    {
+      "path": "runtime/include/runtime.h",
+      "rule": "hardcoded-game-data",
+      "match": "THUNK_STRIDE",
+      "reason": "runtime import-thunk table stride (host import bridge, not game data)"
+    },
+    {
+      "path": "runtime/src/crt_startup.c",
+      "rule": "hardcoded-game-data",
+      "match": "CRT_STARTUPINFOA_SIZE",
+      "reason": "Win32 STARTUPINFOA structure size used by the host CRT entry shim"
+    },
+    {
+      "path": "runtime/src/src_win32_bridge.c",
+      "rule": "hardcoded-game-data",
+      "match": "BOUNCE_BYTES",
+      "reason": "host-import bounce buffer size in the Win32 bridge (host plumbing, not game data)"
+    },
+    {
+      "path": "runtime/src/viewer_script.c",
+      "rule": "hardcoded-game-data",
+      "match": "LOCAL:",
+      "reason": "viewer script host-path resolution strips the game resource prefix before the shim file lookup"
+    }
+  ]
+}

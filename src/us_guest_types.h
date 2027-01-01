@@ -787,7 +787,19 @@ _Static_assert(offsetof(GuestConditionalSound, cond) == 0x20, "GuestConditionalS
 _Static_assert(offsetof(GuestConditionalSound, isRun) == 0xB0, "GuestConditionalSound.isRun");
 _Static_assert(offsetof(GuestConditionalSound, isLastRun) == 0xB1, "GuestConditionalSound.isLastRun");
 
-/* model/modeltypes.h ModelLod -> Mesh -> MeshHeader guest layouts. */
+/* model/modeltypes.h VirModel -> ModelLod -> Mesh -> MeshHeader guest layouts. */
+typedef struct GuestVirModel {
+    uint32_t lods[5];               /* 0x00: ModelLod * for each level of detail */
+    char name[16];                  /* 0x14 */
+    int32_t unk24;                  /* 0x24 */
+    char unk28[0x14];               /* 0x28 */
+    uint16_t lodCount;              /* 0x3C */
+    uint16_t lodDist[5];            /* 0x3E */
+} GuestVirModel;
+_Static_assert(sizeof(GuestVirModel) == 0x48, "GuestVirModel");
+_Static_assert(offsetof(GuestVirModel, lods) == 0x00, "GuestVirModel.lods");
+_Static_assert(offsetof(GuestVirModel, lodCount) == 0x3C, "GuestVirModel.lodCount");
+
 typedef struct GuestModelLod {
     uint8_t nodePrefix[0x8];
     uint32_t name;                  /* 0x08 */
@@ -3444,7 +3456,11 @@ _Static_assert(offsetof(GuestGrid, widths) == 0x0C, "GuestGrid.widths");
 _Static_assert(offsetof(GuestGrid, cells) == 0x10, "GuestGrid.cells");
 
 typedef struct GuestMeshHeader {
-    uint8_t prefix0[0x30];
+    uint8_t prefix0[0x20];
+    int32_t format;                 /* 0x20: 0 and 3 are the rigid-mesh formats (Direct3DRender_DrawRigidMesh) */
+    uint32_t data;                  /* 0x24: vertex data guest pointer */
+    int32_t unk28;                  /* 0x28 */
+    uint32_t coll;                  /* 0x2C: MeshColl * guest pointer */
     float center[3];                /* 0x30 */
     uint32_t sphereBits;            /* 0x3C: float bits, read through uint32 in the body */
     uint8_t unk40[0x7C - 0x40];
@@ -3455,6 +3471,7 @@ typedef struct GuestMeshHeader {
     uint32_t attach;                /* 0x8C */
 } GuestMeshHeader;
 _Static_assert(sizeof(GuestMeshHeader) == 0x90, "GuestMeshHeader");
+_Static_assert(offsetof(GuestMeshHeader, format) == 0x20, "GuestMeshHeader.format");
 _Static_assert(offsetof(GuestMeshHeader, center) == 0x30, "GuestMeshHeader.center");
 _Static_assert(offsetof(GuestMeshHeader, sphereBits) == 0x3C, "GuestMeshHeader.sphereBits");
 _Static_assert(offsetof(GuestMeshHeader, vertexCount) == 0x7C, "GuestMeshHeader.vertexCount");
