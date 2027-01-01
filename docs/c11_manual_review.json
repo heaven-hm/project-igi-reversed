@@ -27544,6 +27544,99 @@
    "source_inspected": true,
    "test_node": "tests/native/test_VirModel_GetRadius.py::test_VirModel_GetRadius_returns_the_radius_in_st0",
    "test_result": "3 cases pass against the US retail Unicorn oracle at this head"
+  },
+  "RainEffect_Create": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_RainEffect_Create.py allocates a zeroed 0x100-byte guest buffer and passes it as the RainEffect pointer; the harness compares the resulting return and the written rain-effect fields plus the VarString_Init state against the US retail oracle.",
+   "limitations": [
+    "The dedicated fixture uses one zeroed output buffer; the full suite adds further seeded cases."
+   ],
+   "notes": "Typed-struct readability refactor; field writes match the retail offsets exactly.",
+   "observables": [
+    "return value versus retail",
+    "dqword writes at +0x20 (rain), +0x24 (isRain)",
+    "float writes at +0x28, +0x2c, +0x30, +0x34",
+    "the VarString state initialised at +0x38 by 0x4f1320"
+   ],
+   "oracle_provenance": "US retail 0x00436950 disassembly: mov eax,[esp+4]; mov ecx,0x3ea00000; mov dword [eax+0x20],0; mov byte [eax+0x24],1; mov dword [eax+0x28],0x42480000; mov dword [eax+0x2c],0x41a00000; mov dword [eax+0x30],ecx; mov dword [eax+0x34],ecx; add eax,0x38; push eax; call 0x4f1320; pop ecx; ret.",
+   "retail_disassembly_inspected": true,
+   "review_commit": "3fb5818c1",
+   "reviewed_at": "2027-01-01",
+   "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+   "side_effects": [
+    "VarString_Init (0x4f1320) is called with &self->condition (+0x38)."
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_RainEffect_Create.py::test_RainEffect_Create",
+   "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7."
+  },
+  "Human_GetSoundInfoHandler": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_Human_GetSoundInfoHandler.py allocates two zeroed 0x100-byte guest buffers, passing the first as the Human pointer and the second as the out-parameter block; the harness compares the three dwords written to the out block and the return state against the US retail oracle.",
+   "limitations": [
+    "The dedicated fixture uses zeroed buffers; the full suite adds further seeded cases."
+   ],
+   "notes": "Typed-struct readability refactor; the two pointer values written are &self->pos (+0x20) and &self->matrix (+0x78).",
+   "observables": [
+    "the three dwords written to out[0], out[1], out[2]",
+    "eax return state versus retail"
+   ],
+   "oracle_provenance": "US retail 0x004606D0 disassembly: mov ecx,[esp+4]; mov eax,[esp+8]; lea edx,[ecx+0x20]; add ecx,0x78; mov [eax],edx; mov [eax+4],ecx; mov [eax+8],0; ret.",
+   "retail_disassembly_inspected": true,
+   "review_commit": "3fb5818c1",
+   "reviewed_at": "2027-01-01",
+   "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+   "side_effects": [
+    "Writes three dwords through the out-parameter pointer; no global state changes."
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_Human_GetSoundInfoHandler.py::test_Human_GetSoundInfoHandler",
+   "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7."
+  },
+  "PlayerXPHit": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_PlayerXPHit.py seeds the 32-bit global at 0x57BABC with a guest pointer to a 0x200-byte buffer and passes the loop through the C11 body; the harness compares the returned char against the US retail oracle.",
+   "limitations": [
+    "The dedicated fixture's self-referential buffer may zero the health-mode byte; the surrounding suite adds seeded cases."
+   ],
+   "notes": "Typed-struct readability refactor exposing g_game->healthMode at +0xe1.",
+   "observables": [
+    "eax return value (char in al) versus retail"
+   ],
+   "oracle_provenance": "US retail 0x00416D80 disassembly: mov eax,[0x57babc]; mov al,byte [eax+0xe1]; ret.",
+   "retail_disassembly_inspected": true,
+   "review_commit": "3fb5818c1",
+   "reviewed_at": "2027-01-01",
+   "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+   "side_effects": [
+    "Reads the game global at 0x57BABC; no writes."
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_PlayerXPHit.py::test_PlayerXPHit",
+   "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 1."
+  },
+  "WeaponType_Find": {
+   "accepted": true,
+   "fixture_provenance": "tests/native/test_WeaponType_Find.py passes the integer argument 0 to the C11 body; the harness also runs the active-function case set that seeds the weapon-type table and compares the returned pointer against the US retail oracle.",
+   "limitations": [
+    "The dedicated test's single argument is 0; the full suite covers further cases."
+   ],
+   "notes": "Typed-struct readability refactor; the search compares GuestWeaponType::id at the same offset as retail.",
+   "observables": [
+    "eax returned WeaponType pointer versus retail",
+    "the table walk and id comparisons"
+   ],
+   "oracle_provenance": "US retail 0x00413BD0 disassembly: push ebx; push esi; push edi; call 0x413bb0; mov edi,eax; xor esi,esi; test edi,edi; jle 0x413bf8; mov ebx,[esp+0x10]; push esi; call 0x413b90; mov ecx,[eax]; add esp,4; cmp ecx,ebx; je 0x413bfa; inc esi; cmp esi,edi; jl 0x413be4; xor eax,eax; pop edi; pop esi; pop ebx; ret.",
+   "retail_disassembly_inspected": true,
+   "review_commit": "3fb5818c1",
+   "reviewed_at": "2027-01-01",
+   "reviewer": "Particle-1 (Capy develop-readable-refactor lane; AGENTS.md section 11 evidence inspected against US retail)",
+   "side_effects": [
+    "Calls WeaponType_GetCount and WeaponType_Get on the guest tables; no writes."
+   ],
+   "source_inspected": true,
+   "test_node": "tests/native/test_WeaponType_Find.py::test_WeaponType_Find",
+   "test_result": "1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7."
   }
  },
  "reviewed_at": "2026-12-30",

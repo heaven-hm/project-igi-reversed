@@ -14,35 +14,38 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 void Gun_ParamChangedHandler(Gun * gun)
 {
-  int32_t group = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((gun)))));
+  GuestGun *self = (GuestGun *)igi_ptr((uintptr_t)(gun));
+  uint32_t group_address = (uint32_t)igi_guest_addr((const void *)self);
   uint32_t byCaliber;
-  int32_t find;
+  uint32_t weapon_type_address;
 
-  *((uint8_t *)igi_ptr((uintptr_t)((group + 0xf4)))) = 0;
-  *((int32_t *)igi_ptr((uintptr_t)((group + 0xf8)))) = (int32_t)*((int16_t *)igi_ptr((uintptr_t)((group + 0x124))));
+  self->unkF4 = 0;
+  self->unkF8 = (int32_t)self->unk124;
   Mem_PushMode(1);
-  byCaliber = Script_EvalExpr((const char *)(uintptr_t)(group + 0x104));
-  *((uint32_t *)igi_ptr((uintptr_t)((group + 0x100)))) = byCaliber;
+  byCaliber = Script_EvalExpr((const char *)(uintptr_t)igi_guest_addr(self->name));
+  self->id = (int32_t)byCaliber;
   Mem_PopMode();
-  find = WeaponType_Find((int)(*((uint32_t *)igi_ptr((uintptr_t)((group + 0x100))))));
-  *((int32_t *)igi_ptr((uintptr_t)((group + 0x128)))) = find;
-  if (find == 0) {
-    *((uint32_t *)igi_ptr((uintptr_t)((group + 300)))) = 0;
+  weapon_type_address = (uint32_t)igi_guest_addr((const void *)WeaponType_Find((int)(uint32_t)self->id));
+  self->wt = weapon_type_address;
+  if (weapon_type_address == 0) {
+    self->ammoType = 0;
     return;
   }
-  byCaliber = AmmoType_FindByCaliber((int)(*((uint32_t *)igi_ptr((uintptr_t)((find + 0x63c))))));
-  *((uint32_t *)igi_ptr((uintptr_t)((group + 300)))) = byCaliber;
-  find = VirModel_Find((const char *)(uintptr_t)(find + 0x61c));
-  if (find != 0) {
-    RigidDynCubeObj_SetModel((RigidDynCubeObj *)(uintptr_t)(group), (void **)(uintptr_t)(find));
+  GuestWeaponType *weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)weapon_type_address);
+  byCaliber = (uint32_t)igi_guest_addr((const void *)AmmoType_FindByCaliber((int)weapon_type->caliber));
+  self->ammoType = byCaliber;
+  uint32_t model_address = (uint32_t)igi_guest_addr((const void *)VirModel_Find((const char *)(uintptr_t)igi_guest_addr(weapon_type->modelKey)));
+  if (model_address != 0) {
+    RigidDynCubeObj_SetModel((RigidDynCubeObj *)self, (void **)igi_ptr((uintptr_t)model_address));
   }
-  if (*((int32_t *)igi_ptr((uintptr_t)((group + 0xe8)))) != 0) {
-    Task_DeleteChildren((Task *)(uintptr_t)(*((int32_t *)igi_ptr((uintptr_t)((group + 0xe8))))));
+  if (self->object.attached != 0) {
+    Task_DeleteChildren((Task *)(uintptr_t)(self->object.attached));
   }
-  RigidDynCubeObj_CreateMagicObjs(*((uint32_t *)igi_ptr((uintptr_t)((group + 0xe8)))),group,group);
+  RigidDynCubeObj_CreateMagicObjs(self->object.attached, group_address, group_address);
   return;
 
 }

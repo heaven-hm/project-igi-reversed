@@ -38,11 +38,11 @@ retail-derived fixture built for a function that used to fault):
 
 | Rollup | Count |
 |---|---:|
-| VERIFIED (total) | 1248 |
-| - oracle bucket | 1248 |
+| VERIFIED (total) | 1252 |
+| - oracle bucket | 1252 |
 | - fault bucket | 0 |
-| INSUFFICIENT_EVIDENCE (total) | 1458 |
-| - oracle bucket | 1391 |
+| INSUFFICIENT_EVIDENCE (total) | 1454 |
+| - oracle bucket | 1387 |
 | - harness bucket | 67 |
 | BLOCKED | 186 |
 | NOT_REVIEWED | 0 |
@@ -52,9 +52,9 @@ Oracle bucket (1441 retail-evidenced functions):
 
 | Status | Count |
 |---|---:|
-| VERIFIED | 1248 |
+| VERIFIED | 1252 |
 | REVIEW_FAILED | 0 |
-| INSUFFICIENT_EVIDENCE | 1391 |
+| INSUFFICIENT_EVIDENCE | 1387 |
 | BLOCKED | 0 |
 | NOT_REVIEWED | 0 |
 | ENTRY_POINT_BLOCKED (register, never promoted) | 1 |
@@ -7192,6 +7192,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: none recorded
 - Notes: 
 
+### `Human_GetSoundInfoHandler` @ `0x004606D0`
+
+- Source: `src/human/Human_GetSoundInfoHandler.c`
+- Test: `tests/native/test_Human_GetSoundInfoHandler.py::test_Human_GetSoundInfoHandler`
+- Oracle provenance: US retail 0x004606D0 disassembly: mov ecx,[esp+4]; mov eax,[esp+8]; lea edx,[ecx+0x20]; add ecx,0x78; mov [eax],edx; mov [eax+4],ecx; mov [eax+8],0; ret.
+- Fixture provenance: tests/native/test_Human_GetSoundInfoHandler.py allocates two zeroed 0x100-byte guest buffers, passing the first as the Human pointer and the second as the out-parameter block; the harness compares the three dwords written to the out block and the return state against the US retail oracle.
+- Observables compared: the three dwords written to out[0], out[1], out[2], eax return state versus retail
+- Side effects: Writes three dwords through the out-parameter pointer; no global state changes.
+- Test result: 1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7.
+- Limitations: The dedicated fixture uses zeroed buffers; the full suite adds further seeded cases.
+- Notes: Typed-struct readability refactor; the two pointer values written are &self->pos (+0x20) and &self->matrix (+0x78).
+
 ### `Human_GetWeaponHandler` @ `0x00460070`
 
 - Source: `src/human/Human_GetWeaponHandler.c`
@@ -9928,6 +9940,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Limitations: The non-zero sound-handle branch is not seeded: Sound_Stop would enter the guest sound dispatcher.
 - Notes: The body translates plane+0x834 and the task pointer explicitly through igi_ptr.
 
+### `PlayerXPHit` @ `0x00416D80`
+
+- Source: `src/human/PlayerXPHit.c`
+- Test: `tests/native/test_PlayerXPHit.py::test_PlayerXPHit`
+- Oracle provenance: US retail 0x00416D80 disassembly: mov eax,[0x57babc]; mov al,byte [eax+0xe1]; ret.
+- Fixture provenance: tests/native/test_PlayerXPHit.py seeds the 32-bit global at 0x57BABC with a guest pointer to a 0x200-byte buffer and passes the loop through the C11 body; the harness compares the returned char against the US retail oracle.
+- Observables compared: eax return value (char in al) versus retail
+- Side effects: Reads the game global at 0x57BABC; no writes.
+- Test result: 1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 1.
+- Limitations: The dedicated fixture's self-referential buffer may zero the health-mode byte; the surrounding suite adds seeded cases.
+- Notes: Typed-struct readability refactor exposing g_game->healthMode at +0xe1.
+
 ### `PointLightObj_GetInfo` @ `0x005313F0`
 
 - Source: `src/misc/PointLightObj_GetInfo.c`
@@ -10395,6 +10419,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Test result: dedicated case green against the retail oracle at the batch head in a from-scratch build; the golden vector for this native was recorded at that head and replays in required CI without IGI.EXE
 - Limitations: Only the five boundary ids listed above are swept; an id whose table entry was never seeded would free whatever retail reads there, which is not a behaviour worth pinning.; ebp/ebx/edi/esi and esp_delta are recorded as uncompared in the golden vectors because no runtime in this build reports them.
 - Notes: The decompiler carried a pseudo local for the high 16 bits of the register (the extraOut artifact); the enclosing (uint16_t) cast truncated them away, and retail loads the word directly, so dropping the local is the exact recovery.
+
+### `RainEffect_Create` @ `0x00436950`
+
+- Source: `src/fx/RainEffect_Create.c`
+- Test: `tests/native/test_RainEffect_Create.py::test_RainEffect_Create`
+- Oracle provenance: US retail 0x00436950 disassembly: mov eax,[esp+4]; mov ecx,0x3ea00000; mov dword [eax+0x20],0; mov byte [eax+0x24],1; mov dword [eax+0x28],0x42480000; mov dword [eax+0x2c],0x41a00000; mov dword [eax+0x30],ecx; mov dword [eax+0x34],ecx; add eax,0x38; push eax; call 0x4f1320; pop ecx; ret.
+- Fixture provenance: tests/native/test_RainEffect_Create.py allocates a zeroed 0x100-byte guest buffer and passes it as the RainEffect pointer; the harness compares the resulting return and the written rain-effect fields plus the VarString_Init state against the US retail oracle.
+- Observables compared: return value versus retail, dqword writes at +0x20 (rain), +0x24 (isRain), float writes at +0x28, +0x2c, +0x30, +0x34, the VarString state initialised at +0x38 by 0x4f1320
+- Side effects: VarString_Init (0x4f1320) is called with &self->condition (+0x38).
+- Test result: 1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7.
+- Limitations: The dedicated fixture uses one zeroed output buffer; the full suite adds further seeded cases.
+- Notes: Typed-struct readability refactor; field writes match the retail offsets exactly.
 
 ### `RainObj_FindCell` @ `0x004F65E0`
 
@@ -14691,6 +14727,18 @@ Oracle bucket (1441 retail-evidenced functions):
 - Test result: 3 dedicated cases passed against retail; golden vector recorded.
 - Limitations: The Mem_Free path for a non-zero slot is not exercised because the fixture cannot seed a real Mem_Alloc block from the test; the loop body runs with zero slots.
 - Notes: the eight byte subpiece reads and the pointer-walk loop were rewritten onto guest memory; the table loop indexes 0x0056E938 + index*0x6E8.
+
+### `WeaponType_Find` @ `0x00413BD0`
+
+- Source: `src/weapon/WeaponType_Find.c`
+- Test: `tests/native/test_WeaponType_Find.py::test_WeaponType_Find`
+- Oracle provenance: US retail 0x00413BD0 disassembly: push ebx; push esi; push edi; call 0x413bb0; mov edi,eax; xor esi,esi; test edi,edi; jle 0x413bf8; mov ebx,[esp+0x10]; push esi; call 0x413b90; mov ecx,[eax]; add esp,4; cmp ecx,ebx; je 0x413bfa; inc esi; cmp esi,edi; jl 0x413be4; xor eax,eax; pop edi; pop esi; pop ebx; ret.
+- Fixture provenance: tests/native/test_WeaponType_Find.py passes the integer argument 0 to the C11 body; the harness also runs the active-function case set that seeds the weapon-type table and compares the returned pointer against the US retail oracle.
+- Observables compared: eax returned WeaponType pointer versus retail, the table walk and id comparisons
+- Side effects: Calls WeaponType_GetCount and WeaponType_Get on the guest tables; no writes.
+- Test result: 1 dedicated differential case(s) green against the US retail oracle on this head; suite record reports oracle_ok: 7.
+- Limitations: The dedicated test's single argument is 0; the full suite covers further cases.
+- Notes: Typed-struct readability refactor; the search compares GuestWeaponType::id at the same offset as retail.
 
 ### `WeaponType_FindByKey` @ `0x00413C00`
 

@@ -14,42 +14,40 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "weapon.h"
+#include "../us_guest_types.h"
 
 uint32_t Gun_Reload(int32_t param1, char * param2)
 {
-  uint32_t * uintPtr1;
-  int32_t intValue2;
-  int32_t intValue3;
   uint32_t event;
   int32_t find;
-  int32_t intValue6;
+  int32_t ammo_needed;
 
-  intValue3 = param1;
-  intValue6 = *(int32_t *)(param1 + 0x128);
-  uintPtr1 = *(uint32_t **)(param1 + 300);
-  param1 = 0;
+  int32_t gun_address = param1;
+  GuestGun *gun = (GuestGun *)igi_ptr((uintptr_t)gun_address);
   if (*param2 != '\0') {
-    *(uint32_t *)(intValue3 + 0x144) = *(uint32_t *)(intValue6 + 0x648);
+    gun->rounds = ((GuestWeaponType *)igi_ptr((uintptr_t)gun->wt))->clipSize;
     return 0;
   }
-  find = *(int32_t *)(intValue3 + 0x14);
+  find = (int32_t)gun->object.task.parent;
   event = AmmoList_GetEvent();
-  if ((CodePointer *)(&globalData_00a96ae0)[(event & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(find + 0x1c)] !=
+  if ((CodePointer *)(&globalData_00a96ae0)[(event & 0xff) * 0x180 + (uint32_t)((GuestTask *)igi_ptr((uintptr_t)find))->type] !=
       (CodePointer *)0x0) {
-    (*(CodePointer *)(&globalData_00a96ae0)[(event & 0xff) * 0x180 + (uint32_t)*(uint16_t *)(find + 0x1c)])
+    (*(CodePointer *)(&globalData_00a96ae0)[(event & 0xff) * 0x180 + (uint32_t)((GuestTask *)igi_ptr((uintptr_t)find))->type])
               (find,&param1);
   }
-  find = AmmoList_Find((AmmoList *)(uintptr_t)(param1), (int)(*uintPtr1));
-  if ((find != 0) && (intValue2 = *(int32_t *)(find + 4), intValue2 != 0)) {
-    intValue6 = *(int32_t *)(intValue6 + 0x648) - *(int32_t *)(intValue3 + 0x144);
-    if (intValue6 != 0) {
-      if (intValue6 <= intValue2) {
-        *(int32_t *)(find + 4) = intValue2 - intValue6;
-        *(int32_t *)(intValue3 + 0x144) = *(int32_t *)(intValue3 + 0x144) + intValue6;
+  uint32_t ammo_entry_address = (uint32_t)(uintptr_t)AmmoList_Find((AmmoList *)(uintptr_t)(param1), (int)((GuestAmmoType *)igi_ptr((uintptr_t)gun->ammoType))->id);
+  if (ammo_entry_address != 0) {
+    GuestAmmoEntry *ammo_entry = (GuestAmmoEntry *)igi_ptr((uintptr_t)ammo_entry_address);
+    GuestWeaponType *weapon_type = (GuestWeaponType *)igi_ptr((uintptr_t)gun->wt);
+    ammo_needed = weapon_type->clipSize - gun->rounds;
+    if ((ammo_entry->count != 0) && ammo_needed != 0) {
+      if (ammo_needed <= ammo_entry->count) {
+        ammo_entry->count = ammo_entry->count - ammo_needed;
+        gun->rounds = gun->rounds + ammo_needed;
         return 0;
       }
-      *(int32_t *)(intValue3 + 0x144) = *(int32_t *)(intValue3 + 0x144) + intValue2;
-      *(uint32_t *)(find + 4) = 0;
+      gun->rounds = gun->rounds + ammo_entry->count;
+      ammo_entry->count = 0;
     }
   }
   return 0;

@@ -14,25 +14,25 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "scamera.h"
+#include "../us_guest_types.h"
 
 void SCamera_GetDetectInfo(SCamera * sCamera, char * text)
 {
   rt_native_method_enter(0x00442A30u, "SCamera_GetDetectInfo", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(sCamera)), (uint64_t)(uint32_t)igi_guest_addr((const void *)(text)));
   uint32_t camera_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((sCamera)))));
-  uint32_t out_address = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((text)))));
+  GuestSCamera *camera = (GuestSCamera *)igi_ptr((uintptr_t)(sCamera));
+  GuestCameraDetectRecord *record = (GuestCameraDetectRecord *)igi_ptr((uintptr_t)(text));
   uint32_t detect_mask;
   uint8_t hidden_flag;
-  int32_t word_index;
 
   detect_mask = SCamera_GetDetectMask();
-  *(uint32_t *)igi_ptr((uintptr_t)(out_address)) = detect_mask;
-  *(uint32_t *)igi_ptr((uintptr_t)(out_address + 0x20)) = 1;
-  hidden_flag = *(uint8_t *)igi_ptr((uintptr_t)(camera_address + 0x170));
-  *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x25)) = 1;
-  *(uint8_t *)igi_ptr((uintptr_t)(out_address + 0x24)) = (hidden_flag == 0) ? 1 : 0;
-  for (word_index = 0; word_index < 6; word_index = word_index + 1) {
-    *(uint32_t *)igi_ptr((uintptr_t)(out_address + 8 + word_index * 4)) =
-        *(uint32_t *)igi_ptr((uintptr_t)(camera_address + 0x20 + word_index * 4));
+  record->mask = (int32_t)detect_mask;
+  record->hasTarget = 1;
+  hidden_flag = camera->exploded;
+  record->detected = 1;
+  record->visible = (hidden_flag == 0) ? 1 : 0;
+  for (int word_index = 0; word_index < 6; word_index++) {
+    record->position[word_index] = camera->object.posWords[word_index];
   }
   return;
 }
