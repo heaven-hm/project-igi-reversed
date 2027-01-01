@@ -25,8 +25,12 @@ pytestmark = pytest.mark.retail
 
 MODEL_NAME = "mapcomputer"
 LIGHTMAPPED_MODEL = "switch"
+SMALL_MODEL = "108_04_1"
+LEVEL_MODEL = "210_01_1"
 MODEL_DIR = "LOCAL:MISSIONS/location0/COMMON/"
 MODEL_FILE = "location0"
+LEVEL_DIR = "LOCAL:MISSIONS/location0/LEVEL1/"
+LEVEL_FILE = "LEVEL1"
 
 
 def _bmp_distinct_colours(path: Path) -> int:
@@ -46,7 +50,8 @@ def _bmp_distinct_colours(path: Path) -> int:
     return len(seen)
 
 
-def _run_viewer(tmp_path: Path, model: str, frames: int, timeout: int = 180):
+def _run_viewer(tmp_path: Path, model: str, frames: int, timeout: int = 180,
+                model_dir: str = MODEL_DIR, model_file: str = MODEL_FILE):
     igi1 = find_igi1_binary()
     exe = find_retail_exe()
     verify_retail_sha256(exe)
@@ -61,8 +66,8 @@ def _run_viewer(tmp_path: Path, model: str, frames: int, timeout: int = 180):
         f"[{model}]\n"
         "kind = model\n"
         f"asset = {model}\n"
-        f"model_dir = {MODEL_DIR}\n"
-        f"model_file = {MODEL_FILE}\n"
+        f"model_dir = {model_dir}\n"
+        f"model_file = {model_file}\n"
     )
     proc = subprocess.run(
         [str(igi1), str(exe.parent), "--viewer", model, "--ini", str(ini),
@@ -95,4 +100,27 @@ def test_viewer_draws_lightmapped_model(tmp_path: Path) -> None:
     assert proc.returncode == 0, output[-4000:]
     assert f"viewer: model '{LIGHTMAPPED_MODEL}' loaded" in output
     assert capture.is_file(), output[-4000:]
+    assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"
+
+
+def test_viewer_draws_small_prop(tmp_path: Path) -> None:
+    """A small prop draws: the object keeps its own model-view projection
+    (object+0xec = 0), because the shared viewport view leaves 108_04_1 empty
+    at every eye distance."""
+    proc, capture = _run_viewer(tmp_path, SMALL_MODEL, 2)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-4000:]
+    assert f"viewer: model '{SMALL_MODEL}' loaded" in output
+    assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"
+
+
+def test_viewer_draws_level_mesh(tmp_path: Path) -> None:
+    """A level mesh from the LEVEL1 container draws: the auto-frame clamps the
+    eye distance to the renderer's own draw distance (210_01_1 draws at 6000
+    and is gone at 8000)."""
+    proc, capture = _run_viewer(tmp_path, LEVEL_MODEL, 2,
+                                model_dir=LEVEL_DIR, model_file=LEVEL_FILE)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-4000:]
+    assert f"viewer: model '{LEVEL_MODEL}' loaded" in output
     assert _bmp_distinct_colours(capture) > 1, "the captured frame is a single flat colour"
