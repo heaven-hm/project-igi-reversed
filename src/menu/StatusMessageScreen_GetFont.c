@@ -14,24 +14,26 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void * StatusMessageScreen_GetFont(StatusMessageScreen * statusMessageScreen, int intValue)
 {
   rt_native_method_enter(0x00485FB0u, "StatusMessageScreen_GetFont", 2u, (uint64_t)(uint32_t)igi_guest_addr((const void *)(statusMessageScreen)), (uint64_t)(uint32_t)(intValue));
-  uint32_t text = (uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((statusMessageScreen)))));
   uint32_t index = (uint32_t)(intValue);
   int32_t message;
   uint32_t font;
+  GuestStatusMessage *message_view;
 
-  message = StatusMessageScreen_GetMessage(((StatusMessageScreen *)igi_ptr((uintptr_t)((text)))), (int)(index));
+  message = (int32_t)(uintptr_t)StatusMessageScreen_GetMessage(statusMessageScreen, (int)(index));
   if (message == 0) {
     return ((void *)igi_ptr((uintptr_t)(igi_guest_ptr((uint32_t)(0)))));
   }
-  if (*((char *)igi_ptr((uintptr_t)((message + 0x1c6)))) == '\0') {
-    font = MenuManager_FindFont(((MenuManager *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x120)))))))), ((const char *)igi_ptr((uintptr_t)((string_font1_fnt_0053b574)))));
+  message_view = (GuestStatusMessage *)igi_ptr((uintptr_t)(message));
+  if (message_view->plain == '\0') {
+    font = (uint32_t)(uintptr_t)MenuManager_FindFont(((MenuManager *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x120)))))))), ((const char *)igi_ptr((uintptr_t)((string_font1_fnt_0053b574)))));
     return ((void *)igi_ptr((uintptr_t)(igi_guest_ptr((uint32_t)(font)))));
   }
-  font = MenuManager_FindFont(((MenuManager *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x120)))))))), ((const char *)igi_ptr((uintptr_t)((string_font4_fnt_0053b550)))));
+  font = (uint32_t)(uintptr_t)MenuManager_FindFont(((MenuManager *)igi_ptr((uintptr_t)((*((uint32_t *)igi_ptr((uintptr_t)((g_level_flow + 0x120)))))))), ((const char *)igi_ptr((uintptr_t)((string_font4_fnt_0053b550)))));
   return ((void *)igi_ptr((uintptr_t)(igi_guest_ptr((uint32_t)(font)))));
 
 }

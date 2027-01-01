@@ -14,15 +14,17 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 uint32_t StatusMessageScreen_ClearMessages(uint32_t * param1)
 {
+  GuestStatusScreen *status_screen;
   int32_t get;
   uint8_t ** uintPtrPtr2;
   uint8_t * stackPtrArray_18 [6];
 
-  get = StatusScreen_Get();
-  StatusMessageScreen_Clear(*(uint32_t *)(uintptr_t)(int64_t)((get + 0x4e4)));
+  status_screen = (GuestStatusScreen *)igi_ptr((uintptr_t)StatusScreen_Get());
+  StatusMessageScreen_Clear((int32_t)status_screen->messages);
   stackPtrArray_18[0] = (uint8_t *)0x1;
   stackPtrArray_18[2] = (uint8_t *)0x0;
   stackPtrArray_18[3] = (uint8_t *)0x3ff00000;

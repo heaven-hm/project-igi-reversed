@@ -3880,14 +3880,45 @@ _Static_assert(offsetof(GuestRainEffect, extentX) == 0x28, "GuestRainEffect.exte
 _Static_assert(offsetof(GuestRainEffect, alpha) == 0x30, "GuestRainEffect.alpha");
 _Static_assert(offsetof(GuestRainEffect, condition) == 0x38, "GuestRainEffect.condition");
 
-/* fx/raingl.c Rain manager falling flag (0x56AC). */
+/* fx/raingl.c Rain manager layout (fields Rain_New, Rain_Render,
+ * Rain_UpdateGrid and Rain_Update_00499CF0 read and write). */
 typedef struct GuestRain {
-    uint8_t prefix0[0x56AC];
+    uint8_t prefix0[0x68];
+    uint32_t world;                 /* 0x68: Terrain * the drops collide against */
+    uint8_t pad6C[0x57C - 0x6C];
+    uint8_t drops[0x50][0x1C];      /* 0x57C: drop particles, seven floats each */
+    int32_t dropCount;              /* 0xE3C */
+    uint8_t padE40[0x1C];           /* 0xE40 */
+    uint8_t grid[0x47E4];           /* 0xE5C: 0x240 grid rows of 0x20 bytes */
+    int32_t cellX;                  /* 0x5640: current weather cell column */
+    int32_t cellY;                  /* 0x5644: current weather cell row */
+    int32_t tickCounter;            /* 0x5648: advanced by 3 each update */
+    float spawnAccumulator;         /* 0x564C: drop spawn distance accumulator */
+    int32_t isSnow;                 /* 0x5650: 1 when created with rain == 0 */
+    uint32_t texture;               /* 0x5654: drop texture name */
+    uint8_t pad5658[0x5698 - 0x5658];
+    double heightHigh;              /* 0x5698: drop spawn height + depth */
+    double heightLow;               /* 0x56A0: drop spawn height */
+    float timer;                    /* 0x56A8: fall timer clamped to 0..1 */
     uint8_t isFalling;              /* 0x56AC */
-    uint8_t pad56AD[0x56C8 - 0x56AD];
+    uint8_t gridDirty;              /* 0x56AD: grid rebuilt for this camera cell */
+    uint8_t pad56AE[2];
+    double camera[3];               /* 0x56B0: camera position the grid was built for */
     uint32_t color;                 /* 0x56C8: ARGB colour with alpha */
 } GuestRain;
+_Static_assert(offsetof(GuestRain, world) == 0x68, "GuestRain.world");
+_Static_assert(offsetof(GuestRain, drops) == 0x57C, "GuestRain.drops");
+_Static_assert(offsetof(GuestRain, dropCount) == 0xE3C, "GuestRain.dropCount");
+_Static_assert(offsetof(GuestRain, grid) == 0xE5C, "GuestRain.grid");
+_Static_assert(offsetof(GuestRain, cellX) == 0x5640, "GuestRain.cellX");
+_Static_assert(offsetof(GuestRain, tickCounter) == 0x5648, "GuestRain.tickCounter");
+_Static_assert(offsetof(GuestRain, spawnAccumulator) == 0x564C, "GuestRain.spawnAccumulator");
+_Static_assert(offsetof(GuestRain, isSnow) == 0x5650, "GuestRain.isSnow");
+_Static_assert(offsetof(GuestRain, heightHigh) == 0x5698, "GuestRain.heightHigh");
+_Static_assert(offsetof(GuestRain, timer) == 0x56A8, "GuestRain.timer");
 _Static_assert(offsetof(GuestRain, isFalling) == 0x56AC, "GuestRain.isFalling");
+_Static_assert(offsetof(GuestRain, gridDirty) == 0x56AD, "GuestRain.gridDirty");
+_Static_assert(offsetof(GuestRain, camera) == 0x56B0, "GuestRain.camera");
 _Static_assert(offsetof(GuestRain, color) == 0x56C8, "GuestRain.color");
 
 /* sky/skytypes.h SkyDome guest layout (0x48 angle field). */
@@ -3916,7 +3947,17 @@ typedef struct GuestStatusMessage {
     uint8_t shown;                  /* 0x1C5 */
     uint8_t plain;                  /* 0x1C6: draw as plain text, no portrait */
     uint8_t pad1C7;                 /* 0x1C7 */
+    int32_t tickSent;               /* 0x1C8 */
+    int32_t tickFinished;           /* 0x1CC */
+    int32_t ticksSinceFinished;     /* 0x1D0 */
+    uint8_t isSent;                 /* 0x1D4 */
+    uint8_t registered;             /* 0x1D5 */
+    uint8_t isFinished;             /* 0x1D6 */
+    uint8_t pad1D7;                 /* 0x1D7 */
+    uint32_t duration;              /* 0x1D8: float bits */
+    int32_t pad1DC;                 /* 0x1DC */
 } GuestStatusMessage;
+_Static_assert(sizeof(GuestStatusMessage) == 0x1E0, "GuestStatusMessage");
 _Static_assert(offsetof(GuestStatusMessage, condition) == 0x60, "GuestStatusMessage.condition");
 _Static_assert(offsetof(GuestStatusMessage, text) == 0xB0, "GuestStatusMessage.text");
 _Static_assert(offsetof(GuestStatusMessage, portrait) == 0xB4, "GuestStatusMessage.portrait");
@@ -3924,6 +3965,11 @@ _Static_assert(offsetof(GuestStatusMessage, sound) == 0x1B4, "GuestStatusMessage
 _Static_assert(offsetof(GuestStatusMessage, once) == 0x1C4, "GuestStatusMessage.once");
 _Static_assert(offsetof(GuestStatusMessage, shown) == 0x1C5, "GuestStatusMessage.shown");
 _Static_assert(offsetof(GuestStatusMessage, plain) == 0x1C6, "GuestStatusMessage.plain");
+_Static_assert(offsetof(GuestStatusMessage, tickSent) == 0x1C8, "GuestStatusMessage.tickSent");
+_Static_assert(offsetof(GuestStatusMessage, tickFinished) == 0x1CC, "GuestStatusMessage.tickFinished");
+_Static_assert(offsetof(GuestStatusMessage, ticksSinceFinished) == 0x1D0, "GuestStatusMessage.ticksSinceFinished");
+_Static_assert(offsetof(GuestStatusMessage, isFinished) == 0x1D6, "GuestStatusMessage.isFinished");
+_Static_assert(offsetof(GuestStatusMessage, duration) == 0x1D8, "GuestStatusMessage.duration");
 
 /* TaskRef slot (qtask/TaskRef_Add returns Task **): the first dword holds the task. */
 typedef struct GuestTaskRef {
@@ -4435,7 +4481,9 @@ typedef struct GuestWater {
     float waveHeight;               /* 0x4B78 */
     uint8_t pad4b7c[0x4B8C - 0x4B7C];
     float baseHeight;               /* 0x4B8C */
-    uint8_t pad4b90[0x4BE8 - 0x4B90];
+    uint8_t pad4b90[0x4BA0 - 0x4B90];
+    int32_t runCount;               /* 0x4BA0: incremented on every Water_Run */
+    uint8_t pad4ba4[0x4BE8 - 0x4BA4];
     double bounds[6];               /* 0x4BE8 */
     int32_t field4c18;              /* 0x4C18 */
     float level;                    /* 0x4C1C */
@@ -4453,6 +4501,7 @@ typedef struct GuestWater {
 _Static_assert(offsetof(GuestWater, pos) == 0x20, "GuestWater.pos");
 _Static_assert(offsetof(GuestWater, world) == 0xF0, "GuestWater.world");
 _Static_assert(offsetof(GuestWater, field4b4c) == 0x4B4C, "GuestWater.field4b4c");
+_Static_assert(offsetof(GuestWater, runCount) == 0x4BA0, "GuestWater.runCount");
 _Static_assert(offsetof(GuestWater, waveHeight) == 0x4B78, "GuestWater.waveHeight");
 _Static_assert(offsetof(GuestWater, baseHeight) == 0x4B8C, "GuestWater.baseHeight");
 _Static_assert(offsetof(GuestWater, bounds) == 0x4BE8, "GuestWater.bounds");
