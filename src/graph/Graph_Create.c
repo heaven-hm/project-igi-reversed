@@ -59,7 +59,7 @@ uint32_t Graph_Create(int32_t group)
   if (charValue2 != '\0') {
     graphView->field64 = 1;
   }
-  graphView->listHead = (uint32_t)(group + 0x70);
+  *(uint32_t **)(group + 0x78) = (uint32_t *)(group + 0x70);
   graphView->listNext = 0;
   graphView->listPrev = (uint32_t)(group + 0x74);
   return 0;

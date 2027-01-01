@@ -29,7 +29,7 @@ void Graph_Grow(Graph * graph, int intValue)
   uint32_t * uintPtr7;
   uint32_t * uintPtr8;
 
-  uintPtr2 = (uint32_t *)(uintptr_t)graphView->nodes;
+  uintPtr2 = *(uint32_t **)(group + 0x6c);
   intValue1 = graphView->capacity + ((itemId - graphView->capacity) / 100 + 1) * 100;
   nodeSize = Graph_GetNodeSize((Graph *)(uintptr_t)(group));
   alloc = Mem_Alloc(nodeSize * intValue1,4);
@@ -38,7 +38,7 @@ void Graph_Grow(Graph * graph, int intValue)
   if (uintPtr2 != (uint32_t *)0x0) {
     uintValue5 = graphView->capacity * nodeSize;
     uintPtr7 = uintPtr2;
-    uintPtr8 = (uint32_t *)(uintptr_t)graphView->nodes;
+    uintPtr8 = *(uint32_t **)(group + 0x6c);
     for (allocEvent = uintValue5 >> 2; allocEvent != 0; allocEvent = allocEvent - 1) {
       *uintPtr8 = *uintPtr7;
       uintPtr7 = uintPtr7 + 1;

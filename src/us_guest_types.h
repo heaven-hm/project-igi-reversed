@@ -2786,6 +2786,112 @@ _Static_assert(offsetof(GuestCutScene, variables) == 0x7C, "GuestCutScene.variab
 _Static_assert(offsetof(GuestCutScene, currentKeyIndex) == 0x20C, "GuestCutScene.currentKeyIndex");
 _Static_assert(offsetof(GuestCutScene, lastFrame) == 0x270, "GuestCutScene.lastFrame");
 
+/* movie/movie.h Movie subtitle/def and top-level movie view (0x1150). */
+typedef struct GuestMovieSubtitleDef {
+    uint32_t filePath;              /* 0x00 */
+    uint32_t field04;               /* 0x04 */
+    int32_t x;                      /* 0x08 */
+    int32_t y;                      /* 0x0C */
+    uint32_t field10;               /* 0x10 */
+    uint32_t field14;               /* 0x14 */
+    uint32_t field18;               /* 0x18 */
+    uint32_t field1c;               /* 0x1C */
+    uint32_t field20;               /* 0x20 */
+    float start;                    /* 0x24 */
+    float end;                      /* 0x28 */
+    float fadeIn;                   /* 0x2C */
+    float fadeOut;                  /* 0x30 */
+    uint8_t align;                  /* 0x34 */
+    uint8_t pad35[3];
+} GuestMovieSubtitleDef;
+_Static_assert(sizeof(GuestMovieSubtitleDef) == 0x38, "GuestMovieSubtitleDef");
+
+typedef struct GuestMovieSubtitle {
+    uint32_t field00;               /* 0x00 */
+    int32_t x;                      /* 0x04 */
+    int32_t y;                      /* 0x08 */
+    uint32_t field0C;
+    int32_t field10;
+    int32_t startScaled;            /* 0x14 */
+    int32_t endScaled;              /* 0x18 */
+    int32_t fadeInScaled;           /* 0x1C */
+    int32_t fadeOutScaled;          /* 0x20 */
+    int32_t lineCount;              /* 0x24 */
+    int32_t colorR;                 /* 0x28 */
+    int32_t colorG;                 /* 0x2C */
+    int32_t colorB;                 /* 0x30 */
+    uint32_t textBuffer;            /* 0x34 */
+    uint32_t linePointers[6];       /* 0x38 */
+    uint8_t pad50[8];
+    uint32_t textHandles[6];        /* 0x58 */
+    uint8_t pad70[8];
+    uint8_t align;                  /* 0x78 */
+    uint8_t pad79[3];
+} GuestMovieSubtitle;
+_Static_assert(sizeof(GuestMovieSubtitle) == 0x7C, "GuestMovieSubtitle");
+
+typedef struct GuestMovieBitmapInfo {
+    uint32_t size;                  /* 0x00 */
+    int32_t width;                  /* 0x04 */
+    int32_t height;                 /* 0x08 */
+    uint16_t planes;                /* 0x0C */
+    uint16_t bitCount;              /* 0x0E */
+    uint32_t compression;           /* 0x10 */
+    uint32_t sizeImage;             /* 0x14 */
+    int32_t xPelsPerMeter;          /* 0x18 */
+    int32_t yPelsPerMeter;          /* 0x1C */
+    uint32_t clrUsed;               /* 0x20 */
+    uint32_t clrImportant;          /* 0x24 */
+} GuestMovieBitmapInfo;
+_Static_assert(sizeof(GuestMovieBitmapInfo) == 0x28, "GuestMovieBitmapInfo");
+
+typedef struct GuestMovie {
+    int32_t currentTime;            /* 0x00 */
+    int32_t baseTime;               /* 0x04 */
+    int32_t startTime;              /* 0x08 */
+    int32_t duration;               /* 0x0C */
+    int32_t field10;                /* 0x10 */
+    int32_t field14;                /* 0x14 */
+    uint8_t pad18[4];
+    int32_t currentFrame;           /* 0x1C */
+    int32_t displayedFrame;         /* 0x20 */
+    uint8_t pad24[4];
+    uint8_t flag28;                 /* 0x28 */
+    uint8_t flag29;                 /* 0x29 */
+    uint8_t pad2A[2];
+    uint32_t aviFile;               /* 0x2C */
+    uint32_t aviInfo0;              /* 0x30 */
+    uint32_t aviInfo1;              /* 0x34 */
+    uint32_t aviInfo2;              /* 0x38 */
+    int32_t streamCount;            /* 0x3C */
+    uint8_t aviInfoRest[0x9C - 0x40];
+    uint32_t videoStream;           /* 0x9C */
+    uint8_t aviStreamHead[4];       /* 0xA0 */
+    uint32_t fieldA4;               /* 0xA4 */
+    uint8_t aviStreamRest[0xB4 - 0xA8];
+    uint32_t fieldB4;               /* 0xB4 */
+    uint32_t fieldB8;               /* 0xB8 */
+    uint32_t fieldBC;               /* 0xBC */
+    uint32_t fieldC0;               /* 0xC0 */
+    uint8_t aviStreamTail[0x12C - 0xC4];
+    GuestMovieBitmapInfo bitmap;    /* 0x12C */
+    uint32_t videoFormat;           /* 0x154 */
+    uint32_t voice;                 /* 0x158 */
+    uint32_t field15c;              /* 0x15C */
+    uint32_t buffer;                /* 0x160 */
+    uint32_t palette;               /* 0x164 */
+    uint8_t showSubtitles;          /* 0x168 */
+    uint8_t pad169[3];
+    uint8_t scene[0x5C];            /* 0x16C */
+    GuestMovieSubtitle subtitles[32]; /* 0x1C8 */
+    int32_t subtitleCount;          /* 0x1148 */
+    int32_t currentSubtitle;        /* 0x114C */
+} GuestMovie;
+_Static_assert(sizeof(GuestMovie) == 0x1150, "GuestMovie");
+_Static_assert(offsetof(GuestMovie, bitmap) == 0x12C, "GuestMovie.bitmap");
+_Static_assert(offsetof(GuestMovie, subtitles) == 0x1C8, "GuestMovie.subtitles");
+_Static_assert(offsetof(GuestMovie, subtitleCount) == 0x1148, "GuestMovie.subtitleCount");
+
 /* movie/Movie_IsPlaying: adjacent movie-state flag bytes. */
 #define US_MOVIE_PLAY_FLAGS_ADDR 0x005C8E70u
 typedef struct GuestMoviePlayFlags {

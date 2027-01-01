@@ -18,6 +18,7 @@
 char Movie_OpenFile(Movie * movie, const char * text)
 {
   int32_t matrix = (int32_t)igi_guest_addr((const void *)(movie));
+  GuestMovie *movieView = (GuestMovie *)(uintptr_t)matrix;
   uint32_t path = (uint32_t)igi_guest_addr((const void *)(text));
   bool byteValue1;
   uint32_t uintValue2;
@@ -50,16 +51,16 @@ char Movie_OpenFile(Movie * movie, const char * text)
   }
   aiStack_4bc[0] = matrix + 0x30;
   aiStack_4bc[1] = 0x6c;
-  intValue3 = ImportThunk_AVIFileInfoA(*(uint32_t *)(matrix + 0x2c));
+  intValue3 = ImportThunk_AVIFileInfoA(movieView->aviFile);
   if (intValue3 != 0) {
     Movie_Close((Movie *)(uintptr_t)(&g_movie)); uintValue2 = 0;
     return (char)(uintValue2 & 0xffffff00);
   }
   uintValue2 = 0;
-  if (*(int32_t *)(matrix + 0x3c) != 0) {
+  if (movieView->streamCount != 0) {
     do {
       stackUintPtr_4b0 = (uint8_t *)0x0;
-      ImportThunk_AVIFileGetStream(*(uint32_t *)(matrix + 0x2c),&stackUintPtr_4b0,0,uintValue2);
+      ImportThunk_AVIFileGetStream(movieView->aviFile,&stackUintPtr_4b0,0,uintValue2);
       if (stackUintPtr_4b0 != (uint8_t *)0x0) {
         intValue3 = ImportThunk_AVIStreamInfoA(stackUintPtr_4b0,&stackInt_4a8,0x8c);
         if (intValue3 == 0) {
@@ -80,20 +81,20 @@ char Movie_OpenFile(Movie * movie, const char * text)
         }
       }
       uintValue2 = uintValue2 + 1;
-    } while (uintValue2 < *(uint32_t *)(matrix + 0x3c));
+    } while (uintValue2 < movieView->streamCount);
     if (byteValue1) {
-      *(uint32_t *)(matrix + 0x1c) = 0xffffffff;
-      *(uint32_t *)(matrix + 0x20) = 0xffffffff;
+      movieView->currentFrame = 0xffffffff;
+      movieView->displayedFrame = 0xffffffff;
       *(uint32_t *)(matrix + 0xc) =
-           (uint32_t)(*(int32_t *)(matrix + 0xc0) * 1000) /
-           (*(uint32_t *)(matrix + 0xb8) / *(uint32_t *)(matrix + 0xb4));
+           (uint32_t)(movieView->fieldC0 * 1000) /
+           (movieView->fieldB8 / movieView->fieldB4);
       Sound_SetUpdateRate((int)(0x3c));
-      ImportThunk_AVIStreamReadFormat(*(uint32_t *)(matrix + 0x9c),0,0,&stackUint_4ac);
+      ImportThunk_AVIStreamReadFormat(movieView->videoStream,0,0,&stackUint_4ac);
       if (aiStack_4bc[0] != 0x28) {
         Movie_Close((Movie *)(uintptr_t)(&g_movie)); uintValue2 = 0;
         return (char)(uintValue2 & 0xffffff00);
       }
-      intValue3 = ImportThunk_AVIStreamReadFormat(*(uint32_t *)(matrix + 0x9c),0,matrix + 300,aiStack_4bc);
+      intValue3 = ImportThunk_AVIStreamReadFormat(movieView->videoStream,0,matrix + 300,aiStack_4bc);
       if (intValue3 == 0) {
         return (char)(1);
       }

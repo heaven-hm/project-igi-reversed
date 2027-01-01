@@ -18,6 +18,7 @@
 char Movie_Draw(Movie * movie)
 {
   int32_t * matrix = (int32_t *)igi_ptr((uintptr_t)(movie));
+  GuestMovie *movieView = (GuestMovie *)matrix;
   int32_t intValue1;
   int32_t intValue2;
   int32_t * ptrVal3;
@@ -26,51 +27,52 @@ char Movie_Draw(Movie * movie)
   int32_t * ptrVal6;
 
   ptrVal3 = matrix;
-  if (matrix[8] != matrix[7]) {
+  if (movieView->displayedFrame != movieView->currentFrame) {
     Movie_BlitFrame(matrix);
-    if ((char)matrix[0x5a] != '\0') {
-      intValue5 = *matrix;
+    if (movieView->showSubtitles != '\0') {
+      intValue5 = movieView->currentTime;
       Frame_Reset();
-      Scene_Select((Scene *)(uintptr_t)(matrix + 0x5b), (int)(1));
-      intValue1 = matrix[0x453];
-      if (intValue1 < matrix[0x452]) {
-        if (matrix[intValue1 * 0x1f + 0x7a] + matrix[intValue1 * 0x1f + 0x78] +
-            matrix[intValue1 * 0x1f + 0x77] < intValue5) {
-          matrix[0x453] = intValue1 + 1;
+      Scene_Select((Scene *)(uintptr_t)(movieView->scene), (int)(1));
+      intValue1 = movieView->currentSubtitle;
+      GuestMovieSubtitle *subtitle = &movieView->subtitles[intValue1];
+      if (intValue1 < movieView->subtitleCount) {
+        if (subtitle->fadeOutScaled + subtitle->endScaled +
+            subtitle->startScaled < intValue5) {
+          movieView->currentSubtitle = intValue1 + 1;
         }
         else {
-          intValue2 = matrix[intValue1 * 0x1f + 0x77];
+          intValue2 = subtitle->startScaled;
           matrix = (int32_t *)0x3f800000;
           if (intValue2 <= intValue5) {
-            if (ptrVal3[intValue1 * 0x1f + 0x75] != -1) {
-              intValue4 = ptrVal3[intValue1 * 0x1f + 0x79] + intValue2;
+            if (subtitle->field0C != -1) {
+              intValue4 = subtitle->fadeInScaled + intValue2;
               if (intValue5 < intValue4) {
-                matrix = (int32_t *)(uintptr_t)(int64_t)((1.0 - (float)(intValue4 - intValue5) / (float)ptrVal3[intValue1 * 0x1f + 0x79]))
+                matrix = (int32_t *)(uintptr_t)(int64_t)((1.0 - (float)(intValue4 - intValue5) / (float)subtitle->fadeInScaled))
                 ;
               }
             }
-            if ((ptrVal3[intValue1 * 0x1f + 0x76] != -1) &&
-               (ptrVal3[intValue1 * 0x1f + 0x78] + intValue2 <= intValue5)) {
-              matrix = (int32_t *)(uintptr_t)(int64_t)(((float)((ptrVal3[intValue1 * 0x1f + 0x7a] - intValue5) +
-                                        ptrVal3[intValue1 * 0x1f + 0x78] + intValue2) /
-                               (float)ptrVal3[intValue1 * 0x1f + 0x7a]));
+            if ((subtitle->field10 != -1) &&
+               (subtitle->endScaled + intValue2 <= intValue5)) {
+              matrix = (int32_t *)(uintptr_t)(int64_t)(((float)((subtitle->fadeOutScaled - intValue5) +
+                                        subtitle->endScaled + intValue2) /
+                               (float)subtitle->fadeOutScaled));
             }
             intValue5 = 0;
-            if (0 < ptrVal3[intValue1 * 0x1f + 0x7b]) {
-              ptrVal6 = ptrVal3 + intValue1 * 0x1f + 0x88;
+            if (0 < subtitle->lineCount) {
+              ptrVal6 = (int32_t *)subtitle->textHandles;
               do {
                 *(float *)(*ptrVal6 + 0x14) =
-                     igi_pointer_float(matrix) * (float)ptrVal3[intValue1 * 0x1f + 0x7c] * 128.0;
+                     igi_pointer_float(matrix) * (float)subtitle->colorR * 128.0;
                 *(float *)(*ptrVal6 + 0x18) =
-                     igi_pointer_float(matrix) * (float)ptrVal3[intValue1 * 0x1f + 0x7d] * 128.0;
+                     igi_pointer_float(matrix) * (float)subtitle->colorG * 128.0;
                 *(float *)(*ptrVal6 + 0x1c) =
-                     igi_pointer_float(matrix) * (float)ptrVal3[intValue1 * 0x1f + 0x7e] * 128.0;
+                     igi_pointer_float(matrix) * (float)subtitle->colorB * 128.0;
                 *(uint32_t *)(*ptrVal6 + 0x24) = *(uint32_t *)(*ptrVal6 + 0x24) | 0x80000;
                 *(int32_t **)(*ptrVal6 + 0x10) = matrix;
                 Text_DrawAlt((Text *)(uintptr_t)(*ptrVal6));
                 intValue5 = intValue5 + 1;
                 ptrVal6 = ptrVal6 + 1;
-              } while (intValue5 < ptrVal3[intValue1 * 0x1f + 0x7b]);
+              } while (intValue5 < subtitle->lineCount);
             }
           }
         }
@@ -79,7 +81,7 @@ char Movie_Draw(Movie * movie)
       Debug_Log();
     }
     Display_SwapBuffers();
-    ptrVal3[8] = ptrVal3[7];
+    movieView->displayedFrame = movieView->currentFrame;
   }
   return (char)(1);
 

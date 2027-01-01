@@ -18,6 +18,7 @@
 char Movie_InitVideo(Movie * movie)
 {
   int32_t matrix = (int32_t)igi_guest_addr((const void *)(movie));
+  GuestMovie *movieView = (GuestMovie *)(uintptr_t)matrix;
   char charValue1;
   int32_t fullscreen;
   HDC hdc;
@@ -54,14 +55,14 @@ char Movie_InitVideo(Movie * movie)
     ReleaseDC((HWND)0x0,hdc);
     if (localVar_540 == 8) goto label_00490b57;
   }
-  if (*(int32_t *)(matrix + 0x130) < 0x280) {
+  if (movieView->bitmap.width < 0x280) {
     modes = 2;
   }
-  fullscreen = (uint32_t)*(uint16_t *)(matrix + 0x13a) * *(int32_t *)(matrix + 0x134) * *(int32_t *)(matrix + 0x130)
+  fullscreen = (uint32_t)movieView->bitmap.bitCount * movieView->bitmap.height * movieView->bitmap.width
   ;
   uintValue3 = (int32_t)(fullscreen + (fullscreen >> 0x1f & 7U)) >> 3;
-  if (*(uint32_t *)(matrix + 0x140) < uintValue3) {
-    *(uint32_t *)(matrix + 0x140) = uintValue3;
+  if (movieView->bitmap.sizeImage < uintValue3) {
+    movieView->bitmap.sizeImage = uintValue3;
   }
   ptrVal10 = localVar_51c;
   for (fullscreen = 0x47; fullscreen != 0; fullscreen = fullscreen + -1) {
@@ -69,8 +70,8 @@ char Movie_InitVideo(Movie * movie)
     ptrVal10 = ptrVal10 + 1;
   }
   renderMode = Direct3D_GetRenderMode();
-  localVar_51c[2] = *(int32_t *)(matrix + 0x134) * modes;
-  localVar_51c[1] = *(int32_t *)(matrix + 0x130) * modes;
+  localVar_51c[2] = movieView->bitmap.height * modes;
+  localVar_51c[1] = movieView->bitmap.width * modes;
   localVar_506 = 1;
   localVar_508 = 0;
   localVar_51c[4] = localVar_540;
@@ -154,8 +155,8 @@ char Movie_InitVideo(Movie * movie)
         uintPtr9 = uintPtr9 + 1;
         uintPtr12 = uintPtr12 + 1;
       }
-      alloc[1] = *(int32_t *)(matrix + 0x130) * unaffEBP;
-      fullscreen = *(int32_t *)(matrix + 0x134) * unaffEBP;
+      alloc[1] = movieView->bitmap.width * unaffEBP;
+      fullscreen = movieView->bitmap.height * unaffEBP;
       alloc[2] = fullscreen;
       modes = (uint32_t)unaffBX * fullscreen * alloc[1];
       *(uint16_t *)igi_ptr((uintptr_t)((intptr_t)alloc + 0xe)) = unaffBX;
@@ -168,17 +169,17 @@ char Movie_InitVideo(Movie * movie)
         alloc[0xc] = stackUint_52c;
       }
       *(uint32_t **)(matrix + 0x154) = alloc;
-      modes = ImportThunk_ICLocate(0x63646976,*(uint32_t *)(matrix + 0xa4),matrix + 300,alloc,3)
+      modes = ImportThunk_ICLocate(0x63646976,movieView->fieldA4,matrix + 300,alloc,3)
       ;
-      *(int32_t *)(matrix + 0x15c) = modes;
+      movieView->field15c = modes;
       if (modes != 0) {
-        modes = ImportThunk_ICSendMessage(modes,0x400c,matrix + 300,*(uint32_t *)(matrix + 0x154));
+        modes = ImportThunk_ICSendMessage(modes,0x400c,matrix + 300,movieView->videoFormat);
         if (modes == 0) {
-          modes = Mem_Alloc(*(uint32_t *)(matrix + 0x140),4);
-          *(int32_t *)(matrix + 0x160) = modes;
+          modes = Mem_Alloc(movieView->bitmap.sizeImage,4);
+          movieView->buffer = modes;
           if (modes != 0) {
-            modes = Mem_Alloc(*(uint32_t *)(*(int32_t *)(matrix + 0x154) + 0x14),4);
-            *(int32_t *)(matrix + 0x164) = modes;
+            modes = Mem_Alloc(*(uint32_t *)(movieView->videoFormat + 0x14),4);
+            movieView->palette = modes;
             if (modes != 0) {
               return (char)(1);
             }
