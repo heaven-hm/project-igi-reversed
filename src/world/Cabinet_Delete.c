@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Cabinet_Delete(Cabinet * cabinet)
 {
   int32_t count = (int32_t)igi_guest_addr((const void *)(cabinet));
+  GuestCabinet *self = (GuestCabinet *)igi_ptr((uintptr_t)(cabinet));
   uint32_t taskList0;
   int32_t deactivateEvent;
 
@@ -26,15 +28,15 @@ void Cabinet_Delete(Cabinet * cabinet)
   deactivateEvent = Task_GetId((Task *)(uintptr_t)(count));
   if (-1 < deactivateEvent) {
     deactivateEvent = Level_GetDeactivateEvent();
-    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(count + 0x1c)] != (CodePointer *)0x0) {
-      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)*(uint16_t *)(count + 0x1c)])(count);
+    if ((CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type] != (CodePointer *)0x0) {
+      (*(CodePointer *)(&globalData_00a96ae0)[deactivateEvent * 0x180 + (uint32_t)self->obj.task.type])(count);
     }
   }
-  if (*(int32_t *)(count + 0xe8) != 0) {
-    Task_Delete((Task *)(uintptr_t)(*(int32_t *)(count + 0xe8)));
+  if (self->obj.attached != 0) {
+    Task_Delete((Task *)(uintptr_t)(self->obj.attached));
   }
   Sector_RemoveObject((RigidDynCubeObj *)(uintptr_t)(count));
-  DynCube_Remove(*(uint32_t *)(count + 0x68),count);
+  DynCube_Remove(self->obj.world,count);
   return;
 
 }

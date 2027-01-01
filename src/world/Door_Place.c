@@ -14,10 +14,12 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Door_Place(Door * door)
 {
   int32_t data = (int32_t)igi_guest_addr((const void *)(door));
+  GuestDoor *self = (GuestDoor *)igi_ptr((uintptr_t)(door));
   float floatValue1;
   float floatValue2;
   uint32_t world;
@@ -26,32 +28,32 @@ void Door_Place(Door * door)
   double localVar_10;
   double localVar_8;
 
-  floatValue1 = *(float *)(data + 0x108) * *(float *)(data + 0x138) * 4096.0;
-  floatValue2 = *(float *)(data + 0x10c) * *(float *)(data + 0x138) * 4096.0;
-  localVar_18 = (double)(*(float *)(data + 0x110) * floatValue1 + *(float *)(data + 0x114) * floatValue2) +
-             *(double *)(data + 0xf0);
-  localVar_10 = (double)(*(float *)(data + 0x11c) * floatValue1 + *(float *)(data + 0x120) * floatValue2) +
-             *(double *)(data + 0xf8);
-  localVar_8 = (double)(*(float *)(data + 0x128) * floatValue1 + *(float *)(data + 300) * floatValue2 +
-                    (float)*(double *)(data + 0x100));
-  if (*(float *)(data + 0x9c) <= *(float *)(data + 0xa0)) {
-    floatValue1 = *(float *)(data + 0xa0);
+  floatValue1 = self->slide[0] * self->slidePos * 4096.0;
+  floatValue2 = self->slide[1] * self->slidePos * 4096.0;
+  localVar_18 = (double)(self->base.m[0] * floatValue1 + self->base.m[1] * floatValue2) +
+             self->place.x;
+  localVar_10 = (double)(self->base.m[3] * floatValue1 + self->base.m[4] * floatValue2) +
+             self->place.y;
+  localVar_8 = (double)(self->base.m[6] * floatValue1 + self->base.m[7] * floatValue2 +
+                    (float)self->place.z);
+  if (self->obj.scale[1] <= self->obj.scale[2]) {
+    floatValue1 = self->obj.scale[2];
   }
   else {
-    floatValue1 = *(float *)(data + 0x9c);
+    floatValue1 = self->obj.scale[1];
   }
-  if (*(float *)(data + 0x98) <= floatValue1) {
-    if (*(float *)(data + 0x9c) <= *(float *)(data + 0xa0)) {
-      floatValue1 = *(float *)(data + 0xa0);
+  if (self->obj.scale[0] <= floatValue1) {
+    if (self->obj.scale[1] <= self->obj.scale[2]) {
+      floatValue1 = self->obj.scale[2];
     }
     else {
-      floatValue1 = *(float *)(data + 0x9c);
+      floatValue1 = self->obj.scale[1];
     }
   }
   else {
-    floatValue1 = *(float *)(data + 0x98);
+    floatValue1 = self->obj.scale[0];
   }
-  radius = (long double)VirModel_GetRadius(*(uint32_t *)(data + 0x6c));
+  radius = (long double)VirModel_GetRadius(self->obj.model);
   world = Game_GetWorld(data,&localVar_18,(float)(radius * (long double)floatValue1));
   DynCube_Move(world);
   return;

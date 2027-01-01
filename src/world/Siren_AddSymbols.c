@@ -14,25 +14,27 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "world.h"
+#include "../us_guest_types.h"
 
 void Siren_AddSymbols(Siren * siren)
 {
   int32_t text = (int32_t)igi_guest_addr((const void *)(siren));
+  GuestSiren *self = (GuestSiren *)igi_ptr((uintptr_t)(siren));
   uint16_t type;
   int32_t activateEvent;
   uint8_t stackBytes_c0 [64];
   uint8_t stackBytes_80 [128];
 
-  if (*(char *)(text + 0x2d2) == '\0') {
-    *(uint8_t *)(text + 0x2d2) = 1;
+  if (self->registered == '\0') {
+    self->registered = 1;
     type = ExplodeObject_GetType();
     activateEvent = Level_GetActivateEvent();
     (*(CodePointer *)(&globalData_00a96ae0)[(uint32_t)type + activateEvent * 0x180])(text);
     Task_GetName((char *)(uintptr_t)(stackBytes_c0), (Task *)(uintptr_t)(text));
     Game_DataSymbolLoad(stackBytes_80,string_s_isOn_0053b68c,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(text + 0x2d0));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->isOn);
     Game_DataSymbolLoad(stackBytes_80,string_s_isLastOn_0053c734,stackBytes_c0);
-    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)(uintptr_t)(text + 0x2d1));
+    Script_RegisterBool8((const char *)(uintptr_t)(stackBytes_80), (char *)&self->isLastOn);
   }
   return;
 
