@@ -36,6 +36,7 @@
  */
 #include "runtime.h"
 #include "viewer.h"
+#include "viewer_script.h"
 #include "../../src/igi.h"
 #include "../../src/us_guest_types.h"
 
@@ -265,7 +266,21 @@ void viewer_hud_start(void)
         return;
     }
 
-    uint32_t weapon_type = viewer_hud_find_weapon(config->hud_weapon);
+    /* The compiled weapon image the section runs defines its own weapon id
+     * through the game's own DefineWeaponType; the section's `weapon` key is
+     * the fallback when the image does not define one.  There is no default
+     * weapon: a section that names neither draws no weapon. */
+    uint32_t weapon_type = 0u;
+    int script_weapon_id = viewer_script_weapon_id();
+    if (script_weapon_id > 0) {
+        uint32_t weapon_id = (uint32_t)script_weapon_id;
+        weapon_type = viewer_hud_call("WeaponType_Find", 1, &weapon_id);
+        if (weapon_type == 0u)
+            viewer_hud_log("weapon id %d defined by the script has no loaded definition",
+                           script_weapon_id);
+    } else if (config->hud_weapon != NULL && config->hud_weapon[0] != '\0') {
+        weapon_type = viewer_hud_find_weapon(config->hud_weapon);
+    }
     if (weapon_type == 0u) {
         viewer_hud_log("no weapon definition for '%s' (weapon id or model key)",
                        config->hud_weapon ? config->hud_weapon : "");

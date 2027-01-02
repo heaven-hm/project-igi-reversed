@@ -79,3 +79,19 @@ def test_the_hud_module_has_no_raw_guest_memory_pokes() -> None:
     for banned in ("memcpy(g_mem", "_guest_u32", "WR32(", "WR64(", "RD32(", "RD64("):
         assert banned not in source, f"raw guest-memory poke in the HUD module: {banned}"
     assert "igi_ptr((uintptr_t)0x" not in source, "hard-coded guest address in the HUD module"
+
+
+def test_the_hud_weapon_comes_from_the_compiled_weapon_image() -> None:
+    script = (ROOT / "runtime/src/viewer_script.c").read_text()
+    assert 'DefineWeaponType' in script, "the resolver does not read the image's DefineWeaponType call"
+    assert 'viewer_script_resolve_weapon' in script, "the script step has no weapon-image resolver"
+    hud = (ROOT / "runtime/src/viewer_hud.c").read_text()
+    assert 'viewer_script_weapon_id()' in hud, "the HUD ignores the weapon id its image defines"
+    assert 'viewer_hud_find_weapon(config->hud_weapon)' in hud, (
+        "the section weapon key is no longer the fallback"
+    )
+    viewer = (ROOT / "runtime/src/viewer.c").read_text()
+    assert 'viewer_script_shadow_weapon' in viewer, "a shadowed weapon image is not resolved"
+    assert 'viewer_script_resolve_weapon(config->script' in viewer, (
+        "the section's compiled weapon image is not resolved"
+    )

@@ -298,8 +298,18 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
      * directory is the one loaded. A script that would boot a level is refused
      * there (viewer_script.c). */
     if (presentation->runs_script && config->script && config->script[0]) {
-        int ran = viewer_script_run(c, config->script);
-        viewer_print("viewer: script '%s' %s", config->script, ran == 0 ? "ran" : "refused");
+        int weapon_id = 0;
+        if (presentation->shows_hud &&
+            viewer_script_resolve_weapon(config->script, &weapon_id)) {
+            /* A compiled weapon image is read for the id its DefineWeaponType
+             * defines; the HUD's WeaponType_LoadAll loads the definition even
+             * when the image is not in the game folder. Running it here too
+             * would define the weapon twice. */
+            viewer_print("viewer: script '%s' defines weapon %d", config->script, weapon_id);
+        } else {
+            int ran = viewer_script_run(c, config->script);
+            viewer_print("viewer: script '%s' %s", config->script, ran == 0 ? "ran" : "refused");
+        }
     }
 
     if (config->human) {
@@ -312,6 +322,18 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     }
     if (presentation->shows_sound || presentation->shows_message)
         viewer_features_start();
+    /* A HUD section that names no weapon draws the weapon its compiled image
+     * defines: a shadowed WEAPONS/<name>/WEAPON.QVM is the image the person
+     * edited, so its own DefineWeaponType selects the weapon. */
+    if (presentation->shows_hud && viewer_script_weapon_id() == 0) {
+        char shadow_weapon[1024];
+        if (viewer_script_shadow_weapon(shadow_weapon, sizeof shadow_weapon)) {
+            int weapon_id = 0;
+            if (viewer_script_resolve_weapon(shadow_weapon, &weapon_id))
+                viewer_print("viewer: weapon script '%s' defines weapon %d",
+                             shadow_weapon, weapon_id);
+        }
+    }
     if (presentation->shows_hud)
         viewer_hud_start();
 

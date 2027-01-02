@@ -13,6 +13,12 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Fixed
 
+- **A compiled weapon image resolves its own weapon.** A `kind = hud` section
+  running a weapon `.qvm` (the section's `script` or a shadowed
+  `WEAPONS/<name>/WEAPON.QVM`) now reads the weapon id from the image's
+  `DefineWeaponType` call instead of a fixed ini weapon; a section that names
+  neither a weapon nor an image draws no weapon. `tests/test_viewer_hud_weapon_script.py`
+  covers AK47 (5), M16A2 (4) and Desert Eagle (3).
 - **The viewer says why a model it cannot draw is not drawn.** `005_01_1` is a
   bone-skeleton mesh (mesh header format 1): `Direct3DRender_DrawRigidMesh`
   handles formats 0 and 3 only, and format 1 is drawn by
