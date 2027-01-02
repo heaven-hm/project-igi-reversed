@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void DialogWindow_Draw(DialogWindow * dialogWindow)
 {
@@ -22,8 +23,10 @@ void DialogWindow_Draw(DialogWindow * dialogWindow)
   uint16_t type;
   int32_t fade;
 
+  GuestMenuWindow *window = (GuestMenuWindow *)igi_ptr((uintptr_t)(int32_t)dwordValue);
+
   intValue1 = (int32_t)dwordValue;
-  fade = MenuManager_GetFade((MenuManager *)(uintptr_t)(*(uint32_t *)(uintptr_t)(int64_t)(((int32_t)dwordValue + 0x44))));
+  fade = MenuManager_GetFade((MenuManager *)igi_ptr((uintptr_t)window->menu));
   dwordValue = (float)fade * 0.125;
   if (1.0 <= dwordValue) {
     dwordValue = 1.0;

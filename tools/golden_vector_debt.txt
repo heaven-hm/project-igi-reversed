@@ -719,3 +719,8 @@ ToggleBox_Create	0x0041DDD0	missing	inactive native (bridge rejects it at uses-C
 ToggleBox_Delete	0x0041DEB0	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
 ToggleBox_Layout	0x0041E420	missing	inactive native (bridge rejects it at untyped-global-arith), so no replayable vector exists; it changed only in the typed-struct readability refactor
 ToggleBox_Save	0x0041E500	missing	no recording session has run for this native
+ComputerStartup_Delete	0x00466360	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor
+DialogWindow_Draw	0x00419CB0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Dirlight_SetTime	0x005274D0	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+QVertex_DrawQuadUV	0x004B5560	missing	inactive native (bridge rejects it at uses-x87), so no replayable vector exists; it changed only in the typed-struct readability refactor
+Wire_Delete	0x0043F360	missing	inactive native (bridge rejects it at uses-CodePointer), so no replayable vector exists; it changed only in the typed-struct readability refactor

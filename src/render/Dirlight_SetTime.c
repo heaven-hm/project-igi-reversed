@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void Dirlight_SetTime(float floatValue)
 {
@@ -25,9 +26,10 @@ void Dirlight_SetTime(float floatValue)
   if (0 < globalData_00ba1e08) {
     do {
       intValue1 = *(int32_t *)(uintptr_t)(int64_t)((*(int32_t *)(globalData_00ba1e04 + intValue2 * 4) * globalData_00ba1e10 + globalData_00ba1e00));
-      if (time != *(float *)(intValue1 + 0x5c)) {
-        *(float *)(intValue1 + 0x5c) = time;
-        Dirlight_Update((Dirlight *)(uintptr_t)(intValue1));
+      GuestDirlight *dirlight = (GuestDirlight *)igi_ptr((uintptr_t)intValue1);
+      if (time != igi_bits_float(dirlight->time)) {
+        dirlight->time = igi_float_bits((float)time);
+        Dirlight_Update((Dirlight *)(uintptr_t)intValue1);
       }
       intValue2 = intValue2 + 1;
     } while (intValue2 < globalData_00ba1e08);
