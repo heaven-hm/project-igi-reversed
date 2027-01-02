@@ -50,4 +50,8 @@ typedef struct ViewerPresentation {
  * presentation, the viewer's historical default. Never NULL. */
 const ViewerPresentation *viewer_presentation_for_kind(const char *kind);
 
+/* 1 when `kind` names a row of the table, 0 when it is empty or unknown (the
+ * model fallback). The run logs a defaulted kind so a typo is visible at once. */
+int viewer_presentation_known(const char *kind);
+
 #endif

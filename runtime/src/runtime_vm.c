@@ -15,6 +15,7 @@ static char g_vm_default[RT_VM_NAME_MAX];
 static char g_vm_default_shadow[RT_VM_SHADOW_MAX];
 static RtVmSection g_vm_selected;
 static int g_vm_active;
+static int g_vm_selected_from_ini;
 static char g_vm_error[512];
 static char g_vm_ini_path[1200];
 
@@ -187,6 +188,7 @@ int rt_vm_load_file(const char *ini_path, const char *section_name)
     g_vm_default_shadow[0] = '\0';
     g_vm_error[0] = '\0';
     g_vm_active = 0;
+    g_vm_selected_from_ini = 0;
     g_vm_ini_path[0] = '\0';
     memset(&g_vm_selected, 0, sizeof(g_vm_selected));
 
@@ -219,6 +221,7 @@ int rt_vm_load_file(const char *ini_path, const char *section_name)
                 snprintf(g_vm_selected.shadow, sizeof(g_vm_selected.shadow), "%s",
                          g_vm_default_shadow);
             g_vm_active = 1;
+            g_vm_selected_from_ini = 1;
             return 0;
         }
     }
@@ -241,6 +244,7 @@ void rt_vm_select(const char *name, const char *kind, const char *asset)
     snprintf(g_vm_selected.kind, sizeof(g_vm_selected.kind), "%s", kind ? kind : "");
     snprintf(g_vm_selected.asset, sizeof(g_vm_selected.asset), "%s", asset ? asset : "");
     g_vm_active = 1;
+    g_vm_selected_from_ini = 0;
 }
 
 const RtVmSection *rt_vm_section(void)
@@ -251,6 +255,11 @@ const RtVmSection *rt_vm_section(void)
 int rt_vm_active(void)
 {
     return g_vm_active;
+}
+
+int rt_vm_section_from_ini(void)
+{
+    return g_vm_selected_from_ini;
 }
 
 void rt_vm_set_capture(const char *path)

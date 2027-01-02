@@ -103,6 +103,10 @@ const RtVmSection *rt_vm_section(void);
 /* 1 when a runtime section was selected. */
 int rt_vm_active(void);
 
+/* 1 when the selected section was read from the ini file, 0 when it came from
+ * the command line (rt_vm_select, the direct `--viewer <name>` form). */
+int rt_vm_section_from_ini(void);
+
 /* --capture <path>: override the section's own capture path. */
 void rt_vm_set_capture(const char *path);
 
