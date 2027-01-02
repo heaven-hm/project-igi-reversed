@@ -35,6 +35,8 @@
 #include "runtime_vm.h"
 #include "platform.h"
 #include "ddraw_priv.h"
+#include "../../src/igi.h"
+#include "../../src/us_guest_types.h"
 
 #include <ctype.h>
 #include <stdarg.h>
@@ -46,7 +48,6 @@
 #define ADDR_MODULES_OPEN 0x00402930u
 #define ADDR_GAME_SET_DISPLAY_MODE 0x00416010u
 #define ADDR_PROFILE_ACTIVE 0x00406220u  /* Profile_GetActive(void) */
-#define ADDR_DISPLAY_MODE 0x00C28B40u    /* Display_GetMode(): the live DisplayMode record */
 #define ADDR_DISPLAY_CLEAR 0x00491A30u
 #define ADDR_DISPLAY_SWAP_BUFFERS 0x00491CC0u
 #define ADDR_APP_MAIN_WINMAIN 0x0048F530u
@@ -86,6 +87,18 @@ static void viewer_print(const char *fmt, ...)
     fflush(stdout);
 }
 
+/* The live display mode through the recovered Display_GetMode native; the
+ * width/height offsets come from the typed guest view, not a raw record poke. */
+static void viewer_display_size(Ctx *context, uint32_t *width, uint32_t *height)
+{
+    uint32_t get_mode = src_symbol_address("Display_GetMode");
+    uint32_t mode_address = get_mode ? guest_call(context, get_mode, 0, NULL) : 0u;
+    const GuestDisplayMode *mode =
+        mode_address ? (const GuestDisplayMode *)igi_ptr((uintptr_t)mode_address) : NULL;
+    *width = mode ? (uint32_t)mode->width : 0u;
+    *height = mode ? (uint32_t)mode->height : 0u;
+}
+
 int viewer_requested(void)
 {
     return runtime_cli_requested();
@@ -104,10 +117,14 @@ static int viewer_human_view_is_first(const char *view)
 
 /* The run's configuration is the igi1vm.ini block that runtime_vm.c resolved
  * (runtime_cli_apply_section) with the CLI's --frames and --capture applied on
- * top. `asset` is the model, the sound or the status message, by `kind`. */
+ * top. `kind` alone selects the presentation (viewer_presentation.c): the
+ * fields are filled only for what that presentation shows, so a section never
+ * draws a HUD, a model or a sound it did not select. */
 const ViewerConfig *viewer_config(void)
 {
     const RtVmSection *section = rt_vm_section();
+    g_viewer.presentation = viewer_presentation_for_kind(section ? section->kind : "");
+    g_viewer.kind = g_viewer.presentation->selection;
     g_viewer.hud = 0;
     g_viewer.hud_weapon = "";
     g_viewer.hud_ammo = 0;
@@ -130,34 +147,38 @@ const ViewerConfig *viewer_config(void)
     g_viewer.height = 0;
     if (section) {
         g_viewer.section = section->name;
-        if (strcmp(section->kind, "hud") == 0) {
+        if (g_viewer.presentation->shows_hud) {
             g_viewer.hud = 1;
             snprintf(g_viewer_hud_weapon, sizeof(g_viewer_hud_weapon), "%s", section->hud_weapon);
             g_viewer.hud_weapon = g_viewer_hud_weapon;
             g_viewer.hud_ammo = section->hud_ammo;
             g_viewer.hud_mag = section->hud_mag;
             g_viewer.hud_health = section->hud_health;
-        } else if (strcmp(section->kind, "human") == 0) {
+        }
+        if (g_viewer.presentation->selection == VIEWER_KIND_HUMAN) {
             g_viewer.human = 1;
-            snprintf(g_viewer_model, sizeof(g_viewer_model), "%s", section->asset);
-            g_viewer.model = g_viewer_model;
             g_viewer.human_view_third = viewer_human_view_is_first(section->human_view) ? 0 : 1;
             g_viewer.human_anim = section->human_anim;
-        } else if (strcmp(section->kind, "sound") == 0) {
+        }
+        if (g_viewer.presentation->shows_sound) {
             snprintf(g_viewer_sound, sizeof(g_viewer_sound), "%s", section->asset);
             g_viewer.sound = g_viewer_sound;
-        } else if (strcmp(section->kind, "status") == 0 || strcmp(section->kind, "message") == 0) {
+        }
+        if (g_viewer.presentation->shows_message) {
             snprintf(g_viewer_message, sizeof(g_viewer_message), "%s", section->asset);
             g_viewer.message = g_viewer_message;
-        } else {
+        }
+        if (g_viewer.presentation->shows_scene) {
             snprintf(g_viewer_model, sizeof(g_viewer_model), "%s", section->asset);
             g_viewer.model = g_viewer_model;
+            g_viewer.model_dir = section->model_dir;
+            g_viewer.model_file = section->model_file;
+        }
+        if (g_viewer.presentation->runs_script) {
+            snprintf(g_viewer_script, sizeof(g_viewer_script), "%s", section->script);
+            g_viewer.script = g_viewer_script;
         }
         g_viewer.capture = section->capture;
-        g_viewer.model_dir = section->model_dir;
-        g_viewer.model_file = section->model_file;
-        snprintf(g_viewer_script, sizeof(g_viewer_script), "%s", section->script);
-        g_viewer.script = g_viewer_script;
         if (section->frames > 0)
             g_viewer.frames = section->frames;
         g_viewer.width = section->width;
@@ -222,10 +243,20 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         return 0;
 
     const ViewerConfig *config = viewer_config();
-    viewer_print("viewer: section [%s]%s%s | model '%s' sound '%s' message '%s' frames %d",
+    const ViewerPresentation *presentation = config->presentation;
+    viewer_print("viewer: section [%s]%s%s | kind %s -> %s | model '%s' sound '%s' message '%s' frames %d",
                  config->section, config->ini_path[0] ? " from " : "", config->ini_path,
+                 presentation->kind, presentation->label,
                  config->model ? config->model : "", config->sound ? config->sound : "",
                  config->message ? config->message : "", config->frames);
+
+    /* kind = game: playable mode. The viewer owns nothing: returning 0 lets the
+     * game's own Game_Start body run, so the level, the player's input, the
+     * HUD and the game's own config are the real game's. */
+    if (presentation->playable) {
+        viewer_print("viewer: kind game -> playable mode (the game's own Game_Start runs)");
+        return 0;
+    }
 
     /* Game_Start's own preamble, before Modules_Open: the application name the
      * window carries and the qvm-only script load flag. */
@@ -246,9 +277,10 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     guest_call(c, ADDR_CONFIG_READ, 1, &config_path);
     viewer_print("viewer: Game_SetDisplayMode (Direct3D device)");
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
-    viewer_print("viewer: display mode set w %u h %u", RD32(ADDR_DISPLAY_MODE + 0x04u),
-                 RD32(ADDR_DISPLAY_MODE + 0x08u));
-
+    uint32_t display_width = 0u;
+    uint32_t display_height = 0u;
+    viewer_display_size(c, &display_width, &display_height);
+    viewer_print("viewer: display mode set w %u h %u", display_width, display_height);
     /* The section's width/height are the capture size, not the render size: the
      * game keeps its own display mode. Resizing the window to the section size
      * doubled the window again (the window is opened at twice the game mode
@@ -259,13 +291,13 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     const int capture_height = config->height > 0 ? config->height : 0;
     if (capture_width > 0 && capture_height > 0)
         viewer_print("viewer: capture size %dx%d (section; display mode stays %ux%u)", capture_width,
-                     capture_height, RD32(ADDR_DISPLAY_MODE + 0x04u), RD32(ADDR_DISPLAY_MODE + 0x08u));
+                     capture_height, display_width, display_height);
 
     /* The section's script runs in the game's script VM with the engine and the
      * display up and before the first frame; an edited copy in the shadow
      * directory is the one loaded. A script that would boot a level is refused
      * there (viewer_script.c). */
-    if (config->script && config->script[0]) {
+    if (presentation->runs_script && config->script && config->script[0]) {
         int ran = viewer_script_run(c, config->script);
         viewer_print("viewer: script '%s' %s", config->script, ran == 0 ? "ran" : "refused");
     }
@@ -274,24 +306,26 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         int loaded = viewer_human_start(config->model);
         viewer_print("viewer: human '%s' %s (%s person)", config->model, loaded ? "loaded" : "not loaded",
                      config->human_view_third ? "third" : "first");
-    } else if (config->model && config->model[0]) {
+    } else if (presentation->shows_scene && config->model && config->model[0]) {
         int loaded = viewer_model_init(config->model);
         viewer_print("viewer: model '%s' %s", config->model, loaded ? "loaded" : "not loaded");
     }
-    viewer_features_start();
-    if (config->hud)
+    if (presentation->shows_sound || presentation->shows_message)
+        viewer_features_start();
+    if (presentation->shows_hud)
         viewer_hud_start();
 
     int frames = config->frames > 0 ? config->frames : VIEWER_DEFAULT_FRAMES;
     for (int frame = 0; frame < frames; frame++) {
         guest_call(c, ADDR_DISPLAY_CLEAR, 0, NULL);
-        if (config->hud)
+        if (presentation->shows_hud)
             viewer_hud_frame();
         if (config->human)
             viewer_human_frame();
-        else
+        else if (presentation->shows_scene)
             viewer_model_frame();
-        viewer_features_frame();
+        if (presentation->shows_sound || presentation->shows_message)
+            viewer_features_frame();
         if (frame == frames - 1 && config->capture && config->capture[0])
             render_request_capture(config->capture, capture_width, capture_height);
         guest_call(c, ADDR_DISPLAY_SWAP_BUFFERS, 0, NULL);

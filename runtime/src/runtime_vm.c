@@ -134,6 +134,8 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             snprintf(current->shadow, sizeof(current->shadow), "%s", value);
         else if (strcmp(key, "script") == 0 || strcmp(key, "script_file") == 0)
             snprintf(current->script, sizeof(current->script), "%s", value);
+        else if (strcmp(key, "level") == 0 || strcmp(key, "mission") == 0)
+            current->level = atoi(value);
     }
     return 0;
 }
@@ -248,6 +250,12 @@ void rt_vm_set_script(const char *path)
 {
     if (g_vm_active && path)
         snprintf(g_vm_selected.script, sizeof(g_vm_selected.script), "%s", path);
+}
+
+void rt_vm_set_level(int level)
+{
+    if (g_vm_active)
+        g_vm_selected.level = level;
 }
 
 const char *rt_vm_ini_path(void)

@@ -428,7 +428,8 @@ or `./igi1vm.ini`:
 active = human
 
 [human]
-kind   = model      ; model | sound | status: what `asset` names
+kind   = model      ; what the section presents: model | human | player |
+                    ; hud | sound | script | status | game
 asset  = human
 capture = out.png
 width  = 1280       ; capture size; the game keeps its own display mode and the
@@ -447,6 +448,59 @@ the viewport onto the section's grid.
 `Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
 calls `Core_Init`/`Engine_Init` afterwards, so the game's own
 `Display can only be opened once!` guard cannot fire.
+
+### What `kind` selects
+
+The section's `kind` alone picks the presentation; the keys a section happens
+to carry never add a feature the kind did not select. The mapping lives in one
+table (`runtime/src/viewer_presentation.c`):
+
+| `kind` | Presentation |
+|:--|:--|
+| `model` | 3D view of `asset` with the free camera, no HUD |
+| `human`, `player` | the player's 3PP/1PP view of `asset`, no HUD |
+| `hud` | the HUD view (weapon, ammo, health), no 3D scene |
+| `sound` | the section's sound alone, no HUD |
+| `script` | the section's asset with its `script` run first, no HUD |
+| `status`, `message` | the section's status message, no HUD |
+| `game` | playable mode: the viewer steps aside and the game's own `Game_Start` runs |
+
+An unknown or empty kind selects the model view. A `model` section that also
+carries `health` or `weapon` keys does not draw a HUD, and a `sound` section
+does not load a model: only the row the kind selects is presented. `game` is
+the explicit playable mode and is never selected by default.
+
+### Playable mode: `kind = game`
+
+A `kind = game` section is the real game. The section's `level` goes onto the
+guest command line as the retail `levelN` token, which `Game_Init`
+(0x00415B10) parses into the mission id and turns the intro off, so
+`Game_Start` requests the level and the game's own flow loads it: the game's
+own 30 fps loop, its own input (the DirectInput bindings from `config.qvm`)
+and its own HUD. The viewer's `Game_Start` hook returns 0 for this kind.
+
+```ini
+[level3]
+kind    = game
+level   = 3            ; the mission to play (--level N overrides)
+frames  = 300          ; presented frames before the run ends (0 = until closed)
+seconds = 0            ; wall-clock time (0 = none)
+capture = play.png
+```
+
+```sh
+build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --frames 300 --logs
+build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --capture play.png
+```
+
+The run **needs a shadow directory** (`--shadow <dir>` or the section's
+`shadow` key) and refuses before the guest starts without one: the game reads
+the person's edited files from there — an edited `WEAPONS/AK47/WEAPON.QVM` is
+the one the level loads — and every game write lands there too (see the shadow
+section below), so the install folder is never modified. When the frame or
+second budget is spent, `rt_game_frame_tick` (runtime/src/runtime_game.c)
+asks for the last presented frame, clears the game's loop flag (0x005C8DE8)
+and the process exits 0.
 
 ### Script shadow directory: an edited file wins
 

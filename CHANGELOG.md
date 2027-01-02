@@ -13,6 +13,15 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Fixed
 
+- **The viewer says why a model it cannot draw is not drawn.** `005_01_1` is a
+  bone-skeleton mesh (mesh header format 1): `Direct3DRender_DrawRigidMesh`
+  handles formats 0 and 3 only, and format 1 is drawn by
+  `Direct3DRender_DrawBoneMesh` from a `BoneDynCubeObj` carrying the model's
+  skeleton, which the viewer does not build. `605_08_1` carries 0 face groups in
+  the `location0` container. Both used to capture a cleared frame and say
+  nothing; the viewer now logs the mesh format and face-group count of the model
+  it loaded and a line naming the blocker. `tests/test_viewer_model.py` asserts
+  both lines.
 - **The viewer's `width`/`height` no longer resize the renderer.** A 1280x960
   section resized the window to 2560x1920 (the window is opened at twice the
   game mode) and a Retina drawable doubled that to 5120x3840, so the first
@@ -51,6 +60,40 @@ claims are not made here — see the release notes and the ledgers named below.
   captures both views and `tests/test_viewer_human_section.py` pins the
   section's keys and the wiring.
 
+- **Game Runtime playable mode (`kind = game`).** A section with `kind = game`
+  and `level = 3` boots the real game: the mission goes onto the guest command
+  line as the retail `level3` token that `Game_Init` (0x00415B10) parses into
+  the mission id with the intro off, so `Game_Start` requests the level and the
+  game's own 30 fps loop runs it with its own input (the `config.qvm` bindings)
+  and its own HUD. The run requires a shadow directory (`--shadow <dir>` or the
+  section's `shadow` key) and refuses before the guest starts without one: the
+  game loads the person's edited files from there and its own writes land
+  there, never in the install folder. `frames`/`seconds` bound the run, which
+  saves the last presented frame, clears the game's loop flag (0x005C8DE8) and
+  exits 0; `--level N` overrides the section's mission and `runtime list`
+  prints `level=`.
+- **Game Runtime: the section `kind` selects the presentation in one place.**
+  `runtime/src/viewer_presentation.c` maps the kind to what the run shows:
+  `model` is the 3D view with the free camera and no HUD, `human`/`player` the
+  3PP/1PP player view, `hud` the HUD view, `sound` the sound alone, `script`
+  the section's asset with its script run first, `status`/`message` the status
+  message, and `game` the playable mode (the viewer returns to the game's own
+  `Game_Start`). `viewer_config()` fills the configuration and every run gate
+  reads the selected presentation's flags, so a section cannot draw a HUD it
+  did not select; an unknown kind keeps the model view. Tests cover every kind
+  (`tests/test_viewer_section_kinds.py`).
+
+- **Runtime native policy: no fakes, mocks or raw guest pokes in the Game Runtime.**
+  `tools/check_runtime_natives.py` scans `runtime/`, `shim/` and any viewer/HUD/sound/model
+  path for fake/mock/stub/dummy stand-ins, hand-written game functions that already have a
+  recovered native in `src/`, hard-coded game layout values and resource paths, raw
+  guest-memory pokes, and bare retail addresses where the recovered symbol has a name. Each
+  finding names its file, line and rule; `tests/test_runtime_native_policy.py` runs the check
+  in the portable pytest suite. Legitimate host plumbing is listed one entry at a time with a
+  required reason in `tools/runtime_native_allowlist.json`, and pre-existing violations are
+  pinned per file and rule in `tools/runtime_native_debt.txt` (counts may only fall). A lane
+  can run the check before pushing with `python3 tools/check_runtime_natives.py --base-ref
+  origin/develop`.
 - **Viewer: the game's own HUD for a `kind = hud` section.** The section names
   the weapon the way the game does (`weapon = 4`, looked up with
   `WeaponType_Find`, or a model key with `WeaponType_FindByKey` after
@@ -69,7 +112,6 @@ claims are not made here — see the release notes and the ledgers named below.
   `tests/test_viewer_hud.py` captures two value sets and asserts both HUD
   corners draw and both change, and `tests/test_viewer_hud_section.py` pins the
   section's keys and the wiring.
-
 - **Viewer: draw a named model with the game's own loader.** A section with
   `kind = model` and `asset = <name>` draws that model: its `model_dir` /
   `model_file` keys name the resource directory and the `.mtp` container it lives

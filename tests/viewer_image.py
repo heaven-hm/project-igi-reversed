@@ -57,6 +57,20 @@ def read_image(path: Path | str) -> Image:
     raise ImageError(f"{path}: neither a BMP nor a PNG image ({len(data)} bytes)")
 
 
+def crop(image: Image, box: tuple[int, int, int, int]) -> Image:
+    """The sub-image `box = (x0, y0, x1, y1)` clipped to the image's bounds."""
+    x0, y0, x1, y1 = box
+    left, top = max(0, x0), max(0, y0)
+    right, bottom = min(image.width, x1), min(image.height, y1)
+    if right <= left or bottom <= top:
+        return Image(0, 0, b"")
+    pixels = bytearray()
+    for y in range(top, bottom):
+        row_start = (y * image.width + left) * 3
+        pixels += image.pixels[row_start:row_start + (right - left) * 3]
+    return Image(right - left, bottom - top, bytes(pixels))
+
+
 def image_stats(image: Image, black_threshold: int = 8) -> ImageStats:
     """How much real content an image carries: luminance, lit pixels, colours."""
     lit_pixels = 0
@@ -67,11 +81,12 @@ def image_stats(image: Image, black_threshold: int = 8) -> ImageStats:
             lit_pixels += 1
         if len(colours) < 4096:
             colours.add((red, green, blue))
+    area = image.width * image.height
     return ImageStats(
         width=image.width,
         height=image.height,
-        mean_luminance=image.mean_luminance(),
-        non_black_fraction=lit_pixels / (image.width * image.height),
+        mean_luminance=image.mean_luminance() if area else 0.0,
+        non_black_fraction=lit_pixels / area if area else 0.0,
         distinct_colours=len(colours),
     )
 
