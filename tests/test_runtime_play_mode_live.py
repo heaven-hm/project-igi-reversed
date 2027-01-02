@@ -143,7 +143,7 @@ def test_playable_mode_loads_the_shadow_weapon_script(tmp_path: Path, game_copy:
     capture = tmp_path / "play.png"
     proc, output = _run(tmp_path, game_copy, "level3", ini, shadow, PLAY_FRAMES, capture)
     assert proc.returncode == 0, output[-6000:]
-    assert "kind playable (playable game)" in output, output[-6000:]
+    assert "kind game -> playable mode" in output, output[-6000:]
     assert "runtime-game: level 3" in output, output[-6000:]
     shadow_line = re.search(r"shadow: (\S*weapon\.qvm) -> (.+)", output, re.IGNORECASE)
     assert shadow_line, (
@@ -213,7 +213,7 @@ def test_a_viewer_section_with_a_level_key_never_boots_a_level(
     proc, output = _run(tmp_path, game_copy, "hud", ini, None, 2)
     assert proc.returncode == 0, output[-4000:]
     assert "viewer: section [hud]" in output
-    assert "kind hud (viewer)" in output
+    assert "kind hud -> HUD view" in output
     assert "runtime-game:" not in output, "a viewer section started the playable mode"
     assert "level3" not in output.lower(), "a viewer section put the level key on the command line"
     assert "viewer: done (2 frames)" in output
