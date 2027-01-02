@@ -1,17 +1,19 @@
 /* Game Runtime viewer: the audio and on-screen text half.
  *
- * The `[viewer]` section's `sound` plays through the game's sound system.
- * `message` cannot: the game's HUD status message is level-bound (see
- * viewer_message_show), and a level-less viewer has none of the state it reads.
+ * The `[viewer]` section's `sound` plays through the game's sound system, and
+ * its `message` draws the status message resource through the game's own
+ * status screen and status-message natives.
  *
- * A normal run has a level, and `LevelStart` is what loads the sound tables.
- * The viewer has no level, so it loads the sound list and definitions itself
- * before the first sound, and drives the sound controller from the frame hook,
- * because the viewer's frame loop runs no game task loop.
+ * A normal run has a level, and `LevelStart` is what loads the sound tables
+ * and the status resources. The viewer has no level, so it loads those
+ * resources itself before the first use, and drives the sound controller and
+ * the status message from the frame hook, because the viewer's frame loop runs
+ * no game task loop.
  */
 #include "runtime.h"
 #include "viewer.h"
 #include "../../src/igi.h"
+#include "../../src/us_guest_types.h"
 
 #include <stdarg.h>
 #include <stdio.h>
@@ -21,6 +23,19 @@
  * message task is parented to when there is no level task to parent it to). */
 #define GAME_ROOT_OFFSET 0x44u
 
+/* The status screen's scene and its status-message screen (StatusScreen). */
+#define STATUS_SCREEN_SCENE_FIELD 0x20u
+#define STATUS_SCREEN_MESSAGES_FIELD 0x4e4u
+
+/* The LevelFlow MenuManager pointer the status message font lookup reads. */
+#define LEVEL_FLOW_MENU_FIELD 0x120u
+#define LEVEL_FLOW_SIZE 0x128u
+
+/* The in-game menu resource whose MenuManager holds the status-message fonts
+ * (font1.fnt / font4.fnt), and the menu manager's resource path field. */
+#define GAME_MENU_RESOURCE "LOCAL:menusystem/ingamemenu.res"
+#define MENU_MANAGER_RESOURCE_FIELD 0xd4u
+
 /* The sound directory the sound definitions and the sound list are loaded
  * from, as LevelStart loads them: the game's own strings "LOCAL:common/sounds"
  * and "LOCAL:common/sounds/" in its data segment (LevelStart's arguments to
@@ -29,6 +44,7 @@
 #define GAME_SOUND_DEF_DIR 0x005396C8u
 
 static uint32_t viewer_message_screen;
+static uint32_t viewer_status_screen;
 
 static void viewer_feature_log(const char *format, ...)
 {
@@ -120,25 +136,44 @@ static void viewer_sound_frame(void)
 
 /* ---- status message ----------------------------------------------------- */
 
+/* The status message's font comes from the LevelFlow's MenuManager
+ * (StatusMessageScreen_GetFont). A viewer run has no LevelFlow and no Game
+ * object, so it creates the game's own MenuManager from the in-game menu
+ * resource and a LevelFlow block that holds it. */
+static uint32_t viewer_level_flow(void)
+{
+    uint32_t level_flow = us_guest_read_u32_global(US_LEVEL_FLOW_PTR_ADDR);
+    if (level_flow != 0u)
+        return level_flow;
+
+    uint32_t menu_type = (uint32_t)viewer_call("MenuManager_GetType", 0, NULL);
+    uint32_t task_arguments[3] = { 0u, menu_type, 0u };
+    uint32_t menu_manager = (uint32_t)viewer_call("Task_New", 3, task_arguments);
+    if (menu_manager == 0u)
+        return 0u;
+    char *resource_field =
+        (char *)igi_ptr((uintptr_t)(menu_manager + MENU_MANAGER_RESOURCE_FIELD));
+    memcpy(resource_field, GAME_MENU_RESOURCE, sizeof GAME_MENU_RESOURCE);
+    viewer_call("MenuManager_LoadResources", 1, &menu_manager);
+    uint32_t font_name = scratch_strdup_permanent("font1.fnt");
+    uint32_t font_arguments[2] = { menu_manager, font_name };
+    uint32_t font = (uint32_t)viewer_call("MenuManager_FindFont", 2, font_arguments);
+    viewer_feature_log("menu manager %08X font1 %08X", menu_manager, font);
+
+    uint32_t alloc_arguments[2] = { LEVEL_FLOW_SIZE, 4u };
+    level_flow = (uint32_t)viewer_call("Mem_Alloc", 2, alloc_arguments);
+    memset(igi_ptr((uintptr_t)level_flow), 0, LEVEL_FLOW_SIZE);
+    *(uint32_t *)igi_ptr((uintptr_t)(level_flow + LEVEL_FLOW_MENU_FIELD)) = menu_manager;
+    *(uint32_t *)(g_mem + US_LEVEL_FLOW_PTR_ADDR) = level_flow;
+    return level_flow;
+}
+
 static int viewer_message_show(const char *text, uint32_t owner)
 {
-    if (viewer_game() == 0u) {
-        /* The game's HUD status message is level-bound: its font comes from
-         * the LevelFlow MenuManager and its calling flow reaches the HUD
-         * through StatusScreen_Get(). A level-less viewer has neither, so the
-         * line is reported and not drawn. */
-        viewer_feature_log("message \"%s\" blocked: no Game/LevelFlow in a level-less viewer", text);
-        return 0;
-    }
-
+    viewer_level_flow();
     if (viewer_message_screen == 0u) {
-        uint32_t screen_arguments[1] = { owner };
-        viewer_message_screen = viewer_call("StatusMessageScreen_New", 1, screen_arguments);
-        if (viewer_message_screen == 0u) {
-            viewer_feature_log("StatusMessageScreen_New returned no screen");
-            return 0;
-        }
-        viewer_call("StatusMessageScreen_Create", 1, &viewer_message_screen);
+        viewer_feature_log("no StatusMessageScreen in the status screen");
+        return 0;
     }
 
     uint32_t text_address = scratch_strdup_permanent(text);
@@ -156,6 +191,9 @@ static int viewer_message_show(const char *text, uint32_t owner)
      * the screen directly instead: same native, same screen. */
     uint32_t add_arguments[2] = { viewer_message_screen, message_task };
     viewer_call("StatusMessageScreen_AddMessage", 2, add_arguments);
+    const GuestStatusMessageScreen *screen =
+        (const GuestStatusMessageScreen *)igi_ptr((uintptr_t)viewer_message_screen);
+    viewer_feature_log("message id '%s' shows \"%.200s\"", text, screen->lines[0].text);
     return 1;
 }
 
@@ -163,8 +201,26 @@ static void viewer_message_frame(void)
 {
     if (viewer_message_screen == 0u)
         return;
-    viewer_call("StatusMessageScreen_Run", 1, &viewer_message_screen);
+    /* The frame bracket the game's own draw runs in: next frame resets the
+     * frame arena and the scene; end frame draws every queued primitive. */
+    viewer_call("Display_NextFrame", 0, NULL);
+    uint32_t scene = viewer_status_screen + STATUS_SCREEN_SCENE_FIELD;
+    uint32_t select = 1u;
+    uint32_t select_arguments[2] = { scene, select };
+    viewer_call("Scene_Select", 2, select_arguments);
+    /* StatusMessageScreen_Run gates on Game_IsPaused, and a viewer run has no
+     * Game object; drive each used line through the same per-line native the
+     * run handler calls. */
+    GuestStatusMessageScreen *screen =
+        (GuestStatusMessageScreen *)igi_ptr((uintptr_t)viewer_message_screen);
+    for (int slot_index = 0; slot_index < 24; slot_index++) {
+        if (screen->lines[slot_index].used == 0)
+            continue;
+        uint32_t update_arguments[2] = { viewer_message_screen, (uint32_t)slot_index };
+        viewer_call("StatusMessageScreen_UpdateLine", 2, update_arguments);
+    }
     viewer_call("StatusMessageScreen_Draw", 1, &viewer_message_screen);
+    viewer_call("Display_EndFrame", 0, NULL);
 }
 
 /* ---- viewer hooks ------------------------------------------------------- */
@@ -176,8 +232,22 @@ void viewer_features_start(void)
         return;
     uint32_t owner = viewer_game_root();
 
-    if (config->message && config->message[0])
+    if (config->message && config->message[0]) {
+        /* The message resource is loaded under the LANGUAGE alias; the game's
+         * own config step sets it before the message resource load, and the
+         * status screen's own text resources come from the computer resource. */
+        viewer_call("Config_Apply", 0, NULL);
+        viewer_call("ComputerRes_Load", 0, NULL);
+        viewer_call("StatusMessages_Load", 0, NULL);
+        uint32_t no_parent = 0u;
+        viewer_status_screen = viewer_call("StatusScreen_New", 1, &no_parent);
+        if (viewer_status_screen != 0u) {
+            const GuestStatusScreen *status_screen =
+                (const GuestStatusScreen *)igi_ptr((uintptr_t)viewer_status_screen);
+            viewer_message_screen = status_screen->messages;
+        }
         viewer_message_show(config->message, owner);
+    }
     if (config->sound && config->sound[0])
         viewer_sound_start(config->sound);
 }
