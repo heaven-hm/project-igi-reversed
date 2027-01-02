@@ -21,6 +21,8 @@
  *     capture = out.png      ; frame to save (--capture overrides)
  *     width  = 1280          ; capture size (0 = the game's render size)
  *     height = 960
+ *     display = 640x480      ; display mode to run at (left out: the active
+ *                            ; profile's resolution from the game's config)
  *     frames = 0             ; viewer frame budget (0 = the viewer's own default, 30;
  *                            ; --frames overrides); ignored when kind = game
  *     seconds = 0            ; viewer run time in seconds (0 = until closed);
@@ -72,6 +74,8 @@ typedef struct RtVmSection {
     char mode[16];                   /* game | console: the windowed game or the headless console */
     int width;
     int height;
+    int display_width;               /* display mode WxH the run uses (0 = the game's config) */
+    int display_height;
     int frames;                      /* viewer frame budget (0 = default 30); 0 for kind = game */
     int seconds;                     /* viewer run-time budget (0 = until closed); 0 for kind = game */
 } RtVmSection;

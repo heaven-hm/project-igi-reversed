@@ -35,6 +35,14 @@
  * name, icon and count with `Text_SetString` + `Text_DrawAlt` +
  * `Draw_Sprite`, at the anchors `Gun_HudHandler` / `Gun_DrawAmmoCount` compute.
  *
+ * The game's layout is the 640x480 one. A larger display mode scales it
+ * uniformly (`viewer_hud_scale`, min(width/640, height/480)): the anchors keep
+ * the same margins from the screen edges and every sprite and text glyph is
+ * drawn that much larger, so the HUD covers the same share of the screen at
+ * 640x480, 1280x1024 and any other mode. At the design resolution the game's
+ * own `Draw_Sprite` / `Text_DrawAlt` calls draw it unchanged; elsewhere the
+ * same sprites and glyph frames are drawn through the game's `QVertex_DrawQuadUV`.
+ *
  * Gap: the game's own HUD handlers (`StatusScreen_Draw`, `Human_RenderHandler`,
  * `Gun_HudHandler`) read the level's Game object and a Gun task the world
  * creates, and a viewer run boots no level.  The viewer therefore drives the
@@ -54,17 +62,30 @@
 #include <stdlib.h>
 #include <string.h>
 
-/* StatusScreen members (StatusScreen_Create): the 2D scene, the power bar's
- * background and fill sprites and the text grid the HUD writes into. */
+/* StatusScreen members (StatusScreen_Create): the 2D scene and the power bar's
+ * background and fill sprites; the text grid the HUD writes into is read
+ * through the GuestStatusScreen view. */
 #define HUD_SCENE 0x20u
 #define HUD_POWERBAR_BACKGROUND 0x8cu
 #define HUD_POWERBAR_FILL 0xa4u
-#define HUD_MAIN_TEXT 0x4e0u
 
 /* The format the game's HUD formats the ammo count with (Gun_DrawAmmoCount:
  * Game_DataSymbolLoad(buf, "%d", count)). */
 #define HUD_AMMO_FORMAT "%d"
 #define HUD_AMMO_MAG_FORMAT "%d / %d"
+
+/* The game's HUD layout is the 640x480 one: its handlers put the weapon HUD
+ * 10 px from the right edge (630 = 640 * 0.984375) and 50 px above the bottom
+ * (430 = 480 * 0.8958333), and the power bar's centre 40 px from the left
+ * (640 * 0.0625).  A larger display mode keeps that same share of the screen:
+ * every margin, gap and element size is multiplied by the uniform HUD scale
+ * min(width / 640, height / 480), so the layout is the game's own at 640x480
+ * and scales with the display at every other mode and aspect ratio. */
+#define HUD_DESIGN_WIDTH 640.0f
+#define HUD_DESIGN_HEIGHT 480.0f
+#define HUD_RIGHT_MARGIN 10.0f
+#define HUD_BOTTOM_MARGIN 50.0f
+#define HUD_HEALTH_CENTRE_X 40.0f
 
 static uint32_t g_hud_screen;
 static uint32_t g_hud_ammo_buffer;
@@ -108,16 +129,21 @@ static uint32_t viewer_hud_float_bits(float value)
     return bits;
 }
 
-static float viewer_hud_display_width(void)
+static const GuestDisplayMode *viewer_hud_display_mode(void)
 {
     uint32_t display = viewer_hud_call("Display_GetMode", 0, NULL);
-    return display ? (float)(int32_t)(*(uint32_t *)igi_ptr((uintptr_t)(display + 4u))) : 0.0f;
+    return display ? (const GuestDisplayMode *)igi_ptr((uintptr_t)display) : NULL;
 }
 
-static float viewer_hud_display_height(void)
+/* The uniform HUD scale for a display mode: the 640x480 layout multiplied by
+ * the smaller of the width and height ratios, so neither axis is stretched. */
+static float viewer_hud_scale(float width, float height)
 {
-    uint32_t display = viewer_hud_call("Display_GetMode", 0, NULL);
-    return display ? (float)(int32_t)(*(uint32_t *)igi_ptr((uintptr_t)(display + 8u))) : 0.0f;
+    if (width <= 0.0f || height <= 0.0f)
+        return 1.0f;
+    float horizontal = width / HUD_DESIGN_WIDTH;
+    float vertical = height / HUD_DESIGN_HEIGHT;
+    return horizontal < vertical ? horizontal : vertical;
 }
 
 static uint32_t viewer_hud_sprite_width(uint32_t sprite)
@@ -142,6 +168,37 @@ static void viewer_hud_draw_sprite(uint32_t sprite, float x, float y)
         0u, 0u, 0u
     };
     viewer_hud_call("Draw_Sprite", 9, arguments);
+}
+
+/* One sprite frame drawn scaled at (x, y) through the game's own texture quad
+ * (QVertex_DrawQuadUV, the call Human_RenderHandler draws the power bar with).
+ * The frame's own sub-rect position and its texture coordinates are kept, so a
+ * sprite from an atlas draws the same texels as Draw_Sprite does unscaled. */
+static void viewer_hud_draw_scaled_frame(uint32_t sprite, uint32_t frame, float x, float y,
+                                         float scale, uint32_t flags)
+{
+    const GuestSprite *sprite_view = (const GuestSprite *)igi_ptr((uintptr_t)sprite);
+    const GuestSpriteFrame *frame_view = (const GuestSpriteFrame *)igi_ptr(
+        (uintptr_t)(sprite_view->frames + frame * (uint32_t)sizeof(GuestSpriteFrame)));
+    float left = x + (float)frame_view->x * scale;
+    float top = y + (float)frame_view->y * scale;
+    float right = left + (float)frame_view->w * scale;
+    float bottom = top + (float)frame_view->h * scale;
+    uint32_t arguments[25] = {
+        sprite,
+        viewer_hud_float_bits(left), viewer_hud_float_bits(top),
+        viewer_hud_float_bits(right), viewer_hud_float_bits(top),
+        viewer_hud_float_bits(left), viewer_hud_float_bits(bottom),
+        viewer_hud_float_bits(right), viewer_hud_float_bits(bottom),
+        viewer_hud_float_bits(frame_view->uv[0]), viewer_hud_float_bits(frame_view->uv[1]),
+        viewer_hud_float_bits(frame_view->uv[2]), viewer_hud_float_bits(frame_view->uv[1]),
+        viewer_hud_float_bits(frame_view->uv[0]), viewer_hud_float_bits(frame_view->uv[3]),
+        viewer_hud_float_bits(frame_view->uv[2]), viewer_hud_float_bits(frame_view->uv[3]),
+        0x43000000u, 0x43000000u, 0x43000000u,
+        viewer_hud_float_bits(0.0f), viewer_hud_float_bits(1.0f),
+        frame, flags, 0u
+    };
+    viewer_hud_call("QVertex_DrawQuadUV", 25, arguments);
 }
 
 /* Format the ammo count the way Gun_DrawAmmoCount does (Game_DataSymbolLoad
@@ -175,14 +232,53 @@ static void viewer_hud_set_text(uint32_t text_object, uint32_t guest_text,
     *height_out = viewer_hud_call("Text_GetHeight", 1, &text_argument);
 }
 
-/* Place the HUD's text grid at (x, y) and draw it with the game's HUD font. */
-static void viewer_hud_draw_text(uint32_t text_object, float x, float y)
+/* Draw the HUD text grid scaled: the same glyph frames at the same pen
+ * positions Grid_Draw (Text_DrawAlt) lays out, each glyph quad multiplied by
+ * the HUD scale through the game's QVertex_DrawQuadUV.  The grid's fixed and
+ * proportional spacing both advance exactly as Grid_Draw advances them. */
+static void viewer_hud_draw_text_scaled(uint32_t text_object, float x, float y, float scale)
+{
+    const GuestText *text = (const GuestText *)igi_ptr((uintptr_t)text_object);
+    const GuestGrid *grid = (const GuestGrid *)igi_ptr((uintptr_t)text->grid);
+    const GuestSprite *font = (const GuestSprite *)igi_ptr((uintptr_t)grid->sprite);
+    const GuestSpriteFrame *metrics = (const GuestSpriteFrame *)igi_ptr(
+        (uintptr_t)(font->frames + (uint32_t)font->nframes * (uint32_t)sizeof(GuestSpriteFrame)));
+    uint32_t flags = text->flags | 0x40000000u;
+    float row_y = y;
+    for (int row = 0; row < (int)grid->rows; row++) {
+        float pen_x = x;
+        for (int column = 0; column < (int)grid->cols; column++) {
+            uint8_t cell = grid->cells[row * (int)grid->cols + column];
+            float advance = (float)metrics->w;
+            if (grid->proportional) {
+                advance = (float)metrics->advance;
+                if (cell != 0) {
+                    const GuestSpriteFrame *glyph = (const GuestSpriteFrame *)igi_ptr(
+                        (uintptr_t)(font->frames + (uint32_t)(cell - 1) * (uint32_t)sizeof(GuestSpriteFrame)));
+                    advance = (float)glyph->advance;
+                }
+            }
+            if (cell != 0)
+                viewer_hud_draw_scaled_frame(grid->sprite, (uint32_t)(cell - 1), pen_x, row_y, scale, flags);
+            pen_x += advance * scale;
+        }
+        row_y += (float)metrics->h * scale;
+    }
+}
+
+/* Place the HUD's text grid at (x, y): the game's own Text_DrawAlt at the
+ * 640x480 design resolution, the scaled glyph quads on a larger display. */
+static void viewer_hud_draw_text(uint32_t text_object, float x, float y, float scale)
 {
     GuestText *text = (GuestText *)igi_ptr((uintptr_t)text_object);
     text->x = viewer_hud_float_bits(x);
     text->y = viewer_hud_float_bits(y);
-    uint32_t text_argument = text_object;
-    viewer_hud_call("Text_DrawAlt", 1, &text_argument);
+    if (scale == 1.0f) {
+        uint32_t text_argument = text_object;
+        viewer_hud_call("Text_DrawAlt", 1, &text_argument);
+        return;
+    }
+    viewer_hud_draw_text_scaled(text_object, x, y, scale);
 }
 
 /* The STATUSSCREEN weapon sprite Gun_HudHandler selects for the weapon id. */
@@ -416,6 +512,11 @@ void viewer_hud_start(void)
         g_hud_health_fraction = 0.0f;
 
     g_hud_ammo_buffer = scratch_alloc_permanent(48u, 4u);
+    const GuestDisplayMode *display_mode = viewer_hud_display_mode();
+    float display_width = display_mode ? (float)display_mode->width : 0.0f;
+    float display_height = display_mode ? (float)display_mode->height : 0.0f;
+    viewer_hud_log("HUD layout: display %dx%d scale %.3f", (int)display_width, (int)display_height,
+                   viewer_hud_scale(display_width, display_height));
     viewer_hud_log("HUD screen %08X: weapon %d '%s' clip %d ammo %d mag %d health %d%%",
                    g_hud_screen, g_hud_weapon_id,
                    g_hud_weapon_name ? (const char *)igi_ptr((uintptr_t)g_hud_weapon_name) : "",
@@ -431,34 +532,44 @@ void viewer_hud_frame(void)
      * frame arena and the scene, end frame draws every queued primitive. */
     viewer_hud_call("Display_NextFrame", 0, NULL);
 
-    float width = viewer_hud_display_width();
-    float height = viewer_hud_display_height();
+    const GuestDisplayMode *display_mode = viewer_hud_display_mode();
+    float width = display_mode ? (float)display_mode->width : 0.0f;
+    float height = display_mode ? (float)display_mode->height : 0.0f;
+    float scale = viewer_hud_scale(width, height);
+    /* The 640x480 layout's anchors on this display: the right margin and the
+     * bottom line scale with the HUD. */
+    float right = width - HUD_RIGHT_MARGIN * scale;
+    float bottom = height - HUD_BOTTOM_MARGIN * scale;
     uint32_t scene = g_hud_screen + HUD_SCENE;
     uint32_t select = 1u;
     viewer_hud_call("Scene_Select", 2, (uint32_t[]){ scene, select });
 
     /* The weapon HUD, laid out as Gun_HudHandler lays it out: the name above
      * the ammo count at the right edge, the weapon icon above the name. */
-    uint32_t weapon_text = *(uint32_t *)igi_ptr((uintptr_t)(g_hud_screen + HUD_MAIN_TEXT));
+    const GuestStatusScreen *hud_screen = (const GuestStatusScreen *)igi_ptr((uintptr_t)g_hud_screen);
+    uint32_t weapon_text = hud_screen->mainText;
     uint32_t name_width = 0u, name_height = 0u;
     if (g_hud_weapon_name != 0u) {
         viewer_hud_set_text(weapon_text, g_hud_weapon_name, &name_width, &name_height);
         viewer_hud_draw_text(weapon_text,
-                             width * 0.984375f - (float)name_width,
-                             height * 0.8958333f - 2.0f - (float)name_height);
+                             right - (float)name_width * scale,
+                             bottom - 2.0f * scale - (float)name_height * scale, scale);
     }
     uint32_t ammo_width = 0u, ammo_height = 0u;
     viewer_hud_set_ammo_text(weapon_text, g_hud_ammo_buffer, g_hud_ammo, g_hud_mag, &ammo_width, &ammo_height);
     viewer_hud_draw_text(weapon_text,
-                         width * 0.984375f - 4.0f - (float)ammo_width,
-                         height * 0.8958333f + 4.0f);
+                         right - 4.0f * scale - (float)ammo_width * scale,
+                         bottom + 4.0f * scale, scale);
 
     if (g_hud_weapon_icon != 0u) {
         uint32_t icon_width = viewer_hud_sprite_width(g_hud_weapon_icon);
         uint32_t icon_height = viewer_hud_sprite_height(g_hud_weapon_icon);
-        viewer_hud_draw_sprite(g_hud_weapon_icon,
-                               width * 0.984375f - (float)icon_width,
-                               ((height * 0.8958333f - 2.0f) - 2.0f) - (float)icon_height - (float)name_height);
+        float icon_x = right - (float)icon_width * scale;
+        float icon_y = bottom - 4.0f * scale - (float)icon_height * scale - (float)name_height * scale;
+        if (scale == 1.0f)
+            viewer_hud_draw_sprite(g_hud_weapon_icon, icon_x, icon_y);
+        else
+            viewer_hud_draw_scaled_frame(g_hud_weapon_icon, 0u, icon_x, icon_y, scale, 0u);
     }
 
     /* The health bar, drawn as Human_RenderHandler draws it: the power bar's
@@ -466,19 +577,22 @@ void viewer_hud_frame(void)
      * handler measures damage (HumanDamage.total / max), so its clip starts at
      * the damage share and runs to the bottom: full health draws the whole
      * fill, an emptied bar draws none. */
-    float centre_x = width * 0.0625f;
-    float centre_y = height * 0.8958333f;
+    float centre_x = HUD_HEALTH_CENTRE_X * scale;
+    float centre_y = bottom;
     uint32_t background = g_hud_screen + HUD_POWERBAR_BACKGROUND;
-    viewer_hud_draw_sprite(background,
-                           centre_x - (float)viewer_hud_sprite_width(background) * 0.5f,
-                           centre_y - (float)viewer_hud_sprite_height(background) * 0.5f);
+    float background_x = centre_x - (float)viewer_hud_sprite_width(background) * scale * 0.5f;
+    float background_y = centre_y - (float)viewer_hud_sprite_height(background) * scale * 0.5f;
+    if (scale == 1.0f)
+        viewer_hud_draw_sprite(background, background_x, background_y);
+    else
+        viewer_hud_draw_scaled_frame(background, 0u, background_x, background_y, scale, 0u);
     if (g_hud_health_fraction > 0.0f) {
         float damage_fraction = 1.0f - g_hud_health_fraction;
         uint32_t fill = g_hud_screen + HUD_POWERBAR_FILL;
-        float fill_x = centre_x - 2.0f;
-        float fill_y = centre_y - 2.0f;
-        float fill_width = (float)viewer_hud_sprite_width(fill);
-        float fill_height = (float)viewer_hud_sprite_height(fill);
+        float fill_x = centre_x - 2.0f * scale;
+        float fill_y = centre_y - 2.0f * scale;
+        float fill_width = (float)viewer_hud_sprite_width(fill) * scale;
+        float fill_height = (float)viewer_hud_sprite_height(fill) * scale;
         float x0 = fill_x - fill_width * 0.5f;
         float x1 = fill_x + fill_width * 0.5f;
         float y0 = fill_y - fill_height * 0.5f;

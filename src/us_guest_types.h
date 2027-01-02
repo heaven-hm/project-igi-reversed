@@ -3014,11 +3014,14 @@ typedef struct GuestStatusMessageScreen {
 _Static_assert(offsetof(GuestStatusMessageScreen, lines) == 0x20, "GuestStatusMessageScreen.lines");
 
 
-/* mission/mission.h StatusScreen guest view holding the message screen pointer. */
+/* mission/mission.h StatusScreen guest view holding the HUD text grid and the
+ * message screen pointer. */
 typedef struct GuestStatusScreen {
-    uint8_t prefix0[0x4E4];
+    uint8_t prefix0[0x4E0];
+    uint32_t mainText;              /* 0x4E0: the HUD's own Text grid (StatusScreen.testText) */
     uint32_t messages;              /* 0x4E4: StatusMessageScreen * */
 } GuestStatusScreen;
+_Static_assert(offsetof(GuestStatusScreen, mainText) == 0x4E0, "GuestStatusScreen.mainText");
 _Static_assert(offsetof(GuestStatusScreen, messages) == 0x4E4, "GuestStatusScreen.messages");
 
 /* weapon/HumanPlayer_UpdateWeaponInput weapon pickup grant argument (8 bytes). */

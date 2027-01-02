@@ -150,6 +150,8 @@ const ViewerConfig *viewer_config(void)
     g_viewer.frames = VIEWER_DEFAULT_FRAMES;
     g_viewer.width = 0;
     g_viewer.height = 0;
+    g_viewer.display_width = 0;
+    g_viewer.display_height = 0;
     if (section) {
         g_viewer.section = section->name;
         if (g_viewer.presentation->shows_hud) {
@@ -188,6 +190,8 @@ const ViewerConfig *viewer_config(void)
             g_viewer.frames = section->frames;
         g_viewer.width = section->width;
         g_viewer.height = section->height;
+        g_viewer.display_width = section->display_width;
+        g_viewer.display_height = section->display_height;
     }
     if (runtime_cli_frames() > 0)
         g_viewer.frames = runtime_cli_frames();
@@ -238,6 +242,25 @@ __attribute__((weak)) void viewer_human_frame(void)
 {
 }
 
+/* The section's `display = WxH`: the run's display mode through the active
+ * profile's graphic options, the fields `Game_SetDisplayMode` itself reads.
+ * Left out, the mode is the game's own config profile resolution. */
+static void viewer_apply_display_mode(Ctx *context, const ViewerConfig *config)
+{
+    if (config->display_width <= 0 || config->display_height <= 0)
+        return;
+    uint32_t profile = guest_call(context, ADDR_PROFILE_ACTIVE, 0, NULL);
+    if (profile == 0u) {
+        viewer_print("viewer: display %dx%d refused: Profile_GetActive returned no profile",
+                     config->display_width, config->display_height);
+        return;
+    }
+    GuestPlayerProfile *profile_view = (GuestPlayerProfile *)igi_ptr((uintptr_t)profile);
+    profile_view->gfx.width = config->display_width;
+    profile_view->gfx.height = config->display_height;
+    viewer_print("viewer: display %dx%d (section)", config->display_width, config->display_height);
+}
+
 /* ---- VM Runtime bring-up ---------------------------------------------- */
 
 int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_t *ret)
@@ -280,6 +303,7 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
      * from the game folder's config.qvm and applies the language alias. */
     uint32_t config_path = ADDR_GAME_CONFIG_PATH;
     guest_call(c, ADDR_CONFIG_READ, 1, &config_path);
+    viewer_apply_display_mode(c, config);
     viewer_print("viewer: Game_SetDisplayMode (Direct3D device)");
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
     uint32_t display_width = 0u;
