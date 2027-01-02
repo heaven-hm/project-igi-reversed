@@ -280,6 +280,23 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
      * from the game folder's config.qvm and applies the language alias. */
     uint32_t config_path = ADDR_GAME_CONFIG_PATH;
     guest_call(c, ADDR_CONFIG_READ, 1, &config_path);
+    /* IGI_DISPLAY_MODE=WxH: verify the HUD at another display mode without
+     * touching the game's saved options.  The profile's resolution (the two
+     * words Game_SetDisplayMode reads) is set before the mode is applied. */
+    const char *display_override = getenv("IGI_DISPLAY_MODE");
+    if (display_override && *display_override) {
+        unsigned mode_width = 0u, mode_height = 0u;
+        if (sscanf(display_override, "%ux%u", &mode_width, &mode_height) == 2 &&
+            mode_width >= 320u && mode_height >= 200u) {
+            uint32_t profile = guest_call(c, ADDR_PROFILE_ACTIVE, 0, NULL);
+            if (profile) {
+                WR32(profile + 0xCu, mode_width);
+                WR32(profile + 0x10u, mode_height);
+                viewer_print("viewer: display mode override %ux%u (IGI_DISPLAY_MODE)",
+                             mode_width, mode_height);
+            }
+        }
+    }
     viewer_print("viewer: Game_SetDisplayMode (Direct3D device)");
     guest_call(c, ADDR_GAME_SET_DISPLAY_MODE, 0, NULL);
     uint32_t display_width = 0u;
