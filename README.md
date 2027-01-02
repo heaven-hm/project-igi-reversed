@@ -483,24 +483,30 @@ and its own HUD. The viewer's `Game_Start` hook returns 0 for this kind.
 [level3]
 kind    = game
 level   = 3            ; the mission to play (--level N overrides)
-frames  = 300          ; presented frames before the run ends (0 = until closed)
-seconds = 0            ; wall-clock time (0 = none)
 capture = play.png
 ```
 
 ```sh
-build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --frames 300 --logs
-build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --capture play.png
+build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --logs
+build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --capture play.png
+# a bounded capture run still asks for a frame count explicitly:
+build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 450 --capture play.png
 ```
+
+A playable run has **no frame or time budget by default**: it keeps going until
+the person closes the window, or the GUI's Stop ends it. The section's
+`frames`/`seconds` keys bound the viewer's sections and are ignored for
+`kind = game`; only an explicit `--frames N` on the command line bounds a
+playable run (the log says so: `no frame or time budget: runs until the window
+is closed`). When such a bounded run's budget is spent,
+`rt_game_frame_tick` (runtime/src/runtime_game.c) asks for the last presented
+frame, clears the game's loop flag (0x005C8DE8) and the process exits 0.
 
 The run **needs a shadow directory** (`--shadow <dir>` or the section's
 `shadow` key) and refuses before the guest starts without one: the game reads
 the person's edited files from there — an edited `WEAPONS/AK47/WEAPON.QVM` is
 the one the level loads — and every game write lands there too (see the shadow
-section below), so the install folder is never modified. When the frame or
-second budget is spent, `rt_game_frame_tick` (runtime/src/runtime_game.c)
-asks for the last presented frame, clears the game's loop flag (0x005C8DE8)
-and the process exits 0.
+section below), so the install folder is never modified.
 
 ### Script shadow directory: an edited file wins
 

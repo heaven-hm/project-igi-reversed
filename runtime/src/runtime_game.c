@@ -79,8 +79,13 @@ int rt_game_configure(void)
     }
 
     g_game_level = section->level;
-    g_game_frames = section->frames;
-    g_game_seconds = section->seconds;
+    /* A playable run is the game itself: it has no frame or time budget unless
+     * the command line explicitly asks for one (--frames N, a bounded capture
+     * run).  The section's own frames/seconds bound the viewer's sections and
+     * are ignored here: a playable run keeps going until the window is closed
+     * (or the GUI's Stop ends it). */
+    g_game_frames = runtime_cli_frames();
+    g_game_seconds = 0;
     snprintf(g_game_capture, sizeof(g_game_capture), "%s", section->capture);
     g_game_capture_width = section->width;
     g_game_capture_height = section->height;
@@ -95,10 +100,17 @@ int rt_game_configure(void)
     g_game_start_frame = g_frame_serial;
     g_game_start_ms = 0;
     g_game_active = 1;
-    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                   "runtime-game: level %d (the game's own level start and 30 fps loop) | "
-                   "frames %d seconds %d capture '%s' | shadow %s",
-                   g_game_level, g_game_frames, g_game_seconds, g_game_capture, rt_shadow_dir());
+    if (g_game_frames > 0)
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "runtime-game: level %d (the game's own level start and 30 fps loop) | "
+                       "--frames %d | capture '%s' | shadow %s",
+                       g_game_level, g_game_frames, g_game_capture, rt_shadow_dir());
+    else
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "runtime-game: level %d (the game's own level start and 30 fps loop) | "
+                       "no frame or time budget: runs until the window is closed | capture '%s' | "
+                       "shadow %s",
+                       g_game_level, g_game_capture, rt_shadow_dir());
     return 0;
 }
 

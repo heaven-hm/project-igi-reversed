@@ -13,6 +13,14 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Fixed
 
+- **A playable (`kind = game`) run no longer exits on the section's frame
+  budget.** `frames = 30` in an igi1vm.ini section (or a budget a launcher
+  passed) ended the game after about a second. A playable run has no frame or
+  time budget by default: the section's `frames`/`seconds` keys bound the
+  viewer's sections and are ignored for `kind = game`, it logs `no frame or
+  time budget: runs until the window is closed`, and it keeps going until the
+  window is closed or the GUI's Stop ends it. Only an explicit `--frames N` on
+  the command line bounds a playable run (a capture run).
 - **The viewer says why a model it cannot draw is not drawn.** `005_01_1` is a
   bone-skeleton mesh (mesh header format 1): `Direct3DRender_DrawRigidMesh`
   handles formats 0 and 3 only, and format 1 is drawn by
