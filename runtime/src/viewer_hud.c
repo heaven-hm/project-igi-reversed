@@ -1,19 +1,25 @@
 /* Game Runtime viewer: the game's own HUD for a `kind = hud` section.
  *
- * The section names what a player watches, never a label:
+ * The section names what a player watches, never a label, and carries no demo
+ * values: a key left out resolves from the game or the file being run.
  *
  *     [hud]
  *     kind   = hud
- *     weapon = 4            ; the game's weapon id (WeaponType_Find) or model key
- *     ammo   = 30           ; rounds in the magazine (default: the weapon's own)
- *     mag    = 120          ; rounds in reserve (0 = the count alone)
- *     health = 55           ; health percent
+ *     weapon = <game weapon id (WeaponType_Find) or model key>; left out, the
+ *              weapon of the WEAPONS/<name> script being run
+ *     ammo   = <rounds in the magazine>; left out, the weapon's own clipSize
+ *     mag    = <rounds in reserve> (0 = the count alone)
+ *     health = <health percent>; left out, the game's full starting health
+ *              (a fresh player has damageTotal 0: the HUD's 1 - damage/max = 1)
  *
  * `weapon` is looked up with the game's own `WeaponType_Find` (numeric id) or
- * `WeaponType_FindByKey` (the weapon's model key, e.g. 108_01_1) after
- * `WeaponType_LoadAll` has read the weapon definitions.  Everything the HUD
- * shows about the weapon comes from that definition, the same fields the
- * game's own HUD reads:
+ * `WeaponType_FindByKey` (the weapon's model key) after `WeaponType_LoadAll`
+ * has read the weapon definitions.  When the section names no weapon, the
+ * weapon comes from the file being run: the `WEAPONS/<name>/WEAPON.QVM` script
+ * the section runs (or the one staged in the shadow directory).  Its
+ * `DefineWeaponType` call registers `name = "WEAPON_ID_<NAME>"`, so the folder
+ * names the definition the HUD shows.  Everything the HUD shows about the
+ * weapon comes from that definition, the same fields the game's own HUD reads:
  *
  *   name   - the localized `weapons_strings_s<id>` resource when the language
  *            resource holds it, else the definition's own display name
@@ -35,11 +41,13 @@
  * same HUD object's drawing natives directly.
  */
 #include "runtime.h"
+#include "runtime_shadow.h"
 #include "viewer.h"
 #include "../../src/igi.h"
 #include "../../src/us_guest_types.h"
 
 #include <ctype.h>
+#include <dirent.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdint.h>
@@ -240,6 +248,102 @@ static uint32_t viewer_hud_weapon_name(const GuestWeaponType *type)
     return (uint32_t)igi_guest_addr((const void *)(type->displayName));
 }
 
+static int viewer_hud_equals_ignore_case(const char *left, const char *right)
+{
+    while (*left && *right) {
+        if (tolower((unsigned char)*left) != tolower((unsigned char)*right))
+            return 0;
+        left++;
+        right++;
+    }
+    return *left == '\0' && *right == '\0';
+}
+
+/* The WEAPONS/<name>/WEAPON.QVM folder name in a script path, or "" when the
+ * path names no weapon definition script. */
+static void viewer_hud_weapon_folder_from_path(const char *path, char *folder, size_t folder_size)
+{
+    folder[0] = '\0';
+    if (!path || !path[0] || folder_size == 0)
+        return;
+    const char *segment = path;
+    while (*segment) {
+        const char *slash = strchr(segment, '/');
+        const char *backslash = strchr(segment, '\\');
+        const char *end = slash;
+        if (backslash && (!end || backslash < end))
+            end = backslash;
+        if (!end)
+            end = segment + strlen(segment);
+        size_t length = (size_t)(end - segment);
+        if (length == 7 && strncasecmp(segment, "WEAPONS", 7) == 0 && *end) {
+            const char *name = end + 1;
+            const char *name_end = name;
+            while (*name_end && *name_end != '/' && *name_end != '\\')
+                name_end++;
+            size_t name_length = (size_t)(name_end - name);
+            if (name_length > 0 && name_length < folder_size) {
+                memcpy(folder, name, name_length);
+                folder[name_length] = '\0';
+            }
+            return;
+        }
+        if (!*end)
+            break;
+        segment = end + 1;
+    }
+}
+
+/* The WEAPONS/<name>/WEAPON.QVM staged in the shadow directory is the edited
+ * file the run shows; its folder names the weapon definition. */
+static int viewer_hud_weapon_folder_from_shadow(char *folder, size_t folder_size)
+{
+    const char *shadow = rt_shadow_dir();
+    if (!shadow || !shadow[0] || folder_size == 0)
+        return 0;
+    char weapons[RT_SHADOW_PATH_MAX + 16];
+    snprintf(weapons, sizeof(weapons), "%s/WEAPONS", shadow);
+    DIR *directory = opendir(weapons);
+    if (!directory)
+        return 0;
+    int found = 0;
+    struct dirent *entry;
+    while (!found && (entry = readdir(directory)) != NULL) {
+        if (entry->d_name[0] == '.')
+            continue;
+        char script[RT_SHADOW_PATH_MAX + 280];
+        snprintf(script, sizeof(script), "%s/%s/WEAPON.QVM", weapons, entry->d_name);
+        FILE *probe = fopen(script, "rb");
+        if (probe != NULL) {
+            fclose(probe);
+            snprintf(folder, folder_size, "%s", entry->d_name);
+            found = 1;
+        }
+    }
+    closedir(directory);
+    return found;
+}
+
+/* The loaded weapon definition whose DefineWeaponType name is
+ * WEAPON_ID_<folder> (the game's own naming for the folder a weapon script
+ * lives in). */
+static uint32_t viewer_hud_weapon_from_folder(const char *folder)
+{
+    char wanted[160];
+    snprintf(wanted, sizeof(wanted), "WEAPON_ID_%s", folder);
+    uint32_t count = viewer_hud_call("WeaponType_GetCount", 0, NULL);
+    for (uint32_t index = 0; index < count; index++) {
+        uint32_t index_argument = index;
+        uint32_t entry = viewer_hud_call("WeaponType_Get", 1, &index_argument);
+        if (entry == 0u)
+            continue;
+        const GuestWeaponType *type = (const GuestWeaponType *)igi_ptr((uintptr_t)entry);
+        if (viewer_hud_equals_ignore_case(type->name, wanted))
+            return entry;
+    }
+    return 0u;
+}
+
 void viewer_hud_start(void)
 {
     const ViewerConfig *config = viewer_config();
@@ -265,11 +369,29 @@ void viewer_hud_start(void)
         return;
     }
 
-    uint32_t weapon_type = viewer_hud_find_weapon(config->hud_weapon);
-    if (weapon_type == 0u) {
-        viewer_hud_log("no weapon definition for '%s' (weapon id or model key)",
-                       config->hud_weapon ? config->hud_weapon : "");
+    /* The section names the weapon, or the file being run does: the
+     * WEAPONS/<name>/WEAPON.QVM script (or the shadowed copy) registers its
+     * definition as WEAPON_ID_<NAME>. */
+    uint32_t weapon_type = 0u;
+    if (config->hud_weapon && config->hud_weapon[0]) {
+        weapon_type = viewer_hud_find_weapon(config->hud_weapon);
+        if (weapon_type == 0u)
+            viewer_hud_log("no weapon definition for '%s' (weapon id or model key)",
+                           config->hud_weapon);
     } else {
+        char folder[128] = "";
+        viewer_hud_weapon_folder_from_path(config->script, folder, sizeof(folder));
+        if (!folder[0])
+            viewer_hud_weapon_folder_from_shadow(folder, sizeof(folder));
+        if (folder[0]) {
+            weapon_type = viewer_hud_weapon_from_folder(folder);
+            if (weapon_type == 0u)
+                viewer_hud_log("no weapon definition loaded for the folder '%s' being run", folder);
+        } else {
+            viewer_hud_log("no weapon named: the section names none and no weapon script is being run");
+        }
+    }
+    if (weapon_type != 0u) {
         const GuestWeaponType *type = (const GuestWeaponType *)igi_ptr((uintptr_t)weapon_type);
         g_hud_weapon_id = type->id;
         g_hud_magazine_size = type->clipSize;
@@ -283,7 +405,11 @@ void viewer_hud_start(void)
      * when the section leaves it out. */
     g_hud_ammo = config->hud_ammo > 0 ? config->hud_ammo : g_hud_magazine_size;
     g_hud_mag = config->hud_mag;
-    g_hud_health_fraction = (float)config->hud_health / 100.0f;
+    /* A section that names no health shows a fresh player's health: the game
+     * starts a player with damageTotal 0, so Human_RenderHandler's
+     * 1 - damageTotal/damageMax is the full bar (100%). */
+    int health_percent = config->hud_health >= 0 ? config->hud_health : 100;
+    g_hud_health_fraction = (float)health_percent / 100.0f;
     if (g_hud_health_fraction > 1.0f)
         g_hud_health_fraction = 1.0f;
     if (g_hud_health_fraction < 0.0f)
@@ -293,7 +419,7 @@ void viewer_hud_start(void)
     viewer_hud_log("HUD screen %08X: weapon %d '%s' clip %d ammo %d mag %d health %d%%",
                    g_hud_screen, g_hud_weapon_id,
                    g_hud_weapon_name ? (const char *)igi_ptr((uintptr_t)g_hud_weapon_name) : "",
-                   g_hud_magazine_size, g_hud_ammo, g_hud_mag, config->hud_health);
+                   g_hud_magazine_size, g_hud_ammo, g_hud_mag, health_percent);
 }
 
 void viewer_hud_frame(void)

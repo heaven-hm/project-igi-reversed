@@ -40,8 +40,22 @@ static RtVmSection *vm_find(RtVmSection *sections, int *count, const char *name)
         return NULL;
     RtVmSection *section = &sections[(*count)++];
     memset(section, 0, sizeof(*section));
+    section->hud_health = -1;   /* absent: the game's full starting health */
     snprintf(section->name, sizeof(section->name), "%s", name);
     return section;
+}
+
+/* `frames` and `seconds` are the viewer's run budget: they end a viewer run
+ * after N frames or N seconds.  A playable section (`kind = game`) is the real
+ * game on its own loop, so the ini budget is ignored there: a section switched
+ * from a viewer kind to `game` cannot inherit a budget that ends the run
+ * early.  An explicit --frames on the command line still applies (rt_vm_set_frames). */
+static void vm_drop_playable_budget(RtVmSection *section)
+{
+    if (strcmp(section->kind, "game") != 0)
+        return;
+    section->frames = 0;
+    section->seconds = 0;
 }
 
 /* Parses the ini file into `sections`; `[runtime]` fills the default name.
@@ -137,6 +151,8 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
         else if (strcmp(key, "level") == 0 || strcmp(key, "mission") == 0)
             current->level = atoi(value);
     }
+    for (int index = 0; index < *count; index++)
+        vm_drop_playable_budget(&sections[index]);
     return 0;
 }
 
@@ -218,6 +234,7 @@ int rt_vm_load(const char *game_dir, const char *section_name)
 void rt_vm_select(const char *name, const char *kind, const char *asset)
 {
     memset(&g_vm_selected, 0, sizeof(g_vm_selected));
+    g_vm_selected.hud_health = -1;
     snprintf(g_vm_selected.name, sizeof(g_vm_selected.name), "%s", name ? name : "");
     snprintf(g_vm_selected.kind, sizeof(g_vm_selected.kind), "%s", kind ? kind : "");
     snprintf(g_vm_selected.asset, sizeof(g_vm_selected.asset), "%s", asset ? asset : "");
