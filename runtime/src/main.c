@@ -971,15 +971,6 @@ int main(int argc, char **argv)
     int runtime_cli_status = runtime_cli_main(&argc, &argv);
     if (runtime_cli_status >= 0)
         return runtime_cli_status;
-    /* VM Runtime `console` mode: no UI window, logs only.  Set before any
-     * SDL init so the platform and renderer layers stay headless. */
-    if (runtime_cli_console_mode()) {
-#if defined(_WIN32)
-        _putenv("IGI_HEADLESS=1");
-#else
-        setenv("IGI_HEADLESS", "1", 1);
-#endif
-    }
     /* Game folder: first positional argument, else $IGI_PATH, else legacy
      * $IGI_DIR, else ".".  Optional --trace-native[=FILTER] enables per-call
      * tracing; --trace-filter=FILTER is an alias that also enables tracing. */
@@ -1041,6 +1032,16 @@ int main(int argc, char **argv)
      * read; it is configured for a viewer run and an ordinary game boot alike. */
     if (runtime_cli_apply_shadow(g_game_dir) != 0)
         return 2;
+    /* VM Runtime `console` mode (`--mode console` or the section's
+     * `mode = console`): no UI window, logs only.  Set before any SDL init so
+     * the platform and renderer layers stay headless. */
+    if (runtime_cli_requested() && runtime_cli_console_mode()) {
+#if defined(_WIN32)
+        _putenv("IGI_HEADLESS=1");
+#else
+        setenv("IGI_HEADLESS", "1", 1);
+#endif
+    }
     /* Playable mode (a section with kind = game): the section's mission goes
      * onto the guest command line as the retail `levelN` token, which
      * Game_Init (0x00415B10) parses into the mission id and turns the intro
@@ -1084,8 +1085,9 @@ int main(int argc, char **argv)
     if (rt_vm_active()) {
         const RtVmSection *vm = rt_vm_section();
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "runtime: [%s] kind=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
-                       vm->name, vm->kind[0] ? vm->kind : "(unset)", vm->asset,
+                       "runtime: [%s] kind=%s mode=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
+                       vm->name, vm->kind[0] ? vm->kind : "(unset)",
+                       runtime_cli_console_mode() ? "console" : "game", vm->asset,
                        vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
     }
     mem_init();

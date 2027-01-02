@@ -202,3 +202,28 @@ def test_the_console_mode_runs_the_same_playable_run_with_no_window(tmp_path: Pa
     assert "runtime-game: done - " in output
     assert "skipped in console mode" in output
     assert not capture.exists(), "a console-mode run wrote a capture"
+
+
+def test_runtime_list_shows_the_sections_mode(tmp_path: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nmode = console\n")
+    proc = subprocess.run([str(find_igi1_binary()), "runtime", "list", "--ini", str(ini)],
+                          cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert proc.returncode == 0, proc.stderr
+    assert "mode=console" in proc.stdout
+
+
+def test_a_section_can_name_the_console_mode(tmp_path: Path, game_copy: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nmode = console\n")
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    proc = subprocess.run(
+        [str(find_igi1_binary()), str(game_copy), "--viewer", "level3", "--ini", str(ini),
+         "--shadow", str(shadow), "--frames", "5", "--logs"],
+        cwd=tmp_path, env=_env(game_copy), capture_output=True, text=True, timeout=600)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-6000:]
+    assert "viewer: VM Runtime console mode (no UI window, logs only)" in output
+    assert "runtime-game: level 3" in output
+    assert "runtime-game: done - " in output

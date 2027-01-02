@@ -82,6 +82,7 @@ static int g_cli_frames;
 static int g_cli_level;
 static int g_cli_logs;
 static int g_cli_console_mode;
+static int g_cli_mode_given;   /* the command line named the mode */
 static int g_cli_requested;
 /* The instance record this process owns (the detached child of `start`);
  * updated to "exited" when the runtime returns on its own. */
@@ -737,6 +738,16 @@ int runtime_cli_apply_section(const char *resolved_game_dir)
         rt_vm_set_script(g_cli_script);
     if (g_cli_level > 0)
         rt_vm_set_level(g_cli_level);
+    /* The run's mode: the command line's --mode wins, else the section's own
+     * `mode = game | console` key.  Console is the same run with no UI window,
+     * logs only. */
+    if (!g_cli_mode_given) {
+        const RtVmSection *resolved = rt_vm_section();
+        if (resolved && strcmp(resolved->mode, "console") == 0)
+            g_cli_console_mode = 1;
+        else if (resolved && strcmp(resolved->mode, "game") == 0)
+            g_cli_console_mode = 0;
+    }
     return 0;
 }
 
@@ -848,10 +859,13 @@ static int runtime_cli_list(const char *game_dir, const char *ini_path)
         script_extra[0] = '\0';
         if (section->script[0])
             snprintf(script_extra, sizeof(script_extra), " script=%s", section->script);
-        char level_extra[32];
+        char level_extra[48];
         level_extra[0] = '\0';
         if (section->level > 0)
             snprintf(level_extra, sizeof(level_extra), " level=%d", section->level);
+        if (section->mode[0])
+            snprintf(level_extra + strlen(level_extra), sizeof(level_extra) - strlen(level_extra),
+                     " mode=%s", section->mode);
         printf("  %-12s kind=%-8s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d%s%s %s%s\n",
                section->name,
                section->kind[0] ? section->kind : "-",
@@ -1668,6 +1682,7 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
                 fprintf(stderr, "igi1vm: unknown mode '%s' (game or console)\n", value);
                 return;
             }
+            g_cli_mode_given = 1;
             continue;
         }
         if (cli_flag_is_logs(argument)) {
@@ -1676,10 +1691,12 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
         }
         if (strcmp(argument, "--game") == 0) {
             g_cli_console_mode = 0;
+            g_cli_mode_given = 1;
             continue;
         }
         if (strcmp(argument, "--console") == 0) {
             g_cli_console_mode = 1;
+            g_cli_mode_given = 1;
             continue;
         }
         if (argument[0] != '-' && kept_count == 1)

@@ -46,9 +46,11 @@ claims are not made here — see the release notes and the ledgers named below.
   window). `igi1vm start runtime <section> --mode console|game` is the one
   command (`runtime-game` / `runtime-console` remain as aliases for the command
   word, and `--game` / `--console` alias `--mode`); instance records and `ps`
-  report the mode. `kind = game` stays the game mode. A capture requested in
+  report the mode. A section can name its own mode with `mode = console` or
+  `mode = game` (the command line's `--mode` wins; `runtime list` prints
+  `mode=`). `kind = game` stays the game mode. A capture requested in
   `console` mode is skipped and logged as skipped. Tests cover the CLI mode
-  plumbing and the headless playable run.
+  plumbing, the section mode key and the headless playable run.
 - **Viewer: the game's own human / player model for a `kind = human` section.**
   The section names a skeleton (bone) model in its container (`asset`,
   `model_dir`, `model_file`), the view (`view = third | first`) and the
