@@ -82,6 +82,8 @@ static int g_cli_frames;
 static int g_cli_level;
 static int g_cli_logs;
 static int g_cli_game_mode;
+static int g_cli_console;
+static int g_cli_mode_given;
 static int g_cli_requested;
 /* The instance record this process owns (the detached child of `start`);
  * updated to "exited" when the runtime returns on its own. */
@@ -93,6 +95,7 @@ const char *runtime_cli_capture(void) { return g_cli_capture; }
 int runtime_cli_frames(void) { return g_cli_frames; }
 int runtime_cli_logs(void) { return g_cli_logs; }
 int runtime_cli_game_mode(void) { return g_cli_game_mode; }
+int runtime_cli_console(void) { return g_cli_console; }
 const char *runtime_cli_game_dir(void) { return g_cli_game_dir; }
 const char *runtime_cli_shadow_dir(void) { return g_cli_shadow; }
 const char *runtime_cli_script(void) { return g_cli_script; }
@@ -320,6 +323,7 @@ typedef struct RuntimeCliOptions {
     char script[CLI_PATH_MAX];
     int frames;
     int level;        /* --level N: the playable section's mission override */
+    int console;      /* --mode console: no window, logs only */
     int game_mode;
     int mode_given;   /* runtime-cli / runtime-game was named explicitly */
 } RuntimeCliOptions;
@@ -713,6 +717,16 @@ int runtime_cli_apply_section(const char *resolved_game_dir)
         rt_vm_set_script(g_cli_script);
     if (g_cli_level > 0)
         rt_vm_set_level(g_cli_level);
+    /* The run's mode: the command line's --mode wins, else the section's own
+     * `mode = game | console` key. Console is the same run with no UI window,
+     * logs only. */
+    if (!g_cli_mode_given) {
+        const RtVmSection *resolved = rt_vm_section();
+        if (resolved && strcmp(resolved->mode, "console") == 0)
+            g_cli_console = 1;
+        else if (resolved && strcmp(resolved->mode, "game") == 0)
+            g_cli_console = 0;
+    }
     return 0;
 }
 
@@ -824,10 +838,13 @@ static int runtime_cli_list(const char *game_dir, const char *ini_path)
         script_extra[0] = '\0';
         if (section->script[0])
             snprintf(script_extra, sizeof(script_extra), " script=%s", section->script);
-        char level_extra[32];
+        char level_extra[48];
         level_extra[0] = '\0';
         if (section->level > 0)
             snprintf(level_extra, sizeof(level_extra), " level=%d", section->level);
+        if (section->mode[0])
+            snprintf(level_extra + strlen(level_extra), sizeof(level_extra) - strlen(level_extra),
+                     " mode=%s", section->mode);
         printf("  %-12s kind=%-8s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d%s%s %s%s\n",
                section->name,
                section->kind[0] ? section->kind : "-",
@@ -1132,7 +1149,8 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     child_args[child_count++] = "__runtime-run";
     child_args[child_count++] = options->name;
     child_args[child_count++] = "--mode";
-    child_args[child_count++] = options->game_mode ? "runtime-game" : "runtime-cli";
+    child_args[child_count++] = options->console ? "console"
+                                : options->game_mode ? "runtime-game" : "runtime-cli";
     child_args[child_count++] = "--game-dir";
     child_args[child_count++] = game_dir;
     child_args[child_count++] = "--ini";
@@ -1308,6 +1326,8 @@ static void runtime_cli_usage(FILE *stream)
         "                    at the same relative path wins over the install's copy\n"
         "  --script FILE     compiled script the viewer runs before its frame loop\n"
         "  --level N         kind = game: the mission to play (overrides the section's level)\n"
+        "  --mode game       the VM Runtime mode: game (the real game's window, default) or\n"
+        "  --mode console    console (the same run with no window, logs only)\n"
         "  --runtime-cli     run the runtime in its own window (default)\n"
         "  --runtime-game    run it in the game's windowed mode\n"
         "\n"
@@ -1490,7 +1510,9 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
         } else if (cli_take_value(argv, argc, &index, "--level", &value)) {
             options.level = atoi(value);
         } else if (cli_take_value(argv, argc, &index, "--mode", &value)) {
-            options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
+            options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0 ||
+                                strcmp(value, "console") == 0;
+            options.console = strcmp(value, "console") == 0;
             options.mode_given = 1;
         } else if (cli_flag_is_logs(argument)) {
             follow_logs = 1;
@@ -1625,7 +1647,15 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
             continue;
         }
         if (cli_take_value(argv, argc, &index, "--mode", &value)) {
-            g_cli_game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
+            g_cli_game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0 ||
+                              strcmp(value, "console") == 0;
+            if (strcmp(value, "console") == 0) {
+                g_cli_console = 1;
+                g_cli_mode_given = 1;
+            } else if (strcmp(value, "game") == 0) {
+                g_cli_console = 0;
+                g_cli_mode_given = 1;
+            }
             continue;
         }
         if (cli_flag_is_logs(argument)) {

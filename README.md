@@ -483,15 +483,27 @@ and its own HUD. The viewer's `Game_Start` hook returns 0 for this kind.
 [level3]
 kind    = game
 level   = 3            ; the mission to play (--level N overrides)
+mode    = game         ; game (the real game's window) | console (no window, logs only)
 capture = play.png
 ```
 
 ```sh
+# game mode: the real game's window
 build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --logs
 build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --capture play.png
-# a bounded capture run still asks for a frame count explicitly:
+# console mode: the same run with no UI window, logs only
+build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --mode console --logs
+# a bounded capture run still asks for a frame count explicitly (in either mode)
 build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 450 --capture play.png
 ```
+
+The VM Runtime has two modes, chosen with `--mode game|console` or the
+section's `mode` key (`--mode` wins): `game` opens the real game's window,
+`console` runs the same game with no window — the platform layer opens no
+window and no GL context and the logs are the run's output (a console run's
+capture is blank, since there is no renderer). Both modes print the same log
+lines (`runtime: [<name>] kind=game mode=console …`, `runtime-game: level N …`,
+`runtime-game: done …`).
 
 A playable run has **no frame or time budget by default**: it keeps going until
 the person closes the window, or the GUI's Stop ends it. The section's

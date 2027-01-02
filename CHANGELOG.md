@@ -11,6 +11,15 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ## [Unreleased] — planned as 0.4.1
 
+### Added
+
+- **The VM Runtime's two modes: `game` and `console`.** `--mode game|console`
+  (or the section's `mode` key, `--mode` wins) picks the windowed real game or
+  the same run with no UI window — the platform layer opens no window and no GL
+  context and the logs are the run's output. Both modes print the same log
+  lines; `runtime list` prints `mode=`, and `igi1vm start` forwards the mode to
+  the runtime it launches.
+
 ### Fixed
 
 - **A playable (`kind = game`) run no longer exits on the section's frame

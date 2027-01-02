@@ -72,8 +72,11 @@ def _env(game_dir: Path) -> dict:
 
 def _run_play(tmp_path: Path, game_dir: Path, ini: Path, shadow: Path | None,
               frames: int = 60, timeout: int = 600):
+    # Console mode: the same playable run with no UI window (shell, CI and a
+    # person's desktop alike), so the test never opens a game window.
     args = [str(find_igi1_binary()), str(game_dir), "--viewer", "level3", "--ini", str(ini),
-            "--frames", str(frames), "--capture", str(tmp_path / "play.png"), "--logs"]
+            "--mode", "console", "--frames", str(frames),
+            "--capture", str(tmp_path / "play.png"), "--logs"]
     if shadow is not None:
         args += ["--shadow", str(shadow)]
     proc = subprocess.run(args, cwd=tmp_path, env=_env(game_dir), capture_output=True, text=True,
@@ -182,7 +185,7 @@ def test_a_playable_run_ignores_the_sections_frame_budget(tmp_path: Path, game_c
     shadow = tmp_path / "edits"
     shadow.mkdir()
     args = [str(find_igi1_binary()), str(game_copy), "--viewer", "level3", "--ini", str(ini),
-            "--shadow", str(shadow), "--logs"]
+            "--mode", "console", "--shadow", str(shadow), "--logs"]
     proc = subprocess.Popen(args, cwd=tmp_path, env=_env(game_copy), stdout=subprocess.PIPE,
                             stderr=subprocess.STDOUT, text=True)
     try:
@@ -197,3 +200,30 @@ def test_a_playable_run_ignores_the_sections_frame_budget(tmp_path: Path, game_c
             output, _ = proc.communicate()
     assert "no frame or time budget: runs until the window is closed" in output
     assert "runtime-game: done" not in output
+
+
+def test_a_section_can_name_the_console_mode(tmp_path: Path, game_copy: Path) -> None:
+    """The section's own `mode = console` runs the same headless console run
+    with no --mode on the command line, and prints the same log lines."""
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nmode = console\n")
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    args = [str(find_igi1_binary()), str(game_copy), "--viewer", "level3", "--ini", str(ini),
+            "--frames", "60", "--shadow", str(shadow), "--logs"]
+    proc = subprocess.run(args, cwd=tmp_path, env=_env(game_copy), capture_output=True, text=True,
+                          timeout=600)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-4000:]
+    assert "kind=game mode=console" in output
+    assert "runtime-game: level 3" in output
+    assert "runtime-game: done - " in output
+
+
+def test_runtime_list_shows_the_sections_mode(tmp_path: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nmode = console\n")
+    proc = subprocess.run([str(find_igi1_binary()), "runtime", "list", "--ini", str(ini)],
+                          cwd=tmp_path, capture_output=True, text=True, timeout=30)
+    assert proc.returncode == 0, proc.stderr
+    assert "level=3" in proc.stdout and "mode=console" in proc.stdout

@@ -25,6 +25,8 @@
  *     seconds = 0            ; run time (0 = until closed)
  *     shadow = shadow/       ; script shadow directory (relative to the game folder;
  *                            ; a [runtime] shadow = ... is the default for every block)
+ *     level  = 3             ; kind = game: the mission the playable mode boots
+ *     mode   = game          ; game (the real game's window) | console (no window, logs only)
  *
  * The ini is a second file beside igi-mods.ini on purpose: igi-mods.ini is the
  * mods build's switches, igi1vm.ini is which runtime the CLI host opens.
@@ -58,6 +60,7 @@ typedef struct RtVmSection {
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
     char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
     int level;                       /* kind = game: the mission the playable mode boots (0 = none) */
+    char mode[16];                   /* game | console: the windowed game or the headless console */
     int width;
     int height;
     int frames;                      /* frames to draw (0 = the viewer default, 30) */

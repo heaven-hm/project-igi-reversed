@@ -136,6 +136,8 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             snprintf(current->script, sizeof(current->script), "%s", value);
         else if (strcmp(key, "level") == 0 || strcmp(key, "mission") == 0)
             current->level = atoi(value);
+        else if (strcmp(key, "mode") == 0)
+            snprintf(current->mode, sizeof(current->mode), "%s", value);
     }
     return 0;
 }

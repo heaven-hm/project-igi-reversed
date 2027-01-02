@@ -1032,6 +1032,16 @@ int main(int argc, char **argv)
      * read; it is configured for a viewer run and an ordinary game boot alike. */
     if (runtime_cli_apply_shadow(g_game_dir) != 0)
         return 2;
+    /* Console mode (`--mode console` or the section's `mode = console`): the
+     * same run with no UI window — the platform layer opens no window and no GL
+     * context, and the run's logs are its output. */
+    if (runtime_cli_requested() && runtime_cli_console()) {
+#if defined(_WIN32)
+        _putenv("IGI_HEADLESS=1");
+#else
+        setenv("IGI_HEADLESS", "1", 1);
+#endif
+    }
     /* Playable mode (a section with kind = game): the section's mission goes
      * onto the guest command line as the retail `levelN` token, which
      * Game_Init (0x00415B10) parses into the mission id and turns the intro
@@ -1075,8 +1085,9 @@ int main(int argc, char **argv)
     if (rt_vm_active()) {
         const RtVmSection *vm = rt_vm_section();
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "runtime: [%s] kind=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
-                       vm->name, vm->kind[0] ? vm->kind : "(unset)", vm->asset,
+                       "runtime: [%s] kind=%s mode=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
+                       vm->name, vm->kind[0] ? vm->kind : "(unset)",
+                       runtime_cli_console() ? "console" : "game", vm->asset,
                        vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
     }
     mem_init();
