@@ -6,10 +6,8 @@ changed sound with no HUD and no model, logs what it did, exits 0, and needs no
 captured frame.  A name that is not in the game's sound data must fail cleanly:
 reported as not found, with no play requested and a normal exit.
 
-`kind = status` is asserted for its measured limit, not for a drawing: the HUD
-status message needs the Game object and the LevelFlow a level creates, so a
-level-less viewer reports the line and draws nothing (see
-runtime/src/viewer_audio_status.c).
+`kind = status` draws the game's message resource through the status screen's
+own message natives; see tests/test_viewer_status.py.
 """
 from __future__ import annotations
 
@@ -105,9 +103,3 @@ def test_unknown_sound_name_fails_cleanly(tmp_path: Path) -> None:
     ), output[-2000:]
     assert "play request ->" not in output, output[-2000:]
     assert "viewer: done (3 frames)" in output, output[-2000:]
-
-
-def test_status_message_reports_the_level_bound_limit(tmp_path: Path) -> None:
-    result = _run_section(tmp_path, "status", "kind = status\nasset = Game Runtime ready")
-    assert result.returncode == 0, result.stdout[-2000:] + result.stderr[-2000:]
-    assert "blocked: no Game/LevelFlow" in result.stdout, result.stdout[-2000:]

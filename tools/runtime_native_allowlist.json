@@ -131,6 +131,12 @@
       "rule": "hardcoded-game-data",
       "match": "LOCAL:common/",
       "reason": "the game's animation resource prefix the model loader takes as its anim directory (the same value viewer_model.c passes to Model_SetAnimDir)"
+    },
+    {
+      "path": "runtime/src/viewer_audio_status.c",
+      "rule": "hardcoded-game-data",
+      "match": "LOCAL:menusystem/ingamemenu.res",
+      "reason": "the game's in-game menu resource that carries the status-message fonts (font1.fnt/font4.fnt); the viewer's level-less status screen loads it through the game's MenuManager"
     }
   ]
 }
