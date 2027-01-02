@@ -11,6 +11,7 @@
 #include "../../src/typed_globals.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* shim/src/render_gl.c: frames presented so far. */
@@ -21,6 +22,7 @@ uint32_t win32_tick_count(void);
 void render_request_capture(const char *path, int width, int height);
 
 static int g_game_active;
+static int g_game_console;              /* 1: mode = console (headless, logs only) */
 static int g_game_level;
 static int g_game_frames;               /* presented frames budget (0 = none) */
 static int g_game_seconds;              /* wall-clock budget (0 = none) */
@@ -43,6 +45,11 @@ int rt_game_active(void)
 int rt_game_level(void)
 {
     return g_game_level;
+}
+
+int rt_game_console(void)
+{
+    return g_game_console;
 }
 
 const char *rt_game_error(void)
@@ -77,6 +84,22 @@ int rt_game_configure(void)
                  "game install", section->name);
         return -1;
     }
+    if (section->mode[0] && strcmp(section->mode, "game") != 0 &&
+        strcmp(section->mode, "console") != 0) {
+        snprintf(g_game_error, sizeof(g_game_error),
+                 "section [%s] kind = game has mode '%s': use mode = game (the game window) or "
+                 "mode = console (the same run headless, logs only)", section->name, section->mode);
+        return -1;
+    }
+
+    g_game_console = strcmp(rt_vm_game_mode(), "console") == 0;
+    if (g_game_console) {
+#if defined(_WIN32)
+        _putenv("IGI_HEADLESS=1");
+#else
+        setenv("IGI_HEADLESS", "1", 1);
+#endif
+    }
 
     g_game_level = section->level;
     g_game_frames = section->frames;
@@ -97,8 +120,10 @@ int rt_game_configure(void)
     g_game_active = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "runtime-game: level %d (the game's own level start and 30 fps loop) | "
-                   "frames %d seconds %d capture '%s' | shadow %s",
-                   g_game_level, g_game_frames, g_game_seconds, g_game_capture, rt_shadow_dir());
+                   "mode %s%s | frames %d seconds %d capture '%s' | shadow %s",
+                   g_game_level, rt_vm_game_mode(),
+                   g_game_console ? " (headless: no window, logs only)" : "", g_game_frames,
+                   g_game_seconds, g_game_capture, rt_shadow_dir());
     return 0;
 }
 

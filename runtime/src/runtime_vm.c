@@ -136,6 +136,8 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             snprintf(current->script, sizeof(current->script), "%s", value);
         else if (strcmp(key, "level") == 0 || strcmp(key, "mission") == 0)
             current->level = atoi(value);
+        else if (strcmp(key, "mode") == 0)
+            snprintf(current->mode, sizeof(current->mode), "%s", value);
     }
     return 0;
 }
@@ -256,6 +258,19 @@ void rt_vm_set_level(int level)
 {
     if (g_vm_active)
         g_vm_selected.level = level;
+}
+
+void rt_vm_set_mode(const char *mode)
+{
+    if (g_vm_active && mode)
+        snprintf(g_vm_selected.mode, sizeof(g_vm_selected.mode), "%s", mode);
+}
+
+const char *rt_vm_game_mode(void)
+{
+    if (g_vm_active && strcmp(g_vm_selected.mode, "console") == 0)
+        return "console";
+    return "game";
 }
 
 const char *rt_vm_ini_path(void)

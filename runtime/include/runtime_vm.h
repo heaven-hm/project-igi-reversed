@@ -25,6 +25,8 @@
  *     seconds = 0            ; run time (0 = until closed)
  *     shadow = shadow/       ; script shadow directory (relative to the game folder;
  *                            ; a [runtime] shadow = ... is the default for every block)
+ *     mode   = game          ; kind = game: game (the real game window) |
+ *                            ; console (the same run headless, logs only)
  *
  * The ini is a second file beside igi-mods.ini on purpose: igi-mods.ini is the
  * mods build's switches, igi1vm.ini is which runtime the CLI host opens.
@@ -58,6 +60,7 @@ typedef struct RtVmSection {
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
     char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
     int level;                       /* kind = game: the mission the playable mode boots (0 = none) */
+    char mode[16];                    /* kind = game: game (window) | console (no UI, logs only) */
     int width;
     int height;
     int frames;                      /* frames to draw (0 = the viewer default, 30) */
@@ -102,6 +105,14 @@ void rt_vm_set_script(const char *path);
 
 /* --level <n>: override the playable section's mission number. */
 void rt_vm_set_level(int level);
+
+/* --mode game|console: override the playable section's own `mode` key. */
+void rt_vm_set_mode(const char *mode);
+
+/* The playable run's mode: "console" when the run asked for no UI window
+ * (headless, logs only) and "game" otherwise.  A section's own `mode` key is
+ * used when the command line names none. */
+const char *rt_vm_game_mode(void);
 
 /* The ini file the last successful rt_vm_load_file read ("" when none). */
 const char *rt_vm_ini_path(void);

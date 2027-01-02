@@ -32,6 +32,10 @@ int rt_game_active(void);
 /* The mission the section names (0 when none). */
 int rt_game_level(void);
 
+/* 1 when the run is `mode = console`: the same game run with no UI window
+ * (IGI_HEADLESS=1), printing the same log lines. */
+int rt_game_console(void);
+
 /* Called once per game scheduler pass (0x00402260, Flow_RunHandler): counts the
  * presented frames and the elapsed time, saves the capture when the budget is
  * spent and ends the run the way closing the window does.  Returns 1 when the

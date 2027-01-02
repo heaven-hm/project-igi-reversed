@@ -58,6 +58,10 @@ int runtime_cli_logs(void);
 /* 1 for `runtime-game` (the game's windowed mode), 0 for `runtime-cli`. */
 int runtime_cli_game_mode(void);
 
+/* 1 when `--mode console` was given: the playable run is the same game run
+ * with no UI window (headless), printing the same log lines. */
+int runtime_cli_console_mode(void);
+
 /* The game folder given with --game-dir/--dir on the Game Runtime command
  * line ("" when the ordinary IGI_PATH/IGI_DIR lookup applies). */
 const char *runtime_cli_game_dir(void);

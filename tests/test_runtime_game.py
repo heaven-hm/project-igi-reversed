@@ -70,11 +70,13 @@ def _env(game_dir: Path) -> dict:
 
 
 def _run_play(tmp_path: Path, game_dir: Path, ini: Path, shadow: Path | None,
-              frames: int = 60, timeout: int = 600):
+              frames: int = 60, timeout: int = 600, extra: list[str] | None = None):
     args = [str(find_igi1_binary()), str(game_dir), "--viewer", "level3", "--ini", str(ini),
             "--frames", str(frames), "--capture", str(tmp_path / "play.png"), "--logs"]
     if shadow is not None:
         args += ["--shadow", str(shadow)]
+    if extra:
+        args += extra
     proc = subprocess.run(args, cwd=tmp_path, env=_env(game_dir), capture_output=True, text=True,
                           timeout=timeout)
     return proc, proc.stdout + proc.stderr
@@ -167,3 +169,39 @@ def test_the_playable_mode_boots_the_level_in_the_games_own_loop(tmp_path: Path,
     assert width > 0 and height > 0
     # The game's own writes stayed out of the install: the shadow took them.
     assert install_config.stat().st_mtime_ns == install_before
+
+
+def test_console_mode_runs_headless_and_prints_the_same_log_lines(tmp_path: Path,
+                                                                  game_copy: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, GAME_INI)
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    proc, output = _run_play(tmp_path, game_copy, ini, shadow, frames=60,
+                             extra=["--mode", "console"])
+    assert proc.returncode == 0, output[-6000:]
+    assert "runtime-game: level 3" in output
+    assert "mode console (headless: no window, logs only)" in output
+    assert "kind game -> playable mode" in output
+    assert "runtime-game: done - " in output
+
+
+def test_the_section_mode_key_selects_console(tmp_path: Path, game_copy: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nmode = console\nframes = 0\nseconds = 0\n")
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    proc, output = _run_play(tmp_path, game_copy, ini, shadow, frames=60)
+    assert proc.returncode == 0, output[-6000:]
+    assert "mode console (headless: no window, logs only)" in output
+
+
+def test_an_unknown_game_mode_is_refused(tmp_path: Path, game_copy: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nmode = windowed\n")
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    proc, output = _run_play(tmp_path, game_copy, ini, shadow, frames=5)
+    assert proc.returncode == 2, output[-4000:]
+    assert "mode 'windowed'" in output
+    assert "use mode = game" in output and "mode = console" in output

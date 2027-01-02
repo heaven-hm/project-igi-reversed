@@ -483,6 +483,7 @@ and its own HUD. The viewer's `Game_Start` hook returns 0 for this kind.
 [level3]
 kind    = game
 level   = 3            ; the mission to play (--level N overrides)
+mode    = game         ; game: the real game window | console: the same run headless
 frames  = 300          ; presented frames before the run ends (0 = until closed)
 seconds = 0            ; wall-clock time (0 = none)
 capture = play.png
@@ -491,6 +492,18 @@ capture = play.png
 ```sh
 build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --frames 300 --logs
 build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --capture play.png
+```
+
+Two modes run the same playable level — the section's `mode` key, or `--mode`
+on the command line (the flag overrides the section):
+
+| `mode` | Run |
+|:--|:--|
+| `game` (default) | the real game window: the game's own renderer, input and HUD |
+| `console` | the same run with no UI window (`IGI_HEADLESS=1`), printing the same log lines |
+
+```sh
+build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --mode console --logs
 ```
 
 The run **needs a shadow directory** (`--shadow <dir>` or the section's

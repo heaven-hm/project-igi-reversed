@@ -169,6 +169,12 @@ claims are not made here — see the release notes and the ledgers named below.
   <section>`) selects what is shown (`model`, `sound`, `message`, `frames`), `--frames`
   bounds the loop and `--capture <file>.png` saves the last frame. No mod gates, no
   recovered-body changes.
+- **VM Runtime modes: `game` and `console`.** A `kind = game` run names its mode on the
+  command line (`--mode game|console`) or in the section (`mode = game|console`; the flag
+  wins). `game` opens the real game window; `console` runs the same level start and the
+  same log lines with no UI window (`IGI_HEADLESS=1`). An unknown mode is refused before
+  the guest starts. `igi1vm start runtime-game <name> --mode console` passes the mode to
+  the detached child, `ps` shows it as `runtime-console`, and `restart` keeps it.
 
 ### Changed
 

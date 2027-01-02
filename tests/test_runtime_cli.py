@@ -347,3 +347,22 @@ def test_restart_reuses_the_recorded_shadow_directory(tmp_path: Path) -> None:
                 except OSError:
                     pass
         _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
+
+
+def test_start_passes_console_mode_to_the_runtime(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    stub = _write_stub(tmp_path, sleep=0.2)
+    proc = _run(tmp_path, ["start", "runtime-game", "human", "--mode", "console", "--frames", "1",
+                           "--logs"], {"IGI1VM_RUNNER": str(stub)})
+    assert proc.returncode == 0, proc.stderr
+    assert "mode runtime-console" in proc.stdout
+    runs_file = tmp_path / "state" / "human.runs"
+    assert runs_file.exists(), proc.stdout
+    assert "--mode console" in runs_file.read_text()
+
+
+def test_help_names_the_game_and_console_modes(tmp_path: Path) -> None:
+    proc = _run(tmp_path, ["help"])
+    assert proc.returncode == 0, proc.stderr
+    assert "--mode game|console" in proc.stdout
+    assert "console runs" in proc.stdout
