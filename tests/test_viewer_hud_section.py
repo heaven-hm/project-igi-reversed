@@ -91,7 +91,6 @@ def test_the_hud_weapon_comes_from_the_compiled_weapon_image() -> None:
         "the section weapon key is no longer the fallback"
     )
     viewer = (ROOT / "runtime/src/viewer.c").read_text()
-    assert 'viewer_script_shadow_weapon' in viewer, "a shadowed weapon image is not resolved"
     assert 'viewer_script_resolve_weapon(config->script' in viewer, (
         "the section's compiled weapon image is not resolved"
     )

@@ -322,18 +322,6 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     }
     if (presentation->shows_sound || presentation->shows_message)
         viewer_features_start();
-    /* A HUD section that names no weapon draws the weapon its compiled image
-     * defines: a shadowed WEAPONS/<name>/WEAPON.QVM is the image the person
-     * edited, so its own DefineWeaponType selects the weapon. */
-    if (presentation->shows_hud && viewer_script_weapon_id() == 0) {
-        char shadow_weapon[1024];
-        if (viewer_script_shadow_weapon(shadow_weapon, sizeof shadow_weapon)) {
-            int weapon_id = 0;
-            if (viewer_script_resolve_weapon(shadow_weapon, &weapon_id))
-                viewer_print("viewer: weapon script '%s' defines weapon %d",
-                             shadow_weapon, weapon_id);
-        }
-    }
     if (presentation->shows_hud)
         viewer_hud_start();
 

@@ -7,7 +7,6 @@
 #include "runtime.h"
 #include "runtime_shadow.h"
 
-#include <dirent.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -390,31 +389,4 @@ int viewer_script_resolve_weapon(const char *path, int *weapon_id)
     }
     free(bytes);
     return resolved;
-}
-
-int viewer_script_shadow_weapon(char *relative, size_t size)
-{
-    if (!rt_shadow_configured() || !relative || size == 0)
-        return 0;
-    char weapons_directory[RT_SHADOW_PATH_MAX];
-    if (!rt_shadow_find_directory("WEAPONS", weapons_directory, sizeof weapons_directory))
-        return 0;
-    DIR *directory = opendir(weapons_directory);
-    if (!directory)
-        return 0;
-    int found = 0;
-    struct dirent *entry;
-    while (!found && (entry = readdir(directory)) != NULL) {
-        if (entry->d_name[0] == '.')
-            continue;
-        char candidate[RT_SHADOW_PATH_MAX];
-        snprintf(candidate, sizeof candidate, "WEAPONS/%s/WEAPON.QVM", entry->d_name);
-        char host[RT_SHADOW_PATH_MAX];
-        if (rt_shadow_find(candidate, host, sizeof host)) {
-            snprintf(relative, size, "%s", candidate);
-            found = 1;
-        }
-    }
-    closedir(directory);
-    return found;
 }

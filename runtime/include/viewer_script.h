@@ -39,8 +39,4 @@ int viewer_script_weapon_id(void);
  * Returns 1 and stores the id when the image defines a weapon. */
 int viewer_script_resolve_weapon(const char *path, int *weapon_id);
 
-/* The game-relative path (WEAPONS/<name>/WEAPON.QVM) of a compiled weapon image
- * the shadow directory overrides, or 0 when the shadow holds none. */
-int viewer_script_shadow_weapon(char *relative, size_t size);
-
 #endif
