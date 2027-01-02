@@ -45,6 +45,8 @@
 typedef struct ViewerSceneConfig {
     float camera_pos[3];    /* eye position (world) */
     float camera_target[3]; /* look-at point (world) */
+    float camera_up[3];     /* the camera's up reference (default +Y; the
+                             * characters and the game's humans stand +Z up) */
     float camera_fov;       /* vertical field of view, degrees */
     int auto_frame;         /* 1: frame the model by its bound; 0: use camera_pos/target */
     int clear_color[3];     /* background, 0..255 per channel */
@@ -68,6 +70,10 @@ void viewer_scene_load_config(const char *ini_path, const char *section, ViewerS
  *   World_New -> Camera_Init -> Camera_Set -> Viewport_New -> TerraDrawTask_New
  * and applies the clear colour and directional light. Returns 0 on success. */
 int viewer_scene_init(const ViewerSceneConfig *config, uint32_t vir_model);
+
+/* The model's own bounding radius, read through `VirModel_GetRadius` (the
+ * value the viewport's auto-frame and the human view place the camera by). */
+float viewer_scene_model_radius(uint32_t vir_model);
 
 uint32_t viewer_scene_world(void);    /* Terrain/World the object is added to */
 uint32_t viewer_scene_camera(void);   /* the camera record (guest address) */

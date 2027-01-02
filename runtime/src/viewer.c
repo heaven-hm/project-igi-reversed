@@ -104,6 +104,17 @@ int viewer_requested(void)
     return runtime_cli_requested();
 }
 
+/* The [human] section's view: `first` (and its spellings) is the camera at
+ * the human's eyes; anything else is the third-person camera behind it. */
+static int viewer_human_view_is_first(const char *view)
+{
+    if (!view || !view[0])
+        return 0;
+    return strcmp(view, "first") == 0 || strcmp(view, "first-person") == 0 ||
+           strcmp(view, "firstperson") == 0 || strcmp(view, "1") == 0 ||
+           strcmp(view, "1pp") == 0 || strcmp(view, "fpp") == 0;
+}
+
 /* The run's configuration is the igi1vm.ini block that runtime_vm.c resolved
  * (runtime_cli_apply_section) with the CLI's --frames and --capture applied on
  * top. `kind` alone selects the presentation (viewer_presentation.c): the
@@ -119,6 +130,9 @@ const ViewerConfig *viewer_config(void)
     g_viewer.hud_ammo = 0;
     g_viewer.hud_mag = 0;
     g_viewer.hud_health = 0;
+    g_viewer.human = 0;
+    g_viewer.human_view_third = 1;
+    g_viewer.human_anim = 0;
     g_viewer.model = "";
     g_viewer.model_dir = "";
     g_viewer.model_file = "";
@@ -140,6 +154,11 @@ const ViewerConfig *viewer_config(void)
             g_viewer.hud_ammo = section->hud_ammo;
             g_viewer.hud_mag = section->hud_mag;
             g_viewer.hud_health = section->hud_health;
+        }
+        if (g_viewer.presentation->selection == VIEWER_KIND_HUMAN) {
+            g_viewer.human = 1;
+            g_viewer.human_view_third = viewer_human_view_is_first(section->human_view) ? 0 : 1;
+            g_viewer.human_anim = section->human_anim;
         }
         if (g_viewer.presentation->shows_sound) {
             snprintf(g_viewer_sound, sizeof(g_viewer_sound), "%s", section->asset);
@@ -201,6 +220,16 @@ __attribute__((weak)) void viewer_hud_start(void)
 }
 
 __attribute__((weak)) void viewer_hud_frame(void)
+{
+}
+
+__attribute__((weak)) int viewer_human_start(const char *model)
+{
+    (void)model;
+    return 0;
+}
+
+__attribute__((weak)) void viewer_human_frame(void)
 {
 }
 
@@ -273,7 +302,11 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         viewer_print("viewer: script '%s' %s", config->script, ran == 0 ? "ran" : "refused");
     }
 
-    if (presentation->shows_scene && config->model && config->model[0]) {
+    if (config->human) {
+        int loaded = viewer_human_start(config->model);
+        viewer_print("viewer: human '%s' %s (%s person)", config->model, loaded ? "loaded" : "not loaded",
+                     config->human_view_third ? "third" : "first");
+    } else if (presentation->shows_scene && config->model && config->model[0]) {
         int loaded = viewer_model_init(config->model);
         viewer_print("viewer: model '%s' %s", config->model, loaded ? "loaded" : "not loaded");
     }
@@ -287,7 +320,9 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
         guest_call(c, ADDR_DISPLAY_CLEAR, 0, NULL);
         if (presentation->shows_hud)
             viewer_hud_frame();
-        if (presentation->shows_scene)
+        if (config->human)
+            viewer_human_frame();
+        else if (presentation->shows_scene)
             viewer_model_frame();
         if (presentation->shows_sound || presentation->shows_message)
             viewer_features_frame();

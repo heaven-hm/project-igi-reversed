@@ -53,6 +53,8 @@ typedef struct RtVmSection {
     int hud_ammo;                    /* [hud] ammo: rounds in the magazine */
     int hud_mag;                     /* [hud] mag: rounds in reserve */
     int hud_health;                  /* [hud] health: health percent */
+    char human_view[16];             /* [human] view: first | third */
+    int human_anim;                  /* [human] anim: the animation item the game plays */
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
     char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
     int level;                       /* kind = game: the mission the playable mode boots (0 = none) */
