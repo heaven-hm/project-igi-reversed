@@ -1,4 +1,4 @@
-"""The Game Runtime may only drive recovered game natives, never fakes or raw guesses.
+"""The VM Runtime may only drive recovered game natives, never fakes or raw guesses.
 
 The five rules from AGENTS.md section 6 and the owner's 2027-01-01 instruction are
 checked by tools/check_runtime_natives.py. These tests prove the rules speak in both

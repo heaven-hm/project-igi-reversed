@@ -37,6 +37,20 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **VM Runtime: the runtime is named the VM Runtime and runs in two modes.**
+  The runtime formerly called the Game Runtime is the **VM Runtime** in code,
+  docs and CLI text (`igi1vm`). It has two modes: `console` (the default — the
+  same run with no UI window, logs only: headless, no SDL video and no GL
+  context, the same log lines as the game mode) and `game` (the real game
+  running with the edited files from the shadow directory in the runtime's
+  window). `igi1vm start runtime <section> --mode console|game` is the one
+  command (`runtime-game` / `runtime-console` remain as aliases for the command
+  word, and `--game` / `--console` alias `--mode`); instance records and `ps`
+  report the mode. A section can name its own mode with `mode = console` or
+  `mode = game` (the command line's `--mode` wins; `runtime list` prints
+  `mode=`). `kind = game` stays the game mode. A capture requested in
+  `console` mode is skipped and logged as skipped. Tests cover the CLI mode
+  plumbing, the section mode key and the headless playable run.
 - **Viewer: the game's own human / player model for a `kind = human` section.**
   The section names a skeleton (bone) model in its container (`asset`,
   `model_dir`, `model_file`), the view (`view = third | first`) and the
@@ -60,7 +74,7 @@ claims are not made here — see the release notes and the ledgers named below.
   captures both views and `tests/test_viewer_human_section.py` pins the
   section's keys and the wiring.
 
-- **Game Runtime playable mode (`kind = game`).** A section with `kind = game`
+- **VM Runtime playable mode (`kind = game`).** A section with `kind = game`
   and `level = 3` boots the real game: the mission goes onto the guest command
   line as the retail `level3` token that `Game_Init` (0x00415B10) parses into
   the mission id with the intro off, so `Game_Start` requests the level and the
@@ -72,7 +86,7 @@ claims are not made here — see the release notes and the ledgers named below.
   saves the last presented frame, clears the game's loop flag (0x005C8DE8) and
   exits 0; `--level N` overrides the section's mission and `runtime list`
   prints `level=`.
-- **Game Runtime: the section `kind` selects the presentation in one place.**
+- **VM Runtime: the section `kind` selects the presentation in one place.**
   `runtime/src/viewer_presentation.c` maps the kind to what the run shows:
   `model` is the 3D view with the free camera and no HUD, `human`/`player` the
   3PP/1PP player view, `hud` the HUD view, `sound` the sound alone, `script`
@@ -83,7 +97,7 @@ claims are not made here — see the release notes and the ledgers named below.
   did not select; an unknown kind keeps the model view. Tests cover every kind
   (`tests/test_viewer_section_kinds.py`).
 
-- **Runtime native policy: no fakes, mocks or raw guest pokes in the Game Runtime.**
+- **Runtime native policy: no fakes, mocks or raw guest pokes in the VM Runtime.**
   `tools/check_runtime_natives.py` scans `runtime/`, `shim/` and any viewer/HUD/sound/model
   path for fake/mock/stub/dummy stand-ins, hand-written game functions that already have a
   recovered native in `src/`, hard-coded game layout values and resource paths, raw
@@ -130,18 +144,18 @@ claims are not made here — see the release notes and the ledgers named below.
   eye distance — and the auto-frame clamps its eye distance to 5000, the
   renderer's own draw distance (the level mesh `210_01_1` draws at 6000 and is
   gone at 8000).
-- **Game Runtime CLI (`igi1vm`)**: `igi1vm start runtime-cli <name> [--frames N] [--logs]
-  [--capture out.png]` starts the Game Runtime as a detached process recorded under
+- **VM Runtime CLI (`igi1vm`)**: `igi1vm start game <name> [--frames N] [--logs]
+  [--capture out.png]` starts the VM Runtime as a detached process recorded under
   `$TMPDIR/igi1vm-runtime/<name>.json`; `ps`, `pause`, `resume`, `stop`, `restart` act on that
   instance from another shell (SIGSTOP/SIGCONT/SIGTERM on POSIX), `--logs` follows the runtime log
   on stdout, and `runtime list` / `--list-viewer` prints the `igi1vm.ini` sections with their
-  asset and state. A run names its section (`start runtime-cli <name>`, `--viewer <name>`) or
+  asset and state. A run names its section (`start game <name>`, `--viewer <name>`) or
   falls back to the `[runtime] active` key; without either the loader reports `no runtime named`.
   `--frames N` bounds the loop so the run exits by itself; `--capture` writes
   PNG (8-bit RGB, resampled to the section's display size so the image is the same on a Retina
   and a 1x display); `help`, `version` and `inspect <file.qvm>` complete the surface, with the
   viewer options also available in the single-process `igi1 <game> --viewer <name>` form.
-- **Game Runtime viewer: run a compiled script before the frame loop.** A
+- **VM Runtime viewer: run a compiled script before the frame loop.** A
   viewer section can name a compiled QVM (`script = LOCAL:scripts/demo.qvm` or
   `--script <file>`): the viewer runs it in the game's script VM after
   `Modules_Open` and the display mode and before its frame loop, then draws the
@@ -150,8 +164,8 @@ claims are not made here — see the release notes and the ledgers named below.
   script that names a command that would boot a level, start a mission or drive
   the menu flow (`Flow_RequestEvent`, `Game_SetMission`, `MenuManager_*`,
   `LevelFlow_LevelFailed`) is refused and logged before the VM sees it — the
-  Game Runtime is a visual runtime and never starts the game.
-- **Game Runtime script shadow directory** (`--shadow DIR`, ini `shadow = DIR`, or
+  VM Runtime is a visual runtime and never starts the game.
+- **VM Runtime script shadow directory** (`--shadow DIR`, ini `shadow = DIR`, or
   `IGI_SCRIPT_SHADOW`): the shadow folder mirrors the game folder, and when the runtime reads a
   game file — a script image, a model container, any game resource — the copy at the same
   relative path in the shadow directory wins over the install's own copy, so an edited file is
@@ -159,7 +173,7 @@ claims are not made here — see the release notes and the ledgers named below.
   shadowed run never modifies the game folder. File lookups (`CreateFileA`, `FindFirstFileA`)
   are case-insensitive per path segment and never leave the shadow directory. Each shadowed
   read is logged as `shadow: <game path> -> <shadow path>`.
-- **Game Runtime viewer bring-up (`--viewer`)**: a viewer run boots the game but replaces
+- **VM Runtime viewer bring-up (`--viewer`)**: a viewer run boots the game but replaces
   `Game_Start` (0x00401000) so the flow screen never starts — `Flow_New`/`Flow_SetRequest`
   are not reached, so there is no intro, menu or level. The bring-up runs the engine's own
   init (`Modules_Open`, which owns the single `Display_Open`), reads the profile

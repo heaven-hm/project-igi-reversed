@@ -170,13 +170,13 @@ else()
     target_link_libraries(igi1 PRIVATE m pthread)
 endif()
 
-# ---- igi1vm: the Game Runtime host ---------------------------------------
+# ---- igi1vm: the VM Runtime host ---------------------------------------
 # Same binary, its own name: `igi1vm --runtime <section>` opens the Game
 # Runtime (window, the game's renderer, one asset) named in igi1vm.ini.  The
 # mode is selected by the --runtime argument, so the copy is the whole entry.
 add_custom_command(TARGET igi1 POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy "$<TARGET_FILE:igi1>" "$<TARGET_FILE_DIR:igi1>/igi1vm$<TARGET_FILE_SUFFIX:igi1>"
-    COMMENT "Copying igi1 to igi1vm (the Game Runtime host)")
+    COMMENT "Copying igi1 to igi1vm (the VM Runtime host)")
 
 # ---- direct differential harness -----------------------------------------
 # Calls a compiled src/ C11 body directly, for functions the bridge rejects and

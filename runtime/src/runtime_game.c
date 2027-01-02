@@ -1,5 +1,5 @@
 /*
- * project-igi-reversed — the Game Runtime playable mode.  See
+ * project-igi-reversed — the VM Runtime playable mode.  See
  * runtime/include/runtime_game.h for the contract.
  */
 #include "runtime_game.h"
@@ -99,6 +99,10 @@ int rt_game_configure(void)
                    "runtime-game: level %d (the game's own level start and 30 fps loop) | "
                    "frames %d seconds %d capture '%s' | shadow %s",
                    g_game_level, g_game_frames, g_game_seconds, g_game_capture, rt_shadow_dir());
+    if (g_game_capture[0] && runtime_cli_console_mode())
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "runtime-game: capture '%s' skipped in console mode (no window)",
+                       g_game_capture);
     return 0;
 }
 
@@ -120,7 +124,7 @@ int rt_game_frame_tick(void)
 
     /* The frame the budget ends on is the picture of the run: ask the renderer
      * for that frame and let its present land before the loop is ended. */
-    if (g_game_capture[0] && !g_game_capture_requested) {
+    if (g_game_capture[0] && !g_game_capture_requested && !runtime_cli_console_mode()) {
         g_game_capture_requested = 1;
         g_game_capture_frame = presented;
         render_request_capture(g_game_capture, g_game_capture_width, g_game_capture_height);

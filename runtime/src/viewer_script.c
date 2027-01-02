@@ -1,5 +1,5 @@
 /*
- * project-igi-reversed — the Game Runtime's script step.  See
+ * project-igi-reversed — the VM Runtime's script step.  See
  * runtime/include/viewer_script.h for the contract.
  */
 #include "viewer_script.h"
@@ -12,7 +12,7 @@
 #include <string.h>
 
 /* Script commands that would boot a level, start a mission or drive the menu
- * flow.  The Game Runtime shows the section's asset and never starts the game,
+ * flow.  The VM Runtime shows the section's asset and never starts the game,
  * so a script that names one of these is refused before the VM runs it. */
 static const char *const g_refused_commands[] = {
     "Flow_RequestEvent",
@@ -173,7 +173,7 @@ int viewer_script_run(Ctx *c, const char *path)
     }
     if (refused) {
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
-                       "viewer: script '%s' refused - it calls %s, and the Game Runtime never "
+                       "viewer: script '%s' refused - it calls %s, and the VM Runtime never "
                        "boots a level or the menu flow",
                        path, refused_command);
         return -1;

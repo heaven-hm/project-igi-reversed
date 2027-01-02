@@ -1,5 +1,5 @@
 /*
- * project-igi-reversed — the Game Runtime script shadow directory.
+ * project-igi-reversed — the VM Runtime script shadow directory.
  * See runtime/include/runtime_shadow.h for the contract.
  */
 #include "runtime_shadow.h"

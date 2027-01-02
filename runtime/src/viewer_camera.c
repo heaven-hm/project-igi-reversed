@@ -1,4 +1,4 @@
-/* Game Runtime viewer camera look.
+/* VM Runtime viewer camera look.
  *
  * The camera the scene framed can be turned with the player's own mouse,
  * through the game's own code:

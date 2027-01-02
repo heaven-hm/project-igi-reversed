@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Verify the Game Runtime uses recovered game natives, not fakes or raw guesses.
+"""Verify the VM Runtime uses recovered game natives, not fakes or raw guesses.
 
-The Game Runtime (`runtime/`, `shim/` and any viewer/HUD/sound/model path) may only
+The VM Runtime (`runtime/`, `shim/` and any viewer/HUD/sound/model path) may only
 drive the game through a recovered native: a symbol in `src/` or the guest call path
 to one.  Anything that imitates game behaviour instead is a violation of AGENTS.md
 section 6 (differential-test integrity) and of the owner's rule against fake and mock
@@ -255,7 +255,7 @@ def _retail_addresses(text: str) -> list[tuple[int, int]]:
 
 
 def scan(root: Path = ROOT, files: list[Path] | None = None) -> list[Finding]:
-    """Scan the Game Runtime and return every policy violation as a Finding."""
+    """Scan the VM Runtime and return every policy violation as a Finding."""
     root = root.resolve()
     functions, globals_, recovered = load_symbol_index(root)
     findings: set[Finding] = set()

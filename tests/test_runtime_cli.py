@@ -1,4 +1,4 @@
-"""Game Runtime command-line surface (`igi1vm`) regression tests.
+"""VM Runtime command-line surface (`igi1vm`) regression tests.
 
 These cover the lifecycle manager (start / ps / pause / resume / stop) and the
 ini introspection (`runtime list`, `--list-viewer`, `inspect`, `help`,
@@ -159,7 +159,9 @@ def test_list_viewer_without_an_ini_fails_loudly(tmp_path: Path) -> None:
 def test_help_and_version(tmp_path: Path) -> None:
     help_proc = _run(tmp_path, ["help"])
     assert help_proc.returncode == 0
-    assert "start   runtime-cli" in help_proc.stdout
+    assert "start runtime <name>" in help_proc.stdout
+    assert "--mode console|game" in help_proc.stdout
+    assert "runtime-game / runtime-console" in help_proc.stdout
     assert "--list-viewer" in help_proc.stdout
     version_proc = _run(tmp_path, ["version"])
     assert version_proc.returncode == 0
@@ -201,29 +203,29 @@ def test_start_pause_resume_stop_lifecycle(tmp_path: Path) -> None:
     stub = _write_stub(tmp_path, sleep=30)
     runner_env = {"IGI1VM_RUNNER": str(stub)}
     try:
-        started = _run(tmp_path, ["start", "runtime-cli", "human", "--frames", "3"], runner_env)
+        started = _run(tmp_path, ["start", "runtime", "human", "--mode", "game", "--frames", "3"], runner_env)
         assert started.returncode == 0, started.stderr
         assert "runtime 'human' started (pid " in started.stdout
-        assert "mode runtime-cli" in started.stdout
+        assert "mode game" in started.stdout
         pid = _start_pid(started.stdout)
         assert _process_alive(pid)
 
         running = _run(tmp_path, ["ps"], runner_env)
         assert running.returncode == 0, running.stderr
-        assert "human" in running.stdout and "runtime-cli" in running.stdout
+        assert "human" in running.stdout and "game" in running.stdout
         assert "running" in running.stdout
 
-        paused = _run(tmp_path, ["pause", "runtime-cli", "human"], runner_env)
+        paused = _run(tmp_path, ["pause", "runtime", "human"], runner_env)
         assert paused.returncode == 0, paused.stderr
         assert "paused" in _run(tmp_path, ["ps"], runner_env).stdout
         assert _process_state(pid).startswith("T"), _process_state(pid)
 
-        resumed = _run(tmp_path, ["resume", "runtime-cli", "human"], runner_env)
+        resumed = _run(tmp_path, ["resume", "runtime", "human"], runner_env)
         assert resumed.returncode == 0, resumed.stderr
         assert "running" in _run(tmp_path, ["ps"], runner_env).stdout
         assert "T" not in _process_state(pid), _process_state(pid)
 
-        stopped = _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
+        stopped = _run(tmp_path, ["stop", "runtime", "human"], runner_env)
         assert stopped.returncode == 0, stopped.stderr
         assert "stopped" in stopped.stdout
         assert "stopped" in _run(tmp_path, ["ps"], runner_env).stdout
@@ -234,12 +236,12 @@ def test_start_pause_resume_stop_lifecycle(tmp_path: Path) -> None:
                 os.kill(pid, 9)
             except OSError:
                 pass
-        _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
+        _run(tmp_path, ["stop", "runtime", "human"], runner_env)
 
 
 def test_start_rejects_an_unknown_section(tmp_path: Path) -> None:
     _write_ini(tmp_path)
-    proc = _run(tmp_path, ["start", "runtime-cli", "nope"], {"IGI1VM_RUNNER": "/bin/true"})
+    proc = _run(tmp_path, ["start", "runtime", "nope"], {"IGI1VM_RUNNER": "/bin/true"})
     assert proc.returncode == 2
     assert "not in" in proc.stderr and "human" in proc.stderr
 
@@ -247,7 +249,7 @@ def test_start_rejects_an_unknown_section(tmp_path: Path) -> None:
 def test_start_logs_follows_the_runtime_until_it_exits(tmp_path: Path) -> None:
     _write_ini(tmp_path)
     stub = _write_stub(tmp_path, sleep=0.2)
-    proc = _run(tmp_path, ["start", "runtime-cli", "human", "--frames", "2", "--logs"],
+    proc = _run(tmp_path, ["start", "runtime", "human", "--mode", "game", "--frames", "2", "--logs"],
                 {"IGI1VM_RUNNER": str(stub)})
     assert proc.returncode == 0, proc.stderr
     assert "viewer: stub" in proc.stdout
@@ -260,10 +262,10 @@ def test_restart_reuses_the_recorded_options(tmp_path: Path) -> None:
     stub = _write_stub(tmp_path, sleep=30)
     runner_env = {"IGI1VM_RUNNER": str(stub)}
     try:
-        started = _run(tmp_path, ["start", "runtime-cli", "human", "--frames", "3"], runner_env)
+        started = _run(tmp_path, ["start", "runtime", "human", "--mode", "game", "--frames", "3"], runner_env)
         assert started.returncode == 0, started.stderr
         first_pid = _start_pid(started.stdout)
-        restarted = _run(tmp_path, ["restart", "runtime-cli", "human"], runner_env)
+        restarted = _run(tmp_path, ["restart", "runtime", "human"], runner_env)
         assert restarted.returncode == 0, restarted.stderr
         assert "frames 3" in restarted.stdout
         second_pid = _start_pid(restarted.stdout)
@@ -289,11 +291,11 @@ def test_restart_reuses_the_recorded_options(tmp_path: Path) -> None:
                     os.kill(candidate, 9)
                 except OSError:
                     pass
-        _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
+        _run(tmp_path, ["stop", "runtime", "human"], runner_env)
 
 
 def test_stop_when_not_running_is_a_no_op(tmp_path: Path) -> None:
-    proc = _run(tmp_path, ["stop", "runtime-cli", "human"])
+    proc = _run(tmp_path, ["stop", "runtime", "human"])
     assert proc.returncode == 0
     assert "is not running" in proc.stdout
 
@@ -303,7 +305,7 @@ def test_start_passes_the_shadow_directory_to_the_runtime(tmp_path: Path) -> Non
     shadow = tmp_path / "shadow"
     shadow.mkdir()
     stub = _write_stub(tmp_path, sleep=0.2)
-    proc = _run(tmp_path, ["start", "runtime-cli", "human", "--frames", "1",
+    proc = _run(tmp_path, ["start", "runtime", "human", "--mode", "game", "--frames", "1",
                            "--shadow", str(shadow), "--logs"],
                 {"IGI1VM_RUNNER": str(stub)})
     assert proc.returncode == 0, proc.stderr
@@ -317,7 +319,7 @@ def test_start_passes_the_shadow_directory_to_the_runtime(tmp_path: Path) -> Non
 def test_start_rejects_a_missing_shadow_directory(tmp_path: Path) -> None:
     _write_ini(tmp_path)
     missing = tmp_path / "no-such-shadow"
-    proc = _run(tmp_path, ["start", "runtime-cli", "human", "--shadow", str(missing)],
+    proc = _run(tmp_path, ["start", "runtime", "human", "--mode", "game", "--shadow", str(missing)],
                 {"IGI1VM_RUNNER": "/bin/true"})
     assert proc.returncode == 2
     assert "shadow directory not found" in proc.stderr
@@ -331,11 +333,11 @@ def test_restart_reuses_the_recorded_shadow_directory(tmp_path: Path) -> None:
     stub = _write_stub(tmp_path, sleep=30)
     runner_env = {"IGI1VM_RUNNER": str(stub)}
     try:
-        started = _run(tmp_path, ["start", "runtime-cli", "human", "--shadow", str(shadow)],
+        started = _run(tmp_path, ["start", "runtime", "human", "--mode", "game", "--shadow", str(shadow)],
                        runner_env)
         assert started.returncode == 0, started.stderr
         first_pid = _start_pid(started.stdout)
-        restarted = _run(tmp_path, ["restart", "runtime-cli", "human"], runner_env)
+        restarted = _run(tmp_path, ["restart", "runtime", "human"], runner_env)
         assert restarted.returncode == 0, restarted.stderr
         assert f"shadow: {shadow}" in restarted.stdout
         second_pid = _start_pid(restarted.stdout)
@@ -346,4 +348,67 @@ def test_restart_reuses_the_recorded_shadow_directory(tmp_path: Path) -> None:
                     os.kill(candidate, 9)
                 except OSError:
                     pass
-        _run(tmp_path, ["stop", "runtime-cli", "human"], runner_env)
+        _run(tmp_path, ["stop", "runtime", "human"], runner_env)
+
+
+def test_console_mode_is_recorded_and_passed_to_the_runtime(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    stub = _write_stub(tmp_path, sleep=0.2)
+    proc = _run(tmp_path, ["start", "runtime", "human", "--mode", "console", "--frames", "2", "--logs"],
+                {"IGI1VM_RUNNER": str(stub)})
+    assert proc.returncode == 0, proc.stderr
+    assert "mode console" in proc.stdout
+    assert "viewer: stub" in proc.stdout
+    assert "console" in _run(tmp_path, ["ps"]).stdout
+    runs_file = tmp_path / "state" / "human.runs"
+    assert runs_file.exists(), proc.stdout
+    assert "--mode console" in runs_file.read_text()
+
+
+def test_console_mode_is_the_default_and_mode_game_can_be_named(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    stub = _write_stub(tmp_path, sleep=0.2)
+    default = _run(tmp_path, ["start", "runtime", "human", "--logs"], {"IGI1VM_RUNNER": str(stub)})
+    assert default.returncode == 0, default.stderr
+    assert "mode console" in default.stdout
+    named = _run(tmp_path, ["start", "runtime", "human", "--mode", "game", "--logs"],
+                 {"IGI1VM_RUNNER": str(stub)})
+    assert named.returncode == 0, named.stderr
+    assert "mode game" in named.stdout
+    aliased = _run(tmp_path, ["start", "runtime-game", "human", "--logs"],
+                   {"IGI1VM_RUNNER": str(stub)})
+    assert aliased.returncode == 0, aliased.stderr
+    assert "mode game" in aliased.stdout
+    console_alias = _run(tmp_path, ["start", "runtime-console", "human", "--logs"],
+                         {"IGI1VM_RUNNER": str(stub)})
+    assert console_alias.returncode == 0, console_alias.stderr
+    assert "mode console" in console_alias.stdout
+
+
+def test_an_unknown_mode_is_refused(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    proc = _run(tmp_path, ["start", "--mode", "shell", "human"], {"IGI1VM_RUNNER": "/bin/true"})
+    assert proc.returncode == 2
+    assert "unknown mode 'shell'" in proc.stderr
+
+
+def test_restart_reuses_the_recorded_console_mode(tmp_path: Path) -> None:
+    _write_ini(tmp_path)
+    stub = _write_stub(tmp_path, sleep=30)
+    runner_env = {"IGI1VM_RUNNER": str(stub)}
+    try:
+        started = _run(tmp_path, ["start", "runtime", "human"], runner_env)
+        assert started.returncode == 0, started.stderr
+        first_pid = _start_pid(started.stdout)
+        restarted = _run(tmp_path, ["restart", "human"], runner_env)
+        assert restarted.returncode == 0, restarted.stderr
+        assert "mode console" in restarted.stdout
+        second_pid = _start_pid(restarted.stdout)
+    finally:
+        for candidate in (locals().get("first_pid"), locals().get("second_pid")):
+            if candidate:
+                try:
+                    os.kill(candidate, 9)
+                except OSError:
+                    pass
+        _run(tmp_path, ["stop", "runtime", "human"], runner_env)

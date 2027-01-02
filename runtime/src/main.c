@@ -154,7 +154,7 @@ static void log_emit_line(RtLogCat cat, RtLogSev sev, const char *fmt, va_list a
     }
     va_list ap2;
     va_copy(ap2, ap);
-    /* The Game Runtime's --logs puts the runtime log on stdout. */
+    /* The VM Runtime's --logs puts the runtime log on stdout. */
     FILE *stream = runtime_cli_logs() ? stdout : stderr;
     fprintf(stream, "[%7.3f] ", t);
     vfprintf(stream, fmt, ap);
@@ -965,7 +965,7 @@ static void terrain_setting(void)
 
 int main(int argc, char **argv)
 {
-    /* Game Runtime CLI (igi1vm): the lifecycle commands run here and return
+    /* VM Runtime CLI (igi1vm): the lifecycle commands run here and return
      * their exit code; the viewer options are consumed into runtime_cli.h's
      * state and the remaining arguments are compacted in place for the boot. */
     int runtime_cli_status = runtime_cli_main(&argc, &argv);
@@ -1023,7 +1023,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
     }
-    /* Game Runtime viewer: the [<name>] section is read from igi1vm.ini before
+    /* VM Runtime viewer: the [<name>] section is read from igi1vm.ini before
      * the guest starts, so the runtime the boot offers is already resolved by
      * the time Game_Start hands over. */
     if (runtime_cli_requested() && runtime_cli_apply_section(g_game_dir) != 0)
@@ -1032,6 +1032,16 @@ int main(int argc, char **argv)
      * read; it is configured for a viewer run and an ordinary game boot alike. */
     if (runtime_cli_apply_shadow(g_game_dir) != 0)
         return 2;
+    /* VM Runtime `console` mode (`--mode console` or the section's
+     * `mode = console`): no UI window, logs only.  Set before any SDL init so
+     * the platform and renderer layers stay headless. */
+    if (runtime_cli_requested() && runtime_cli_console_mode()) {
+#if defined(_WIN32)
+        _putenv("IGI_HEADLESS=1");
+#else
+        setenv("IGI_HEADLESS", "1", 1);
+#endif
+    }
     /* Playable mode (a section with kind = game): the section's mission goes
      * onto the guest command line as the retail `levelN` token, which
      * Game_Init (0x00415B10) parses into the mission id and turns the intro
@@ -1075,8 +1085,9 @@ int main(int argc, char **argv)
     if (rt_vm_active()) {
         const RtVmSection *vm = rt_vm_section();
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "runtime: [%s] kind=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
-                       vm->name, vm->kind[0] ? vm->kind : "(unset)", vm->asset,
+                       "runtime: [%s] kind=%s mode=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
+                       vm->name, vm->kind[0] ? vm->kind : "(unset)",
+                       runtime_cli_console_mode() ? "console" : "game", vm->asset,
                        vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
     }
     mem_init();

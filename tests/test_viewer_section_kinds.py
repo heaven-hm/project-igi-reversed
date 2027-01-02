@@ -1,4 +1,4 @@
-"""Game Runtime: the section kind selects the presentation, in one place.
+"""VM Runtime: the section kind selects the presentation, in one place.
 
 `igi1vm.ini` names every runtime's job with `kind`, and the kind alone decides
 what the run shows: a model view (free camera, no HUD), the human player view,

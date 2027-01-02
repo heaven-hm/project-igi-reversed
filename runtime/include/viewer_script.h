@@ -1,12 +1,12 @@
 /*
- * project-igi-reversed — the Game Runtime's script step.
+ * project-igi-reversed — the VM Runtime's script step.
  *
  * A viewer section can name a compiled script (`script = <path>.qvm`): the
  * viewer runs it in the game's own script VM after `Modules_Open` and the
  * display mode, before its frame loop, so a script that asks the game to load
  * a level or start a mission is refused and logged instead of run.
  *
- * The Game Runtime is a visual runtime: it shows the section's asset (a model,
+ * The VM Runtime is a visual runtime: it shows the section's asset (a model,
  * a sound, a status message) and never boots a level or opens the menu flow.
  * A script is the one place that could try, so the image's identifier table is
  * checked for the flow commands before the VM ever sees it.

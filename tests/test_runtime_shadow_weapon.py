@@ -1,4 +1,4 @@
-"""Game Runtime shadow directory: an edited WEAPONS/*/WEAPON.QVM wins, writes stay in shadow.
+"""VM Runtime shadow directory: an edited WEAPONS/*/WEAPON.QVM wins, writes stay in shadow.
 
 The playable mode (`kind = game`) boots the real game with the shadow directory
 active: the game's own file layer reads through `win_path_to_host_read`, which

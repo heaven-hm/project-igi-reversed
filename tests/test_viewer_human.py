@@ -1,4 +1,4 @@
-"""Game Runtime viewer: the `kind = human` section shows the game's human model.
+"""VM Runtime viewer: the `kind = human` section shows the game's human model.
 
 Drives the real `igi1` binary with `--viewer human` against the US retail game
 folder: the section names a skeleton (bone) model in its container and the view

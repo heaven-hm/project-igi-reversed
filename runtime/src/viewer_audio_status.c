@@ -1,4 +1,4 @@
-/* Game Runtime viewer: the audio and on-screen text half.
+/* VM Runtime viewer: the audio and on-screen text half.
  *
  * The `[viewer]` section's `sound` plays through the game's sound system, and
  * its `message` draws the status message resource through the game's own

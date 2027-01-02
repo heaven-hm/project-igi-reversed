@@ -1,4 +1,4 @@
-"""Game Runtime viewer scene: world, auto-framed camera, viewport, clear colour and light.
+"""VM Runtime viewer scene: world, auto-framed camera, viewport, clear colour and light.
 
 The scene module (`runtime/src/viewer_scene.c`) drives recovered US retail
 functions by address.  These portable checks pin those addresses to the symbol

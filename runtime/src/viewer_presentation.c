@@ -1,4 +1,4 @@
-/* Game Runtime viewer: the section-kind presentation table.
+/* VM Runtime viewer: the section-kind presentation table.
  * See runtime/include/viewer_presentation.h for the contract. */
 #include "viewer_presentation.h"
 

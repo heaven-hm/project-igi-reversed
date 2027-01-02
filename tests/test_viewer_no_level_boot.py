@@ -1,4 +1,4 @@
-"""Game Runtime viewer sections never boot a level.
+"""VM Runtime viewer sections never boot a level.
 
 A viewer section (model, hud, human, sound, status, script) shows its asset and
 nothing more: it never puts a `levelN` token on the guest command line, never

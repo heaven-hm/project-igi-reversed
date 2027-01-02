@@ -1,4 +1,4 @@
-/* Game Runtime viewer scene: world, camera, viewport, clear colour and light.
+/* VM Runtime viewer scene: world, camera, viewport, clear colour and light.
  *
  * A model is only drawn when the viewport's own draw handler runs inside a
  * scene. The game's level start assembles it the same way the model view box

@@ -135,7 +135,7 @@ void win_path_to_host(const char *win, char *out, size_t out_size)
     snprintf(out, out_size, "%s/%s", root, rest);
 }
 
-/* Host path for reading a game file: the Game Runtime's shadow directory wins
+/* Host path for reading a game file: the VM Runtime's shadow directory wins
  * over the install's own copy, so an edited script or asset placed there at
  * the same relative path is the one the runtime loads. */
 void win_path_to_host_read(const char *win, char *out, size_t out_size)
@@ -932,7 +932,7 @@ SHIM(kernel32, GetDriveTypeA)
 }
 
 /* FindFirstFile / FindNextFile over a directory with a case-insensitive wildcard.
- * When the Game Runtime's shadow directory has the same relative directory, its
+ * When the VM Runtime's shadow directory has the same relative directory, its
  * entries are listed first, so the size and time the game sees for a shadowed
  * file are the edited copy's; the install's copy of that name is skipped. */
 typedef struct FindState {

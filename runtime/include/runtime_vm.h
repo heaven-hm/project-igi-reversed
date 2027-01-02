@@ -1,16 +1,16 @@
 /*
- * project-igi-reversed — Game Runtime ini schema (igi1vm.ini).
+ * project-igi-reversed — VM Runtime ini schema (igi1vm.ini).
  *
- * The Game Runtime is the runtime with its own job: a window, the display and
+ * The VM Runtime is the runtime with its own job: a window, the display and
  * the game's own renderer, and one asset (a model, a sound, a material, a
  * status message).  It starts from the command line (`igi1vm start
- * runtime-cli <name>` or `igi1 <game> --viewer <name>`) and from the GUI's
+ * game <name>` or `igi1 <game> --viewer <name>`) and from the GUI's
  * Runtime pane later, both through the same entry.
  *
  * The section named on the command line is read from igi1vm.ini, one block per
  * runtime:
  *
- *     [runtime]              ; igi1vm start runtime-cli human
+ *     [runtime]              ; igi1vm start game human
  *     active = human         ; default when no name is given
  *
  *     [human]                ; the runtime named "human"
@@ -27,6 +27,9 @@
  *                            ; ignored when kind = game
  *     shadow = shadow/       ; script shadow directory (relative to the game folder;
  *                            ; a [runtime] shadow = ... is the default for every block)
+ *     mode   = game          ; VM Runtime mode: game (the real game's window) |
+ *                            ; console (no UI window, logs only; the CLI default)
+ *     level  = 3             ; kind = game: the mission the playable mode boots
  *     level = 3              ; kind = game: the mission the playable mode boots
  *
  * A playable section (kind = game) must not carry a frames/seconds budget: the
@@ -66,6 +69,7 @@ typedef struct RtVmSection {
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
     char script[RT_VM_CAPTURE_MAX];  /* compiled script the viewer runs ("" = none) */
     int level;                       /* kind = game: the mission the playable mode boots (0 = none) */
+    char mode[16];                   /* game | console: the windowed game or the headless console */
     int width;
     int height;
     int frames;                      /* viewer frame budget (0 = default 30); 0 for kind = game */

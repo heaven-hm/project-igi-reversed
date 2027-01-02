@@ -1,4 +1,4 @@
-/* Game Runtime viewer scene: world, camera, viewport, clear colour and light.
+/* VM Runtime viewer scene: world, camera, viewport, clear colour and light.
  *
  * `ViewportQTask_DrawHandler` draws nothing without a scene: the game's own
  * level start builds one with `World_New` (the terrain/world container),

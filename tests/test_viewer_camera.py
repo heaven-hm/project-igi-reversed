@@ -1,4 +1,4 @@
-"""Game Runtime viewer camera look: the game's own config, input and look code.
+"""VM Runtime viewer camera look: the game's own config, input and look code.
 
 The camera look (`runtime/src/viewer_camera.c`) must not carry a key table, an
 input layer or a look formula of its own: the profile comes from the game's

@@ -1,4 +1,4 @@
-/* Game Runtime viewer: window + Direct3D device + renderer with no flow screen.
+/* VM Runtime viewer: window + Direct3D device + renderer with no flow screen.
  *
  * A viewer run boots the game as usual, but the game's `Game_Start` never starts
  * the flow screen: the bring-up runs the engine init (`Modules_Open`, which owns
@@ -7,7 +7,7 @@
  * section asks for and presents it. No intro, no menu, no level.
  *
  * CLI:  igi1 <gamedir> --viewer <name> [--capture out.png] [--frames N] [--logs]
- *       igi1vm start runtime-cli <name> [--frames N] [--logs]
+ *       igi1vm start game <name> [--frames N] [--logs]
  * Config: the [<name>] block of igi1vm.ini (runtime/include/runtime_vm.h), read
  * through runtime/src/runtime_cli.c.  The block's `kind` selects the
  * presentation (runtime/include/viewer_presentation.h): the one table that
@@ -58,7 +58,7 @@ int viewer_requested(void);
  * --frames and --capture. */
 const ViewerConfig *viewer_config(void);
 
-/* The Game Runtime entry point, installed as the recompiled `Game_Start`
+/* The VM Runtime entry point, installed as the recompiled `Game_Start`
  * (0x00401000) entry hook. Returns 1 when the viewer handled the call (the
  * guest's Game_Start then returns 0 and AppMain_WinMain tears the window
  * down), 0 for a stock game run. */

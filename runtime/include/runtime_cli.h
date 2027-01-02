@@ -1,22 +1,26 @@
 /*
- * project-igi-reversed — the Game Runtime command-line surface (igi1vm).
+ * project-igi-reversed — the VM Runtime command-line surface (igi1vm).
  *
  * The owner's shapes:
  *
- *   igi1vm start   runtime-cli <name> [--frames N] [--logs] [--capture out.png]
- *   igi1vm start   runtime-game <name> [--frames N] [--logs]
+ *   igi1vm start   runtime <name> [--mode console|game] [--frames N] [--logs]
+ *                                 [--capture out.png]
  *   igi1vm ps
- *   igi1vm stop    runtime-cli <name>
- *   igi1vm restart runtime-cli <name>
- *   igi1vm pause   runtime-cli <name>
- *   igi1vm resume  runtime-cli <name>
+ *   igi1vm stop    runtime <name>
+ *   igi1vm restart runtime <name>
+ *   igi1vm pause   runtime <name>
+ *   igi1vm resume  runtime <name>
  *   igi1vm runtime list                (alias: igi1vm --list-viewer)
  *
  *   igi1 <game path> --viewer <name> [--capture out.png] [--frames N] [--logs]
  *
- * `runtime-cli` (default) opens the Game Runtime by running the viewer in its
- * own process; `runtime-game` runs the same runtime in the game's window mode.
- * `start` launches the runtime detached and records it under
+ * The VM Runtime has two modes.  `console` (the default for `start runtime`)
+ * runs the runtime with no UI window, logs only: the runtime runs headless, so
+ * the same log lines are written and no window or renderer context is created.
+ * `game` opens the runtime with its game window (the real game running with the
+ * edited files from the shadow directory).  `runtime-game` and
+ * `runtime-console` are aliases for the command word; `--game` and `--console`
+ * alias `--mode`.  `start` launches the runtime detached and records it under
  * $TMPDIR/igi1vm-runtime/<name>.json, so `ps`, `stop`, `pause`, `resume` and
  * `restart` from another shell act on that instance.  `--logs` follows the
  * runtime's log to stdout until it exits.
@@ -29,8 +33,8 @@
 
 #include <stddef.h>
 
-/* Parse the Game Runtime command line.  `argc_io`/`argv_io` are compacted in
- * place: the Game Runtime options are consumed, the rest (game folder, --config,
+/* Parse the VM Runtime command line.  `argc_io`/`argv_io` are compacted in
+ * place: the VM Runtime options are consumed, the rest (game folder, --config,
  * --trace-native, guest arguments) stay for the ordinary boot.
  *
  * Returns the exit code for a management command (start/stop/ps/list/...), or
@@ -55,10 +59,11 @@ int runtime_cli_frames(void);
  * to stdout rather than stderr. */
 int runtime_cli_logs(void);
 
-/* 1 for `runtime-game` (the game's windowed mode), 0 for `runtime-cli`. */
-int runtime_cli_game_mode(void);
+/* 1 when the run was started in the `console` mode (no UI window, logs only),
+ * 0 for the `game` mode (the runtime's own window). */
+int runtime_cli_console_mode(void);
 
-/* The game folder given with --game-dir/--dir on the Game Runtime command
+/* The game folder given with --game-dir/--dir on the VM Runtime command
  * line ("" when the ordinary IGI_PATH/IGI_DIR lookup applies). */
 const char *runtime_cli_game_dir(void);
 

@@ -1,4 +1,4 @@
-/* Game Runtime viewer: the game's own human / player model (`kind = human`).
+/* VM Runtime viewer: the game's own human / player model (`kind = human`).
  *
  * A human section shows a character model the way the game draws one.  The
  * model is a skeleton (bone) mesh, and the object the game's `Human` task is
