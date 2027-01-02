@@ -40,6 +40,16 @@ static const ViewerPresentation g_viewer_presentations[] = {
 #define VIEWER_PRESENTATION_COUNT \
     (sizeof(g_viewer_presentations) / sizeof(g_viewer_presentations[0]))
 
+int viewer_presentation_known(const char *kind)
+{
+    if (!kind || !*kind)
+        return 0;
+    for (size_t index = 0; index < VIEWER_PRESENTATION_COUNT; index++)
+        if (strcmp(g_viewer_presentations[index].kind, kind) == 0)
+            return 1;
+    return 0;
+}
+
 const ViewerPresentation *viewer_presentation_for_kind(const char *kind)
 {
     if (kind && *kind) {

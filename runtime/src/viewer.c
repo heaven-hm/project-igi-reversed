@@ -30,6 +30,7 @@
 #include "runtime.h"
 #include "native.h"
 #include "viewer.h"
+#include "viewer_identity.h"
 #include "viewer_script.h"
 #include "runtime_cli.h"
 #include "runtime_vm.h"
@@ -142,6 +143,10 @@ const ViewerConfig *viewer_config(void)
     g_viewer.script = "";
     g_viewer.ini_path = rt_vm_ini_path();
     g_viewer.section = runtime_cli_section()[0] ? runtime_cli_section() : "viewer";
+    g_viewer.kind_text = section ? section->kind : "";
+    g_viewer.kind_defaulted = !viewer_presentation_known(g_viewer.kind_text);
+    g_viewer.section_from_ini = rt_vm_section_from_ini();
+    g_viewer.level = section ? section->level : 0;
     g_viewer.frames = VIEWER_DEFAULT_FRAMES;
     g_viewer.width = 0;
     g_viewer.height = 0;
@@ -244,11 +249,9 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
 
     const ViewerConfig *config = viewer_config();
     const ViewerPresentation *presentation = config->presentation;
-    viewer_print("viewer: section [%s]%s%s | kind %s -> %s | model '%s' sound '%s' message '%s' frames %d",
-                 config->section, config->ini_path[0] ? " from " : "", config->ini_path,
-                 presentation->kind, presentation->label,
-                 config->model ? config->model : "", config->sound ? config->sound : "",
-                 config->message ? config->message : "", config->frames);
+    char identity_line[1024];
+    viewer_identity_line(config, identity_line, sizeof(identity_line));
+    viewer_print("%s", identity_line);
     if (runtime_cli_console_mode())
         viewer_print("viewer: VM Runtime console mode (no UI window, logs only)");
 
