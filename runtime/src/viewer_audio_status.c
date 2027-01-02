@@ -23,18 +23,12 @@
  * message task is parented to when there is no level task to parent it to). */
 #define GAME_ROOT_OFFSET 0x44u
 
-/* The status screen's scene and its status-message screen (StatusScreen). */
+/* The status screen's scene offset. */
 #define STATUS_SCREEN_SCENE_FIELD 0x20u
-#define STATUS_SCREEN_MESSAGES_FIELD 0x4e4u
-
-/* The LevelFlow MenuManager pointer the status message font lookup reads. */
-#define LEVEL_FLOW_MENU_FIELD 0x120u
-#define LEVEL_FLOW_SIZE 0x128u
 
 /* The in-game menu resource whose MenuManager holds the status-message fonts
- * (font1.fnt / font4.fnt), and the menu manager's resource path field. */
+ * (font1.fnt / font4.fnt). */
 #define GAME_MENU_RESOURCE "LOCAL:menusystem/ingamemenu.res"
-#define MENU_MANAGER_RESOURCE_FIELD 0xd4u
 
 /* The sound directory the sound definitions and the sound list are loaded
  * from, as LevelStart loads them: the game's own strings "LOCAL:common/sounds"
@@ -151,19 +145,20 @@ static uint32_t viewer_level_flow(void)
     uint32_t menu_manager = (uint32_t)viewer_call("Task_New", 3, task_arguments);
     if (menu_manager == 0u)
         return 0u;
-    char *resource_field =
-        (char *)igi_ptr((uintptr_t)(menu_manager + MENU_MANAGER_RESOURCE_FIELD));
-    memcpy(resource_field, GAME_MENU_RESOURCE, sizeof GAME_MENU_RESOURCE);
+    GuestMenuManager *menu_view = (GuestMenuManager *)igi_ptr((uintptr_t)menu_manager);
+    snprintf(menu_view->resourcePath, sizeof menu_view->resourcePath, "%s",
+             GAME_MENU_RESOURCE);
     viewer_call("MenuManager_LoadResources", 1, &menu_manager);
     uint32_t font_name = scratch_strdup_permanent("font1.fnt");
     uint32_t font_arguments[2] = { menu_manager, font_name };
     uint32_t font = (uint32_t)viewer_call("MenuManager_FindFont", 2, font_arguments);
     viewer_feature_log("menu manager %08X font1 %08X", menu_manager, font);
 
-    uint32_t alloc_arguments[2] = { LEVEL_FLOW_SIZE, 4u };
+    uint32_t alloc_arguments[2] = { (uint32_t)sizeof(GuestLevelFlow), 4u };
     level_flow = (uint32_t)viewer_call("Mem_Alloc", 2, alloc_arguments);
-    memset(igi_ptr((uintptr_t)level_flow), 0, LEVEL_FLOW_SIZE);
-    *(uint32_t *)igi_ptr((uintptr_t)(level_flow + LEVEL_FLOW_MENU_FIELD)) = menu_manager;
+    GuestLevelFlow *flow = (GuestLevelFlow *)igi_ptr((uintptr_t)level_flow);
+    memset(flow, 0, sizeof *flow);
+    flow->menu = menu_manager;
     *(uint32_t *)(g_mem + US_LEVEL_FLOW_PTR_ADDR) = level_flow;
     return level_flow;
 }

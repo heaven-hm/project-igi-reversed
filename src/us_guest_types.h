@@ -1150,7 +1150,8 @@ typedef struct GuestMenuManager {
     int32_t state;                  /* 0x28 */
     uint8_t unk2C[0xD0 - 0x2C];
     int32_t drawFade;               /* 0xD0 */
-    uint8_t unkD4[0x26C2 - 0xD4];
+    char resourcePath[0x100];       /* 0xD4: menu resource path */
+    uint8_t unk1D4[0x26C2 - 0x1D4];
     uint8_t inputEnabled;           /* 0x26C2 */
     uint8_t idleTimeout;            /* 0x26C3 */
     uint8_t busy;                   /* 0x26C4 */
@@ -1159,6 +1160,7 @@ typedef struct GuestMenuManager {
 } GuestMenuManager;
 _Static_assert(offsetof(GuestMenuManager, state) == 0x28, "GuestMenuManager.state");
 _Static_assert(offsetof(GuestMenuManager, drawFade) == 0xD0, "GuestMenuManager.drawFade");
+_Static_assert(offsetof(GuestMenuManager, resourcePath) == 0xD4, "GuestMenuManager.resourcePath");
 _Static_assert(offsetof(GuestMenuManager, inputEnabled) == 0x26C2, "GuestMenuManager.inputEnabled");
 _Static_assert(offsetof(GuestMenuManager, busy) == 0x26C4, "GuestMenuManager.busy");
 _Static_assert(offsetof(GuestMenuManager, input) == 0x27CC, "GuestMenuManager.input");
@@ -1228,11 +1230,16 @@ typedef struct GuestLevelFlow {
     uint8_t pad62[2];
     int32_t eDifficulty;            /* 0x64 */
     int32_t nTick;                  /* 0x68 */
+    uint8_t unk6C[0x120 - 0x6C];
+    uint32_t menu;                  /* 0x120: MenuManager * */
+    int32_t unk124;                 /* 0x124 */
 } GuestLevelFlow;
 _Static_assert(offsetof(GuestLevelFlow, isComplete) == 0x60, "GuestLevelFlow.isComplete");
 _Static_assert(offsetof(GuestLevelFlow, isFailed) == 0x61, "GuestLevelFlow.isFailed");
 _Static_assert(offsetof(GuestLevelFlow, eDifficulty) == 0x64, "GuestLevelFlow.eDifficulty");
 _Static_assert(offsetof(GuestLevelFlow, nTick) == 0x68, "GuestLevelFlow.nTick");
+_Static_assert(offsetof(GuestLevelFlow, menu) == 0x120, "GuestLevelFlow.menu");
+_Static_assert(sizeof(GuestLevelFlow) == 0x128, "GuestLevelFlow size");
 
 typedef struct GuestLevel {
     uint8_t prefix0[0x28];
