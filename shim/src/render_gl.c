@@ -11,6 +11,8 @@
 #include <stddef.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
+#include <strings.h>
 #if defined(__ARM_NEON) || defined(__ARM_NEON__)
 #include <arm_neon.h>
 #endif
@@ -376,6 +378,215 @@ void render_begin_frame(void)
 }
 
 
+/* A capture asked for by the Game Runtime viewer (runtime/src/viewer.c): the
+ * path is written for the next presented frame, resampled to the requested
+ * image size (0 keeps the game's render size), and the request is cleared. */
+static char capture_path[640];
+static int capture_width;
+static int capture_height;
+
+void render_request_capture(const char *path, int width, int height)
+{
+    if (!path) {
+        capture_path[0] = '\0';
+        capture_width = 0;
+        capture_height = 0;
+        return;
+    }
+    snprintf(capture_path, sizeof(capture_path), "%s", path);
+    capture_width = width > 0 ? width : 0;
+    capture_height = height > 0 ? height : 0;
+}
+
+static uint32_t png_crc_step(uint32_t crc, const uint8_t *d, size_t n)
+{
+    for (size_t i = 0; i < n; i++) {
+        crc ^= d[i];
+        for (int k = 0; k < 8; k++)
+            crc = (crc >> 1) ^ (0xEDB88320u & (uint32_t)(-(int32_t)(crc & 1u)));
+    }
+    return crc;
+}
+
+static uint32_t png_adler32(const uint8_t *d, size_t n)
+{
+    uint32_t a = 1, b = 0;
+    for (size_t i = 0; i < n; i++) {
+        a = (a + d[i]) % 65521u;
+        b = (b + a) % 65521u;
+    }
+    return (b << 16) | a;
+}
+
+static void png_chunk(FILE *f, const char *type, const uint8_t *data, uint32_t len)
+{
+    uint8_t hdr[8];
+    hdr[0] = (uint8_t)(len >> 24); hdr[1] = (uint8_t)(len >> 16);
+    hdr[2] = (uint8_t)(len >> 8); hdr[3] = (uint8_t)len;
+    memcpy(hdr + 4, type, 4);
+    fwrite(hdr, 1, 8, f);
+    if (len)
+        fwrite(data, 1, len, f);
+    uint32_t crc = ~png_crc_step(png_crc_step(0xFFFFFFFFu, hdr + 4, 4u), data, len);
+    uint8_t tail[4];
+    tail[0] = (uint8_t)(crc >> 24); tail[1] = (uint8_t)(crc >> 16);
+    tail[2] = (uint8_t)(crc >> 8); tail[3] = (uint8_t)crc;
+    fwrite(tail, 1, 4, f);
+}
+
+/* Writes the frame as PNG (8-bit RGB, stored deflate blocks) — the --capture
+ * format of the viewer. `bgra` is GL_BGRA (bottom-up rows). */
+static int capture_write_png(const char *name, const uint8_t *bgra, int w, int h)
+{
+    size_t rows = (size_t)h * (1u + (size_t)w * 3u);
+    uint8_t *raw = malloc(rows);
+    if (!raw)
+        return -1;
+    uint8_t *p = raw;
+    for (int y = h - 1; y >= 0; y--) {
+        const uint8_t *src = bgra + (size_t)y * (size_t)w * 4u;
+        *p++ = 0;
+        for (int x = 0; x < w; x++, src += 4) {
+            *p++ = src[2];
+            *p++ = src[1];
+            *p++ = src[0];
+        }
+    }
+    FILE *f = fopen(name, "wb");
+    if (!f) {
+        free(raw);
+        return -1;
+    }
+    static const uint8_t sig[8] = { 0x89, 'P', 'N', 'G', 0x0D, 0x0A, 0x1A, 0x0A };
+    fwrite(sig, 1, 8, f);
+    uint8_t ihdr[13];
+    ihdr[0] = (uint8_t)(w >> 24); ihdr[1] = (uint8_t)(w >> 16);
+    ihdr[2] = (uint8_t)(w >> 8); ihdr[3] = (uint8_t)w;
+    ihdr[4] = (uint8_t)(h >> 24); ihdr[5] = (uint8_t)(h >> 16);
+    ihdr[6] = (uint8_t)(h >> 8); ihdr[7] = (uint8_t)h;
+    ihdr[8] = 8;   /* bit depth */
+    ihdr[9] = 2;   /* colour type: RGB */
+    ihdr[10] = 0; ihdr[11] = 0; ihdr[12] = 0;
+    png_chunk(f, "IHDR", ihdr, 13u);
+    size_t zlen = 2u + rows + (rows / 65535u + 1u) * 5u + 4u;
+    uint8_t *z = malloc(zlen);
+    int status = 0;
+    if (!z)
+        status = -1;
+    if (z) {
+        size_t n = 0;
+        z[n++] = 0x78; z[n++] = 0x01;
+        size_t off = 0;
+        while (off < rows) {
+            size_t chunk = rows - off > 65535u ? 65535u : rows - off;
+            int last = off + chunk >= rows;
+            z[n++] = (uint8_t)(last ? 1 : 0);
+            z[n++] = (uint8_t)(chunk & 0xFF);
+            z[n++] = (uint8_t)((chunk >> 8) & 0xFF);
+            z[n++] = (uint8_t)(~chunk & 0xFF);
+            z[n++] = (uint8_t)((~chunk >> 8) & 0xFF);
+            memcpy(z + n, raw + off, chunk);
+            n += chunk;
+            off += chunk;
+        }
+        uint32_t adler = png_adler32(raw, rows);
+        z[n++] = (uint8_t)(adler >> 24); z[n++] = (uint8_t)(adler >> 16);
+        z[n++] = (uint8_t)(adler >> 8); z[n++] = (uint8_t)adler;
+        png_chunk(f, "IDAT", z, (uint32_t)n);
+        free(z);
+    }
+    png_chunk(f, "IEND", NULL, 0u);
+    if (fclose(f) != 0)
+        status = -1;
+    free(raw);
+    return status;
+}
+
+static int capture_write_bmp(const char *name, const uint8_t *px, int w, int h)
+{
+    FILE *f = fopen(name, "wb");
+    if (!f)
+        return -1;
+    uint32_t size = 54u + (uint32_t)w * (uint32_t)h * 4u;
+    uint8_t hdr[54] = { 'B', 'M' };
+    memcpy(hdr + 2, &size, 4);
+    hdr[10] = 54;
+    hdr[14] = 40;
+    int32_t bw = w, bh = h;
+    memcpy(hdr + 18, &bw, 4);
+    memcpy(hdr + 22, &bh, 4);
+    hdr[26] = 1;
+    hdr[28] = 32;
+    fwrite(hdr, 1, 54, f);
+    fwrite(px, 4, (size_t)w * (size_t)h, f);
+    return fclose(f) == 0 ? 0 : -1;
+}
+
+/* The viewer's --capture writes PNG unless the path explicitly asks for .bmp;
+ * the debug/benchmark screenshots keep their .bmp names.  Returns 0 when the
+ * image was written. */
+static int capture_write(const char *name, const uint8_t *px, int w, int h)
+{
+    size_t n = strlen(name);
+    int status;
+    if (n >= 4 && strcasecmp(name + n - 4, ".bmp") == 0)
+        status = capture_write_bmp(name, px, w, h);
+    else
+        status = capture_write_png(name, px, w, h);
+    if (status != 0)
+        rt_log_cat(RT_CAT_RENDER, RT_LOG_ERROR, "capture: cannot write %s", name);
+    return status;
+}
+
+/* Resamples the letterboxed viewport area of the drawable (fb_w_ x fb_h_,
+ * bottom-up BGRA) onto the requested capture grid (out_w_ x out_h_), so a
+ * capture has the same pixel size on a 1x and a Retina display and the
+ * section's width/height never change the game's render mode. */
+static uint8_t *capture_resample_to_size(const uint8_t *bgra, int fb_w_, int fb_h_, int out_w_, int out_h_)
+{
+    if (out_w_ <= 0 || out_h_ <= 0 || fb_w_ <= 0 || fb_h_ <= 0)
+        return NULL;
+    int left = vp_x, bottom = vp_y, width = vp_w, height = vp_h;
+    if (left < 0) left = 0;
+    if (bottom < 0) bottom = 0;
+    if (left + width > fb_w_) width = fb_w_ - left;
+    if (bottom + height > fb_h_) height = fb_h_ - bottom;
+    if (width <= 0 || height <= 0) {
+        left = 0; bottom = 0; width = fb_w_; height = fb_h_;
+    }
+    uint8_t *out = malloc((size_t)out_w_ * (size_t)out_h_ * 4u);
+    if (!out)
+        return NULL;
+    const double scale_x = (double)width / (double)out_w_;
+    const double scale_y = (double)height / (double)out_h_;
+    for (int y = 0; y < out_h_; y++) {
+        int y0 = bottom + (int)(y * scale_y);
+        int y1 = bottom + (int)((y + 1) * scale_y);
+        if (y1 <= y0) y1 = y0 + 1;
+        if (y1 > bottom + height) y1 = bottom + height;
+        for (int x = 0; x < out_w_; x++) {
+            int x0 = left + (int)(x * scale_x);
+            int x1 = left + (int)((x + 1) * scale_x);
+            if (x1 <= x0) x1 = x0 + 1;
+            if (x1 > left + width) x1 = left + width;
+            unsigned blue = 0, green = 0, red = 0, alpha = 0, count = 0;
+            for (int sy = y0; sy < y1; sy++) {
+                const uint8_t *row = bgra + ((size_t)sy * (size_t)fb_w_ + (size_t)x0) * 4u;
+                for (int sx = x0; sx < x1; sx++, row += 4) {
+                    blue += row[0]; green += row[1]; red += row[2]; alpha += row[3];
+                    count++;
+                }
+            }
+            uint8_t *dst = out + ((size_t)y * (size_t)out_w_ + (size_t)x) * 4u;
+            dst[0] = (uint8_t)(blue / count);
+            dst[1] = (uint8_t)(green / count);
+            dst[2] = (uint8_t)(red / count);
+            dst[3] = (uint8_t)(alpha / count);
+        }
+    }
+    return out;
+}
+
 /* IGI_SHOT=N: save every Nth presented frame as shot_<frame>.bmp (debugging aid); the
  * benchmark's screenshots go to bench_shot_<measured frame>.bmp. */
 static void maybe_screenshot(void)
@@ -390,35 +601,43 @@ static void maybe_screenshot(void)
     int forced = g_trace_next_frame == 2;
     int bench_shot = bench_shot_due();
     const char *tick_shot = tick_test_shot_due();
-    if (!forced && bench_shot < 0 && !tick_shot && (every <= 0 || frame % (unsigned)every))
+    int requested = capture_path[0] != '\0';
+    if (!forced && bench_shot < 0 && !tick_shot && !requested && (every <= 0 || frame % (unsigned)every))
         return;
     uint8_t *px = malloc((size_t)fb_w * (size_t)fb_h * 4u);
     glPixelStorei(GL_PACK_ALIGNMENT, 4);
     glReadPixels(0, 0, fb_w, fb_h, GL_BGRA, GL_UNSIGNED_BYTE, px);
     char name[640];
     const char *dir = "";
-    if (tick_shot)
+    uint8_t *scaled = NULL;
+    int out_w = fb_w, out_h = fb_h;
+    if (requested) {
+        snprintf(name, sizeof(name), "%s", capture_path);
+        capture_path[0] = '\0';
+        const int want_w = capture_width > 0 ? capture_width : rt_w;
+        const int want_h = capture_height > 0 ? capture_height : rt_h;
+        capture_width = 0;
+        capture_height = 0;
+        scaled = capture_resample_to_size(px, fb_w, fb_h, want_w, want_h);
+        if (!scaled) {
+            /* The requested capture size or nothing: never silently write the
+             * drawable's unscaled (letterboxed) pixels. */
+            rt_log_cat(RT_CAT_RENDER, RT_LOG_ERROR,
+                       "capture: cannot resample %dx%d to %dx%d for %s",
+                       fb_w, fb_h, want_w, want_h, name);
+            free(px);
+            return;
+        }
+        out_w = want_w;
+        out_h = want_h;
+    } else if (tick_shot)
         snprintf(name, sizeof(name), "%s", tick_shot);
     else if (bench_shot >= 0)
         snprintf(name, sizeof(name), "%sbench_shot_%05d.bmp", dir, bench_shot);
     else
         snprintf(name, sizeof(name), "%sshot_%05u.bmp", dir, frame);
-    FILE *f = fopen(name, "wb");
-    if (f) {
-        uint32_t size = 54u + (uint32_t)fb_w * (uint32_t)fb_h * 4u;
-        uint8_t h[54] = { 'B', 'M' };
-        memcpy(h + 2, &size, 4);
-        h[10] = 54;
-        h[14] = 40;
-        int32_t w = fb_w, hh = fb_h;
-        memcpy(h + 18, &w, 4);
-        memcpy(h + 22, &hh, 4);
-        h[26] = 1;
-        h[28] = 32;
-        fwrite(h, 1, 54, f);
-        fwrite(px, 4, (size_t)fb_w * (size_t)fb_h, f);
-        fclose(f);
-    }
+    capture_write(name, scaled ? scaled : px, out_w, out_h);
+    free(scaled);
     free(px);
 }
 

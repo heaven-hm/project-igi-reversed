@@ -373,6 +373,273 @@ filter =
 
 ---
 
+## 🎬 Game Runtime viewer
+
+A viewer run boots the game without its flow screen: the window, the Direct3D
+device and the game's own renderer come up through the engine's own init, and a
+bounded frame loop draws what the section names, then exits. No intro, no menu,
+no level.
+
+`build/igi1vm` (a copy of `build/igi1`) is the Game Runtime host: it manages
+named runtime instances and runs the viewer.
+
+```sh
+build/igi1vm start runtime-cli human --frames 30          # open the runtime, 30 frames
+build/igi1vm start runtime-cli human --frames 30 --logs   # same, log on stdout
+build/igi1vm ps                                           # instances and their state
+build/igi1vm pause runtime-cli human                      # SIGSTOP the instance
+build/igi1vm resume runtime-cli human                     # SIGCONT
+build/igi1vm restart runtime-cli human                    # stop + start again
+build/igi1vm stop runtime-cli human                       # stop the instance
+build/igi1vm runtime list                                 # what the ini offers (alias --list-viewer)
+```
+
+| Command / option | Meaning |
+|:-----------------|:--------|
+| `start runtime-cli <name>` | Start the named runtime in its own window (default mode) |
+| `start runtime-game <name>` | Start it in the game's windowed mode |
+| `--frames <n>` | Frame budget; the runtime exits on its own after `n` frames |
+| `--logs` (`--logs--info`, `--info`) | Follow the runtime log on stdout until it exits |
+| `--capture <file>` | Save the last presented frame (PNG unless the path ends in `.bmp`) |
+| `--ini <path>`, `--game-dir <dir>` | The ini / game folder to use |
+| `--shadow <dir>` | Script shadow directory: an edited copy of a game file at the same relative path wins over the install's |
+| `ps` | List instances: mode, state (running / paused / stopped / exited), pid |
+| `pause`, `resume`, `stop`, `restart` | Act on a running instance: `pause runtime-cli human` (SIGSTOP/SIGCONT on POSIX) |
+| `runtime list`, `--list-viewer` | List the `igi1vm.ini` sections with their asset and state |
+| `help`, `version`, `inspect <file.qvm>` | Usage, version, QVM image header/tables |
+
+A single-process foreground run is also available:
+
+```sh
+build/igi1 /path/to/IGI --viewer human --frames 30 --capture out.png
+```
+
+Instances are recorded under `$TMPDIR/igi1vm-runtime/<name>.json` with their log
+in `<name>.log`, so `ps` and the stop family reach a runtime started from
+another shell. `IGI1VM_STATE_DIR` overrides that directory. `--frames` bounds
+the run: after the last presented frame the viewer hook returns to the guest's
+`Game_Start`, the game tears its window down and the process exits 0.
+
+The `[<name>]` block is read from `--ini`, `IGI1VM_INI`, `<game folder>/igi1vm.ini`
+or `./igi1vm.ini`:
+
+```ini
+[runtime]
+active = human
+
+[human]
+kind   = model      ; what the section presents: model | human | player |
+                    ; hud | sound | script | status | game
+asset  = human
+capture = out.png
+width  = 1280       ; capture size; the game keeps its own display mode and the
+height = 960        ; capture is resampled from the viewport to this size
+frames = 0          ; 0 = the viewer default (30) or the --frames value
+seconds = 0
+```
+
+The section's `width`/`height` size the **capture**, not the renderer: resizing
+the window to the section size doubled it again (the window opens at twice the
+game mode) and on a Retina drawable doubled it once more, so a 1280x960 section
+rendered a 5120x3840 drawable and the first frame cost seconds. The game keeps
+its own display mode (640x480) and the last presented frame is resampled from
+the viewport onto the section's grid.
+
+`Modules_Open` is the only owner of `Display_Open` in the run: the viewer never
+calls `Core_Init`/`Engine_Init` afterwards, so the game's own
+`Display can only be opened once!` guard cannot fire.
+
+### What `kind` selects
+
+The section's `kind` alone picks the presentation; the keys a section happens
+to carry never add a feature the kind did not select. The mapping lives in one
+table (`runtime/src/viewer_presentation.c`):
+
+| `kind` | Presentation |
+|:--|:--|
+| `model` | 3D view of `asset` with the free camera, no HUD |
+| `human`, `player` | the player's 3PP/1PP view of `asset`, no HUD |
+| `hud` | the HUD view (weapon, ammo, health), no 3D scene |
+| `sound` | the section's sound alone, no HUD |
+| `script` | the section's asset with its `script` run first, no HUD |
+| `status`, `message` | the section's status message, no HUD |
+| `game` | playable mode: the viewer steps aside and the game's own `Game_Start` runs |
+
+An unknown or empty kind selects the model view. A `model` section that also
+carries `health` or `weapon` keys does not draw a HUD, and a `sound` section
+does not load a model: only the row the kind selects is presented. `game` is
+the explicit playable mode and is never selected by default.
+
+### Playable mode: `kind = game`
+
+A `kind = game` section is the real game. The section's `level` goes onto the
+guest command line as the retail `levelN` token, which `Game_Init`
+(0x00415B10) parses into the mission id and turns the intro off, so
+`Game_Start` requests the level and the game's own flow loads it: the game's
+own 30 fps loop, its own input (the DirectInput bindings from `config.qvm`)
+and its own HUD. The viewer's `Game_Start` hook returns 0 for this kind.
+
+```ini
+[level3]
+kind    = game
+level   = 3            ; the mission to play (--level N overrides)
+frames  = 300          ; presented frames before the run ends (0 = until closed)
+seconds = 0            ; wall-clock time (0 = none)
+capture = play.png
+```
+
+```sh
+build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --frames 300 --logs
+build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --capture play.png
+```
+
+The run **needs a shadow directory** (`--shadow <dir>` or the section's
+`shadow` key) and refuses before the guest starts without one: the game reads
+the person's edited files from there — an edited `WEAPONS/AK47/WEAPON.QVM` is
+the one the level loads — and every game write lands there too (see the shadow
+section below), so the install folder is never modified. When the frame or
+second budget is spent, `rt_game_frame_tick` (runtime/src/runtime_game.c)
+asks for the last presented frame, clears the game's loop flag (0x005C8DE8)
+and the process exits 0.
+
+### Script shadow directory: an edited file wins
+
+A runtime can read a shadow directory that mirrors the game folder. When the
+game asks for a file — a script image (`MISSION.QVM`, `config.qvm`), a model
+container, any game resource — the copy at the same relative path in the shadow
+directory is read instead of the install's copy:
+
+```sh
+mkdir -p ~/IGI-edits/MISSIONS/location0/LEVEL3
+cp ~/Downloads/IGI/MISSIONS/location0/LEVEL3/MISSION.QVM ~/IGI-edits/MISSIONS/location0/LEVEL3/
+# edit ~/IGI-edits/scripts/demo.qvm (e.g. decompile, edit, recompile)
+build/igi1vm start runtime-cli demo --shadow ~/IGI-edits --logs
+build/igi1 /path/to/IGI --viewer mapcomputer --shadow ~/IGI-edits --frames 2 --capture out.bmp
+```
+
+- The option is `--shadow <dir>`; in `igi1vm.ini` a section can carry
+  `shadow = <dir>` (relative paths there resolve against the game folder), and
+  `[runtime] shadow = <dir>` is the default for every section. The environment
+  variable `IGI_SCRIPT_SHADOW` (alias `IGI_SHADOW`) is the fallback. `--shadow`
+  wins over the ini.
+- Every read is looked up case-insensitively per path segment, so a Windows-cased
+  game path matches an edited copy on a case-sensitive file system.
+- Writes go under the shadow directory too (parent folders created on demand,
+  an update copies the install's file in first), and deletes only touch the
+  shadow copy — a shadowed run never modifies the game folder.
+- Each shadowed read is logged: `shadow: C:\IGI\MISSIONS\...\mission.qvm -> /path/to/shadow/MISSIONS/.../mission.qvm`.
+- Directory scans (`FindFirstFileA`) list the shadow directory's entries first,
+  so a shadowed file's size and modification time are the edited copy's (the
+  game's own script timestamp check then sees the edit).
+- The shadow directory must exist; a path that does not is a configuration error
+  at start-up.
+
+### Running a script in the viewer
+
+A viewer section can name a compiled script. The viewer runs it in the game's
+own script VM after `Modules_Open` and the display mode, before its frame loop,
+then draws the rest of the section as usual (model, sound, status message):
+
+```ini
+[scripted]
+kind       = model
+asset      = mapcomputer
+model_dir  = LOCAL:MISSIONS/location0/COMMON/
+model_file = location0
+script     = LOCAL:scripts/demo.qvm
+frames     = 2
+```
+
+```sh
+build/igi1vm start runtime-cli scripted --shadow ~/IGI-edits --logs
+build/igi1 /path/to/IGI --viewer scripted --shadow ~/IGI-edits --frames 2 --capture out.bmp
+```
+
+`script` (or `--script <path>`) is the compiled `.qvm` image, written the way
+the game writes its own resource names (`LOCAL:` + the path under the game
+folder). It is read through the game's file layer, so with a shadow directory
+the edited copy is the one that runs.
+
+The Game Runtime is a visual runtime: it shows the changed thing and never
+boots a level, starts a mission or opens the menu flow. A script that would is
+refused before the VM runs it — the image's identifier table is checked for the
+flow commands (`Flow_RequestEvent`, `Game_SetMission`, `MenuManager_*`,
+`LevelFlow_LevelFailed`) and a match is logged as
+`viewer: script '<path>' refused - it calls <command>, and the Game Runtime
+never boots a level or the menu flow`. The viewer then proceeds with its asset.
+
+### Drawing a model: the model asset fields
+
+A model is loaded through the game's own loader: the name is registered with
+`VirModel_Add`, its `.mtp` container is read by `ModelFile_Load`, and
+`VirModel_Find` returns the record the renderer draws in a viewport of its own
+(`World_New`, `Camera_Init`, `Viewport_New`, a `TerraDraw` task and a
+`RigidDynCubeObj` holding the model). The container the name lives in is the
+section's `model_dir` and `model_file` keys:
+
+```ini
+[mapcomputer]
+kind       = model
+asset      = mapcomputer
+model_dir  = LOCAL:MISSIONS/location0/COMMON/
+model_file = location0
+capture    = out.bmp
+```
+
+```sh
+build/igi1 /path/to/IGI --viewer mapcomputer --ini igi1vm.ini --frames 2 --capture out.bmp
+```
+
+The scene (world, camera, viewport, terra draw task, clear colour and the
+directional light) is `runtime/src/viewer_scene.c`; its `camera_pos`,
+`camera_target`, `auto_frame`, `camera_fov`, `clear_color`, `light_dir`,
+`light_color` and `light` keys go in the same section. `mapcomputer` and the
+lightmapped `switch` from the `location0` container both draw.
+
+### Drawing the HUD: the hud section fields
+
+A section with `kind = hud` shows the game's own HUD for the values a player
+watches, so editing the section changes the picture:
+
+```ini
+[hud]
+kind   = hud
+weapon = 4            ; the game's weapon id (WeaponType_Find) or its model key
+ammo   = 30           ; magazine count (0 = the weapon's own clip size)
+mag    = 120          ; reserve rounds (0 = the count alone)
+health = 55           ; health percent
+capture =
+width  = 640
+height = 480
+frames = 3
+```
+
+`weapon` names the weapon the way the game does: a numeric value is looked up
+with `WeaponType_Find`, anything else with `WeaponType_FindByKey` (the model
+key, e.g. `108_01_1`), after `WeaponType_LoadAll` has read the weapon
+definitions. Everything the HUD shows about the weapon is that definition's own
+data: the name (the `weapons_strings_s<id>` language resource when the
+resource holds it, else the definition's display name — `Gun_HudHandler`'s
+fallback, so id 4 reads "M16 A2"), the STATUSSCREEN icon `Gun_HudHandler`
+selects from the weapon id, and the magazine size (`clipSize`).
+
+The HUD is the game's own: `StatusScreen_New` creates the HUD task and its
+`StatusScreen_Create` loads the STATUSSCREEN sprites (the power bar, every
+weapon icon) and the HUD text grid. Each frame draws the health bar with
+`Draw_Sprite` + `QVertex_DrawQuadUV` (the two calls `Human_RenderHandler` makes)
+and the weapon name, icon and ammo count with `Text_SetString` + `Text_DrawAlt`
++ `Game_DataSymbolLoad` at the anchors `Gun_HudHandler` / `Gun_DrawAmmoCount`
+compute. The resources a level would already have loaded are loaded by the
+viewer first: `Config_Apply` (the LANGUAGE alias), `ComputerRes_Load` (the HUD
+font) and `WeaponType_LoadAll` (the weapon definitions).
+
+The game's own HUD entry points (`StatusScreen_Draw`, `Human_RenderHandler`,
+`Gun_HudHandler`) need the level's Game object and a Gun task the world
+creates, which a viewer run never makes, so the viewer drives the same HUD
+object's drawing natives directly. No host overlay is involved.
+
+---
+
 ## 🏗️ Building
 
 ### macOS (one-shot script)

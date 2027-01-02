@@ -1183,7 +1183,7 @@ SHIM(ddraw, DirectDrawEnumerateExA)
     uint32_t cb = ARG(0), ctx = ARG(1);
     static uint32_t desc, name;
     if (!desc) {
-        desc = scratch_strdup_permanent("Primary Display Driver");
+        desc = scratch_strdup_permanent("{00000000-0000-0000-0000-000000000000}");
         name = scratch_strdup_permanent("display");
     }
     uint32_t args[5] = { 0, desc, name, ctx, 0 };

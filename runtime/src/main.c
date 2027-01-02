@@ -5,6 +5,10 @@
 #include "runtime.h"
 #include "../../src/igi.h"
 #include "tick_rate.h"
+#include "runtime_cli.h"
+#include "runtime_game.h"
+#include "runtime_vm.h"
+#include "viewer.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -20,6 +24,13 @@
 #endif
 
 char g_game_dir[1024];
+
+/* 1 when the resolved [<name>] section is the playable mode (kind = game). */
+static int section_kind_is_game(void)
+{
+    const RtVmSection *section = rt_vm_active() ? rt_vm_section() : NULL;
+    return section && strcmp(section->kind, "game") == 0;
+}
 char g_guest_cmdline_args[512];
 
 static Ctx g_ctx;
@@ -143,9 +154,12 @@ static void log_emit_line(RtLogCat cat, RtLogSev sev, const char *fmt, va_list a
     }
     va_list ap2;
     va_copy(ap2, ap);
-    fprintf(stderr, "[%7.3f] ", t);
-    vfprintf(stderr, fmt, ap);
-    fputc('\n', stderr);
+    /* The Game Runtime's --logs puts the runtime log on stdout. */
+    FILE *stream = runtime_cli_logs() ? stdout : stderr;
+    fprintf(stream, "[%7.3f] ", t);
+    vfprintf(stream, fmt, ap);
+    fputc('\n', stream);
+    fflush(stream);
     if (log_file) {
         fprintf(log_file, "[%7.3f] ", t);
         vfprintf(log_file, fmt, ap2);
@@ -951,6 +965,12 @@ static void terrain_setting(void)
 
 int main(int argc, char **argv)
 {
+    /* Game Runtime CLI (igi1vm): the lifecycle commands run here and return
+     * their exit code; the viewer options are consumed into runtime_cli.h's
+     * state and the remaining arguments are compacted in place for the boot. */
+    int runtime_cli_status = runtime_cli_main(&argc, &argv);
+    if (runtime_cli_status >= 0)
+        return runtime_cli_status;
     /* Game folder: first positional argument, else $IGI_PATH, else legacy
      * $IGI_DIR, else ".".  Optional --trace-native[=FILTER] enables per-call
      * tracing; --trace-filter=FILTER is an alias that also enables tracing. */
@@ -994,12 +1014,42 @@ int main(int argc, char **argv)
                      "%s%s", used ? " " : "", a);
         }
     }
+    if (!have_dir_arg && runtime_cli_game_dir()[0])
+        dir = runtime_cli_game_dir();
     if (!dir)
         dir = ".";
     snprintf(g_game_dir, sizeof(g_game_dir), "%s", dir);
     if (rt_config_load(g_game_dir, config_path) != 0) {
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
+    }
+    /* Game Runtime viewer: the [<name>] section is read from igi1vm.ini before
+     * the guest starts, so the runtime the boot offers is already resolved by
+     * the time Game_Start hands over. */
+    if (runtime_cli_requested() && runtime_cli_apply_section(g_game_dir) != 0)
+        return 2;
+    /* The script shadow directory wins over the install for every game file
+     * read; it is configured for a viewer run and an ordinary game boot alike. */
+    if (runtime_cli_apply_shadow(g_game_dir) != 0)
+        return 2;
+    /* Playable mode (a section with kind = game): the section's mission goes
+     * onto the guest command line as the retail `levelN` token, which
+     * Game_Init (0x00415B10) parses into the mission id and turns the intro
+     * off, so Game_Start requests the level itself and the game's own loop runs
+     * it. The viewer's Game_Start hook declines the run (viewer.c). */
+    if (runtime_cli_requested() && section_kind_is_game()) {
+        if (rt_game_configure() != 0) {
+            fprintf(stderr, "[runtime] ERROR: %s\n", rt_game_error());
+            return 2;
+        }
+        size_t used = strlen(g_guest_cmdline_args);
+        snprintf(g_guest_cmdline_args + used, sizeof(g_guest_cmdline_args) - used,
+                 "%slevel%d", used ? " " : "", rt_game_level());
+    }
+    if (runtime_cli_logs()) {
+        g_rt_config.log_enabled = 1;
+        if (g_rt_config.log_level < RT_LOG_INFO)
+            g_rt_config.log_level = RT_LOG_INFO;
     }
     if (g_rt_config.log_enabled) {
         log_file = fopen("igi.log", "w");
@@ -1022,6 +1072,13 @@ int main(int argc, char **argv)
            g_rt_config.native_methods, g_rt_config.exclude_filter, g_rt_config.inventory,
            g_rt_config.inventory_file, g_rt_config.guest_calls_file);
 
+    if (rt_vm_active()) {
+        const RtVmSection *vm = rt_vm_section();
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
+                       "runtime: [%s] kind=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
+                       vm->name, vm->kind[0] ? vm->kind : "(unset)", vm->asset,
+                       vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
+    }
     mem_init();
     rt_log("guest memory base: %p (4 GiB aligned, %u MiB usable)",
            (void *)g_mem, g_guest_mem_size / (1024u * 1024u));
@@ -1074,6 +1131,11 @@ int main(int argc, char **argv)
     signal(SIGABRT, crash_handler);
     signal(SIGILL, crash_handler);
 #endif
+    /* A viewer run declines AppMain_WinMain's C11 body so it runs as the
+     * recompiled guest code and its `call Game_Start` reaches the viewer hook
+     * (runtime/src/viewer.c). Stock runs keep the C11 body. */
+    if (viewer_requested())
+        g_native_decline = 0x0048F530u;
     c->r[4] -= 4u;
     WR32(c->r[4], GUEST_RETURN_MAGIC);
     rt_dispatch(c, entry);
