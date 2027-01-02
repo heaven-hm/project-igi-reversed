@@ -378,7 +378,7 @@ void render_begin_frame(void)
 }
 
 
-/* A capture asked for by the VM Runtime viewer (runtime/src/viewer.c): the
+/* A capture asked for by a linked host layer: the
  * path is written for the next presented frame, resampled to the requested
  * image size (0 keeps the game's render size), and the request is cleared. */
 static char capture_path[640];
@@ -435,7 +435,7 @@ static void png_chunk(FILE *f, const char *type, const uint8_t *data, uint32_t l
 }
 
 /* Writes the frame as PNG (8-bit RGB, stored deflate blocks) — the --capture
- * format of the viewer. `bgra` is GL_BGRA (bottom-up rows). */
+ * capture format. `bgra` is GL_BGRA (bottom-up rows). */
 static int capture_write_png(const char *name, const uint8_t *bgra, int w, int h)
 {
     size_t rows = (size_t)h * (1u + (size_t)w * 3u);
@@ -522,7 +522,7 @@ static int capture_write_bmp(const char *name, const uint8_t *px, int w, int h)
     return fclose(f) == 0 ? 0 : -1;
 }
 
-/* The viewer's --capture writes PNG unless the path explicitly asks for .bmp;
+/* A capture writes PNG unless the path explicitly asks for .bmp;
  * the debug/benchmark screenshots keep their .bmp names.  Returns 0 when the
  * image was written. */
 static int capture_write(const char *name, const uint8_t *px, int w, int h)

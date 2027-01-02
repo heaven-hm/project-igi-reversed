@@ -61,11 +61,13 @@ GAME_HOOKS = [
 
 # Guest functions with a host replacement that may handle the call itself (the
 # same contract as tick_rate.HOOKS: return 1 with *ret set to skip the body,
-# return 0 to run it).  Runtime/src/viewer.c uses this to take the boot over
-# when the command line asked for a viewer run.
-RUNTIME_HOOKS = {
-    0x00401000: 'rt_viewer_game_start',   # Game_Start: the viewer's entry point
-}
+# return 0 to run it).  A linked host supplies its hooks as
+# IGI_RUNTIME_HOOKS="0xADDR=symbol,..." so the engine carries no host names.
+RUNTIME_HOOKS = {}
+for _hook_spec in os.environ.get('IGI_RUNTIME_HOOKS', '').split(','):
+    if '=' in _hook_spec:
+        _hook_addr, _hook_name = _hook_spec.split('=', 1)
+        RUNTIME_HOOKS[int(_hook_addr, 0)] = _hook_name.strip()
 
 # Diagnostic entry hooks (runtime/src/diag.c): player, movement, physics,
 # collision and animation. The hook runs only when the recompiled guest body
@@ -2186,11 +2188,11 @@ class Generator:
         body.insert(n_hooks + (0 if hle else 1) + (1 if has_diag else 0),
                     '    if (__builtin_expect(rt_config_guest_calls_enabled(), 0)) '
                     'rt_guest_call_event(0x%08Xu, NULL);' % entry)
-        # Runtime host replacement (runtime/src/viewer.c): checked before every other
+        # Runtime host replacement (IGI_RUNTIME_HOOKS): checked before every other
         # entry hook, so the host owns the call outright when it handles it.
-        viewer_repl = RUNTIME_HOOKS.get(entry)
-        if viewer_repl:
-            body = ['    { uint64_t hr; if (%s(c, esp, ecx, eax, &hr)) { return hr; } }' % viewer_repl] + body
+        runtime_repl = RUNTIME_HOOKS.get(entry)
+        if runtime_repl:
+            body = ['    { uint64_t hr; if (%s(c, esp, ecx, eax, &hr)) { return hr; } }' % runtime_repl] + body
             n_hooks += 1
         # Profiler hooks (empty unless IGI_PROFILE): every exit restores the caller.
         body = [re.sub(r'\breturn\b', 'PROF_EXIT; return', line) for line in body]

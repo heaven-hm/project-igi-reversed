@@ -3,7 +3,7 @@
 #include "igi_fixes.h"
 #include "bench.h"
 #include "runtime.h"
-#include "runtime_game.h"
+#include "runtime_host.h"
 #include "tick_rate.h"
 #include "tick_test.h"
 
@@ -311,9 +311,9 @@ void rt_probe(Ctx *c, uint32_t func)
         break;
     }
     case 0x00402260u:
-        /* One game scheduler pass: the playable mode (kind = game) counts its
-         * frame budget here and ends the loop when it is spent. */
-        rt_game_frame_tick();
+        /* One game scheduler pass: a linked host counts its frame budget here
+         * and may end the loop when it is spent. */
+        rt_host_frame_tick();
         tick_test_scheduler();
         scheduler_idle();
         break;

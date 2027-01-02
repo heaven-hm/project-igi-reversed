@@ -4,7 +4,7 @@
 #endif
 #include "shim.h"
 #include "bench.h"
-#include "runtime_shadow.h"
+#include "runtime_host.h"
 
 #include <SDL.h>
 #include <ctype.h>
@@ -144,9 +144,9 @@ void win_path_to_host_read(const char *win, char *out, size_t out_size)
     const char *root;
     const char *rest;
     win_path_split(win, &root, &rest, buffer, sizeof(buffer));
-    if (root == g_game_dir && rt_shadow_configured()) {
+    if (root == g_game_dir && rt_host_shadow_configured()) {
         char shadow_path[1100];
-        if (rt_shadow_find(rest, shadow_path, sizeof(shadow_path))) {
+        if (rt_host_shadow_find(rest, shadow_path, sizeof(shadow_path))) {
             rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "shadow: %s -> %s", win, shadow_path);
             snprintf(out, out_size, "%s", shadow_path);
             return;
@@ -165,9 +165,9 @@ int win_path_to_host_write(const char *win, char *out, size_t out_size)
     const char *root;
     const char *rest;
     win_path_split(win, &root, &rest, buffer, sizeof(buffer));
-    if (root == g_game_dir && rt_shadow_configured()) {
+    if (root == g_game_dir && rt_host_shadow_configured()) {
         char shadow_path[1100];
-        if (rt_shadow_write_path(rest, shadow_path, sizeof(shadow_path))) {
+        if (rt_host_shadow_write_path(rest, shadow_path, sizeof(shadow_path))) {
             rt_log_cat(RT_CAT_CORE, RT_LOG_INFO, "shadow write: %s -> %s", win, shadow_path);
             snprintf(out, out_size, "%s", shadow_path);
             return 1;
@@ -876,9 +876,9 @@ SHIM(kernel32, DeleteFileA)
     const char *rest;
     char path[1100];
     win_path_split(win, &root, &rest, buffer, sizeof(buffer));
-    if (root == g_game_dir && rt_shadow_configured()) {
+    if (root == g_game_dir && rt_host_shadow_configured()) {
         /* A shadowed run deletes only its own copy: the install is untouched. */
-        if (rt_shadow_find(rest, path, sizeof(path))) {
+        if (rt_host_shadow_find(rest, path, sizeof(path))) {
             stdcall_ret(c, unlink(path) == 0, 1);
         } else {
             stdcall_ret(c, 1, 1);
@@ -1045,14 +1045,14 @@ SHIM(kernel32, FindFirstFileA)
         snprintf(f->pattern, sizeof(f->pattern), "%s", slash + 1);
     }
     /* The shadow directory's twin of the directory being searched. */
-    if (root == g_game_dir && rt_shadow_configured()) {
+    if (root == g_game_dir && rt_host_shadow_configured()) {
         const char *relative_slash = strrchr(rest, '/');
         size_t length = relative_slash ? (size_t)(relative_slash - rest) : 0;
         char relative_dir[900];
         if (length < sizeof(relative_dir)) {
             memcpy(relative_dir, rest, length);
             relative_dir[length] = '\0';
-            if (rt_shadow_find_directory(length ? relative_dir : ".", f->shadow_path,
+            if (rt_host_shadow_find_directory(length ? relative_dir : ".", f->shadow_path,
                                          sizeof(f->shadow_path)))
                 f->shadow_dir = opendir(f->shadow_path);
         }

@@ -225,7 +225,6 @@ HOOKS = {
     0x004028B0: 'rt_tick_step_count',   # GetStepCount: 30 Hz ticks
     0x00465970: 'rt_tick_camera_shake',  # camera shake: duration in steps
     0x004F5400: 'rt_tick_cutscene_time',  # cutscene time = nTick / 30, plus the steps since the tick
-    0x00401000: 'rt_viewer_game_start',  # Game_Start: VM Runtime viewer (no flow screen)
 }
 
 KIND_INT, KIND_FLOAT = 0, 1

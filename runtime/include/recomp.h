@@ -584,9 +584,6 @@ int rt_tick_step_count(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_
 int rt_tick_camera_shake(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_t *ret);
 int rt_tick_cutscene_time(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_t *ret);
 
-/* VM Runtime viewer (runtime/src/viewer.c): replaces Game_Start for a viewer
- * run — no flow screen, only window + device + renderer and the frame loop. */
-int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_t *ret);
 typedef struct TickSlot {
     uint32_t addr, orig;   /* slot, original constant (0: immediate in bits) */
     uint64_t bits;         /* original value */
