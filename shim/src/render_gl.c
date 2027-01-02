@@ -378,7 +378,7 @@ void render_begin_frame(void)
 }
 
 
-/* A capture asked for by the Game Runtime viewer (runtime/src/viewer.c): the
+/* A capture asked for by the VM Runtime viewer (runtime/src/viewer.c): the
  * path is written for the next presented frame, resampled to the requested
  * image size (0 keeps the game's render size), and the request is cleared. */
 static char capture_path[640];

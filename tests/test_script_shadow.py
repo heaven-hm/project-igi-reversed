@@ -1,4 +1,4 @@
-"""Game Runtime script shadow directory: an edited file in the shadow folder wins.
+"""VM Runtime script shadow directory: an edited file in the shadow folder wins.
 
 Drives the real `igi1` viewer with `--shadow <dir>` against the US retail game
 folder.  The shadow directory mirrors the game folder, so a file placed at the

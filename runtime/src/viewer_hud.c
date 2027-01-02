@@ -1,4 +1,4 @@
-/* Game Runtime viewer: the game's own HUD for a `kind = hud` section.
+/* VM Runtime viewer: the game's own HUD for a `kind = hud` section.
  *
  * The section names what a player watches, never a label, and carries no demo
  * values: a key left out resolves from the game or the file being run.

@@ -1,16 +1,16 @@
 /*
- * project-igi-reversed — Game Runtime ini schema (igi1vm.ini).
+ * project-igi-reversed — VM Runtime ini schema (igi1vm.ini).
  *
- * The Game Runtime is the runtime with its own job: a window, the display and
+ * The VM Runtime is the runtime with its own job: a window, the display and
  * the game's own renderer, and one asset (a model, a sound, a material, a
  * status message).  It starts from the command line (`igi1vm start
- * runtime-cli <name>` or `igi1 <game> --viewer <name>`) and from the GUI's
+ * game <name>` or `igi1 <game> --viewer <name>`) and from the GUI's
  * Runtime pane later, both through the same entry.
  *
  * The section named on the command line is read from igi1vm.ini, one block per
  * runtime:
  *
- *     [runtime]              ; igi1vm start runtime-cli human
+ *     [runtime]              ; igi1vm start game human
  *     active = human         ; default when no name is given
  *
  *     [human]                ; the runtime named "human"

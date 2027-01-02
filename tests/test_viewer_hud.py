@@ -1,4 +1,4 @@
-"""Game Runtime viewer: the HUD section draws the game's own HUD.
+"""VM Runtime viewer: the HUD section draws the game's own HUD.
 
 Drives the real `igi1` binary with `--viewer hud` against the US retail game
 folder and the `kind = hud` section of an igi1vm.ini: the section's `weapon`,

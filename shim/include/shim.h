@@ -14,7 +14,7 @@
 /* Translate a Windows path used by the game into a host path. */
 void win_path_to_host(const char *win, char *out, size_t out_size);
 
-/* The same for a read of a game file: the Game Runtime's shadow directory's
+/* The same for a read of a game file: the VM Runtime's shadow directory's
  * copy of the file wins when one exists (see runtime_shadow.h). */
 void win_path_to_host_read(const char *win, char *out, size_t out_size);
 

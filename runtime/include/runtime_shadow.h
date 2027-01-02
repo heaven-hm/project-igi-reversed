@@ -1,5 +1,5 @@
 /*
- * project-igi-reversed — the Game Runtime script shadow directory.
+ * project-igi-reversed — the VM Runtime script shadow directory.
  *
  * A shadow directory mirrors the game folder: a file placed at the same relative
  * path under the shadow directory is what the runtime reads instead of the
@@ -7,10 +7,10 @@
  * wins without touching the install.  Writes go to the shadow directory too,
  * so a shadowed run never modifies the game folder.
  *
- *     igi1vm start runtime-cli level3 --shadow ~/IGI-edits
+ *     igi1vm start game level3 --shadow ~/IGI-edits
  *     ~/IGI-edits/MISSIONS/location0/LEVEL3/MISSION.QVM   ; read instead of the install's
  *
- * The directory is set once per run by the Game Runtime CLI (--shadow, the
+ * The directory is set once per run by the VM Runtime CLI (--shadow, the
  * `shadow` key of the [<name>] / [runtime] ini block, or IGI_SHADOW) and read
  * by the Win32 file shim through rt_shadow_find().
  */

@@ -1,11 +1,11 @@
-"""Game Runtime viewer: a section's script runs in the game's script VM.
+"""VM Runtime viewer: a section's script runs in the game's script VM.
 
 A viewer section names a compiled script (`script = LOCAL:scripts/demo.qvm`);
 the viewer runs it after `Modules_Open` and the display mode, before its frame
 loop, then draws the section's model.  The image is read through the game's
 file layer, so the script shadow directory's copy is the one that runs.  A
 script that names a command that would boot a level (or start the menu flow) is
-refused before the VM runs it: the Game Runtime shows assets, it never starts
+refused before the VM runs it: the VM Runtime shows assets, it never starts
 the game.
 """
 from __future__ import annotations
@@ -133,7 +133,7 @@ def test_a_script_that_boots_a_level_is_refused(tmp_path: Path) -> None:
     proc, output = _run_viewer(tmp_path, ini, shadow)
     assert proc.returncode == 0, output[-4000:]
     assert "viewer: script 'LOCAL:scripts/level.qvm' refused - it calls Flow_RequestEvent" in output
-    assert "the Game Runtime never boots a level or the menu flow" in output
+    assert "the VM Runtime never boots a level or the menu flow" in output
     # The viewer still shows its asset: the refusal is not a failed run.
     assert f"viewer: model '{MODEL_NAME}' loaded" in output
     assert "viewer: frame 2/2 presented" in output

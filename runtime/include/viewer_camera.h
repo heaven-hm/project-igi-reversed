@@ -1,4 +1,4 @@
-/* Game Runtime viewer camera look.
+/* VM Runtime viewer camera look.
  *
  * The scene camera (viewer_scene.c) frames the model once; this module turns
  * the player's mouse into the camera's look direction using the game's own

@@ -1,4 +1,4 @@
-"""Playable Game Runtime mode: shadow weapon scripts, no install writes, viewer stays level-less.
+"""Playable VM Runtime mode: shadow weapon scripts, no install writes, viewer stays level-less.
 
 Runs the built `igi1` viewer against a scratch copy of the US retail install:
 

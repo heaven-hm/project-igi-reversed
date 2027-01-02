@@ -1,4 +1,4 @@
-/* Game Runtime viewer: window + device + renderer with no flow screen.
+/* VM Runtime viewer: window + device + renderer with no flow screen.
  *
  * The game's own boot brings up the window (AppMain_WinMain), then `Game_Start`
  * runs `Modules_Open` (which initialises the engine, including the single
@@ -233,7 +233,7 @@ __attribute__((weak)) void viewer_human_frame(void)
 {
 }
 
-/* ---- Game Runtime bring-up ---------------------------------------------- */
+/* ---- VM Runtime bring-up ---------------------------------------------- */
 
 int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint64_t *ret)
 {
@@ -249,6 +249,8 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
                  presentation->kind, presentation->label,
                  config->model ? config->model : "", config->sound ? config->sound : "",
                  config->message ? config->message : "", config->frames);
+    if (runtime_cli_console_mode())
+        viewer_print("viewer: VM Runtime console mode (no UI window, logs only)");
 
     /* kind = game: playable mode. The viewer owns nothing: returning 0 lets the
      * game's own Game_Start body run, so the level, the player's input, the
@@ -315,6 +317,9 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
     if (presentation->shows_hud)
         viewer_hud_start();
 
+    const int capture_wanted = config->capture && config->capture[0] && !runtime_cli_console_mode();
+    if (config->capture && config->capture[0] && runtime_cli_console_mode())
+        viewer_print("viewer: capture '%s' skipped in console mode (no window)", config->capture);
     int frames = config->frames > 0 ? config->frames : VIEWER_DEFAULT_FRAMES;
     for (int frame = 0; frame < frames; frame++) {
         guest_call(c, ADDR_DISPLAY_CLEAR, 0, NULL);
@@ -326,13 +331,13 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
             viewer_model_frame();
         if (presentation->shows_sound || presentation->shows_message)
             viewer_features_frame();
-        if (frame == frames - 1 && config->capture && config->capture[0])
+        if (frame == frames - 1 && capture_wanted)
             render_request_capture(config->capture, capture_width, capture_height);
         guest_call(c, ADDR_DISPLAY_SWAP_BUFFERS, 0, NULL);
         if (frame == 0 || frame == frames - 1)
             viewer_print("viewer: frame %d/%d presented", frame + 1, frames);
     }
-    if (config->capture && config->capture[0])
+    if (capture_wanted)
         viewer_print("viewer: capture %s", config->capture);
     viewer_print("viewer: done (%d frames)", frames);
 

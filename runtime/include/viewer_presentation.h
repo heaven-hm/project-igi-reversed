@@ -1,4 +1,4 @@
-/* Game Runtime viewer: the presentation a section's `kind` selects.
+/* VM Runtime viewer: the presentation a section's `kind` selects.
  *
  * igi1vm.ini names what a run presents with `kind`, and the kind alone decides
  * the presentation — never the keys a section happens to carry:

@@ -1,5 +1,5 @@
 /*
- * project-igi-reversed — the Game Runtime playable mode (`kind = game`).
+ * project-igi-reversed — the VM Runtime playable mode (`kind = game`).
  *
  * Every other section kind shows one asset in the viewport. A `kind = game`
  * section is the game itself: the section's `level = <n>` goes onto the guest

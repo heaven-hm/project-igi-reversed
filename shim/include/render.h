@@ -103,7 +103,7 @@ void render_vb_release(void **slot);
 void render_clear(uint32_t nrects, const Rect *rects, uint32_t flags, uint32_t color, float z);
 /* Save the next presented frame to `path` (.png: 8-bit RGB; otherwise 32-bit BMP)
  * resampled to width x height (0 keeps the game's render size). Used by the
- * Game Runtime viewer's --capture; the request clears itself. */
+ * VM Runtime viewer's --capture; the request clears itself. */
 void render_request_capture(const char *path, int width, int height);
 
 /* ---- pack thread ------------------------------------------------------------

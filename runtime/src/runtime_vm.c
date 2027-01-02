@@ -1,5 +1,5 @@
 /*
- * project-igi-reversed — igi1vm.ini reader for the Game Runtime.
+ * project-igi-reversed — igi1vm.ini reader for the VM Runtime.
  * See runtime/include/runtime_vm.h for the file's shape.
  */
 #include "runtime_vm.h"

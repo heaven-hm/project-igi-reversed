@@ -1,4 +1,4 @@
-"""Game Runtime playable mode (`kind = game`) and the presentation selector.
+"""VM Runtime playable mode (`kind = game`) and the presentation selector.
 
 A `kind = game` section is the real game: its `level = <n>` goes onto the guest
 command line as the retail `levelN` token, which Game_Init parses into the
@@ -181,3 +181,24 @@ def test_a_playable_section_ignores_the_viewer_budget(tmp_path: Path, game_copy:
         "the section's viewer budget ended the playable run: only the CLI --frames "
         "override (60) may bound it"
     )
+
+
+def test_the_console_mode_runs_the_same_playable_run_with_no_window(tmp_path: Path, game_copy: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, GAME_INI)
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    capture = tmp_path / "console.png"
+    proc = subprocess.run(
+        [str(find_igi1_binary()), str(game_copy), "--viewer", "level3", "--ini", str(ini),
+         "--console", "--shadow", str(shadow), "--frames", "5", "--capture", str(capture),
+         "--logs"],
+        cwd=tmp_path, env=_env(game_copy), capture_output=True, text=True, timeout=600)
+    output = proc.stdout + proc.stderr
+    assert proc.returncode == 0, output[-6000:]
+    assert "viewer: VM Runtime console mode (no UI window, logs only)" in output
+    assert "kind game -> playable mode" in output
+    assert "runtime-game: level 3" in output
+    assert "runtime-game: done - " in output
+    assert "skipped in console mode" in output
+    assert not capture.exists(), "a console-mode run wrote a capture"

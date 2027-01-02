@@ -1,5 +1,5 @@
 /*
- * project-igi-reversed — the Game Runtime command-line surface (igi1vm).
+ * project-igi-reversed — the VM Runtime command-line surface (igi1vm).
  * See runtime/include/runtime_cli.h for the command shapes.
  *
  * The lifecycle half is a small instance manager: `start` launches the runtime
@@ -68,7 +68,7 @@ __declspec(dllimport) void __stdcall Sleep(uint32_t milliseconds);
 #define CLI_STATE_MAX 16
 #define CLI_PATH_MAX 1024
 
-/* ---- resolved Game Runtime state, read by the viewer -------------------- */
+/* ---- resolved VM Runtime state, read by the viewer -------------------- */
 
 static char g_cli_program[CLI_PATH_MAX];
 static char g_cli_section[CLI_NAME_MAX];
@@ -81,7 +81,7 @@ static char g_cli_script[CLI_PATH_MAX];
 static int g_cli_frames;
 static int g_cli_level;
 static int g_cli_logs;
-static int g_cli_game_mode;
+static int g_cli_console_mode;
 static int g_cli_requested;
 /* The instance record this process owns (the detached child of `start`);
  * updated to "exited" when the runtime returns on its own. */
@@ -92,7 +92,7 @@ const char *runtime_cli_section(void) { return g_cli_section; }
 const char *runtime_cli_capture(void) { return g_cli_capture; }
 int runtime_cli_frames(void) { return g_cli_frames; }
 int runtime_cli_logs(void) { return g_cli_logs; }
-int runtime_cli_game_mode(void) { return g_cli_game_mode; }
+int runtime_cli_console_mode(void) { return g_cli_console_mode; }
 const char *runtime_cli_game_dir(void) { return g_cli_game_dir; }
 const char *runtime_cli_shadow_dir(void) { return g_cli_shadow; }
 const char *runtime_cli_script(void) { return g_cli_script; }
@@ -320,9 +320,33 @@ typedef struct RuntimeCliOptions {
     char script[CLI_PATH_MAX];
     int frames;
     int level;        /* --level N: the playable section's mission override */
-    int game_mode;
-    int mode_given;   /* runtime-cli / runtime-game was named explicitly */
+    int console_mode; /* 1 = console (headless, logs only), 0 = game (window) */
+    int mode_given;   /* game / console was named explicitly */
 } RuntimeCliOptions;
+
+/* The two VM Runtime modes: `game` runs with the runtime's window, `console`
+ * runs the same thing with no UI window, logs only. */
+static const char *cli_mode_name(int console_mode)
+{
+    return console_mode ? "console" : "game";
+}
+
+/* Reads a mode name (`game` / `console`); returns 0 on success, -1 when the
+ * name is not a mode. */
+static int cli_mode_parse(const char *value, int *console_mode)
+{
+    if (!value)
+        return -1;
+    if (strcmp(value, "game") == 0) {
+        *console_mode = 0;
+        return 0;
+    }
+    if (strcmp(value, "console") == 0) {
+        *console_mode = 1;
+        return 0;
+    }
+    return -1;
+}
 
 typedef struct RuntimeInstance {
     char name[CLI_NAME_MAX];
@@ -1104,7 +1128,7 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     RuntimeInstance instance;
     memset(&instance, 0, sizeof(instance));
     cli_copy(instance.name, sizeof(instance.name), options->name);
-    cli_copy(instance.mode, sizeof(instance.mode), options->game_mode ? "runtime-game" : "runtime-cli");
+    cli_copy(instance.mode, sizeof(instance.mode), cli_mode_name(options->console_mode));
     cli_copy(instance.state, sizeof(instance.state), "starting");
     cli_copy(instance.capture, sizeof(instance.capture), capture_path);
     cli_copy(instance.game_dir, sizeof(instance.game_dir), game_dir);
@@ -1132,7 +1156,7 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     child_args[child_count++] = "__runtime-run";
     child_args[child_count++] = options->name;
     child_args[child_count++] = "--mode";
-    child_args[child_count++] = options->game_mode ? "runtime-game" : "runtime-cli";
+    child_args[child_count++] = cli_mode_name(options->console_mode);
     child_args[child_count++] = "--game-dir";
     child_args[child_count++] = game_dir;
     child_args[child_count++] = "--ini";
@@ -1252,8 +1276,8 @@ static int runtime_cli_restart(RuntimeCliOptions *options, int follow_logs)
     int have_previous = instance_load(options->name, &previous);
     if (have_previous) {
         instance_refresh(&previous);
-        if (!options->mode_given && strcmp(previous.mode, "runtime-game") == 0)
-            options->game_mode = 1;
+        if (!options->mode_given && previous.mode[0])
+            options->console_mode = strcmp(previous.mode, "console") == 0;
         if (options->frames == 0)
             options->frames = previous.frames;
         if (!options->capture[0])
@@ -1274,17 +1298,22 @@ static int runtime_cli_restart(RuntimeCliOptions *options, int follow_logs)
 static void runtime_cli_usage(FILE *stream)
 {
     fprintf(stream,
-        "igi1vm %s — Project I.G.I. Game Runtime host and toolchain\n"
+        "igi1vm %s — Project I.G.I. VM Runtime host and toolchain\n"
+        "\n"
+        "The VM Runtime has two modes:\n"
+        "  console  the same run with no UI window, logs only (default)\n"
+        "  game     the real game running with the edited files from the shadow directory\n"
         "\n"
         "Runtime lifecycle:\n"
-        "  igi1vm start   runtime-cli  <name> [--frames N] [--logs] [--capture out.png]\n"
-        "  igi1vm start   runtime-game <name> [--frames N] [--logs]\n"
-        "  igi1vm ps                        instances with their state and pid\n"
-        "  igi1vm stop    runtime-cli <name>\n"
-        "  igi1vm restart runtime-cli <name>\n"
-        "  igi1vm pause   runtime-cli <name>\n"
-        "  igi1vm resume  runtime-cli <name>\n"
+        "  igi1vm start runtime <name> [--mode console|game] [--frames N] [--logs]\n"
+        "                              [--capture out.png]\n"
+        "  igi1vm ps                        instances with their state, mode and pid\n"
+        "  igi1vm stop runtime <name>\n"
+        "  igi1vm restart runtime <name>\n"
+        "  igi1vm pause runtime <name>\n"
+        "  igi1vm resume runtime <name>\n"
         "  igi1vm runtime list              what the ini offers (alias --list-viewer)\n"
+        "  runtime-game / runtime-console are aliases for --mode game / --mode console\n"
         "\n"
         "Viewer (single process, foreground):\n"
         "  igi1 <game path> --viewer <name> [--capture out.png] [--frames N] [--logs]\n"
@@ -1308,8 +1337,10 @@ static void runtime_cli_usage(FILE *stream)
         "                    at the same relative path wins over the install's copy\n"
         "  --script FILE     compiled script the viewer runs before its frame loop\n"
         "  --level N         kind = game: the mission to play (overrides the section's level)\n"
-        "  --runtime-cli     run the runtime in its own window (default)\n"
-        "  --runtime-game    run it in the game's windowed mode\n"
+        "  --mode game|console  VM Runtime mode (default console: no UI window,\n"
+        "                      logs only; game opens the runtime's window)\n"
+        "  --game            alias for --mode game\n"
+        "  --console         alias for --mode console\n"
         "\n"
         "Other commands:\n"
         "  igi1vm inspect <file.qvm>        print a QVM image's header and tables\n"
@@ -1432,8 +1463,8 @@ static int cli_flag_is_logs(const char *argument)
 
 static int cli_flag_is_mode_word(const char *argument)
 {
-    return strcmp(argument, "runtime") == 0 || strcmp(argument, "runtime-cli") == 0 ||
-           strcmp(argument, "runtime-game") == 0;
+    return strcmp(argument, "runtime") == 0 || strcmp(argument, "runtime-game") == 0 ||
+           strcmp(argument, "runtime-console") == 0;
 }
 
 /* Reads the value of `--name VALUE` or `--name=VALUE`; returns 1 and advances
@@ -1462,12 +1493,17 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
 {
     RuntimeCliOptions options;
     memset(&options, 0, sizeof(options));
+    options.console_mode = 1;   /* console is the default VM Runtime mode */
     int follow_logs = 0;
     int index = 2;
     if (index < argc && cli_flag_is_mode_word(argv[index])) {
-        if (strcmp(argv[index], "runtime-game") == 0)
-            options.game_mode = 1;
-        options.mode_given = 1;
+        if (strcmp(argv[index], "runtime-game") == 0) {
+            options.console_mode = 0;
+            options.mode_given = 1;
+        } else if (strcmp(argv[index], "runtime-console") == 0) {
+            options.console_mode = 1;
+            options.mode_given = 1;
+        }
         index++;
     }
     while (index < argc) {
@@ -1490,15 +1526,18 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
         } else if (cli_take_value(argv, argc, &index, "--level", &value)) {
             options.level = atoi(value);
         } else if (cli_take_value(argv, argc, &index, "--mode", &value)) {
-            options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
+            if (cli_mode_parse(value, &options.console_mode) != 0) {
+                fprintf(stderr, "igi1vm: unknown mode '%s' (game or console)\n", value);
+                return 2;
+            }
             options.mode_given = 1;
         } else if (cli_flag_is_logs(argument)) {
             follow_logs = 1;
-        } else if (strcmp(argument, "--runtime-game") == 0 || strcmp(argument, "--game") == 0) {
-            options.game_mode = 1;
+        } else if (strcmp(argument, "--game") == 0) {
+            options.console_mode = 0;
             options.mode_given = 1;
-        } else if (strcmp(argument, "--runtime-cli") == 0 || strcmp(argument, "--cli") == 0) {
-            options.game_mode = 0;
+        } else if (strcmp(argument, "--console") == 0) {
+            options.console_mode = 1;
             options.mode_given = 1;
         } else if (argument[0] == '-' && argument[1]) {
             fprintf(stderr, "igi1vm: unknown option '%s'\n", argument);
@@ -1532,7 +1571,7 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
                 cli_copy(options.name, sizeof(options.name), active);
         }
         if (!options.name[0]) {
-            fprintf(stderr, "igi1vm: %s requires a runtime name (e.g. 'igi1vm %s runtime-cli human')\n",
+            fprintf(stderr, "igi1vm: %s requires a runtime name (e.g. 'igi1vm %s runtime human')\n",
                     command, command);
             return 2;
         }
@@ -1625,19 +1664,22 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
             continue;
         }
         if (cli_take_value(argv, argc, &index, "--mode", &value)) {
-            g_cli_game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
+            if (cli_mode_parse(value, &g_cli_console_mode) != 0) {
+                fprintf(stderr, "igi1vm: unknown mode '%s' (game or console)\n", value);
+                return;
+            }
             continue;
         }
         if (cli_flag_is_logs(argument)) {
             g_cli_logs = 1;
             continue;
         }
-        if (strcmp(argument, "--runtime-game") == 0 || strcmp(argument, "--game") == 0) {
-            g_cli_game_mode = 1;
+        if (strcmp(argument, "--game") == 0) {
+            g_cli_console_mode = 0;
             continue;
         }
-        if (strcmp(argument, "--runtime-cli") == 0 || strcmp(argument, "--cli") == 0) {
-            g_cli_game_mode = 0;
+        if (strcmp(argument, "--console") == 0) {
+            g_cli_console_mode = 1;
             continue;
         }
         if (argument[0] != '-' && kept_count == 1)
@@ -1679,7 +1721,7 @@ int runtime_cli_main(int *argc_io, char ***argv_io)
             if (argc >= 3 && strcmp(argv[2], "list") == 0)
                 return cli_list_command(argc, argv);
             fprintf(stderr, "igi1vm: unknown command 'runtime %s' (did you mean 'runtime list' or "
-                            "'start runtime-cli <name>'?)\n", argc >= 3 ? argv[2] : "");
+                            "'start runtime <name>'?)\n", argc >= 3 ? argv[2] : "");
             return 2;
         }
         if (strcmp(command, "inspect") == 0) {
@@ -1692,7 +1734,7 @@ int runtime_cli_main(int *argc_io, char ***argv_io)
         if (strcmp(command, "compile") == 0 || strcmp(command, "decompile") == 0 ||
             strcmp(command, "run") == 0) {
             fprintf(stderr, "igi1vm: '%s' belongs to the stand-alone QVM toolchain "
-                            "(heaven-hm/project-igi-vm); this binary hosts the Game Runtime\n", command);
+                            "(heaven-hm/project-igi-vm); this binary hosts the VM Runtime\n", command);
             return 2;
         }
         if (strcmp(command, "__runtime-run") == 0) {

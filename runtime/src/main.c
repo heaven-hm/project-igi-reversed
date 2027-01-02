@@ -154,7 +154,7 @@ static void log_emit_line(RtLogCat cat, RtLogSev sev, const char *fmt, va_list a
     }
     va_list ap2;
     va_copy(ap2, ap);
-    /* The Game Runtime's --logs puts the runtime log on stdout. */
+    /* The VM Runtime's --logs puts the runtime log on stdout. */
     FILE *stream = runtime_cli_logs() ? stdout : stderr;
     fprintf(stream, "[%7.3f] ", t);
     vfprintf(stream, fmt, ap);
@@ -965,12 +965,21 @@ static void terrain_setting(void)
 
 int main(int argc, char **argv)
 {
-    /* Game Runtime CLI (igi1vm): the lifecycle commands run here and return
+    /* VM Runtime CLI (igi1vm): the lifecycle commands run here and return
      * their exit code; the viewer options are consumed into runtime_cli.h's
      * state and the remaining arguments are compacted in place for the boot. */
     int runtime_cli_status = runtime_cli_main(&argc, &argv);
     if (runtime_cli_status >= 0)
         return runtime_cli_status;
+    /* VM Runtime `console` mode: no UI window, logs only.  Set before any
+     * SDL init so the platform and renderer layers stay headless. */
+    if (runtime_cli_console_mode()) {
+#if defined(_WIN32)
+        _putenv("IGI_HEADLESS=1");
+#else
+        setenv("IGI_HEADLESS", "1", 1);
+#endif
+    }
     /* Game folder: first positional argument, else $IGI_PATH, else legacy
      * $IGI_DIR, else ".".  Optional --trace-native[=FILTER] enables per-call
      * tracing; --trace-filter=FILTER is an alias that also enables tracing. */
@@ -1023,7 +1032,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "[config] ERROR: %s\n", g_rt_config.error[0] ? g_rt_config.error : "invalid configuration");
         return 2;
     }
-    /* Game Runtime viewer: the [<name>] section is read from igi1vm.ini before
+    /* VM Runtime viewer: the [<name>] section is read from igi1vm.ini before
      * the guest starts, so the runtime the boot offers is already resolved by
      * the time Game_Start hands over. */
     if (runtime_cli_requested() && runtime_cli_apply_section(g_game_dir) != 0)

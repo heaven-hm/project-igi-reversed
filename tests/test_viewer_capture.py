@@ -1,4 +1,4 @@
-"""Viewer verification: the game runtime draws what it is asked to show and the frame is provable.
+"""Viewer verification: the VM Runtime draws what it is asked to show and the frame is provable.
 
 Launches the built runtime viewer once per section of
 `tests/fixtures/viewer-capture.ini` (named model assets and the HUD), lets it
