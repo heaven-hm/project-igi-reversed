@@ -29,10 +29,10 @@ typedef struct ViewerConfig {
     ViewerKind kind;                        /* the normalised section kind */
     const ViewerPresentation *presentation; /* what `kind` presents (never NULL) */
     int hud;                /* [hud] section: draw the game's HUD with the values below */
-    const char *hud_weapon; /* [hud] weapon: the weapon the HUD names */
-    int hud_ammo;           /* [hud] ammo: rounds in the magazine */
+    const char *hud_weapon; /* [hud] weapon: game id or model key; "" = the WEAPONS/<name> file being run */
+    int hud_ammo;           /* [hud] ammo: rounds in the magazine (0 = the weapon's clipSize) */
     int hud_mag;            /* [hud] mag: rounds in reserve */
-    int hud_health;         /* [hud] health: health percent */
+    int hud_health;         /* [hud] health percent; -1 = the game's full starting health */
     int human;              /* [human] section: the game's human / player model */
     int human_view_third;   /* [human] view: 1 = third-person (default), 0 = first-person */
     int human_anim;         /* [human] anim: the animation item the game plays (default 2) */

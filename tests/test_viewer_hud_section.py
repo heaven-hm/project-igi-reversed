@@ -41,10 +41,23 @@ def _ini_section(text: str, name: str) -> dict[str, str]:
 def test_the_shipped_ini_has_a_hud_section_naming_the_values_it_draws() -> None:
     section = _ini_section((ROOT / "igi1vm.ini").read_text(), "hud")
     assert section.get("kind") == "hud", f"igi1vm.ini has no kind = hud section: {section}"
-    for key in HUD_KEYS:
-        assert section.get(key), f"the [hud] section is missing '{key}'"
-    assert int(section["ammo"]) >= 0 and int(section["mag"]) >= 0
-    assert 0 <= int(section["health"]) <= 100
+    for key in HUD_KEYS[1:]:
+        assert key not in section, (
+            f"the shipped [hud] section carries a demo value '{key} = {section.get(key)}': "
+            "a section that names no value must resolve it from the game or the file being run"
+        )
+
+
+def test_the_hud_defaults_come_from_the_game_not_a_placeholder() -> None:
+    source = (ROOT / "runtime/src/viewer_hud.c").read_text()
+    assert "config->hud_health >= 0 ? config->hud_health : 100" in source, (
+        "an absent health must default to the game's full starting health, not 0%"
+    )
+    assert "WEAPON_ID_%s" in source, (
+        "an absent weapon must resolve from the WEAPONS/<name> file being run"
+    )
+    assert "strcmp(key, \"health\")" not in source
+    assert "health = 55" not in source and "weapon = 4" not in source and "weapon = 5" not in source
 
 
 def test_the_section_values_reach_the_viewer_configuration() -> None:

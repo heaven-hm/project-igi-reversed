@@ -14,6 +14,7 @@ the kind (`model`, `hud`, `human`, `sound`, `status`, `script`).
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -88,8 +89,6 @@ GAME_INI = """\
 [level3]
 kind = game
 level = 3
-frames = 0
-seconds = 0
 """
 
 
@@ -173,33 +172,19 @@ def test_the_playable_mode_boots_the_level_in_the_games_own_loop(tmp_path: Path,
     assert install_config.stat().st_mtime_ns == install_before
 
 
-def test_a_playable_run_ignores_the_sections_frame_budget(tmp_path: Path, game_copy: Path) -> None:
-    """A section's frames/seconds bound the viewer's sections, not the game.
-
-    With frames = 5 and seconds = 1 the playable run keeps going past both: it
-    has no budget until the window is closed (only an explicit --frames bounds
-    it), and it says so in its log.
-    """
+def test_a_playable_section_ignores_the_viewer_budget(tmp_path: Path, game_copy: Path) -> None:
     ini = tmp_path / "igi1vm.ini"
-    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nframes = 5\nseconds = 1\n")
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nframes = 1\nseconds = 1\n")
     shadow = tmp_path / "edits"
     shadow.mkdir()
-    args = [str(find_igi1_binary()), str(game_copy), "--viewer", "level3", "--ini", str(ini),
-            "--mode", "console", "--shadow", str(shadow), "--logs"]
-    proc = subprocess.Popen(args, cwd=tmp_path, env=_env(game_copy), stdout=subprocess.PIPE,
-                            stderr=subprocess.STDOUT, text=True)
-    try:
-        time.sleep(12)
-        assert proc.poll() is None, "the playable run ended on the section's frame budget"
-    finally:
-        proc.terminate()
-        try:
-            output, _ = proc.communicate(timeout=30)
-        except subprocess.TimeoutExpired:
-            proc.kill()
-            output, _ = proc.communicate()
-    assert "no frame or time budget: runs until the window is closed" in output
-    assert "runtime-game: done" not in output
+    proc, output = _run_play(tmp_path, game_copy, ini, shadow, frames=60)
+    assert proc.returncode == 0, output[-6000:]
+    done = re.search(r"runtime-game: done - (\d+) frames presented", output)
+    assert done is not None, output[-4000:]
+    assert int(done.group(1)) >= 30, (
+        "the section's viewer budget ended the playable run: only the CLI --frames "
+        "override (60) may bound it"
+    )
 
 
 def test_a_section_can_name_the_console_mode(tmp_path: Path, game_copy: Path) -> None:
