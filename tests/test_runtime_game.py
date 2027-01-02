@@ -14,6 +14,7 @@ the kind (`model`, `hud`, `human`, `sound`, `status`, `script`).
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -85,8 +86,6 @@ GAME_INI = """\
 [level3]
 kind = game
 level = 3
-frames = 0
-seconds = 0
 """
 
 
@@ -202,7 +201,6 @@ def test_a_playable_run_outlives_its_section_budget(tmp_path: Path, game_copy: P
             else:
                 pytest.fail(f"the playable run never logged its configuration:\n{output[-4000:]}")
             assert "viewer: mode console (headless: no window, logs only)" in output, output[-4000:]
-            assert "do not bound a playable run" in output, output[-4000:]
             assert "no budget (ends when its window is closed)" in output, output[-4000:]
 
             # Well past the section's 2 frames / 1 second: a run that honoured
@@ -225,3 +223,18 @@ def test_a_playable_run_outlives_its_section_budget(tmp_path: Path, game_copy: P
                 except subprocess.TimeoutExpired:
                     proc.kill()
                     proc.wait(timeout=10)
+
+
+def test_a_playable_section_ignores_the_viewer_budget(tmp_path: Path, game_copy: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nframes = 1\nseconds = 1\n")
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    proc, output = _run_play(tmp_path, game_copy, ini, shadow, frames=60)
+    assert proc.returncode == 0, output[-6000:]
+    done = re.search(r"runtime-game: done - (\d+) frames presented", output)
+    assert done is not None, output[-4000:]
+    assert int(done.group(1)) >= 30, (
+        "the section's viewer budget ended the playable run: only the CLI --frames "
+        "override (60) may bound it"
+    )

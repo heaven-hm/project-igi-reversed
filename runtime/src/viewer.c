@@ -131,7 +131,7 @@ const ViewerConfig *viewer_config(void)
     g_viewer.hud_weapon = "";
     g_viewer.hud_ammo = 0;
     g_viewer.hud_mag = 0;
-    g_viewer.hud_health = 0;
+    g_viewer.hud_health = -1;   /* absent: the game's full starting health */
     g_viewer.human = 0;
     g_viewer.human_view_third = 1;
     g_viewer.human_anim = 0;

@@ -61,12 +61,12 @@ def test_the_frame_tick_never_ends_an_unbounded_run() -> None:
     assert "gRunning = 0;" in tick
 
 
-def test_the_configured_section_budget_is_reported_as_ignored() -> None:
+def test_the_playable_budget_state_is_logged() -> None:
     source = _strip_c_comments(GAME_SOURCE.read_text(encoding="utf-8"))
     configure = _function_body(source, "int rt_game_configure(void)")
-    assert "do not bound a playable" in configure, (
-        "a section that carries frames/seconds is not logged as ignored"
-    )
     assert "no budget (ends when its window is closed)" in configure, (
         "the unbounded playable run is not logged"
+    )
+    assert "frame budget from --frames" in configure, (
+        "the explicit --frames budget is not logged"
     )

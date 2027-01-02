@@ -91,11 +91,6 @@ int rt_game_configure(void)
     }
     g_game_start_frame = g_frame_serial;
     g_game_active = 1;
-    if (section->frames > 0 || section->seconds > 0)
-        rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "runtime-game: section [%s] frames %d seconds %d do not bound a playable "
-                       "run: it ends when its window is closed (--frames N bounds it)",
-                       section->name, section->frames, section->seconds);
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "runtime-game: level %d (the game's own level start and 30 fps loop) | "
                    "%s | capture '%s' | shadow %s",
