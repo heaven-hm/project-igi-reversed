@@ -92,3 +92,31 @@ def test_the_hud_module_has_no_raw_guest_memory_pokes() -> None:
     for banned in ("memcpy(g_mem", "_guest_u32", "WR32(", "WR64(", "RD32(", "RD64("):
         assert banned not in source, f"raw guest-memory poke in the HUD module: {banned}"
     assert "igi_ptr((uintptr_t)0x" not in source, "hard-coded guest address in the HUD module"
+
+
+def test_the_hud_layout_scales_with_the_display_mode() -> None:
+    """The HUD's 640x480 design layout scales by min(w/640, h/480).
+
+    Source-level pins (the displayed result is captured and measured against
+    the retail game by tests/test_viewer_hud.py).
+    """
+    source = (ROOT / "runtime/src/viewer_hud.c").read_text()
+    assert "HUD_DESIGN_WIDTH 640.0f" in source and "HUD_DESIGN_HEIGHT 480.0f" in source, (
+        "the HUD design resolution (the game's 640x480 layout) is not declared"
+    )
+    assert "viewer_hud_scale(width, height)" in source, "the HUD frame does not compute its scale"
+    assert "width / HUD_DESIGN_WIDTH" in source and "height / HUD_DESIGN_HEIGHT" in source, (
+        "the HUD scale is not the uniform min(width/640, height/480)"
+    )
+    assert "viewer_hud_draw_text_scaled" in source, "the scaled text path is missing"
+    assert "viewer_hud_draw_scaled_frame" in source, "the scaled sprite path is missing"
+    viewer = (ROOT / "runtime/src/viewer.c").read_text()
+    assert "viewer_apply_display_mode(c, config)" in viewer, (
+        "the viewer does not apply the section's display mode before Game_SetDisplayMode"
+    )
+    parser = (ROOT / "runtime/src/runtime_vm.c").read_text()
+    assert 'strcmp(key, "display")' in parser, "the ini parser does not read the display key"
+    section_header = (ROOT / "runtime/include/runtime_vm.h").read_text()
+    for field in ("display_width", "display_height"):
+        assert field in section_header, f"RtVmSection does not carry {field}"
+

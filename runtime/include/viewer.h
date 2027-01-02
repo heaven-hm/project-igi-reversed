@@ -52,6 +52,8 @@ typedef struct ViewerConfig {
     int frames;             /* --frames <n>; 0 = viewer default */
     int width;              /* the section's capture width (0 = the render size) */
     int height;             /* the section's capture height */
+    int display_width;      /* `display = WxH`: the display mode the run uses (0 = the game's config) */
+    int display_height;
 } ViewerConfig;
 
 /* Set when the run asked for the viewer (`--viewer` / `--runtime <section>`). */

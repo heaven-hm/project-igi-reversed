@@ -141,6 +141,15 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             current->width = atoi(value);
         else if (strcmp(key, "height") == 0)
             current->height = atoi(value);
+        else if (strcmp(key, "display") == 0) {
+            int display_width = 0, display_height = 0;
+            char separator = 0;
+            if (sscanf(value, "%d%c%d", &display_width, &separator, &display_height) == 3 &&
+                (separator == 'x' || separator == 'X') && display_width > 0 && display_height > 0) {
+                current->display_width = display_width;
+                current->display_height = display_height;
+            }
+        }
         else if (strcmp(key, "frames") == 0)
             current->frames = atoi(value);
         else if (strcmp(key, "seconds") == 0)

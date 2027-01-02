@@ -13,6 +13,18 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Fixed
 
+- **The HUD scales with the display mode.** The game's HUD layout is its
+  640x480 one, so on a 1280x1024 display the health bar, weapon icon, name and
+  ammo text were drawn 1:1 and tiny. The `kind = hud` viewer now lays the HUD
+  out in the game's own 640x480 design units scaled by min(width/640,
+  height/480): the anchors keep the 640x480 layout's 10 px right and 50 px
+  bottom margins and every sprite and glyph is drawn that much larger through
+  the game's `QVertex_DrawQuadUV` (at 640x480 the game's own `Draw_Sprite` /
+  `Text_DrawAlt` path is unchanged). A section names the display mode it runs
+  at with `display = <width>x<height>` (left out, the active profile's
+  resolution from the game's config). `tests/test_viewer_hud.py` captures
+  640x480, 1280x1024 and the 16:9 1280x720 mode and asserts the HUD's drawn
+  size and anchors in design units match across them.
 - **The viewer says why a model it cannot draw is not drawn.** `005_01_1` is a
   bone-skeleton mesh (mesh header format 1): `Direct3DRender_DrawRigidMesh`
   handles formats 0 and 3 only, and format 1 is drawn by
