@@ -14,6 +14,7 @@ the kind (`model`, `hud`, `human`, `sound`, `status`, `script`).
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -86,8 +87,6 @@ GAME_INI = """\
 [level3]
 kind = game
 level = 3
-frames = 0
-seconds = 0
 """
 
 
@@ -169,6 +168,21 @@ def test_the_playable_mode_boots_the_level_in_the_games_own_loop(tmp_path: Path,
     assert width > 0 and height > 0
     # The game's own writes stayed out of the install: the shadow took them.
     assert install_config.stat().st_mtime_ns == install_before
+
+
+def test_a_playable_section_ignores_the_viewer_budget(tmp_path: Path, game_copy: Path) -> None:
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nframes = 1\nseconds = 1\n")
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    proc, output = _run_play(tmp_path, game_copy, ini, shadow, frames=60)
+    assert proc.returncode == 0, output[-6000:]
+    done = re.search(r"runtime-game: done - (\d+) frames presented", output)
+    assert done is not None, output[-4000:]
+    assert int(done.group(1)) >= 30, (
+        "the section's viewer budget ended the playable run: only the CLI --frames "
+        "override (60) may bound it"
+    )
 
 
 def test_console_mode_runs_headless_and_prints_the_same_log_lines(tmp_path: Path,

@@ -54,8 +54,6 @@ GAME_INI = """\
 [level3]
 kind = game
 level = 3
-frames = 0
-seconds = 0
 """
 
 
