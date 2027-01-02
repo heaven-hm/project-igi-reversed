@@ -584,6 +584,59 @@ The game's own HUD entry points (`StatusScreen_Draw`, `Human_RenderHandler`,
 creates, which a viewer run never makes, so the viewer drives the same HUD
 object's drawing natives directly. No host overlay is involved.
 
+### Showing a human / player model: the human section fields
+
+A section with `kind = human` shows a character model the way the game draws a
+human — in first person or third person:
+
+```ini
+[human]
+kind       = human
+asset      = 000_01_1               ; the skeleton model's name in its container
+model_dir  = LOCAL:MISSIONS/location0/LEVEL1/
+model_file = LEVEL1
+view       = third                  ; third (default) | first
+anim       = 2                      ; the animation item (2 = the standing pose)
+capture    =
+width      = 1280
+height     = 960
+frames     = 30
+```
+
+The model is loaded with the game's own loader (`Model_SetDir`,
+`Model_SetAnimDir`, `VirModel_Add`, `ModelFile_Load`, `VirModel_Find`). A human
+model is a skeleton (bone) mesh (mesh format 1), so the object that carries it
+is the `BoneDynCubeObj` the game's Human task is built on:
+`BoneDynCubeObj_Init` gives it the `BoneObj` (skeleton + animation tracks), the
+model, an identity world matrix and the model's bound radius;
+`BoneDynCubeObj_SetModel` sets the model; `Human_PlayAnim` plays the animation
+item the game starts a human with (`HumanPlayer_CreateHandler` plays item 2);
+`BoneObj_Update` poses the skeleton each frame; and `DynCube_ListAdd` puts the
+object in the world's dynamic list, so the viewport's draw handler reaches the
+BoneDynCubeObj type's draw function and the engine's own
+`Direct3DRender_DrawBoneMesh`.
+
+`view` picks the game's camera:
+
+- `third` — the game's human body: the object `HumanPlayer_CreateHandler`
+  builds (bone skeleton type 0) seen from behind, at the distance the game's
+  own third-person camera keeps (`HumanCamera_ThirdPersonEnter` sets
+  `dist = 1024`; a model whose bound is larger is framed at 1.15 radii)
+- `first` — the game's first-person view object (`HumanView_AddToWorld`: model
+  `005_01_1` on bone skeleton type 5) attached to the camera at the human's
+  eyes — the eye position `Human_GetEyePos` computes, the model's origin plus
+  its standing eye offset — looking along the facing
+
+The character models of the mission data live in its own container (`LEVEL1`),
+and the bone animations in the mission's `COMMON/location0` container, which
+the viewer loads first: the level start loads it before the level's container,
+and its BANM chunk names exactly the animation files this install carries (the
+top-level `COMMON` container asks for every animation `000`..`021`, which the
+install does not have). The models stand +Z up and face +Y. The section never
+boots a level: the game's `Human` task would bring the HUD, the weapon slots, the
+human camera and a `Game` object with it, so the viewer builds the same object
+and drives the same loader, animation and draw natives directly.
+
 ---
 
 ## 🏗️ Building

@@ -28,6 +28,29 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **Viewer: the game's own human / player model for a `kind = human` section.**
+  The section names a skeleton (bone) model in its container (`asset`,
+  `model_dir`, `model_file`), the view (`view = third | first`) and the
+  animation item (`anim`, default 2 — the standing pose `HumanPlayer_CreateHandler`
+  plays). The viewer loads the model with the game's own loader
+  (`Model_SetDir`, `Model_SetAnimDir`, `VirModel_Add`, `ModelFile_Load`,
+  `VirModel_Find`), builds the `BoneDynCubeObj` a Human task is built on
+  (`BoneDynCubeObj_GetType`, `BoneDynCubeObj_Init_004D9620`,
+  `BoneDynCubeObj_SetModel`), poses it with `Human_PlayAnim` +
+  `BoneObj_Update` and puts it in the world's dynamic list (`DynCube_ListAdd`),
+  so the viewport draws it through the engine's own `Direct3DRender_DrawBoneMesh`.
+  `view = third` shows the game's human body (the object
+  `HumanPlayer_CreateHandler` builds, bone skeleton type 0) from behind at the
+  game's third-person distance (`HumanCamera_ThirdPersonEnter`: 1024, widened to
+  fit a larger model's bound); `view = first` shows the game's first-person view
+  object (`HumanView_AddToWorld`: model `005_01_1`, bone skeleton type 5)
+  attached to the camera at the human's eyes, the position `Human_GetEyePos`
+  computes. The character models come from the mission's own container
+  (`LEVEL1`) with the animations from the mission's `COMMON/location0`
+  container, loaded first. Nothing boots a level; `tests/test_viewer_human.py`
+  captures both views and `tests/test_viewer_human_section.py` pins the
+  section's keys and the wiring.
+
 - **Viewer: the game's own HUD for a `kind = hud` section.** The section names
   the weapon the way the game does (`weapon = 4`, looked up with
   `WeaponType_Find`, or a model key with `WeaponType_FindByKey` after

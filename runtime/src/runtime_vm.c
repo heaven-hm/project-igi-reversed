@@ -110,6 +110,10 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             current->hud_mag = atoi(value);
         else if (strcmp(key, "health") == 0)
             current->hud_health = atoi(value);
+        else if (strcmp(key, "view") == 0)
+            snprintf(current->human_view, sizeof(current->human_view), "%s", value);
+        else if (strcmp(key, "anim") == 0)
+            current->human_anim = atoi(value);
         else if (strcmp(key, "asset") == 0 || strcmp(key, "model") == 0)
             snprintf(current->asset, sizeof(current->asset), "%s", value);
         else if (strcmp(key, "model_dir") == 0)

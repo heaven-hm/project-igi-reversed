@@ -26,6 +26,9 @@ typedef struct ViewerConfig {
     int hud_ammo;           /* [hud] ammo: rounds in the magazine */
     int hud_mag;            /* [hud] mag: rounds in reserve */
     int hud_health;         /* [hud] health: health percent */
+    int human;              /* [human] section: the game's human / player model */
+    int human_view_third;   /* [human] view: 1 = third-person (default), 0 = first-person */
+    int human_anim;         /* [human] anim: the animation item the game plays (default 2) */
     const char *model;      /* [viewer] model: asset name to load and draw */
     const char *model_dir;  /* [viewer] model_dir: resource directory it lives in */
     const char *model_file; /* [viewer] model_file: .mtp container that holds it */
@@ -63,5 +66,7 @@ void viewer_features_start(void);           /* once, before the first frame */
 void viewer_features_frame(void);           /* once per frame, before the capture */
 void viewer_hud_start(void);                /* once, before the first frame of a hud section */
 void viewer_hud_frame(void);                /* once per frame of a hud section */
+int viewer_human_start(const char *model);  /* load the human model and build its object; 0 = not drawn */
+void viewer_human_frame(void);              /* draw one frame of the human model */
 
 #endif

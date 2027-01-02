@@ -114,6 +114,7 @@ static uint32_t g_viewport;
  * values: a free-camera step rewrites them and re-submits for the next frame. */
 static double g_camera_eye[3];
 static double g_camera_forward[3];
+static double g_camera_up[3] = { 0.0, 1.0, 0.0 };
 static float g_camera_fov;
 static uint32_t g_camera_position; /* guest buffer: three doubles */
 static uint32_t g_camera_axes;     /* guest buffer: ten words */
@@ -161,6 +162,9 @@ void viewer_scene_defaults(ViewerSceneConfig *config)
     config->camera_pos[0] = 0.0f;
     config->camera_pos[1] = -4.0f;
     config->camera_pos[2] = 1.5f;
+    config->camera_up[0] = 0.0f;
+    config->camera_up[1] = 1.0f;
+    config->camera_up[2] = 0.0f;
     config->camera_fov = 45.0f;
     config->auto_frame = 1;
     config->clear_color[0] = 48;
@@ -292,7 +296,7 @@ void viewer_scene_load_config(const char *ini_path, const char *section, ViewerS
  * it out of the first LOD's mesh header. The recovered function returns a long
  * double on the x87 stack, so the value is read from ST(0) after the guest
  * call (and the stack popped). */
-static float viewer_scene_model_radius(uint32_t vir_model)
+float viewer_scene_model_radius(uint32_t vir_model)
 {
     uint32_t argument = vir_model;
     (void)viewer_scene_call(ADDR_VIRMODEL_GET_RADIUS, 1u, &argument);
@@ -317,8 +321,11 @@ static void viewer_scene_write_axes(uint32_t record, const double forward[3])
 {
     /* The game's model view box looks along +Z with +Y up (identity camera
      * axes); models are modelled in that frame, so the right vector comes from
-     * the +Y up axis. */
-    const double world_up[3] = { 0.0, 1.0, 0.0 };
+     * the camera's up reference (the scene's `camera_up`, +Y by default). A
+     * section whose models stand +Z up passes -Z there: the reference the
+     * bone-object renderer's own projection turns into an upright, unmirrored
+     * picture (measured against the model section's +Y default). */
+    const double *world_up = g_camera_up;
     double right[3];
     double up[3];
 
@@ -328,11 +335,13 @@ static void viewer_scene_write_axes(uint32_t record, const double forward[3])
     right[2] = world_up[0] * forward[1] - world_up[1] * forward[0];
     double right_length = sqrt(right[0] * right[0] + right[1] * right[1] + right[2] * right[2]);
     if (right_length < 1.0e-6) {
-        /* Looking straight along the up axis: fall back to +Z as the reference
-         * for the right vector instead. */
-        right[0] = -forward[1];
-        right[1] = forward[0];
-        right[2] = 0.0;
+        /* Looking straight along the up axis: fall back to whichever world axis
+         * is furthest from the view direction as the right vector's reference. */
+        const double fallback[3] = { fabs(forward[1]) < 0.9 ? 0.0 : 1.0,
+                                     fabs(forward[1]) < 0.9 ? 1.0 : 0.0, 0.0 };
+        right[0] = fallback[1] * forward[2] - fallback[2] * forward[1];
+        right[1] = fallback[2] * forward[0] - fallback[0] * forward[2];
+        right[2] = fallback[0] * forward[1] - fallback[1] * forward[0];
         right_length = sqrt(right[0] * right[0] + right[1] * right[1] + right[2] * right[2]);
     }
     right[0] /= right_length;
@@ -446,6 +455,9 @@ static uint32_t viewer_scene_place_camera(const ViewerSceneConfig *config, uint3
     }
     memcpy(g_camera_eye, eye, sizeof(g_camera_eye));
     memcpy(g_camera_forward, forward, sizeof(g_camera_forward));
+    g_camera_up[0] = config->camera_up[0];
+    g_camera_up[1] = config->camera_up[1];
+    g_camera_up[2] = config->camera_up[2];
     g_camera_fov = fov;
     g_camera = camera;
     viewer_scene_submit_camera();
