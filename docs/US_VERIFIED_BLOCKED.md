@@ -5235,3 +5235,73 @@ Members (1):
 - **Phase:** BLOCKED at `untyped-global-arith`
 - **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
 - **Stage:** untyped-global-arith
+
+## ComputerStartup_Delete — 0x00466360 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison exists.
+- **Source:** `src/menu/ComputerStartup_Delete.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime differential engine cannot reach it. The typed-struct
+  readability rewrite in this change keeps the recovered addresses and field offsets but is
+  not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'ComputerStartup_Delete'])"`
+- **Phase:** BLOCKED at `uses-CodePointer`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** uses-CodePointer
+
+## DialogWindow_Draw — 0x00419CB0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison exists.
+- **Source:** `src/menu/DialogWindow_Draw.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime differential engine cannot reach it. The typed-struct
+  readability rewrite in this change keeps the recovered addresses and field offsets but is
+  not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'DialogWindow_Draw'])"`
+- **Phase:** BLOCKED at `uses-x87`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** uses-x87
+
+## Dirlight_SetTime — 0x005274D0 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison exists.
+- **Source:** `src/render/Dirlight_SetTime.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime differential engine cannot reach it. The typed-struct
+  readability rewrite in this change keeps the recovered addresses and field offsets but is
+  not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'Dirlight_SetTime'])"`
+- **Phase:** BLOCKED at `uses-x87`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** uses-x87
+
+## QVertex_DrawQuadUV — 0x004B5560 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison exists.
+- **Source:** `src/render/QVertex_DrawQuadUV.c`.
+- **Why:** the source bridge rejects this function at the `uses-x87` stage, so it has no
+  active native hook and the runtime differential engine cannot reach it. The typed-struct
+  readability rewrite in this change keeps the recovered addresses and field offsets but is
+  not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'QVertex_DrawQuadUV'])"`
+- **Phase:** BLOCKED at `uses-x87`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** uses-x87
+
+## Wire_Delete — 0x0043F360 — BLOCKED
+
+- **Status:** BLOCKED — the recovered C11 body is not an active native, so no retail
+  differential comparison exists.
+- **Source:** `src/render/Wire_Delete.c`.
+- **Why:** the source bridge rejects this function at the `uses-CodePointer` stage, so it has no
+  active native hook and the runtime differential engine cannot reach it. The typed-struct
+  readability rewrite in this change keeps the recovered addresses and field offsets but is
+  not retail evidence for this function.
+- **Repro:** `python3 -c "import json;print([r for r in json.load(open('build/gen/src_native_rejections.json'))['records'] if r['function'] == 'Wire_Delete'])"`
+- **Phase:** BLOCKED at `uses-CodePointer`
+- **Reviewed-by:** Particle-1 (AI agent, Capy) — lane review, 2027-01-01. Not active, so no differential comparison is possible.
+- **Stage:** uses-CodePointer

@@ -14,6 +14,7 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "render.h"
+#include "../us_guest_types.h"
 
 void TransContext_SetUnk5C(TransContext * ctx, uint32_t value_bits)
 {
@@ -21,9 +22,8 @@ void TransContext_SetUnk5C(TransContext * ctx, uint32_t value_bits)
   rt_native_method_enter(0x00497E60u, "TransContext_SetUnk5C", 2u,
                          (uint64_t)(uint32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((ctx))))),
                          (uint64_t)(uint32_t)(value_bits));
-  int32_t context = (int32_t)igi_guest_addr(((const void *)igi_ptr((uintptr_t)((ctx)))));
   /* Retail copies the float argument through the x87 stack: fld dword ptr [esp+8] /
      fstp dword ptr [eax+0x5c], so the 32-bit pattern is stored unchanged. */
-  *(uint32_t *)igi_ptr((uintptr_t)(context + 0x5c)) = value_bits;
+  ((GuestTransContext *)igi_ptr((uintptr_t)ctx))->unk5C = value_bits;
   return;
 }

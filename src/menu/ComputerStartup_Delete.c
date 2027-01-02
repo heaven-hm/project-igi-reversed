@@ -14,12 +14,13 @@
  * See docs/EVIDENCE.md for how each function was recovered and named.
  */
 #include "menu.h"
+#include "../us_guest_types.h"
 
 void ComputerStartup_Delete(ComputerStartup * computerStartup)
 {
-  int32_t task = (int32_t)igi_guest_addr((const void *)(computerStartup));
-  Sprite_Delete((Sprite *)(uintptr_t)(*(uint32_t *)(task + 0x8c)));
-  (**(CodePointer **)(**(int32_t **)(task + 0x88) + 8))(*(int32_t **)(task + 0x88));
+  GuestComputerStartup *startup = (GuestComputerStartup *)igi_ptr((uintptr_t)computerStartup);
+  Sprite_Delete((Sprite *)igi_ptr((uintptr_t)startup->sprite));
+  (**(CodePointer **)(**(int32_t **)igi_ptr((uintptr_t)startup->object) + 8))(*(int32_t **)igi_ptr((uintptr_t)startup->object));
   return;
 
 }
