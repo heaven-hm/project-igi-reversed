@@ -10,10 +10,12 @@
  */
 #include "recomp.h"
 #include "viewer.h"
+#include "viewer_camera.h"
 #include "viewer_scene.h"
 #include "runtime.h"
 #include "native.h"
 #include "../../src/igi.h"
+#include "../../src/us_guest_types.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -79,6 +81,34 @@ int viewer_model_init(const char *model_name)
                    model_name, vir_model, model_lod, (uint32_t)RD32(vir_model + 0x3Cu) & 0xFFFFu, RD32(vir_model));
     if (vir_model == 0u)
         return 0;
+
+    /* What the model holds that the renderer can draw: the first LOD's mesh
+     * header format (0 and 3 are the rigid-mesh formats
+     * Direct3DRender_DrawRigidMesh handles, 1 is a bone-skeleton mesh drawn by
+     * Direct3DRender_DrawBoneMesh from a BoneDynCubeObj) and its face-group
+     * count.  A model with neither has nothing to draw in this viewer. */
+    const GuestVirModel *guest_model = (const GuestVirModel *)igi_ptr((uintptr_t)vir_model);
+    const GuestModelLod *first_lod = guest_model->lods[0]
+        ? (const GuestModelLod *)igi_ptr((uintptr_t)guest_model->lods[0]) : NULL;
+    const GuestMesh *lod_mesh = first_lod && first_lod->mesh
+        ? (const GuestMesh *)igi_ptr((uintptr_t)first_lod->mesh) : NULL;
+    const GuestMeshHeader *mesh_header = lod_mesh && lod_mesh->header
+        ? (const GuestMeshHeader *)igi_ptr((uintptr_t)lod_mesh->header) : NULL;
+    const int mesh_format = mesh_header ? mesh_header->format : -1;
+    const uint32_t face_groups = first_lod ? (uint32_t)first_lod->count : 0u;
+    rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO, "viewer: model '%s' mesh format %d, %u face group(s)",
+                   model_name, mesh_format, face_groups);
+    if (face_groups == 0u) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                       "viewer: model '%s' has no face groups in this container; nothing to draw", model_name);
+        return 0;
+    }
+    if (mesh_format != 0 && mesh_format != 3) {
+        rt_log_cat_now(RT_CAT_CORE, RT_LOG_ERROR,
+                       "viewer: model '%s' is a bone-skeleton mesh (format %d): the rigid path draws formats 0 and 3 only, not drawn",
+                       model_name, mesh_format);
+        return 0;
+    }
     /* The renderer's model batches create each sub-mesh's vertex buffer here. */
     (void)igi_call_guest(VIEWER_RENDER_INIT_MODELS, 0u, NULL);
 
@@ -88,6 +118,11 @@ int viewer_model_init(const char *model_name)
     if (viewer_scene_init(&scene_config, vir_model) != 0)
         return 0;
     const uint32_t world = viewer_scene_world();
+    /* The section kind selects the camera: the model and script kinds look
+     * through the free camera, the human kind through the player's 3PP/1PP
+     * view (the player camera module is a separate wiring). */
+    if (config->presentation->free_camera)
+        (void)viewer_camera_init(&scene_config);
 
     /* The object that holds the model, in the world's dynamic list.  Its
      * position is zeroed the way the model view box does: the task allocator

@@ -6,6 +6,7 @@
 #include "../../src/igi.h"
 #include "tick_rate.h"
 #include "runtime_cli.h"
+#include "runtime_game.h"
 #include "runtime_vm.h"
 #include "viewer.h"
 
@@ -23,6 +24,13 @@
 #endif
 
 char g_game_dir[1024];
+
+/* 1 when the resolved [<name>] section is the playable mode (kind = game). */
+static int section_kind_is_game(void)
+{
+    const RtVmSection *section = rt_vm_active() ? rt_vm_section() : NULL;
+    return section && strcmp(section->kind, "game") == 0;
+}
 char g_guest_cmdline_args[512];
 
 static Ctx g_ctx;
@@ -1020,6 +1028,24 @@ int main(int argc, char **argv)
      * the time Game_Start hands over. */
     if (runtime_cli_requested() && runtime_cli_apply_section(g_game_dir) != 0)
         return 2;
+    /* The script shadow directory wins over the install for every game file
+     * read; it is configured for a viewer run and an ordinary game boot alike. */
+    if (runtime_cli_apply_shadow(g_game_dir) != 0)
+        return 2;
+    /* Playable mode (a section with kind = game): the section's mission goes
+     * onto the guest command line as the retail `levelN` token, which
+     * Game_Init (0x00415B10) parses into the mission id and turns the intro
+     * off, so Game_Start requests the level itself and the game's own loop runs
+     * it. The viewer's Game_Start hook declines the run (viewer.c). */
+    if (runtime_cli_requested() && section_kind_is_game()) {
+        if (rt_game_configure() != 0) {
+            fprintf(stderr, "[runtime] ERROR: %s\n", rt_game_error());
+            return 2;
+        }
+        size_t used = strlen(g_guest_cmdline_args);
+        snprintf(g_guest_cmdline_args + used, sizeof(g_guest_cmdline_args) - used,
+                 "%slevel%d", used ? " " : "", rt_game_level());
+    }
     if (runtime_cli_logs()) {
         g_rt_config.log_enabled = 1;
         if (g_rt_config.log_level < RT_LOG_INFO)

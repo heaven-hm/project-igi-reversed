@@ -12,6 +12,7 @@
 static RtVmSection g_vm_sections[RT_VM_MAX_SECTIONS];
 static int g_vm_section_count;
 static char g_vm_default[RT_VM_NAME_MAX];
+static char g_vm_default_shadow[RT_VM_SHADOW_MAX];
 static RtVmSection g_vm_selected;
 static int g_vm_active;
 static char g_vm_error[512];
@@ -46,7 +47,8 @@ static RtVmSection *vm_find(RtVmSection *sections, int *count, const char *name)
 /* Parses the ini file into `sections`; `[runtime]` fills the default name.
  * Returns 0 on success, -1 with g_vm_error set. */
 static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
-                         int *count, char *default_name, size_t default_size)
+                         int *count, char *default_name, size_t default_size,
+                         char *default_shadow, size_t default_shadow_size)
 {
     RtVmSection *current = NULL;
     int in_runtime_block = 0;
@@ -91,12 +93,23 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
         if (in_runtime_block) {
             if (strcmp(key, "active") == 0 && default_name)
                 snprintf(default_name, default_size, "%s", value);
+            else if ((strcmp(key, "shadow") == 0 || strcmp(key, "shadow_dir") == 0) &&
+                     default_shadow)
+                snprintf(default_shadow, default_shadow_size, "%s", value);
             continue;
         }
         if (!current)
             continue;
         if (strcmp(key, "kind") == 0)
             snprintf(current->kind, sizeof(current->kind), "%s", value);
+        else if (strcmp(key, "weapon") == 0)
+            snprintf(current->hud_weapon, sizeof(current->hud_weapon), "%s", value);
+        else if (strcmp(key, "ammo") == 0)
+            current->hud_ammo = atoi(value);
+        else if (strcmp(key, "mag") == 0)
+            current->hud_mag = atoi(value);
+        else if (strcmp(key, "health") == 0)
+            current->hud_health = atoi(value);
         else if (strcmp(key, "asset") == 0 || strcmp(key, "model") == 0)
             snprintf(current->asset, sizeof(current->asset), "%s", value);
         else if (strcmp(key, "model_dir") == 0)
@@ -113,6 +126,12 @@ static int vm_parse_file(FILE *file, const char *path, RtVmSection *sections,
             current->frames = atoi(value);
         else if (strcmp(key, "seconds") == 0)
             current->seconds = atoi(value);
+        else if (strcmp(key, "shadow") == 0 || strcmp(key, "shadow_dir") == 0)
+            snprintf(current->shadow, sizeof(current->shadow), "%s", value);
+        else if (strcmp(key, "script") == 0 || strcmp(key, "script_file") == 0)
+            snprintf(current->script, sizeof(current->script), "%s", value);
+        else if (strcmp(key, "level") == 0 || strcmp(key, "mission") == 0)
+            current->level = atoi(value);
     }
     return 0;
 }
@@ -133,7 +152,8 @@ int rt_vm_scan(const char *ini_path, RtVmSection *sections, int max_sections,
         return -1;
     }
     int count = 0;
-    int status = vm_parse_file(file, ini_path, sections, &count, active_out, active_size);
+    int status = vm_parse_file(file, ini_path, sections, &count, active_out, active_size,
+                               NULL, 0);
     fclose(file);
     return status < 0 ? -1 : count;
 }
@@ -142,6 +162,7 @@ int rt_vm_load_file(const char *ini_path, const char *section_name)
 {
     g_vm_section_count = 0;
     g_vm_default[0] = '\0';
+    g_vm_default_shadow[0] = '\0';
     g_vm_error[0] = '\0';
     g_vm_active = 0;
     g_vm_ini_path[0] = '\0';
@@ -158,7 +179,8 @@ int rt_vm_load_file(const char *ini_path, const char *section_name)
     }
     snprintf(g_vm_ini_path, sizeof(g_vm_ini_path), "%s", ini_path);
     int status = vm_parse_file(file, ini_path, g_vm_sections, &g_vm_section_count,
-                               g_vm_default, sizeof(g_vm_default));
+                               g_vm_default, sizeof(g_vm_default),
+                               g_vm_default_shadow, sizeof(g_vm_default_shadow));
     fclose(file);
     if (status < 0)
         return -1;
@@ -171,6 +193,9 @@ int rt_vm_load_file(const char *ini_path, const char *section_name)
     for (int index = 0; index < g_vm_section_count; index++) {
         if (strcmp(g_vm_sections[index].name, wanted) == 0) {
             g_vm_selected = g_vm_sections[index];
+            if (!g_vm_selected.shadow[0] && g_vm_default_shadow[0])
+                snprintf(g_vm_selected.shadow, sizeof(g_vm_selected.shadow), "%s",
+                         g_vm_default_shadow);
             g_vm_active = 1;
             return 0;
         }
@@ -215,6 +240,18 @@ void rt_vm_set_frames(int frames)
 {
     if (g_vm_active)
         g_vm_selected.frames = frames;
+}
+
+void rt_vm_set_script(const char *path)
+{
+    if (g_vm_active && path)
+        snprintf(g_vm_selected.script, sizeof(g_vm_selected.script), "%s", path);
+}
+
+void rt_vm_set_level(int level)
+{
+    if (g_vm_active)
+        g_vm_selected.level = level;
 }
 
 const char *rt_vm_ini_path(void)

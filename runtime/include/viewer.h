@@ -9,25 +9,42 @@
  * CLI:  igi1 <gamedir> --viewer <name> [--capture out.png] [--frames N] [--logs]
  *       igi1vm start runtime-cli <name> [--frames N] [--logs]
  * Config: the [<name>] block of igi1vm.ini (runtime/include/runtime_vm.h), read
- * through runtime/src/runtime_cli.c.
+ * through runtime/src/runtime_cli.c.  The block's `kind` selects the
+ * presentation (runtime/include/viewer_presentation.h): the one table that
+ * decides whether a run draws a 3D scene, a HUD, a sound, a status message, a
+ * script or the game's playable mode.
+ *
+ * A section may also name a compiled script (`script = <path>.qvm`, see
+ * viewer_script.h): the viewer runs it in the game's script VM once the
+ * engine and display are up and before its frame loop.
  */
 #ifndef IGI_VIEWER_H
 #define IGI_VIEWER_H
 
 #include <stdint.h>
 
+#include "viewer_presentation.h"
+
 typedef struct ViewerConfig {
+    ViewerKind kind;                        /* the normalised section kind */
+    const ViewerPresentation *presentation; /* what `kind` presents (never NULL) */
+    int hud;                /* [hud] section: draw the game's HUD with the values below */
+    const char *hud_weapon; /* [hud] weapon: the weapon the HUD names */
+    int hud_ammo;           /* [hud] ammo: rounds in the magazine */
+    int hud_mag;            /* [hud] mag: rounds in reserve */
+    int hud_health;         /* [hud] health: health percent */
     const char *model;      /* [viewer] model: asset name to load and draw */
     const char *model_dir;  /* [viewer] model_dir: resource directory it lives in */
     const char *model_file; /* [viewer] model_file: .mtp container that holds it */
     const char *sound;      /* [viewer] sound: sound name to play */
     const char *message;    /* [viewer] message: status message text */
+    const char *script;     /* section script: compiled QVM run before the frame loop */
     const char *capture;    /* --capture <file>: save the last frame (.png/.bmp) */
     const char *ini_path;   /* the ini the section was read from ("" when none) */
     const char *section;    /* the ini section used ("viewer" by default) */
     int frames;             /* --frames <n>; 0 = viewer default */
-    int width;              /* the section's display width (0 = the game's own) */
-    int height;             /* the section's display height */
+    int width;              /* the section's capture width (0 = the render size) */
+    int height;             /* the section's capture height */
 } ViewerConfig;
 
 /* Set when the run asked for the viewer (`--viewer` / `--runtime <section>`). */
@@ -51,5 +68,7 @@ int viewer_model_init(const char *model);   /* load the named model; 0 = nothing
 void viewer_model_frame(void);              /* draw one frame of the model */
 void viewer_features_start(void);           /* once, before the first frame */
 void viewer_features_frame(void);           /* once per frame, before the capture */
+void viewer_hud_start(void);                /* once, before the first frame of a hud section */
+void viewer_hud_frame(void);                /* once per frame of a hud section */
 
 #endif
