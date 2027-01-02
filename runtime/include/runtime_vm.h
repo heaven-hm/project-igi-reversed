@@ -21,10 +21,18 @@
  *     capture = out.png      ; frame to save (--capture overrides)
  *     width  = 1280          ; capture size (0 = the game's render size)
  *     height = 960
- *     frames = 0             ; frame budget (0 = the viewer's own default; --frames overrides)
- *     seconds = 0            ; run time (0 = until closed)
+ *     frames = 0             ; viewer frame budget (0 = the viewer's own default, 30;
+ *                            ; --frames overrides); ignored when kind = game
+ *     seconds = 0            ; viewer run time in seconds (0 = until closed);
+ *                            ; ignored when kind = game
  *     shadow = shadow/       ; script shadow directory (relative to the game folder;
  *                            ; a [runtime] shadow = ... is the default for every block)
+ *     level = 3              ; kind = game: the mission the playable mode boots
+ *
+ * A playable section (kind = game) must not carry a frames/seconds budget: the
+ * real game runs its own 30 fps loop until its window closes.  The reader drops
+ * those two keys for that kind; an explicit --frames on the command line still
+ * bounds a playable run (used by test runs and screenshots).
  *
  * The ini is a second file beside igi-mods.ini on purpose: igi-mods.ini is the
  * mods build's switches, igi1vm.ini is which runtime the CLI host opens.
@@ -49,10 +57,10 @@ typedef struct RtVmSection {
     char model_dir[RT_VM_CAPTURE_MAX];  /* the resource directory a model lives in */
     char model_file[RT_VM_ASSET_MAX];   /* the .mtp container that holds it */
     char capture[RT_VM_CAPTURE_MAX]; /* "" = no capture */
-    char hud_weapon[RT_VM_ASSET_MAX]; /* [hud] weapon: the weapon the HUD names */
-    int hud_ammo;                    /* [hud] ammo: rounds in the magazine */
+    char hud_weapon[RT_VM_ASSET_MAX]; /* [hud] weapon: game id or model key; "" = the file being run */
+    int hud_ammo;                    /* [hud] ammo: rounds in the magazine (0 = the weapon's clipSize) */
     int hud_mag;                     /* [hud] mag: rounds in reserve */
-    int hud_health;                  /* [hud] health: health percent */
+    int hud_health;                  /* [hud] health percent; -1 = the game's full starting health */
     char human_view[16];             /* [human] view: first | third */
     int human_anim;                  /* [human] anim: the animation item the game plays */
     char shadow[RT_VM_SHADOW_MAX];   /* script shadow directory ("" = none) */
@@ -60,8 +68,8 @@ typedef struct RtVmSection {
     int level;                       /* kind = game: the mission the playable mode boots (0 = none) */
     int width;
     int height;
-    int frames;                      /* frames to draw (0 = the viewer default, 30) */
-    int seconds;
+    int frames;                      /* viewer frame budget (0 = default 30); 0 for kind = game */
+    int seconds;                     /* viewer run-time budget (0 = until closed); 0 for kind = game */
 } RtVmSection;
 
 /* Read `ini_path` and resolve `section_name` (NULL or "" picks the [runtime]

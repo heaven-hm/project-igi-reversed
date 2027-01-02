@@ -46,13 +46,14 @@ def _ini_section(text: str, name: str) -> dict[str, str]:
     return values
 
 
-def test_the_shipped_ini_has_a_human_section_naming_the_model_it_shows() -> None:
+def test_the_shipped_ini_has_a_human_section_with_no_demo_values() -> None:
     section = _ini_section((ROOT / "igi1vm.ini").read_text(), "human")
     assert section.get("kind") == "human", f"igi1vm.ini has no kind = human section: {section}"
-    for key in HUMAN_KEYS:
-        assert section.get(key), f"the [human] section is missing '{key}'"
-    assert section["view"] in ("first", "third"), f"the [human] view is neither first nor third: {section}"
-    assert int(section["anim"]) >= 0
+    for key in HUMAN_KEYS[1:]:
+        assert key not in section, (
+            f"the shipped [human] section carries a demo value '{key} = {section.get(key)}': "
+            "a section that names no value must resolve it from the game or the file being run"
+        )
 
 
 def test_the_section_values_reach_the_viewer_configuration() -> None:
