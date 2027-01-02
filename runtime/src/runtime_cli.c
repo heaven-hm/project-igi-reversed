@@ -81,6 +81,7 @@ static char g_cli_script[CLI_PATH_MAX];
 static int g_cli_frames;
 static int g_cli_level;
 static int g_cli_logs;
+static char g_cli_mode[CLI_MODE_MAX];
 static int g_cli_game_mode;
 static int g_cli_requested;
 /* The instance record this process owns (the detached child of `start`);
@@ -91,6 +92,7 @@ int runtime_cli_requested(void) { return g_cli_requested; }
 const char *runtime_cli_section(void) { return g_cli_section; }
 const char *runtime_cli_capture(void) { return g_cli_capture; }
 int runtime_cli_frames(void) { return g_cli_frames; }
+const char *runtime_cli_mode(void) { return g_cli_mode; }
 int runtime_cli_logs(void) { return g_cli_logs; }
 int runtime_cli_game_mode(void) { return g_cli_game_mode; }
 const char *runtime_cli_game_dir(void) { return g_cli_game_dir; }
@@ -312,7 +314,7 @@ static int cli_name_valid(const char *name)
 /* The CLI options collected by the command parser. */
 typedef struct RuntimeCliOptions {
     char name[CLI_NAME_MAX];
-    char mode[CLI_MODE_MAX];
+    char mode[CLI_MODE_MAX];   /* --mode game|console ("" = the section's mode) */
     char capture[CLI_PATH_MAX];
     char game_dir[CLI_PATH_MAX];
     char ini_path[CLI_PATH_MAX];
@@ -327,6 +329,7 @@ typedef struct RuntimeCliOptions {
 typedef struct RuntimeInstance {
     char name[CLI_NAME_MAX];
     char mode[CLI_MODE_MAX];
+    char display_mode[CLI_MODE_MAX];   /* game | console ("" = the section's mode) */
     char state[CLI_STATE_MAX];
     long pid;
     int frames;
@@ -367,6 +370,9 @@ static int instance_save(const RuntimeInstance *instance)
     fprintf(file, ",\n");
     fprintf(file, "  \"mode\": ");
     cli_json_string(file, instance->mode);
+    fprintf(file, ",\n");
+    fprintf(file, "  \"display_mode\": ");
+    cli_json_string(file, instance->display_mode);
     fprintf(file, ",\n");
     fprintf(file, "  \"state\": ");
     cli_json_string(file, instance->state);
@@ -432,6 +438,8 @@ static void instance_read_field(RuntimeInstance *instance, char *line)
         cli_copy(instance->name, sizeof(instance->name), value);
     else if (strcmp(key, "mode") == 0)
         cli_copy(instance->mode, sizeof(instance->mode), value);
+    else if (strcmp(key, "display_mode") == 0)
+        cli_copy(instance->display_mode, sizeof(instance->display_mode), value);
     else if (strcmp(key, "state") == 0)
         cli_copy(instance->state, sizeof(instance->state), value);
     else if (strcmp(key, "pid") == 0)
@@ -713,6 +721,8 @@ int runtime_cli_apply_section(const char *resolved_game_dir)
         rt_vm_set_script(g_cli_script);
     if (g_cli_level > 0)
         rt_vm_set_level(g_cli_level);
+    if (g_cli_mode[0])
+        rt_vm_set_mode(g_cli_mode);
     return 0;
 }
 
@@ -771,8 +781,10 @@ static int runtime_cli_ps(void)
     printf("%-12s %-12s %-8s %-8s %-6s %s\n", "NAME", "MODE", "STATE", "PID", "FRAMES", "CAPTURE");
     for (int index = 0; index < count; index++) {
         instance_refresh(&instances[index]);
+        const char *mode = instances[index].display_mode[0] ? instances[index].display_mode
+                                                             : instances[index].mode;
         printf("%-12s %-12s %-8s %-8ld %-6d %s\n",
-               instances[index].name, instances[index].mode, instances[index].state,
+               instances[index].name, mode, instances[index].state,
                instances[index].pid, instances[index].frames,
                instances[index].capture[0] ? instances[index].capture : "-");
     }
@@ -828,9 +840,10 @@ static int runtime_cli_list(const char *game_dir, const char *ini_path)
         level_extra[0] = '\0';
         if (section->level > 0)
             snprintf(level_extra, sizeof(level_extra), " level=%d", section->level);
-        printf("  %-12s kind=%-8s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d%s%s %s%s\n",
+        printf("  %-12s kind=%-8s mode=%-7s asset=%-16s capture=%-18s %dx%d frames=%-4d seconds=%-4d%s%s %s%s\n",
                section->name,
                section->kind[0] ? section->kind : "-",
+               section->mode[0] ? section->mode : "game",
                section->asset[0] ? section->asset : "-",
                section->capture[0] ? section->capture : "-",
                section->width, section->height, section->frames, section->seconds,
@@ -1110,6 +1123,7 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     cli_copy(instance.game_dir, sizeof(instance.game_dir), game_dir);
     cli_copy(instance.ini_path, sizeof(instance.ini_path), ini_path);
     cli_copy(instance.shadow, sizeof(instance.shadow), shadow_path);
+    cli_copy(instance.display_mode, sizeof(instance.display_mode), options->mode);
     instance.frames = options->frames;
     instance.started = (long)time(NULL);
     if (instance_save(&instance) != 0) {
@@ -1132,7 +1146,9 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     child_args[child_count++] = "__runtime-run";
     child_args[child_count++] = options->name;
     child_args[child_count++] = "--mode";
-    child_args[child_count++] = options->game_mode ? "runtime-game" : "runtime-cli";
+    child_args[child_count++] = options->mode[0]
+                                    ? options->mode
+                                    : (options->game_mode ? "runtime-game" : "runtime-cli");
     child_args[child_count++] = "--game-dir";
     child_args[child_count++] = game_dir;
     child_args[child_count++] = "--ini";
@@ -1254,6 +1270,8 @@ static int runtime_cli_restart(RuntimeCliOptions *options, int follow_logs)
         instance_refresh(&previous);
         if (!options->mode_given && strcmp(previous.mode, "runtime-game") == 0)
             options->game_mode = 1;
+        if (!options->mode[0])
+            cli_copy(options->mode, sizeof(options->mode), previous.display_mode);
         if (options->frames == 0)
             options->frames = previous.frames;
         if (!options->capture[0])
@@ -1299,7 +1317,10 @@ static void runtime_cli_usage(FILE *stream)
         "  game    the playable game: level, input, the game's own 30 fps loop\n"
         "\n"
         "Options:\n"
+        "  --mode game|console  the runtime's mode: game opens its window; console is the\n"
+        "                    same run headless (no UI window, the same log lines)\n"
         "  --frames N        frame budget; the runtime exits on its own after N frames\n"
+        "                    (kind = game is bounded by --frames only, never by the section)\n"
         "  --capture FILE    save the last presented frame (PNG; .png is implied)\n"
         "  --logs            follow the runtime log on stdout (--logs--info / --info)\n"
         "  --game-dir DIR    game folder (default: IGI_PATH / IGI_DIR)\n"
@@ -1490,8 +1511,15 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
         } else if (cli_take_value(argv, argc, &index, "--level", &value)) {
             options.level = atoi(value);
         } else if (cli_take_value(argv, argc, &index, "--mode", &value)) {
-            options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
-            options.mode_given = 1;
+            if (strcmp(value, "game") == 0 || strcmp(value, "console") == 0) {
+                cli_copy(options.mode, sizeof(options.mode), value);
+            } else if (strcmp(value, "runtime-game") == 0 || strcmp(value, "runtime-cli") == 0) {
+                options.game_mode = strcmp(value, "runtime-game") == 0;
+                options.mode_given = 1;
+            } else {
+                fprintf(stderr, "igi1vm: unknown mode '%s' (use game or console)\n", value);
+                return 2;
+            }
         } else if (cli_flag_is_logs(argument)) {
             follow_logs = 1;
         } else if (strcmp(argument, "--runtime-game") == 0 || strcmp(argument, "--game") == 0) {
@@ -1625,7 +1653,11 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
             continue;
         }
         if (cli_take_value(argv, argc, &index, "--mode", &value)) {
-            g_cli_game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
+            if (strcmp(value, "game") == 0 || strcmp(value, "console") == 0) {
+                cli_copy(g_cli_mode, sizeof(g_cli_mode), value);
+            } else {
+                g_cli_game_mode = strcmp(value, "runtime-game") == 0;
+            }
             continue;
         }
         if (cli_flag_is_logs(argument)) {

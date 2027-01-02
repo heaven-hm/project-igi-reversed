@@ -398,6 +398,7 @@ build/igi1vm runtime list                                 # what the ini offers 
 |:-----------------|:--------|
 | `start runtime-cli <name>` | Start the named runtime in its own window (default mode) |
 | `start runtime-game <name>` | Start it in the game's windowed mode |
+| `--mode game\|console` | The runtime's mode: `game` opens its window; `console` is the same run headless (no UI window, logs only) |
 | `--frames <n>` | Frame budget; the runtime exits on its own after `n` frames |
 | `--logs` (`--logs--info`, `--info`) | Follow the runtime log on stdout until it exits |
 | `--capture <file>` | Save the last presented frame (PNG unless the path ends in `.bmp`) |
@@ -413,6 +414,23 @@ A single-process foreground run is also available:
 ```sh
 build/igi1 /path/to/IGI --viewer human --frames 30 --capture out.png
 ```
+
+### Runtime modes: `game` and `console`
+
+The VM Runtime runs in one of two modes, selected with `--mode game|console`
+(or the section's `mode` key; `--mode` wins; the default is `game`):
+
+| Mode | What it does |
+|:--|:--|
+| `game` | The runtime opens its window (the viewer window for a viewer section, the real game window for `kind = game`) |
+| `console` | The same run with no UI window and no GL: headless, printing the same log lines |
+
+`--mode console` sets `IGI_HEADLESS` before SDL starts, so no window is
+created; the model, HUD, sound, status, script and playable runs all go
+through the same code and log the same `viewer:` and `runtime-game:` lines.
+A capture needs a rendered frame, so console mode logs `capture ... skipped`
+instead of writing a black image; use `mode = game` with a bounded `--frames`
+for a capture run.
 
 Instances are recorded under `$TMPDIR/igi1vm-runtime/<name>.json` with their log
 in `<name>.log`, so `ps` and the stop family reach a runtime started from
@@ -430,6 +448,7 @@ active = human
 [human]
 kind   = model      ; what the section presents: model | human | player |
                     ; hud | sound | script | status | game
+mode   = game       ; game (a window) | console (headless, logs only); default game
 asset  = human
 capture = out.png
 width  = 1280       ; capture size; the game keeps its own display mode and the
@@ -483,13 +502,12 @@ and its own HUD. The viewer's `Game_Start` hook returns 0 for this kind.
 [level3]
 kind    = game
 level   = 3            ; the mission to play (--level N overrides)
-frames  = 300          ; presented frames before the run ends (0 = until closed)
-seconds = 0            ; wall-clock time (0 = none)
+mode    = console      ; game (window) | console (headless, logs only)
 capture = play.png
 ```
 
 ```sh
-build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --frames 300 --logs
+build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --mode console --frames 300 --logs
 build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --capture play.png
 ```
 
@@ -497,10 +515,16 @@ The run **needs a shadow directory** (`--shadow <dir>` or the section's
 `shadow` key) and refuses before the guest starts without one: the game reads
 the person's edited files from there — an edited `WEAPONS/AK47/WEAPON.QVM` is
 the one the level loads — and every game write lands there too (see the shadow
-section below), so the install folder is never modified. When the frame or
-second budget is spent, `rt_game_frame_tick` (runtime/src/runtime_game.c)
-asks for the last presented frame, clears the game's loop flag (0x005C8DE8)
-and the process exits 0.
+section below), so the install folder is never modified.
+
+**A playable run never exits on its own.** The section's `frames`/`seconds`
+keys are the viewer sections' budgets and do not bound `kind = game`; the run
+ends when its window is closed. Only an explicit `--frames N` on the command
+line bounds it (a capture run saves its picture on the last frame, or on the
+first presented frame when `--capture` is given without `--frames`), and
+`rt_game_frame_tick` (runtime/src/runtime_game.c) then clears the game's loop
+flag (`gRunning`, 0x005C8DE8) and the process exits 0. In `console` mode there
+is no window to close: bound the run with `--frames N` or stop the process.
 
 ### Script shadow directory: an edited file wins
 

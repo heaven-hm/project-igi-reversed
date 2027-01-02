@@ -31,6 +31,16 @@ static int section_kind_is_game(void)
     const RtVmSection *section = rt_vm_active() ? rt_vm_section() : NULL;
     return section && strcmp(section->kind, "game") == 0;
 }
+
+/* The runtime's mode: game (a window) or console (headless, logs only). The
+ * --mode override wins over the section's mode key; both default to game. */
+static const char *runtime_display_mode(void)
+{
+    const RtVmSection *section = rt_vm_active() ? rt_vm_section() : NULL;
+    if (section && section->mode[0])
+        return section->mode;
+    return "game";
+}
 char g_guest_cmdline_args[512];
 
 static Ctx g_ctx;
@@ -1028,6 +1038,15 @@ int main(int argc, char **argv)
      * the time Game_Start hands over. */
     if (runtime_cli_requested() && runtime_cli_apply_section(g_game_dir) != 0)
         return 2;
+    /* Mode = console: the same runtime with no UI window and no GL, logging the
+     * same lines. Set before win32_init() so SDL never initialises video. */
+    if (runtime_cli_requested() && strcmp(runtime_display_mode(), "console") == 0) {
+#if defined(_WIN32)
+        _putenv("IGI_HEADLESS=1");
+#else
+        setenv("IGI_HEADLESS", "1", 1);
+#endif
+    }
     /* The script shadow directory wins over the install for every game file
      * read; it is configured for a viewer run and an ordinary game boot alike. */
     if (runtime_cli_apply_shadow(g_game_dir) != 0)
@@ -1075,9 +1094,9 @@ int main(int argc, char **argv)
     if (rt_vm_active()) {
         const RtVmSection *vm = rt_vm_section();
         rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
-                       "runtime: [%s] kind=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
-                       vm->name, vm->kind[0] ? vm->kind : "(unset)", vm->asset,
-                       vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
+                       "runtime: [%s] kind=%s mode=%s asset=%s capture='%s' %dx%d frames=%d seconds=%d",
+                       vm->name, vm->kind[0] ? vm->kind : "(unset)", runtime_display_mode(),
+                       vm->asset, vm->capture, vm->width, vm->height, vm->frames, vm->seconds);
     }
     mem_init();
     rt_log("guest memory base: %p (4 GiB aligned, %u MiB usable)",

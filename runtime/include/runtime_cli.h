@@ -3,8 +3,8 @@
  *
  * The owner's shapes:
  *
- *   igi1vm start   runtime-cli <name> [--frames N] [--logs] [--capture out.png]
- *   igi1vm start   runtime-game <name> [--frames N] [--logs]
+ *   igi1vm start   runtime-cli <name> [--mode game|console] [--frames N] [--logs]
+ *   igi1vm start   runtime-game <name> [--mode game|console] [--frames N] [--logs]
  *   igi1vm ps
  *   igi1vm stop    runtime-cli <name>
  *   igi1vm restart runtime-cli <name>
@@ -23,6 +23,13 @@
  *
  * The single-process `--viewer` form runs the viewer in the foreground with
  * the same options and exits on its own once `--frames` frames were presented.
+ * The playable mode (`kind = game`) is bounded only by an explicit `--frames`:
+ * its section's frames/seconds keys do not apply and the run ends when its
+ * window is closed.
+ *
+ * `--mode game|console` (or the section's `mode` key) selects how the runtime
+ * presents: `game` opens its window; `console` is the same run headless, with
+ * no UI window, logging the same lines.
  */
 #ifndef IGI_RUNTIME_CLI_H
 #define IGI_RUNTIME_CLI_H
@@ -50,6 +57,10 @@ const char *runtime_cli_capture(void);
 
 /* --frames <n>: the frame budget (0 when unset: the viewer's own default). */
 int runtime_cli_frames(void);
+
+/* --mode game|console: the runtime's presentation mode ("" when unset: the
+ * section's mode key, else game). */
+const char *runtime_cli_mode(void);
 
 /* 1 when --logs / --logs--info / --info was given: the runtime's log lines go
  * to stdout rather than stderr. */

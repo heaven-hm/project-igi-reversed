@@ -76,6 +76,8 @@ static char g_viewer_script[RT_VM_CAPTURE_MAX];
 /* shim/src/render_gl.c: save the next presented frame as a width x height image
  * (0 keeps the game's render size). */
 void render_request_capture(const char *path, int width, int height);
+/* shim/src/gl_compat.c: console mode has no window and no rendered frame. */
+int igi_is_headless(void);
 
 static void viewer_print(const char *fmt, ...)
 {
@@ -244,11 +246,15 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
 
     const ViewerConfig *config = viewer_config();
     const ViewerPresentation *presentation = config->presentation;
+    const RtVmSection *section = rt_vm_section();
+    const char *mode = section && section->mode[0] ? section->mode : "game";
     viewer_print("viewer: section [%s]%s%s | kind %s -> %s | model '%s' sound '%s' message '%s' frames %d",
                  config->section, config->ini_path[0] ? " from " : "", config->ini_path,
                  presentation->kind, presentation->label,
                  config->model ? config->model : "", config->sound ? config->sound : "",
                  config->message ? config->message : "", config->frames);
+    viewer_print("viewer: mode %s%s", mode,
+                 strcmp(mode, "console") == 0 ? " (headless: no window, logs only)" : " (window)");
 
     /* kind = game: playable mode. The viewer owns nothing: returning 0 lets the
      * game's own Game_Start body run, so the level, the player's input, the
@@ -326,14 +332,19 @@ int rt_viewer_game_start(Ctx *c, uint32_t esp, uint32_t ecx, uint32_t eax, uint6
             viewer_model_frame();
         if (presentation->shows_sound || presentation->shows_message)
             viewer_features_frame();
-        if (frame == frames - 1 && config->capture && config->capture[0])
+        if (frame == frames - 1 && config->capture && config->capture[0] && !igi_is_headless())
             render_request_capture(config->capture, capture_width, capture_height);
         guest_call(c, ADDR_DISPLAY_SWAP_BUFFERS, 0, NULL);
         if (frame == 0 || frame == frames - 1)
             viewer_print("viewer: frame %d/%d presented", frame + 1, frames);
     }
-    if (config->capture && config->capture[0])
-        viewer_print("viewer: capture %s", config->capture);
+    if (config->capture && config->capture[0]) {
+        if (igi_is_headless())
+            viewer_print("viewer: capture %s skipped (console mode has no rendered frame)",
+                         config->capture);
+        else
+            viewer_print("viewer: capture %s", config->capture);
+    }
     viewer_print("viewer: done (%d frames)", frames);
 
     /* Game_Start returns 0: AppMain_WinMain then tears the window down and

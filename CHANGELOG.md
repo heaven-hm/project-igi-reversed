@@ -13,6 +13,14 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Fixed
 
+- **A playable Game Runtime run (`kind = game`) no longer exits on its own.**
+  The section's `frames`/`seconds` keys are the viewer sections' budgets and
+  used to bound a playable run too, closing the game window after
+  `rt_game_frame_tick` spent them. A playable run now ignores both and ends
+  when its window is closed; only an explicit `--frames N` on the command line
+  bounds it (a capture run without `--frames` saves its first presented frame
+  and ends). `tests/test_runtime_game.py` runs a playable section whose budget
+  is 2 frames / 1 second in console mode and asserts the process outlives it.
 - **The viewer says why a model it cannot draw is not drawn.** `005_01_1` is a
   bone-skeleton mesh (mesh header format 1): `Direct3DRender_DrawRigidMesh`
   handles formats 0 and 3 only, and format 1 is drawn by
@@ -37,6 +45,13 @@ claims are not made here — see the release notes and the ledgers named below.
 
 ### Added
 
+- **VM Runtime modes: `game` (a window) and `console` (headless, logs only).**
+  `--mode game|console` on the CLI and a section's `mode` key select how the
+  runtime presents; `--mode` wins, the default is `game`. Console mode sets
+  `IGI_HEADLESS` before SDL starts, so no window is created and the model, HUD,
+  sound, status, script and playable runs log the same lines as a windowed
+  run; a capture logs `capture ... skipped` instead of writing a black frame.
+  `runtime list` shows each section's mode.
 - **Viewer: the game's own human / player model for a `kind = human` section.**
   The section names a skeleton (bone) model in its container (`asset`,
   `model_dir`, `model_file`), the view (`view = third | first`) and the

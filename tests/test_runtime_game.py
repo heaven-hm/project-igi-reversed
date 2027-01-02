@@ -18,6 +18,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -167,3 +168,60 @@ def test_the_playable_mode_boots_the_level_in_the_games_own_loop(tmp_path: Path,
     assert width > 0 and height > 0
     # The game's own writes stayed out of the install: the shadow took them.
     assert install_config.stat().st_mtime_ns == install_before
+
+
+def test_a_playable_run_outlives_its_section_budget(tmp_path: Path, game_copy: Path) -> None:
+    """A `kind = game` run ends when its window is closed, never on a section budget.
+
+    The section asks for 2 frames and 1 second — the budgets a viewer section
+    honours.  A playable run must ignore both and keep going: only an explicit
+    `--frames` on the command line may bound it.  The run is in console mode
+    (headless), so no game window is opened.
+    """
+    ini = tmp_path / "igi1vm.ini"
+    _write_ini(ini, "[level3]\nkind = game\nlevel = 3\nmode = console\nframes = 2\nseconds = 1\n")
+    shadow = tmp_path / "edits"
+    shadow.mkdir()
+    log_path = tmp_path / "play.log"
+    args = [str(find_igi1_binary()), str(game_copy), "--viewer", "level3", "--ini", str(ini),
+            "--shadow", str(shadow), "--logs"]
+    with log_path.open("w") as log_file:
+        proc = subprocess.Popen(args, cwd=tmp_path, env=_env(game_copy), stdout=log_file,
+                                stderr=subprocess.STDOUT, text=True)
+        try:
+            deadline = time.monotonic() + 300
+            output = ""
+            while time.monotonic() < deadline:
+                output = log_path.read_text(errors="replace")
+                if "runtime-game: level 3" in output:
+                    break
+                if proc.poll() is not None:
+                    pytest.fail(f"the playable run exited before the section budget was ignored:\n"
+                                f"{output[-4000:]}")
+                time.sleep(0.5)
+            else:
+                pytest.fail(f"the playable run never logged its configuration:\n{output[-4000:]}")
+            assert "viewer: mode console (headless: no window, logs only)" in output, output[-4000:]
+            assert "do not bound a playable run" in output, output[-4000:]
+            assert "no budget (ends when its window is closed)" in output, output[-4000:]
+
+            # Well past the section's 2 frames / 1 second: a run that honoured
+            # the section budget has ended (rt_game_frame_tick clears gRunning
+            # and the process exits 0) long before this wait is over.
+            wait_until = time.monotonic() + 15.0
+            while time.monotonic() < wait_until and proc.poll() is None:
+                time.sleep(0.5)
+            output = log_path.read_text(errors="replace")
+            assert proc.poll() is None, (
+                f"the playable run ended on its own (exit {proc.returncode}) despite the "
+                f"section budget being ignored:\n{output[-4000:]}"
+            )
+            assert "runtime-game: done" not in output, output[-4000:]
+        finally:
+            if proc.poll() is None:
+                proc.terminate()
+                try:
+                    proc.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    proc.kill()
+                    proc.wait(timeout=10)
