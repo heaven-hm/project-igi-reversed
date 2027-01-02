@@ -66,9 +66,13 @@ def test_the_section_values_reach_the_viewer_configuration() -> None:
     for field in ("human", "human_view_third", "human_anim"):
         assert field in viewer_header, f"ViewerConfig does not carry {field}"
     viewer = (ROOT / "runtime/src/viewer.c").read_text()
-    assert 'strcmp(section->kind, "human") == 0' in viewer, "the viewer does not recognise kind = human"
+    assert "VIEWER_KIND_HUMAN" in viewer, "the viewer does not select the human presentation"
     for field in ("section->asset", "section->human_view", "section->human_anim"):
         assert field in viewer, f"the viewer drops {field}"
+    presentations = (ROOT / "runtime/src/viewer_presentation.c").read_text()
+    assert '.kind = "human"' in presentations and "VIEWER_KIND_HUMAN" in presentations, (
+        "the presentation table has no human row"
+    )
 
 
 def test_the_human_module_uses_the_game_model_and_animation_natives() -> None:

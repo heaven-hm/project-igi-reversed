@@ -119,6 +119,18 @@
       "rule": "hardcoded-game-data",
       "match": "LOCAL:",
       "reason": "viewer script host-path resolution strips the game resource prefix before the shim file lookup"
+    },
+    {
+      "path": "runtime/src/viewer_human.c",
+      "rule": "hardcoded-game-data",
+      "match": "LOCAL:MISSIONS/location0/COMMON/",
+      "reason": "the mission's animation container: the level start loads it before the level's own, and its BANM chunk names only the bone animation files this install carries (the human section's model container comes from the ini)"
+    },
+    {
+      "path": "runtime/src/viewer_human.c",
+      "rule": "hardcoded-game-data",
+      "match": "LOCAL:common/",
+      "reason": "the game's animation resource prefix the model loader takes as its anim directory (the same value viewer_model.c passes to Model_SetAnimDir)"
     }
   ]
 }
