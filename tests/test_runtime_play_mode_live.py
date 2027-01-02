@@ -103,13 +103,16 @@ def _environment(game_dir: Path) -> dict[str, str]:
 
 
 def _run(tmp_path: Path, game_dir: Path, section: str, ini: Path, shadow: Path | None,
-         frames: int, capture: Path | None = None) -> tuple[subprocess.CompletedProcess, str]:
+         frames: int, capture: Path | None = None,
+         extra: list[str] | None = None) -> tuple[subprocess.CompletedProcess, str]:
     args = [str(find_igi1_binary()), str(game_dir), "--viewer", section,
             "--ini", str(ini), "--frames", str(frames), "--logs"]
     if capture is not None:
         args += ["--capture", str(capture)]
     if shadow is not None:
         args += ["--shadow", str(shadow)]
+    if extra:
+        args += extra
     proc = subprocess.run(args, cwd=tmp_path, env=_environment(game_dir),
                           capture_output=True, text=True, errors="replace", timeout=PLAY_TIMEOUT_SECONDS)
     return proc, proc.stdout + proc.stderr
@@ -217,3 +220,38 @@ def test_a_viewer_section_with_a_level_key_never_boots_a_level(
     assert "runtime-game:" not in output, "a viewer section started the playable mode"
     assert "level3" not in output.lower(), "a viewer section put the level key on the command line"
     assert "viewer: done (2 frames)" in output
+
+
+CONSOLE_FRAMES = 5
+CONSOLE_INI = """\
+[level3]
+kind = game
+level = 3
+mode = console
+frames = 0
+seconds = 0
+"""
+
+
+def test_console_mode_runs_the_playable_game_headless(tmp_path: Path, game_copy: Path) -> None:
+    shadow = tmp_path / "IGI-edits"
+    shadow.mkdir()
+    ini = tmp_path / "igi1vm.ini"
+    ini.write_text(CONSOLE_INI)
+    proc, output = _run(tmp_path, game_copy, "level3", ini, shadow, CONSOLE_FRAMES)
+    assert proc.returncode == 0, output[-6000:]
+    assert "mode console" in output, output[-4000:]
+    assert "runtime-game: level 3" in output, output[-4000:]
+    assert "runtime-game: done" in output, output[-4000:]
+
+
+def test_the_mode_flag_selects_console(tmp_path: Path, game_copy: Path) -> None:
+    shadow = tmp_path / "IGI-edits"
+    shadow.mkdir()
+    ini = tmp_path / "igi1vm.ini"
+    ini.write_text("[level3]\nkind = game\nlevel = 3\nframes = 0\nseconds = 0\n")
+    proc, output = _run(tmp_path, game_copy, "level3", ini, shadow, CONSOLE_FRAMES,
+                        extra=["--mode", "console"])
+    assert proc.returncode == 0, output[-6000:]
+    assert "mode console" in output, output[-4000:]
+    assert "runtime-game: done" in output, output[-4000:]

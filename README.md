@@ -482,15 +482,23 @@ and its own HUD. The viewer's `Game_Start` hook returns 0 for this kind.
 ```ini
 [level3]
 kind    = game
+mode    = game         ; game = the game's own window | console = headless, logs only
 level   = 3            ; the mission to play (--level N overrides)
 frames  = 300          ; presented frames before the run ends (0 = until closed)
 seconds = 0            ; wall-clock time (0 = none)
 capture = play.png
 ```
 
+The VM Runtime runs a `kind = game` section in one of two modes: `game` (the
+default) opens the game's own window; `console` is the same run with no UI
+window — the game's loop runs headless and prints the same log lines. The
+section's `mode` key names it, and `--mode game|console` overrides it on the
+command line.
+
 ```sh
 build/igi1vm start runtime-game level3 --shadow ~/IGI-edits --frames 300 --logs
 build/igi1 /path/to/IGI --viewer level3 --shadow ~/IGI-edits --frames 300 --capture play.png
+build/igi1 /path/to/IGI --viewer level3 --mode console --shadow ~/IGI-edits --frames 300 --logs
 ```
 
 The run **needs a shadow directory** (`--shadow <dir>` or the section's

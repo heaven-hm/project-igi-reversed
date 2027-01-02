@@ -82,6 +82,8 @@ static int g_cli_frames;
 static int g_cli_level;
 static int g_cli_logs;
 static int g_cli_game_mode;
+static int g_cli_console;
+static int g_cli_mode_given;
 static int g_cli_requested;
 /* The instance record this process owns (the detached child of `start`);
  * updated to "exited" when the runtime returns on its own. */
@@ -93,6 +95,7 @@ const char *runtime_cli_capture(void) { return g_cli_capture; }
 int runtime_cli_frames(void) { return g_cli_frames; }
 int runtime_cli_logs(void) { return g_cli_logs; }
 int runtime_cli_game_mode(void) { return g_cli_game_mode; }
+int runtime_cli_console(void) { return g_cli_console; }
 const char *runtime_cli_game_dir(void) { return g_cli_game_dir; }
 const char *runtime_cli_shadow_dir(void) { return g_cli_shadow; }
 const char *runtime_cli_script(void) { return g_cli_script; }
@@ -321,7 +324,8 @@ typedef struct RuntimeCliOptions {
     int frames;
     int level;        /* --level N: the playable section's mission override */
     int game_mode;
-    int mode_given;   /* runtime-cli / runtime-game was named explicitly */
+    int console;      /* --mode console: headless playable run (no window) */
+    int mode_given;   /* --mode was named explicitly */
 } RuntimeCliOptions;
 
 typedef struct RuntimeInstance {
@@ -713,6 +717,8 @@ int runtime_cli_apply_section(const char *resolved_game_dir)
         rt_vm_set_script(g_cli_script);
     if (g_cli_level > 0)
         rt_vm_set_level(g_cli_level);
+    if (g_cli_mode_given)
+        rt_vm_set_mode(g_cli_console ? "console" : "game");
     return 0;
 }
 
@@ -1104,7 +1110,8 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     RuntimeInstance instance;
     memset(&instance, 0, sizeof(instance));
     cli_copy(instance.name, sizeof(instance.name), options->name);
-    cli_copy(instance.mode, sizeof(instance.mode), options->game_mode ? "runtime-game" : "runtime-cli");
+    cli_copy(instance.mode, sizeof(instance.mode),
+             options->console ? "console" : (options->game_mode ? "runtime-game" : "runtime-cli"));
     cli_copy(instance.state, sizeof(instance.state), "starting");
     cli_copy(instance.capture, sizeof(instance.capture), capture_path);
     cli_copy(instance.game_dir, sizeof(instance.game_dir), game_dir);
@@ -1132,7 +1139,8 @@ static int runtime_cli_start(const RuntimeCliOptions *options, int follow_logs)
     child_args[child_count++] = "__runtime-run";
     child_args[child_count++] = options->name;
     child_args[child_count++] = "--mode";
-    child_args[child_count++] = options->game_mode ? "runtime-game" : "runtime-cli";
+    child_args[child_count++] = options->console ? "console"
+                              : (options->game_mode ? "runtime-game" : "runtime-cli");
     child_args[child_count++] = "--game-dir";
     child_args[child_count++] = game_dir;
     child_args[child_count++] = "--ini";
@@ -1254,6 +1262,8 @@ static int runtime_cli_restart(RuntimeCliOptions *options, int follow_logs)
         instance_refresh(&previous);
         if (!options->mode_given && strcmp(previous.mode, "runtime-game") == 0)
             options->game_mode = 1;
+        if (!options->mode_given && strcmp(previous.mode, "console") == 0)
+            options->console = 1;
         if (options->frames == 0)
             options->frames = previous.frames;
         if (!options->capture[0])
@@ -1308,6 +1318,9 @@ static void runtime_cli_usage(FILE *stream)
         "                    at the same relative path wins over the install's copy\n"
         "  --script FILE     compiled script the viewer runs before its frame loop\n"
         "  --level N         kind = game: the mission to play (overrides the section's level)\n"
+        "  --mode game|console  the VM Runtime mode: game (the game's own window) or\n"
+        "                    console (the same run headless, logs only; the section's\n"
+        "                    `mode` key names it too)\n"
         "  --runtime-cli     run the runtime in its own window (default)\n"
         "  --runtime-game    run it in the game's windowed mode\n"
         "\n"
@@ -1490,6 +1503,7 @@ static int cli_lifecycle(int argc, char **argv, const char *command)
         } else if (cli_take_value(argv, argc, &index, "--level", &value)) {
             options.level = atoi(value);
         } else if (cli_take_value(argv, argc, &index, "--mode", &value)) {
+            options.console = strcmp(value, "console") == 0;
             options.game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
             options.mode_given = 1;
         } else if (cli_flag_is_logs(argument)) {
@@ -1625,7 +1639,9 @@ static void cli_parse_viewer(int *argc_io, char ***argv_io)
             continue;
         }
         if (cli_take_value(argv, argc, &index, "--mode", &value)) {
+            g_cli_console = strcmp(value, "console") == 0;
             g_cli_game_mode = strcmp(value, "runtime-game") == 0 || strcmp(value, "game") == 0;
+            g_cli_mode_given = 1;
             continue;
         }
         if (cli_flag_is_logs(argument)) {

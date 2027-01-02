@@ -11,6 +11,7 @@
 #include "../../src/typed_globals.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* shim/src/render_gl.c: frames presented so far. */
@@ -81,6 +82,16 @@ int rt_game_configure(void)
     g_game_level = section->level;
     g_game_frames = section->frames;
     g_game_seconds = section->seconds;
+    /* The VM Runtime's two modes: `game` opens the game's own window, `console`
+     * runs the same game headless with the same log lines. */
+    const int console_mode = strcmp(section->mode, "console") == 0;
+    if (console_mode) {
+#if defined(_WIN32)
+        _putenv("IGI_HEADLESS=1");
+#else
+        setenv("IGI_HEADLESS", "1", 1);
+#endif
+    }
     snprintf(g_game_capture, sizeof(g_game_capture), "%s", section->capture);
     g_game_capture_width = section->width;
     g_game_capture_height = section->height;
@@ -97,8 +108,9 @@ int rt_game_configure(void)
     g_game_active = 1;
     rt_log_cat_now(RT_CAT_CORE, RT_LOG_INFO,
                    "runtime-game: level %d (the game's own level start and 30 fps loop) | "
-                   "frames %d seconds %d capture '%s' | shadow %s",
-                   g_game_level, g_game_frames, g_game_seconds, g_game_capture, rt_shadow_dir());
+                   "mode %s | frames %d seconds %d capture '%s' | shadow %s",
+                   g_game_level, console_mode ? "console" : "game",
+                   g_game_frames, g_game_seconds, g_game_capture, rt_shadow_dir());
     return 0;
 }
 

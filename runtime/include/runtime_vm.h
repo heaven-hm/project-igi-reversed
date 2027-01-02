@@ -17,6 +17,7 @@
  *     kind   = model         ; what the runtime shows: model | human | player |
  *                            ; hud | sound | script | status | game
  *                            ; (the presentation table is viewer_presentation.h)
+ *     mode   = console       ; kind = game: game (windowed, default) | console (headless)
  *     asset  = human         ; the asset's name
  *     capture = out.png      ; frame to save (--capture overrides)
  *     width  = 1280          ; capture size (0 = the game's render size)
@@ -45,6 +46,7 @@
 typedef struct RtVmSection {
     char name[RT_VM_NAME_MAX];
     char kind[RT_VM_KIND_MAX];       /* model | human | player | hud | sound | script | status | game */
+    char mode[16];                   /* kind = game: game (windowed, default) | console (headless, logs only) */
     char asset[RT_VM_ASSET_MAX];
     char model_dir[RT_VM_CAPTURE_MAX];  /* the resource directory a model lives in */
     char model_file[RT_VM_ASSET_MAX];   /* the .mtp container that holds it */
@@ -102,6 +104,9 @@ void rt_vm_set_script(const char *path);
 
 /* --level <n>: override the playable section's mission number. */
 void rt_vm_set_level(int level);
+
+/* --mode game|console: override the playable section's run mode. */
+void rt_vm_set_mode(const char *mode);
 
 /* The ini file the last successful rt_vm_load_file read ("" when none). */
 const char *rt_vm_ini_path(void);
