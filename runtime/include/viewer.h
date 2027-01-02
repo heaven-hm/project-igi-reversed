@@ -45,6 +45,10 @@ typedef struct ViewerConfig {
     const char *capture;    /* --capture <file>: save the last frame (.png/.bmp) */
     const char *ini_path;   /* the ini the section was read from ("" when none) */
     const char *section;    /* the ini section used ("viewer" by default) */
+    const char *kind_text;  /* the section's own `kind` key ("" when none) */
+    int kind_defaulted;     /* 1 when the kind fell back to the model default */
+    int section_from_ini;   /* 1 when the section came from the ini file */
+    int level;              /* kind = game: the mission the section names */
     int frames;             /* --frames <n>; 0 = viewer default */
     int width;              /* the section's capture width (0 = the render size) */
     int height;             /* the section's capture height */
