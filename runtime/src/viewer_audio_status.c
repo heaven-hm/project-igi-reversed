@@ -88,8 +88,17 @@ static void viewer_sound_start(const char *sound_name)
     uint32_t hash_bucket = viewer_call("Sound_HashBucket", 1, &name_address);
     uint32_t hash_name = (uint32_t)viewer_call("Sound_HashName", 1, &name_address);
     uint32_t find_arguments[2] = { hash_bucket, hash_name };
+    uint32_t loaded_sound = viewer_call("Sound_Find", 2, find_arguments);
     viewer_feature_log("sound '%s' bucket %u name %u, loaded sound %08X", sound_name,
-                       hash_bucket, hash_name, viewer_call("Sound_Find", 2, find_arguments));
+                       hash_bucket, hash_name, loaded_sound);
+    if (loaded_sound == 0u) {
+        /* Sound_PlayName queues a request for any name, even one Sound_Find
+         * cannot resolve; do not request a play for a sound the game does not
+         * have, and report the miss instead. */
+        viewer_feature_log("sound '%s' not found in the game sound data; no play requested",
+                           sound_name);
+        return;
+    }
 
     uint32_t play_arguments[3] = { name_address, 0u, 0u };
     uint32_t started = viewer_call("Sound_PlayName", 3, play_arguments);
